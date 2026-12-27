@@ -45,9 +45,38 @@ body:has(.ship-players) header{display:none}
 }
 .ship-panel form{display:flex;gap:10px}
 .ship-panel form input{flex:1;margin:0}
-.ship-code{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.ship-code strong{font-size:34px;letter-spacing:4px;user-select:all}
-.ship-code button{font-size:14px}
+.ship-invite{display:grid;grid-template-columns:148px 1fr;gap:10px 14px;align-items:center}
+.ship-invite svg{display:block;width:100%;border:3px solid var(--ink);border-radius:14px}
+.ship-invite div{display:grid;gap:8px;min-width:0}
+.ship-invite strong{font-size:29px;letter-spacing:3px;line-height:1;text-align:center;user-select:all}
+.ship-invite button{padding-inline:6px;font-size:14px}
+.ship-invite p{grid-column:1/-1}
+.ship .ship-campaign{background:var(--yellow)}
+.ship .ship-campaign:enabled:hover{background:#ffe27a}
+.ship-stages{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.ship-stages button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;text-align:left}
+.ship-stages strong{font-weight:bold}
+.ship-stages button>b{width:24px;text-align:center;font-size:18px}
+.ship-stages button>span:not(.ship-stars){flex:1;min-width:0;color:inherit}
+.ship .ship-stages small{display:block;font-weight:normal;font-size:13px;letter-spacing:0;color:inherit}
+.ship .ship-stars{flex:none;white-space:nowrap;color:inherit}
+.ship-stars i{font-style:normal;font-size:19px;color:#c9bfe0}
+.ship-stars .full{color:var(--yellow);-webkit-text-stroke:1.5px var(--ink)}
+.ship-result .ship-stars i{font-size:44px;line-height:1}
+.ship-result .ship-stars .full{color:var(--violet)}
+.ship-streak{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:0;padding:0;list-style:none}
+.ship-streak li{display:grid;align-content:center;min-height:46px;border:2px solid var(--ink);border-radius:12px;text-align:center;font-weight:bold}
+.ship .ship-streak small{letter-spacing:0;color:inherit;font-size:11px}
+.ship-streak .done{background:var(--yellow)}
+.ship .ship-stage{max-width:620px;text-align:center}
+.ship-tally{padding:6px 12px;background:var(--ink);color:white;border-radius:12px;font-size:18px;white-space:nowrap}
+.ship-score b{display:block;font-size:34px;line-height:1.1}
+.ship .ship-storm{padding:9px 16px;background:var(--ink);color:white;border-radius:14px;font-weight:bold;text-align:center}
+.ship .ship-fog{min-height:13px;margin-bottom:8px;font-size:13px;line-height:1;text-align:center}
+.ship-item svg{display:block;width:86%;height:86%;margin:7%}
+.ship-replay{flex:0 0 100%;display:grid;gap:8px;max-width:620px;margin:0 auto;padding:12px;background:white;border:3px solid;border-radius:20px}
+.ship-replay span{color:inherit}
+.ship-replay input{width:100%;margin:0;padding:0;border:0;accent-color:var(--violet)}
 .ship-versus{text-align:center;margin-top:10vh}
 .ship-versus>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
 .ship-versus div div{min-width:0;overflow-wrap:anywhere}
@@ -94,8 +123,8 @@ body:has(.ship-players) header{display:none}
 .ship .ship-bots h2{font-size:16px}
 .ship-placing{display:grid;justify-items:center;gap:14px;width:min(462px,100%);text-align:center}
 .ship-area{width:min(100%,max(280px,100dvh - 312px))}
-.ship-boards{display:flex;justify-content:center;gap:18px;width:100%}
-.ship-boards figure{flex:1;min-width:0;margin:0;padding:10px 12px 12px;border:3px solid;border-radius:22px;box-shadow:0 5px;background:var(--lilac)}
+.ship-boards{flex-wrap:wrap;scroll-margin-top:10px;display:flex;justify-content:center;gap:18px;width:100%}
+.ship-boards figure{flex:1 1 0;min-width:0;margin:0;padding:10px 12px 12px;border:3px solid;border-radius:22px;box-shadow:0 5px;background:var(--lilac)}
 .ship-boards figcaption{text-align:center;margin-bottom:8px;font-size:16px;font-weight:bold}
 .ship-fleet{display:flex;justify-content:center;gap:9px;margin:0 0 8px;padding:0;list-style:none}
 .ship-fleet li{position:relative;width:calc(var(--length)*13px);height:13px}
@@ -206,7 +235,8 @@ body:has(.ship-players) header{display:none}
   .ship-fleet{margin-bottom:6px}
   .ship{gap:10px;padding:10px 10px 26px;max-width:none}
   .ship-bar .library-link{padding-inline:12px;font-size:14px}
-  .ship-boards{flex-direction:column;align-items:center}
+  .ship-replay{flex:none;width:min(100%,440px)}
+  .ship-boards{flex-direction:column;flex-wrap:nowrap;align-items:center}
   .ship-boards figure{flex:none;width:min(100%,440px);padding:6px 7px 8px;border-radius:18px}
   .ship-boards figcaption{margin-bottom:5px}
   .ship-players strong{font-size:14px}

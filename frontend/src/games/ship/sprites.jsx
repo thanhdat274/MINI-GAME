@@ -1,8 +1,9 @@
 import React from 'react'
 import { fleets } from './rules.mjs'
 
-const names = ['Tàu sân bay','Thiết giáp hạm','Tàu tuần dương','Tàu ngầm','Tàu tuần tra']
-export const kindOf = (index,size) => index+names.length-fleets[size].length
+const names = ['Tàu sân bay','Thiết giáp hạm','Tàu tuần dương','Tàu ngầm','Tàu tuần tra','Soái hạm']
+// The six-cell flagship of the 12×12 fleet comes last.
+export const kindOf = (index,size) => fleets[size][index]===6 ? 5 : (index+10-fleets[size].length)%5
 export const shipName = (index,size) => names[kindOf(index,size)]
 
 const box = list => list.map(([x,y,w,h])=>`M${x} ${y}h${w}v${h}h${-w}z`).join('')
@@ -47,16 +48,21 @@ const designs = [
   </>},
   {length:2,hull:[3,12,9,1],color:'#2fae83',light:'#83edbd',deck:<>
     {bridge(9,9)}<path fill="#201d35" d={box([[20,6,4,4],[23,7,5,2]])}/><path fill="#5d6c78" d={box([[4,5,3,6]])}/>
+  </>},
+  {length:6,hull:[1,14,16,3],color:'#3d2f73',light:'#ffda50',deck:<>
+    <path fill="#ffda50" d={box([[8,3,62,1],[8,12,62,1]])}/>{gun(6)}{gun(22)}{bridge(38,16)}{gun(58)}
+    <path fill="#c4164b" d={box([[43,1,7,3]])}/>
   </>}
 ]
 
 // Hull and highlight colours for each kind of ship. The classic colours are part of the designs.
 const paints = {
-  navy:[['#5c7391','#b5c7dc'],['#7d93ac','#d0ddea'],['#47617f','#9db5cf'],['#2f4159','#6f8aa8'],['#6c8f9c','#bcd8e0']],
-  sunset:[['#d9486e','#ff9db0'],['#f28a3c','#ffd09a'],['#b33f8c','#ee9bd2'],['#6a3275','#b57ac0'],['#f2b441','#ffe6a3']],
-  candy:[['#ff8fc0','#ffd4e7'],['#6fcff0','#ccf2ff'],['#b58cf5','#e6d6ff'],['#ff7a8a','#ffc6cc'],['#7fdcae','#d2f8e4']],
-  night:[['#2b2750','#7444eb'],['#33305c','#57caff'],['#2b2750','#ff6484'],['#1d1a38','#83edbd'],['#33305c','#ffda50']],
-  gold:[['#e0a81e','#fff0a8'],['#f0c040','#fff6cc'],['#cf9416','#ffe07a'],['#a8740f','#f3c64f'],['#f5cf5c','#fffbe0']]
+  navy:[['#5c7391','#b5c7dc'],['#7d93ac','#d0ddea'],['#47617f','#9db5cf'],['#2f4159','#6f8aa8'],['#6c8f9c','#bcd8e0'],['#3b5270','#9db5cf']],
+  sunset:[['#d9486e','#ff9db0'],['#f28a3c','#ffd09a'],['#b33f8c','#ee9bd2'],['#6a3275','#b57ac0'],['#f2b441','#ffe6a3'],['#8a2f6b','#ffd09a']],
+  candy:[['#ff8fc0','#ffd4e7'],['#6fcff0','#ccf2ff'],['#b58cf5','#e6d6ff'],['#ff7a8a','#ffc6cc'],['#7fdcae','#d2f8e4'],['#ff9ed0','#fff0f7']],
+  night:[['#2b2750','#7444eb'],['#33305c','#57caff'],['#2b2750','#ff6484'],['#1d1a38','#83edbd'],['#33305c','#ffda50'],['#2b2750','#57caff']],
+  gold:[['#e0a81e','#fff0a8'],['#f0c040','#fff6cc'],['#cf9416','#ffe07a'],['#a8740f','#f3c64f'],['#f5cf5c','#fffbe0'],['#d99a12','#fff6cc']],
+  coral:[['#ff7f6b','#ffd0c4'],['#25a7a0','#a8efe6'],['#ff9f7a','#ffe0cf'],['#1f6f86','#7fd3e0'],['#ffc2a1','#fff0e4'],['#e8604f','#ffcbb8']]
 }
 
 export function Ship({kind,down,look='',skin}) {
@@ -93,6 +99,16 @@ export const Boom = () => <svg viewBox="0 0 16 16" shapeRendering="crispEdges" a
   <path fill="#201d35" d={box([[5,0,6,16],[0,5,16,6],[2,2,12,12]])}/>
   <path fill="#ff6484" d={box([[6,1,4,14],[1,6,14,4],[3,3,10,10]])}/>
   <path fill="#ffda50" d={box([[6,3,4,10],[3,6,10,4],[5,5,6,6]])}/><path fill="#fff" d={box([[6,6,4,4]])}/>
+</svg>
+
+export const Crate = () => <svg viewBox="0 0 16 16" shapeRendering="crispEdges" role="img" aria-label="Thùng tiếp tế">
+  <path fill="#201d35" d={box([[2,3,12,11]])}/><path fill="#c98a4b" d={box([[3,4,10,9]])}/><path fill="#8f5b3a" d={box([[3,7,10,1],[3,10,10,1]])}/>
+  <path fill="#ffda50" d={box([[8,4,2,3],[6,7,4,2],[6,9,2,3]])}/>
+</svg>
+
+export const Mine = () => <svg viewBox="0 0 16 16" shapeRendering="crispEdges" role="img" aria-label="Thủy lôi">
+  <path fill="#201d35" d={box([[7,1,2,14],[1,7,14,2],[3,3,2,2],[11,3,2,2],[3,11,2,2],[11,11,2,2],[4,4,8,8]])}/>
+  <path fill="#554e69" d={box([[5,5,6,6]])}/><path fill="#ff6484" d={box([[7,7,2,2]])}/>
 </svg>
 
 export const Guard = () => <svg viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">

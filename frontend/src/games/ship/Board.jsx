@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { bombArea, cellsOf, fleets, radarArea } from './rules.mjs'
-import { Boom, Fire, Guard, Ship, Splash, kindOf, shipName } from './sprites'
+import { bombArea, cellsOf, crateEnergy, fleets, radarArea } from './rules.mjs'
+import { Boom, Crate, Fire, Guard, Mine, Ship, Splash, kindOf, shipName } from './sprites'
 
 export function place(at,down,length,size) {
   const unit = 100/size
@@ -26,12 +26,13 @@ function Shell({own,cell,size,count,blocked}) {
     '--across':own ? -column-3 : size-column+2,'--along':own ? -row-3 : size-row+2}}><i/></div>
 }
 
-function Impact({impact:{own,cell,kind,combo,ships,struck},size}) {
+function Impact({impact:{own,cell,kind,combo,ships,struck,found=[]},size}) {
   const row = Math.floor(cell/size), unit = 100/size
   const cells = [...new Set([...ships.flatMap(ship=>cellsOf(ship,fleets[size][ship.index],size)),...struck])]
   const sunk = ships.map(ship=>shipName(ship.index,size)).join(' và ')
   const note = kind==='shield' ? own ? 'Khiên của bạn đã chặn!' : 'Khiên đối thủ đã chặn!' :
-    sunk && (own ? sunk+' của bạn đã chìm!' : 'Đã hạ '+sunk+'!')
+    sunk ? own ? sunk+' của bạn đã chìm!' : 'Đã hạ '+sunk+'!' :
+    found.map(item=>item.kind==='crate' ? `Thùng tiếp tế: ${own ? 'đối thủ ' : ''}+${crateEnergy} năng lượng` : own ? 'Đối thủ trúng thủy lôi!' : 'Trúng thủy lôi, mất lượt kế!').join(' · ')
   return <>
     {cells.map((c,i)=><div key={c} className="ship-spot ship-boom" style={{...place(c,false,1,size),'--delay':i*90+'ms'}}><Boom/></div>)}
     {combo>1 && <b className="ship-combo" style={{left:Math.max(20,Math.min(80,(cell%size+.5)*unit))+'%',
@@ -44,6 +45,7 @@ function Impact({impact:{own,cell,kind,combo,ships,struck},size}) {
 export default function Board({size,label,report,ships=[],last,shell,impact,onShot,disabled,tool,skin,children}) {
   const sunk = report?.sunk || []
   const drawn = ships.map((ship,index)=>({...ship,index})).filter(ship=>!sunk.some(s=>s.index===ship.index))
+  const items = new Map((report?.items || []).map(item=>[item.cell,item.kind]))
   const name = cell => 'Hàng '+(Math.floor(cell/size)+1)+', cột '+(cell%size+1)
   const board = useRef(null)
   // The first press aims, a second press on the same cell fires.
@@ -71,7 +73,7 @@ export default function Board({size,label,report,ships=[],last,shell,impact,onSh
       </div>
     })}
     {report?.shots.map(cell=><div key={cell} className="ship-spot mark" style={place(cell,false,1,size)}>
-      {report.hits.includes(cell) ? <Fire/> : <Splash/>}
+      {report.hits.includes(cell) ? <Fire/> : items.has(cell) ? <span className="ship-item">{items.get(cell)==='crate' ? <Crate/> : <Mine/>}</span> : <Splash/>}
     </div>)}
     {[...new Set(blocked)].map(cell=><div key={'b'+cell} className="ship-spot blocked" style={place(cell,false,1,size)}><Guard/></div>)}
     {[...new Map(report?.scans?.map(scan=>[scan.cell,scan])).values()].map(({cell,left})=>{

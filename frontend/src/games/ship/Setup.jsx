@@ -1,13 +1,15 @@
 import React, { useState } from 'react'
 import { read, save } from '../../storage'
-import { cleanRules, defaults, levels, limits } from './rules.mjs'
+import { cleanRules, defaults, levels, limits, seriesLengths, sizes, winsNeeded } from './rules.mjs'
 import { Ship } from './sprites'
 import Ranking from './Ranking'
 import Profile from './Profile'
+import Campaign from './Stages'
 
 const limitName = limit => !limit ? 'Không giới hạn' : limit===60 ? '1 phút' : limit+' giây'
-export const describe = rules => [rules.mode==='skill' ? 'Kỹ năng' : 'Cổ điển',rules.size+'×'+rules.size,limitName(rules.limit),rules.again ? 'Trúng bắn tiếp' : 'Mỗi lượt một phát',
-  rules.touch ? 'Tàu được chạm nhau' : 'Tàu không chạm nhau'].join(' · ')
+export const seriesName = series => series>1 ? 'Loạt '+series+' trận' : '1 trận'
+export const describe = rules => [rules.mode==='skill' ? 'Kỹ năng' : 'Cổ điển',rules.events && 'Sự kiện trên biển',rules.series>1 && seriesName(rules.series),rules.size+'×'+rules.size,limitName(rules.limit),rules.again ? 'Trúng bắn tiếp' : 'Mỗi lượt một phát',
+  rules.touch ? 'Tàu được chạm nhau' : 'Tàu không chạm nhau'].filter(Boolean).join(' · ')
 
 function Toggle({label,value,onChange,disabled}) {
   return <label className="ship-row">{label}
@@ -19,14 +21,24 @@ export function RuleFields({rules,onChange,disabled}) {
   const set = change => onChange({...rules,...change})
   return <fieldset disabled={disabled}>
     <label className="ship-row">Chế độ
-      <select value={rules.mode || 'classic'} onChange={e=>set({mode:e.target.value})}>
+      <select value={rules.mode || 'classic'} onChange={e=>set({mode:e.target.value,events:e.target.value==='skill'})}>
         <option value="classic">Cổ điển</option><option value="skill">Kỹ năng</option>
       </select>
     </label>
     {rules.mode==='skill' && <p>Bắn trúng để tích năng lượng, rồi dùng radar, khiên hoặc bom.</p>}
+    {rules.mode==='skill' && <>
+      <Toggle label="Sự kiện trên biển" value={!!rules.events} onChange={events=>set({events})}/>
+      {rules.events && <p>Thùng tiếp tế cho 2 năng lượng, thủy lôi làm người bắn trúng mất lượt kế, bão đổi chỗ một tàu chưa trúng đạn của mỗi bên.</p>}
+    </>}
+    <label className="ship-row">Số trận
+      <select value={rules.series || 1} onChange={e=>set({series:+e.target.value})}>
+        {seriesLengths.map(n=><option key={n} value={n}>{seriesName(n)}</option>)}
+      </select>
+    </label>
+    {rules.series>1 && <p>Ai thắng {winsNeeded(rules)} trận trước thì thắng cả loạt.</p>}
     <label className="ship-row">Kích thước bàn
       <select value={rules.size} onChange={e=>set({size:+e.target.value})}>
-        {[8,10].map(n=><option key={n} value={n}>{n}×{n}</option>)}
+        {sizes.map(n=><option key={n} value={n}>{n}×{n}</option>)}
       </select>
     </label>
     <label className="ship-row">Thời gian mỗi lượt
@@ -60,6 +72,7 @@ export default function Setup({player,busy,error,act}) {
   return <section className="ship-panel" aria-labelledby="ship-title">
     <div className="ship-panel-title"><div><Ship kind={2}/></div><h1 id="ship-title">Bắn tàu</h1></div>
     <Profile/>
+    <Campaign busy={busy} start={stage=>act('campaign',{stage})}/>
     <Toggle label="Phòng riêng tư" value={hidden} onChange={setHidden}/>
     <Toggle label="Chặn vãng lai" value={members} onChange={setMembers} disabled={guest}/>
     <p>{guest ? 'Đăng nhập ở góc trên để dùng Chặn vãng lai.' : 'Chặn vãng lai: chỉ người có tài khoản vào được.'}</p>

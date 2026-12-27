@@ -27,7 +27,7 @@ test('the side of the latest shot is replayed last',()=>{
 })
 
 test('a miss resets the combo; other rounds and phases are not replayed',()=>{
-  assert.deepEqual(land(room([],[0]),room([],[0,99]),{own:false,cell:99}).impact,{own:false,cell:99,combo:0,kind:'miss',struck:[],ships:[]})
+  assert.deepEqual(land(room([],[0]),room([],[0,99]),{own:false,cell:99}).impact,{own:false,cell:99,combo:0,kind:'miss',found:[],struck:[],ships:[]})
   assert.equal(nextShot(room([],[]),room([],[1],{round:'other'})),null)
   assert.equal(nextShot(room([],[],{phase:'done'}),room([],[1])),null)
   assert.equal(nextShot(null,room([],[1])),null)

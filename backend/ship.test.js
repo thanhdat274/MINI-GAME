@@ -3,7 +3,9 @@ const assert = require('node:assert/strict')
 const { DatabaseSync } = require('node:sqlite')
 const createShips = require('./ship')
 const { cellsOf, defaults, emotes, fleets, randomFleet } = require('../frontend/src/games/ship/rules.mjs')
-const { dayOf, missionsOf } = require('../frontend/src/games/ship/progress.mjs')
+const { stageRules, stages } = require('../frontend/src/games/ship/campaign.mjs')
+const { rewind } = require('../frontend/src/games/ship/replay.mjs')
+const { dayOf, missionsOf, streakOf, streakStars } = require('../frontend/src/games/ship/progress.mjs')
 
 const rows = [0,20,40,60,80].map(at=>({at,down:false}))
 const shipCells = rows.flatMap((ship,i)=>cellsOf(ship,fleets[10][i],10))
@@ -182,7 +184,7 @@ test('reactions reach both players, are limited and expire',()=>{
   assert.equal(t.call('emote',{...bot,emote},'c').status,409)
 })
 
-const skillRules = {...defaults,mode:'skill'}
+const skillRules = {...defaults,mode:'skill',events:false}
 
 test('energy pays for one skill per turn and the radar only tells a count',()=>{
   const t = setup(), {me,foe,round} = battle(t,skillRules)
@@ -279,4 +281,127 @@ test('older score tables gain the new columns',()=>{
     INSERT INTO ship_scores VALUES('g','guest:a','a','bot',1,5),('h','guest:a','a','bot',0,6)`)
   createShips(db); createShips(db)
   createShips(db)('ranking',{mode:'bot'},null,rows=>assert.deepEqual([rows[0].points,rows[0].games],[3,2]),'a')
+})
+
+const edit = (t,code,change) => {
+  const room = JSON.parse(t.db.prepare('SELECT state FROM ship_rooms WHERE code=?').get(code).state)
+  change(room)
+  t.db.prepare('UPDATE ship_rooms SET state=? WHERE code=?').run(JSON.stringify(room),code)
+}
+const again = (t,seats) => {
+  t.call('again',seats[0]); t.call('again',seats[1])
+  t.call('ready',{...seats[0],ships:rows})
+  const state = t.call('ready',{...seats[1],ships:rows})
+  return {turn:state.mine ? 1 : 0,round:state.round}
+}
+
+test('a series keeps the score, ends at two wins and then restarts',()=>{
+  const t = setup(), {seats,first,round} = battle(t,{...defaults,series:3})
+  const win = (turn,id) => { let s; for (const cell of shipCells) s = t.call('shot',{...seats[turn],round:id,cell}); return s }
+  let state = win(first,round)
+  assert.deepEqual([state.score,state.champion],[[1,0],null])
+  // The same player wins again whoever starts.
+  let next = again(t,seats)
+  if (next.turn!==first) t.call('shot',{...seats[next.turn],round:next.round,cell:99})
+  state = win(first,next.round)
+  assert.deepEqual([state.score,state.champion,t.call('state',seats[1-first]).champion],[[2,0],true,false])
+  again(t,seats)
+  assert.deepEqual(t.call('state',seats[0]).score,[0,0])
+  t.call('leave',seats[1])
+  assert.equal(t.call('state',seats[0]).champion,true)
+})
+
+test('crates give energy and a mine costs the next turn',()=>{
+  const t = setup(), {me,foe,first,round} = battle(t,{...skillRules,events:true})
+  edit(t,me.code,room=>{
+    room.stormAt = 0
+    room.boards[1-first].items = [{cell:99,kind:'crate'},{cell:98,kind:'mine'}]
+    room.boards[first].items = []
+  })
+  let state = t.call('shot',{...me,round,cell:99})
+  assert.deepEqual([state.mine,state.energy,state.foe.items],[false,[3,1],[{cell:99,kind:'crate'}]])
+  assert.deepEqual(t.call('state',foe).foe.items,[])
+  t.call('shot',{...foe,round,cell:99})
+  assert.deepEqual(t.call('shot',{...me,round,cell:98}).skip,[true,false])
+  state = t.call('shot',{...foe,round,cell:98})
+  assert.deepEqual([state.mine,state.skip],[true,[false,false]])
+  assert.equal(t.call('shot',{...foe,round,cell:97}).mine,false)
+})
+
+test('a storm only moves untouched ships and never onto known water',()=>{
+  for (let n=0;n<20;n++) {
+    const t = setup(), {me,foe,round} = battle(t,{...skillRules,events:true})
+    edit(t,me.code,room=>{ room.stormAt = 2; for (const board of room.boards) board.items = [] })
+    t.call('shot',{...me,round,cell:0})
+    const state = t.call('shot',{...me,round,cell:99}), mine = t.call('state',foe).own.ships
+    assert.equal(state.storms,1)
+    assert.deepEqual(state.foe.hits,[0])
+    assert.deepEqual(mine[0],rows[0])
+    assert.equal(mine.filter((ship,i)=>ship.at!==rows[i].at || ship.down!==rows[i].down).length,1)
+    assert.ok(!mine.some((ship,i)=>cellsOf(ship,fleets[10][i],10).includes(99)))
+  }
+})
+
+test('campaign stages unlock in order, rate the win and give no points',()=>{
+  const t = setup()
+  for (const stage of [2,0,11,'1',null]) assert.equal(t.call('campaign',{stage}).status,409)
+  const a = t.call('campaign',{stage:1})
+  assert.deepEqual([a.phase,a.campaign,a.rules,a.names[1]],['placing',1,stageRules(1),stages[0].foe])
+  let state = t.call('ready',{...a,ships:randomFleet(a.rules)})
+  edit(t,a.code,room=>{ room.turn = 0; room.botAt = 0; room.boards[1].ships = [0,16,32,48].map(at=>({at,down:false})) })
+  for (const [i,at] of [0,16,32,48].entries()) for (const cell of cellsOf({at,down:false},fleets[8][i],8)) state = t.call('shot',{...a,round:state.round,cell})
+  assert.deepEqual([state.won,state.gain.points,state.gain.stars],[true,0,3])
+  assert.deepEqual(t.call('profile').campaign,[{stage:1,stars:3}])
+  assert.equal(t.call('campaign',{stage:2}).campaign,2)
+  assert.equal(t.call('campaign',{stage:3}).status,409)
+  assert.deepEqual([t.rank('bot','a'),t.rank('room','a')],[[],[]])
+  assert.equal(t.call('skin',{skin:'coral'}).status,409)
+})
+
+test('fog hides sinkings and running out of shells loses',()=>{
+  const t = setup(), add = t.db.prepare('INSERT INTO ship_campaign VALUES(?,?,1)')
+  for (let n=1;n<=9;n++) add.run('guest:a',n)
+  const a = t.call('campaign',{stage:9}), {round} = t.call('ready',{...a,ships:rows})
+  edit(t,a.code,room=>{ room.turn = 0; room.botAt = 0; room.rules.ammo = 4; room.boards[1].ships = rows })
+  for (const cell of [80,81]) assert.deepEqual(t.call('shot',{...a,round,cell}).foe.sunk,[])
+  t.call('shot',{...a,round,cell:0})
+  const state = t.call('shot',{...a,round,cell:1})
+  assert.deepEqual([state.phase,state.won,state.reason,state.foe.sunk.length],['done',false,'ammo',1])
+  const boss = t.call('campaign',{stage:10})
+  assert.deepEqual([boss.energy,boss.foe.shield],[[1,4],true])
+})
+
+test('every campaign stage can be played to its end and replayed',()=>{
+  for (let stage=1;stage<=10;stage++) {
+    const t = setup(), add = t.db.prepare('INSERT INTO ship_campaign VALUES(?,?,1)')
+    for (let n=1;n<stage;n++) add.run('guest:a',n)
+    const a = t.call('campaign',{stage})
+    let state = t.call('ready',{...a,ships:randomFleet(a.rules)})
+    for (let n=0;n<1500 && state.phase==='battle';n++) {
+      if (state.mine) state = t.call('shot',{...a,round:state.round,cell:Array.from({length:a.rules.size**2},(_,c)=>c).find(c=>!state.foe.shots.includes(c))})
+      else { t.time.now += 1700; state = t.call('state',a) }
+      assert.notEqual(state.status,409)
+      if (state.phase==='battle') assert.ok(!('history' in state))
+    }
+    assert.equal(state.phase,'done')
+    const {room} = rewind(state,state.history.length)
+    for (const side of ['own','foe']) for (const key of ['shots','hits','sunk']) assert.deepEqual(room[side][key],state[side][key])
+  }
+})
+
+test('days in a row earn bonus stars on the third and seventh day',()=>{
+  assert.deepEqual([[],[5],[6,5,4],[7,5],[4]].map(days=>streakOf(days,6)),[0,1,3,1,0])
+  assert.deepEqual([1,2,3,6,7,8,10,14].map(streakStars),[0,0,1,0,2,0,1,2])
+  const t = setup(), gains = []
+  for (let day=0;day<4;day++) {
+    const {me,seats,round} = battle(t)
+    t.call('shot',{...me,round,cell:0})
+    t.call('leave',seats[1])
+    gains.push(t.call('state',seats[0]).gain.streak)
+    t.time.now += 86400000-8000
+  }
+  assert.deepEqual(gains,[null,null,{days:3,stars:1},null])
+  assert.equal(t.call('profile').streak,4)
+  t.time.now += 86400000
+  assert.equal(t.call('profile').streak,0)
 })

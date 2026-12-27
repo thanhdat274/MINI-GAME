@@ -53,7 +53,7 @@ Máy chủ lưu kết quả ván hoàn thành vào bảng SQLite `caro_scores`. 
 
 ## Bắn tàu
 
-Mở `#/ban-tau`. Chơi nhanh ghép với phòng công khai cùng chế độ đang chờ, ưu tiên phòng cùng luật. Có thể tạo phòng và gửi mã 6 số, hoặc đấu với máy mức Dễ, Vừa, Khó. Hai người trên hai thiết bị dùng `yarn lan` như Cờ caro.
+Mở `#/ban-tau`. Chơi nhanh ghép với phòng công khai cùng chế độ đang chờ, ưu tiên phòng cùng luật. Có thể tạo phòng rồi gửi link, mã QR hoặc mã 6 số, hoặc đấu với máy mức Dễ, Vừa, Khó. Hai người trên hai thiết bị dùng `yarn lan` như Cờ caro.
 
 - Bàn 10 × 10 có 5 tàu dài 5, 4, 3, 3, 2 ô. Bàn 8 × 8 có 4 tàu dài 4, 3, 3, 2 ô. Khi tắt Tàu được chạm nhau, các tàu phải cách nhau một ô, kể cả theo đường chéo.
 - Chủ phòng đổi được luật đến khi có đối thủ. Chặn vãng lai chỉ nhận người có tài khoản và mặc định tắt.
@@ -63,14 +63,20 @@ Mở `#/ban-tau`. Chơi nhanh ghép với phòng công khai cùng chế độ đ
 - Bảng xếp hạng có mục Tuần này và Tất cả, tách riêng Hai người và Đấu máy. Tuần bắt đầu lúc 0 giờ thứ Hai, giờ Việt Nam.
 - Tổng điểm quyết định cấp bậc: Thủy thủ 0, Thủy thủ trưởng 15, Thuyền trưởng 45, Phó đô đốc 120, Đô đốc 300.
 - Mỗi ngày có 3 nhiệm vụ, mỗi nhiệm vụ được 1 sao. Đủ 3, 6, 10, 16, 25 sao thì mở khóa thêm màu tàu; sao không bị trừ.
+- Link mời có dạng `#/ban-tau?phong=<mã>` và vào thẳng phòng. Link dùng địa chỉ đang mở, nên muốn mời thiết bị khác thì mở trang bằng địa chỉ mạng, không phải `localhost`.
+- Số trận: 1, loạt 3 hoặc loạt 5. Thắng 2 hoặc 3 trận trước thì thắng cả loạt; rời giữa loạt thì đối thủ thắng loạt. Mỗi trận vẫn tính điểm riêng.
+- Chuỗi ngày chơi: ngày thứ 3 được thêm 1 sao, ngày thứ 7 thêm 2 sao, lặp lại mỗi 7 ngày. Mỗi ngày cần xong một trận có tính kết quả, kể cả chiến dịch.
+- Chiến dịch có 10 màn đấu máy, thắng màn trước mới mở màn sau. Khi thắng còn 1, 2 hoặc từ 3 tàu thì được 1, 2 hoặc 3 sao chiến dịch; đủ 20 sao mở màu San hô. Chiến dịch không cho điểm xếp hạng. Các màn được khai báo ở `frontend/src/games/ship/campaign.mjs`.
+- Sau trận có thể xem lại từng phát bắn và lưu ảnh kết quả.
 - Chế độ Kỹ năng: mỗi người bắt đầu với 1 năng lượng, tối đa 6. Bắn trúng hoặc mất một tàu được thêm 1; bom không sinh năng lượng. Mỗi lượt dùng một kỹ năng:
   - Radar (2): cho biết vùng 3 × 3 còn bao nhiêu ô tàu, không mất lượt.
   - Khiên (3): chặn phát trúng kế tiếp của đối thủ và kết thúc lượt của họ. Cả hai bên đều thấy khiên.
   - Bom (4): bắn một ô và bốn ô kề bên, tính là lượt bắn.
+- Sự kiện trên biển (chỉ có trong chế độ Kỹ năng, tắt được): thùng tiếp tế cho 2 năng lượng, thủy lôi làm người bắn trúng mất lượt kế, bão đổi chỗ một tàu chưa trúng đạn của mỗi bên.
 - Nhấn một ô để ngắm, nhấn lại ô đó để bắn. Nhấn ô khác để đổi mục tiêu.
 - Hai người chơi gửi được sáu biểu cảm có sẵn, cách nhau ít nhất 1,5 giây. Đấu máy không có biểu cảm.
 
-Máy chủ giữ vị trí tàu và chỉ gửi tàu chưa chìm của đối thủ khi trận kết thúc. Phòng và kết quả nằm trong hai bảng SQLite `ship_rooms` và `ship_scores`; sao và màu tàu nằm trong `ship_stars` và `ship_skins`. Cấp bậc, nhiệm vụ và màu được khai báo ở `frontend/src/games/ship/progress.mjs`. Bảng điểm cũ được tự nâng cấp khi máy chủ khởi động. Âm thanh bắn được tạo bằng `node frontend/src/games/ship/build-audio.mjs`.
+Máy chủ giữ vị trí tàu và chỉ gửi tàu chưa chìm của đối thủ khi trận kết thúc. Phòng và kết quả nằm trong hai bảng SQLite `ship_rooms` và `ship_scores`; sao và màu tàu nằm trong `ship_stars` và `ship_skins`; tiến độ chiến dịch nằm trong `ship_campaign`. Cấp bậc, nhiệm vụ và màu được khai báo ở `frontend/src/games/ship/progress.mjs`. Bảng điểm cũ được tự nâng cấp khi máy chủ khởi động. Âm thanh bắn được tạo bằng `node frontend/src/games/ship/build-audio.mjs`.
 
 Kiểm thử bằng `node --test backend/ship.test.js frontend/src/games/ship/*.test.mjs`.
 

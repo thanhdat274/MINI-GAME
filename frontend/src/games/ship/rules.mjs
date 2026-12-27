@@ -1,7 +1,11 @@
-export const fleets = {8:[4,3,3,2], 10:[5,4,3,3,2]}
+// The 12×12 board only appears in the campaign.
+export const fleets = {8:[4,3,3,2], 10:[5,4,3,3,2], 12:[6,5,4,3,3,2]}
+export const sizes = [8,10]
 export const limits = [0,10,20,30,60]
 export const modes = ['classic','skill']
-export const defaults = {mode:'classic',size:10,limit:30,again:true,touch:false}
+export const seriesLengths = [1,3,5]
+export const winsNeeded = ({series=1}) => (series+1)/2
+export const defaults = {mode:'classic',events:false,series:1,size:10,limit:30,again:true,touch:false}
 export const levels = {easy:'Dễ',normal:'Vừa',hard:'Khó'}
 
 // Skill mode: hits earn energy, one skill may be used per turn.
@@ -9,10 +13,28 @@ export const skills = {radar:{name:'Radar',cost:2},shield:{name:'Khiên',cost:3}
 export const startEnergy = 1
 export const maxEnergy = 6
 
+// Hidden in the water when sea events are on. Hitting one is still a miss.
+export const crateEnergy = 2
+export function hideItems(ships,size) {
+  const taken = new Set(ships.flatMap((ship,i)=>cellsOf(ship,fleets[size][i],size)))
+  const water = Array.from({length:size*size},(_,cell)=>cell).filter(cell=>!taken.has(cell)), each = size===8 ? 1 : 2
+  return Array.from({length:each*2},(_,n)=>({cell:water.splice(Math.floor(Math.random()*water.length),1)[0],kind:n%2 ? 'mine' : 'crate'}))
+}
+// A storm moves one untouched ship to free water. Cells already fired at stay truthful.
+export function driftShips({ships,shots,items},rules) {
+  const {size} = rules, avoid = new Set([...shots,...items.map(item=>item.cell)])
+  const options = ships.flatMap((ship,index)=>cellsOf(ship,fleets[size][index],size).some(cell=>shots.includes(cell)) ? [] :
+    everyPlace(size).filter(p=>(p.at!==ship.at || p.down!==ship.down) && canPlace(ships,index,p,rules) &&
+      !cellsOf(p,fleets[size][index],size).some(cell=>avoid.has(cell))).map(p=>({index,ship:p})))
+  const move = options.length && pick(options)
+  return move ? ships.map((ship,i)=>i===move.index ? move.ship : ship) : ships
+}
+
 export function cleanRules(value) {
-  const {mode='classic',size,limit,again,touch} = value || {}
-  if (!modes.includes(mode) || !Object.hasOwn(fleets,size) || !limits.includes(limit) || typeof again!=='boolean' || typeof touch!=='boolean') return null
-  return {mode,size:Number(size),limit,again,touch}
+  const {mode='classic',events=true,series=1,size,limit,again,touch} = value || {}
+  if (!modes.includes(mode) || !sizes.includes(size) || typeof events!=='boolean' || !seriesLengths.includes(series) || !limits.includes(limit) || typeof again!=='boolean' || typeof touch!=='boolean') return null
+  // Sea events pay out energy, so they only exist in skill mode.
+  return {mode,events:mode==='skill' && events,series,size,limit,again,touch}
 }
 
 // A ship is {at,down}: its top or left cell, and whether it runs downwards.

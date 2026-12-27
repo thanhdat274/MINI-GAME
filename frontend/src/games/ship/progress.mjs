@@ -11,7 +11,8 @@ export const gradeOf = points => grades.findLastIndex(grade=>points>=grade.from)
 
 export const skins = [
   {key:'classic',name:'Cổ điển',stars:0},{key:'navy',name:'Hải quân',stars:3},{key:'sunset',name:'Hoàng hôn',stars:6},
-  {key:'candy',name:'Kẹo ngọt',stars:10},{key:'night',name:'Bóng đêm',stars:16},{key:'gold',name:'Hoàng kim',stars:25}
+  {key:'candy',name:'Kẹo ngọt',stars:10},{key:'night',name:'Bóng đêm',stars:16},{key:'gold',name:'Hoàng kim',stars:25},
+  {key:'coral',name:'San hô',stars:0,campaign:20}
 ]
 
 // Days and weeks turn over at midnight in Vietnam (UTC+7). Weeks start on Monday.
@@ -31,6 +32,16 @@ const missions = [
   {key:'safe',label:'Thắng khi còn ít nhất 3 tàu',goal:1,value:sum(r=>Number(r.won && r.remaining>=3))}
 ]
 export const missionLabel = key => missions.find(m=>m.key===key)?.label
+
+// Days in a row with a match, counting back from today or yesterday. `days` starts with the latest.
+export function streakOf(days,today) {
+  if (!(days[0]>=today-1)) return 0
+  let count = 1
+  while (days[count]===days[0]-count) count++
+  return count
+}
+// Bonus stars on the 3rd and 7th day, and again in every following week.
+export const streakStars = streak => ({3:1,7:2})[(streak-1)%7+1] || 0
 export const missionsOf = today => [0,1,2].map(n=>missions[(today*3+n)%missions.length])
 
 // `target` is the report of the board this player was shooting at.

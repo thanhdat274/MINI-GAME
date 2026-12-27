@@ -1,0 +1,36 @@
+import React, { useState } from 'react'
+import { qr } from './qr.mjs'
+
+export const inviteCode = () => location.hash.match(/^#\/ban-tau\?phong=(\d{6})$/)?.[1]
+const linkTo = code => location.origin+location.pathname+'#/ban-tau?phong='+code
+
+// The clipboard API needs https, so pages on the local network use the older command.
+async function copy(text) {
+  if (navigator.clipboard) return navigator.clipboard.writeText(text)
+  const field = document.createElement('textarea')
+  field.value = text
+  document.body.append(field)
+  field.select()
+  const done = document.execCommand('copy')
+  field.remove()
+  if (!done) throw new Error('copy failed')
+}
+
+export default function Invite({code}) {
+  const [copied,setCopied] = useState('')
+  const link = linkTo(code), grid = qr(link)
+  const local = ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+  const button = (key,text,label) => <button onClick={()=>copy(text).then(()=>setCopied(key),()=>setCopied('failed'))}>
+    {copied===key ? 'Đã chép' : label}</button>
+  return <div className="ship-invite">
+    {grid && <svg viewBox={`-3 -3 ${grid.length+6} ${grid.length+6}`} shapeRendering="crispEdges" role="img" aria-label="Mã QR vào phòng">
+      <path fill="#fff" d={`M-3-3h${grid.length+6}v${grid.length+6}h-${grid.length+6}z`}/>
+      <path fill="#201d35" d={grid.flatMap((row,y)=>row.map((dark,x)=>dark ? `M${x} ${y}h1v1h-1z` : '')).join('')}/></svg>}
+    <div><strong>{code}</strong>
+      {button('link',link,'Sao chép link')}{button('code',code,'Sao chép mã')}
+    </div>
+    <p role="status">{copied==='failed' ? 'Không sao chép được. Hãy đọc mã 6 số cho bạn bè.' :
+      local ? 'Trang đang mở bằng địa chỉ của riêng máy này nên thiết bị khác không mở được link. Hãy mở trang bằng địa chỉ mạng, rồi gửi lại.' :
+      'Bạn bè quét mã hoặc bấm link là vào thẳng phòng.'}</p>
+  </div>
+}

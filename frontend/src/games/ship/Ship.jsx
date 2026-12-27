@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { shipRequest } from './api'
 import Setup, { BotLevels, RuleFields, describe } from './Setup'
 import Placement from './Placement'
@@ -9,6 +9,8 @@ import useReplay from './useReplay'
 import { Badge } from './Profile'
 import { Energy } from './SkillBar'
 import { gradeOf, grades } from './progress.mjs'
+import Invite, { inviteCode } from './Invite'
+import { stages } from './campaign.mjs'
 import BackToLibrary from '../../BackToLibrary'
 import SoundButton from '../../SoundButton'
 import useGameSounds from '../../useGameSounds'
@@ -45,13 +47,10 @@ function Clock({deadline}) {
 }
 
 function Lobby({room,busy,error,act}) {
-  const [copied,setCopied] = useState(false)
   return <section className="ship-panel">
     <h1>Chờ đối thủ</h1>
-    <div className="ship-code"><strong>{room.code}</strong>
-      <button onClick={()=>navigator.clipboard?.writeText(room.code).then(()=>setCopied(true),()=>{})}>{copied ? 'Đã chép' : 'Sao chép mã'}</button>
-    </div>
-    <p>{room.private ? 'Phòng riêng tư, chỉ vào được bằng mã.' : 'Gửi mã cho bạn bè, hoặc chờ người bấm Chơi nhanh.'}
+    <Invite code={room.code}/>
+    <p>{room.private ? 'Phòng riêng tư, chỉ vào được bằng link hoặc mã.' : 'Gửi lời mời cho bạn bè, hoặc chờ người bấm Chơi nhanh.'}
       {room.members && ' Chỉ nhận người có tài khoản.'}</p>
     <div className="ship-rules-title"><h2>Luật</h2><span>Đổi được đến khi có đối thủ</span></div>
     <RuleFields rules={room.rules} disabled={busy} onChange={rules=>act('rules',{rules})}/>
@@ -79,6 +78,10 @@ function status(room,offline) {
   if (offline) return 'Mất kết nối, đang thử lại…'
   if (room.phase==='placing') return room.ready[room.seat] ? 'Chờ đối thủ xếp tàu…' : 'Xếp hạm đội của bạn'
   if (room.away) return 'Đối thủ đang mất kết nối…'
+  const {ammo} = room.rules, [mineHit,foeHit] = room.skip || []
+  if (room.mine && ammo) return 'Đến lượt bạn · Còn '+(ammo-room.foe.shots.length)+' viên đạn'
+  if (room.mine && foeHit) return 'Đến lượt bạn · Đối thủ trúng thủy lôi, mất lượt kế'
+  if (!room.mine && mineHit) return 'Bạn trúng thủy lôi: đối thủ được đi thêm một lượt'
   if (room.mine) return room.missed ? 'Đến lượt bạn · Đã hết giờ '+room.missed+'/3 lần' : 'Đến lượt bạn: chọn ô, nhấn lại để bắn'
   return room.bot ? 'Máy đang ngắm…' : 'Chờ đối thủ bắn…'
 }
@@ -161,6 +164,22 @@ export default function ShipGame({player}) {
 
   useEffect(()=>{current.current = seat},[seat])
 
+  // An invitation link goes straight into the room. It stays in the address until a room is entered,
+  // so a guest who has to sign in first is taken there afterwards.
+  const accept = useEffectEvent(()=>{
+    const code = inviteCode()
+    if (!code) return
+    if (!seat) return act('join',{code})
+    history.replaceState(null,'','#/ban-tau')
+    if (seat.code!==code) setError('Bạn đang ở phòng khác. Hãy rời phòng này rồi mở lại link mời.')
+  })
+  useEffect(()=>{
+    accept()
+    const open = () => accept()
+    window.addEventListener('hashchange',open)
+    return ()=>window.removeEventListener('hashchange',open)
+  },[])
+
   async function act(action,body) {
     if (inFlight.current) return
     if (action==='leave' && match?.room.phase==='battle' && !window.confirm('Rời trận sẽ bị tính là thua. Bạn vẫn muốn rời?')) return
@@ -168,7 +187,9 @@ export default function ShipGame({player}) {
     setBusy(true)
     setError('')
     try {
-      if (seat) {
+      const moving = seat && action==='campaign' // On to the next stage in a new room.
+      if (moving) await shipRequest('leave',seat).catch(()=>{})
+      if (seat && !moving) {
         const state = await shipRequest(action,{...seat,...body})
         if (['radar','shield'].includes(body?.skill)) sound.play(body.skill)
         if (action==='leave') return forget()
@@ -179,6 +200,7 @@ export default function ShipGame({player}) {
         const auth = {code:state.code,token:state.token}
         if (computer) state = await shipRequest('bot',{...auth,level:body.level})
         try { sessionStorage.setItem(key,JSON.stringify(auth)) } catch {}
+        if (inviteCode()) history.replaceState(null,'','#/ban-tau')
         setSeat(auth)
         receive(state)
       }
@@ -220,8 +242,10 @@ export default function ShipGame({player}) {
       })}</div>
       <div className="ship-talk">
         {phase!=='done' && <p className="ship-status" role="status">{status(room,offline)}</p>}
+        {room.rules.series>1 && phase!=='done' && <b className="ship-tally" aria-label={'Tỉ số loạt '+room.score.join(' – ')}>{room.score[0]} – {room.score[1]}</b>}
         {!room.bot && !room.left && <EmotePicker send={react}/>}
       </div>
+      {room.campaign>0 && phase!=='done' && <p className="ship-stage"><b>Màn {room.campaign}: {stages[room.campaign-1].name}.</b> {stages[room.campaign-1].text}</p>}
       {error && <p role="alert">{error}</p>}
       {phase==='placing' ? <Placement key={room.round} room={room} deadline={deadline} busy={busy} submit={ships=>act('ready',{ships})}/> :
         <Battle room={room} busy={busy || locked} offline={offline} shell={shell} impact={impact} act={act}/>}

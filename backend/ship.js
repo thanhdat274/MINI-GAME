@@ -1,7 +1,8 @@
 const { randomInt, randomUUID } = require('node:crypto')
-const { bombArea, cellsOf, cleanFleet, cleanRules, computerShot, emotes, fleets, levels, maxEnergy, radarArea, randomFleet, report, skills,
-  startEnergy } = require('../frontend/src/games/ship/rules.mjs')
+const { bombArea, cellsOf, cleanFleet, cleanRules, computerShot, crateEnergy, driftShips, emotes, fleets, hideItems, levels, maxEnergy, radarArea, randomFleet, report, skills,
+  startEnergy, winsNeeded } = require('../frontend/src/games/ship/rules.mjs')
 const { afloat, matchStats, winPoints } = require('../frontend/src/games/ship/progress.mjs')
+const { stageRules, stageStars, stages } = require('../frontend/src/games/ship/campaign.mjs')
 
 const hour = 3600000
 const countdown = 8000
@@ -35,24 +36,41 @@ module.exports = function createShips(db, clock = Date.now) {
   // Grade points and ship colours shown to both players.
   const dress = room => { room.looks = room.players.map(({id})=>scores.look(id)) }
 
+  // The seat that won the whole series. Leaving halfway gives it to the other player.
+  function champion(room) {
+    const score = room.score || [0,0], won = score.findIndex(wins=>wins>=winsNeeded(room.rules))
+    return won>=0 ? won : room.left!==null && (room.rules.series || 1)>1 ? 1-room.left : null
+  }
+
   function finish(room,winner,reason,now) {
     // Leaving before the first shot cancels the match without points.
     if (room.phase==='battle' && ranked(room)) {
       const {size} = room.rules, boards = room.boards.map(board=>report(board,size))
-      room.gains = scores.record(room.round,room.bot ? 'bot' : 'room',room.bot ? room.players.slice(0,1) : room.players,winner,now,
-        winPoints[room.bot ? room.level || 'normal' : 'room'],
+      room.gains = scores.record(room.round,room.campaign ? 'campaign' : room.bot ? 'bot' : 'room',room.bot ? room.players.slice(0,1) : room.players,winner,now,
+        room.campaign ? 0 : winPoints[room.bot ? room.level || 'normal' : 'room'],
         [0,1].map(seat=>({...matchStats(boards[1-seat]),remaining:afloat(boards[seat],size)})))
+      if (room.campaign && winner===0) {
+        room.gains[0].stars = stageStars(afloat(boards[0],size))
+        scores.conquer(room.players[0].id,room.campaign,room.gains[0].stars)
+      }
     } else if (room.phase!=='battle') winner = null
+    room.score ||= [0,0]
+    if (winner!==null) room.score[winner]++
     Object.assign(room,{phase:'done',until:0,winner,reason})
     dress(room)
   }
 
   function begin(room,phase,now) {
     Object.assign(room,{phase,until:now+(phase==='placing' ? placing : countdown),round:randomUUID(),
-      boards:[0,1].map(()=>({ships:null,shots:[],bombs:[],blocks:[],scans:[],shield:false})),turn:0,
-      energy:[startEnergy,startEnergy],used:false,gains:null,missed:[0,0],winner:null,reason:'',again:[],last:null})
+      boards:[0,1].map(()=>({ships:null,shots:[],bombs:[],blocks:[],scans:[],items:[],shield:false})),turn:0,
+      energy:[startEnergy,startEnergy],used:false,skip:[false,false],log:[],storms:0,stormAt:0,gains:null,missed:[0,0],winner:null,reason:'',again:[],last:null})
     dress(room)
     if (room.bot) room.boards[1].ships = randomFleet(room.rules)
+    if (room.campaign) {
+      const {energy=startEnergy,shield=false} = stages[room.campaign-1]
+      room.energy[1] = energy
+      room.boards[1].shield = shield
+    }
   }
 
   function giveTurn(room,seat,now) {
@@ -62,8 +80,21 @@ module.exports = function createShips(db, clock = Date.now) {
     room.botAt = room.bot && seat===1 ? now+900+randomInt(700) : 0
   }
 
+  // A player who struck a mine sits out once, which starts a new turn for the other.
+  function passTurn(room,seat,now) {
+    const next = 1-seat
+    if (!room.skip?.[next]) return giveTurn(room,next,now)
+    room.skip[next] = false
+    room.used = false
+    giveTurn(room,seat,now)
+  }
+
   function startBattle(room,now) {
-    for (const board of room.boards) board.ships ||= randomFleet(room.rules)
+    for (const board of room.boards) {
+      board.ships ||= randomFleet(room.rules)
+      if (room.rules.events) board.items = hideItems(board.ships,room.rules.size)
+    }
+    if (room.rules.events) room.stormAt = 12+randomInt(8)
     room.phase = 'battle'
     giveTurn(room,randomInt(2),now)
   }
@@ -71,8 +102,15 @@ module.exports = function createShips(db, clock = Date.now) {
   const onBoard = (cell,size) => Number.isInteger(cell) && cell>=0 && cell<size*size
   const charge = (room,seat,amount) => { room.energy[seat] = Math.min(maxEnergy,room.energy[seat]+amount) }
 
+  function weather(room) {
+    if (!room.stormAt || room.log.length<room.stormAt) return
+    for (const board of room.boards) board.ships = driftShips(board,room.rules)
+    room.storms++
+    room.stormAt = room.storms<(room.rules.storms || 1) ? room.log.length+10+randomInt(5) : 0
+  }
+
   function shoot(room,seat,cell,now,bomb=false) {
-    const {size,again} = room.rules, target = room.boards[1-seat]
+    const {size,again,ammo} = room.rules, target = room.boards[1-seat]
     if (!onBoard(cell,size)) return false
     const cells = (bomb ? bombArea(cell,size) : [cell]).filter(c=>!target.shots.includes(c))
     if (!cells.length) return false
@@ -83,9 +121,12 @@ module.exports = function createShips(db, clock = Date.now) {
     if (struck.length && target.shield) {
       target.shield = false
       target.blocks.push({at:target.shots.length,cell,bomb})
-      giveTurn(room,1-seat,now)
+      room.log?.push({to:1-seat,cell,blocked:true})
+      weather(room)
+      passTurn(room,seat,now)
       return true
     }
+    room.log?.push({to:1-seat,cell,...(bomb && {count:cells.length})})
     if (bomb) target.bombs.push({at:target.shots.length,cell,count:cells.length})
     // Hits come last, so a bomb that strikes keeps a combo going.
     target.shots.push(...cells.filter(c=>!struck.includes(c)),...struck)
@@ -93,8 +134,17 @@ module.exports = function createShips(db, clock = Date.now) {
       if (!bomb) charge(room,seat,struck.length)
       charge(room,1-seat,sunk.length-before) // Losing a ship helps its owner to come back.
     }
+    for (const item of target.items || []) if (cells.includes(item.cell)) {
+      if (item.kind==='crate') charge(room,seat,crateEnergy)
+      else room.skip[seat] = true
+    }
     if (sunk.length===fleets[size].length) finish(room,seat,'sunk',now)
-    else giveTurn(room,again && struck.length ? seat : 1-seat,now)
+    else if (ammo && seat===0 && target.shots.length>=ammo) finish(room,1,'ammo',now)
+    else {
+      weather(room)
+      if (again && struck.length) giveTurn(room,seat,now)
+      else passTurn(room,seat,now)
+    }
     return true
   }
 
@@ -135,7 +185,7 @@ module.exports = function createShips(db, clock = Date.now) {
       playBot(room,now)
     else if (room.phase==='battle' && room.until && now>=room.until+grace) {
       if (++room.missed[room.turn]>=maxMissed) finish(room,1-room.turn,'timeout',now)
-      else giveTurn(room,1-room.turn,now)
+      else passTurn(room,room.turn,now)
     } else return false
     return true
   }
@@ -143,12 +193,14 @@ module.exports = function createShips(db, clock = Date.now) {
   function view(room,seat,now) {
     const {code,rules,private:hidden,members,names,phase,version,round,turn,missed,winner,reason,again,left,bot} = room
     const looks = [0,1].map(s=>room.looks?.[s] || null)
-    const result = {code,seat,rules,private:hidden,members,names,looks,phase,version,round,bot,level:room.level,
+    const result = {code,seat,rules,private:hidden,members,names,looks,phase,version,round,bot,level:room.level,campaign:room.campaign || 0,
       remaining:room.until ? Math.max(0,room.until-now) : null}
     if (phase==='lobby') return result
-    const foe = room.boards[1-seat], skill = rules.mode==='skill'
+    const foe = room.boards[1-seat], score = room.score || [0,0], best = champion(room), skill = rules.mode==='skill'
     const seen = board => {
       const shown = report(board,rules.size)
+      if (rules.fog && board===foe && phase!=='done') shown.sunk = []
+      if (rules.events) shown.items = (board.items || []).filter(item=>board.shots.includes(item.cell))
       if (!skill) return shown
       const intact = (board.ships || []).flatMap((ship,i)=>cellsOf(ship,fleets[rules.size][i],rules.size)).filter(c=>!board.shots.includes(c))
       // A scan only ever tells how many unhit ship cells its area holds.
@@ -159,6 +211,9 @@ module.exports = function createShips(db, clock = Date.now) {
       mine:turn===seat,missed:missed[seat],last:room.last && {own:room.last.seat===seat,cell:room.last.cell},
       ready:room.boards.map(board=>!!board.ships),
       ...(skill && {energy:[room.energy[seat],room.energy[1-seat]],used:room.used}),
+      ...(rules.events && {skip:[room.skip[seat],room.skip[1-seat]],storms:room.storms}),
+      score:[score[seat],score[1-seat]],champion:best===null ? null : best===seat,
+      ...(phase==='done' && winner!==null && room.log && {history:room.log.map(({to,...strike})=>({own:to===seat,...strike}))}),
       own:{...seen(room.boards[seat]),ships:room.boards[seat].ships},
       // Unsunk enemy ships must never leave the server before the match ends.
       foe:{...seen(foe),ships:phase==='done' && winner!==null ? foe.ships : null},
@@ -175,14 +230,17 @@ module.exports = function createShips(db, clock = Date.now) {
       room.names.push(player.name)
       room.tokens.push(token)
       room.seen = room.tokens.map(()=>now)
-      if (room.tokens.length===2) begin(room,'countdown',now)
+      if (room.campaign) {
+        room.names.push(stages[room.campaign-1].foe)
+        begin(room,'placing',now)
+      } else if (room.tokens.length===2) begin(room,'countdown',now)
       dress(room)
       room.version++
       save(room,now)
       return [{...view(room,room.tokens.length-1,now),token}]
     }
 
-    if (['create','quick','join'].includes(action)) {
+    if (['create','quick','join','campaign'].includes(action)) {
       if (action==='join') {
         const room = read(body.code,now)
         if (!room) return fail('Không tìm thấy phòng. Kiểm tra lại mã.',404)
@@ -190,7 +248,10 @@ module.exports = function createShips(db, clock = Date.now) {
         if (room.members && !isMember) return fail('Phòng này chỉ nhận người chơi có tài khoản.')
         return enter(room)
       }
-      const rules = cleanRules(body.rules), members = body.members===true
+      const {stage} = body, solo = action==='campaign'
+      if (solo && (!Number.isInteger(stage) || !stages[stage-1] || (stage>1 && !scores.campaign(player.id).some(s=>s.stage===stage-1))))
+        return fail('Bạn chưa mở màn này.')
+      const rules = solo ? stageRules(stage) : cleanRules(body.rules), members = !solo && body.members===true
       if (!rules) return fail('Luật chơi không hợp lệ.',400)
       if (members && !isMember) return fail('Hãy đăng nhập để tạo phòng chặn vãng lai.')
       if (action==='quick') {
@@ -204,7 +265,8 @@ module.exports = function createShips(db, clock = Date.now) {
       let code
       do { code = String(randomInt(100000,1000000)) } while (read(code,now))
       return enter({code,rules,members,private:action==='create' && body.private===true,phase:'lobby',until:0,version:0,
-        players:[],names:[],tokens:[],seen:[],left:null,bot:false,botAt:0,again:[]})
+        players:[],names:[],tokens:[],seen:[],left:null,bot:solo,botAt:0,again:[],
+        score:[0,0],...(solo && {campaign:stage,level:stages[stage-1].level})})
     }
 
     const room = read(body.code,now)
@@ -271,7 +333,10 @@ module.exports = function createShips(db, clock = Date.now) {
       else if (!room.again.includes(seat)) {
         changed = true
         room.again.push(seat)
-        if (room.bot || room.again.length===2) begin(room,'placing',now)
+        if (room.bot || room.again.length===2) {
+          if (champion(room)!==null) room.score = [0,0]
+          begin(room,'placing',now)
+        }
       }
     } else if (action!=='state') return fail('Yêu cầu không hợp lệ.',400)
 
@@ -291,7 +356,7 @@ module.exports = function createShips(db, clock = Date.now) {
     if (action==='profile') return send(scores.profile(id,clock()))
     if (action==='skin') return scores.wear(id,body.skin) ? send(scores.profile(id,clock())) : send({error:'Bạn chưa mở khóa màu tàu này.'},409)
     let player
-    if (['create','quick','join'].includes(action)) {
+    if (['create','quick','join','campaign'].includes(action)) {
       if (body.type!==(member ? 'user' : 'guest')) return send({error:'Phiên đã thay đổi. Hãy tải lại trang.'},409)
       const name = member || (typeof body.name==='string' && body.name.trim())
       if (!name || name.length>20) return send({error:'Tên người chơi không hợp lệ.'},400)

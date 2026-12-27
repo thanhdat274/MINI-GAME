@@ -29,10 +29,19 @@ export function land(shown,next,shot) {
   const shots = next[side].shots.slice(0,before.shots.length+(shot.count || 1))
   const hits = next[side].hits.filter(cell=>shots.includes(cell))
   const sunk = next[side].sunk.filter(ship=>cellsOf(ship,fleets[size][ship.index],size).every(cell=>shots.includes(cell)))
-  const ships = sunk.filter(ship=>!before.sunk.some(old=>old.index===ship.index))
-  const struck = shots.slice(before.shots.length).filter(cell=>hits.includes(cell))
+  const fresh = shots.slice(before.shots.length), {items} = next[side]
+  const ships = sunk.filter(ship=>cellsOf(ship,fleets[size][ship.index],size).some(cell=>fresh.includes(cell)))
+  const struck = fresh.filter(cell=>hits.includes(cell))
   let combo = 0
   while (combo<shots.length && hits.includes(shots.at(-1-combo))) combo++
-  return {room:{...shown,[side]:{...before,shots,hits,sunk},last:shot},
-    impact:{...shot,combo,struck,ships,kind:ships.length ? 'sunk' : combo ? 'hit' : 'miss'}}
+  return {room:{...shown,[side]:{...before,shots,hits,sunk,...(items && {items:items.filter(item=>shots.includes(item.cell))})},last:shot},
+    impact:{...shot,combo,found:(items || []).filter(item=>fresh.includes(item.cell)),struck,ships,kind:ships.length ? 'sunk' : combo ? 'hit' : 'miss'}}
+}
+
+// A finished match after its first `count` strikes, with both fleets shown.
+export function rewind(room,count) {
+  const empty = side => ({...room[side],shots:[],hits:[],sunk:[],blocks:[],scans:[],...(room[side].items && {items:[]})})
+  let state = {room:{...room,own:empty('own'),foe:empty('foe'),last:null},impact:null}
+  for (const strike of room.history.slice(0,count)) state = land(state.room,room,strike)
+  return state
 }
