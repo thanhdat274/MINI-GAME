@@ -44,7 +44,18 @@ const extra = [
   // People, feelings & school
   'cô giáo','thầy giáo','bạn thân','đồng nghiệp','hàng xóm','khách hàng','người thân','trẻ em',
   'bài tập','bài giảng','giáo án','học bổng','tốt nghiệp','khai giảng','bế giảng','ngoại khóa',
-  'dễ thương','xinh đẹp','thân thiện','nhiệt tình','tử tế','kiên nhẫn','tự tin','biết ơn'
+  'dễ thương','xinh đẹp','thân thiện','nhiệt tình','tử tế','kiên nhẫn','tự tin','biết ơn',
+  // Modern street food, tech/work & fun everyday Vietnamese pack
+  'nem nướng','nem chua','nem rán','xôi xéo','xôi gấc','mì cay','mì quảng','hủ tiếu',
+  'gà rán','gà nướng','bò né','bò kho','cá viên','ốc luộc','ốc hương','bánh khọt',
+  'bánh giò','bánh tiêu','bánh tét','bánh ướt','bánh đúc','bánh hỏi','bánh lọt','bánh bèo',
+  'trà tắc','trà gừng','chè bưởi','chè đậu','chè khúc','sữa đậu','sữa đặc','nước sâm',
+  'cục sạc','ốp lưng','dây sạc','bộ nhớ','băng thông','tải về','đăng nhập','đăng xuất',
+  'đăng ký','bình luận','chia sẻ','theo dõi','yêu thích','lưu trữ','sao lưu','cập nhật',
+  'tăng ca','họp nhóm','xả hơi','nghỉ phép','đi làm','về quê','ra trường','lên lớp',
+  'chốt đơn','cà khịa','cháy phố','đi bão','phá đảo','trùm cuối','đồng đội','xu hướng',
+  'tâm sự','hẹn hò','tỏ tình','chia tay','cưới hỏi','tụ tập','quẩy lên','vui tính',
+  'khó tính','hài hước','lầy lội','duyên dáng','cá tính','năng động','sáng suốt','tỉnh táo'
 ]
 const words = new Set([...source,...extra].filter(w=>/^[a-zà-ỹđ]+ [a-zà-ỹđ]+$/u.test(w) && w===w.toLowerCase()).map(normalize))
 function validSyllable(value) {

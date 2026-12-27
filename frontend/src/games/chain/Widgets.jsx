@@ -27,7 +27,7 @@ function Message({event,players,lexicon,latest,mine=0,vi=false}) {
   const {seat,number,word,reason,eliminated,bonus,tag,healed,rerolledBy}=event
   const player=players[seat]
   const label = rerolledBy != null ? (players[rerolledBy]?.label || 'Người chơi') + ' · 🎲 Đổi từ' : (player?.label || 'Từ mới')
-  return <div style={tint(seat)} className={'word-message'+(seat===mine?' own':'')+(seat===-1?' system':'')+(latest?' fresh':'')}>
+  return <div style={tint(seat)} className={'word-message'+(seat===mine?' own':'')+(seat===-1?' system':'')+(latest?' fresh':'')+(healed?' healed':'')}>
     <Avatar seat={seat}/>
     <div className="word-bubble">
       <div className="word-by"><strong>{label}</strong>{number && <b>#{number}</b>}</div>

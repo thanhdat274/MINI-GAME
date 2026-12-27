@@ -53,14 +53,45 @@ function viBotWord(match, difficulty = 'normal') {
   return viChoose(viDict, [...match.used], difficulty) || null
 }
 
-let cached
+let cached, audioCtx
+
+function playFx(type, enabled) {
+  if (!enabled || typeof window === 'undefined') return
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext
+    if (!Ctx) return
+    if (!audioCtx) audioCtx = new Ctx()
+    if (audioCtx.state === 'suspended') audioCtx.resume()
+    const now = audioCtx.currentTime
+    const tone = (freq, start, dur, gain = 0.08, wave = 'sine', endFreq) => {
+      const osc = audioCtx.createOscillator()
+      const g = audioCtx.createGain()
+      osc.type = wave
+      osc.frequency.setValueAtTime(freq, start)
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, start + dur)
+      g.gain.setValueAtTime(gain, start)
+      g.gain.exponentialRampToValueAtTime(0.001, start + dur)
+      osc.connect(g).connect(audioCtx.destination)
+      osc.start(start)
+      osc.stop(start + dur)
+    }
+    if (type === 'tick') tone(700, now, 0.045, 0.055, 'triangle')
+    else if (type === 'pop') tone(320, now, 0.08, 0.08, 'sine', 640)
+    else if (type === 'chime') {
+      tone(523.25, now, 0.11, 0.07, 'triangle')
+      tone(659.25, now + 0.07, 0.12, 0.07, 'triangle')
+      tone(783.99, now + 0.14, 0.16, 0.08, 'triangle')
+    }
+  } catch {}
+}
 
 function Summary({game,replay,exit,payload}) {
   const ref=useRef(null)
   useEffect(()=>{ref.current.showModal()},[])
   const winner=game.players[game.winner]
-  return <dialog ref={ref} className="chain-end" onCancel={exit} aria-label="Kết quả Nối từ">
+  return <dialog ref={ref} className={'chain-end'+(winner.bot?'':' human-win')} onCancel={exit} aria-label="Kết quả Nối từ">
     <small>★ KẾT QUẢ</small>
+    {!winner.bot && <div className="win-sparkles" aria-hidden="true">✨ 🎉 ✨</div>}
     <h2>{winner.label} thắng!</h2>
     {game.players.map((p,i)=><div className="end-row" key={i} style={tint(i)}>
       <Avatar seat={i}/><strong>{p.label}</strong><b>{p.score} từ · {p.points ?? p.score}đ{p.bestStreak >= 3 ? ` · 🔥${p.bestStreak}` : ''}</b>
@@ -86,21 +117,26 @@ export default function Chain({player}) {
   const [seed,setSeed] = useState('')
   const [limit,setLimit] = useState(15)
   const [difficulty,setDifficulty] = useState('normal')
+  const [speedUp,setSpeedUp] = useState(true)
+  const [survival,setSurvival] = useState(false)
   const [game,setGame] = useState(null)
   const [draft,setDraft] = useState('')
   const [error,setError] = useState('')
   const [hint,setHint] = useState('')
+  const [shake,setShake] = useState(false)
   const [speedNotice,setSpeedNotice] = useState('')
   const [turnSec,setTurnSec] = useState(15)
   const [deadline,setDeadline] = useState(0)
   const [ms,setMs] = useState(0)
   const input=useRef(null)
   const feed=useRef(null)
+  const lastTick=useRef(0)
   const sound=useGameSounds('words:sound',files)
   const vi = lang === 'vi'
+  const startLives = survival ? 1 : 2
   const players=game?.players || Array.from({length:count},(_,i)=>({
     label:i===0?(local?player.name:'Bạn'):local?guests[i-1].trim() || 'Người '+(i+1):bots[i-1],
-    name:i===0?player.name:local?guests[i-1].trim() || 'Người '+(i+1):bots[i-1],bot:i>0&&!local,lives:2,score:0
+    name:i===0?player.name:local?guests[i-1].trim() || 'Người '+(i+1):bots[i-1],bot:i>0&&!local,lives:startLives,maxLives:startLives,score:0
   }))
   const active=game && game.winner===null
   const seat=game?.turn ?? 0
@@ -127,13 +163,14 @@ export default function Chain({player}) {
   }
 
   function change(next) {
-    const nextSec = turnLimit(limit, next.chainStreak || 0)
-    const prevSec = game ? turnLimit(limit, game.chainStreak || 0) : limit
-    setSpeedNotice(next.chainStreak > 0 && nextSec < prevSec ? `⚡ Tăng tốc: còn ${nextSec}s/lượt!` : '')
+    const nextSec = speedUp ? turnLimit(limit, next.chainStreak || 0) : limit
+    const prevSec = game && speedUp ? turnLimit(limit, game.chainStreak || 0) : limit
+    setSpeedNotice(speedUp && next.chainStreak > 0 && nextSec < prevSec ? `⚡ Tăng tốc: còn ${nextSec}s/lượt!` : '')
     setTurnSec(nextSec)
     setGame(next)
     setDeadline(Date.now()+nextSec*1000)
     setMs(nextSec*1000)
+    lastTick.current = 0
     setDraft('')
     setError('')
     setHint('')
@@ -149,14 +186,21 @@ export default function Chain({player}) {
     if (sound.enabled) sound.prepare()
     const pool = vi ? openingVi : openingEn
     const starter = game ? pick(pool.filter(w=>w!==game.events[0].word)) : pick(pool)
-    change(createMatch(players, starter))
+    change(createMatch(players, starter, startLives))
   }
 
   function move(answer,reason) {
     if (!active) return
     const next=advance(game,lexicon,answer,reason,vi ? viRules : undefined)
     if (next.winner!==null) sound.play(players[next.winner].bot?'loss':'victory')
-    else sound.play(answer?'matchTone':'miss')
+    else {
+      sound.play(answer?'matchTone':'miss')
+      if (answer) {
+        const latestEv = next.events.at(-1)
+        const mover = next.players[game.turn]
+        if (latestEv?.healed || (mover && mover.streak >= 3)) playFx('chime', sound.enabled)
+      }
+    }
     change(next)
   }
 
@@ -167,6 +211,13 @@ export default function Chain({player}) {
     const interval=setInterval(()=>{
       const left=Math.max(0,deadline-Date.now())
       setMs(left)
+      if (!current.bot && left > 0 && left <= 5000) {
+        const sec = Math.ceil(left / 1000)
+        if (sec !== lastTick.current) {
+          lastTick.current = sec
+          playFx('tick', sound.enabled)
+        }
+      }
       if (!left) {
         clearInterval(interval)
         expire()
@@ -191,6 +242,11 @@ export default function Chain({player}) {
     if (feed.current) feed.current.scrollTop=feed.current.scrollHeight
   },[game,draft])
 
+  function triggerShake() {
+    setShake(false)
+    requestAnimationFrame(() => setShake(true))
+  }
+
   function submit(e) {
     e.preventDefault()
     if (!active || current.bot || Date.now()>=deadline) return
@@ -199,6 +255,7 @@ export default function Chain({player}) {
       if (result.error) {
         setError(result.error)
         sound.play('miss')
+        triggerShake()
         input.current?.select()
         return
       }
@@ -210,6 +267,7 @@ export default function Chain({player}) {
     if (message) {
       setError(message)
       sound.play('miss')
+      triggerShake()
       input.current?.select()
       return
     }
@@ -231,6 +289,7 @@ export default function Chain({player}) {
     }
     setHint(clue)
     setError('')
+    playFx('pop', sound.enabled)
     setGame(g => ({...g, players: g.players.map((p,i) => i === seat ? {...p, hints: p.hints - 1} : p)}))
     input.current?.focus({preventScroll:true})
   }
@@ -239,7 +298,7 @@ export default function Chain({player}) {
     if (!active || current.bot || !current.rerolls) return
     const next = reroll(game, lexicon, vi ? viRules : undefined)
     if (next === game) return
-    sound.play('matchTone')
+    playFx('pop', sound.enabled)
     change(next)
   }
 
@@ -262,7 +321,7 @@ export default function Chain({player}) {
     <div className="word-seats" style={{'--count':count}}>
       {players.map((p,i)=><div key={i} style={tint(i)} className={'word-seat'+(!p.lives?' out':'')+(game && i===seat?' playing':'')}>
         <Avatar seat={i}/>
-        <div><strong>{p.name}{p.streak >= 2 && <em className="streak-pill">🔥x{p.streak}</em>}</strong><div>{p.lives ? <>{p.score} từ <span>{'♥'.repeat(p.lives)}</span>{'♡'.repeat((p.maxLives ?? 2)-p.lives)}</> : 'Rời ván'}</div></div>
+        <div><strong>{p.name}{p.streak >= 2 && <em className="streak-pill">🔥x{p.streak}</em>}</strong><div>{p.lives ? <>{p.score} từ <span>{'♥'.repeat(p.lives)}</span>{'♡'.repeat(Math.max(0,(p.maxLives ?? startLives)-p.lives))}</> : 'Rời ván'}</div></div>
       </div>)}
     </div>
     <div ref={feed} className="word-feed" role="log" aria-label="Lịch sử nối từ">
@@ -274,7 +333,7 @@ export default function Chain({player}) {
           <div className="word-by"><strong>{current.label}</strong><b>⌛ {Math.ceil(ms/1000)}s</b></div>
           {vi ? <div className="vi-phrase">{prompt} <span>{draft || '…'}</span></div> :
             <Tiles word={draft || prompt} highlight={!draft}/>}
-          <div className="chain-time"><i style={{width:(ms/(turnSec*10))+'%',background:ms<5000?'#c92e52':'#7444eb'}}/></div>
+          <div className="chain-time"><i style={{width:(ms/(turnSec*10))+'%',background:ms<5000?'#c92e52':ms<8000?'#e69500':'#7444eb'}}/></div>
         </div>
       </div>}
     </div>
@@ -300,6 +359,10 @@ export default function Chain({player}) {
         </select></label>}
         <button type="button" className="gold-button" onClick={start}>▶ Bắt đầu</button>
       </div>
+      <div className="chain-toggles">
+        <label className="chain-toggle"><input type="checkbox" checked={speedUp} onChange={e=>setSpeedUp(e.target.checked)}/><span>⚡ Tăng tốc</span></label>
+        <label className="chain-toggle"><input type="checkbox" checked={survival} onChange={e=>setSurvival(e.target.checked)}/><span>💀 Sinh tồn (1 tim)</span></label>
+      </div>
       {local && <div className="chain-guests">{guests.slice(0,count-1).map((value,i)=>
         <input key={i} aria-label={'Tên người '+(i+2)} placeholder={'Người '+(i+2)} value={value} maxLength={20}
           onChange={e=>{setError('');setGuests(guests.map((v,j)=>i===j?e.target.value:v))}}/>)}</div>}
@@ -312,7 +375,7 @@ export default function Chain({player}) {
       {speedNotice && <div className="speed-banner" role="status">{speedNotice}</div>}
       <div role="status">{current.bot ? current.name+' đang nghĩ…' : error || hint || (vi ? current.label+' · Nối sau tiếng “'+prompt+'”' : current.label+' · Nhập từ bắt đầu bằng '+prompt.toUpperCase())}</div>
       <div className="entry-row">
-        <input ref={input} className={vi ? 'vi-input' : ''} aria-label={vi ? 'Tiếng nối tiếp' : 'Từ tiếng Anh'}
+        <input ref={input} className={(vi ? 'vi-input' : '') + (shake ? ' shake' : '')} onAnimationEnd={()=>setShake(false)} aria-label={vi ? 'Tiếng nối tiếp' : 'Từ tiếng Anh'}
           placeholder={vi ? prompt+' …' : prompt.toUpperCase()+'…'} value={draft} maxLength={vi ? 28 : 16}
           autoComplete="off" autoCapitalize="off" spellCheck={false} disabled={current.bot}
           onChange={e=>{setDraft(vi ? e.target.value : e.target.value.trim());setError('')}}/>

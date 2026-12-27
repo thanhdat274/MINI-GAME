@@ -68,7 +68,7 @@ bái biệt bái chổi kim kiến lĩnh môn mạng phục tướng tạ tổ v
 bám sát trụ víu
 bán buôn chác chạy chịu cân công cấp cất cầu cửa danh diện dâm dạ dạo dẫn hoa hàng hạ hầu hớt khai khoán khuyên kính kết lẻ lỗ manh mình mạ mạng mặt mớ nguyệt niên non nước rao rong rẻ sỉ tháo thân thấm thế trú tống tử viên vàm vốn xon xác xới đoạn đảo đắt độ đợ đứng đứt ảnh
 báng bổ nhạo
-bánh bao bàng bèo bìa bò bẻ bỏng canh chay chè chưng chả cuốn cóc cắt cốm dẻo dừa dự gai gio giò giầy gối gỗ hơi hỏi in kem khoai khoái khách khúc khảo kẹo kẹp lái lốp mì mướt mật ngọt nhãn nhúng nướng nậm nếp phồng phở qui quy quẩy quế ram rán răng rế rợm sắn sắt sữa thuẫn thánh thạch tiêu tro trái tráng trôi trớn tày tây tét tôm tẻ tổ vo vít vẽ xe xèo xốp ít ú đa đai đà đúc đậu ướt ếch ỷ
+bánh bao bàng bèo bìa bò bẻ bỏng canh chay chè chưng chả cuốn cóc cắt cốm dẻo dừa dự gai gio giò giầy gối gỗ hơi hỏi in kem khoai khoái khách khúc khảo khọt kẹo kẹp lái lọt lốp mì mướt mật ngọt nhãn nhúng nướng nậm nếp phồng phở qui quy quẩy quế ram rán răng rế rợm sắn sắt sữa thuẫn thánh thạch tiêu tro trái tráng trôi trớn tày tây tét tôm tẻ tổ vo vít vẽ xe xèo xốp ít ú đa đai đà đúc đậu ướt ếch ỷ
 báo an bổ bờm chí chương cáo cô công cừu danh giá giới gấm hiếu hiệu hại hỉ hỷ liếp mộng oán phục quán quốc tang thù thức tin tiệp tuyết tường tử vụ xuân yên ân đáp đền động ơn ảnh ứng
 bát bít bảo bội bửu chậu chữ cú cổ diện dật giác giới gọt hương họ két mẫu ngát ngô ngôn nháo nhã phương phẩm phố quái sành sách sắt sứ sừng tiên tiết tiền tiễu trân trận tuần văn vạn vị âm ăn đàn đĩa
 báu ngọc vật
@@ -104,7 +104,7 @@ bính boong
 bíp tết
 bít bưng cốt họng miệng rít tất đốc
 bíu bo díu
-bò bún càng cạp cắt dái lan lê lạc mộng nái sát sữa thịt toài tót tơ u vẽ xạ
+bò bún càng cạp cắt dái kho lan lê lạc mộng nái né sát sữa thịt toài tót tơ u vẽ xạ
 bòi chuông ngòi
 bòm bòm
 bòn bon chài của hòn mót nhặt rút đãi
@@ -136,7 +136,7 @@ búp bê măng phê đa
 bút bi chiến chì chổi cứ danh dạ giá hiệu hoa kí lông lục lực máy mặc nghiên ngỗng pháp phớt son sắt tháp thần trận tích điện đàm
 băm băm bổ viên vằm
 băn khoăn
-băng bó băng ca chuyền chừng cướp cầu dính giá gầu hoại huyết hà hình hồ kinh lăn nguyên ngàn ngọc nhân nhóm nhạc nâng phiến rung sơn tang tay thạch treo tréo tuyết tâm tích túp tải tấm từ xích xăng âm đai điểm đạn đảo
+băng bó băng ca chuyền chừng cướp cầu dính giá gầu hoại huyết hà hình hồ kinh lăn nguyên ngàn ngọc nhân nhóm nhạc nâng phiến rung sơn tang tay thông thạch treo tréo tuyết tâm tích túp tải tấm từ xích xăng âm đai điểm đạn đảo
 bĩ cực thái vận
 bĩnh bụng
 bĩu môi
@@ -399,14 +399,14 @@ chánh cung hội sứ trương tổng án
 cháo bẹ bồi canh hoa kê lão lòng lú quẩy rau thí ám
 chát chúa lè ngấm xít
 cháu chắt dâu họ ngoại nhà nội ruột rể
-cháy bùng bỏng chợ cạnh lụi nắng rụm rực sém trụi túi đen
+cháy bùng bỏng chợ cạnh lụi nắng phố rụm rực sém trụi túi đen
 châm biếm bẩm chích chước chọc cứu hương ngôn
 chân bì bụng chim chiêm châu chính chó chúa chạy chất chấu chỉ dung giò giả gỗ hàng hương không khớp kiềng kính lí lông lý lưng mày mây mạ nhái nhân như nhện nâng phương què quê quì quỳ ruộng răng rết sào sóng tay thành thân thật thực trong truyền trắng trời tu tài tâm tình tính tóc tướng tượng tẩy voi váy vây vạc vị vịt xác ý đất đầu đế đều đốt
 châng hẩng
 châu báu chấu lệ lị lục lụy lỵ mai mục ngọc phê quận sa thành thổ trần úy đáo
 chây lười ì
 chão chuộc chàng
-chè bánh búp bạng bồm chén cốm he hương hạt hẻ hột kho khoai khô lam lá mạn ngô nhãn nụ sen thái tàu tươi xanh đen đường
+chè bánh búp bưởi bạng bồm chén cốm he hương hạt hẻ hột kho khoai khô khúc lam lá mạn ngô nhãn nụ sen thái tàu tươi xanh đen đường đậu
 chèm bẹp nhèm
 chèn bẩy lấn ngoẻn nhẹt ép
 chèo bánh bẻo chẹo chống hoa kéo lái mũi ngọn nà phách queo quế vẻo đò đốc
@@ -555,7 +555,7 @@ chỏng chơ gọng kềnh lỏn vó
 chốc chốc lát lở mép mòng nữa đà đầu
 chối bay băng bỏ cãi kệ lời quanh tai từ xác
 chống báng chèo chế chếnh chọi chỏi càn cãi cự gậy gỉ hao hạn lao lò lại nhiễu nôn nạng nạnh nắng nẹ phá rường sét tay trả tăng va viêm án úng đau đông đũa đảng đối đỡ ẩm ồn
-chốt giữ
+chốt giữ đơn
 chồi ghép gốc mầm quế rễ sương đót
 chồm chỗm chộp dậy hổm hỗm
 chồn bay chân hôi lòng mướp mực đèn
@@ -625,7 +625,7 @@ cành chiết cơi cạch cạnh ghép giâm hoa là lá nhánh xuân
 cào bằng cào cấu
 càu cạu nhàu
 cày bừa cạy cấy cục dầm máy mò ngang ngâm ngả ngầm nỏ rang rập vỡ úp đảo ải ấp
-cá biệt bò bơn bạc bẹ bống bỗng bột bớp chai chim chiên chuối chuồn chày chát cháy chép chình chó chạch chẻng chẽm chọi cóc cúi căng cơm cược cấn cờ diếc dưa giếc giống gáy gỗ hanh he heo hét hẻn hố hồi hồng hộp kho khô kim kiếm kìm kình leo linh liệt lon lóc lúi lăng lạc lầm lẹp lẻ lịch lồng mè mòi mó mú măng mương mại mập mắm mối ngão ngạnh ngần ngừ ngựa nheo nhám nhâm nhân nhét nhồng nhụ nóc nước nược nục phèn quả rô rầu rựa song sơn sấu sặt sộp thia thiều thiểu thu thèn thể thủ tra tràu trác trê trích trôi trảnh trắm trổng tuyết tính tói tầm voi vàng vược vẹt vền vụn ông úc đao đuối đé đối đồng độ
+cá biệt bò bơn bạc bẹ bống bỗng bột bớp chai chim chiên chuối chuồn chày chát cháy chép chình chó chạch chẻng chẽm chọi cóc cúi căng cơm cược cấn cờ diếc dưa giếc giống gáy gỗ hanh he heo hét hẻn hố hồi hồng hộp kho khô kim kiếm kìm kình leo linh liệt lon lóc lúi lăng lạc lầm lẹp lẻ lịch lồng mè mòi mó mú măng mương mại mập mắm mối ngão ngạnh ngần ngừ ngựa nheo nhám nhâm nhân nhét nhồng nhụ nóc nước nược nục phèn quả rô rầu rựa song sơn sấu sặt sộp thia thiều thiểu thu thèn thể thủ tra tràu trác trê trích trôi trảnh trắm trổng tuyết tính tói tầm viên voi vàng vược vẹt vền vụn ông úc đao đuối đé đối đồng độ
 các bin bà hạ ngài tông vị ông
 cách biệt bức chức cú diễn li luật ly mạng mệnh ngôn nhiệt nhật quãng rách thủy thức trí trở tân vời xa âm điện điệu đoạn đều
 cái bang ghẻ giấm gì họ rụp thế trò đã đồ
@@ -786,7 +786,7 @@ cởi bỏ lốt mở truồng trần
 cỡn cờ
 cợt ghẹo nhả nhợt
 cụ bà bị cố cựa già kị lớn ngoại nhà non nội thể tượng ông
-cục bộ cưng cằn cục cựa diện kịch mịch ngoại phó súc thế thịt trưởng tác tính
+cục bộ cưng cằn cục cựa diện kịch mịch ngoại phó súc sạc thế thịt trưởng tác tính
 cụm nhọt từ
 cụng li đầu
 cụp tai đuôi
@@ -867,7 +867,7 @@ dâm bôn bụt dấp dật dục họa loạn ngôn phu phụ thư tà từ yê
 dân binh biểu bẹp ca chài chính chúng chủ cày công cư cử doanh dã dấn dụng gian khí luật làng lập lực nghèo nguyện phong phu phòng phố quyền quân quê quốc sinh số sự thanh thân thường thầy thợ trí trị tuyển tâm tình túy tộc viện vận vệ vọng y ý đen đinh ước
 dâng công hiến sao
 dâu bể con da gia rượu ta tây tằm
-dây buộc bọc chun chuyền chão chằng cung cáp cát câu cót cương duyên dính dù dưa dướng dẫn dọi dợ gai giày gió guồi gắm kẽm leo loan luột lèo lưng muống mát mũi mật mực nguội nhảy nhợ néo nói nóng nịt nọc oan pha phơi rút rợ sống thanh thiều thun thép thắm thắng tiếu trần trời tóc uyên xích óng đeo điện đài đàn đất
+dây buộc bọc chun chuyền chão chằng cung cáp cát câu cót cương duyên dính dù dưa dướng dẫn dọi dợ gai giày gió guồi gắm kẽm leo loan luột lèo lưng muống mát mũi mật mực nguội nhảy nhợ néo nói nóng nịt nọc oan pha phơi rút rợ sạc sống thanh thiều thun thép thắm thắng tiếu trần trời tóc uyên xích óng đeo điện đài đàn đất
 dã ca chiến cầm dượi dề hạc lã lả man ngoại sử thú thự tràng tâm vị xử đề
 dãi dầu dằng màu nắng rớt thẻ
 dãn nở
@@ -1150,7 +1150,7 @@ gom góp
 goòng bằng
 guốc chẵn kinh lẻ võng điếu
 guồng máy
-gà chọi con cát cỏ cồ dờ giò gà gáp gáy gô gưỡng gật hoa kiến lôi mái mèn mờ nhật nòi nước nổ pha phi phèn quay qué ri rốt rừng sao sếu sống thiến tiền trống tây tơ tần tồ vịt xiêm ác đá đồng
+gà chọi con cát cỏ cồ dờ giò gà gáp gáy gô gưỡng gật hoa kiến lôi mái mèn mờ nhật nòi nước nướng nổ pha phi phèn quay qué ri rán rốt rừng sao sếu sống thiến tiền trống tây tơ tần tồ vịt xiêm ác đá đồng
 gài bẫy giấm mắm
 gàn dở gàn quải
 gào mên rít rú thét
@@ -1470,7 +1470,7 @@ họ hiếu hàng hỉ mạc ngoại nội tộc đương đạo
 họa ba báo bản chăng có công căn gia hoằn hình khi là may mi pháp phúc phước phẩm sĩ sư thất tiết vần vận âm đồ
 học bạ bổng bộ chính chế cụ giả giới gạo hiệu hàm hành hỏi khóa kì kỳ lóm lại lệch lỏm lực mót nghiệp niên phiệt phong phái phí phần phẩm quan sinh sĩ thuyết thuật thức trình trò tập tủ viên việc viện vấn vần vẹt vị vụ xá ôn điền đòi đường
 họng cối cột súng
-họp báo chợ hành mặt
+họp báo chợ hành mặt nhóm
 hỏa bài canh châm châu công hoạn hồng hổ khí kế luyện lò lực mai mù ngục pháo sơn tai thang thiêu thuyền thực tinh tiễn tuyến táng tốc xa điểm đàn
 hỏi bài cung dò dồn gạn han mượn nhỏ nợ thi thăm tra tội vặn vợ
 hỏn hẻn
@@ -2271,7 +2271,7 @@ mét hệ khối me vuông
 mê cung cuồng gái hoảng hoặc hồn li loạn ly lộ man muội mê mải mẩn mệt mộng ngủ say sách sảng thích tân tín tít tơi ám đạo đắm đồ
 mên mến
 mênh mang mông
-mì chính dẹt hột que sợi thánh ống
+mì cay chính dẹt hột que quảng sợi thánh ống
 mìn lõm muỗi
 mình mẩy vàng
 mía chi de gốc lam lau lùi tơ đỏ
@@ -2436,7 +2436,7 @@ nanh móng nọc sấu vuốt ác
 nao lòng nao núng nức
 nay kính mai thư
 ne nét
-nem bì chua chạo nép rán
+nem bì chua chạo nép nướng rán
 nen nét
 neo bấn người túng đơn
 nga hoàng mi truật văn
@@ -2968,7 +2968,7 @@ nơi nao nơi nới
 nơm nớp
 nưng niu
 nương bóng cậy long mình mạ nhẹ nhờ náu nương rẫy tay theo thân tử tựa
-nước bài bí bóng bọt cam canh chanh chè chín chạt chấm cái cất cốt cờ cứng da dãi dùng dương dừa giải gạo hai hoa hàng hãm khoáng kiệu loạn lã lèo lên lũ lạnh lọc lớn lợ lửa miếng màu máy mây mía mô mũi mưa mắm mắt mặn mẹ mềm ngoài ngầm ngọt nhà non nôi nặng phép ròng rông rút rặc sơn sạch thuốc thánh thải thủy tiểu trà trước trắng tóc vàng vôi vối xuýt xuống xáo xốt ép ót ăn đá đái đôi đại độc đời đứng ốc ối
+nước bài bí bóng bọt cam canh chanh chè chín chạt chấm cái cất cốt cờ cứng da dãi dùng dương dừa giải gạo hai hoa hàng hãm khoáng kiệu loạn lã lèo lên lũ lạnh lọc lớn lợ lửa miếng màu máy mây mía mô mũi mưa mắm mắt mặn mẹ mềm ngoài ngầm ngọt nhà non nôi nặng phép ròng rông rút rặc sâm sơn sạch thuốc thánh thải thủy tiểu trà trước trắng tóc vàng vôi vối xuýt xuống xáo xốt ép ót ăn đá đái đôi đại độc đời đứng ốc ối
 nướng lụi trui
 nườm nượp
 nạ dòng
@@ -3100,7 +3100,7 @@ phung phá phí phúng
 phàm dân là lệ nhân phu trần tục ăn
 phàn nàn
 phành phạch
-phá bĩnh bỏ cách cỗ của dải gia giá giải giới hoang hoại hoẵng hại hỏng hủy lưới lệ ngang nghiệp ngầm ngục nương nước phách quấy rào rối sản sập tan thai thế thối trinh trận tán tân vây vỡ xa xang án đám đề
+phá bĩnh bỏ cách cỗ của dải gia giá giải giới hoang hoại hoẵng hại hỏng hủy lưới lệ ngang nghiệp ngầm ngục nương nước phách quấy rào rối sản sập tan thai thế thối trinh trận tán tân vây vỡ xa xang án đám đảo đề
 phác họa thảo thực tính đồ
 phách lác lối trăng tấu
 phái bộ hệ lai sinh thuốc viên yếu đoàn đẹp
@@ -3276,6 +3276,7 @@ quần anh bò chúng cư cộc cụt hôn hệ hồng hội hợp lót lạc ma
 quầy quả quầy quẫy quậy
 quẩn nghĩ quanh
 quẩng mỡ
+quẩy lên
 quẫn bách trí
 quận ba bảy bốn chín chúa công hai huyện lị mười năm sáu trưởng tám tư vương đoàn ủy
 quật cường khởi ngã quật
@@ -3313,7 +3314,7 @@ quỳnh bôi dao lam tương
 quỵ lụy
 quỷ biện kế quyệt quái sứ thuật thần
 quỹ tích đen đạo
-ra bài bảng bộ chiều chừng công da dáng giêng gu gì hiệu hè hồn khơi kiểu lò lòng lệnh miệng màu mắt mặt mồm ngôi người nhẽ oai phá phết quân rià ràn ràng rìa rả sao sức tai tay tro trò trận tuồng tòa tết viện vào vẻ ý đa đi điều đám đời ơn
+ra bài bảng bộ chiều chừng công da dáng giêng gu gì hiệu hè hồn khơi kiểu lò lòng lệnh miệng màu mắt mặt mồm ngôi người nhẽ oai phá phết quân rià ràn ràng rìa rả sao sức tai tay tro trò trường trận tuồng tòa tết viện vào vẻ ý đa đi điều đám đời ơn
 ram rám ráp
 ran ran rát
 rang rảng
@@ -3523,7 +3524,7 @@ sam sưa
 san bằng hô lấp nhuận phẳng sát sẻ đàn định ủi
 sang canh chấn cát hèn hình mạn ngang nhượng năm sáng sảng số sổ sứ sửa tai tay tháng tiểu trang trọng tên đoạt độc
 sanh sánh thành
-sao biển băng bản bằng cho chép chế chổi chụp cờ hôm hỏa không kim lãng lục mai mà mộc nhãng nên nỡ phỏng sa sao thế thổ thủy truyền tua tẩm vàng vậy đang đành
+sao biển băng bản bằng cho chép chế chổi chụp cờ hôm hỏa không kim lãng lưu lục mai mà mộc nhãng nên nỡ phỏng sa sao thế thổ thủy truyền tua tẩm vàng vậy đang đành
 sau chót cùng hết lưng này nữa ra rốt sau trước xưa đây đó
 say khướt máu mèm mèềm mê mềm nhè nắng rượu sóng sưa thuốc xỉn đắm
 se lòng lạnh mình môi se sua sắt sẻ sẽ thắt
@@ -4075,7 +4076,7 @@ truyền bá bảo cảm dẫn giáo giống hình khẩu kiếp kì kỳ lệnh
 truyện cười cổ dài kí ký ngắn nôm phim thơ tranh vừa
 truân chiên chuyên
 truất ngôi phế quyền
-trà chanh lá mi sữa trộn đào đá
+trà chanh gừng lá mi sữa trộn tắc đào đá
 trài trại
 tràn lan ngập trề đầy
 tràng cửu giang hạt kì kỉ nhạc quy sinh thi thiên thành thạch
@@ -4122,7 +4123,7 @@ trôn kim ốc
 trông chờ chừng coi cậy lại mong ngóng nhờ nom thấy vào vời đợi
 trù bị dập hoạch khoản liệu mưu mật phú trừ tính úm định ẻo
 trùi trũi trụi
-trùm chăn lớp lợp sỏ trụp
+trùm chăn cuối lớp lợp sỏ trụp
 trùng chuông cỏ cửu dương hợp khơi lê lắp lặp máu môi mắt ngôn ngũ phùng phương roi rận tang thập triềng trình trùng trục tu tảo tố vi vây xoắn điệp
 trú binh chân dân dạ ngụ phòng quán quân sở ẩn
 trúc bâu chỉ côn lịch mai nhào nhự sênh ti trắc đào đổ
@@ -4327,7 +4328,7 @@ túng bấn kiết nhiên quẫn sử thiếu thế đói
 túp lều
 túy lúy tâm ông
 tăm bông dạng hơi tiếng tích tắp tối
-tăng bo bội chúng cường gia già giá giảm hoạt lữ lực nhạy ni phòng sinh sê sản sức thu tiến tiết trưởng trọng tả tốc viện âm đồ
+tăng bo bội ca chúng cường gia già giá giảm hoạt lữ lực nhạy ni phòng sinh sê sản sức thu tiến tiết trưởng trọng tả tốc viện âm đồ
 tĩnh dưỡng học lặng mạc mạch mịch thổ trí tâm túc tại tịch tọa từ vật điện đàn
 tơ cảm duyên gốc huyết hào hồng liễu lòng lụa màng mành mơ rung rưng tình tóc tưởng tằm vò vương đào đồng
 tơi bời tả tới xốp
@@ -4355,7 +4356,7 @@ tạo dựng hình hóa lập sĩ thành tác vật
 tạp chí chất chủng dề dịch giao hóa hôn khuẩn ký kĩ loạn nham nhạp phẩm sử thu thuế trở tụng văn vụ âm ăn
 tạt tai
 tả biên chân cảnh dực hữu khuynh ngạn thực tuyền tình tơi đạo
-tải ba thương trọng điện
+tải ba thương trọng về điện
 tản bộ cư mác mát mạn văn
 tảng lờ sáng tảng
 tảo hôn mộ thanh trừ tần
@@ -4959,7 +4960,7 @@ yểu tướng tử điệu
 đem lòng mình sang theo thân về đầu
 đen bạc giòn hắc kịt lánh láy nghịt ngòm nhánh nhèm nhẻm nhức rấp rầm sì sạm sịt thui trũi tối đen đét đúa đỏ đủi
 đeo bám phiền sầu đai đuổi đẳng
-đi biệt buôn bộ bụi chân chơi chợ cày cầu củi dạo dọc giải hơi hầu học họp khách khỏi kiết kiện kèm làm lên lính lò lại lị mai nghề nghỉ ngoài nào nằm nữa phu qua ra rong rẫy rỏn rừng rửa sau sát sâu sông sứ theo thi thôi thú thăm thẳng tiêu tiểu tong trưa tu tua tuần táo tây tù tơ tướt tả tắt tới vào vòng văng vắng về xin đong đày đái đêm đôi đường đạo đất đầu đồng đời đứng đứt ỉa ở
+đi biệt buôn bão bộ bụi chân chơi chợ cày cầu củi dạo dọc giải hơi hầu học họp khách khỏi kiết kiện kèm làm lên lính lò lại lị mai nghề nghỉ ngoài nào nằm nữa phu qua ra rong rẫy rỏn rừng rửa sau sát sâu sông sứ theo thi thôi thú thăm thẳng tiêu tiểu tong trưa tu tua tuần táo tây tù tơ tướt tả tắt tới vào vòng văng vắng về xin đong đày đái đêm đôi đường đạo đất đầu đồng đời đứng đứt ỉa ở
 đinh ba bạ bầu chốt cúc dép ghim giày guốc huyền hương khuy lăng mũ ninh râu rệp tai thuyền tráng trống tán vít đang điền đỉa ấn ốc
 điên bái cuồng dại khùng loạn rồ tiết điên điển đảo đầu
 điêu bạc khắc linh luyện ngoa ngoan toa trá trác tàn xảo ác đứng
@@ -5066,7 +5067,7 @@ yểu tướng tử điệu
 đúng giờ hướng hạn hẹn lí lúc mức mực tuổi với đắn
 đút lót nút thỏm tiền túi tỏm
 đăm chiêu đăm đắm
-đăng bạ cai hỏa khoa kiểm kí ký lâm lính nạp quang san tiêu trình tải đài đàn đó đường đắng đối đồ
+đăng bạ cai hỏa khoa kiểm kí ký lâm lính nhập nạp quang san tiêu trình tải xuất đài đàn đó đường đắng đối đồ
 đĩ bợm già miệng mốc rạc thõa thỏa trai tính điếm đượi đực
 đĩa bay bát cứng hát mềm từ đèn
 đĩnh đạc
@@ -5267,11 +5268,11 @@ yểu tướng tử điệu
 ỏm tỏi
 ỏn thót ẻn
 ỏng bụng ảnh ẹo
-ốc ao biêu bươu gai hương làn lồi nhồi sao sên sạo vặn đá đảo
+ốc ao biêu bươu gai hương luộc làn lồi nhồi sao sên sạo vặn đá đảo
 ối chà chào dào
 ốm nghén nhom nhách o xác yếu đau đòn
 ống bút bơ bơm chân chỉ dây dòm dẫn gió hút khí khói kính lao lông lệnh lồng máng nghe nghiệm ngoáy nhòm nhổ nói phóng quyển quần suốt sáo súc tay thuốc thổi thở thụt thử tiêm tiền trúm trắm tuýp vôi vố xoắn xả xối điếu đái đót
-ốp lát lép rộp đồng
+ốp lát lép lưng rộp đồng
 ốt dột
 ồ ạt ề ồ
 ồi ồi
