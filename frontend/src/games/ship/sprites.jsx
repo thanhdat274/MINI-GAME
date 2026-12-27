@@ -35,14 +35,14 @@ const designs = [
     <path fill="#201d35" d={box([[17,2,17,4]])}/><path fill="#b9c6d0" d={box([[18,2,15,3]])}/><path fill="#57caff" d={box([[28,3,3,1]])}/>
   </>},
   {length:4,hull:[2,13,15,2],color:'#f2bd2c',light:'#ffe88a',deck:<>
-    <path fill="#a87312" d={box([[6,5,12,1],[5,10,14,1],[44,5,10,1],[44,10,10,1]])}/>
-    <path fill="#d99c1b" d={box([[21,3,20,10]])}/>{gun(7)}{bridge(24,13)}{gun(41)}
+    <path fill="#0004" d={box([[6,5,12,1],[5,10,14,1],[44,5,10,1],[44,10,10,1]])}/>
+    <path fill="#0002" d={box([[21,3,20,10]])}/>{gun(7)}{bridge(24,13)}{gun(41)}
   </>},
   {length:3,hull:[2,13,13,2],color:'#f0587c',light:'#ff9fb3',deck:<>
     {gun(4)}{bridge(18,11)}<path fill="#3a4854" d={box([[11,12,3,1],[31,11,6,1]])}/>{gun(30)}
   </>},
   {length:3,hull:[3,12,6,7],color:'#38325f',light:'#7467ad',deck:<>
-    <path fill="#262145" d={box([[2,2,3,12],[8,8,30,1]])}/><path fill="#5d6c78" d={box([[21,5,11,6]])}/>
+    <path fill="#0005" d={box([[2,2,3,12],[8,8,30,1]])}/><path fill="#5d6c78" d={box([[21,5,11,6]])}/>
     <path fill="#201d35" d={box([[23,6,7,4]])}/><path fill="#b9c6d0" d={box([[27,7,2,1]])}/>
   </>},
   {length:2,hull:[3,12,9,1],color:'#2fae83',light:'#83edbd',deck:<>
@@ -50,8 +50,18 @@ const designs = [
   </>}
 ]
 
-export function Ship({kind,down,look=''}) {
-  const {length,hull:[top,bottom,bow,stern],color,light,deck} = designs[kind]
+// Hull and highlight colours for each kind of ship. The classic colours are part of the designs.
+const paints = {
+  navy:[['#5c7391','#b5c7dc'],['#7d93ac','#d0ddea'],['#47617f','#9db5cf'],['#2f4159','#6f8aa8'],['#6c8f9c','#bcd8e0']],
+  sunset:[['#d9486e','#ff9db0'],['#f28a3c','#ffd09a'],['#b33f8c','#ee9bd2'],['#6a3275','#b57ac0'],['#f2b441','#ffe6a3']],
+  candy:[['#ff8fc0','#ffd4e7'],['#6fcff0','#ccf2ff'],['#b58cf5','#e6d6ff'],['#ff7a8a','#ffc6cc'],['#7fdcae','#d2f8e4']],
+  night:[['#2b2750','#7444eb'],['#33305c','#57caff'],['#2b2750','#ff6484'],['#1d1a38','#83edbd'],['#33305c','#ffda50']],
+  gold:[['#e0a81e','#fff0a8'],['#f0c040','#fff6cc'],['#cf9416','#ffe07a'],['#a8740f','#f3c64f'],['#f5cf5c','#fffbe0']]
+}
+
+export function Ship({kind,down,look='',skin}) {
+  const {length,hull:[top,bottom,bow,stern],deck} = designs[kind]
+  const [color,light] = paints[skin]?.[kind] || [designs[kind].color,designs[kind].light]
   const rows = hull(length,top,bottom,bow,stern), long = length*16
   return <svg className={'ship-sprite '+look} viewBox={down ? `0 0 16 ${long}` : `0 0 ${long} 16`} shapeRendering="crispEdges" aria-hidden="true">
     <g transform={down ? `translate(0 ${long}) rotate(-90)` : undefined}>
@@ -83,6 +93,11 @@ export const Boom = () => <svg viewBox="0 0 16 16" shapeRendering="crispEdges" a
   <path fill="#201d35" d={box([[5,0,6,16],[0,5,16,6],[2,2,12,12]])}/>
   <path fill="#ff6484" d={box([[6,1,4,14],[1,6,14,4],[3,3,10,10]])}/>
   <path fill="#ffda50" d={box([[6,3,4,10],[3,6,10,4],[5,5,6,6]])}/><path fill="#fff" d={box([[6,6,4,4]])}/>
+</svg>
+
+export const Guard = () => <svg viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">
+  <path fill="#201d35" d="M2 2h12v7h-1v2h-2v2H9v1H7v-1H5v-2H3V9H2z"/><path fill="#57caff" d="M3 3h10v6h-1v1h-2v2H8v1H7v-1H6v-2H4V9H3z"/>
+  <path fill="#fff" d="M4 4h3v5H4z"/>
 </svg>
 
 export function Avatar({name,bot}) {

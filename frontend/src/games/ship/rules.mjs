@@ -1,11 +1,18 @@
 export const fleets = {8:[4,3,3,2], 10:[5,4,3,3,2]}
 export const limits = [0,10,20,30,60]
-export const defaults = {size:10,limit:30,again:true,touch:false}
+export const modes = ['classic','skill']
+export const defaults = {mode:'classic',size:10,limit:30,again:true,touch:false}
+export const levels = {easy:'Dễ',normal:'Vừa',hard:'Khó'}
+
+// Skill mode: hits earn energy, one skill may be used per turn.
+export const skills = {radar:{name:'Radar',cost:2},shield:{name:'Khiên',cost:3},bomb:{name:'Bom',cost:4}}
+export const startEnergy = 1
+export const maxEnergy = 6
 
 export function cleanRules(value) {
-  const {size,limit,again,touch} = value || {}
-  if (!Object.hasOwn(fleets,size) || !limits.includes(limit) || typeof again!=='boolean' || typeof touch!=='boolean') return null
-  return {size:Number(size),limit,again,touch}
+  const {mode='classic',size,limit,again,touch} = value || {}
+  if (!modes.includes(mode) || !Object.hasOwn(fleets,size) || !limits.includes(limit) || typeof again!=='boolean' || typeof touch!=='boolean') return null
+  return {mode,size:Number(size),limit,again,touch}
 }
 
 // A ship is {at,down}: its top or left cell, and whether it runs downwards.
@@ -80,7 +87,17 @@ export function report({ships,shots},size) {
   }
 }
 
-export function computerShot({shots,hits,sunk},{size,touch}) {
+// The 3×3 radar area, moved inwards at the edges.
+export function radarArea(cell,size) {
+  const inside = value => Math.max(1,Math.min(size-2,value))
+  return [...around([inside(Math.floor(cell/size))*size+inside(cell%size)],size)]
+}
+export function bombArea(cell,size) {
+  const x = cell%size
+  return [cell,cell-size,cell+size,x>0 ? cell-1 : -1,x<size-1 ? cell+1 : -1].filter(c=>c>=0 && c<size*size)
+}
+
+export function computerShot({shots,hits,sunk},{size,touch},level='normal') {
   const blocked = new Set(shots.filter(shot=>!hits.includes(shot)))
   for (const ship of sunk) {
     const cells = cellsOf(ship,fleets[size][ship.index],size)
@@ -98,8 +115,11 @@ export function computerShot({shots,hits,sunk},{size,touch}) {
     }
   })
   const options = score.map((value,cell)=>({value,cell})).filter(o=>!shots.includes(o.cell)).sort((a,b)=>b.value-a.value)
+  const slip = {easy:[.8,.65],normal:[.3,.2],hard:[0,0]}[level][burning.size ? 1 : 0]
+  if (Math.random()<slip) return pick(options).cell
   if (burning.size) return options[0].cell
-  // Search loosely until something is hit, so the computer stays beatable.
+  if (level==='hard') return pick(options.filter(o=>o.value>=options[0].value*.92)).cell
+  // The middle level searches loosely until something is hit.
   const likely = options.filter(o=>o.value>0)
   return pick(likely.slice(0,Math.max(6,Math.ceil(likely.length/3)))).cell
 }

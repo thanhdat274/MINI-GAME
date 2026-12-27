@@ -1,11 +1,12 @@
 import React, { useState } from 'react'
 import { read, save } from '../../storage'
-import { cleanRules, defaults, limits } from './rules.mjs'
+import { cleanRules, defaults, levels, limits } from './rules.mjs'
 import { Ship } from './sprites'
 import Ranking from './Ranking'
+import Profile from './Profile'
 
 const limitName = limit => !limit ? 'Không giới hạn' : limit===60 ? '1 phút' : limit+' giây'
-export const describe = rules => [rules.size+'×'+rules.size,limitName(rules.limit),rules.again ? 'Trúng bắn tiếp' : 'Mỗi lượt một phát',
+export const describe = rules => [rules.mode==='skill' ? 'Kỹ năng' : 'Cổ điển',rules.size+'×'+rules.size,limitName(rules.limit),rules.again ? 'Trúng bắn tiếp' : 'Mỗi lượt một phát',
   rules.touch ? 'Tàu được chạm nhau' : 'Tàu không chạm nhau'].join(' · ')
 
 function Toggle({label,value,onChange,disabled}) {
@@ -17,6 +18,12 @@ function Toggle({label,value,onChange,disabled}) {
 export function RuleFields({rules,onChange,disabled}) {
   const set = change => onChange({...rules,...change})
   return <fieldset disabled={disabled}>
+    <label className="ship-row">Chế độ
+      <select value={rules.mode || 'classic'} onChange={e=>set({mode:e.target.value})}>
+        <option value="classic">Cổ điển</option><option value="skill">Kỹ năng</option>
+      </select>
+    </label>
+    {rules.mode==='skill' && <p>Bắn trúng để tích năng lượng, rồi dùng radar, khiên hoặc bom.</p>}
     <label className="ship-row">Kích thước bàn
       <select value={rules.size} onChange={e=>set({size:+e.target.value})}>
         {[8,10].map(n=><option key={n} value={n}>{n}×{n}</option>)}
@@ -32,6 +39,13 @@ export function RuleFields({rules,onChange,disabled}) {
   </fieldset>
 }
 
+export function BotLevels({busy,start}) {
+  return <div className="ship-bots"><h2>Đấu với máy</h2>
+    <div className="ship-actions">{Object.entries(levels).map(([level,name])=>
+      <button key={level} disabled={busy} onClick={()=>start(level)}>{name}</button>)}</div>
+  </div>
+}
+
 function savedRules() {
   try { return cleanRules(JSON.parse(read('ship:rules'))) || defaults } catch { return defaults }
 }
@@ -45,6 +59,7 @@ export default function Setup({player,busy,error,act}) {
   const options = {rules,members,private:hidden}
   return <section className="ship-panel" aria-labelledby="ship-title">
     <div className="ship-panel-title"><div><Ship kind={2}/></div><h1 id="ship-title">Bắn tàu</h1></div>
+    <Profile/>
     <Toggle label="Phòng riêng tư" value={hidden} onChange={setHidden}/>
     <Toggle label="Chặn vãng lai" value={members} onChange={setMembers} disabled={guest}/>
     <p>{guest ? 'Đăng nhập ở góc trên để dùng Chặn vãng lai.' : 'Chặn vãng lai: chỉ người có tài khoản vào được.'}</p>
@@ -54,8 +69,8 @@ export default function Setup({player,busy,error,act}) {
       <button disabled={busy} onClick={()=>act('quick',options)}>Chơi nhanh</button>
       <button disabled={busy} className="main" onClick={()=>act('create',options)}>Tạo phòng</button>
     </div>
-    <p>Chơi nhanh ưu tiên phòng cùng luật, nếu không có sẽ vào phòng công khai khác.</p>
-    <button className="wide" disabled={busy} onClick={()=>act('computer',options)}>Đấu với máy</button>
+    <p>Chơi nhanh tìm phòng cùng chế độ, ưu tiên phòng cùng luật.</p>
+    <BotLevels busy={busy} start={level=>act('computer',{...options,level})}/>
     <form onSubmit={e=>{e.preventDefault();act('join',{code})}}>
       <input aria-label="Mã phòng" inputMode="numeric" required pattern="[0-9]{6}" placeholder="Mã phòng 6 số" value={code}
         onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))}/>

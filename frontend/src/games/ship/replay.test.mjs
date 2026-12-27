@@ -13,7 +13,7 @@ test('shots replay one at a time with combo and sinking',()=>{
   const kinds = []
   for (let shot;(shot=nextShot(shown,next));) {
     const result = land(shown,next,shot)
-    kinds.push([result.impact.cell,result.impact.kind,result.impact.combo,result.impact.ship?.index ?? null])
+    kinds.push([result.impact.cell,result.impact.kind,result.impact.combo,result.impact.ships[0]?.index ?? null])
     shown = result.room
     assert.equal(shown.mine,true)
   }
@@ -27,9 +27,23 @@ test('the side of the latest shot is replayed last',()=>{
 })
 
 test('a miss resets the combo; other rounds and phases are not replayed',()=>{
-  assert.deepEqual(land(room([],[0]),room([],[0,99]),{own:false,cell:99}).impact,{own:false,cell:99,combo:0,kind:'miss',ship:null})
+  assert.deepEqual(land(room([],[0]),room([],[0,99]),{own:false,cell:99}).impact,{own:false,cell:99,combo:0,kind:'miss',struck:[],ships:[]})
   assert.equal(nextShot(room([],[]),room([],[1],{round:'other'})),null)
   assert.equal(nextShot(room([],[],{phase:'done'}),room([],[1])),null)
   assert.equal(nextShot(null,room([],[1])),null)
   assert.equal(nextShot(room([],[1]),room([],[1],{phase:'done'})),null)
+})
+
+test('a bomb lands as one strike and a shield block is replayed before later shots',()=>{
+  const start = {bombs:[],blocks:[]}
+  let shown = room([],[]), next = room([],[79,70,90,80,81,99],{last:{own:false,cell:99}})
+  Object.assign(shown.foe,start)
+  Object.assign(next.foe,{bombs:[{at:0,cell:80,count:5}],blocks:[{at:5,cell:40}]})
+  const seen = []
+  for (let shot;(shot=nextShot(shown,next));) {
+    const result = land(shown,next,shot)
+    seen.push([result.impact.cell,result.impact.kind,result.impact.struck.length])
+    shown = result.room
+  }
+  assert.deepEqual(seen,[[80,'sunk',2],[40,'shield',0],[99,'miss',0]])
 })

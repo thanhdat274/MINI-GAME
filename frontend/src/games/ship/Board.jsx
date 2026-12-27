@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { cellsOf, fleets } from './rules.mjs'
-import { Boom, Fire, Ship, Splash, kindOf, shipName } from './sprites'
+import { bombArea, cellsOf, fleets, radarArea } from './rules.mjs'
+import { Boom, Fire, Guard, Ship, Splash, kindOf, shipName } from './sprites'
 
 export function place(at,down,length,size) {
   const unit = 100/size
@@ -20,39 +20,44 @@ const water = 'url("data:image/svg+xml,'+encodeURIComponent(
   patches(34,'#7bcbed',10,6)+patches(30,'#a4e2f9',9,5)+patches(30,'#7bcbed',4,2)+patches(38,'#ffffff',2,1)+'</svg>')+'")'
 
 // Shells come from the other board: beside it on wide screens, above or below it on phones.
-function Shell({own,cell,size}) {
+function Shell({own,cell,size,count,blocked}) {
   const column = cell%size, row = Math.floor(cell/size)
-  return <div className="ship-spot ship-shell" style={{...place(cell,false,1,size),
+  return <div className={'ship-spot ship-shell'+(count ? ' bomb' : '')} style={{...place(cell,false,1,size),
     '--across':own ? -column-3 : size-column+2,'--along':own ? -row-3 : size-row+2}}><i/></div>
 }
 
-function Impact({impact:{own,cell,kind,combo,ship},size}) {
+function Impact({impact:{own,cell,kind,combo,ships,struck},size}) {
   const row = Math.floor(cell/size), unit = 100/size
-  const cells = ship ? cellsOf(ship,fleets[size][ship.index],size) : kind==='hit' ? [cell] : []
+  const cells = [...new Set([...ships.flatMap(ship=>cellsOf(ship,fleets[size][ship.index],size)),...struck])]
+  const sunk = ships.map(ship=>shipName(ship.index,size)).join(' và ')
+  const note = kind==='shield' ? own ? 'Khiên của bạn đã chặn!' : 'Khiên đối thủ đã chặn!' :
+    sunk && (own ? sunk+' của bạn đã chìm!' : 'Đã hạ '+sunk+'!')
   return <>
     {cells.map((c,i)=><div key={c} className="ship-spot ship-boom" style={{...place(c,false,1,size),'--delay':i*90+'ms'}}><Boom/></div>)}
     {combo>1 && <b className="ship-combo" style={{left:Math.max(20,Math.min(80,(cell%size+.5)*unit))+'%',
       top:(row ? row-.6 : row+1.6)*unit+'%'}}>Combo ×{combo}</b>}
-    {ship && <strong className="ship-sunk" role="status" style={{top:row<size/2 ? '72%' : '28%'}}>
-      {own ? shipName(ship.index,size)+' của bạn đã chìm!' : 'Đã hạ '+shipName(ship.index,size)+'!'}</strong>}
+    {kind==='shield' && <div className="ship-spot ship-guard" style={place(cell,false,1,size)}><Guard/></div>}
+    {note && <strong className="ship-sunk" role="status" style={{top:row<size/2 ? '72%' : '28%'}}>{note}</strong>}
   </>
 }
 
-export default function Board({size,label,report,ships=[],last,shell,impact,onShot,disabled,children}) {
+export default function Board({size,label,report,ships=[],last,shell,impact,onShot,disabled,tool,skin,children}) {
   const sunk = report?.sunk || []
   const drawn = ships.map((ship,index)=>({...ship,index})).filter(ship=>!sunk.some(s=>s.index===ship.index))
   const name = cell => 'Hàng '+(Math.floor(cell/size)+1)+', cột '+(cell%size+1)
   const board = useRef(null)
   // The first press aims, a second press on the same cell fires.
   const [aim,setAim] = useState(-1)
-  useEffect(()=>{if (disabled) setAim(-1)},[disabled])
+  useEffect(()=>{setAim(-1)},[disabled,tool])
+  const aimed = aim<0 ? [] : tool==='radar' ? radarArea(aim,size) : tool==='bomb' ? bombArea(aim,size) : [aim]
+  const blocked = (report?.blocks || []).filter(b=>!b.bomb && !report.shots.includes(b.cell)).map(b=>b.cell)
   function press(cell) {
     if (cell!==aim) return setAim(cell)
     setAim(-1)
     onShot(cell)
   }
   useEffect(()=>{
-    if (!impact || impact.kind==='miss' || matchMedia('(prefers-reduced-motion:reduce)').matches) return
+    if (!impact || ['miss','shield'].includes(impact.kind) || matchMedia('(prefers-reduced-motion:reduce)').matches) return
     const far = impact.kind==='sunk' ? 7 : 3
     board.current.animate([0,-1,.8,-.6,.4,0].map((x,i)=>({transform:`translate(${x*far}px,${(i%2 ? .5 : -.4)*x*far}px)`})),
       {duration:impact.kind==='sunk' ? 480 : 240})
@@ -62,16 +67,22 @@ export default function Board({size,label,report,ships=[],last,shell,impact,onSh
     {[...drawn,...sunk].map(ship=>{
       const wreck = sunk.includes(ship)
       return <div key={ship.index} className="ship-spot" style={place(ship.at,ship.down,fleets[size][ship.index],size)}>
-        <Ship kind={kindOf(ship.index,size)} down={ship.down} look={wreck ? 'wreck' : onShot ? 'ghost' : ''}/>
+        <Ship kind={kindOf(ship.index,size)} skin={skin} down={ship.down} look={wreck ? 'wreck' : onShot ? 'ghost' : ''}/>
       </div>
     })}
     {report?.shots.map(cell=><div key={cell} className="ship-spot mark" style={place(cell,false,1,size)}>
       {report.hits.includes(cell) ? <Fire/> : <Splash/>}
     </div>)}
+    {[...new Set(blocked)].map(cell=><div key={'b'+cell} className="ship-spot blocked" style={place(cell,false,1,size)}><Guard/></div>)}
+    {[...new Map(report?.scans?.map(scan=>[scan.cell,scan])).values()].map(({cell,left})=>{
+      const area = place(radarArea(cell,size)[0],false,3,size)
+      return <div key={'r'+cell} className={'ship-spot ship-scan'+(left ? '' : ' empty')} style={{...area,height:area.width}}
+        role="img" aria-label={'Radar: vùng quanh '+name(cell).toLowerCase()+' còn '+left+' ô tàu'}><b>{left}</b></div>
+    })}
     {last>=0 && <div key={'last'+last} className="ship-spot latest" style={place(last,false,1,size)}/>}
     {onShot && <div className="ship-cells">{Array.from({length:size*size},(_,cell)=>{
       const shot = report.shots.includes(cell)
-      return <button key={cell} disabled={disabled || shot} className={cell===aim ? 'aimed' : ''} onClick={()=>press(cell)}
+      return <button key={cell} disabled={disabled || (shot && !tool)} className={cell===aim ? 'aimed' : aimed.includes(cell) ? 'in-reach' : ''} onClick={()=>press(cell)}
         aria-label={name(cell)+(cell===aim ? ', đang ngắm, nhấn lại để bắn' : shot ? report.hits.includes(cell) ? ', trúng' : ', trượt' : '')}/>
     })}</div>}
     {shell && <Shell key={shell.id} {...shell} size={size}/>}

@@ -52,5 +52,5 @@ test('computer finishes every fleet, never repeats a shot and follows hits',()=>
       board.shots.push(shot)
     }
   }
-  assert.ok([45,54,56,65].includes(computerShot({shots:[55],hits:[55],sunk:[]},defaults)))
+  assert.ok([45,54,56,65].includes(computerShot({shots:[55],hits:[55],sunk:[]},defaults,'hard')))
 })

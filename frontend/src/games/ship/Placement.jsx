@@ -9,7 +9,7 @@ export default function Placement({room,deadline,busy,submit}) {
   const [drag,setDrag] = useState(null)
   const area = useRef(null)
   const pointer = useRef(null)
-  const locked = room.ready[room.seat]
+  const locked = room.ready[room.seat], skin = room.looks?.[room.seat]?.skin
   const expire = useEffectEvent(()=>{if (!locked) submit(ships)})
   useEffect(()=>{
     if (locked) return
@@ -72,14 +72,14 @@ export default function Placement({room,deadline,busy,submit}) {
 
   return <div className="ship-placing">
     <div ref={area} className="ship-area">
-      <Board size={size} label="Hạm đội của bạn" ships={locked ? room.own.ships : []}>
+      <Board size={size} label="Hạm đội của bạn" skin={skin} ships={locked ? room.own.ships : []}>
         {drag && cellsOf(drag.ship,fleets[size][drag.index],size) && <div className={'ship-spot drop'+(drag.valid ? '' : ' invalid')}
           style={place(drag.ship.at,drag.ship.down,fleets[size][drag.index],size)}/>}
         {!locked && ships.map((ship,index)=><button key={index} className={'ship-spot movable'+(drag?.index===index ? ' held' : '')}
           aria-label={shipName(index,size)+', hàng '+(Math.floor(ship.at/size)+1)+', cột '+(ship.at%size+1)+(ship.down ? ', dọc' : ', ngang')}
           style={place(...(drag?.index===index ? [drag.ship.at,drag.ship.down] : [ship.at,ship.down]),fleets[size][index],size)}
           onPointerDown={e=>press(e,index)} onPointerMove={move} onPointerUp={release} onPointerCancel={cancel} onKeyDown={e=>key(e,index)}>
-          <Ship kind={kindOf(index,size)} down={ship.down}/>
+          <Ship kind={kindOf(index,size)} skin={skin} down={ship.down}/>
         </button>)}
       </Board>
     </div>

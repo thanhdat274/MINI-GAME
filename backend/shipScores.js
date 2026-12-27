@@ -1,3 +1,5 @@
+const { dayOf, dayStart, gradeOf, missionsOf, skins, weekStart } = require('../frontend/src/games/ship/progress.mjs')
+
 module.exports = function createScores(db) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS ship_scores (
@@ -6,23 +8,70 @@ module.exports = function createScores(db) {
       finished INTEGER NOT NULL, PRIMARY KEY(game,player)
     );
     CREATE INDEX IF NOT EXISTS ship_mode_player ON ship_scores(mode,player);
+    CREATE INDEX IF NOT EXISTS ship_player ON ship_scores(player,finished);
+    CREATE TABLE IF NOT EXISTS ship_stars (
+      player TEXT NOT NULL, day INTEGER NOT NULL, mission TEXT NOT NULL, PRIMARY KEY(player,day,mission)
+    );
+    CREATE TABLE IF NOT EXISTS ship_skins (player TEXT PRIMARY KEY, skin TEXT NOT NULL);
   `)
-  const add = db.prepare('INSERT OR IGNORE INTO ship_scores VALUES(?,?,?,?,?,?)')
+  // Matches saved before statistics existed keep their 3 points per win.
+  const columns = db.prepare('PRAGMA table_info(ship_scores)').all().map(column=>column.name)
+  if (!columns.includes('points')) db.exec(`BEGIN;
+    ${['points','shots','hits','sunk','combo','remaining'].map(name=>`ALTER TABLE ship_scores ADD COLUMN ${name} INTEGER NOT NULL DEFAULT 0;`).join('')}
+    UPDATE ship_scores SET points=won*3; COMMIT;`)
+
+  const add = db.prepare(`INSERT OR IGNORE INTO ship_scores(game,player,name,mode,won,finished,points,shots,hits,sunk,combo,remaining)
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
   const ranking = db.prepare(`
     WITH stats AS (
-      SELECT player, name, count(*) AS games, sum(won) AS wins, sum(1-won) AS losses, max(rowid) AS latest
-      FROM ship_scores WHERE mode=? GROUP BY player
+      SELECT player, name, count(*) AS games, sum(won) AS wins, sum(1-won) AS losses, sum(points) AS points, max(rowid) AS latest
+      FROM ship_scores WHERE mode=? AND finished>=? GROUP BY player
     ), ranked AS (
-      SELECT name, player=? AS mine, player NOT LIKE 'user:%' AS guest, games, wins, losses, wins*3 AS points,
-        rank() OVER (ORDER BY wins DESC,losses) AS position
+      SELECT player, name, player=? AS mine, player NOT LIKE 'user:%' AS guest, games, wins, losses, points,
+        rank() OVER (ORDER BY points DESC,losses) AS position
       FROM stats
     )
-    SELECT * FROM ranked WHERE position<=10 OR mine ORDER BY position,name
+    SELECT name, mine, guest, games, wins, losses, points, position,
+      (SELECT sum(points) FROM ship_scores s WHERE s.player=ranked.player) AS career
+    FROM ranked WHERE position<=10 OR mine ORDER BY position,name
   `)
+  const career = db.prepare('SELECT coalesce(sum(points),0) AS n FROM ship_scores WHERE player=?')
+  const today = db.prepare('SELECT * FROM ship_scores WHERE player=? AND finished>=?')
+  const stars = db.prepare('SELECT count(*) AS n FROM ship_stars WHERE player=?')
+  const earned = db.prepare('SELECT mission FROM ship_stars WHERE player=? AND day=?')
+  const award = db.prepare('INSERT OR IGNORE INTO ship_stars VALUES(?,?,?)')
+  const worn = db.prepare('SELECT skin FROM ship_skins WHERE player=?')
+  const wear = db.prepare('INSERT INTO ship_skins VALUES(?,?) ON CONFLICT(player) DO UPDATE SET skin=excluded.skin')
+
+  const look = player => ({points:career.get(player).n,skin:worn.get(player)?.skin || 'classic'})
+  const progress = (player,now) => {
+    const rows = today.all(player,dayStart(now))
+    return missionsOf(dayOf(now)).map(({key,label,goal,value})=>({key,label,goal,value:Math.min(goal,value(rows))}))
+  }
+
   return {
-    record(game,mode,players,winner,time) {
-      players.forEach(({id,name},seat)=>add.run(game,id,name,mode,Number(seat===winner),time))
+    look,
+    // Returns what each player gained, in the same order as `players`.
+    record(game,mode,players,winner,time,points,stats) {
+      return players.map(({id,name},seat)=>{
+        const won = seat===winner, s = stats[seat], before = career.get(id).n
+        if (!add.run(game,id,name,mode,Number(won),time,won ? points : 0,s.shots,s.hits,s.sunk,s.combo,s.remaining).changes) return null
+        const missions = progress(id,time).filter(m=>m.value>=m.goal && award.run(id,dayOf(time),m.key).changes).map(m=>m.key)
+        const after = career.get(id).n
+        return {points:after-before,missions,promoted:gradeOf(after)>gradeOf(before)}
+      })
     },
-    list(mode,player) { return ranking.all(mode,player) }
+    list(mode,player,now,weekly) { return ranking.all(mode,weekly ? weekStart(now) : 0,player) },
+    profile(player,now) {
+      const done = earned.all(player,dayOf(now)).map(row=>row.mission)
+      return {...look(player),stars:stars.get(player).n,
+        missions:progress(player,now).map(m=>({...m,done:done.includes(m.key)}))}
+    },
+    wear(player,key) {
+      const skin = skins.find(s=>s.key===key)
+      if (!skin || stars.get(player).n<skin.stars) return false
+      wear.run(player,key)
+      return true
+    }
   }
 }

@@ -1,11 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { shipRequest } from './api'
-import Setup, { RuleFields, describe } from './Setup'
+import Setup, { BotLevels, RuleFields, describe } from './Setup'
 import Placement from './Placement'
 import Battle from './Battle'
 import { Avatar } from './sprites'
 import EmotePicker, { Reaction } from './Emotes'
 import useReplay from './useReplay'
+import { Badge } from './Profile'
+import { Energy } from './SkillBar'
+import { gradeOf, grades } from './progress.mjs'
 import BackToLibrary from '../../BackToLibrary'
 import SoundButton from '../../SoundButton'
 import useGameSounds from '../../useGameSounds'
@@ -13,11 +16,13 @@ import fire from './audio/fire.wav'
 import miss from './audio/miss.wav'
 import hit from './audio/hit.wav'
 import sunk from './audio/sunk.wav'
+import radar from './audio/radar.wav'
+import shield from './audio/shield.wav'
 import victory from '../caro/audio/victory.mp3'
 import loss from '../caro/audio/loss.mp3'
 import './ship.css'
 
-const files = {fire,miss,hit,sunk,victory,loss}
+const files = {fire,miss,hit,sunk,radar,shield,victory,loss}
 
 function readSeat(key) {
   try { return JSON.parse(sessionStorage.getItem(key)) } catch { return null }
@@ -50,10 +55,8 @@ function Lobby({room,busy,error,act}) {
       {room.members && ' Chỉ nhận người có tài khoản.'}</p>
     <div className="ship-rules-title"><h2>Luật</h2><span>Đổi được đến khi có đối thủ</span></div>
     <RuleFields rules={room.rules} disabled={busy} onChange={rules=>act('rules',{rules})}/>
-    <div className="ship-actions">
-      <button disabled={busy} onClick={()=>act('leave')}>Đóng phòng</button>
-      <button disabled={busy} className="main" onClick={()=>act('bot')}>Chơi với máy</button>
-    </div>
+    <BotLevels busy={busy} start={level=>act('bot',{level})}/>
+    <button className="wide" disabled={busy} onClick={()=>act('leave')}>Đóng phòng</button>
     {error && <p role="alert">{error}</p>}
   </section>
 }
@@ -64,7 +67,8 @@ function Versus({room,deadline}) {
     <h1>Bắn tàu</h1>
     <div>{[room.seat,1-room.seat].map((seat,i)=><React.Fragment key={seat}>
       {i===1 && <span>VS</span>}
-      <div><Avatar name={room.names[seat]}/><strong>{room.names[seat]}</strong></div>
+      <div><Avatar name={room.names[seat]}/><strong>{room.names[seat]}</strong>
+        {room.looks?.[seat] && <small><Badge points={room.looks[seat].points}/> {grades[gradeOf(room.looks[seat].points)].name}</small>}</div>
     </React.Fragment>)}</div>
     <p>{describe(room.rules)}</p>
     <p role="timer">Bắt đầu sau <b>{seconds}</b></p>
@@ -166,13 +170,14 @@ export default function ShipGame({player}) {
     try {
       if (seat) {
         const state = await shipRequest(action,{...seat,...body})
+        if (['radar','shield'].includes(body?.skill)) sound.play(body.skill)
         if (action==='leave') return forget()
         receive(state)
       } else {
         const computer = action==='computer'
         let state = await shipRequest(computer ? 'create' : action,{...player,...body,...(computer && {private:true,members:false})})
         const auth = {code:state.code,token:state.token}
-        if (computer) state = await shipRequest('bot',auth)
+        if (computer) state = await shipRequest('bot',{...auth,level:body.level})
         try { sessionStorage.setItem(key,JSON.stringify(auth)) } catch {}
         setSeat(auth)
         receive(state)
@@ -201,10 +206,14 @@ export default function ShipGame({player}) {
     {playing && <>
       <div className="ship-players">{[room.seat,1-room.seat].map((who,i)=>{
         const current = phase==='placing' ? !room.ready[who] : phase==='battle' && room.mine===(i===0)
+        const look = room.looks?.[who]
         const reaction = match.room.emotes?.[who]
         return <div key={who} className={current ? 'current' : ''}>
           <Avatar name={room.names[who]} bot={room.bot && who===1}/>
-          <strong>{room.names[who]}</strong>
+          <div className="ship-name"><strong>{room.names[who]}</strong>
+            {room.energy && phase==='battle' ? <small><Energy value={room.energy[i]}/>{(i ? room.foe : room.own).shield && ' 🛡️'}</small> :
+              look && <small>{grades[gradeOf(look.points)].name}</small>}</div>
+          {look && <Badge points={look.points}/>}
           {current && <Clock deadline={deadline}/>}
           {reaction && <Reaction key={reaction.id} emote={reaction.emote}/>}
         </div>

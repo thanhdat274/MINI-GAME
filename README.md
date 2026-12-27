@@ -53,17 +53,24 @@ Máy chủ lưu kết quả ván hoàn thành vào bảng SQLite `caro_scores`. 
 
 ## Bắn tàu
 
-Mở `#/ban-tau`. Chơi nhanh ghép với phòng công khai đang chờ, ưu tiên phòng cùng luật. Có thể tạo phòng và gửi mã 6 số, hoặc đấu với máy. Hai người trên hai thiết bị dùng `yarn lan` như Cờ caro.
+Mở `#/ban-tau`. Chơi nhanh ghép với phòng công khai cùng chế độ đang chờ, ưu tiên phòng cùng luật. Có thể tạo phòng và gửi mã 6 số, hoặc đấu với máy mức Dễ, Vừa, Khó. Hai người trên hai thiết bị dùng `yarn lan` như Cờ caro.
 
 - Bàn 10 × 10 có 5 tàu dài 5, 4, 3, 3, 2 ô. Bàn 8 × 8 có 4 tàu dài 4, 3, 3, 2 ô. Khi tắt Tàu được chạm nhau, các tàu phải cách nhau một ô, kể cả theo đường chéo.
 - Chủ phòng đổi được luật đến khi có đối thủ. Chặn vãng lai chỉ nhận người có tài khoản và mặc định tắt.
 - Có 60 giây để xếp tàu. Hết giờ, trò chơi dùng cách xếp hiện tại hoặc xếp ngẫu nhiên nếu mất kết nối.
 - Hết giờ ba lượt liên tiếp, rời trận hoặc mất kết nối quá 75 giây thì thua. Trước khi vào trận bắn, rời phòng chỉ hủy trận.
-- Mỗi trận thắng được 3 điểm. Đấu máy có bảng xếp hạng riêng. Hai bên dùng cùng hồ sơ thì không tính điểm.
+- Thắng người được 3 điểm; thắng máy Dễ, Vừa, Khó được 1, 3, 5 điểm. Hai bên dùng cùng hồ sơ thì không tính điểm.
+- Bảng xếp hạng có mục Tuần này và Tất cả, tách riêng Hai người và Đấu máy. Tuần bắt đầu lúc 0 giờ thứ Hai, giờ Việt Nam.
+- Tổng điểm quyết định cấp bậc: Thủy thủ 0, Thủy thủ trưởng 15, Thuyền trưởng 45, Phó đô đốc 120, Đô đốc 300.
+- Mỗi ngày có 3 nhiệm vụ, mỗi nhiệm vụ được 1 sao. Đủ 3, 6, 10, 16, 25 sao thì mở khóa thêm màu tàu; sao không bị trừ.
+- Chế độ Kỹ năng: mỗi người bắt đầu với 1 năng lượng, tối đa 6. Bắn trúng hoặc mất một tàu được thêm 1; bom không sinh năng lượng. Mỗi lượt dùng một kỹ năng:
+  - Radar (2): cho biết vùng 3 × 3 còn bao nhiêu ô tàu, không mất lượt.
+  - Khiên (3): chặn phát trúng kế tiếp của đối thủ và kết thúc lượt của họ. Cả hai bên đều thấy khiên.
+  - Bom (4): bắn một ô và bốn ô kề bên, tính là lượt bắn.
 - Nhấn một ô để ngắm, nhấn lại ô đó để bắn. Nhấn ô khác để đổi mục tiêu.
 - Hai người chơi gửi được sáu biểu cảm có sẵn, cách nhau ít nhất 1,5 giây. Đấu máy không có biểu cảm.
 
-Máy chủ giữ vị trí tàu và chỉ gửi tàu chưa chìm của đối thủ khi trận kết thúc. Phòng và kết quả nằm trong hai bảng SQLite `ship_rooms` và `ship_scores`. Âm thanh bắn được tạo bằng `node frontend/src/games/ship/build-audio.mjs`.
+Máy chủ giữ vị trí tàu và chỉ gửi tàu chưa chìm của đối thủ khi trận kết thúc. Phòng và kết quả nằm trong hai bảng SQLite `ship_rooms` và `ship_scores`; sao và màu tàu nằm trong `ship_stars` và `ship_skins`. Cấp bậc, nhiệm vụ và màu được khai báo ở `frontend/src/games/ship/progress.mjs`. Bảng điểm cũ được tự nâng cấp khi máy chủ khởi động. Âm thanh bắn được tạo bằng `node frontend/src/games/ship/build-audio.mjs`.
 
 Kiểm thử bằng `node --test backend/ship.test.js frontend/src/games/ship/*.test.mjs`.
 
