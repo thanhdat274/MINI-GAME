@@ -1,14 +1,14 @@
 const {randomInt,randomUUID} = require('node:crypto')
 const {readFileSync} = require('node:fs')
 const {makeLexicon,createMatch,advance,validate,pick,botWord} = require('../frontend/src/games/chain/game.mjs')
-const {dictionary,check,choose,tail}=require('../frontend/src/games/words/rules.mjs')
+const {dictionary,check,choose,tail,starters}=require('../frontend/src/games/words/rules.mjs')
 const common = require('../frontend/src/games/chain/common.json')
 let lexicon
 let vi
 const vietnamese = {
   valid:(game,word)=>check(vi,[...game.used],word).word===word,
   hasNext:(word,used)=>vi.byFirst.get(tail(word))?.some(next=>!used.has(next)),
-  open:used=>pick(['học sinh','trường học','bầu trời','mặt trời','bông hoa','trò chơi','sân chơi','tình yêu','máy tính','bạn học','thành phố','đường phố','âm thanh','ánh sáng','bài hát','ngôi nhà','gia đình','học tập','cây xanh','nước hoa'].filter(w=>vi.words.has(w)&&!used.has(w))) ||
+  open:used=>pick(starters.filter(w=>vi.words.has(w)&&!used.has(w))) ||
     [...vi.words].find(w=>!used.has(w)&&vietnamese.hasNext(w,used))
 }
 const defaults={language:'en',lives:2,privateRoom:true,membersOnly:false}
@@ -22,7 +22,7 @@ function inviteCode() {
   const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
   return Array.from({length:6},()=>alphabet[randomInt(alphabet.length)]).join('')
 }
-const openings = ['now','river','school','water','moon','green','apple','sun','hello','book','star','heart']
+const openings = common.filter(w=>w.length>=3 && !/[xzq]$/.test(w))
 const active = room => room.game?.winner === null
 
 function setTurn(room,time) {
