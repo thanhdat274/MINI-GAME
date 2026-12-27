@@ -24,7 +24,7 @@ async function api(action,body) {
 export default function Online({player,sound,lexicon,exit,initialCount,initialLimit,invite='',language='en'}) {
   const [auth,setAuth]=useState(()=>storedSeat(player))
   const [room,setRoom]=useState(null)
-  const [settings,setSettings]=useState({capacity:initialCount,limit:initialLimit,lives:2,language,privateRoom:true,membersOnly:false})
+  const [settings,setSettings]=useState({capacity:initialCount,limit:initialLimit,lives:2,language,privateRoom:true,membersOnly:false,speedUp:true})
   const [busy,setBusy]=useState(false)
   const [offline,setOffline]=useState(false)
   const [error,setError]=useState('')
@@ -159,7 +159,7 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
           <h2>{labels[game.winner].label} thắng!</h2>
           <p>{room.ranked?'Đã lưu kết quả của người chơi.':'Ván giao hữu · Cần hồ sơ khác nhau để tính hạng.'}</p>
           {labels.map((p,i)=><div className="end-row" key={i} style={tint(i)}>
-            <Avatar seat={i}/><strong>{p.label}{p.bot?' · Máy':''}</strong><b>{p.score} từ</b>
+            <Avatar seat={i}/><strong>{p.label}{p.bot?' · Máy':''}</strong><b>{p.score} từ · {p.points ?? p.score}đ</b>
           </div>)}
           <Ranking language={room.language} mode="room"/>
           {host ? <button className="gold-button" disabled={busy || offline} onClick={()=>act('lobby')}>↻ Mở lại phòng chờ</button> :
@@ -167,8 +167,8 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
         </div>}
     </div> : <>      <div className="word-seats" style={{'--count':labels.length}}>
         {labels.map((p,i)=><div key={i} style={tint(i)} className={'word-seat'+(!p.lives?' out':'')+(game.turn===i?' playing':'')}>
-          <Avatar seat={i}/><div><strong>{p.label}</strong>
-          <div>{p.lives?<>{p.score} từ <span>{'♥'.repeat(p.lives)}</span>{'♡'.repeat(room.lives-p.lives)}</>:room.names[i]?'Hết tim':'Đã rời'}</div></div>
+          <Avatar seat={i}/><div><strong>{p.label}{p.streak>=2 && <span className="streak-pill">🔥x{p.streak}</span>}</strong>
+          <div>{p.lives?<>{p.score} từ <span>{'♥'.repeat(p.lives)}</span>{'♡'.repeat(Math.max(0,(p.maxLives ?? room.lives)-p.lives))}</>:room.names[i]?'Hết tim':'Đã rời'}</div></div>
         </div>)}
       </div>
       <div ref={feed} className="word-feed" role="log" aria-label="Lịch sử nối từ">
@@ -178,7 +178,7 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
           <div className="word-bubble">
             <div className="word-by"><strong>{labels[game.turn].label}</strong><b>⌛ {Math.ceil(ms/1000)}s</b></div>
             {vi?<strong className="vi-phrase">{mine && draft || prompt+' …'}</strong>:<Tiles word={mine && draft || prompt} highlight={!mine || !draft}/>}
-            <div className="chain-time"><i style={{width:ms/(room.limit*10)+'%',background:ms<5000?'#ff646e':'var(--accent)'}}/></div>
+            <div className="chain-time"><i style={{width:ms/((room.turnLimit || room.limit)*10)+'%',background:ms<5000?'#ff646e':'var(--accent)'}}/></div>
           </div>
         </div>
       </div>

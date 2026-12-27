@@ -1,21 +1,23 @@
 const {randomInt,randomUUID} = require('node:crypto')
 const {readFileSync} = require('node:fs')
-const {makeLexicon,createMatch,advance,validate,pick,botWord} = require('../frontend/src/games/chain/game.mjs')
-const {dictionary,check,choose,tail,starters}=require('../frontend/src/games/words/rules.mjs')
+const {makeLexicon,createMatch,advance,validate,pick,botWord,turnLimit} = require('../frontend/src/games/chain/game.mjs')
+const {dictionary,check,choose,tail,starters,options}=require('../frontend/src/games/words/rules.mjs')
 const common = require('../frontend/src/games/chain/common.json')
 let lexicon
 let vi
 const vietnamese = {
   valid:(game,word)=>check(vi,[...game.used],word).word===word,
   hasNext:(word,used)=>vi.byFirst.get(tail(word))?.some(next=>!used.has(next)),
+  bonus:(word,used)=>options(vi,[...used,word]).length<=3 ? {bonus:1,tag:'Từ hiểm'} : null,
   open:used=>pick(starters.filter(w=>vi.words.has(w)&&!used.has(w))) ||
     [...vi.words].find(w=>!used.has(w)&&vietnamese.hasNext(w,used))
 }
-const defaults={language:'en',lives:2,privateRoom:true,membersOnly:false}
+const defaults={language:'en',lives:2,privateRoom:true,membersOnly:false,speedUp:true}
 function validSettings(s) {
   return [2,3,4,6,12].includes(s.capacity) && [10,15,20,30,60].includes(s.limit) &&
     [1,2,3].includes(s.lives) && ['vi','en'].includes(s.language) &&
-    typeof s.privateRoom==='boolean' && typeof s.membersOnly==='boolean'
+    typeof s.privateRoom==='boolean' && typeof s.membersOnly==='boolean' &&
+    typeof s.speedUp==='boolean'
 }
 const botNames=['Mít','Bắp','Kem','Cốm','Mây','Bơ','Dâu','Cam','Nấm','Đậu','Mơ']
 function inviteCode() {
@@ -27,7 +29,8 @@ const active = room => room.game?.winner === null
 
 function setTurn(room,time) {
   room.turnId = randomUUID()
-  room.deadline = active(room) ? time+room.limit*1000 : 0
+  const sec = room.speedUp ? turnLimit(room.limit, room.game?.chainStreak || 0) : room.limit
+  room.deadline = active(room) ? time+sec*1000 : 0
   room.botAt = active(room) && room.slots[room.game.turn]?.bot ? time+randomInt(1200,2400) : 0
 }
 function play(room,word,reason,time) {
@@ -56,8 +59,9 @@ function leave(room,seat,time) {
 
 function snapshot(room,seat,now) {
   const {code,host,capacity,limit,version,deadline,game,slots} = room
-  return {code,host,capacity,limit,version,seat,turnId:room.turnId,token:slots[seat].token,ranked:!!room.round,
-    language:room.language,lives:room.lives,privateRoom:room.privateRoom,membersOnly:room.membersOnly,
+  const effectiveLimit = room.speedUp ? turnLimit(limit, game?.chainStreak || 0) : limit
+  return {code,host,capacity,limit,turnLimit:effectiveLimit,version,seat,turnId:room.turnId,token:slots[seat].token,ranked:!!room.round,
+    language:room.language,lives:room.lives,privateRoom:room.privateRoom,membersOnly:room.membersOnly,speedUp:room.speedUp,
     bots:slots.map(p=>!!p?.bot),
     names:slots.map(p=>p?.name || null),remaining:Math.max(0,deadline-now),
     game:game ? {...game,used:undefined} : null}
@@ -93,8 +97,8 @@ module.exports = function chainRooms(db,clock=Date.now) {
     })]
     let {code,token,capacity,limit}=body
     if(typeof code==='string') code=code.trim().toUpperCase()
-    const {language,lives,privateRoom,membersOnly}={...defaults,...body}
-    const settings={capacity,limit,language,lives,privateRoom,membersOnly}
+    const {language,lives,privateRoom,membersOnly,speedUp}={...defaults,...body}
+    const settings={capacity,limit,language,lives,privateRoom,membersOnly,speedUp}
     let room
     if (action==='create') {
       if (!validSettings(settings)) return error('Luật phòng không hợp lệ.',400)

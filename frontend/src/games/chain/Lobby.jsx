@@ -10,8 +10,8 @@ const choices={
 }
 
 export function rulesOf(value) {
-  const {language,capacity,limit,lives,privateRoom,membersOnly}=value
-  return {language,capacity,limit,lives,privateRoom,membersOnly}
+  const {language,capacity,limit,lives,privateRoom,membersOnly,speedUp=true}=value
+  return {language,capacity,limit,lives,privateRoom,membersOnly,speedUp}
 }
 
 function Rules({value,change,disabled,guest,min=2}) {
@@ -22,6 +22,8 @@ function Rules({value,change,disabled,guest,min=2}) {
         {options.map(([v,title])=><option key={v} value={v} disabled={key==='capacity' && v<min}>{title}</option>)}
       </select>
     </label>)}
+    <label>⚡ Tăng tốc theo chuỗi<input type="checkbox" role="switch" checked={value.speedUp ?? true} disabled={disabled}
+      onChange={e=>update('speedUp',e.target.checked)}/></label>
     <label>Phòng riêng tư<input type="checkbox" role="switch" checked={value.privateRoom} disabled={disabled}
       onChange={e=>update('privateRoom',e.target.checked)}/></label>
     <label>Chặn khách vãng lai<input type="checkbox" role="switch" checked={value.membersOnly} disabled={disabled || guest}

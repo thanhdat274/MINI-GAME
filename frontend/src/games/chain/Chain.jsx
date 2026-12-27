@@ -18,7 +18,7 @@ import {Avatar,tint,Tiles,Message} from './Widgets'
 import Online, {storedSeat} from './Online'
 import Ranking,{roundId,SaveResult} from './Ranking'
 
-const bots = ['Mít','Bắp','Kem']
+const bots = ['Mít','Bắp','Kem','Sữa','Xoài','Đậu','Khoai']
 const sampleEn = [{seat:-1,word:'now',number:1},{seat:0,word:'women',number:2},{seat:1,word:'nebula',number:3}]
 const sampleVi = [{seat:-1,word:'học sinh',number:1},{seat:0,word:'sinh nhật',number:2},{seat:1,word:'nhật ký',number:3}]
 const openingEn = ['now','river','school','water','moon','green','apple','sun','hello','book','star','heart']
@@ -113,7 +113,7 @@ export default function Chain({player}) {
   const [failed,setFailed] = useState(false)
   const [count,setCount] = useState(4)
   const [local,setLocal] = useState(false)
-  const [guests,setGuests] = useState(['','',''])
+  const [guests,setGuests] = useState(()=>Array(7).fill(''))
   const [seed,setSeed] = useState('')
   const [limit,setLimit] = useState(15)
   const [difficulty,setDifficulty] = useState('normal')
@@ -347,7 +347,7 @@ export default function Chain({player}) {
           <option value="cpu">Đấu máy</option><option value="local">Cùng máy</option>
         </select></label>
         <label>Số người<select value={count} onChange={e=>setCount(+e.target.value)}>
-          {[2,3,4].map(n=><option key={n} value={n}>{n} người</option>)}
+          {[2,3,4,5,6,8].map(n=><option key={n} value={n}>{n} người</option>)}
         </select></label>
         <label>Mỗi lượt<select value={limit} onChange={e=>setLimit(+e.target.value)}>
           {[10,15,30,60].map(n=><option key={n} value={n}>{n} giây</option>)}
