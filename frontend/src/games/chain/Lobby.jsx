@@ -4,24 +4,37 @@ import Ranking from './Ranking'
 
 const choices={
   language:['Ngôn ngữ',[['vi','Tiếng Việt'],['en','English']]],
-  capacity:['Số ghế',[2,3,4,6,12].map(n=>[n,n+' người'])],
+  mode:['Chế độ',[['classic','Sinh tồn'],['team','Chia 2 đội'],['race','⚡ Đua nhanh']]],
+  capacity:['Số ghế',[2,3,4,6,8,12].map(n=>[n,n+' người'])],
   limit:['Mỗi lượt',[10,15,20,30,60].map(n=>[n,n+' giây'])],
   lives:['Số mạng',[1,2,3].map(n=>[n,'♥ '.repeat(n)])]
 }
 
+export const modeInfo={
+  classic:'Lần lượt nối từ, người cuối cùng còn tim sẽ thắng.',
+  team:'Hai đội thay phiên nhau nối. Đội còn người sống sẽ thắng. Cần số người chẵn, từ 4 người.',
+  race:'Cả phòng cùng trả lời một lúc trong 10 vòng, khỏi chờ lượt. Nhanh nhất +3, nhì +2, còn lại +1.'
+}
+
 export function rulesOf(value) {
-  const {language,capacity,limit,lives,privateRoom,membersOnly,speedUp=true}=value
-  return {language,capacity,limit,lives,privateRoom,membersOnly,speedUp}
+  const {language,mode='classic',capacity,limit,lives,privateRoom,membersOnly,speedUp=true}=value
+  return {language,mode,capacity,limit,lives,privateRoom,membersOnly,speedUp}
 }
 
 function Rules({value,change,disabled,guest,min=2}) {
-  const update=(key,v)=>change({...rulesOf(value),[key]:v})
+  const mode=value.mode || 'classic'
+  const update=(key,v)=>{
+    const next={...rulesOf(value),[key]:v}
+    if (next.mode==='team' && (next.capacity<4 || next.capacity%2)) next.capacity=4
+    change(next)
+  }
   return <div className="rule-fields">
-    {Object.entries(choices).map(([key,[label,options]])=><label key={key}>{label}
-      <select disabled={disabled} value={value[key]} className={key} onChange={e=>update(key,key==='language'?e.target.value:+e.target.value)}>
-        {options.map(([v,title])=><option key={v} value={v} disabled={key==='capacity' && v<min}>{title}</option>)}
+    {Object.entries(choices).filter(([key])=>key!=='lives' || mode!=='race').map(([key,[label,options]])=><label key={key}>{label}
+      <select disabled={disabled} value={value[key] ?? mode} className={key} onChange={e=>update(key,['language','mode'].includes(key)?e.target.value:+e.target.value)}>
+        {options.map(([v,title])=><option key={v} value={v} disabled={key==='capacity' && (v<min || mode==='team' && (v<4 || v%2===1))}>{title}</option>)}
       </select>
     </label>)}
+    <p>{modeInfo[mode]}</p>
     <label>⚡ Tăng tốc theo chuỗi<input type="checkbox" role="switch" checked={value.speedUp ?? true} disabled={disabled}
       onChange={e=>update('speedUp',e.target.checked)}/></label>
     <label>Phòng riêng tư<input type="checkbox" role="switch" checked={value.privateRoom} disabled={disabled}
@@ -52,13 +65,15 @@ export function Entry({value,change,busy,guest,act,api,initialCode}) {
         <input id="chain-code" required pattern="[A-Z0-9]{6}" autoComplete="off" value={code} placeholder="ABC123"
           onChange={e=>setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6))}/>
         <button disabled={busy || code.length!==6}>Vào phòng</button>
+        <button type="button" disabled={busy || code.length!==6} onClick={()=>act('watch',{code})}>👀 Xem</button>
       </div>
     </form>
     <button className="find-room" onClick={search} disabled={searching}>{searching?'Đang tìm…':'Tìm phòng công khai'}</button>
-    {list!==null && (typeof list==='string'?<p>{list}</p>:list.length===0?<p>Chưa có phòng công khai còn ghế.</p>:
+    {list!==null && (typeof list==='string'?<p>{list}</p>:list.length===0?<p>Chưa có phòng công khai nào.</p>:
       list.map(r=><button key={r.code} className="public-room" disabled={busy || guest && r.membersOnly}
-        onClick={()=>act('join',{code:r.code})}>
-        <strong>{r.name} · {r.count}/{r.capacity}</strong>
+        onClick={()=>act(r.playing?'watch':'join',{code:r.code})}>
+        <strong>{r.name} · {r.playing?'Đang chơi · 👀 Xem':r.count+'/'+r.capacity}</strong>
+        {choices.mode[1].find(([key])=>key===r.mode)?.[1]} · 
         {r.language==='vi'?'Tiếng Việt':'English'} · {r.limit}s {r.membersOnly?'· Cần đăng nhập':''}
       </button>))}
     <a className="return-library" href="#/">← Về kho trò chơi</a>
@@ -97,6 +112,8 @@ function Invite({code}) {
 export function Lobby({room,act,busy,guest}) {
   const host=room.host===room.seat
   const count=room.names.length
+  const team=room.mode==='team'
+  const short=team ? count<4 || count%2===1 : count<2
   return <div className="room-columns">
     <div className="chain-card">
       <small>{room.privateRoom?'PHÒNG RIÊNG':'PHÒNG CÔNG KHAI'} · {count}/{room.capacity} GHẾ</small>
@@ -104,21 +121,24 @@ export function Lobby({room,act,busy,guest}) {
       <Invite code={room.code}/>
       <div className="lobby-seats">
         {room.names.map((name,i)=><div key={i} className="end-row" style={tint(i)}>
-          <Avatar seat={i}/><strong>{name}{i===room.seat?' (Bạn)':''}</strong>
+          <Avatar seat={i}/><strong>{team && (i%2?'🔵 ':'🔴 ')}{name}{i===room.seat?' (Bạn)':''}</strong>
           {room.host===i?<b>★ Chủ phòng</b>:room.bots[i]?host?
             <button aria-label={'Bỏ máy '+name} disabled={busy} onClick={()=>act('removeBot',{index:i})}>Máy ×</button>:<b>Máy</b>:<b>Đã vào</b>}
         </div>)}
         {Array.from({length:room.capacity-count},(_,i)=><div key={i} className="waiting-slot">Ghế {count+i+1} · Còn trống</div>)}
       </div>
       {host && count<room.capacity && <button className="add-bot" disabled={busy} onClick={()=>act('addBot')}>＋ Thêm máy</button>}
-      {host?<button className="gold-button" disabled={busy || count<2} onClick={()=>act('start')}>{count<2?'Chờ thêm người hoặc máy':'▶ Bắt đầu'}</button>:
+      {host && team && count>2 && <button className="add-bot" disabled={busy} onClick={()=>act('shuffle')}>🔀 Xáo đội</button>}
+      {host?<button className="gold-button" disabled={busy || short} onClick={()=>act('start')}>{short?team?'Cần số người chẵn, từ 4 người':'Chờ thêm người hoặc máy':'▶ Bắt đầu'}</button>:
         <p role="status">Đang chờ chủ phòng bắt đầu…</p>}
     </div>
     <div className="chain-card">
       <small>{host?'BẠN LÀ CHỦ PHÒNG':'CHỦ PHÒNG CHỌN LUẬT'}</small>
       <h2>Luật phòng</h2>
       <Rules value={room} min={count} change={settings=>act('settings',settings)} disabled={!host || busy} guest={guest}/>
-      <p>{room.language==='vi'?'Nối tiếng cuối. Ví dụ học sinh → sinh nhật.':'Nối chữ cái cuối. Ví dụ NOW → WOMEN.'} Hết giờ hoặc bỏ lượt mất 1 tim.</p>
+      {room.seat<0 && <button className="gold-button" disabled={busy || count>=room.capacity} onClick={()=>act('sit')}>{count<room.capacity?'🪑 Vào ghế chơi':'Đang xem · Phòng đủ người'}</button>}
+      <p>{room.language==='vi'?'Nối tiếng cuối. Ví dụ học sinh → sinh nhật.':'Nối chữ cái cuối. Ví dụ NOW → WOMEN.'} {room.mode!=='race' && 'Hết giờ hoặc bỏ lượt mất 1 tim.'}
+        {room.language==='vi' && room.mode!=='race' && ' ⚔️ Chặt đẹp: sau vòng đầu, ra từ không ai nối được thì người sau mất 1 tim (1 lần/ván).'}</p>
       <Ranking language={room.language} mode="room"/>
     </div>
   </div>

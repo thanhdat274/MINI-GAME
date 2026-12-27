@@ -57,12 +57,16 @@ const extra = [
   'tâm sự','hẹn hò','tỏ tình','chia tay','cưới hỏi','tụ tập','quẩy lên','vui tính',
   'khó tính','hài hước','lầy lội','duyên dáng','cá tính','năng động','sáng suốt','tỉnh táo'
 ]
-const words = new Set([...source,...extra].filter(w=>/^[a-zà-ỹđ]+ [a-zà-ỹđ]+$/u.test(w) && w===w.toLowerCase()).map(normalize))
+const everyday = readFileSync(new URL('./everyday.txt',import.meta.url),'utf8').split(/\r?\n/)
+  .filter(row=>!row.startsWith('#')).flatMap(row=>row.split(',')).map(word=>word.trim()).filter(Boolean)
+const words = new Set([...source,...extra,...everyday].filter(w=>/^[a-zà-ỹđ]+ [a-zà-ỹđ]+$/u.test(w) && w===w.toLowerCase()).map(normalize))
 function validSyllable(value) {
   const plain = value.normalize('NFD').replace(/\p{M}/gu,'')
   return /^(?:ngh|ng|nh|ph|kh|th|tr|ch|gh|gi|qu|[bcdđghklmnpqrstvx])?[aeiouy]{1,3}(?:ng|nh|ch|[cmnpt])?$/.test(plain) && !/iy|yi/.test(plain)
 }
-const list = [...words].filter(word=>word.split(' ').every(validSyllable))
+// Hand-picked everyday words may contain loanwords such as “game” or “web”.
+const trusted = new Set(everyday.map(normalize))
+const list = [...words].filter(word=>trusted.has(word) || word.split(' ').every(validSyllable))
 const rows = new Map()
 for (const word of list.sort()) {
   const [first,last] = word.split(' ')

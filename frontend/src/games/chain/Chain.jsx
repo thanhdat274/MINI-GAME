@@ -1,6 +1,6 @@
 import React, {useState,useRef,useEffect,useEffectEvent} from 'react'
-import {makeLexicon,createMatch,advance,validate,botWord,pick,turnLimit,reroll} from './game.mjs'
-import {dictionary as makeViDict, tail as viTail, check as viCheck, choose as viChoose, options as viOptions, starters as openingVi} from '../words/rules.mjs'
+import {makeLexicon,createMatch,advance,validate,botWord,pick,turnLimit,reroll,canChop,englishRules,NOT_FOUND} from './game.mjs'
+import {dictionary as makeViDict, tail as viTail, check as viCheck, choose as viChoose, matchRules, starters as openingVi} from '../words/rules.mjs'
 import viText from '../words/words.txt?raw'
 import common from './common.json'
 import url from './dictionary.txt?url'
@@ -14,7 +14,7 @@ import './chain.css'
 import './room-theme.css'
 
 const files = {matchTone,miss,victory,loss}
-import {Avatar,tint,Tiles,Message} from './Widgets'
+import {Avatar,tint,Tiles,Message,ReportWord} from './Widgets'
 import Online, {storedSeat} from './Online'
 import Ranking,{roundId,SaveResult} from './Ranking'
 
@@ -25,22 +25,7 @@ const openingEn = ['now','river','school','water','moon','green','apple','sun','
 
 const viDict = makeViDict(viText)
 
-const viRules = {
-  valid(match, value) {
-    return !viCheck(viDict, [...match.used], value).error
-  },
-  hasNext(word, used) {
-    return viOptions(viDict, [...used, word]).length > 0
-  },
-  open(used) {
-    return pick(openingVi.filter(w => !used.has(w))) ||
-      pick([...viDict.words].filter(w => !used.has(w)))
-  },
-  bonus(value, used) {
-    const nextCount = viOptions(viDict, [...used, value]).length
-    return nextCount > 0 && nextCount <= 3 ? {bonus: 1, tag: 'Từ hiểm'} : null
-  }
-}
+const viRules = matchRules(viDict)
 
 function viBotWord(match, difficulty = 'normal') {
   const score = match.players[match.turn].score
@@ -50,6 +35,10 @@ function viBotWord(match, difficulty = 'normal') {
       ? Math.min(.18, score * .03)
       : Math.min(.42, score * .06)
   if (Math.random() < failRate) return null
+  if (difficulty === 'hard' && canChop(match) && Math.random() < .3) {
+    const chop = pick(viRules.deadEnds(match))
+    if (chop) return chop
+  }
   return viChoose(viDict, [...match.used], difficulty) || null
 }
 
@@ -77,6 +66,10 @@ function playFx(type, enabled) {
     }
     if (type === 'tick') tone(700, now, 0.045, 0.055, 'triangle')
     else if (type === 'pop') tone(320, now, 0.08, 0.08, 'sine', 640)
+    else if (type === 'chop') {
+      tone(900, now, 0.09, 0.09, 'sawtooth', 160)
+      tone(180, now + 0.09, 0.2, 0.1, 'square', 60)
+    }
     else if (type === 'chime') {
       tone(523.25, now, 0.11, 0.07, 'triangle')
       tone(659.25, now + 0.07, 0.12, 0.07, 'triangle')
@@ -122,6 +115,7 @@ export default function Chain({player}) {
   const [game,setGame] = useState(null)
   const [draft,setDraft] = useState('')
   const [error,setError] = useState('')
+  const [missing,setMissing] = useState('')
   const [hint,setHint] = useState('')
   const [shake,setShake] = useState(false)
   const [speedNotice,setSpeedNotice] = useState('')
@@ -167,6 +161,7 @@ export default function Chain({player}) {
     const prevSec = game && speedUp ? turnLimit(limit, game.chainStreak || 0) : limit
     setSpeedNotice(speedUp && next.chainStreak > 0 && nextSec < prevSec ? `⚡ Tăng tốc: còn ${nextSec}s/lượt!` : '')
     setTurnSec(nextSec)
+    setMissing('')
     setGame(next)
     setDeadline(Date.now()+nextSec*1000)
     setMs(nextSec*1000)
@@ -198,7 +193,8 @@ export default function Chain({player}) {
       if (answer) {
         const latestEv = next.events.at(-1)
         const mover = next.players[game.turn]
-        if (latestEv?.healed || (mover && mover.streak >= 3)) playFx('chime', sound.enabled)
+        if (next.events.some((e,i) => i >= game.events.length && e.chopped)) playFx('chop', sound.enabled)
+        else if (latestEv?.healed || (mover && mover.streak >= 3)) playFx('chime', sound.enabled)
       }
     }
     change(next)
@@ -254,6 +250,7 @@ export default function Chain({player}) {
       const result = viCheck(viDict, [...game.used], draft)
       if (result.error) {
         setError(result.error)
+        setMissing(result.missing || '')
         sound.play('miss')
         triggerShake()
         input.current?.select()
@@ -266,6 +263,7 @@ export default function Chain({player}) {
     const message=validate(game,lexicon,answer)
     if (message) {
       setError(message)
+      setMissing(message === NOT_FOUND ? answer : '')
       sound.play('miss')
       triggerShake()
       input.current?.select()
@@ -276,18 +274,8 @@ export default function Chain({player}) {
 
   function useHint() {
     if (!active || current.bot || !current.hints || hint) return
-    let clue = ''
-    if (vi) {
-      const cand = pick(viOptions(viDict, [...game.used]))
-      clue = cand ? `💡 Gợi ý: “${prompt} ${viTail(cand).slice(0,2)}…”` : '💡 Không còn từ gợi ý nào.'
-    } else {
-      const letter = game.word.at(-1)
-      const pool = lexicon.common.filter(w => w.startsWith(letter) && !game.used.has(w))
-      const fallback = (lexicon.byLetter.get(letter) || []).filter(w => !game.used.has(w))
-      const cand = pick(pool.length ? pool : fallback)
-      clue = cand ? `💡 Gợi ý: “${cand.slice(0,2).toUpperCase()}…” (${lexicon.words.get(cand)})` : '💡 Không còn từ gợi ý nào.'
-    }
-    setHint(clue)
+    const clue = (vi ? viRules : englishRules(lexicon)).hint(game)
+    setHint(clue ? '💡 Gợi ý: '+clue : '💡 Không còn từ gợi ý nào.')
     setError('')
     playFx('pop', sound.enabled)
     setGame(g => ({...g, players: g.players.map((p,i) => i === seat ? {...p, hints: p.hints - 1} : p)}))
@@ -367,25 +355,28 @@ export default function Chain({player}) {
         <input key={i} aria-label={'Tên người '+(i+2)} placeholder={'Người '+(i+2)} value={value} maxLength={20}
           onChange={e=>{setError('');setGuests(guests.map((v,j)=>i===j?e.target.value:v))}}/>)}</div>}
       {local && error && <p role="alert">{error}</p>}
-      <p>{vi ? 'Nối tiếng cuối thành từ 2 tiếng có nghĩa, không lặp từ.' : 'Không lặp từ.'} Hết giờ hoặc bỏ lượt mất 1 tim. Người cuối cùng còn tim sẽ thắng.</p>
+      <p>{vi ? 'Nối tiếng cuối thành từ 2 tiếng có nghĩa, không lặp từ.' : 'Không lặp từ.'} Hết giờ hoặc bỏ lượt mất 1 tim. Người cuối cùng còn tim sẽ thắng.{vi && ' ⚔️ Chặt đẹp: sau vòng đầu, ra từ khiến người sau hết đường nối thì họ mất 1 tim, bạn được +3 điểm (1 lần/ván).'}</p>
       <details><summary>{(vi ? viDict.words.size : lexicon?.words.size || 0).toLocaleString('vi-VN')} từ · Nguồn từ điển</summary>
-        <p>{vi ? 'Từ điển tiếng Việt 2 tiếng lọc từ VNTK (MIT), chuẩn hóa dấu thanh.' : 'Trích nghĩa ngắn từ tratu-core 2.2.0 (Hieu Dong, ISC), có bổ sung và hiệu chỉnh. Một số từ có thể thiếu hoặc có nhiều nghĩa.'}</p>
+        <p>{vi ? 'Từ điển tiếng Việt 2 tiếng lọc từ VNTK (MIT), thêm từ đời thường, chuẩn hóa dấu thanh.' : 'Trích nghĩa ngắn từ tratu-core 2.2.0 (Hieu Dong, ISC), có bổ sung và hiệu chỉnh. Một số từ có thể thiếu hoặc có nhiều nghĩa.'}</p>
       </details>
     </div> : active && <form className="chain-entry" onSubmit={submit}>
       {speedNotice && <div className="speed-banner" role="status">{speedNotice}</div>}
-      <div role="status">{current.bot ? current.name+' đang nghĩ…' : error || hint || (vi ? current.label+' · Nối sau tiếng “'+prompt+'”' : current.label+' · Nhập từ bắt đầu bằng '+prompt.toUpperCase())}</div>
+      <div role="status">{current.bot ? current.name+' đang nghĩ…' : error || hint || (vi ? current.label+' · Nối sau tiếng “'+prompt+'”' : current.label+' · Nhập từ bắt đầu bằng '+prompt.toUpperCase())}
+        {!current.bot && error && missing && <ReportWord key={missing} language={lang} word={missing}/>}</div>
       <div className="entry-row">
         <input ref={input} className={(vi ? 'vi-input' : '') + (shake ? ' shake' : '')} onAnimationEnd={()=>setShake(false)} aria-label={vi ? 'Tiếng nối tiếp' : 'Từ tiếng Anh'}
           placeholder={vi ? prompt+' …' : prompt.toUpperCase()+'…'} value={draft} maxLength={vi ? 28 : 16}
           autoComplete="off" autoCapitalize="off" spellCheck={false} disabled={current.bot}
-          onChange={e=>{setDraft(vi ? e.target.value : e.target.value.trim());setError('')}}/>
+          onChange={e=>{setDraft(vi ? e.target.value : e.target.value.trim());setError('');setMissing('')}}/>
         <button className="gold-button" disabled={current.bot || !draft.trim()}>Gửi ↑</button>
         <button type="button" className="power-btn" title="Gợi ý (1 lần/ván)" disabled={current.bot || !current.hints || !!hint} onClick={useHint}>💡 {current.hints ?? 0}</button>
         <button type="button" className="power-btn" title="Đổi từ không mất tim (1 lần/ván)" disabled={current.bot || !current.rerolls} onClick={useReroll}>🎲 {current.rerolls ?? 0}</button>
+        {vi && <span className={'chop-chip'+(canChop(game) ? '' : ' off')} title="Chặt đẹp: ra từ không thể nối tiếp (mở sau vòng đầu)">⚔️ {current.chops ?? 0}</span>}
         <button type="button" disabled={current.bot} onClick={()=>move(null,'Bỏ lượt')}>Bỏ lượt</button>
       </div>
     </form>}
     {game && !active && <Summary game={game} replay={start} exit={()=>{sound.stop();setGame(null)}}
-      payload={{...player,seed,language:lang,mode:local?'local':'cpu',names:players.map(p=>p.name),words:events.map(e=>e.word || null)}}/>}
+      payload={{...player,seed,language:lang,mode:local?'local':'cpu',names:players.map(p=>p.name),lives:startLives,
+        words:events.filter(e=>!e.chopped).map(e=>e.rerolledBy != null ? '~'+e.word : e.word || null)}}/>}
   </main>
 }

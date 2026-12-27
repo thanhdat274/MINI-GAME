@@ -86,6 +86,8 @@ Mở `#/noi-tu` để đấu máy hoặc chơi luân phiên trên cùng thiết 
 
 Dữ liệu hai tiếng được lọc từ Viet74K trong gói @vntk/dictionary, kèm một số từ bổ sung. Giấy phép MIT của VNTK nằm trong `frontend/src/games/words/VNTK-LICENSE.txt`. Chạy `node frontend/src/games/words/build-list.mjs` để tạo lại danh sách và `node --test frontend/src/games/words/rules.test.mjs` để kiểm thử.
 
+Từ đời thường nằm trong `frontend/src/games/words/everyday.txt`; sửa xong chạy lại `build-list.mjs`. Người chơi có thể bấm **Báo thiếu từ**; xem danh sách bằng `npm --prefix backend run reports`.
+
 ## Nối từ tiếng Anh
 
 Mở `#/noi-tu` để chơi với máy hoặc 2–4 người trên cùng thiết bị. Chọn Tiếng Việt để mở bản hai tiếng ở `#/noi-tu-viet`. Mỗi lượt nhập một từ tiếng Anh dài 2–16 chữ cái bắt đầu bằng chữ cái cuối của từ trước. Không lặp từ. Khi bỏ lượt hoặc hết giờ, người chơi mất một tim và trò chơi chọn từ mở đầu khác. Người cuối cùng còn tim thắng.
@@ -94,7 +96,7 @@ Từ điển Anh–Việt được trích và rút gọn từ tratu-core 2.2.0 (
 
 ### Phòng Nối từ tiếng Anh
 
-Chạy `yarn lan` trên một máy trong mạng tin cậy. Mỗi người mở cùng địa chỉ Nối từ do terminal hiển thị, chọn **Phòng online**. Chủ phòng chọn tối đa 2–4 người và 10, 15, 30 hoặc 60 giây mỗi lượt. Bấm **Tạo phòng mới**, chia sẻ mã 6 số. Người khác nhập mã và chọn **Vào phòng**. Chủ phòng có thể bắt đầu từ 2 người.
+Chạy `yarn lan` trên một máy trong mạng tin cậy. Mỗi người mở cùng địa chỉ Nối từ do terminal hiển thị, chọn **Phòng online**. Chủ phòng chọn chế độ (Sinh tồn, Chia 2 đội hoặc Đua nhanh), từ 2 đến 12 người và 10–60 giây mỗi lượt. Bấm **Tạo phòng mới**, chia sẻ mã 6 ký tự. Bấm **Xem** để vào xem phòng đang chơi. Người khác nhập mã và chọn **Vào phòng**. Chủ phòng có thể bắt đầu từ 2 người.
 
 Phòng lưu trong SQLite, hết hạn sau 60 phút không có thay đổi. Tải lại cùng tab để nối lại phiên. Đóng tab không tạm dừng đồng hồ. Dùng **Rời phòng** để nhường quyền chủ phòng cho người còn lại. Người hết tim vẫn xem được đến khi kết thúc. Chủ phòng bấm **Mở lại phòng chờ** để chơi tiếp hoặc mời người khác. Chạy `node --test backend/chain.test.js` để kiểm tra luật phòng.
 

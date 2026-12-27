@@ -1,4 +1,4 @@
-import React from 'react'
+import React,{useState} from 'react'
 const palette = ['#76e5ae','#ff90a8','#b8a1ff','#77cef9','#ffd273','#ffab87','#9ce678','#f5a6e6']
 function Avatar({seat}) {
   if (seat===-1) return <b className="wa star">★</b>
@@ -25,7 +25,7 @@ function Tiles({word,highlight=false}) {
 }
 
 function Message({event,players,lexicon,latest,mine=0,vi=false}) {
-  const {seat,number,word,reason,eliminated,bonus,tag,healed,rerolledBy}=event
+  const {seat,number,word,reason,eliminated,bonus,tag,healed,rerolledBy,gain}=event
   const player=players[seat]
   const label = rerolledBy != null ? (players[rerolledBy]?.label || 'Người chơi') + ' · 🎲 Đổi từ' : (player?.label || 'Từ mới')
   return <div style={tint(seat)} className={'word-message'+(seat===mine?' own':'')+(seat===-1?' system':'')+(latest?' fresh':'')+(healed?' healed':'')}>
@@ -36,11 +36,25 @@ function Message({event,players,lexicon,latest,mine=0,vi=false}) {
         vi ? <div className="vi-phrase">{word.split(' ')[0]} <span>{word.split(' ')[1]}</span></div> :
         <><Tiles word={word} highlight={latest}/><div className="gloss">{lexicon.words.get(word)}</div></>}
       {(tag || healed) && <div className="word-tags">
-        {tag && <span className="word-tag">{tag} +{1+(bonus||0)}</span>}
+        {tag && <span className="word-tag">{tag} +{gain ?? 1+(bonus||0)}</span>}
         {healed && <span className="word-tag heal">💚 +1 ♥</span>}
       </div>}
     </div>
   </div>
 }
 
-export {Avatar,tint,Tiles,Message}
+function ReportWord({language,word}) {
+  const [status,setStatus]=useState('')
+  async function send() {
+    setStatus('…')
+    try {
+      const res=await fetch('/api/chain/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language,word})})
+      const data=await res.json()
+      setStatus(data.saved?'✓ Đã gửi, cảm ơn bạn!':data.error || 'Chưa gửi được.')
+    } catch {setStatus('Chưa gửi được.')}
+  }
+  return status ? <span className="report-word">{status}</span> :
+    <button type="button" className="report-word" onClick={send}>🚩 Báo thiếu từ</button>
+}
+
+export {Avatar,tint,Tiles,Message,ReportWord}

@@ -1,3 +1,6 @@
+import {matchRules,dictionary} from '../words/rules.mjs'
+import {createRace,answerRace,roundDone,endRound} from './race.mjs'
+import {nextSeat,passTurn,survivor,isWinner} from './game.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -133,4 +136,60 @@ test('botWord falls back to byLetter when common is exhausted and respects diffi
   } finally {
     Math.random=origRandom
   }
+})
+
+const small=matchRules(dictionary('an ba be\nba ca\nca an\nbe bo\nmot hai\nhai ba'))
+small.open=used=>['mot hai','hai ba'].find(w=>!used.has(w))
+const seats=n=>Array.from({length:n},(_,i)=>({label:'P'+i}))
+
+test('chop costs the next player a life once per match and only after the first round',()=>{
+  const early=advance({...createMatch(seats(2),'ca an'),number:2},null,'an be',undefined,small)
+  assert.equal(advance({...early,number:3},null,'be bo',undefined,small).players[0].lives,2)
+  let match={...createMatch(seats(2),'an be'),number:9}
+  match=advance(match,null,'be bo',undefined,small)
+  assert.equal(match.players[1].lives,1)
+  assert.equal(match.players[0].points,3)
+  assert.equal(match.players[0].chops,0)
+  assert.equal(match.turn,1)
+  assert.equal(match.events.at(-1).seat,-1)
+  const spent={...createMatch(seats(2),'an be'),number:9}
+  spent.players[0].chops=0
+  assert.equal(advance(spent,null,'be bo',undefined,small).players[1].lives,2)
+  const last=advance({...createMatch(seats(2),'an be',1),number:9},null,'be bo',undefined,small)
+  assert.equal(last.winner,0)
+})
+
+test('teams alternate, rotate survivors and win together',()=>{
+  let match=createMatch(seats(4),'mot hai',1,'team')
+  const order=[]
+  match.players[0].lives=0
+  match.turn=1
+  match.last=[0,1]
+  for(let i=0;i<5;i++) {
+    order.push(match.turn)
+    match={...match,players:match.players.map(p=>({...p}))}
+    passTurn(match,nextSeat(match))
+  }
+  assert.deepEqual(order,[1,2,3,2,1])
+  match.players[2].lives=0
+  assert.equal(survivor(match),1)
+  match.winner=1
+  assert.deepEqual([0,1,2,3].map(i=>isWinner(match,i)),[false,true,false,true])
+})
+
+test('race ranks answers by speed, continues from the quickest and ends by points',()=>{
+  let game=createRace(seats(3),'mot hai',2)
+  game=answerRace(game,2,'hai ba',900)
+  game=answerRace(game,0,'hai ba',1500)
+  assert.equal(answerRace(game,0,'hai ba',1600),game)
+  assert.equal(roundDone(game),false)
+  game=answerRace(game,1,null,2000)
+  assert.equal(roundDone(game),true)
+  game=endRound(game,small)
+  assert.equal(game.word,'hai ba')
+  assert.equal([...game.used].at(-1),'hai ba')
+  assert.ok(game.players[2].points>game.players[0].points)
+  assert.equal(game.players[1].points,0)
+  game=endRound(game,small)
+  assert.equal(game.winner,2)
 })

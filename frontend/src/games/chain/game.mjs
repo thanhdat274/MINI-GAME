@@ -17,20 +17,55 @@ export function turnLimit(baseLimit, chainStreak = 0) {
   return Math.max(5, baseLimit - Math.floor(chainStreak / 5) * 2)
 }
 
-export function createMatch(players,opening='now',lives=2) {
+export const freshPlayer = (p,lives) =>
+  ({...p,lives,maxLives:lives,score:0,points:0,streak:0,bestStreak:0,hints:1,rerolls:1,chops:1})
+
+// Teams are the even seats against the odd seats.
+export const teamOf = seat => seat%2
+export const isWinner = (match,seat) => match.winner!==null &&
+  (match.mode==='team' ? teamOf(seat)===teamOf(match.winner) : match.winner===seat)
+
+export function nextSeat(match,players=match.players) {
+  const n = players.length
+  if (match.mode==='team') {
+    const start = match.last[1-teamOf(match.turn)]
+    for (let i=2;i<=n;i+=2) if (players[(start+i)%n].lives) return (start+i)%n
+  }
+  for (let i=1;i<=n;i++) if (players[(match.turn+i)%n].lives) return (match.turn+i)%n
+}
+
+// The seat that won, or null while the match goes on.
+export function survivor(match,players=match.players) {
+  const alive = players.flatMap((p,i)=>p.lives>0?[i]:[])
+  return alive.length===1 || (match.mode==='team' && new Set(alive.map(teamOf)).size===1) ? alive[0] : null
+}
+
+export function passTurn(match,turn) {
+  if (match.last) match.last = match.last.map((seat,team)=>team===teamOf(turn)?turn:seat)
+  match.turn = turn
+}
+
+// Chopping opens after the first round, so nobody can win on the opening word.
+export const canChop = match => !!match.players[match.turn]?.chops &&
+  match.number>Math.max(4,match.players.length)
+
+export function createMatch(players,opening='now',lives=2,mode='classic') {
   return {
-    players:players.map(p=>({...p,lives,maxLives:lives,score:0,points:0,streak:0,bestStreak:0,hints:1,rerolls:1})),
+    mode,last:mode==='team'?[0,players.length-1]:null,
+    players:players.map(p=>freshPlayer(p,lives)),
     events:[{word:opening,seat:-1,number:1}],
     word:opening,number:1,turn:0,winner:null,used:new Set([opening]),chainStreak:0
   }
 }
+
+export const NOT_FOUND = 'Chưa có từ này trong từ điển. Thử lại nhé!'
 
 export function validate(match,lexicon,answer) {
   const word = answer.trim().toLowerCase()
   if (!/^[a-z]{2,16}$/.test(word)) return 'Nhập một từ tiếng Anh từ 2 đến 16 chữ cái.'
   if (word[0] !== match.word.at(-1)) return 'Hãy bắt đầu bằng chữ '+match.word.at(-1).toUpperCase()+'.'
   if (match.used.has(word)) return 'Từ này đã dùng rồi. Thử một từ khác nhé!'
-  if (!lexicon.words.has(word)) return 'Chưa có từ này trong từ điển. Thử lại nhé!'
+  if (!lexicon.words.has(word)) return NOT_FOUND
   return ''
 }
 
@@ -89,6 +124,7 @@ export function advance(match,lexicon,answer,reason='Hết giờ',rules) {
     used.add(word)
     events.push({word,seat,number:++number,...extra})
   }
+  let chopped = false
   if (answer) {
     const value = answer.toLowerCase().trim()
     if (rules ? !rules.valid(match,value) : validate(match,lexicon,value)) return match
@@ -109,6 +145,12 @@ export function advance(match,lexicon,answer,reason='Hết giờ',rules) {
       bonus = 1
       tag = 'Từ hiếm'
     }
+    if (rules?.chop && canChop(match) && !rules.hasNext(value,used)) {
+      chopped = true
+      p.chops--
+      bonus = 2
+      tag = '⚔️ Chặt đẹp'
+    }
     p.points = (p.points || 0) + 1 + bonus
     let healed = false
     if (p.streak > 0 && p.streak % 5 === 0 && p.lives < (p.maxLives ?? 2)) {
@@ -126,11 +168,33 @@ export function advance(match,lexicon,answer,reason='Hết giờ',rules) {
     chainStreak = 0
     events.push({seat:turn,reason,eliminated:!players[turn].lives})
   }
-  let next = (turn+1)%players.length
-  while (!players[next].lives) next=(next+1)%players.length
-  const winner = players.filter(p=>p.lives>0).length===1 ? next : null
+  if (chopped) {
+    const seat = nextSeat(match,players)
+    players[seat].lives--
+    players[seat].streak = 0
+    events.push({seat,reason:'Bị chặt',chopped:true,eliminated:!players[seat].lives})
+  }
+  const winner = survivor(match,players)
+  const after = {...match,players}
+  passTurn(after,winner ?? nextSeat(match,players))
   if (winner===null && (!answer || !(rules ? rules.hasNext(word,used) : lexicon.byLetter.get(word.at(-1))?.some(w=>!used.has(w))))) {
     append(rules ? rules.open(used) : newWord(lexicon,used),-1)
   }
-  return {players,events,used,number,word,turn:next,winner,chainStreak}
+  return {...after,events,used,number,word,winner,chainStreak}
+}
+
+// English counterpart of matchRules() in ../words/rules.mjs.
+export function englishRules(lexicon) {
+  const left = (letter,used) => (lexicon.byLetter.get(letter) || []).filter(w=>!used.has(w))
+  return {
+    valid:(match,word)=>!validate(match,lexicon,word),
+    hasNext:(word,used)=>(lexicon.byLetter.get(word.at(-1)) || []).some(w=>w!==word && !used.has(w)),
+    open:used=>newWord(lexicon,used),
+    bonus:word=>word.length>=7 ? {bonus:1,tag:'Từ dài'} : !lexicon.commonSet.has(word) ? {bonus:1,tag:'Từ hiếm'} : null,
+    hint(match) {
+      const all = left(match.word.at(-1),match.used)
+      const word = pick(all.filter(w=>lexicon.commonSet.has(w))) || pick(all)
+      return word && '“'+word.slice(0,2).toUpperCase()+'…” ('+lexicon.words.get(word)+')'
+    }
+  }
 }

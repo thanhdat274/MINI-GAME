@@ -66,7 +66,7 @@ export function check(dict,chain,input) {
   const firstAlt = iyAlt(first)
   if (parts[0] !== first && parts[0] !== firstAlt) return {error:'Từ phải bắt đầu bằng “'+first+'”.'}
   const resolved = resolveWord(dict, parts[0], parts[1])
-  if (!resolved) return {error:'Chưa có “'+word+'” trong từ điển. Thử từ khác nhé!'}
+  if (!resolved) return {error:'Chưa có “'+word+'” trong từ điển. Thử từ khác nhé!',missing:word}
   if (chain.includes(resolved)) return {error:'Từ này đã được dùng trong ván.'}
   return {word: resolved}
 }
@@ -88,6 +88,29 @@ export const starters = [
   'du lịch','chạy bộ','nhân dân','cầu lông','cô giáo','thầy giáo','bác sĩ','kỹ sư',
   'đồng hồ','áo dài','nón lá','hạnh phúc'
 ].map(normalize)
+
+// Adapter used by the shared match engine, both offline and in online rooms.
+export function matchRules(dict) {
+  const rules = {
+    chop:true,
+    valid:(match,value)=>!check(dict,[...match.used],value).error,
+    hasNext:(word,used)=>options(dict,[...used,word]).length>0,
+    open:used=>pick(starters.filter(w=>dict.words.has(w) && !used.has(w))) ||
+      [...dict.words].find(w=>!used.has(w) && rules.hasNext(w,used)),
+    bonus(word,used) {
+      const left = options(dict,[...used,word]).length
+      return left>0 && left<=3 ? {bonus:1,tag:'Từ hiểm'} : null
+    },
+    hint(match) {
+      const all = options(dict,[...match.used])
+      const word = pick(all.filter(w=>familiar.has(w))) || pick(all)
+      return word && '“'+word.split(' ')[0]+' '+tail(word).slice(0,2)+'…”'
+    },
+    // Words that leave the next player with nothing to say.
+    deadEnds:match=>options(dict,[...match.used]).filter(w=>!rules.hasNext(w,match.used))
+  }
+  return rules
+}
 
 // Prefer playable continuations, especially when the chain is still short.
 export function choose(dict,chain,difficulty='normal') {

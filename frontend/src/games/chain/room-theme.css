@@ -137,3 +137,20 @@ main.chain{--muted:#5f5578;color:#201d35;background:radial-gradient(#ede4cf 1px,
   .chain .chain-bar h1 span{display:inline}
   .chain .lang-switch button{padding:5px 8px;font-size:11px}
 }
+
+.chain button.report-word{margin-left:8px;padding:3px 9px;font-size:12px;background:#fff2b9;color:#201d35;box-shadow:none}
+.chain span.report-word{margin-left:8px;font-size:12px;opacity:.85}
+.chop-chip{align-self:center;white-space:nowrap;font-size:13px;font-weight:700;padding:6px 8px;border-radius:10px;background:#ffdfe3;color:#a31f3f}
+.chop-chip.off{opacity:.45}
+.race-round{width:min(100%,760px);margin:auto;padding:6px 16px 0;text-align:center;font-size:13px;font-weight:700;color:#6838c3}
+.emote-bar{position:relative;display:flex;align-items:center;gap:4px;margin-bottom:6px}
+.chain .emote-bar button{padding:3px 7px;font-size:17px;line-height:1.3;background:transparent;border-color:transparent;box-shadow:none}
+.chain .emote-bar button:hover{background:#eee4ff}
+.emote-bar small{margin-left:auto;font-size:13px}
+.emote-feed{display:flex;flex-wrap:wrap;gap:4px;min-width:0;margin-left:6px}
+.emote-feed span{font-size:12px;background:#fff2b9;color:#201d35;border-radius:12px;padding:2px 9px;animation:emote-in .25s ease-out}
+.emote-feed b{font-size:16px}
+@keyframes emote-in{from{transform:translateY(8px) scale(.8);opacity:0}}
+@media(prefers-reduced-motion:reduce){.emote-feed span{animation:none}}
+@media(max-width:600px){.chain .entry-row{flex-wrap:wrap}.chain .chain-entry .entry-row input{flex:1 1 100%}}
+.room-menu .rule-fields input[role=switch]{flex:none}
