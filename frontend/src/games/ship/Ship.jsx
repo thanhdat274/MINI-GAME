@@ -1,0 +1,221 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { shipRequest } from './api'
+import Setup, { RuleFields, describe } from './Setup'
+import Placement from './Placement'
+import Battle from './Battle'
+import { Avatar } from './sprites'
+import EmotePicker, { Reaction } from './Emotes'
+import useReplay from './useReplay'
+import BackToLibrary from '../../BackToLibrary'
+import SoundButton from '../../SoundButton'
+import useGameSounds from '../../useGameSounds'
+import fire from './audio/fire.wav'
+import miss from './audio/miss.wav'
+import hit from './audio/hit.wav'
+import sunk from './audio/sunk.wav'
+import victory from '../caro/audio/victory.mp3'
+import loss from '../caro/audio/loss.mp3'
+import './ship.css'
+
+const files = {fire,miss,hit,sunk,victory,loss}
+
+function readSeat(key) {
+  try { return JSON.parse(sessionStorage.getItem(key)) } catch { return null }
+}
+
+function useSeconds(deadline) {
+  const [,refresh] = useState(0)
+  useEffect(()=>{
+    if (deadline===null) return
+    const timer = setInterval(()=>refresh(n=>n+1),200)
+    return ()=>clearInterval(timer)
+  },[deadline])
+  return deadline===null ? null : Math.max(0,Math.ceil((deadline-performance.now())/1000))
+}
+
+function Clock({deadline}) {
+  const seconds = useSeconds(deadline)
+  return seconds===null ? <b className="ship-clock">∞</b> :
+    <b className={'ship-clock'+(seconds<=5 ? ' urgent' : '')}>{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</b>
+}
+
+function Lobby({room,busy,error,act}) {
+  const [copied,setCopied] = useState(false)
+  return <section className="ship-panel">
+    <h1>Chờ đối thủ</h1>
+    <div className="ship-code"><strong>{room.code}</strong>
+      <button onClick={()=>navigator.clipboard?.writeText(room.code).then(()=>setCopied(true),()=>{})}>{copied ? 'Đã chép' : 'Sao chép mã'}</button>
+    </div>
+    <p>{room.private ? 'Phòng riêng tư, chỉ vào được bằng mã.' : 'Gửi mã cho bạn bè, hoặc chờ người bấm Chơi nhanh.'}
+      {room.members && ' Chỉ nhận người có tài khoản.'}</p>
+    <div className="ship-rules-title"><h2>Luật</h2><span>Đổi được đến khi có đối thủ</span></div>
+    <RuleFields rules={room.rules} disabled={busy} onChange={rules=>act('rules',{rules})}/>
+    <div className="ship-actions">
+      <button disabled={busy} onClick={()=>act('leave')}>Đóng phòng</button>
+      <button disabled={busy} className="main" onClick={()=>act('bot')}>Chơi với máy</button>
+    </div>
+    {error && <p role="alert">{error}</p>}
+  </section>
+}
+
+function Versus({room,deadline}) {
+  const seconds = useSeconds(deadline)
+  return <section className="ship-panel ship-versus">
+    <h1>Bắn tàu</h1>
+    <div>{[room.seat,1-room.seat].map((seat,i)=><React.Fragment key={seat}>
+      {i===1 && <span>VS</span>}
+      <div><Avatar name={room.names[seat]}/><strong>{room.names[seat]}</strong></div>
+    </React.Fragment>)}</div>
+    <p>{describe(room.rules)}</p>
+    <p role="timer">Bắt đầu sau <b>{seconds}</b></p>
+  </section>
+}
+
+function status(room,offline) {
+  if (offline) return 'Mất kết nối, đang thử lại…'
+  if (room.phase==='placing') return room.ready[room.seat] ? 'Chờ đối thủ xếp tàu…' : 'Xếp hạm đội của bạn'
+  if (room.away) return 'Đối thủ đang mất kết nối…'
+  if (room.mine) return room.missed ? 'Đến lượt bạn · Đã hết giờ '+room.missed+'/3 lần' : 'Đến lượt bạn: chọn ô, nhấn lại để bắn'
+  return room.bot ? 'Máy đang ngắm…' : 'Chờ đối thủ bắn…'
+}
+
+export default function ShipGame({player}) {
+  const key = JSON.stringify(['ship',player.type,player.name])
+  const [seat,setSeat] = useState(()=>readSeat(key))
+  const [match,setMatch] = useState(null)
+  const [error,setError] = useState('')
+  const [busy,setBusy] = useState(false)
+  const [offline,setOffline] = useState(false)
+  const inFlight = useRef(false)
+  const playedRound = useRef(null)
+  const current = useRef(null)
+  const sound = useGameSounds('ship:sound',files)
+  const {view,shell,impact,locked} = useReplay(match)
+  const room = view?.room, deadline = view?.deadline ?? null
+  const over = room?.phase==='done' ? room.round : null
+  const seenOver = useRef(over)
+
+  useEffect(()=>{if (shell) sound.play('fire')},[shell])
+  useEffect(()=>{if (impact) sound.play(impact.kind)},[impact])
+  useEffect(()=>{
+    // Reloading a finished match stays silent.
+    if (over && playedRound.current===over && seenOver.current!==over && room.won!==null) sound.play(room.won ? 'victory' : 'loss')
+    seenOver.current = over
+    if (room?.phase==='battle') playedRound.current = room.round
+  },[over,room])
+
+  function receive(next) {
+    const received = performance.now()
+    setMatch(previous=>{
+      if (previous?.room.code===next.code) {
+        if (previous.room.version>next.version) return previous
+        // Keep object identity while nothing changed, apart from the connection notice.
+        if (previous.room.version===next.version)
+          return previous.room.away===next.away ? previous : {...previous,room:{...previous.room,away:next.away}}
+      }
+      return {room:next,deadline:next.remaining===null ? null : received+next.remaining}
+    })
+  }
+  function react(emote) {
+    shipRequest('emote',{...seat,emote}).then(state=>{
+      if (current.current===seat) receive(state)
+    }).catch(()=>{}) // A lost reaction does not matter to the match.
+  }
+  function forget() {
+    try { sessionStorage.removeItem(key) } catch {}
+    sound.stop()
+    setSeat(null)
+    setMatch(null)
+    setOffline(false)
+  }
+
+  useEffect(()=>{
+    if (!seat) return
+    let active = true, timer
+    async function refresh() {
+      if (!inFlight.current) {
+        try {
+          const state = await shipRequest('state',seat)
+          if (!active) return
+          setOffline(false)
+          receive(state)
+        } catch (err) {
+          if (!active) return
+          if ([403,404].includes(err.status)) {
+            forget()
+            setError('Phòng đã đóng. Bạn có thể tạo hoặc vào phòng khác.')
+            return
+          }
+          setOffline(true)
+        }
+      }
+      if (active) timer = setTimeout(refresh,850)
+    }
+    refresh()
+    return ()=>{active=false;clearTimeout(timer)}
+  },[seat])
+
+  useEffect(()=>{current.current = seat},[seat])
+
+  async function act(action,body) {
+    if (inFlight.current) return
+    if (action==='leave' && match?.room.phase==='battle' && !window.confirm('Rời trận sẽ bị tính là thua. Bạn vẫn muốn rời?')) return
+    inFlight.current = true
+    setBusy(true)
+    setError('')
+    try {
+      if (seat) {
+        const state = await shipRequest(action,{...seat,...body})
+        if (action==='leave') return forget()
+        receive(state)
+      } else {
+        const computer = action==='computer'
+        let state = await shipRequest(computer ? 'create' : action,{...player,...body,...(computer && {private:true,members:false})})
+        const auth = {code:state.code,token:state.token}
+        if (computer) state = await shipRequest('bot',auth)
+        try { sessionStorage.setItem(key,JSON.stringify(auth)) } catch {}
+        setSeat(auth)
+        receive(state)
+      }
+    } catch (err) {
+      if (seat && [403,404].includes(err.status)) forget()
+      setError(err.status ? err.message : 'Không kết nối được máy chủ. Hãy thử lại.')
+    } finally {
+      inFlight.current = false
+      setBusy(false)
+    }
+  }
+
+  const phase = room?.phase
+  const playing = ['placing','battle','done'].includes(phase)
+  return <main className="ship" onClickCapture={sound.enabled ? sound.prepare : undefined}>
+    <div className="ship-bar">
+      <BackToLibrary/>
+      <SoundButton sound={sound}/>
+      {['countdown','placing','battle'].includes(phase) && <button disabled={busy} onClick={()=>act('leave')}>Rời trận</button>}
+    </div>
+    {!room ? seat ? <section className="ship-panel"><h1>Đang kết nối lại…</h1><button className="wide" onClick={forget}>Bỏ phòng này</button></section> :
+      <Setup player={player} busy={busy} error={error} act={act}/> :
+      phase==='lobby' ? <Lobby room={room} busy={busy} error={error || (offline ? 'Mất kết nối, đang thử lại…' : '')} act={act}/> :
+      phase==='countdown' ? <Versus room={room} deadline={deadline}/> : null}
+    {playing && <>
+      <div className="ship-players">{[room.seat,1-room.seat].map((who,i)=>{
+        const current = phase==='placing' ? !room.ready[who] : phase==='battle' && room.mine===(i===0)
+        const reaction = match.room.emotes?.[who]
+        return <div key={who} className={current ? 'current' : ''}>
+          <Avatar name={room.names[who]} bot={room.bot && who===1}/>
+          <strong>{room.names[who]}</strong>
+          {current && <Clock deadline={deadline}/>}
+          {reaction && <Reaction key={reaction.id} emote={reaction.emote}/>}
+        </div>
+      })}</div>
+      <div className="ship-talk">
+        {phase!=='done' && <p className="ship-status" role="status">{status(room,offline)}</p>}
+        {!room.bot && !room.left && <EmotePicker send={react}/>}
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {phase==='placing' ? <Placement key={room.round} room={room} deadline={deadline} busy={busy} submit={ships=>act('ready',{ships})}/> :
+        <Battle room={room} busy={busy || locked} offline={offline} shell={shell} impact={impact} act={act}/>}
+    </>}
+  </main>
+}

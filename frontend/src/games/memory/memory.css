@@ -1,0 +1,94 @@
+.memory{margin:26px auto 40px;gap:6%}
+.memory aside{min-width:0}
+.memory h1{font-size:clamp(46px,5vw,68px);margin:10px 0}
+.memory aside p{margin:0 0 22px;max-width:360px}
+.memory section{width:53%;background:radial-gradient(#efaf38 1px,transparent 1.5px) 0 0/12px 12px,#ffda50;border:3px solid;border-radius:26px;padding:18px clamp(14px,2vw,26px);box-shadow:0 6px}
+#levels,.memory-actions,#score,.pair-meter{display:flex;align-items:center;gap:10px}
+#levels button{flex:1;padding:12px 4px}
+#levels [aria-pressed=true]{background:#7743de;color:white;border-color:#201d35}
+.memory-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0;background:white;border:2px solid;border-radius:18px;padding:18px 0;box-shadow:0 4px;text-align:center}
+.memory-stats div+div{border-left:2px dashed #ded8ed}
+.memory-stats dt{font-size:13px;color:#675e7c;font-weight:bold}
+.memory-stats dd{margin:6px 0 0;font-size:clamp(22px,2vw,30px);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.memory-stats div:first-child dd{color:#6736cc}
+.memory-actions,#score{justify-content:space-between}
+#restart{background:#ffda50;padding:12px 7%}
+#best,.hint{font-weight:bold;font-size:14px}
+#score{margin:0 0 16px}
+#score b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pair-meter{gap:4px}
+.pair-meter i{width:clamp(10px,1.3vw,17px);height:12px;border:2px solid;border-radius:5px;background:#fff7d4}
+.pair-meter .filled{background:#7743de}
+.hint{text-align:center;margin-top:18px}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1vw,14px)}
+#board button{position:relative;aspect-ratio:1;perspective:650px;background:none;border:none;padding:0;box-shadow:none;transition:transform .15s}
+#board button:disabled{cursor:default;opacity:1}
+#board button:focus-visible{outline:3px solid #201d35;outline-offset:3px}
+.card-turn,.card-back,.card-face{position:absolute;inset:0;display:grid;place-items:center;border-radius:clamp(10px,1.4vw,18px);color:#201d35}
+.card-turn{transform-style:preserve-3d;transition:transform .42s cubic-bezier(.22,.7,.28,1)}
+#board [aria-pressed=true] .card-turn{transform:rotateY(180deg)}
+.card-back,.card-face{backface-visibility:hidden;border:2.5px solid;box-shadow:0 4px}
+.card-back{background:linear-gradient(145deg,#9e73ff,#7034d6);box-shadow:inset 0 4px #ffffff40,inset 0 -5px #40159050,0 4px}
+.card-back svg{width:86%;height:86%}
+.card-face{transform:rotateY(180deg);font-size:clamp(30px,4.5vw,56px);background:#fffdf6;transition:background .2s}
+.pair .card-face{background:#94ebc5;transition-delay:.2s}
+.pair .card-face:after{content:'✓';position:absolute;top:4%;right:6%;color:#125239;font:bold 15px Arial}
+.memory-result{text-align:center;padding:28px 20px}
+.memory-result[open]{animation:result-in .3s ease-out}
+.memory-result::backdrop{background:#1f173db0;backdrop-filter:blur(4px)}
+.memory-result .dismiss{position:absolute;right:15px;top:14px;border-radius:50%;width:34px;height:34px;padding:0;font-size:21px}
+.trophy{font-size:41px;color:#8050db}
+.memory-result h2{font-size:32px;letter-spacing:-1px;margin:12px 0 4px}
+.memory-result p{margin:0}
+.memory-result .library-link{width:100%;margin-top:14px}
+@keyframes result-in{from{opacity:0;transform:translateY(18px) scale(.95)}}
+@media(max-width:740px){
+  .memory{margin:12px auto 28px}
+  .memory aside small{display:none}
+  .memory h1{font-size:36px;letter-spacing:-1.5px;margin:4px 0}
+  .memory aside p{font-size:14px;margin-bottom:10px;max-width:none}
+  #levels button,#restart{padding:8px 12px;font-size:14px}
+  .memory-stats{padding:9px 0;margin:14px 0}
+  .memory-stats dd{margin-top:2px}
+  .memory section{width:100%;margin:16px 0;padding:12px}
+  #score{margin-bottom:10px;font-size:14px}
+  .hint{font-size:12px;margin-top:14px}
+  .card-face{font-size:clamp(26px,8.5vw,44px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .card-turn,.card-face,#board button{transition:none}
+  .memory-result[open]{animation:none}
+}
+.rank-open{width:100%;margin:18px 0 12px;background:#eee6ff}
+dialog.ranking{width:min(510px,94%);padding:22px;text-align:left}
+.ranking h2{font-size:26px;margin:8px 0 16px}
+.ranking .dismiss{position:absolute;right:14px;top:14px;border-radius:50%;width:34px;height:34px;padding:0;font-size:20px}
+.ranking .row button{padding:9px 0}
+.ranking [aria-pressed=true]{background:#7743de;color:white;border-color:#201d35}
+.memory .ranking p{margin:14px 0 4px;font-size:14px;max-width:none}
+.ranking table{width:100%;border-collapse:collapse;background:white;font-size:14px;margin-top:12px;text-align:center;font-variant-numeric:tabular-nums}
+.ranking td,.ranking th{border-bottom:1px solid #e2daef;padding:12px 5px}
+.ranking th{background:#201d35;color:white;white-space:nowrap}
+.ranking :is(td,th):nth-child(2){text-align:left;overflow-wrap:anywhere}
+.ranking em{display:inline-block;margin-left:4px;font: bold 11px Arial;color:#6534bc}
+.ranking .mine{background:#ffec97;font-weight:bold}
+@media(max-width:480px){dialog.ranking{padding:14px}.ranking table{font-size:12px}.ranking td,.ranking th{padding:10px 3px}}
+.memory .sound-toggle{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0;border-radius:12px;box-shadow:0 2px #201d35}
+.memory .sound-toggle[aria-pressed=false]{background:#eee6ff}
+.memory-result>.sound-toggle{position:absolute;top:14px;left:15px}
+#score .pair-meter{margin-left:auto}
+#levels,.ranking .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 7px}
+#levels button,.ranking .row button{font-size:14px;padding:9px 0}
+.picture-theme{display:flex;align-items:center;gap:12px;font-weight:bold;margin-top:16px;font-size:14px}
+.picture-theme select{flex:1;min-width:0;font:inherit;color:inherit;background:white;border:2px solid;border-radius:12px;padding:9px}
+#score .pair-meter{width:45%;flex-shrink:0;gap:2px}
+#score .pair-meter i{flex:1;min-width:0;border-width:1px}
+#board{grid-template-columns:repeat(var(--columns),minmax(0,1fr));container-type:inline-size;column-gap:clamp(5px,1vw,12px)}
+#board .card-face{font-size:calc(48cqw / var(--columns))}
+#board .pair .card-face:after{font-size:clamp(8px,calc(13cqw / var(--columns)),15px);top:1%;right:4%}
+@media(max-width:480px){
+  #board .card-back,#board .card-face{border-width:2px;border-radius:9px}
+  .memory section{padding:10px}
+  #score{gap:6px}
+  #levels button,.ranking .row button{font-size:13px}
+}

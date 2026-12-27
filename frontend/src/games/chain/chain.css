@@ -1,0 +1,85 @@
+body:has(.chain){background:#12212c;overflow:hidden}
+body:has(.chain) header{display:none}
+.chain{--muted:#acc0cf;display:flex;flex-direction:column;gap:0;width:100%;max-width:none;height:100vh;height:100dvh;margin:0;background:repeating-linear-gradient(#13222d 0 23px,#213440 23px 24px);color:#eef5ff;font:700 15px "Trebuchet MS",Arial,sans-serif;justify-content:flex-start;align-items:center}
+.chain button,.chain select,.chain-bar a,.chain-end button,.chain input{background:#253947;color:#e5edf6;border:1px solid #405869;border-radius:9px;padding:10px 14px;font:inherit;box-shadow:0 3px #0b151e;cursor:pointer}
+.chain button:disabled{opacity:.48;cursor:default}
+.chain .gold-button,.chain-end .gold-button{background:#ffd273;color:#20242e;box-shadow:0 4px #a16b2c;border-color:#ffe2a9}
+.chain :focus-visible{outline:3px solid #ffd273;outline-offset:2px}
+.chain-bar,.word-seats,.word-feed,.chain-setup,.chain-entry{width:min(100%,760px);padding:10px 16px}
+.chain-bar{display:flex;align-items:center;gap:10px}
+.chain-bar h1{font-size:22px;letter-spacing:-.8px;margin:0 auto 0 0}
+.chain-bar h1 span{font-size:12px;color:#ffd273;vertical-align:middle}
+.chain-bar button,.chain-bar a{font-size:13px;padding:8px 12px;text-decoration:none}
+.chain-bar .sound-toggle{display:grid;place-items:center;padding:6px}
+.word-seats{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:10px;padding-top:2px}
+.word-seat,.end-row{display:flex;gap:8px;align-items:center;padding:6px;border:1px solid transparent;background:#1c2f3d;border-radius:10px}
+.word-seat.playing{background:color-mix(in srgb,var(--accent) 19%,#172735);border-color:var(--accent)}
+.word-seat.out{filter:grayscale(1);opacity:.55}
+.word-seat>div{min-width:0;font-size:13px;color:var(--muted)}
+.word-seat strong{display:block;color:var(--accent);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:14px}
+.word-seat span{color:#ff526e}
+.wa{width:36px;height:36px;border:2px solid var(--accent);border-radius:7px;flex-shrink:0;background:#213141;image-rendering:pixelated}
+.wa.star{display:grid;place-items:center;color:#ffd273}
+.word-feed{overflow:auto;scrollbar-width:thin;scrollbar-color:#3d5364 transparent;min-height:0;flex:1;padding:12px 34px 18px;overscroll-behavior:contain}
+.chain-example{text-align:center;font-size:11px;letter-spacing:1.6px;color:var(--muted);margin:0 0 14px}
+.word-message{display:flex;align-items:flex-end;gap:8px;margin-bottom:12px}
+.word-message.own,.own .word-by{flex-direction:row-reverse}
+.own .gloss{text-align:right}
+.word-bubble{max-width:calc(100% - 45px);padding:9px 10px;border:2px solid;border-color:color-mix(in srgb,var(--accent) 52%,#243542);background:color-mix(in srgb,var(--accent) 9%,#162533);border-radius:13px 13px 13px 4px}
+.own .word-bubble{border-radius:13px 13px 4px 13px}
+.system .word-bubble{background:#13232ee6;border:2px dashed #466073}
+.word-by{display:flex;gap:18px;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px;color:var(--accent)}
+.word-by b{color:#a2b4c0}
+.fresh .word-by b,.live .word-by b{color:#ffce69}
+.letter-tiles{display:flex;flex-wrap:wrap;gap:6px 3px;padding-bottom:4px;min-height:36px}
+.letter-tiles b{display:grid;place-items:center;background:#d5cfbd;color:#202833;border-radius:5px;box-shadow:0 4px #8a8270;font:bold 19px/1 "Trebuchet MS",Arial,sans-serif;width:31px;height:31px}
+.fresh .letter-tiles b,.live .letter-tiles b{background:#fff0ce;box-shadow:0 4px #c5ac7c}
+.letter-tiles b.gold{background:#ffd170;box-shadow:0 4px #b88134}
+.gloss,.lost-life{font-size:14px;color:#cbdae5;margin-top:6px;overflow-wrap:anywhere}
+.lost-life{color:#ff9ba9}
+.live .word-bubble{border-color:var(--accent);min-width:138px;box-shadow:0 0 0 4px #ffffff0a}
+.chain-time{height:4px;background:#374c5b;margin-top:9px;border-radius:3px;overflow:hidden}
+.chain-time i{display:block;height:100%;transition:width .1s linear}
+.chain-setup,.chain-entry{background:#1a2c39;border-top:1px solid #375063;box-shadow:0 0 0 100vmax #1a2c39;clip-path:inset(0 -100vmax);padding:15px 18px max(16px,env(safe-area-inset-bottom));max-height:42dvh;overflow:auto}
+.chain-options,.entry-row{display:flex;gap:10px;align-items:end}
+.chain-options label,.chain-entry input{flex:1;min-width:0}
+.chain-options label,.chain-setup p,.chain-setup details{font-size:13px;color:var(--muted)}
+.chain-setup summary{cursor:pointer;font-size:12px}
+.chain-setup p{margin:12px 0 6px}
+.chain-options select{width:100%;margin-top:6px;font-size:15px}
+.chain-entry [role=status]{font-size:14px;margin-bottom:9px;color:#ffdb88;overflow-wrap:anywhere}
+.chain-entry input{background:#101d27;font-size:17px;text-transform:uppercase;letter-spacing:1px;margin:0;cursor:text}
+.chain-end{background:#203443;color:white;border:2px solid #4d6b7f;box-shadow:0 8px #0d1620}
+.chain-end small{color:#ffd273}
+.chain-end button{width:100%;margin-top:14px}
+.end-row{margin:6px 0}
+.end-row strong{flex:1;color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+  .live .letter-tiles b,.fresh .word-bubble{animation:chain-pop .18s ease-out}
+  @keyframes chain-pop{from{transform:translateY(5px) scale(.95);opacity:.4}}
+}
+@media(max-width:600px){
+  .chain-bar,.word-seats,.word-feed,.chain-setup,.chain-entry{padding-inline:10px}
+  .chain-bar{gap:6px}
+  .chain-bar h1{font-size:17px}
+  .chain-bar h1 span{display:none}
+  .chain-bar a,.chain-bar button{font-size:12px;padding:8px}
+  .word-seats{gap:5px}
+  .word-seat{flex-direction:column;gap:3px;padding:4px;text-align:center}
+  .word-seat>div{max-width:100%;font-size:11px}
+  .word-seat strong{font-size:12px}
+  .wa{width:29px;height:29px}
+  .letter-tiles b{width:25px;height:27px;font-size:16px}
+  .chain-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .chain-options button{grid-column:1/-1}
+  .chain-options select,.entry-row button{font-size:13px;padding:10px 4px}
+  .chain-setup p{font-size:12px}
+  .chain-entry input{padding:9px}
+  .entry-row{gap:6px}
+  .entry-row button{padding:11px 8px}
+}
+@media(max-height:520px){
+  .word-seat .wa,.chain-example{display:none}
+  .chain-bar,.word-seats,.chain-entry{padding-block:4px}
+  .chain-setup{padding-block:8px}
+}

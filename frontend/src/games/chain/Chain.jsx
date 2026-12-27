@@ -1,0 +1,278 @@
+import React, {useState,useRef,useEffect,useEffectEvent} from 'react'
+import {makeLexicon,createMatch,advance,validate,botWord,pick} from './game.mjs'
+import {dictionary as makeViDict, tail as viTail, check as viCheck, choose as viChoose, options as viOptions} from '../words/rules.mjs'
+import viText from '../words/words.txt?raw'
+import common from './common.json'
+import url from './dictionary.txt?url'
+import SoundButton from '../../SoundButton'
+import useGameSounds from '../../useGameSounds'
+import matchTone from '../memory/audio/match.mp3'
+import miss from '../memory/audio/miss.mp3'
+import victory from '../caro/audio/victory.mp3'
+import loss from '../caro/audio/loss.mp3'
+import './chain.css'
+import './room-theme.css'
+
+const files = {matchTone,miss,victory,loss}
+import {Avatar,tint,Tiles,Message} from './Widgets'
+import Online, {storedSeat} from './Online'
+import Ranking,{roundId,SaveResult} from './Ranking'
+
+const bots = ['Mít','Bắp','Kem']
+const sampleEn = [{seat:-1,word:'now',number:1},{seat:0,word:'women',number:2},{seat:1,word:'nebula',number:3}]
+const sampleVi = [{seat:-1,word:'học sinh',number:1},{seat:0,word:'sinh nhật',number:2},{seat:1,word:'nhật ký',number:3}]
+const openingEn = ['now','river','school','water','moon','green','apple','sun','hello','book','star','heart']
+
+const viDict = makeViDict(viText)
+const openingVi = ['học sinh','bầu trời','bạn học','trường học','mặt trời','cây xanh','mùa xuân',
+  'sân chơi','bánh mì','tình yêu','máy tính','đường phố','cờ vua','thành phố','bài hát','bông hoa',
+  'trò chơi','ngôi nhà','dòng sông','âm thanh','tủ sách','bóng đá','ánh sáng','hạnh phúc']
+  .filter(word=>viDict.words.has(word) && viOptions(viDict,[word]).length>=5)
+
+const viRules = {
+  valid(match, value) {
+    return !viCheck(viDict, [...match.used], value).error
+  },
+  hasNext(word, used) {
+    return viOptions(viDict, [...used, word]).length > 0
+  },
+  open(used) {
+    return pick(openingVi.filter(w => !used.has(w))) ||
+      pick([...viDict.words].filter(w => !used.has(w)))
+  }
+}
+
+function viBotWord(match) {
+  if (Math.random() < Math.min(.42, match.players[match.turn].score * .06)) return null
+  return viChoose(viDict, [...match.used]) || null
+}
+
+let cached
+
+function Summary({game,replay,exit,payload}) {
+  const ref=useRef(null)
+  useEffect(()=>{ref.current.showModal()},[])
+  const winner=game.players[game.winner]
+  return <dialog ref={ref} className="chain-end" onCancel={exit} aria-label="Kết quả Nối từ">
+    <small>★ KẾT QUẢ</small>
+    <h2>{winner.label} thắng!</h2>
+    {game.players.map((p,i)=><div className="end-row" key={i} style={tint(i)}>
+      <Avatar seat={i}/><strong>{p.label}</strong><b>{p.score} từ</b>
+    </div>)}
+    <SaveResult payload={payload}/>
+    <button className="gold-button" onClick={replay}>↻ Chơi lại</button>
+    <button onClick={exit}>Đổi chế độ</button>
+  </dialog>
+}
+
+export default function Chain({player}) {
+  const [routePath, queryString = ''] = location.hash.split('?')
+  const params = new URLSearchParams(queryString)
+  const invite = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)
+  const initialLang = routePath === '#/noi-tu-viet' || params.get('lang') === 'vi' ? 'vi' : 'en'
+  const [lang,setLang] = useState(initialLang)
+  const [online,setOnline] = useState(()=>!!storedSeat(player) || !!invite || params.has('lang'))
+  const [lexicon,setLexicon] = useState(cached)
+  const [failed,setFailed] = useState(false)
+  const [count,setCount] = useState(4)
+  const [local,setLocal] = useState(false)
+  const [guests,setGuests] = useState(['','',''])
+  const [seed,setSeed] = useState('')
+  const [limit,setLimit] = useState(15)
+  const [game,setGame] = useState(null)
+  const [draft,setDraft] = useState('')
+  const [error,setError] = useState('')
+  const [deadline,setDeadline] = useState(0)
+  const [ms,setMs] = useState(0)
+  const input=useRef(null)
+  const feed=useRef(null)
+  const sound=useGameSounds('words:sound',files)
+  const vi = lang === 'vi'
+  const players=game?.players || Array.from({length:count},(_,i)=>({
+    label:i===0?(local?player.name:'Bạn'):local?guests[i-1].trim() || 'Người '+(i+1):bots[i-1],
+    name:i===0?player.name:local?guests[i-1].trim() || 'Người '+(i+1):bots[i-1],bot:i>0&&!local,lives:2,score:0
+  }))
+  const active=game && game.winner===null
+  const seat=game?.turn ?? 0
+  const current=players[seat]
+  const prompt=game ? (vi ? viTail(game.word) : game.word.at(-1)) : ''
+  const events=game?.events || (vi ? sampleVi : sampleEn)
+
+  useEffect(()=>{
+    if (cached) return
+    fetch(url).then(r=>{
+      if (!r.ok) throw new Error()
+      return r.text()
+    }).then(text=>{
+      cached=makeLexicon(text,common)
+      setLexicon(cached)
+    }).catch(()=>setFailed(true))
+  },[])
+
+  function switchLang(nextLang) {
+    if (nextLang === lang || game) return
+    setLang(nextLang)
+    setError('')
+    setDraft('')
+  }
+
+  function change(next) {
+    setGame(next)
+    setDeadline(Date.now()+limit*1000)
+    setMs(limit*1000)
+    setDraft('')
+    setError('')
+  }
+
+  function start() {
+    if (local && new Set(players.map(p=>p.name.normalize().toLowerCase())).size!==count) {
+      setError('Hãy chọn tên khác nhau cho từng người.')
+      return
+    }
+    setSeed(roundId())
+    sound.stop()
+    if (sound.enabled) sound.prepare()
+    const pool = vi ? openingVi : openingEn
+    const starter = game ? pick(pool.filter(w=>w!==game.events[0].word)) : pick(pool)
+    change(createMatch(players, starter))
+  }
+
+  function move(answer,reason) {
+    if (!active) return
+    const next=advance(game,lexicon,answer,reason,vi ? viRules : undefined)
+    if (next.winner!==null) sound.play(players[next.winner].bot?'loss':'victory')
+    else sound.play(answer?'matchTone':'miss')
+    change(next)
+  }
+
+  const expire=useEffectEvent(()=>move(null,'Hết giờ'))
+  const reply=useEffectEvent(word=>move(word,word?undefined:'Bỏ lượt'))
+  useEffect(()=>{
+    if (!active) return
+    const interval=setInterval(()=>{
+      const left=Math.max(0,deadline-Date.now())
+      setMs(left)
+      if (!left) {
+        clearInterval(interval)
+        expire()
+      }
+    },100)
+    const timers=[]
+    if (current.bot) {
+      const word = vi ? viBotWord(game) : botWord(game,lexicon)
+      if (word) {
+        const display = vi ? viTail(word) : word
+        for (let i=1;i<=display.length;i++) timers.push(setTimeout(()=>setDraft(display.slice(0,i)),380+i*85))
+      }
+      const len = word ? (vi ? viTail(word).length : word.length) : 0
+      timers.push(setTimeout(()=>{
+        if (Date.now()<deadline) reply(word)
+      },word ? 780+len*85 : 1800))
+    } else input.current?.focus({preventScroll:true})
+    return ()=>{clearInterval(interval); timers.forEach(clearTimeout)}
+  },[game,active,deadline,vi])
+
+  useEffect(()=>{
+    if (feed.current) feed.current.scrollTop=feed.current.scrollHeight
+  },[game,draft])
+
+  function submit(e) {
+    e.preventDefault()
+    if (!active || current.bot || Date.now()>=deadline) return
+    if (vi) {
+      const result = viCheck(viDict, [...game.used], draft)
+      if (result.error) {
+        setError(result.error)
+        sound.play('miss')
+        input.current?.select()
+        return
+      }
+      move(result.word)
+      return
+    }
+    const answer=draft.toLowerCase()
+    const message=validate(game,lexicon,answer)
+    if (message) {
+      setError(message)
+      sound.play('miss')
+      input.current?.select()
+      return
+    }
+    move(answer)
+  }
+
+  if (!vi && !lexicon) return <main className="chain"><div className="chain-loading">{failed?'Không tải được từ điển. Hãy tải lại trang.':'Đang tải từ điển Anh – Việt…'}</div></main>
+  if (online) return <Online player={player} lexicon={lexicon} sound={sound} initialCount={count} initialLimit={limit}
+    invite={invite} language={params.get('lang')==='vi' ? 'vi' : lang}
+    exit={()=>{setOnline(false);if(params.size) location.hash='#/noi-tu'}}/>
+
+  return <main className="chain">
+    <div className="chain-bar">
+      <a href="#/" aria-label="Về kho trò chơi">← Kho game</a>
+      <h1>Nối từ <span>{vi ? 'VI' : 'EN'}</span></h1>
+      {!game && <div className="lang-switch" role="group" aria-label="Ngôn ngữ chơi">
+        <button type="button" aria-pressed={!vi} onClick={()=>switchLang('en')}>EN</button>
+        <button type="button" aria-pressed={vi} onClick={()=>switchLang('vi')}>VI</button>
+      </div>}
+      <SoundButton sound={sound}/>
+      {game && <button type="button" onClick={()=>{if(window.confirm('Rời ván hiện tại?')){sound.stop();setGame(null)}}}>Rời ván</button>}
+    </div>
+    <div className="word-seats" style={{'--count':count}}>
+      {players.map((p,i)=><div key={i} style={tint(i)} className={'word-seat'+(!p.lives?' out':'')+(game && i===seat?' playing':'')}>
+        <Avatar seat={i}/>
+        <div><strong>{p.name}</strong><div>{p.lives ? <>{p.score} từ <span>{'♥'.repeat(p.lives)}</span>{'♡'.repeat(2-p.lives)}</> : 'Rời ván'}</div></div>
+      </div>)}
+    </div>
+    <div ref={feed} className="word-feed" role="log" aria-label="Lịch sử nối từ">
+      {!game && <p className="chain-example">{vi ? 'VÍ DỤ · NỐI TIẾNG CUỐI' : 'VÍ DỤ · NỐI CHỮ CÁI CUỐI'}</p>}
+      {events.map((event,i)=><Message event={event} players={players} lexicon={lexicon} vi={vi} key={i} latest={i===events.length-1}/>)}
+      {active && <div className={'word-message live'+(seat===0?' own':'')} style={tint(seat)}>
+        <Avatar seat={seat}/>
+        <div className="word-bubble">
+          <div className="word-by"><strong>{current.label}</strong><b>⌛ {Math.ceil(ms/1000)}s</b></div>
+          {vi ? <div className="vi-phrase">{prompt} <span>{draft || '…'}</span></div> :
+            <Tiles word={draft || prompt} highlight={!draft}/>}
+          <div className="chain-time"><i style={{width:(ms/(limit*10))+'%',background:ms<5000?'#c92e52':'#7444eb'}}/></div>
+        </div>
+      </div>}
+    </div>
+    {!game ? <div className="chain-setup">
+      <div className="chain-shortcuts">
+        <button type="button" className="chain-online" onClick={()=>setOnline(true)}>Phòng online · Tạo / nhập mã</button>
+        <Ranking language={lang}/>
+      </div>
+      <div className="chain-options">
+        <label>Chế độ<select value={local?'local':'cpu'} onChange={e=>setLocal(e.target.value==='local')}>
+          <option value="cpu">Đấu máy</option><option value="local">Cùng máy</option>
+        </select></label>
+        <label>Số người<select value={count} onChange={e=>setCount(+e.target.value)}>
+          {[2,3,4].map(n=><option key={n} value={n}>{n} người</option>)}
+        </select></label>
+        <label>Mỗi lượt<select value={limit} onChange={e=>setLimit(+e.target.value)}>
+          {[10,15,30,60].map(n=><option key={n} value={n}>{n} giây</option>)}
+        </select></label>
+        <button type="button" className="gold-button" onClick={start}>▶ Bắt đầu</button>
+      </div>
+      {local && <div className="chain-guests">{guests.slice(0,count-1).map((value,i)=>
+        <input key={i} aria-label={'Tên người '+(i+2)} placeholder={'Người '+(i+2)} value={value} maxLength={20}
+          onChange={e=>{setError('');setGuests(guests.map((v,j)=>i===j?e.target.value:v))}}/>)}</div>}
+      {local && error && <p role="alert">{error}</p>}
+      <p>{vi ? 'Nối tiếng cuối thành từ 2 tiếng có nghĩa, không lặp từ.' : 'Không lặp từ.'} Hết giờ hoặc bỏ lượt mất 1 tim. Người cuối cùng còn tim sẽ thắng.</p>
+      <details><summary>{(vi ? viDict.words.size : lexicon?.words.size || 0).toLocaleString('vi-VN')} từ · Nguồn từ điển</summary>
+        <p>{vi ? 'Từ điển tiếng Việt 2 tiếng lọc từ VNTK (MIT), chuẩn hóa dấu thanh.' : 'Trích nghĩa ngắn từ tratu-core 2.2.0 (Hieu Dong, ISC), có bổ sung và hiệu chỉnh. Một số từ có thể thiếu hoặc có nhiều nghĩa.'}</p>
+      </details>
+    </div> : active && <form className="chain-entry" onSubmit={submit}>
+      <div role="status">{current.bot ? current.name+' đang nghĩ…' : error || (vi ? current.label+' · Nối sau tiếng “'+prompt+'”' : current.label+' · Nhập từ bắt đầu bằng '+prompt.toUpperCase())}</div>
+      <div className="entry-row">
+        <input ref={input} className={vi ? 'vi-input' : ''} aria-label={vi ? 'Tiếng nối tiếp' : 'Từ tiếng Anh'}
+          placeholder={vi ? prompt+' …' : prompt.toUpperCase()+'…'} value={draft} maxLength={vi ? 28 : 16}
+          autoComplete="off" autoCapitalize="off" spellCheck={false} disabled={current.bot}
+          onChange={e=>{setDraft(vi ? e.target.value : e.target.value.trim());setError('')}}/>
+        <button className="gold-button" disabled={current.bot || !draft.trim()}>Gửi ↑</button>
+        <button type="button" disabled={current.bot} onClick={()=>move(null,'Bỏ lượt')}>Bỏ lượt</button>
+      </div>
+    </form>}
+    {game && !active && <Summary game={game} replay={start} exit={()=>{sound.stop();setGame(null)}}
+      payload={{...player,seed,language:lang,mode:local?'local':'cpu',names:players.map(p=>p.name),words:events.map(e=>e.word || null)}}/>}
+  </main>
+}

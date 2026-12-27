@@ -1,0 +1,9 @@
+{
+  "name": "choi-vui",
+  "private": true,
+  "scripts": {
+    "dev": "node dev.mjs",
+    "lan": "yarn build && node lan.mjs",
+    "build": "npm --prefix frontend run build"
+  }
+}

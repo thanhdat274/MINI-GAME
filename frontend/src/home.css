@@ -1,0 +1,39 @@
+a{color:inherit;text-decoration:none}
+.home{display:block;margin:30px auto 60px}
+.hero,.gameCard{border:2.5px solid;border-radius:26px;box-shadow:0 5px;position:relative;overflow:hidden}
+.hero{padding:36px 5%;background:radial-gradient(#eaa82a77 1px,transparent 1.5px) 0 0/11px 11px,#ffda50}
+.hero small,.hero p{color:inherit}
+.hero h1{font-size:clamp(40px,5vw,62px)}
+.hero button{background:#7444eb;color:white;border-color:#201d35;padding:13px 20px}
+.illustration{position:absolute;right:3%;top:0;width:44%;height:100%;display:grid;place-items:center;pointer-events:none}
+.illustration img{width:68%;height:94%;filter:drop-shadow(0 7px #201d35)}
+.illustration i{position:absolute;font:900 52px Arial;-webkit-text-stroke:3px #201d35;color:white;left:6%;top:12%;transform:rotate(-14deg)}
+.illustration i:nth-child(2){color:#ff6484;left:78%;top:52%;transform:rotate(15deg);font-size:66px}
+.illustration i:nth-child(3){color:#57caff;left:85%;top:10%;font-size:38px}
+.illustration i:nth-child(4){color:#ff6484;top:66%;left:13%;font-size:34px}
+#library{display:flex;align-items:center;gap:14px;margin:38px 0 24px;flex-wrap:wrap}
+#library h2{margin:0 auto 0 0;font-size:28px;letter-spacing:-1px}
+#library input{width:260px;border-radius:28px;margin:0;padding-inline:18px;font-weight:400}
+.gameCard{width:min(260px,100%);background:white;border-radius:19px;transition:transform .15s}
+.gameCard:hover{transform:translateY(-4px)}
+.gameCard a{display:block}
+.gameCard a:focus-visible{outline-offset:-5px}
+.gameCard svg{width:100%;border-bottom:2px solid;background:repeating-conic-gradient(#ffffff26 0 12deg,transparent 12deg 36deg),#b49aff}
+.gameCard strong{display:block;margin:12px 16px 6px;font-size:21px}
+.gameCard footer{margin:0 16px 16px;color:#656077;font-size:14px}
+.gameCard button{position:absolute;right:9px;top:9px;border-radius:50%;width:36px;height:36px;font-size:22px;padding:0;box-shadow:none;border-color:#201d35}
+.gameCard button[aria-pressed=true]{color:#d72c65}
+.back{display:block;width:min(1050px,92%);margin:22px auto 0;font-weight:bold}
+.library-link{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:10px 17px;border:2px solid #201d35;border-radius:14px;background:#eee6ff;box-shadow:0 3px #201d35;color:#201d35;font-weight:700}
+.library-link:hover{background:#ddceff;transform:translateY(-2px)}
+.library-link:active{transform:translateY(2px);box-shadow:0 1px #201d35}
+.library-link:focus-visible{outline:3px solid #7444eb;outline-offset:4px}
+@media(max-width:740px){
+.home,.back{max-width:500px}
+.hero{padding:24px 6% 165px}
+.illustration{width:100%;height:155px;top:auto;bottom:5px;right:0}
+#library input{order:3;width:100%}
+#library h2{font-size:22px}
+#library button{font-size:14px;padding:9px}
+.gameCard{width:min(100%,230px)}
+}

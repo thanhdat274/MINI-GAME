@@ -1,0 +1,110 @@
+/* Chơi Vui palette shared by local and online word games */
+body:has(.chain){background:#fffcf3}
+main.chain{--muted:#5f5578;color:#201d35;background:radial-gradient(#ede4cf 1px,transparent 1px) 0 0/17px 17px,#fffcf3}
+.chain-loading{margin:auto;padding:24px;text-align:center;color:#5f5578;font-size:16px}
+.chain .chain-bar{padding:14px 16px;flex-wrap:nowrap}
+.chain .chain-bar h1{font-size:clamp(18px,3.2vw,24px);white-space:nowrap}
+.chain .chain-bar h1 span,.chain .chain-example{color:#7444eb}
+.chain .lang-switch{display:inline-flex;background:#eee6ff;border:2px solid #201d35;border-radius:12px;padding:2px;gap:2px;box-shadow:0 3px #201d35;flex-shrink:0}
+.chain .lang-switch button{border:none;box-shadow:none;background:transparent;color:#554e69;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:800;min-height:30px;line-height:1}
+.chain .lang-switch button[aria-pressed=true]{background:#7444eb;color:white}
+.chain .chain-bar button,.chain .chain-bar a,.chain-setup button,.chain .chain-setup select,.chain .chain-entry button,.chain .chain-entry input,.room-menu .chain-card :is(button,select,input):not(.chain-ranks *){
+  background:white;color:#201d35;border:2px solid #201d35;border-radius:12px;box-shadow:0 3px #201d35}
+.chain .chain-bar .lang-switch button{border:none;box-shadow:none}
+.chain .chain-bar .sound-toggle,.chain button.gold-button,.room-menu .chain-card button.gold-button{background:#ffda50;color:#201d35;border:2px solid #201d35;box-shadow:0 4px #201d35}
+.chain .chain-setup,.chain .chain-entry{background:#fff6e0;border-top:2px solid #201d35;box-shadow:0 0 0 100vmax #fff6e0}
+.chain .chain-shortcuts{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;margin-bottom:12px}
+.chain .chain-shortcuts button{margin:0;width:100%;min-height:44px}
+.chain .chain-setup button.chain-online,.chain .chain-entry button.gold-button{background:#7444eb;color:white;border:2px solid #201d35}
+.chain .chain-setup .chain-rank-open{background:#eee6ff;border:2px solid #201d35}
+.chain .chain-guests{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px}
+.chain .chain-guests input{width:100%;margin:0;padding:9px 12px;font-size:15px;box-shadow:none}
+.chain .chain-entry input.vi-input{text-transform:none;letter-spacing:0}
+.chain .chain-end{background:#fffcf3;color:#201d35;border:3px solid #201d35;border-radius:24px;box-shadow:5px 6px #201d35;width:min(400px,92vw)}
+.chain .chain-end small{color:#7444eb;letter-spacing:1.5px}
+.chain .chain-end button{background:white;color:#201d35;border:2px solid #201d35;border-radius:12px;box-shadow:0 3px #201d35}
+.chain .chain-end .gold-button{background:#ffda50;color:#201d35;border:2px solid #201d35;box-shadow:0 4px #201d35}
+.chain .word-seat,.chain .end-row{background:white;border:2px solid #201d35;color:#201d35;min-width:0}
+.chain .word-seat.playing{background:#ffdf68;box-shadow:0 3px #201d35}
+.chain .word-seat strong,.chain .word-by strong,.chain .gloss,.chain .word-by b,.chain .word-seat.playing>div{color:#302745}
+.chain .word-bubble,.chain .system .word-bubble{background:color-mix(in srgb,var(--accent) 30%,white);border-color:#302745;box-shadow:0 3px #302745}
+.chain .system .word-bubble{background:#fff8dc}
+.chain .live .word-bubble{background:#eee7ff;border-color:#7040cf;box-shadow:0 3px #7040cf}
+.chain .letter-tiles b{background:#fffdf8;box-shadow:0 3px #b1a7c5}
+.chain .letter-tiles .gold{background:#ffda50;box-shadow:0 3px #c38e23}
+.chain .chain-entry [role=status],.chain .fresh .word-by b{color:#6234bc}
+.chain .lost-life,.chain .word-seat span{color:#c92e52}
+.chain .word-message .wa.star{background:#ffda50;border-color:#201d35;color:#201d35}
+.chain .chain-bar{flex-shrink:0}
+.chain .chain-options select{box-shadow:none}
+.chain .chain-setup .chain-ranks,.chain .chain-ranks{background:#fffdf6;border:2px solid #201d35;color:#201d35;box-shadow:0 5px #201d35}
+.chain .chain-ranks :is(small,p,em){color:#6234bc}
+.chain .chain-ranks .me,.chain .chain-ranks .my-score{background:#e9deff;color:#201d35}
+.chain .chain-ranks button{color:#201d35;background:#fff;border:1px solid}
+.chain .chain-ranks button[aria-pressed=true]{background:#ffda50}
+.chain .vi-phrase{display:block;font-size:22px;font-weight:900;overflow-wrap:anywhere}
+.chain .vi-phrase span{color:#6631c6}
+.chain .vi-phrase:only-child{max-width:100%}
+.online-chain .word-seats{grid-template-columns:repeat(min(6,var(--count)),minmax(0,1fr));max-height:27dvh;overflow:auto;flex-shrink:0}
+.online-chain .word-seat{gap:4px;padding:5px}
+.online-chain .word-seat strong{font-size:13px}
+.online-chain .word-seat .wa{width:28px;height:28px}
+.online-chain .word-seat>div{font-size:11px}
+.room-menu .chain-bar,.room-menu .online-scroll{width:min(100%,980px)}
+.room-menu .online-scroll{align-content:start;padding-top:16px}
+.room-columns{display:grid;grid-template-columns:1.08fr 1fr;gap:24px;align-items:start}
+.room-menu .chain-card{background:white;border:2.5px solid #201d35;color:#201d35;border-radius:22px;box-shadow:0 5px #201d35;padding:clamp(18px,2.6vw,30px)}
+.room-menu .chain-card small{color:#7040cf;letter-spacing:1.5px}
+.room-menu .chain-card h2{font-size:30px;letter-spacing:-1px;margin:8px 0 18px}
+.room-menu .chain-card p{color:#635879;font-weight:500;margin:10px 0}
+.room-menu .chain-card form{margin:0;border:none;padding:0}
+.room-menu .chain-card .entry-row input{background:#fffaf0;border-radius:12px;padding:12px;letter-spacing:2px;box-shadow:none}
+.room-menu .chain-card .entry-row button,.room-menu .chain-card .add-bot{background:#7342db;color:white}
+.room-menu .chain-card .find-room,.room-menu .chain-card .chain-rank-open{background:#eee4ff;width:100%;margin:18px 0 0}
+.room-menu .chain-card .public-room{width:100%;font-size:13px;text-align:left;margin:10px 0 0}
+.public-room strong{display:block;font-size:16px;color:#693acc;overflow-wrap:anywhere}
+.return-library{display:block;color:#6838c3;margin-top:22px;font-size:14px}
+.rule-fields label{display:flex;align-items:center;justify-content:space-between;margin:12px 0;gap:8px}
+.room-menu .rule-fields select{font:inherit;width:49%;padding:9px;box-shadow:none!important}
+.room-menu .rule-fields select.lives{color:#d52a58!important}
+.room-menu .rule-fields input[role=switch]{appearance:none;margin:0;padding:0;width:46px;height:26px;border-radius:16px;box-shadow:none;background:#e5e0eb}
+.room-menu .rule-fields input:checked{background:#7444eb!important}
+.rule-fields input:before{content:"";display:block;width:16px;height:16px;border:1px solid #201d35;background:white;border-radius:50%;margin:2px;transition:transform .15s}
+.rule-fields input:checked:before{transform:translateX(20px)}
+.rule-fields input:disabled{opacity:.55}
+.room-menu .invite{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-radius:14px;background:#fff2b9;border:2px solid #201d35;padding:12px;margin-bottom:15px}
+.invite strong{user-select:all;font-size:23px;letter-spacing:2px}
+.invite span{color:inherit}
+.room-menu .invite button,.room-menu .end-row button{font-size:12px;padding:7px}
+.room-menu .invite p,.room-menu .invite [role=status]{width:100%;margin:2px 0;font-size:12px}
+.room-menu .end-row>b{color:#6b38c8}
+.room-menu .waiting-slot{background:#fffaf0;color:#766b84;border:1px dashed #a296bd;min-height:38px;font-size:14px}
+.room-menu .add-bot{width:100%;margin-top:8px}
+.lobby-seats{max-height:34dvh;overflow:auto}
+.room-menu .online-scroll [role=alert]{position:sticky;top:0;z-index:1;color:#972443;background:#ffe7eb;border:1px solid #cd5671;border-radius:12px;padding:10px;margin:0 auto 14px}
+.chain-finish{max-width:480px;margin:auto}
+.room-menu :focus-visible,.chain .chain-entry input:focus-visible{outline-color:#8656ea}
+@media(max-width:740px){
+  .room-columns{grid-template-columns:minmax(0,1fr);gap:20px}
+  .room-menu .online-scroll{max-width:520px}
+  .room-menu .rule-fields label{font-size:14px}
+  .room-menu .chain-card h2{font-size:26px}
+  .online-chain .word-seats{grid-template-columns:repeat(min(4,var(--count)),minmax(0,1fr))}
+  .online-chain .word-seats:has(.word-seat:nth-child(7)) .wa{display:none}
+  .online-chain .word-seat{padding:2px}
+  .chain .chain-bar{padding:10px 12px;gap:8px}
+  .room-menu .chain-card .entry-row input{padding:10px}
+}
+@media(max-width:600px){
+  .chain .word-seats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .chain .word-seat{flex-direction:row;text-align:left;padding:6px 8px;gap:7px}
+  .chain .word-seat>div{font-size:12px}
+  .chain .word-seat strong{font-size:13px}
+  .chain .word-feed{padding:10px 12px 14px}
+  .chain .word-bubble{max-width:calc(100% - 38px)}
+  .chain .vi-phrase{font-size:19px}
+  .chain .chain-shortcuts{grid-template-columns:1fr;gap:8px}
+  .chain .chain-entry input{font-size:16px}
+  .chain .chain-bar h1 span{display:inline}
+  .chain .lang-switch button{padding:5px 8px;font-size:11px}
+}

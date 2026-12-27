@@ -1,0 +1,35 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { land, nextShot } from './replay.mjs'
+import { report } from './rules.mjs'
+
+const ships = [0,20,40,60,80].map(at=>({at,down:false}))
+const room = (own,foe,extra={}) => ({code:'1',round:'r',phase:'battle',rules:{size:10},mine:true,last:null,
+  own:report({ships,shots:own},10),foe:report({ships,shots:foe},10),...extra})
+
+test('shots replay one at a time with combo and sinking',()=>{
+  let shown = room([],[99])
+  const next = room([],[99,80,81],{mine:false,last:{own:false,cell:81}})
+  const kinds = []
+  for (let shot;(shot=nextShot(shown,next));) {
+    const result = land(shown,next,shot)
+    kinds.push([result.impact.cell,result.impact.kind,result.impact.combo,result.impact.ship?.index ?? null])
+    shown = result.room
+    assert.equal(shown.mine,true)
+  }
+  assert.deepEqual(kinds,[[80,'hit',1,null],[81,'sunk',2,4]])
+  assert.deepEqual(shown.foe,next.foe)
+})
+
+test('the side of the latest shot is replayed last',()=>{
+  assert.equal(nextShot(room([],[]),room([5],[7],{last:{own:true,cell:5}})).own,false)
+  assert.equal(nextShot(room([],[]),room([5],[7],{last:{own:false,cell:7}})).own,true)
+})
+
+test('a miss resets the combo; other rounds and phases are not replayed',()=>{
+  assert.deepEqual(land(room([],[0]),room([],[0,99]),{own:false,cell:99}).impact,{own:false,cell:99,combo:0,kind:'miss',ship:null})
+  assert.equal(nextShot(room([],[]),room([],[1],{round:'other'})),null)
+  assert.equal(nextShot(room([],[],{phase:'done'}),room([],[1])),null)
+  assert.equal(nextShot(null,room([],[1])),null)
+  assert.equal(nextShot(room([],[1]),room([],[1],{phase:'done'})),null)
+})

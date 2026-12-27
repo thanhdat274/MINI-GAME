@@ -1,0 +1,31 @@
+.chain button.chain-rank-open,.words .chain-rank-open{width:100%;margin:0 0 12px;background:#ffe0a0;color:#302315;border:1px solid #ffd273}
+.words .chain-rank-open{border:2px solid;background:#eee6ff;color:#201d35}
+.chain .chain-end .chain-rank-open,.words .word-result .chain-rank-open{margin:0}
+.chain-ranks{width:min(540px,96%);text-align:left;background:#192d3c;color:#edf4fa;border:2px solid #425c70;box-shadow:0 6px #0a1925;border-radius:18px;padding:22px}
+.chain-ranks small{color:#ffd273}
+.chain-ranks h2{font-size:25px;margin:8px 0 16px}
+dialog.chain-ranks button{display:block;width:auto;margin:0;padding:10px 3px;color:#fff;background:#2a4356;border:1px solid #435d71;border-radius:10px;font-size:14px;box-shadow:none}
+dialog.chain-ranks button.rank-close{position:absolute;top:14px;right:14px;width:34px;padding:3px;font-size:22px}
+.score-modes{display:flex;gap:5px}
+.score-modes button{flex:1}
+dialog.chain-ranks button[aria-pressed=true]{background:#ffd273;color:#20242e}
+.chain-ranks .my-score{margin:15px 0;padding:12px;background:#224c46;color:#c0ffdf;border-radius:10px;font-size:15px;line-height:1.5}
+.chain-ranks table{width:100%;text-align:center;border-collapse:collapse;font-size:14px}
+.chain-ranks :is(td,th){padding:10px 5px;border-bottom:1px solid #405869}
+.chain-ranks :is(td,th):nth-child(2){text-align:left;overflow-wrap:anywhere}
+.chain-ranks th{color:#ffd273;background:#112431}
+.chain-ranks em{font:bold 11px Arial;color:#a9c7fc;margin-left:4px;display:inline-block}
+.chain-ranks .me{background:#265347}
+dialog.chain-ranks p{font-size:13px;color:#c4d9e6;margin:14px 0 0;text-align:left}
+@media(max-width:500px){
+  .chain-ranks{padding:14px 10px}
+  .chain-ranks table,dialog.chain-ranks button{font-size:12px}
+  .chain-ranks :is(td,th){padding:10px 3px}
+}
+.chain-shortcuts,.chain-guests{display:flex;gap:8px}
+.chain-shortcuts button{flex:1}
+.chain-shortcuts button.chain-online{flex:1.5}
+.chain-guests input{margin-top:12px;font-size:14px;flex:1;padding:9px}
+.chain-end .end-row strong,.chain .word-by strong{overflow-wrap:anywhere}
+.chain-end [role=status],.chain-end [role=alert]{font-size:14px;color:#b5decf}
+@media(max-width:600px){.chain-shortcuts button{font-size:13px;padding:8px 4px}}

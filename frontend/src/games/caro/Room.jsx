@@ -1,0 +1,151 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { Board, Players, Result } from './Table'
+import Ranking from './Ranking'
+
+async function request(action, body) {
+  const res = await fetch('/api/caro/' + action, {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body),
+    signal:AbortSignal.timeout?.(8000)
+  })
+  const data = await res.json()
+  if (res.status === 404 && !data.error) throw Object.assign(new Error('Máy chủ chưa hỗ trợ phòng. Hãy mở địa chỉ của phiên yarn dev mới nhất.'),{status:503})
+  if (!res.ok) throw Object.assign(new Error(data.error || 'Không thể vào phòng.'), {status:res.status})
+  return data
+}
+
+function readSeat(key) {
+  try { return JSON.parse(sessionStorage.getItem(key)) } catch { return null }
+}
+
+export function seatKey(player) {
+  return JSON.stringify(['caro',player.type,player.name])
+}
+
+export function hasSeat(player) {
+  return Boolean(readSeat(seatKey(player)))
+}
+
+export default function Room({player, exit, sound}) {
+  const key = seatKey(player)
+  const [seat,setSeat] = useState(() => readSeat(key))
+  const [room,setRoom] = useState(null)
+  const [code,setCode] = useState('')
+  const [error,setError] = useState('')
+  const [busy,setBusy] = useState(false)
+  const [offline,setOffline] = useState(false)
+  const inFlight = useRef(false)
+  const [copied,setCopied] = useState(false)
+
+  function forget() {
+    try { sessionStorage.removeItem(key) } catch {}
+    setSeat(null)
+    setRoom(null)
+    setOffline(false)
+  }
+
+  useEffect(() => {
+    if (!seat) return
+    let active = true, timer
+    async function refresh() {
+      if (!inFlight.current) {
+        try {
+          const state = await request('state',seat)
+          if (!active) return
+          setOffline(false)
+          setRoom(prev => !prev || prev.version < state.version ? state : prev)
+        } catch (err) {
+          if (!active) return
+          if ([403,404].includes(err.status)) {
+            forget()
+            setError('Phòng đã đóng. Bạn có thể tạo hoặc vào phòng khác.')
+            return
+          }
+          setOffline(true)
+        }
+      }
+      if (active) timer = setTimeout(refresh,850)
+    }
+    refresh()
+    return () => { active = false; clearTimeout(timer) }
+  }, [seat])
+
+  async function act(action, index) {
+    if (inFlight.current) return
+    inFlight.current = true
+    setBusy(true)
+    setError('')
+    try {
+      const state = await request(action, seat ? {...seat,index,version:room?.version} : {code,...player})
+      if (action === 'leave') {
+        forget()
+        exit()
+        return
+      }
+      if (!seat) {
+        const auth = {code:state.code,token:state.token}
+        try { sessionStorage.setItem(key,JSON.stringify(auth)) } catch {}
+        setSeat(auth)
+      }
+      setRoom(prev => !prev || prev.version <= state.version ? state : prev)
+    } catch (err) {
+      if (seat && [403,404].includes(err.status)) forget()
+      setError(err.status ? err.message : 'Không kết nối được máy chủ. Hãy thử lại.')
+    } finally {
+      setBusy(false)
+      inFlight.current = false
+    }
+  }
+
+  if (!room) return <div className="room-entry">
+    <h2>{seat ? 'Đang kết nối lại…' : 'Chơi cùng bạn'}</h2>
+    {seat ? <button onClick={forget}>Quay lại chọn phòng</button> : <>
+      <p>Hai người mở cùng trang Chơi Vui. Một người tạo phòng và gửi mã cho người còn lại.</p>
+      <button disabled={busy} className="primary" onClick={()=>act('create')}>{busy ? 'Đang kết nối…' : '＋ Tạo phòng mới'}</button>
+      <form onSubmit={e=>{e.preventDefault();act('join')}}>
+        <label htmlFor="room-code">Hoặc nhập mã phòng</label>
+        <div className="row">
+          <input type="text" id="room-code" required inputMode="numeric" pattern="[0-9]{6}" placeholder="6 chữ số"
+            value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))}/>
+          <button disabled={busy || code.length !== 6}>Vào phòng</button>
+        </div>
+      </form>
+    </>}
+    {error && <p role="alert">{error}</p>}
+    {offline && <p>Đang thử kết nối lại…</p>}
+    <Ranking mode="room"/>
+  </div>
+
+  const {game,names,mark,again} = room
+  const waiting = names.length < 2
+  const mine = game.turn === mark
+  const message = offline ? 'Đang kết nối lại…' : waiting ? 'Đang chờ người thứ hai…' :
+    game.done ? (!game.line.length ? 'Hòa cờ!' : game.cells[game.last] === mark ? 'Bạn thắng!' : 'Đối thủ thắng!') :
+    mine ? 'Đến lượt bạn · ' + mark : 'Chờ đối thủ đi quân ' + game.turn
+
+  const rematch = <button className="primary" disabled={busy || again.includes(mark)} onClick={()=>act('again')}>
+    {again.includes(mark) ? 'Chờ đối thủ đồng ý…' : again.length ? 'Đồng ý chơi lại' : 'Mời chơi lại'}
+  </button>
+  return <>
+    <aside>
+      <div className="room-id">Mã phòng <strong>{room.code}</strong>
+        <button onClick={async()=>{
+          try { await navigator.clipboard.writeText(room.code); setCopied(true) }
+          catch { setError('Hãy chọn và sao chép mã phòng phía trên.') }
+        }}>{copied ? 'Đã chép' : 'Sao chép'}</button>
+      </div>
+      <Players game={game} names={[names[0],names[1] || 'Chờ đối thủ']} mark={mark}/>
+      <p className="turn" role="status">{message}</p>
+      {error && <p role="alert">{error}</p>}
+      {game.done && rematch}
+      {!waiting && !room.ranked && <p>Ván giao hữu. Cần hai hồ sơ khác nhau trong phòng mới để tính điểm.</p>}
+      <Ranking mode="room"/>
+      <button className="leave" disabled={busy} onClick={()=>act('leave')}>Rời và đóng phòng</button>
+    </aside>
+    <Board game={game} sound={sound} mark={mark} disabled={busy || offline || waiting || !mine} onMove={index=>act('move',index)}/>
+    {game.done && <Result sound={sound} game={game} title={game.line.length && !mine ? 'Bạn thắng!' : game.line.length ? 'Bạn thua!' : 'Hòa cờ!'}
+      mode={'Phòng '+room.code} error={error}>
+      <p>{room.ranked ? 'Đã lưu kết quả cho cả hai người.' : 'Ván giao hữu · Không tính điểm'}</p>
+      <Ranking mode="room"/>
+      {rematch}</Result>}
+  </>
+}

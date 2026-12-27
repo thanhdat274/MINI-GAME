@@ -1,0 +1,54 @@
+import React, { useState, useEffect } from 'react'
+import { createRoot } from 'react-dom/client'
+import { accountRequest } from './api'
+import { guestName } from './storage'
+import Account from './Account'
+import BackToLibrary from './BackToLibrary'
+import Memory from './games/memory/Memory'
+import Caro from './games/caro/Caro'
+import Home, { padImage } from './Home'
+import './styles.css'
+
+const Chain = React.lazy(()=>import('./games/chain/Chain'))
+const Ship = React.lazy(()=>import('./games/ship/Ship'))
+const games = new Map([['#/lat-anh', [Memory,'Lật ảnh']], ['#/co-caro', [Caro,'Cờ caro']], ['#/noi-tu',[Chain,'Nối từ']], ['#/noi-tu-viet',[Chain,'Nối từ tiếng Việt']], ['#/ban-tau',[Ship,'Bắn tàu']]])
+
+function App() {
+  const [member, setMember] = useState()
+  const [open, setOpen] = useState(false)
+  const [route, setRoute] = useState(location.hash)
+  const [Game, title] = games.get(route.split('?')[0]) || [null,'Kho game']
+  useEffect(() => {
+    function navigate() {
+      setRoute(location.hash)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
+  useEffect(() => {
+    document.title = title + ' • Chơi Vui'
+  }, [title])
+  useEffect(() => {
+    accountRequest('me').then(setMember).catch(() => setMember(null))
+  }, [])
+  if (member === undefined) return <p>Đang tải…</p>
+  const player = { name: member || guestName, type: member ? 'user' : 'guest' }
+  return <>
+    <header><nav>
+      <a href="#/" id="logo"><img width="51" height="46" alt="" src={padImage}/> Chơi<span>Vui</span></a>
+      <button id="profile" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        {member || guestName + ' · Đăng nhập'}
+      </button>
+    </nav></header>
+    {Game ? <>
+      {Game!==Chain && Game!==Ship && <div className="back"><BackToLibrary/></div>}
+      <React.Suspense fallback={<main>Đang tải trò chơi…</main>}>
+        <Game key={route+player.type + player.name} player={player}/>
+      </React.Suspense>
+    </> : <Home key={player.type + player.name} player={player}/>}
+    {open && <Account member={member} onChange={setMember} close={() => setOpen(false)}/>}
+  </>
+}
+
+createRoot(document.getElementById('root')).render(<App/>)

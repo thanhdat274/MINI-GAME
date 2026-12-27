@@ -1,0 +1,82 @@
+const http = require('node:http')
+const { DatabaseSync } = require('node:sqlite')
+const { randomBytes, randomUUID, scrypt, timingSafeEqual } = require('node:crypto')
+const derive = require('node:util').promisify(scrypt)
+const db = new DatabaseSync(process.env.DB_PATH || __dirname + '/../players.sqlite')
+db.exec('CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT,salt TEXT,hash BLOB)')
+const sessions = new Map()
+const memory = require('./memory')(db)
+const caro = require('./caro')(db)
+const ship = require('./ship')(db)
+const chain = require('./chain')(db)
+const port = Number(process.env.PORT || 3001)
+const server = http.createServer(async (req, res) => {
+  const send = (data, status = 200) => {
+    res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+    res.end(JSON.stringify(data))
+  }
+  try {
+    const sid = req.headers.cookie?.match(/(?:^|; *)cv=([a-f0-9]+)/)?.[1]
+    const member = sessions.get(sid)
+    let guest = req.headers.cookie?.match(/(?:^|; *)cvGuest=([a-f0-9-]{36})(?:;|$)/)?.[1]
+    if (!guest && !member && (req.url === '/me' || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/'))) {
+      guest = randomUUID()
+      res.setHeader('Set-Cookie','cvGuest='+guest+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
+    }
+    if (req.url === '/me') return send({ name: member })
+    const isMemory = req.url.startsWith('/memory/')
+    const isCaro = req.url.startsWith('/caro/')
+    const isShip = req.url.startsWith('/ship/')
+    if (isShip && req.method === 'GET' && req.url.startsWith('/ship/ranking/'))
+      return ship('ranking',{mode:req.url.split('/').at(-1)},member,send,guest)
+    const isChain = req.url.startsWith('/chain/')
+    if (isChain && req.method==='GET' && req.url.startsWith('/chain/ranking/')) {
+      const [language,mode] = req.url.split('/').slice(3)
+      return chain('ranking',{language,mode},member,send,guest)
+    }
+    if (isCaro && req.method === 'GET' && req.url.startsWith('/caro/ranking/'))
+      return caro('ranking',{mode:req.url.split('/').at(-1)},member,send,guest)
+    if (isMemory && req.method === 'GET') return memory(req,res,send,sessions.get(sid))
+    if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isCaro || isShip || isChain || ['/login', '/register', '/logout'].includes(req.url))) return send({}, 404)
+    if (req.url === '/logout') {
+      sessions.delete(sid)
+      res.setHeader('Set-Cookie', 'cv=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0')
+      return send({})
+    }
+    let body = ''
+    req.setEncoding('utf8')
+    for await (const chunk of req) {
+      body += chunk
+      if (body.length > (isMemory || req.url==='/chain/finish' ? 65536 : 2048)) return send({}, 413)
+    }
+    const data = JSON.parse(body)
+    if (isChain) return chain(req.url.slice(7),data,member,send,guest)
+    if (isCaro) return caro(req.url.slice(6),data,member,send,guest)
+    if (isShip) return ship(req.url.slice(6),data,member,send,guest)
+    if (isMemory) return memory(req,res,send,sessions.get(sid),data)
+    const { name, password } = data
+    if (typeof name !== 'string' || name.trim().length < 3 || name.length > 20 || typeof password !== 'string' || password.length < 8 || password.length > 128)
+      return send({ error: 'Tên cần 3–20 ký tự và mật khẩu cần ít nhất 8 ký tự.' }, 400)
+    const id = name.trim().normalize().toLowerCase()
+    const user = db.prepare('SELECT * FROM users WHERE id=?').get(id)
+    const salt = user?.salt || randomBytes(16).toString('hex')
+    const hash = await derive(password, salt, 64, { N: 32768, maxmem: 67108864 })
+    if (req.url === '/register') {
+      if (!db.prepare('INSERT OR IGNORE INTO users VALUES(?,?,?,?)').run(id, name.trim(), salt, hash).changes)
+        return send({ error: 'Tên này đã được sử dụng.' }, 409)
+    } else if (!user || !timingSafeEqual(hash, user.hash)) return send({ error: 'Tên đăng nhập hoặc mật khẩu chưa đúng.' }, 401)
+    sessions.delete(sid)
+    const token = randomBytes(32).toString('hex')
+    const display = user?.name || name.trim()
+    sessions.set(token, display)
+    setTimeout(() => sessions.delete(token), 86400000).unref()
+    res.setHeader('Set-Cookie', 'cv=' + token + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=86400')
+    send({ name: display })
+  } catch { send({ error: 'Không xử lý được yêu cầu.' }, 400) }
+})
+
+module.exports = server
+if (require.main === module) {
+  server.listen(port, '127.0.0.1', () => console.log('http://127.0.0.1:' + server.address().port))
+}
+

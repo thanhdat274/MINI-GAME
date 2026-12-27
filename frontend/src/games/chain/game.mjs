@@ -1,0 +1,136 @@
+export function makeLexicon(text,common) {
+  const words = new Map()
+  const byLetter = new Map()
+  for (const row of text.trim().split(/\r?\n/)) {
+    const space = row.indexOf(' ')
+    const word = row.slice(0,space)
+    words.set(word,row.slice(space+1))
+    if (!byLetter.has(word[0])) byLetter.set(word[0],[])
+    byLetter.get(word[0]).push(word)
+  }
+  return {words,common,commonSet:new Set(common),byLetter}
+}
+
+export const pick = list => list[Math.floor(Math.random()*list.length)]
+
+export function turnLimit(baseLimit, chainStreak = 0) {
+  return Math.max(5, baseLimit - Math.floor(chainStreak / 5) * 2)
+}
+
+export function createMatch(players,opening='now',lives=2) {
+  return {
+    players:players.map(p=>({...p,lives,maxLives:lives,score:0,points:0,streak:0,bestStreak:0,hints:1,rerolls:1})),
+    events:[{word:opening,seat:-1,number:1}],
+    word:opening,number:1,turn:0,winner:null,used:new Set([opening]),chainStreak:0
+  }
+}
+
+export function validate(match,lexicon,answer) {
+  const word = answer.trim().toLowerCase()
+  if (!/^[a-z]{2,16}$/.test(word)) return 'Nhập một từ tiếng Anh từ 2 đến 16 chữ cái.'
+  if (word[0] !== match.word.at(-1)) return 'Hãy bắt đầu bằng chữ '+match.word.at(-1).toUpperCase()+'.'
+  if (match.used.has(word)) return 'Từ này đã dùng rồi. Thử một từ khác nhé!'
+  if (!lexicon.words.has(word)) return 'Chưa có từ này trong từ điển. Thử lại nhé!'
+  return ''
+}
+
+function newWord(lexicon,used) {
+  return pick(lexicon.common.filter(w=>!used.has(w) && !'xzq'.includes(w.at(-1)))) ||
+    [...lexicon.words.keys()].find(w=>!used.has(w))
+}
+
+export function botWord(match,lexicon,difficulty='normal') {
+  const score = match.players[match.turn].score
+  const failRate = difficulty === 'easy'
+    ? Math.min(.55, score * .10 + .12)
+    : difficulty === 'hard'
+      ? Math.min(.18, score * .03)
+      : Math.min(.42, score * .07)
+  // The computer has a limited vocabulary and can run out of ideas.
+  if (Math.random() < failRate) return null
+  const letter = match.word.at(-1)
+  let choices = lexicon.common.filter(w=>w.startsWith(letter) && !match.used.has(w))
+  if (!choices.length) {
+    const all = (lexicon.byLetter.get(letter) || []).filter(w=>!match.used.has(w))
+    const mid = all.filter(w=>w.length>=3 && w.length<=8)
+    choices = mid.length ? mid : all
+  }
+  if (!choices.length) return null
+  if (difficulty === 'hard') {
+    const tough = choices.filter(w=>w.length>=7 || 'xzqykvj'.includes(w.at(-1)))
+    if (tough.length) return pick(tough)
+  }
+  return pick(choices)
+}
+
+export function reroll(match,lexicon,rules) {
+  if (match.winner!==null || !match.players[match.turn]?.rerolls) return match
+  const players = match.players.map(p=>({...p}))
+  const events = [...match.events]
+  const used = new Set(match.used)
+  const fresh = rules ? rules.open(used) : newWord(lexicon,used)
+  if (!fresh) return match
+  players[match.turn].rerolls--
+  used.add(fresh)
+  const number = match.number + 1
+  events.push({word:fresh,seat:-1,number,rerolledBy:match.turn})
+  return {...match,players,events,used,word:fresh,number}
+}
+
+export function advance(match,lexicon,answer,reason='Hết giờ',rules) {
+  if (match.winner!==null) return match
+  const {turn} = match
+  const players = match.players.map(p=>({...p}))
+  const events = [...match.events]
+  const used = new Set(match.used)
+  let {word,number,chainStreak=0} = match
+  function append(value,seat,extra) {
+    word = value
+    used.add(word)
+    events.push({word,seat,number:++number,...extra})
+  }
+  if (answer) {
+    const value = answer.toLowerCase().trim()
+    if (rules ? !rules.valid(match,value) : validate(match,lexicon,value)) return match
+    const p = players[turn]
+    p.score++
+    p.streak = (p.streak || 0) + 1
+    p.bestStreak = Math.max(p.bestStreak || 0, p.streak)
+    chainStreak++
+    let bonus = 0, tag = ''
+    if (rules?.bonus) {
+      const res = rules.bonus(value, used)
+      bonus = res?.bonus || 0
+      tag = res?.tag || ''
+    } else if (value.length >= 7) {
+      bonus = 1
+      tag = 'Từ dài'
+    } else if (!(lexicon.commonSet ? lexicon.commonSet.has(value) : lexicon.common.includes(value))) {
+      bonus = 1
+      tag = 'Từ hiếm'
+    }
+    p.points = (p.points || 0) + 1 + bonus
+    let healed = false
+    if (p.streak > 0 && p.streak % 5 === 0 && p.lives < (p.maxLives ?? 2)) {
+      p.lives++
+      healed = true
+    }
+    const extra = {}
+    if (bonus) extra.bonus = bonus
+    if (tag) extra.tag = tag
+    if (healed) extra.healed = true
+    append(value,turn,extra)
+  } else {
+    players[turn].lives--
+    players[turn].streak = 0
+    chainStreak = 0
+    events.push({seat:turn,reason,eliminated:!players[turn].lives})
+  }
+  let next = (turn+1)%players.length
+  while (!players[next].lives) next=(next+1)%players.length
+  const winner = players.filter(p=>p.lives>0).length===1 ? next : null
+  if (winner===null && (!answer || !(rules ? rules.hasNext(word,used) : lexicon.byLetter.get(word.at(-1))?.some(w=>!used.has(w))))) {
+    append(rules ? rules.open(used) : newWord(lexicon,used),-1)
+  }
+  return {players,events,used,number,word,turn:next,winner,chainStreak}
+}

@@ -1,0 +1,92 @@
+# Chơi Vui
+
+Dùng Node.js 24 và Yarn Classic. Khi cài mới, chạy `npm --prefix frontend ci` một lần để cài thư viện theo package-lock.json.
+
+## Chạy cả frontend và backend
+
+Tại thư mục gốc, chạy `yarn dev` rồi mở http://127.0.0.1:3319. Nhấn Ctrl+C để dừng cả hai. Không chạy đồng thời với các lệnh chạy riêng bên dưới.
+
+Trang chủ hiển thị kho trò chơi. Chọn Lật ảnh để vào `#/lat-anh`, bấm logo hoặc liên kết Kho trò chơi để quay lại.
+
+## Backend
+
+Để chạy riêng API, dùng `npm --prefix backend start`. API lắng nghe tại http://127.0.0.1:3001. Backend dùng thư viện tích hợp của Node.js, không cần cài thêm gói.
+
+Tài khoản nằm trong `players.sqlite` ở thư mục gốc. Biến môi trường `DB_PATH` cho phép chọn tệp khác. Phiên đăng nhập lưu trong bộ nhớ và hết hạn sau 24 giờ hoặc khi khởi động lại backend.
+
+## Frontend
+
+Để chạy riêng frontend, dùng `npm --prefix frontend run dev`.
+
+Mở http://127.0.0.1:3319. Vite chuyển tiếp các yêu cầu `/api/*` tới backend và bỏ tiền tố `/api`. Nếu đổi cổng backend bằng `PORT`, đặt `API_TARGET` tương ứng cho Vite.
+
+Chạy `npm --prefix frontend run build` để tạo `frontend/dist`. Khi triển khai cần cấu hình reverse proxy tương tự Vite và HTTPS. Máy chủ hiện dành cho phát triển cục bộ.
+
+## Thêm trò chơi
+
+Tạo thư mục riêng trong `frontend/src/games/` theo mẫu `memory/`. Component game nhận `player` gồm `name` và `type` (guest hoặc user) từ `main.jsx`. Khi có game thứ hai, thêm lựa chọn game tại đây. Giữ logic tài khoản trong `Account.jsx` và các lệnh gọi API trong `api.js`.
+
+Tên khách và kỷ lục lưu trên trình duyệt. Mỗi game nên dùng khóa riêng gồm tên game, loại người chơi, tên người chơi và mức độ.
+
+## Cờ caro
+
+Mở `#/co-caro`. X đi trước trên bàn 15 × 15, bên nào có ít nhất 5 quân liên tiếp theo hàng ngang, dọc hoặc chéo sẽ thắng, kể cả khi bị chặn hai đầu.
+
+- Đấu máy có ba mức Dễ, Trung bình và Khó. Độ khó được lưu trên trình duyệt. Cùng máy cho phép hai người chơi luân phiên.
+- Phòng chơi dùng mã 6 chữ số. Chọn Tạo phòng mới, gửi mã cho người thứ hai. Hai bên cần dùng cùng máy chủ. Tải lại trong cùng tab để nối lại. Bấm Rời và đóng phòng để kết thúc cho cả hai.
+- Phòng lưu trong SQLite, hết hạn sau 60 phút không có nước đi hoặc thao tác tạo, tham gia hay mời chơi lại. Các phiên máy chủ cùng dùng một tệp SQLite có thể truy cập cùng phòng.
+
+### Hai thiết bị cùng Wi-Fi
+
+Trên máy chủ chạy `yarn lan` ở thư mục gốc. Lệnh này build frontend và chạy máy chủ riêng ở cổng 3320 hoặc cổng trống kế tiếp. Cả hai thiết bị cùng mở địa chỉ IPv4 Wi-Fi in trong terminal, sau đó chọn Phòng chơi. Dùng địa chỉ LAN trên cả hai thiết bị để kết nối thuận tiện. Chạy lại lệnh sau khi sửa mã nguồn. Nhấn Ctrl+C để dừng.
+
+Chỉ dùng trên mạng nội bộ tin cậy. Máy chủ phục vụ qua HTTP, nên chơi với tên khách. Không mở cổng ra Internet. Nếu mạng chặn kết nối giữa thiết bị, có thể dùng hai trình duyệt trên cùng máy để thử.
+
+Kiểm thử bằng `node --test backend/caro.test.js backend/memory.test.js`.
+
+
+## Bảng xếp hạng Cờ caro
+
+Bảng tổng và các bảng theo chế độ hiển thị 10 hạng đầu cùng hạng của người đang xem. Thắng được 3 điểm, hòa 1 điểm và thua 0 điểm. Khi bằng điểm, ưu tiên nhiều trận thắng hơn, sau đó ít trận thua hơn.
+
+Máy chủ lưu kết quả ván hoàn thành vào bảng SQLite `caro_scores`. Đấu máy được tách theo độ khó. Cùng máy dùng tên khách quân O gắn với hồ sơ người chơi X. Tài khoản và khách dùng hai loại định danh riêng, khách được nhận diện bằng cookie. Phòng có hai bên trùng định danh hoặc được tạo trước bản cập nhật này chỉ chơi giao hữu. Trận bỏ dở không tính điểm.
+
+## Bắn tàu
+
+Mở `#/ban-tau`. Chơi nhanh ghép với phòng công khai đang chờ, ưu tiên phòng cùng luật. Có thể tạo phòng và gửi mã 6 số, hoặc đấu với máy. Hai người trên hai thiết bị dùng `yarn lan` như Cờ caro.
+
+- Bàn 10 × 10 có 5 tàu dài 5, 4, 3, 3, 2 ô. Bàn 8 × 8 có 4 tàu dài 4, 3, 3, 2 ô. Khi tắt Tàu được chạm nhau, các tàu phải cách nhau một ô, kể cả theo đường chéo.
+- Chủ phòng đổi được luật đến khi có đối thủ. Chặn vãng lai chỉ nhận người có tài khoản và mặc định tắt.
+- Có 60 giây để xếp tàu. Hết giờ, trò chơi dùng cách xếp hiện tại hoặc xếp ngẫu nhiên nếu mất kết nối.
+- Hết giờ ba lượt liên tiếp, rời trận hoặc mất kết nối quá 75 giây thì thua. Trước khi vào trận bắn, rời phòng chỉ hủy trận.
+- Mỗi trận thắng được 3 điểm. Đấu máy có bảng xếp hạng riêng. Hai bên dùng cùng hồ sơ thì không tính điểm.
+- Nhấn một ô để ngắm, nhấn lại ô đó để bắn. Nhấn ô khác để đổi mục tiêu.
+- Hai người chơi gửi được sáu biểu cảm có sẵn, cách nhau ít nhất 1,5 giây. Đấu máy không có biểu cảm.
+
+Máy chủ giữ vị trí tàu và chỉ gửi tàu chưa chìm của đối thủ khi trận kết thúc. Phòng và kết quả nằm trong hai bảng SQLite `ship_rooms` và `ship_scores`. Âm thanh bắn được tạo bằng `node frontend/src/games/ship/build-audio.mjs`.
+
+Kiểm thử bằng `node --test backend/ship.test.js frontend/src/games/ship/*.test.mjs`.
+
+## Nối từ
+
+Mở `#/noi-tu` để đấu máy hoặc chơi luân phiên trên cùng thiết bị. Chọn 15, 30 hoặc 60 giây mỗi lượt. Mỗi người có hai gợi ý trong một ván. Tiếng cuối của từ trước là tiếng đầu của từ tiếp theo. Nhập cả cụm hai tiếng hoặc chỉ nhập tiếng thứ hai. Từ đã dùng không được lặp lại. Kỷ lục độ dài chuỗi được lưu trong trình duyệt theo hồ sơ, chế độ và thời gian.
+
+Dữ liệu hai tiếng được lọc từ Viet74K trong gói @vntk/dictionary, kèm một số từ bổ sung. Giấy phép MIT của VNTK nằm trong `frontend/src/games/words/VNTK-LICENSE.txt`. Chạy `node frontend/src/games/words/build-list.mjs` để tạo lại danh sách và `node --test frontend/src/games/words/rules.test.mjs` để kiểm thử.
+
+## Nối từ tiếng Anh
+
+Mở `#/noi-tu` để chơi với máy hoặc 2–4 người trên cùng thiết bị. Chọn Tiếng Việt để mở bản hai tiếng ở `#/noi-tu-viet`. Mỗi lượt nhập một từ tiếng Anh dài 2–16 chữ cái bắt đầu bằng chữ cái cuối của từ trước. Không lặp từ. Khi bỏ lượt hoặc hết giờ, người chơi mất một tim và trò chơi chọn từ mở đầu khác. Người cuối cùng còn tim thắng.
+
+Từ điển Anh–Việt được trích và rút gọn từ tratu-core 2.2.0 (Hieu Dong, ISC), có bổ sung và chỉnh sửa. Để tạo lại dữ liệu, chạy `npm pack tratu-core@2.2.0 --ignore-scripts` rồi `node frontend/src/games/chain/build.mjs`. Kiểm thử bằng `node --test frontend/src/games/chain/game.test.mjs`.
+
+### Phòng Nối từ tiếng Anh
+
+Chạy `yarn lan` trên một máy trong mạng tin cậy. Mỗi người mở cùng địa chỉ Nối từ do terminal hiển thị, chọn **Phòng online**. Chủ phòng chọn tối đa 2–4 người và 10, 15, 30 hoặc 60 giây mỗi lượt. Bấm **Tạo phòng mới**, chia sẻ mã 6 số. Người khác nhập mã và chọn **Vào phòng**. Chủ phòng có thể bắt đầu từ 2 người.
+
+Phòng lưu trong SQLite, hết hạn sau 60 phút không có thay đổi. Tải lại cùng tab để nối lại phiên. Đóng tab không tạm dừng đồng hồ. Dùng **Rời phòng** để nhường quyền chủ phòng cho người còn lại. Người hết tim vẫn xem được đến khi kết thúc. Chủ phòng bấm **Mở lại phòng chờ** để chơi tiếp hoặc mời người khác. Chạy `node --test backend/chain.test.js` để kiểm tra luật phòng.
+
+### Xếp hạng Nối từ
+
+Bảng tiếng Anh và tiếng Việt tách riêng. Mỗi bảng có mục Tổng, Đấu máy, Cùng máy. Tiếng Anh có thêm Phòng. Xếp theo số trận thắng, sau đó tổng số từ nối đúng, rồi số trận thua ít hơn. Nếu cả ba bằng nhau, người chơi đồng hạng. Bảng hiển thị 10 hạng đầu và hạng cá nhân.
+
+Cơ sở dữ liệu SQLite lưu một dòng cho mỗi người thật trong mỗi ván hoàn thành tại bảng `chain_scores`. Từ mở đầu, từ hệ thống và lượt của máy không được cộng. Với Cùng máy, tên khách gắn với hồ sơ chính. Phòng online sử dụng danh sách người chơi khi bắt đầu trận. Người rời giữa trận nhận một trận thua khi trận kết thúc, số từ đã nối được giữ nguyên. Phòng dùng chung một định danh ở nhiều ghế hoặc thiếu thông tin người chơi từ bản cũ là phòng giao hữu.
