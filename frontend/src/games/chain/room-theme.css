@@ -45,6 +45,15 @@ main.chain{--muted:#5f5578;color:#201d35;background:radial-gradient(#ede4cf 1px,
 .chain .vi-phrase{display:block;font-size:22px;font-weight:900;overflow-wrap:anywhere}
 .chain .vi-phrase span{color:#6631c6}
 .chain .vi-phrase:only-child{max-width:100%}
+.chain .streak-pill{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:8px;background:#fff0c2;border:1.5px solid #201d35;color:#b84500;font-style:normal;font-size:11px;font-weight:800;vertical-align:middle}
+.chain .word-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chain .word-tag{display:inline-block;padding:2px 7px;border-radius:999px;background:#eee6ff;border:1.5px solid #201d35;color:#5d2ec4;font-size:11px;font-weight:800;line-height:1.2}
+.chain .word-tag.heal{background:#d8f8e4;color:#146c3a}
+.chain .speed-banner{display:inline-block;margin-bottom:6px;padding:3px 10px;border-radius:999px;background:#ffda50;border:2px solid #201d35;color:#201d35;font-size:12px;font-weight:800}
+.chain .chain-entry .power-btn{background:#eee6ff;padding-inline:10px;white-space:nowrap}
+.chain .chain-entry .power-btn:disabled{opacity:.45}
+.chain .chain-entry .entry-row{flex-wrap:wrap}
+.chain .chain-entry .entry-row input{min-width:140px}
 .online-chain .word-seats{grid-template-columns:repeat(min(6,var(--count)),minmax(0,1fr));max-height:27dvh;overflow:auto;flex-shrink:0}
 .online-chain .word-seat{gap:4px;padding:5px}
 .online-chain .word-seat strong{font-size:13px}
