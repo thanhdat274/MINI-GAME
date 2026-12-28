@@ -1,0 +1,400 @@
+.marbles {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  max-width: 920px;
+  margin: 18px auto 48px;
+  container: marbles / inline-size;
+}
+
+.marbles h1,
+.marbles h2,
+.marbles h3 {
+  text-wrap: balance;
+}
+
+.marbles p {
+  text-wrap: pretty;
+}
+
+.mb-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mb-head h1 {
+  margin: 0;
+  font-size: clamp(28px, 4.5vw, 42px);
+  letter-spacing: -1px;
+}
+
+.mb-sub {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+
+.mb-tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.mb-modes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mb-modes button {
+  flex: 1 1 130px;
+  padding: 10px 12px;
+  font-size: 15px;
+}
+
+.mb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+}
+
+.mb-chips,
+.mb-toggles,
+.mb-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.mb-chips button,
+.mb-levels button {
+  padding: 7px 12px;
+  font-size: 14px;
+}
+
+.mb-toggles label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.mb-toggles input[type="checkbox"],
+.mb-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+}
+
+.mb-skins {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+  padding: 12px;
+  background: var(--surface-subtle);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+}
+
+.mb-skin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  font-size: 13px;
+}
+
+.mb-skin:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mb-orb {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: block;
+}
+
+.mb-scoreboard {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  align-items: center;
+}
+
+.mb-player {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  min-inline-size: 0;
+}
+
+.mb-player.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.mb-player strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mb-player span {
+  color: inherit;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.mb-mid {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-weight: 700;
+}
+
+.mb-mid small {
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+.mb-news {
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--surface-soft);
+  border-radius: 12px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.mb-stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.mb-canvas {
+  width: 100%;
+  max-width: 840px;
+  aspect-ratio: 4 / 3;
+  border-radius: 20px;
+  border: 3px solid var(--border);
+  box-shadow: 0 6px var(--shadow);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  display: block;
+  background: #6f4728;
+}
+
+.mb-canvas.ready {
+  cursor: grab;
+}
+
+.mb-canvas.dragging {
+  cursor: grabbing;
+}
+
+.mb-tip {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.mb-result {
+  padding: 16px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 4px var(--shadow);
+  text-align: center;
+}
+
+.mb-result h3 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+.mb-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.mb-actions button {
+  width: auto;
+  min-width: 140px;
+}
+
+.mb-lobby,
+.mb-online {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mb-lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+}
+
+.mb-card h3 {
+  margin: 0;
+}
+
+.mb-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mb-opts label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.mb-opts select {
+  font: inherit;
+  color: inherit;
+  background: var(--surface-subtle);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.mb-error {
+  margin: 0;
+  color: var(--error);
+  font-weight: 700;
+}
+
+.mb-room-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mb-pouch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 12px;
+  margin-top: 2px;
+}
+
+.mb-pouch i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: radial-gradient(circle at 30% 30%, #fffdf6, #22b573 55%, #0c5c39);
+  display: inline-block;
+}
+
+.mb-pouch i:nth-child(3n + 2) {
+  background: radial-gradient(circle at 30% 30%, #fffdf6, #e63e64 55%, #7a102b);
+}
+
+.mb-pouch i:nth-child(3n) {
+  background: radial-gradient(circle at 30% 30%, #fffdf6, #2e86de 55%, #103c75);
+}
+
+.mb-emotes {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mb-emotes button {
+  padding: 6px 12px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.mb-emote-pop {
+  align-self: center;
+  padding: 6px 14px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 3px var(--shadow);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+@container marbles (inline-size < 580px) {
+  .marbles {
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .mb-scoreboard {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .mb-player {
+    padding: 8px 10px;
+  }
+  .mb-player span {
+    font-size: 17px;
+  }
+  .mb-mid {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .mb-lobby-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (pointer: coarse) {
+  .marbles button,
+  .marbles select,
+  .marbles input:not([type="checkbox"]) {
+    min-block-size: 44px;
+  }
+}

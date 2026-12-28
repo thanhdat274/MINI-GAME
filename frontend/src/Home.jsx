@@ -270,7 +270,67 @@ function SnakeCover() {
   </svg>
 }
 
+function BombCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#93d267'}}>
+    <g fill="#a5e07a"><path d="M0 0h52v52H0zM104 0h52v52h-52zM208 0h52v52h-52zM52 52h52v52H52zM156 52h52v52h-52zM0 104h52v52H0zM104 104h52v52h-52zM208 104h52v52h-52z"/></g>
+    <g strokeLinejoin="round">
+      <path d="M130 8V148M18 80H242" stroke="#ff5a36" strokeWidth="46" strokeLinecap="round"/>
+      <path d="M130 12V144M22 80H238" stroke="#ffb52e" strokeWidth="30" strokeLinecap="round"/>
+      <path d="M130 20V136M32 80H228" stroke="#fff6b0" strokeWidth="13" strokeLinecap="round"/>
+    </g>
+    <g stroke="#201d35" strokeWidth="4" strokeLinejoin="round">
+      {[[20,8],[196,106]].map(([x,y])=><g key={x}><rect x={x} y={y} width="44" height="42" rx="6" fill="#e5a35a"/><path d={`M${x+9} ${y+9}l26 24m0-24l-26 24`}/></g>)}
+      <circle cx="130" cy="82" r="34" fill="#30304a"/>
+      <path d="M150 54q8-20 24-13" fill="none" stroke="#c79a5b" strokeWidth="7"/>
+      <path d="M176 26l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#ffda50"/>
+    </g>
+    <circle cx="118" cy="68" r="8" fill="#fff"/>
+    <g fontSize="40" textAnchor="middle"><text x="218" y="42">🐱</text><text x="42" y="146">🐰</text></g>
+  </svg>
+}
+
+function RebusCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#ffc4e1'}}>
+    <g stroke="#201d35" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
+      <g transform="rotate(-7 80 66)">
+        <rect x="28" y="24" width="96" height="84" rx="13" fill="#d9f1ff"/>
+        <circle cx="52" cy="46" r="9" fill="#ffda50"/>
+        <path d="M30 98l28-32 18 18 14-14 32 30q-3 8-11 8H41q-10 0-11-10Z" fill="#79ddc5"/>
+      </g>
+      <path d="M137 66h20m-10-10v20" strokeWidth="7"/>
+      <g transform="rotate(7 200 66)">
+        <rect x="168" y="28" width="66" height="76" rx="13" fill="#fffdf6"/>
+        <path d="M190 54q2-13 13-12 12 2 10 13-2 7-11 12v7m0 13v1" fill="none" stroke="#7444de" strokeWidth="8"/>
+      </g>
+      {['C','H','Ữ'].map((c,i)=><g key={c}><rect x={76+i*38} y="112" width="33" height="33" rx="8" fill={i===2?'#8750ec':'#ffda50'}/>
+        <text x={92.5+i*38} y="136" textAnchor="middle" fontWeight="700" fontSize="21" stroke="none" fill={i===2?'#fffdf6':'#201d35'}>{c}</text></g>)}
+    </g>
+  </svg>
+}
+
+function MarblesCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#dfae74'}}>
+    <g stroke="#201d35" strokeWidth="3.5" strokeLinejoin="round">
+      <circle cx="136" cy="78" r="54" fill="rgba(122,76,36,.12)" stroke="#fffdf6" strokeWidth="5"/>
+      <circle cx="136" cy="78" r="14" fill="#f5a623"/>
+      <circle cx="116" cy="60" r="13" fill="#2e86de"/>
+      <circle cx="158" cy="64" r="13" fill="#e63e64"/>
+      <circle cx="152" cy="98" r="13" fill="#8750ec"/>
+      <circle cx="114" cy="96" r="13" fill="#12a4b0"/>
+      <path d="M56 124 L94 98" stroke="#fffdf6" strokeWidth="4" strokeDasharray="6 6" strokeLinecap="round"/>
+      <circle cx="48" cy="128" r="17" fill="#19a974"/>
+      <ellipse cx="42" cy="122" rx="5" ry="3" transform="rotate(-35 42 122)" fill="#fffdf6" stroke="none"/>
+      <ellipse cx="132" cy="73" rx="4" ry="2.4" transform="rotate(-35 132 73)" fill="#fffdf6" stroke="none"/>
+      <ellipse cx="112" cy="55" rx="3.8" ry="2.2" transform="rotate(-35 112 55)" fill="#fffdf6" stroke="none"/>
+      <ellipse cx="154" cy="59" rx="3.8" ry="2.2" transform="rotate(-35 154 59)" fill="#fffdf6" stroke="none"/>
+    </g>
+  </svg>
+}
+
 export const catalog = [
+  {id:'marbles',path:'ban-bi',name:'Bắn bi',detail:'1–2 người · Tuổi thơ · Đấu máy & Online',Cover:MarblesCover},
+  {id:'rebus',path:'duoi-hinh-bat-chu',name:'Đuổi hình bắt chữ',detail:'1–8 người · Đố vui · 120 câu',Cover:RebusCover},
+  {id:'bomb',path:'dat-bom',name:'Đặt bom mê cung',detail:'1–4 người · Online hoặc đấu máy · 2D và 3D',Cover:BombCover},
   {id:'snake',path:'ran-san-moi',name:'Rắn săn mồi online',detail:'1–16 người · Đấu trường · Sinh tồn',Cover:SnakeCover},
   {id:'link',path:'noi-hinh',name:'Nối hình',detail:'1 người · Tinh mắt · 3 độ khó',Cover:LinkCover},
   {id:'mines',path:'do-min',name:'Dò mìn',detail:'1 người · Suy luận · 3 độ khó',Cover:MinesCover},

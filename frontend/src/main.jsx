@@ -25,6 +25,7 @@ import './site/site.css'
 const Daily = React.lazy(()=>import('./site/Daily'))
 const Guess = React.lazy(()=>import('./games/guess/Guess'))
 const Mandarin = React.lazy(()=>import('./games/mandarin/Mandarin'))
+const Marbles = React.lazy(()=>import('./games/marbles/Marbles'))
 const Chain = React.lazy(()=>import('./games/chain/Chain'))
 const Ship = React.lazy(()=>import('./games/ship/Ship'))
 const Ludo = React.lazy(()=>import('./games/ludo/Ludo'))
@@ -37,6 +38,9 @@ const Sudoku = React.lazy(()=>import('./games/sudoku/Sudoku'))
 const Stars = React.lazy(()=>import('./games/stars/Stars'))
 const Snake = React.lazy(()=>import('./games/snake/Snake'))
 const games = new Map([
+  ['#/duoi-hinh-bat-chu',[React.lazy(()=>import('./games/rebus/Rebus')),'Đuổi hình bắt chữ']],
+  ['#/ban-bi',[Marbles,'Bắn bi']],
+  ['#/dat-bom',[React.lazy(()=>import('./games/bomb/Bomb')),'Đặt bom mê cung']],
   ['#/ran-san-moi',[Snake,'Rắn săn mồi online']],
   ['#/noi-hinh',[React.lazy(()=>import('./games/link/Link')),'Nối hình']],
   ['#/do-min',[React.lazy(()=>import('./games/mines/Mines')),'Dò mìn']],

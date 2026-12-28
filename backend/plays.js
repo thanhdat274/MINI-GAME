@@ -11,6 +11,8 @@ const sources = {
   chess_scores: "SELECT 'chess',game,player,name,outcome,1,finished,0 FROM chess_scores",
   chess_bots: "SELECT 'chess',game,player,'',outcome,0,finished,0 FROM chess_bots",
   mandarin_scores: "SELECT 'mandarin',game,player,name,outcome,1,finished,0 FROM mandarin_scores",
+  marbles_scores: "SELECT 'marbles',game,player,name,outcome,1,finished,0 FROM marbles_scores",
+  rebus_scores: "SELECT 'rebus',game,player,name,outcome,1,finished,0 FROM rebus_scores",
   daily_runs: "SELECT 'daily',day||':'||kind,player,name,CASE WHEN kind IN ('memory','words') OR score>0 THEN 1 ELSE -1 END,0,finished,0 FROM daily_runs WHERE finished IS NOT NULL"
 }
 const ready = new WeakMap()

@@ -3,12 +3,14 @@ import { Cover } from './Guide'
 import { levelOf, XP } from './levels.mjs'
 
 const games = {
+  rebus: { name: 'Đuổi hình bắt chữ', cover: 'rebus', path: 'duoi-hinh-bat-chu' },
   snake: { name: 'Rắn săn mồi', cover: 'snake', path: 'ran-san-moi' },
   sudoku: { name: 'Sudoku', cover: 'sudoku', path: 'sudoku' },
   guess: { name: 'Đoán từ', cover: 'guess', path: 'doan-tu' },
   chess: { name: 'Cờ vua', cover: 'chess2d', path: 'co-vua-2d' },
   caro: { name: 'Cờ caro', cover: 'caro', path: 'co-caro' },
   mandarin: { name: 'Ô ăn quan', cover: 'mandarin', path: 'o-an-quan' },
+  marbles: { name: 'Bắn bi', cover: 'marbles', path: 'ban-bi' },
   ludo: { name: 'Cờ cá ngựa', cover: 'ludo2d', path: 'ca-ngua-2d' },
   ship: { name: 'Bắn tàu', cover: 'ship', path: 'ban-tau' },
   'chain-vi': { name: 'Nối từ tiếng Việt', cover: 'words', path: 'noi-tu-viet' },
@@ -96,7 +98,7 @@ function Points() {
           : <Empty path={path}>{period === 'week' ? 'Tuần này chưa ai có điểm.' : 'Chưa ai có điểm.'}</Empty>}
       </section>
     })}</div>}
-    <p className="hall-note">Lật ảnh cộng 1 điểm mỗi cặp khi hoàn thành. Sudoku cộng 1–4 điểm theo độ khó. Đoán từ cộng điểm Từ hôm nay và 1 điểm mỗi lần thắng Gameshow online. Ván hai người trên cùng máy không tính vào đây. Cờ vua xếp theo Elo ở mục Tất cả và theo điểm phòng online trong tuần.</p>
+    <p className="hall-note">Lật ảnh cộng 1 điểm mỗi cặp khi hoàn thành. Sudoku cộng 1–4 điểm theo độ khó. Đoán từ cộng điểm Từ hôm nay và 1 điểm mỗi lần thắng Gameshow online. Đuổi hình bắt chữ cộng điểm ghi được trong phòng online. Ván hai người trên cùng máy không tính vào đây. Cờ vua xếp theo Elo ở mục Tất cả và theo điểm phòng online trong tuần.</p>
   </>
 }
 
@@ -127,7 +129,7 @@ function Levels() {
       </section>
     </div>
     <p className="hall-note">{game === 'memory' ? `Xong một bàn Lật ảnh được ${XP.pair} kinh nghiệm cho mỗi cặp hình.`
-      : `Mỗi ván thắng được ${XP.win} kinh nghiệm, hòa ${XP.draw}, thua ${XP.loss}. Cấp độ không bị giảm.${['chess', 'mandarin'].includes(game) ? ` ${games[game].name} chỉ tính ván trong phòng online.` : ''}`}</p>
+      : `Mỗi ván thắng được ${XP.win} kinh nghiệm, hòa ${XP.draw}, thua ${XP.loss}. Cấp độ không bị giảm.${['chess', 'mandarin', 'marbles', 'rebus'].includes(game) ? ` ${games[game].name} chỉ tính ván trong phòng online.` : ''}`}</p>
   </>
 }
 

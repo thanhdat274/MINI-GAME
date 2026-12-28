@@ -17,12 +17,15 @@ export const GAMES = {
   memory: { name: 'Lật ảnh', icon: '🃏', path: 'lat-anh' },
   caro: { name: 'Cờ caro', icon: '❌', path: 'co-caro' },
   mandarin: { name: 'Ô ăn quan', icon: '🪨', path: 'o-an-quan' },
+  marbles: { name: 'Bắn bi', icon: '🔮', path: 'ban-bi' },
   chain: { name: 'Nối từ', icon: '💬', path: 'noi-tu' },
   ship: { name: 'Bắn tàu', icon: '🚢', path: 'ban-tau' },
   ludo: { name: 'Cờ cá ngựa', icon: '🐴', path: 'ca-ngua-2d' },
   chess: { name: 'Cờ vua', icon: '♞', path: 'co-vua-2d' },
   sudoku: { name: 'Sudoku', icon: '🔢', path: 'sudoku' },
   snake: { name: 'Rắn săn mồi', icon: '🐍', path: 'ran-san-moi' },
+  bomb: { name: 'Đặt bom mê cung', icon: '💣', path: 'dat-bom' },
+  rebus: { name: 'Đuổi hình bắt chữ', icon: '🖼️', path: 'duoi-hinh-bat-chu' },
   daily: { name: 'Thử thách ngày', icon: '📅', path: 'thu-thach' }
 }
 export const roomLink = (game, code) => `#/${GAMES[game].path}?${game === 'chain' ? 'room' : 'phong'}=${code}`

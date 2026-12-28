@@ -75,7 +75,103 @@ const SnakeFigure = () => <svg viewBox="0 0 260 120" role="img" aria-label="Rắ
 
 export const groups = ['Hành động', 'Board game', 'Từ vựng', 'Trí nhớ']
 
+const MarblesRing = () => <svg viewBox="0 0 220 110" role="img" aria-label="Bi cái ngắm từ ngoài vòng phấn để bắn bi mục tiêu văng ra ngoài">
+  <rect width="220" height="110" rx="12" fill="#dfae74" stroke={ink} strokeWidth="2.5"/>
+  <circle cx="136" cy="55" r="38" fill="none" stroke="#fffdf6" strokeWidth="3.5"/>
+  <circle cx="136" cy="55" r="9" fill="#f5a623" stroke={ink} strokeWidth="2"/>
+  <circle cx="152" cy="44" r="8" fill="#e63e64" stroke={ink} strokeWidth="2"/>
+  <circle cx="122" cy="68" r="8" fill="#2e86de" stroke={ink} strokeWidth="2"/>
+  <path d="M56 76 L112 58" stroke="#fffdf6" strokeWidth="3" strokeDasharray="5 5" strokeLinecap="round"/>
+  <circle cx="48" cy="79" r="11" fill="#19a974" stroke={ink} strokeWidth="2.5"/>
+</svg>
+
 export const guides = [
+  {
+    id: 'ban-bi', name: 'Bắn bi', cover: 'marbles', group: 'Dân gian', people: '1–2 người',
+    goal: 'Canh góc và lực để bắn bi mục tiêu văng ra khỏi vòng phấn trắng.',
+    steps: [
+      'Khi bi cái chưa nằm trên sân, chạm vào vòng nét đứt bên ngoài để chọn góc đặt bi.',
+      'Nhấn giữ và kéo ngược từ bi cái để chỉnh hướng cùng lực bắn (hoặc dùng phím mũi tên + Cách), rồi thả tay.',
+      'Đẩy được bi mục tiêu văng ra khỏi vòng phấn là ăn bi và được bắn tiếp ngay.',
+      'Bắn trượt hoặc để bi cái dừng lại trong vòng (khi bật luật Chết vòng) sẽ đổi lượt cho đối thủ.',
+      'Trong chế độ đối kháng, ai ăn quá nửa số bi trước (5/9 hoặc 6/11) hoặc nhiều bi hơn khi dọn sạch vòng sẽ thắng.'
+    ],
+    figure: <MarblesRing/>,
+    caption: 'Kéo ngược từ bi cái xanh để đẩy các viên bi màu văng khỏi vòng phấn trắng.',
+    extras: [{
+      title: 'Chế độ chơi & Vượt màn',
+      items: [
+        ['🤖 Đấu máy & 👥 Cùng máy', 'Chơi với máy 3 mức độ hoặc hai người luân phiên trên cùng thiết bị.'],
+        ['⭐ Vượt màn (10 màn)', 'Thử thách dọn sạch sân với gạch chắn và bãi cát trong giới hạn lượt để nhận sao và mở khóa Bi cái mới.'],
+        ['🌐 Phòng online', 'Tìm trận nhanh, tạo phòng riêng 6 số hoặc gửi link/mã QR cho bạn bè. Chỉ ván online giữa hai người khác nhau mới tính điểm xếp hạng.']
+      ]
+    }],
+    tips: [
+      'Đánh thẳng tâm viên bi mục tiêu gần mép vòng sẽ giúp bi mục tiêu bay vọt ra ngoài còn bi cái đứng lại an toàn.',
+      'Ở màn có bãi cát, bi giảm tốc rất nhanh nên hãy kéo lực mạnh hơn bình thường.'
+    ],
+    score: 'Thắng phòng online được 3 điểm, hòa 1 điểm, thua 0 điểm. Rời giữa ván sau lượt đầu hoặc im lặng quá 2 phút tính thua.',
+    play: [['ban-bi', 'Chơi ngay']]
+  },
+  {
+    id: 'duoi-hinh-bat-chu', name: 'Đuổi hình bắt chữ', cover: 'rebus', group: 'Từ vựng', people: '1–8 người',
+    goal: 'Nhìn hình, đọc tên từng vật rồi ghép lại thành từ, cụm từ, thành ngữ hoặc tục ngữ.',
+    steps: [
+      'Nhìn từ trái sang phải và gọi tên từng hình. Một hình có thể đọc theo nhiều cách, ví dụ hình con heo là “heo” hoặc “lợn”.',
+      'Ghép các tiếng lại, kể cả khi chúng chỉ đồng âm. Hình cá và hình heo ghép thành “cá heo”.',
+      'Bấm các mảnh bên dưới để xếp vào ô, bấm ô đã xếp để lấy ra. Đủ ô là máy tự chấm.',
+      'Bạn cũng có thể gõ đáp án. Không cần viết hoa, bỏ dấu cũng được.',
+      'Có câu là một bức tranh. Hãy tả lại chuyện đang xảy ra trong tranh để tìm thành ngữ.'
+    ],
+    figure: <svg viewBox="0 0 260 130" role="img" aria-label="Hình cá cộng hình heo thành cá heo" style={{ maxWidth: 360 }}>
+      <rect width="260" height="130" rx="12" fill="#fff6d6" stroke={ink} strokeWidth="2.5"/>
+      <g textAnchor="middle" fill={ink} fontWeight="700"><text x="76" y="64" fontSize="46">🐟</text><text x="130" y="60" fontSize="30">+</text><text x="184" y="64" fontSize="46">🐷</text>
+        <text x="76" y="104" fontSize="20">cá</text><text x="130" y="104" fontSize="20">→</text><text x="184" y="104" fontSize="20">heo</text></g>
+    </svg>,
+    caption: 'Cá + heo = cá heo, loài vật thông minh ở biển.',
+    extras: [
+      { title: 'Ba chế độ', items: [
+        ['Vượt ải', 'Có 120 câu chia ba bậc Dễ, Vừa, Khó. Luôn có 3 câu chưa giải được mở sẵn, nên bí câu này thì làm câu khác.'],
+        ['Tính giờ', 'Bắt đầu với 90 giây. Đúng cộng 6 giây, bỏ qua mất 5 giây. Đúng liên tiếp được cộng thêm điểm.'],
+        ['Phòng online', 'Từ 2 đến 8 người cùng nhìn một hình. Chủ phòng chọn số câu, thời gian, độ khó, rồi gửi link hoặc mã 6 số.']
+      ] },
+      { title: 'Gợi ý khi Vượt ải', items: [
+        ['💡 Gợi ý nghĩa', 'Cho biết ý nghĩa của đáp án.'],
+        ['🔓 Mở một ô', 'Điền sẵn một ô đúng.'],
+        ['🧹 Bỏ mảnh thừa', 'Bỏ những mảnh không có trong đáp án.'],
+        ['🏳️ Xem đáp án', 'Hiện đáp án, nhưng câu đó được 0 sao.']
+      ] },
+      { title: 'Ký hiệu trong hình', items: [
+        ['≈ và =', 'Dấu ≈ thường đọc là “như”, dấu = đọc là “là” hoặc “thì”.'],
+        ['Mũi tên', 'Chỉ hướng hoặc hành động như lên, xuống, đến, về, qua.'],
+        ['Ô có dấu ?', 'Tiếng không vẽ được, bạn tự suy ra từ các tiếng còn lại.']
+      ] }
+    ],
+    tips: ['Đếm số ô để biết đáp án có mấy tiếng.', 'Thử đọc to các tiếng, tai thường nhận ra cụm từ nhanh hơn mắt.', 'Bậc Khó toàn thành ngữ, tục ngữ và lời ăn tiếng nói quen thuộc.'],
+    score: 'Vượt ải: mỗi câu tối đa 3 sao, mỗi gợi ý mất 1 sao, giải được thì luôn có ít nhất 1 sao. Phòng online: đúng được 5 điểm cộng tối đa 5 điểm theo thời gian còn lại, đoán sai không bị trừ. Chỉ phòng online được tính vào bảng xếp hạng, rời giữa ván tính là thua.',
+    play: [['duoi-hinh-bat-chu', 'Chơi ngay']]
+  },
+  {
+    id: 'dat-bom', name: 'Đặt bom mê cung', cover: 'bomb', group: 'Board game', people: '1–4 người, online hoặc cùng máy',
+    goal: 'Dùng bom hạ hết đối thủ và là người sống sót cuối cùng.',
+    steps: [
+      'Người chơi 1 đi bằng W A S D và đặt bom bằng Space. Người chơi 2 dùng phím mũi tên và Enter. Chơi một mình thì dùng bộ phím nào cũng được.',
+      'Bom nổ sau khoảng 2,4 giây, lửa lan theo hình chữ thập. Đặt xong hãy chạy ra chỗ khuất.',
+      'Lửa phá thùng gỗ và có thể làm rơi vật phẩm. Cột cứng chặn được lửa.',
+      'Dính lửa là bị loại, kể cả lửa từ bom của bạn. Lửa chạm quả bom khác thì quả đó nổ ngay.',
+      'Sau 2 phút, tường rơi dần từ ngoài vào giữa. Ô sắp có tường rơi nhấp nháy đỏ.',
+      'Chơi online: tạo phòng, gửi link hoặc mã 6 số cho bạn bè, tối đa 4 người. Chủ phòng nên giữ trang mở vì trận chạy trên máy chủ phòng.'
+    ],
+    figure: <Grid rows={['..F..','.#F#.','FFBFC','.#F#.','..F..']} label="Lửa lan bốn hướng từ quả bom" draw={c => <>
+      {square({F:'#ffb52e',B:'#ffb52e','#':'#8b7bd8',C:'#e5a35a'}[c] || '#a5e07a')}
+      {c==='B' && <circle cx="12" cy="12" r="8" fill={ink}/>}
+      {c==='C' && <path d="M6 6L18 18M18 6L6 18" stroke={ink} strokeWidth="2"/>}
+    </>}/>,
+    caption: 'Lửa lan từ quả bom theo bốn hướng và phá thùng gỗ. Đứng chéo sau cột tím là an toàn.',
+    tips: ['Luôn nhìn đường thoát trước khi đặt bom.', 'Đặt bom ở miệng ngõ cụt để nhốt đối thủ.', 'Có 🥾 thì đi thẳng vào quả bom để đá nó trượt đi.'],
+    score: 'Mỗi ván thắng được một sao. Đủ số sao đã chọn là thắng cả trận. Số trận thắng máy được lưu trên thiết bị theo từng độ khó, chưa tính vào bảng xếp hạng.',
+    play: [['dat-bom', 'Chơi ngay']]
+  },
   {
     id: 'ran-san-moi', name: 'Rắn săn mồi online', cover: 'snake', group: 'Hành động', people: '1–16 người',
     goal: 'Ăn mồi và hạ gục đối thủ để trở thành chú rắn dài nhất, ghi điểm cao nhất hoặc sống sót cuối cùng trong đấu trường.',
