@@ -1,7 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import SoundButton from '../../SoundButton'
 import Invite from '../ship/Invite'
+import EmotePicker, { Reaction } from '../ship/Emotes'
+import { chessRequest as request } from './api'
 import Table, { REASONS } from './Table'
+import Review from './Review.jsx'
 import Ranking from './Ranking'
 import { createGame, current, play, WHITE, BLACK } from './rules.mjs'
 
@@ -12,17 +15,6 @@ function readSeat(player) {
 }
 export const hasSeat = player => !!readSeat(player)
 export const inviteCode = () => location.hash.match(/^#\/co-vua-[23]d\?phong=(\d{6})$/)?.[1]
-
-async function request(action, body) {
-  const res = await fetch('/api/chess/' + action, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-    signal: AbortSignal.timeout?.(8000)
-  })
-  const data = await res.json()
-  if (res.status === 404 && !data.error) throw Object.assign(new Error('Máy chủ chưa có phòng Cờ vua. Hãy khởi động lại máy chủ.'), { status: 503 })
-  if (!res.ok) throw Object.assign(new Error(data.error || 'Không thể vào phòng.'), { status: res.status })
-  return data
-}
 
 // Chỉ đi thêm các nước mới để quân cờ trượt từ thế cũ, dựng lại từ đầu khi ván đã khác.
 const same = (m, [from, to, promo]) => m.from === from && m.to === to && m.promo === promo
@@ -43,7 +35,7 @@ function Clock({ left, since, running }) {
   return <time className={'chess-clock' + (seconds < 30 ? ' low' : '')}>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</time>
 }
 
-export default function Room({ player, sound, view, setView, children }) {
+export default function Room({ player, sound, view, setView, look, looks, onFinish, children }) {
   const key = seatKey(player)
   const [seat, setSeat] = useState(() => readSeat(player))
   const [room, setRoom] = useState(null)
@@ -55,6 +47,7 @@ export default function Room({ player, sound, view, setView, children }) {
   const [offline, setOffline] = useState(false)
   const [turned, setTurned] = useState(false)
   const [confirm, setConfirm] = useState('')
+  const [review, setReview] = useState(null)
   const inFlight = useRef(false)
   const shown = useRef(null)
   const heard = useRef(null)
@@ -68,6 +61,7 @@ export default function Room({ player, sound, view, setView, children }) {
     setOffline(false)
     setTurned(false)
     setConfirm('')
+    setReview(null)
     heard.current = null
   }
 
@@ -123,6 +117,9 @@ export default function Room({ player, sound, view, setView, children }) {
     }
   }
 
+  // Gửi riêng để không khóa bàn cờ khi đang đến lượt.
+  const emote = emote => request('emote', { ...seat, emote }).then(receive, err => setError(err.status ? err.message : 'Không gửi được biểu cảm.'))
+
   // Link mời: vào thẳng phòng, trừ khi đang ngồi ở phòng khác.
   const accept = useRef(null)
   accept.current = () => {
@@ -155,6 +152,7 @@ export default function Room({ player, sound, view, setView, children }) {
     if (over && !before.over) sound.play(!over.winner ? 'draw' : over.winner === room.color ? 'win' : 'loss', 0.15)
     if (game.moves.length > before.count) sound.play('move')
   }, [game, over])
+  useEffect(() => { if (over) onFinish?.() }, [!!over, room?.round])
 
   if (!room) return <main className="chess-page">
     <section className="chess-setup">
@@ -169,7 +167,9 @@ export default function Room({ player, sound, view, setView, children }) {
           {Object.entries(MINUTES).map(([value, bonus]) => <button type="button" key={value} aria-pressed={minutes === Number(value)}
             onClick={() => setMinutes(Number(value))}>{value} phút<small>+{bonus} giây mỗi nước</small></button>)}
         </div>
-        <button type="button" className="chess-start" disabled={busy} onClick={() => act('create', { minutes })}>Tạo phòng</button>
+        <button type="button" className="chess-start" disabled={busy} onClick={() => act('quick', { minutes })}>Chơi nhanh</button>
+        <p>Ghép ngay với người đang chờ. Chưa có ai thì bạn vào hàng chờ. Có thể gặp người chọn thời gian khác.</p>
+        <button type="button" className="chess-wide" disabled={busy} onClick={() => act('create', { minutes })}>Tạo phòng riêng</button>
         <form className="chess-join" onSubmit={e => { e.preventDefault(); act('join', { code }) }}>
           <label htmlFor="chess-code">Đã có mã phòng?</label>
           <div>
@@ -178,7 +178,7 @@ export default function Room({ player, sound, view, setView, children }) {
             <button disabled={busy || code.length !== 6}>Vào phòng</button>
           </div>
         </form>
-        <Ranking/>
+        <div className="chess-actions"><Ranking/>{looks}</div>
       </>}
       {error && <p className="chess-alert" role="alert">{error}</p>}
     </section>
@@ -186,22 +186,24 @@ export default function Room({ player, sound, view, setView, children }) {
 
   if (!room.names[0] || !room.names[1]) return <main className="chess-page">
     <section className="chess-setup">
-      <h1>Phòng cờ vua</h1>
-      <p role="status">{offline ? 'Mất kết nối. Đang thử lại…' : 'Đang chờ đối thủ vào phòng…'}</p>
+      <h1>{room.open ? 'Chơi nhanh' : 'Phòng cờ vua'}</h1>
+      <p role="status">{offline ? 'Mất kết nối. Đang thử lại…' : room.open ? 'Đang tìm đối thủ… Giữ trang này mở để được ghép.' : 'Đang chờ đối thủ vào phòng…'}</p>
+      {room.open && <p>Bạn cũng có thể mời thẳng một người bằng mã này:</p>}
       <Invite code={room.code} path={'co-vua-' + view}/>
       <p>Mỗi bên có {room.minutes} phút, cộng {room.bonus} giây sau mỗi nước. Đồng hồ chạy ngay khi đối thủ vào, màu quân được bốc ngẫu nhiên.</p>
-      <button type="button" disabled={busy} onClick={() => act('leave')}>Hủy phòng</button>
+      <button type="button" disabled={busy} onClick={() => act('leave')}>{room.open ? 'Thôi tìm' : 'Hủy phòng'}</button>
       {error && <p className="chess-alert" role="alert">{error}</p>}
     </section>
   </main>
 
   const { color, again, offer } = room
   const nameOf = side => room.names[side === WHITE ? 0 : 1] + (side === color ? ' (bạn)' : '')
+  const at = side => side === WHITE ? 0 : 1
   const turn = current(game).turn
   const status = over ? (over.reason === 'cancel' ? 'Ván đã hủy' : !over.winner ? 'Hòa cờ' : over.winner === color ? 'Bạn thắng' : 'Bạn thua')
     : turn === color ? 'Đến lượt bạn' : 'Đối thủ đang nghĩ…'
   const scored = over && over.reason !== 'cancel' &&
-    (room.ranked ? 'Đã tính điểm xếp hạng.' : 'Ván giao hữu, không tính điểm vì hai bên dùng chung hồ sơ.')
+    (room.ranked ? 'Đã tính Elo.' : 'Ván giao hữu, không tính điểm vì hai bên dùng chung hồ sơ.')
   const detail = offline ? 'Mất kết nối. Đang thử lại…'
     : over ? [REASONS[over.reason] + '.', scored, room.left && over.reason !== 'left' && 'Đối thủ đã rời phòng.'].filter(Boolean).join(' ')
     : offer === color ? 'Đã gửi lời xin hòa.' : ''
@@ -210,8 +212,13 @@ export default function Room({ player, sound, view, setView, children }) {
     onClick={() => confirm === action || action === 'leave' && over ? act(action) : setConfirm(action)}>
     {confirm === action ? 'Chắc chắn?' : label}</button>
 
-  return <Table game={game} over={over} view={view} setView={setView} flipped={color === BLACK !== turned}
+  if (review) return <Review {...review} nameOf={side => review.names[at(side)]} view={view} setView={setView} look={look} onClose={() => setReview(null)}/>
+
+  return <Table look={look} game={game} over={over} view={view} setView={setView} flipped={color === BLACK !== turned}
     active={!over && !busy && !offline && turn === color} nameOf={nameOf} status={status} detail={detail}
+    noteOf={side => <small className="chess-elo">{room.ratings[at(side)] + (over ? room.gains[at(side)] || 0 : 0)}{over && room.gains[at(side)] !== null &&
+      <b>{room.gains[at(side)] >= 0 ? '+' : ''}{room.gains[at(side)]}</b>}</small>}
+    bubbleOf={side => { const e = room.emotes[at(side)]; return e && <Reaction key={e.id} emote={e.emote}/> }}
     clockOf={side => <Clock left={room.clock[side === WHITE ? 0 : 1]} since={room.at} running={!over && turn === side}/>}
     onMove={({ from, to, promo = 0 }) => {
       const ply = room.moves.length
@@ -222,6 +229,8 @@ export default function Room({ player, sound, view, setView, children }) {
       {error && <p className="chess-alert" role="alert">{error}</p>}
       {over && !room.left && <button type="button" className="chess-start" disabled={busy || again.includes(color)} onClick={() => act('again')}>
         {again.includes(color) ? 'Đang chờ đối thủ…' : again.length ? 'Đối thủ mời đấu lại: Đồng ý' : 'Đấu lại, đổi màu quân'}</button>}
+      {over && game.moves.length > 0 && <button type="button" className="chess-better" onClick={() =>
+        setReview({ game, over, flipped: color === BLACK, names: room.names })}>Xem lại ván và nước sai</button>}
       {!over && offer === -color && <div className="chess-resume">
         <p>Đối thủ xin hòa. Đi tiếp nếu bạn không đồng ý.</p>
         <button type="button" disabled={busy} onClick={() => act('draw')}>Đồng ý hòa</button>
@@ -232,6 +241,7 @@ export default function Room({ player, sound, view, setView, children }) {
     <button type="button" onClick={() => setTurned(!turned)}>Xoay bàn</button>
     <SoundButton sound={sound}/>
     <Ranking/>
+    {!room.left && <EmotePicker send={emote}/>}
     {sure('leave', 'Rời phòng')}
   </Table>
 }

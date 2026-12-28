@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { P, N, B, R, Q, K } from './rules.mjs'
+import { BOARDS, PIECES } from './looks.mjs'
 
 const worldX = sq => (sq & 7) - 3.5
 const worldZ = sq => (sq >> 3) - 3.5
@@ -100,7 +101,7 @@ function createWorld(container, onPick) {
   frame.receiveShadow = true
   scene.add(frame)
   const tile = new THREE.BoxGeometry(1, 0.1, 1)
-  const shades = [material('#fff3d6'), material('#8467d6')]
+  const shades = [material(BOARDS.violet.light), material(BOARDS.violet.dark)]
   for (let sq = 0; sq < 64; sq++) {
     const mesh = new THREE.Mesh(tile, shades[((sq >> 3) + sq) & 1])
     mesh.position.set(worldX(sq), -0.05, worldZ(sq))
@@ -125,7 +126,7 @@ function createWorld(container, onPick) {
   }
 
   const shapes = buildShapes()
-  const skins = { 1: material('#fff6e0', 0.35), [-1]: material('#38315f', 0.32) }
+  const skins = { 1: material(PIECES.classic.white[0], 0.35), [-1]: material(PIECES.classic.black[0], 0.32) }
   const markers = new THREE.Group()
   scene.add(markers)
   const flat = geometry => geometry.rotateX(-Math.PI / 2)
@@ -141,6 +142,22 @@ function createWorld(container, onPick) {
 
   const pieces = new Map()
   const leaving = []
+  const sparks = []
+  const chip = new THREE.BoxGeometry(0.09, 0.09, 0.09)
+  const festive = ['#ffda50', '#ff6484', '#57caff', '#12b886'].map(color => material(color))
+  let struck = 0, crowned = false, dressed = ''
+  // Mảnh vỡ bắn lên rồi rơi xuống mặt bàn.
+  function burst(sq, skinList, count, power, wait) {
+    if (calm) return
+    for (let i = 0; i < count; i++) {
+      const mesh = new THREE.Mesh(chip, skinList[i % skinList.length])
+      const angle = Math.random() * Math.PI * 2, speed = power * (0.4 + Math.random() * 0.6)
+      mesh.position.set(worldX(sq), 0.4, worldZ(sq))
+      mesh.visible = false
+      scene.add(mesh)
+      sparks.push({ mesh, t: -wait, speed: new THREE.Vector3(Math.cos(angle) * speed * 0.5, speed * 1.5, Math.sin(angle) * speed * 0.5) })
+    }
+  }
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   let frameId = 0, previous = 0, swing = null, facing = 0, interactive = () => false, disposed = false
 
@@ -177,7 +194,14 @@ function createWorld(container, onPick) {
         if (Math.abs(group.userData.code) === N) group.position.y += Math.sin(e * Math.PI) * 1.3
         busy ||= entry.t < 1
       } else {
-        const lift = entry.lifted ? 0.18 : 0
+        const tilt = entry.fallen ? 1 : 0
+        if (entry.tilt !== tilt) {
+          const step = calm ? 1 : dt / 0.55
+          entry.tilt = tilt ? Math.min(1, entry.tilt + step) : Math.max(0, entry.tilt - step)
+          group.rotation.z = -entry.tilt * entry.tilt * 1.5
+          busy = true
+        }
+        const lift = entry.lifted ? 0.18 : entry.tilt * 0.3
         const gap = lift - group.position.y
         group.position.y = calm || Math.abs(gap) < 0.004 ? lift : group.position.y + gap * Math.min(1, dt * 16)
         busy ||= group.position.y !== lift
@@ -190,7 +214,20 @@ function createWorld(container, onPick) {
       if (scale <= 0) { scene.remove(entry.group); leaving.splice(i, 1) }
       else entry.group.scale.setScalar(scale)
     }
-    busy ||= leaving.length > 0
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const { mesh, speed } = sparks[i]
+      sparks[i].t += dt
+      if (sparks[i].t < 0) continue
+      mesh.visible = true
+      speed.y -= 14 * dt
+      mesh.position.addScaledVector(speed, dt)
+      if (mesh.position.y < 0.05) { mesh.position.y = 0.05; speed.set(speed.x * 0.4, -speed.y * 0.3, speed.z * 0.4) }
+      mesh.rotation.x += dt * 9
+      mesh.rotation.y += dt * 7
+      mesh.scale.setScalar(Math.max(0.001, Math.min(1, (1.5 - sparks[i].t) * 2)))
+      if (sparks[i].t > 1.5) { scene.remove(mesh); sparks.splice(i, 1) }
+    }
+    busy ||= leaving.length > 0 || sparks.length > 0
     if (swing) {
       swing.t = calm ? 1 : Math.min(1, swing.t + dt / 0.6)
       const e = swing.t * swing.t * (3 - 2 * swing.t)
@@ -264,7 +301,21 @@ function createWorld(container, onPick) {
       facing = black
       for (const label of labels) label.rotation.y = black ? Math.PI : 0
     },
-    update({ pos, selected, targets, last, check, canMove }) {
+    update({ pos, selected, targets, last, check, canMove, strike, mated, look: { board = 'violet', pieces: set = 'classic' } = {} }) {
+      if (dressed !== board + set) {
+        dressed = board + set
+        const colors = BOARDS[board] || BOARDS.violet, style = PIECES[set] || PIECES.classic
+        shades[0].color.set(colors.light)
+        shades[1].color.set(colors.dark)
+        frame.material.color.set(colors.frame)
+        skins[1].color.set(style.white[0])
+        skins[-1].color.set(style.black[0])
+        for (const side of [1, -1]) skins[side].metalness = (style.metal || 0) * 0.5
+      }
+      if (strike && strike.id !== struck) burst(strike.sq, [skins[strike.side]], 16, 3, 0.3)
+      struck = strike?.id || 0
+      if (mated >= 0 && !crowned) burst(mated, festive, 60, 5, 0.7)
+      crowned = mated >= 0
       interactive = sq => canMove(sq) || targets.includes(sq)
       const alive = new Set()
       pos.board.forEach((code, sq) => {
@@ -280,7 +331,7 @@ function createWorld(container, onPick) {
           entry.group = group
         }
         if (!entry) {
-          entry = { group: makePiece(code), from: to, to, t: 1 }
+          entry = { group: makePiece(code), from: to, to, t: 1, tilt: 0 }
           entry.group.position.copy(to)
           pieces.set(id, entry)
         } else if (!entry.to.equals(to)) {
@@ -288,6 +339,7 @@ function createWorld(container, onPick) {
         }
         entry.group.userData.sq = sq
         entry.lifted = sq === selected
+        entry.fallen = sq === mated
       })
       for (const [id, entry] of pieces) {
         if (alive.has(id)) continue
@@ -311,7 +363,7 @@ function createWorld(container, onPick) {
       cancelAnimationFrame(frameId)
       observer.disconnect()
       controls.dispose()
-      const used = new Set([tile, labelPlane, ...Object.values(shapes).flat(), ...Object.values(markerShapes),
+      const used = new Set([tile, labelPlane, chip, ...festive, ...Object.values(shapes).flat(), ...Object.values(markerShapes),
         ...Object.values(skins), ...Object.values(markerSkins), ...shades, frame.geometry, frame.material, sun.shadow])
       for (const { material: mat } of labels) { used.add(mat); used.add(mat.map) }
       for (const item of used) item.dispose()

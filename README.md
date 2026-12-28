@@ -132,21 +132,25 @@ Thắng ván có từ hai người được 3 điểm; ván một người với
 
 ## Cờ vua
 
-Mở `#/co-vua-2d` hoặc `#/co-vua-3d`. Hai bàn dùng chung một ván, đổi qua lại giữa trận không mất nước đi. Có đấu máy ba mức (Dễ, Trung bình, Khó), hai người cùng máy và phòng online.
+Mở `#/co-vua-2d` hoặc `#/co-vua-3d`. Hai bàn dùng chung một ván, đổi qua lại giữa trận không mất nước đi. Có đấu máy, hai người cùng máy và phòng online.
 
 - Đủ luật nhập thành, bắt tốt qua đường, phong cấp, chiếu hết. Tự xử hòa khi hết nước đi, không đủ quân, 50 nước không ăn quân hay đi tốt, hoặc thế cờ lặp lại ba lần.
 - Bàn 2D nhấp hoặc kéo quân. Bàn 3D nhấp để đi, kéo nền để xoay, cuộn hoặc chụm để phóng to.
 - Có đi lại, gợi ý, xoay bàn, đầu hàng. Ván đang dở được lưu trong trình duyệt theo người chơi.
-- Máy tính nước đi trong Web Worker. Mức Khó nghĩ tối đa khoảng 1,5 giây. Các mức được khai báo ở `frontend/src/games/chess/ai.mjs`.
+- Sáu nhân vật máy: Thỏ Bông, Gấu Mây, Mèo Mít, Cáo Kem, Cú Đêm, Rồng Lửa. Thắng nhân vật trước mới mở nhân vật sau; ván có đi lại hoặc gợi ý không được tính. Ba mức Dễ, Trung bình, Khó vẫn chơi tự do.
+- Lần đầu thắng mỗi nhân vật được 2 sao, trận thắng đầu tiên trong ngày được 1 sao. Sao cộng chung mọi trò và mở thêm màu bàn, bộ quân; sao không bị trừ.
+- Hết ván có thể xem lại từng nước, biết nước nào hay, nước nào sai và nước nên đi. Việc chấm chạy trên máy người chơi.
+- Máy tính nước đi trong Web Worker, nghĩ tối đa khoảng 1,5 giây. Nhân vật và các mức được khai báo ở `frontend/src/games/chess/ai.mjs`.
 
 ### Phòng và xếp hạng Cờ vua
 
-- Tạo phòng rồi gửi link, mã QR hoặc mã 6 số. Hai thiết bị dùng `yarn lan` như Cờ caro. Link có dạng `#/co-vua-2d?phong=<mã>`.
+- **Chơi nhanh** ghép với người đang chờ, ưu tiên cùng thời gian rồi tới Elo gần nhất. **Tạo phòng riêng** cho link, mã QR và mã 6 số. Hai thiết bị dùng `yarn lan` như Cờ caro. Link có dạng `#/co-vua-2d?phong=<mã>`.
 - Mỗi bên có 5, 10 hoặc 30 phút, cộng 3, 5 hoặc 10 giây sau mỗi nước. Máy chủ giữ đồng hồ, kiểm tra luật và chạy đồng hồ ngay khi đối thủ vào. Đóng tab không dừng đồng hồ; tải lại cùng tab để vào lại.
 - Hết giờ hoặc rời phòng giữa ván thì thua. Hết giờ khi đối thủ chỉ còn vua thì hòa. Ván chưa đủ một nước mỗi bên thì hủy, không tính điểm.
 - Xin hòa có hiệu lực đến khi đối thủ đồng ý hoặc đi tiếp. Đấu lại thì đổi màu quân.
-- Chỉ ván trong phòng được xếp hạng: thắng 3 điểm, hòa 1 điểm. Hai bên dùng chung hồ sơ thì không tính điểm. Đấu máy không tính vì máy chủ không kiểm chứng được.
+- Xếp hạng bằng Elo, bắt đầu từ 1200, chỉ tính ván trong phòng. Ván đã chơi trước đây được tính lại theo thứ tự. Hai bên dùng chung hồ sơ thì không tính. Đấu máy không ảnh hưởng Elo vì máy chủ không kiểm chứng được nước của máy.
+- Hai bên gửi được biểu cảm, cách nhau ít nhất 1,5 giây.
 
-Phòng và kết quả nằm trong hai bảng SQLite `chess_rooms` và `chess_scores`. Phòng hết hạn sau 60 phút không có thao tác.
+Phòng và kết quả nằm trong các bảng SQLite `chess_rooms`, `chess_scores`, `chess_ratings`, `chess_bots`, `chess_looks` và `chess_stars`. Phòng hết hạn sau 60 phút không có thao tác.
 
-Kiểm thử bằng `node --test backend/chess.test.js frontend/src/games/chess/rules.test.mjs`.
+Kiểm thử bằng `node --test backend/chess.test.js frontend/src/games/chess/*.test.mjs`.

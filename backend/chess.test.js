@@ -59,7 +59,7 @@ test('chiếu hết ghi điểm một lần, đấu lại thì đổi màu', t =
   assert.deepEqual(line('f2f3 e7e5 g2g4 d8h4').over, { winner: -1, reason: 'mate' })
   act('w', 'state'); act('b', 'state')
   assert.equal(act('w', 'resign').status, 409)
-  assert.deepEqual(rank(white).map(r => [r.wins, r.losses, r.points, r.mine]), [[1, 0, 3, 0], [0, 1, 0, 1]])
+  assert.deepEqual(rank(white).map(r => [r.wins, r.losses, r.rating, r.mine]), [[1, 0, 1220, 0], [0, 1, 1180, 1]])
   const old = { ...seat }
   act('w', 'again')
   const next = act('b', 'again')
@@ -68,7 +68,7 @@ test('chiếu hết ghi điểm một lần, đấu lại thì đổi màu', t =
   assert.notEqual(next.round, old.b.round)
   sit(old.w, old.b)
   line('f2f3 e7e5 g2g4 d8h4')
-  assert.deepEqual(rank('a').map(r => [r.games, r.points]), [[2, 3], [2, 3]])
+  assert.deepEqual(rank('a').map(r => [r.games, r.wins]), [[2, 1], [2, 1]])
 })
 
 test('đồng hồ trừ giờ, cộng giây, xử thua khi hết giờ', t => {
@@ -107,7 +107,7 @@ test('xin hòa: đồng ý, hoặc đi tiếp để từ chối', t => {
   assert.equal(move('b', 'b8c6').offer, 0)
   act('b', 'draw')
   assert.deepEqual(act('w', 'draw').over, { winner: 0, reason: 'agreed' })
-  assert.deepEqual(rank('a').map(r => [r.draws, r.points]), [[1, 1], [1, 1]])
+  assert.deepEqual(rank('a').map(r => [r.draws, r.rating]), [[1, 1200], [1, 1200]])
 })
 
 test('rời phòng: hủy ván chưa bắt đầu, thua khi đã chơi, người ở lại vẫn xem được', t => {
@@ -134,4 +134,54 @@ test('cùng một hồ sơ ở hai ghế thì không tính điểm', t => {
   assert.equal(open(10, ['a', 'a']).w.ranked, false)
   line('f2f3 e7e5 g2g4 d8h4')
   assert.deepEqual(rank('a'), [])
+})
+
+test('chơi nhanh ghép người đang chờ, bỏ qua người đã đi và phòng riêng', t => {
+  const { call, wait } = table(t)
+  const quick = (name, guest, minutes = 10) => call('quick', { name, type: 'guest', minutes }, guest)
+  call('create', { name: 'Riêng', minutes: 10 }, 'p')
+  const first = quick('An', 'a')
+  assert.deepEqual([first.open, first.names.filter(Boolean)], [true, ['An']])
+  assert.notEqual(quick('An', 'a').code, first.code)
+  wait(9000)
+  call('state', first)
+  wait(9000)
+  const second = quick('Bình', 'b', 5)
+  assert.deepEqual([second.code, second.minutes, second.open], [first.code, 10, false])
+  assert.notEqual(quick('Chi', 'c').code, first.code)
+  wait(11000)
+  assert.equal(quick('Dũng', 'd').names.filter(Boolean).length, 1)
+  assert.equal(call('quick', { name: 'An', minutes: 7 }, 'a').status, 400)
+})
+
+test('biểu cảm hiện cho cả hai rồi hết, không gửi dồn', t => {
+  const { open, act, wait } = table(t)
+  open()
+  assert.equal(act('w', 'emote', { emote: 'abc' }).status, 409)
+  assert.equal(act('w', 'emote', { emote: '🔥' }).status, 200)
+  assert.equal(act('w', 'emote', { emote: '🔥' }).status, 409)
+  assert.deepEqual(act('b', 'state').emotes.map(e => e?.emote), ['🔥', undefined])
+  wait(5000)
+  assert.deepEqual(act('b', 'state').emotes, [null, null])
+})
+
+test('đấu máy: mở lần lượt, sao chỉ được tính một lần, không vào xếp hạng', t => {
+  const { call, rank } = table(t)
+  const moves = [[53, 45], [12, 28], [54, 38], [3, 39]]
+  const seed = n => String(n).repeat(32)
+  const bot = body => call('bot', { seed: seed(1), rival: 'tho', side: -1, fair: true, moves, ...body }, 'a')
+  assert.equal(bot({ moves: [[53, 45], [12, 28], [54, 38], [3, 40]] }).status, 409)
+  assert.equal(bot({ moves: moves.slice(0, 3) }).status, 409)
+  assert.equal(bot({ rival: 'gau' }).status, 409)
+  assert.equal(bot({ rival: 'constructor' }).status, 409)
+  assert.deepEqual(bot({ fair: false }).beaten, [])
+  const won = bot({ seed: seed(2) })
+  assert.deepEqual([won.gained, won.unlocked, won.beaten], [3, 'gau', ['tho']])
+  assert.deepEqual([bot({ seed: seed(2) }).gained, bot({ seed: seed(3) }).gained], [0, 0])
+  assert.equal(bot({ seed: seed(4), rival: 'gau', side: 1 }).unlocked, null)
+  assert.deepEqual(rank('a'), [])
+  assert.equal(call('look', { board: 'ocean', pieces: 'classic' }, 'a').status, 409)
+  assert.equal(call('look', { board: 'wood', pieces: 'ruby' }, 'a').status, 200)
+  const { board, pieces, stars } = call('profile', {}, 'a')
+  assert.deepEqual([board, pieces, stars], ['wood', 'ruby', 3])
 })

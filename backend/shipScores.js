@@ -40,7 +40,7 @@ module.exports = function createScores(db) {
   `)
   const career = db.prepare('SELECT coalesce(sum(points),0) AS n FROM ship_scores WHERE player=?')
   const today = db.prepare('SELECT * FROM ship_scores WHERE player=? AND finished>=?')
-  const stars = db.prepare('SELECT count(*) AS n FROM ship_stars WHERE player=?')
+  const stars = require('./stars')(db)
   const earned = db.prepare('SELECT mission FROM ship_stars WHERE player=? AND day=?')
   const award = db.prepare('INSERT OR IGNORE INTO ship_stars VALUES(?,?,?)')
   const worn = db.prepare('SELECT skin FROM ship_skins WHERE player=?')
@@ -78,12 +78,12 @@ module.exports = function createScores(db) {
     list(mode,player,now,weekly) { return ranking.all(mode,weekly ? weekStart(now) : 0,player) },
     profile(player,now) {
       const done = earned.all(player,dayOf(now)).map(row=>row.mission)
-      return {...look(player),stars:stars.get(player).n,streak:streak(player,now),playedToday:played.get(player)?.day===dayOf(now),campaign:campaign(player),
+      return {...look(player),stars:stars(player),streak:streak(player,now),playedToday:played.get(player)?.day===dayOf(now),campaign:campaign(player),
         missions:progress(player,now).map(m=>({...m,done:done.includes(m.key)}))}
     },
     wear(player,key) {
       const skin = skins.find(s=>s.key===key)
-      if (!skin || stars.get(player).n<skin.stars || campaign(player).reduce((sum,s)=>sum+s.stars,0)<(skin.campaign || 0)) return false
+      if (!skin || stars(player)<skin.stars || campaign(player).reduce((sum,s)=>sum+s.stars,0)<(skin.campaign || 0)) return false
       wear.run(player,key)
       return true
     }

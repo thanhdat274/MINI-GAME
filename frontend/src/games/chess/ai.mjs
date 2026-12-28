@@ -6,8 +6,26 @@ export const LEVELS = {
   hard: { name: 'Khó', depth: 20, noise: 0, quiet: true, time: 1500 }
 }
 
+// Nhân vật xếp từ dễ đến khó, thắng người trước thì mở người sau. `style` làm lệch cách chấm điểm:
+// rush kéo quân về phía vua đối thủ, guard giữ quân quanh vua mình, swap thích đổi quân, pawn coi rẻ tốt.
+export const BOTS = {
+  tho: { name: 'Thỏ Bông', icon: '🐰', about: 'Mới học cờ, hay quên trông quân.', depth: 1, noise: 130, quiet: false,
+    says: ['Mình mới học thôi, nhẹ tay nhé!', 'Ơ, mình thắng thật à?', 'Bạn giỏi quá, dạy mình với!'] },
+  gau: { name: 'Gấu Mây', icon: '🐻', about: 'Thích đổi quân cho bàn cờ thoáng.', depth: 2, noise: 110, quiet: true, style: { swap: 14 },
+    says: ['Đổi quân không? Đổi nhé!', 'Bàn cờ thoáng là sở trường của gấu.', 'Gấu đi ngủ đông đây…'] },
+  meo: { name: 'Mèo Mít', icon: '🐱', about: 'Hay thí tốt để lao vào vua.', depth: 2, noise: 20, quiet: true, style: { rush: 3, pawn: 20 },
+    says: ['Tốt à? Cho bạn đấy, meo!', 'Vua của bạn hết chỗ trốn rồi!', 'Thí hơi quá tay rồi, meo…'] },
+  cao: { name: 'Cáo Kem', icon: '🦊', about: 'Thủ chắc, chờ bạn sơ hở.', depth: 3, noise: 8, quiet: true, time: 1200, style: { guard: 2 },
+    says: ['Cáo không vội đâu.', 'Kiên nhẫn là thắng.', 'Bạn phá được hàng thủ của cáo rồi!'] },
+  cu: { name: 'Cú Đêm', icon: '🦉', about: 'Tính kỹ, ít khi đi sai.', depth: 20, noise: 0, quiet: true, time: 700, opening: 14,
+    says: ['Cú đã xem hết các ván của bạn.', 'Đúng như cú đã tính.', 'Có một nước cú chưa thấy.'] },
+  rong: { name: 'Rồng Lửa', icon: '🐲', about: 'Trùm cuối, vừa sâu vừa dữ.', depth: 20, noise: 0, quiet: true, time: 2500, opening: 14, style: { rush: 3 },
+    says: ['Ai dám đánh thức rồng?', 'Lửa đã tắt, ván đã xong.', 'Từ nay bạn là kỵ sĩ diệt rồng!'] }
+}
+export const rival = id => Object.hasOwn(BOTS, id) ? BOTS[id] : Object.hasOwn(LEVELS, id) ? LEVELS[id] : null
+
 const VALUE = [0, 100, 320, 330, 500, 900, 0]
-const MATE = 100000
+export const MATE = 100000
 // Điểm vị trí nhìn từ phía Trắng, hàng 8 ở trên cùng.
 const TABLES = [null,
   [0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5,
@@ -26,7 +44,23 @@ const TABLES = [null,
 ]
 const center = sq => Math.abs((sq >> 3) - 3.5) + Math.abs((sq & 7) - 3.5) // 1 ở giữa, 7 ở góc
 
-export function evaluate(pos) {
+const near = (a, b) => 7 - Math.max(Math.abs((a >> 3) - (b >> 3)), Math.abs((a & 7) - (b & 7)))
+
+// Điểm cộng theo tính cách, nhìn từ phía `me`.
+function flavour({ board, kings }, { rush = 0, guard = 0, swap = 0, pawn = 0 }, me) {
+  const own = kings[me > 0 ? 0 : 1], other = kings[me > 0 ? 1 : 0]
+  let score = 0
+  for (let sq = 0; sq < 64; sq++) {
+    const type = board[sq] * me
+    if (!type || type === K || type === -K) continue
+    if (Math.abs(type) !== P) score -= swap
+    if (type === P) score += guard * Math.max(0, near(sq, own) - 4) - pawn
+    else if (type > 0) score += rush * near(sq, other) + guard * near(sq, own)
+  }
+  return score
+}
+
+export function evaluate(pos, style, me) {
   const { board, kings } = pos
   let score = 0
   const force = [0, 0], pawns = [0, 0]
@@ -50,7 +84,7 @@ export function evaluate(pos) {
       score += sign * (20 * center(other) + 6 * (14 - gap))
     }
   }
-  return score * pos.turn
+  return score * pos.turn + (style ? flavour(pos, style, me) * me * pos.turn : 0)
 }
 
 const gain = (board, m) => {
@@ -66,19 +100,22 @@ function order(pos, moves, killer) {
 
 const TIMEOUT = Symbol('timeout')
 
-export function chooseMove(pos, { level = 'medium', history = [], time, random = Math.random } = {}) {
-  const config = { ...LEVELS[level], ...(time && { time }) }
+// Trả về nước tốt nhất và điểm của nó, nhìn từ bên sắp đi. `skip` bỏ qua một nước để xem lựa chọn kế tiếp.
+export function study(pos, { level = 'medium', history = [], time, random = Math.random, skip } = {}) {
+  const config = { ...rival(level), ...(time && { time }) }
+  if (config.opening && history.length < 8) config.noise = config.opening
+  const { style } = config, me = pos.turn
   const deadline = config.time ? performance.now() + config.time : Infinity
   const seen = new Set(history)
   const killers = []
-  let nodes = 0
+  let nodes = 0, hurry = false
 
   const tick = () => {
-    if ((++nodes & 1023) === 0 && performance.now() > deadline) throw TIMEOUT
+    if ((++nodes & 1023) === 0 && hurry && performance.now() > deadline) throw TIMEOUT
   }
   function quiesce(p, alpha, beta) {
     tick()
-    const stand = evaluate(p)
+    const stand = evaluate(p, style, me)
     if (stand >= beta) return stand
     if (stand > alpha) alpha = stand
     let best = stand
@@ -97,7 +134,7 @@ export function chooseMove(pos, { level = 'medium', history = [], time, random =
     if (p.half >= 100 || insufficient(p.board)) return 0
     const check = inCheck(p)
     if (check && ply < 16 && config.quiet) depth++
-    if (depth <= 0) return config.quiet ? quiesce(p, alpha, beta) : evaluate(p)
+    if (depth <= 0) return config.quiet ? quiesce(p, alpha, beta) : evaluate(p, style, me)
     let best = -Infinity
     for (const move of order(p, pseudoMoves(p), killers[ply])) {
       const next = applyMove(p, move)
@@ -113,15 +150,16 @@ export function chooseMove(pos, { level = 'medium', history = [], time, random =
     return best === -Infinity ? (check ? ply - MATE : 0) : best
   }
 
-  let roots = order(pos, legalMoves(pos)).map(move => {
+  let roots = order(pos, legalMoves(pos).filter(move => !same(skip, move))).map(move => {
     const next = applyMove(pos, move)
     return { move, next, repeats: seen.has(positionKey(next)), score: 0 }
   })
   if (!roots.length) return null
-  let best = roots[0]
+  let best = roots[0], score = 0
   const start = config.time ? 1 : config.depth
   try {
     for (let depth = start; depth <= config.depth; depth++) {
+      hurry = depth > start // Độ sâu đầu tiên luôn được tính xong.
       let alpha = -Infinity, leader = null
       for (const root of roots) {
         // Có nhiễu thì cần điểm chính xác của mọi nước nên không cắt tỉa ở gốc.
@@ -132,6 +170,7 @@ export function chooseMove(pos, { level = 'medium', history = [], time, random =
         if (root.score > alpha) alpha = root.score
       }
       best = leader
+      score = best.score
       roots = [leader, ...roots.filter(r => r !== leader)]
       if (Math.abs(best.score) > MATE / 2 || roots.length === 1) break
     }
@@ -139,5 +178,7 @@ export function chooseMove(pos, { level = 'medium', history = [], time, random =
     if (error !== TIMEOUT) throw error
   }
   const { from, to, promo } = best.move
-  return { from, to, promo }
+  return { move: { from, to, promo }, score }
 }
+
+export const chooseMove = (pos, options) => study(pos, options)?.move ?? null

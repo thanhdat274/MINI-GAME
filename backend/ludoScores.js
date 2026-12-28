@@ -33,7 +33,7 @@ module.exports = function createScores(db) {
   `)
   const career = db.prepare('SELECT coalesce(sum(points),0) AS n FROM ludo_scores WHERE player=?')
   const today = db.prepare('SELECT * FROM ludo_scores WHERE player=? AND finished>=?')
-  const stars = db.prepare('SELECT count(*) AS n FROM ludo_stars WHERE player=?')
+  const stars = require('./stars')(db)
   const earned = db.prepare('SELECT mission FROM ludo_stars WHERE player=? AND day=?')
   const award = db.prepare('INSERT OR IGNORE INTO ludo_stars VALUES(?,?,?)')
   const worn = db.prepare('SELECT hat FROM ludo_hats WHERE player=?')
@@ -63,12 +63,12 @@ module.exports = function createScores(db) {
     list(mode,player,now,weekly) { return ranking.all(mode,weekly ? weekStart(now) : 0,player) },
     profile(player,now) {
       const done = earned.all(player,dayOf(now)).map(row=>row.mission)
-      return {...look(player),stars:stars.get(player).n,streak:streak(player,now),playedToday:played.get(player)?.day===dayOf(now),
+      return {...look(player),stars:stars(player),streak:streak(player,now),playedToday:played.get(player)?.day===dayOf(now),
         missions:progress(player,now).map(m=>({...m,done:done.includes(m.key)}))}
     },
     wear(player,key) {
       const hat = HATS.find(h=>h.key===key)
-      if (!hat || stars.get(player).n<hat.stars) return false
+      if (!hat || stars(player)<hat.stars) return false
       wear.run(player,key)
       return true
     }

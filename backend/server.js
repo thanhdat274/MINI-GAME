@@ -54,7 +54,7 @@ const server = http.createServer(async (req, res) => {
     req.setEncoding('utf8')
     for await (const chunk of req) {
       body += chunk
-      if (body.length > (isMemory || req.url==='/chain/finish' ? 65536 : 2048)) return send({}, 413)
+      if (body.length > (isMemory || req.url==='/chain/finish' || req.url==='/chess/bot' ? 65536 : 2048)) return send({}, 413)
     }
     const data = JSON.parse(body)
     if (isChain) return chain(req.url.slice(7),data,member,send,guest)

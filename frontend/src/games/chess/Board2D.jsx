@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect } from 'react'
 import { squareName } from './rules.mjs'
 import Piece, { pieceName } from './pieces'
 
-export default function Board2D({ pos, flipped, selected, targets, last, check, canMove, onSquare, onDrop }) {
+export default function Board2D({ pos, flipped, selected, targets, last, check, strike, mated, canMove, onSquare, onDrop }) {
   const grid = useRef(null)
   const cleanup = useRef(null)
   const dragged = useRef(false)
@@ -74,11 +74,14 @@ export default function Board2D({ pos, flipped, selected, targets, last, check, 
     })}
     {pieces.map(({ piece, sq, id }) => {
       const { x, y } = place(sq), held = drag?.sq === sq
-      return <div key={id} className={'chess-holder' + (held ? ' held' : '')} style={{
+      return <div key={id} className={'chess-holder' + (held ? ' held' : '') + (sq === mated ? ' fallen' : '')} style={{
         transform: held
           ? `translate(calc(${x * 100}% + ${drag.x}px), calc(${y * 100}% + ${drag.y}px)) scale(1.12)`
           : `translate(${x * 100}%, ${y * 100}%)`
       }}><Piece piece={piece}/></div>
     })}
+    {strike && <div key={strike.id} className="chess-burst" aria-hidden="true" style={{
+      transform: `translate(${place(strike.sq).x * 100}%, ${place(strike.sq).y * 100}%)`, '--spark': strike.side > 0 ? 'var(--white)' : 'var(--black)'
+    }}>{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--turn': i * 36 + 'deg' }}/>)}</div>}
   </div>
 }
