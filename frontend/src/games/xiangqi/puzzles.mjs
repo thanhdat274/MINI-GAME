@@ -1,0 +1,27 @@
+// Thế do máy dựng và bộ giải kiểm chứng. `moves` là số nước Đỏ, `key` là nước đầu [từ ô, đến ô], `reply` là nước đỡ đầu tiên của Đen.
+export const PUZZLES = [
+  { moves: 2, fen: '1N7/1RN1k1r2/9/4C4/9/9/1R7/3n5/3p5/4K4', key: [11, 22] },
+  { moves: 2, fen: '2b2k3/9/3n5/4C1N2/1R3r3/3C5/9/4K4/3p5/9', key: [33, 22] },
+  { moves: 2, fen: '9/4ak3/9/1N3N3/9/1C7/6R2/9/4p4/3KR3r', key: [28, 21] },
+  { moves: 2, fen: '3NN4/2C2k3/9/9/9/1R6R/9/5A3/5K3/6rr1', key: [4, 23] },
+  { moves: 2, fen: '9/5k3/4N4/R8/8N/8C/3r5/4K4/1n4r1C/9', key: [22, 3] },
+  { moves: 2, fen: '9/4k4/R4P3/9/4p4/3C2r2/5n3/9/3K1R3/1C7', key: [48, 49] },
+  { moves: 2, fen: '4ka2N/1R7/4c4/3C2C2/9/4r4/9/3Rp4/5K3/9', key: [30, 31] },
+  { moves: 2, fen: '2c2kN1R/1n7/5r3/9/9/3R5/9/4K4/3p5/4C4', key: [48, 3] },
+  { moves: 2, fen: '3k5/9/1R7/5n3/7R1/5r3/9/6n2/2rN5/C3K4', key: [43, 39] },
+  { moves: 2, fen: '6R1C/3k5/6N2/9/9/9/5r3/4K4/7R1/4n4', key: [6, 3] },
+  { moves: 2, fen: '4k1P2/R3aR3/4N4/4c4/9/9/6n2/3r5/9/4Kc3', key: [14, 5] },
+  { moves: 2, fen: '9/5k3/4C2R1/9/5N1r1/9/1C7/6r2/4p4/3K1R3', key: [25, 23] },
+  { moves: 3, fen: '3a1k3/R8/2N6/9/9/C8/3N5/5C3/5r1r1/4K4', key: [9, 14], reply: [5, 14] },
+  { moves: 3, fen: '7N1/4k4/5aR2/2r6/3n5/9/9/7Rc/3K5/2p6', key: [70, 16], reply: [13, 22] },
+  { moves: 3, fen: '3PN1N2/5k3/6P1c/9/9/9/9/4K4/1r4r2/R8', key: [4, 21], reply: [26, 21] },
+  { moves: 3, fen: 'R2ak4/5P1C1/9/9/3N5/C8/9/2r1B4/3p5/4K4', key: [0, 3], reply: [4, 3] },
+  { moves: 3, fen: '4k4/7c1/3RP4/2NN5/9/3r5/9/5A1R1/6p2/5K3', key: [22, 13], reply: [4, 13] },
+  { moves: 3, fen: '9/3ka2N1/4b1N2/1C7/R8/8r/9/4KA3/9/5R3', key: [16, 5], reply: [12, 3] },
+  { moves: 3, fen: 'N3k4/9/3P4c/1R7/1C7/8R/9/4r4/9/c4K3', key: [0, 11], reply: [4, 13] },
+  { moves: 3, fen: '4k3C/2R6/4P4/2cC4R/9/6r2/2c6/4p4/9/4K4', key: [22, 13], reply: [4, 5] },
+  { moves: 3, fen: 'N4k3/4a4/2R6/4P1R2/9/9/9/r8/3p5/4KC3', key: [33, 6], reply: [5, 14] },
+  { moves: 3, fen: '4k4/6R2/2c2R3/5N3/3r5/9/6P2/3n5/5p3/3K5', key: [23, 22], reply: [4, 5] },
+  { moves: 3, fen: '1N3k3/9/7c1/6N2/R8/9/5C3/2C4r1/3r5/5K3', key: [1, 12], reply: [75, 12] },
+  { moves: 3, fen: '9/7N1/4k4/9/N8/5R3/9/2c2p3/6r1c/1R3K3', key: [36, 29], reply: [22, 13] }
+]

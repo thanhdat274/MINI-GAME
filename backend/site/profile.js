@@ -37,7 +37,7 @@ module.exports = function profile(db, hub, clock = Date.now) {
   const fans = db.prepare(`${look} likes l JOIN people p ON p.player=l.sender LEFT JOIN profiles r ON r.player=p.player WHERE l.target=? ORDER BY l.time DESC LIMIT 100`)
   const elo = tables.has('chess_ratings') && db.prepare('SELECT rating FROM chess_ratings WHERE player=?')
   // Bảng điểm giữ tên lúc chơi. Đổi tên thì sửa luôn để bảng xếp hạng không còn tên cũ.
-  const scores = [...plays.tables.filter(name => name !== 'chess_bots'), 'chess_ratings', 'wordwins'].filter(name => tables.has(name))
+  const scores = [...plays.tables.filter(name => name !== 'chess_bots'), 'chess_ratings', 'xiangqi_ratings', 'wordwins'].filter(name => tables.has(name))
     .map(name => db.prepare(`UPDATE ${name} SET name=? WHERE player=?`))
   if (tables.has('snake_scores')) scores.push(db.prepare('UPDATE snake_scores SET player_name=? WHERE player_id=?'))
 

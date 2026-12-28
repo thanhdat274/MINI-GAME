@@ -16,6 +16,9 @@ const art = {
     <circle cx="14" cy="35" r="7" fill="#19a974"/><circle cx="12" cy="33" r="1.8" fill="#fffdf6" stroke="none"/></g>],
   chess: ['#ff9db0', <g {...line} fill="#fffdf6">
     <path d="M15 35c0-7 7-9 8-14-3 3-6 2.500-8 5.500-1.500 1.500-5-.5-5-3.500 2-4 4-6 5.500-9.500L15 8l5 3.500c10-.5 15 9 13 23.500z"/><rect x="11" y="34" width="26" height="7" rx="3"/><circle cx="20" cy="17.500" r="1.300" fill="#201d35" stroke="none"/></g>],
+  xiangqi: ['#f3b663', <g {...line}>
+    <circle cx="24" cy="26" r="16" fill="#a86f38"/><circle cx="24" cy="23" r="16" fill="#fff3d9"/><circle cx="24" cy="23" r="11.500" fill="none" stroke="#c0182b" strokeWidth="1.800"/>
+    <path d="M24 15v16M18 19v8M18 19h12v8M17 29h14" fill="none" stroke="#c0182b" strokeWidth="2.200"/></g>],
   ship: ['#6fc3f2', <g {...line}>
     <path d="M24 9v10M24 10l9 3-9 3z" fill="#ff5c7a"/><path d="M14 27v-8h18v8z" fill="#fffdf6"/><circle cx="19.500" cy="23" r="1.600" fill="#201d35" stroke="none"/><circle cx="26.500" cy="23" r="1.600" fill="#201d35" stroke="none"/>
     <path d="M6 27h36l-5 11H12z" fill="#ffda50"/><path d="M5 40q4.750-4 9.500 0t9.500 0 9.500 0 9.500 0" fill="none" stroke="#fffdf6" strokeWidth="3"/></g>],

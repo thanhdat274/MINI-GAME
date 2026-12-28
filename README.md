@@ -116,7 +116,7 @@ Trang chủ có khung "Chơi cùng mọi người", mã nằm trong `frontend/sr
 
 - `/huong-dan` liệt kê các trò theo nhóm, `/huong-dan/<trò>` là trang luật của từng trò. Nội dung nằm trong `frontend/src/hall/guides.jsx`; đổi luật một trò thì sửa cả ở đây.
 - Nút Cách chơi trong từng trò mở cùng nội dung đó ngay trong ván (`frontend/src/hall/HowToPlay.jsx`).
-- `/bang-xep-hang` có ba mục: Điểm (tuần này hoặc tất cả, Cờ vua dùng Elo ở mục tất cả), Cấp độ từng trò và Kỷ lục. Tuần mới bắt đầu lúc 0 giờ thứ Hai, giờ Việt Nam.
+- `/bang-xep-hang` có ba mục: Điểm (tuần này hoặc tất cả, Cờ vua và Cờ tướng dùng Elo ở mục tất cả), Cấp độ từng trò và Kỷ lục. Tuần mới bắt đầu lúc 0 giờ thứ Hai, giờ Việt Nam.
 - `backend/site/hall.js` chỉ đọc bảng kết quả của các trò, không lưu gì thêm. Ván hai người cùng máy không được tính. Mức kinh nghiệm nằm trong `frontend/src/hall/levels.mjs`.
 
 Kiểm thử bằng `node --test backend/site/hall.test.js`.
@@ -249,3 +249,18 @@ Mở `/co-vua-2d` hoặc `/co-vua-3d`. Hai bàn dùng chung một ván, đổi q
 Phòng và kết quả nằm trong các bảng SQLite `chess_rooms`, `chess_scores`, `chess_ratings`, `chess_bots`, `chess_looks` và `chess_stars`. Phòng hết hạn sau 60 phút không có thao tác.
 
 Kiểm thử bằng `node --test backend/games/chess/chess.test.js frontend/src/games/chess/*.test.mjs`.
+
+## Cờ tướng
+
+Mở `/co-tuong`. Bàn 2D, có đấu máy, hai người cùng máy, cờ thế và phòng online. Mặt quân chọn chữ Hán hoặc chữ Việt (Tướng ghi `Tg` kèm vương miện). Quân Đen nền sẫm, quân Đỏ nền sáng.
+
+- Đủ luật cản chân mã, cản tượng, pháo ăn qua ngòi, hai tướng không đối mặt. Bị chiếu bí hoặc hết nước đi là thua.
+- Thế cờ lặp ba lần: bên chiếu mãi hoặc đuổi mãi bị xử thua, không ai phạm hoặc cả hai cùng phạm thì hòa. Luật đuổi mãi là bản rút gọn: chỉ tính khi mọi nước trong vòng lặp cùng đuổi một quân không được bảo vệ hoặc đáng giá hơn hẳn, không tính tướng và tốt đuổi.
+- Hòa khi hai bên hết quân tấn công, mỗi bên 60 nước không ăn quân, hoặc cùng đồng ý.
+- Bốn mức máy: Dễ, Trung bình, Khó, Cao thủ (nghĩ tối đa 3 giây). Máy chạy trong Web Worker, các mức nằm ở `frontend/src/games/xiangqi/ai.mjs`.
+- Chấp 1 mã, 2 mã hoặc 1 xe khi đấu máy và cùng máy. Có đi lại, gợi ý, xin hòa, đầu hàng, xoay bàn, xem lại từng nước khi hết ván. Ván dở được lưu trong trình duyệt.
+- Cờ thế: Đỏ đi trước, chiếu hết trong 2 hoặc 3 nước. Nước nào vẫn giữ được thắng đúng hạn đều được nhận, nước sai thì báo Đen đỡ bằng gì và cho đi lại. Thế đã giải lưu trong trình duyệt, không tính điểm hay Elo. Bộ thế nằm ở `frontend/src/games/xiangqi/puzzles.mjs`, bộ giải ở `puzzle.mjs`; thêm thế mới thì chạy kiểm thử để chắc nước đầu là duy nhất.
+- Phòng online: tìm trận hoặc phòng riêng, link `/co-tuong?phong=<mã>`, mỗi bên 5, 10 hoặc 20 phút cộng 3, 5 hoặc 10 giây mỗi nước. Có xin hòa, xin đi lại (đối thủ phải đồng ý, chỉ ở ván giao hữu không tính Elo), biểu cảm, đấu lại đổi bên. Máy chủ giữ đồng hồ và kiểm tra luật.
+- Xếp hạng Elo từ 1200, chỉ tính ván trong phòng. Kết quả nằm trong `xiangqi_rooms`, `xiangqi_scores` và `xiangqi_ratings`.
+
+Kiểm thử bằng `node --test backend/games/xiangqi/xiangqi.test.js frontend/src/games/xiangqi/rules.test.mjs frontend/src/games/xiangqi/puzzle.test.mjs`.

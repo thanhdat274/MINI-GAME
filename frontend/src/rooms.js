@@ -10,6 +10,7 @@ const rooms = {
   mandarin: ['mandarin', {}],
   marbles: ['marbles', {}],
   chess: ['chessRoom', { minutes: 10 }],
+  xiangqi: ['xiangqi-room', { minutes: 10 }],
   ship: ['ship', { rules: defaults, members: false, private: true }],
   ludo: ['ludo-room', { settings: DEFAULT_ROOM }],
   chain: ['chain-room', { capacity: 8, limit: 20, language: 'vi', mode: 'classic', lives: 2, privateRoom: true, membersOnly: false, speedUp: true }],

@@ -21,7 +21,11 @@ export const CAST = {
     good: ['Chính xác từng ly.', 'Đúng như tính toán.'], bad: ['Sách không ghi nước này!', 'Hú… bất ngờ đấy.'],
     win: ['Kiến thức là sức mạnh.'], lose: ['Cú phải đọc thêm sách thôi.'], draw: ['Một kết quả cân bằng.'] } },
   vit: { name: 'Vịt Xoài', icon: '🐥', says: { start: ['Cạp! Vịt tới đây!'], play: ['Cạp cạp cạp!'], good: ['Cạp! Đỉnh chưa!'], bad: ['Cạp… hu hu!'], win: ['Vịt vô địch, cạp!'], lose: ['Vịt bơi về nhà đây.'], draw: ['Hòa, cạp!'] } },
-  nai: { name: 'Nai Khoai', icon: '🦌', says: { start: ['Nai hơi run đó nha.'], play: ['Nai ngơ ngác quá…'], good: ['Ơ, nai giỏi vậy sao?'], bad: ['Nai có làm gì đâu!'], win: ['Nai thắng thật hả?'], lose: ['Nai về rừng đây.'], draw: ['Hòa là đẹp rồi.'] } }
+  nai: { name: 'Nai Khoai', icon: '🦌', says: { start: ['Nai hơi run đó nha.'], play: ['Nai ngơ ngác quá…'], good: ['Ơ, nai giỏi vậy sao?'], bad: ['Nai có làm gì đâu!'], win: ['Nai thắng thật hả?'], lose: ['Nai về rừng đây.'], draw: ['Hòa là đẹp rồi.'] } },
+  rong: { name: 'Rồng Lửa', icon: '🐲', says: {
+    start: ['Khà khà! Hôm nay phá kỷ lục nào!', 'Ngọn lửa chiến thắng đang bùng cháy!'], play: ['Tới lượt rồi, bung hết sức đi!', 'Chơi lớn luôn cho nóng!'],
+    good: ['Đỉnh cao! Rồng cũng phải vỗ tay!', 'Cháy quá bạn ơi!'], bad: ['Không sao, lửa tắt lại nhen!', 'Đòn đó khá rát đấy!'],
+    win: ['Vinh quang thuộc về kẻ gan dạ!'], lose: ['Trận sau phục thù gấp đôi!'], draw: ['Hai con rồng gặp nhau, ngang tài!'] } }
 }
 export const byLevel = { easy: 'tho', medium: 'meo', normal: 'gau', hard: 'cu' }
 export const line = (id, mood, beat = 0) => { const list = CAST[id].says[mood]; return list[beat % list.length] }

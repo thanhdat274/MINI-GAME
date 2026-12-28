@@ -2,6 +2,7 @@
 const { DAY_CAP, XP, dayOf, dayStart, streakOf, streakStars } = require('../../frontend/src/progress.mjs')
 
 const sources = {
+  game_results: "SELECT src,game,player,name,res,online,finished,0 FROM game_results",
   sudoku_games: "SELECT 'sudoku',game,player,name,1,0,finished,0 FROM sudoku_games WHERE finished IS NOT NULL",
   memory_results: "SELECT 'memory' AS src,game,player,name,1 AS res,0 AS online,finished,size AS pairs FROM memory_results",
   caro_scores: "SELECT 'caro',game,player,name,outcome,mode='room',finished,0 FROM caro_scores WHERE mode<>'local'",
@@ -9,6 +10,7 @@ const sources = {
   ship_scores: "SELECT 'ship',game,player,name,CASE won WHEN 1 THEN 1 ELSE -1 END,mode='room',finished,0 FROM ship_scores",
   ludo_scores: "SELECT 'ludo',game,player,name,CASE won WHEN 1 THEN 1 ELSE -1 END,mode='room',finished,0 FROM ludo_scores",
   chess_scores: "SELECT 'chess',game,player,name,outcome,1,finished,0 FROM chess_scores",
+  xiangqi_scores: "SELECT 'xiangqi',game,player,name,outcome,1,finished,0 FROM xiangqi_scores",
   chess_bots: "SELECT 'chess',game,player,'',outcome,0,finished,0 FROM chess_bots",
   mandarin_scores: "SELECT 'mandarin',game,player,name,outcome,1,finished,0 FROM mandarin_scores",
   marbles_scores: "SELECT 'marbles',game,player,name,outcome,1,finished,0 FROM marbles_scores",

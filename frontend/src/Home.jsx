@@ -112,6 +112,20 @@ function Chess2DCover() {
   </svg>
 }
 
+function XiangqiCover() {
+  const piece = (x, y, color, word, back = '#fff3d9') => <g transform={`translate(${x} ${y})`} stroke="#201d35" strokeWidth="4">
+    <circle cy="6" r="28" fill="#a86f38"/><circle r="28" fill={back}/><circle r="21" fill="none" stroke={color} strokeWidth="2.5"/>
+    <text y="10" textAnchor="middle" fontSize="28" fontWeight="bold" fontFamily="KaiTi,STKaiti,'Kaiti SC','Noto Serif CJK SC',serif" fill={color} stroke="none">{word}</text>
+  </g>
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#8fd0a5'}}>
+    <g transform="rotate(-6 130 78)" stroke="#201d35" strokeWidth="4" strokeLinejoin="round">
+      <rect x="42" y="18" width="176" height="128" rx="14" fill="#201d35"/>
+      <rect x="42" y="12" width="176" height="128" rx="14" fill="#edc88f"/>
+      <path d="M58 28h144v96H58zM58 60h144M58 92h144M94 28v32M130 28v32M166 28v32M94 92v32M130 92v32M166 92v32" fill="none" stroke="#6b3f1d" strokeWidth="2.5"/>
+    </g>
+    {piece(88, 98, '#c0182b', '帥')}{piece(172, 54, '#fff3d9', '將', '#2c2942')}
+  </svg>
+}
 function Chess3DCover() {
   return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#7fd3f7'}}>
     <g stroke="#201d35" strokeWidth="4" strokeLinejoin="round">
@@ -382,6 +396,7 @@ export const catalog = [
   {id:'ludo2d',group:'co',path:'ca-ngua-2d',name:'Cờ cá ngựa 2D',detail:'2–4 người · Bàn cờ 2D',Cover:Ludo2DCover},
   {id:'ludo3d',group:'co',path:'ca-ngua-3d',name:'Cờ cá ngựa 3D',detail:'2–4 người · Bàn cờ 3D',Cover:Ludo3DCover},
   {id:'chess2d',group:'co',path:'co-vua-2d',name:'Cờ vua 2D',detail:'1–2 người · Bàn cờ 2D',Cover:Chess2DCover},
+  {id:'xiangqi',group:'co',path:'co-tuong',name:'Cờ tướng',detail:'1–2 người · Đấu máy, đấu online',Cover:XiangqiCover},
   {id:'chess3d',group:'co',path:'co-vua-3d',name:'Cờ vua 3D',detail:'1–2 người · Bàn cờ 3D',Cover:Chess3DCover},
   {id:'sudoku',group:'giai-do',path:'sudoku',name:'Sudoku',detail:'1 người · Nhiều mức, ghi chú & gợi ý',Cover:SudokuCover}
 ]

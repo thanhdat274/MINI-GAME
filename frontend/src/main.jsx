@@ -20,6 +20,7 @@ import Profile from './site/Profile'
 import Party from './site/Party'
 import Pulse from './site/Pulse'
 import Moment from './site/Moment'
+import { syncResults } from './results'
 import { setPlayer } from './site'
 import './site/site.css'
 import './sidebar.css'
@@ -60,6 +61,7 @@ const games = new Map([
   ['/ca-ngua-3d',[Ludo3D,'Cờ cá ngựa 3D']],
   ['/co-vua-2d',[Chess2D,'Cờ vua 2D']],
   ['/co-vua-3d',[Chess3D,'Cờ vua 3D']],
+  ['/co-tuong',[React.lazy(()=>import('./games/xiangqi/Xiangqi')),'Cờ tướng']],
   ['/sudoku',[Sudoku,'Sudoku']]
 ])
 
@@ -105,6 +107,7 @@ function App() {
   }, [])
   // Đăng nhập xong thì đọc thêm tên hiển thị.
   const change = name => name ? accountInfo().then(setMe, () => setMe({ name })) : setMe({})
+  useEffect(() => { if (me) syncResults() }, [me])
   if (!me) return <p>Đang tải…</p>
   const player = { name: member || guestName, type: member ? 'user' : 'guest', nick: me.nick || member || guestName }
   setPlayer(player) // Trước khi các trang con gọi máy chủ.

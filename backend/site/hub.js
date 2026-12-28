@@ -44,6 +44,7 @@ module.exports = function hub(db, clock = Date.now) {
   const lists = Object.entries({
     ship: ['ship_rooms', 'open=1', r => [r.names[0], 1, 2, r.members, r.players]],
     chess: ['chess_rooms', "json_extract(state,'$.open')=1", r => [r.players[0].name, 1, 2, false, r.players]],
+    xiangqi: ['xiangqi_rooms', "json_extract(state,'$.open')=1", r => [r.players[0].name, 1, 2, false, r.players]],
     ludo: ['ludo_rooms', "public=1 AND json_extract(state,'$.phase')='lobby'", r => [r.slots.find(p => !p.bot && !p.left)?.name, r.slots.length, r.settings.capacity, r.settings.membersOnly, r.slots]],
     chain: ['chain_rooms', "json_extract(state,'$.privateRoom')=0 AND json_extract(state,'$.game') IS NULL", r => [r.slots[r.host]?.name, r.slots.length, r.capacity, r.membersOnly, r.slots]]
   }).filter(([, [table]]) => tables.has(table)).map(([game, [table, test, read]]) => ({ game, read,

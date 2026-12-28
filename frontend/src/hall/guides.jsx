@@ -12,6 +12,19 @@ function Grid({ rows, label, draw }) {
 }
 const square = fill => <rect width="24" height="24" fill={fill} stroke={ink} strokeOpacity=".25"/>
 
+// Bàn cờ tướng thu nhỏ: quân đứng trên giao điểm.
+function Points({ label }) {
+  const at = n => 14 + n * 28
+  const disc = (x, y, color, word, back = '#fff3d9') => <g><circle cx={at(x)} cy={at(y)} r="12" fill={back} stroke={color} strokeWidth="2"/>
+    <text x={at(x)} y={at(y) + 4} textAnchor="middle" fontSize="11" fontWeight="bold" fill={color}>{word}</text></g>
+  return <svg viewBox="0 0 140 140" role="img" aria-label={label} style={{ maxWidth: 224 }}>
+    <rect width="140" height="140" rx="8" fill="#edc88f" stroke={ink} strokeWidth="2.5"/>
+    <path d={[0, 1, 2, 3, 4].map(n => `M14 ${at(n)}H126M${at(n)} 14V126`).join('')} stroke="#6b3f1d" strokeWidth="1.5"/>
+    {[[0, 1], [0, 3], [4, 1], [4, 3], [1, 4], [3, 4]].map(([x, y]) => <circle key={x + '-' + y} cx={at(x)} cy={at(y)} r="6" fill="#0b8f66" stroke={ink} strokeWidth="1.5"/>)}
+    {[1, 3].map(x => <path key={x} d={`M${at(x) - 6} 8l12 12m0-12l-12 12`} stroke="#c0182b" strokeWidth="3" strokeLinecap="round"/>)}
+    {disc(2, 2, '#c0182b', 'Mã')}{disc(2, 1, '#fff3d9', 'Tốt', '#2c2942')}
+  </svg>
+}
 const caro = (cell, x, y) => <>
   {square(y === 3 && x > 0 && x < 6 ? '#ffe894' : '#fffcf3')}
   {cell === 'x' && <path d="M7 7l10 10m0-10L7 17" stroke="#e63e64" strokeWidth="3.5" strokeLinecap="round"/>}
@@ -367,6 +380,49 @@ export const guides = [
     tips: ['Đưa mã và tượng ra sớm, chiếm bốn ô giữa bàn.', 'Trước khi đi, xem nước vừa rồi của đối thủ đang đe dọa quân nào.'],
     score: 'Chỉ ván trong phòng online được xếp hạng. Ai cũng bắt đầu từ 1200 Elo; thắng người mạnh hơn thì được cộng nhiều hơn.',
     play: [['co-vua-2d', 'Chơi bàn 2D'], ['co-vua-3d', 'Chơi bàn 3D']]
+  },
+  {
+    id: 'co-tuong', name: 'Cờ tướng', cover: 'xiangqi', people: '1–2 người',
+    goal: 'Chiếu bí tướng đối thủ, hoặc làm đối thủ không còn nước nào để đi.',
+    steps: [
+      'Quân đứng trên giao điểm. Bên Đỏ đi trước, sau đó hai bên thay phiên, mỗi lượt một nước. Đi vào chỗ có quân đối thủ là ăn quân đó.',
+      'Tướng đi một bước thẳng, sĩ đi một bước chéo, cả hai chỉ ở trong cung. Hai tướng không được đối mặt trên cùng một cột trống.',
+      'Tượng đi chéo đúng hai bước, không qua sông, bị cản khi có quân nằm giữa đường.',
+      'Xe đi thẳng bao xa cũng được. Pháo đi như xe, nhưng muốn ăn thì phải nhảy qua đúng một quân.',
+      'Mã đi một bước thẳng rồi một bước chéo ra ngoài. Có quân sát bên theo hướng bước thẳng thì mã bị cản.',
+      'Tốt tiến từng bước một. Qua sông rồi thì được đi ngang, không bao giờ lùi.'
+    ],
+    figure: <Points label="Mã ở giữa đi được sáu chỗ, hai chỗ phía trên bị cản vì có tốt đứng sát trên đầu mã"/>,
+    caption: 'Tốt đen đứng sát trên đầu nên mã không nhảy lên hai chỗ có dấu ×.',
+    extras: [
+      { title: 'Khi nào thua', items: [
+        ['Chiếu bí', 'tướng đang bị chiếu và không còn cách nào thoát.'],
+        ['Hết nước đi', 'tới lượt mà không còn nước hợp lệ nào cũng là thua, khác với cờ vua.'],
+        ['Chiếu mãi', 'thế cờ lặp lại ba lần vì một bên chiếu liên tục thì bên chiếu thua.'],
+        ['Đuổi mãi', 'đuổi bắt liên tục một quân không được bảo vệ tới khi thế cờ lặp lại ba lần thì bên đuổi thua.'],
+        ['Hết giờ', 'trong phòng online. Nếu đối thủ không còn quân qua sông được thì hòa.']
+      ] },
+      { title: 'Khi nào hòa', items: [
+        ['Lặp lại', 'thế cờ lặp lại ba lần mà không bên nào phạm luật, hoặc cả hai cùng phạm.'],
+        ['Hết quân tấn công', 'cả hai bên chỉ còn tướng, sĩ, tượng.'],
+        ['60 nước', 'mỗi bên đi 60 nước liền mà không ai ăn quân.'],
+        ['Xin hòa', 'đối thủ đồng ý. Trong phòng online, đối thủ đi tiếp nghĩa là từ chối.']
+      ] },
+      { title: 'Cờ thế', items: [
+        ['Mục tiêu', 'bạn cầm Đỏ, đi trước và phải chiếu hết trong 2 hoặc 3 nước. Nước nào của Đen cũng là nước đỡ tốt nhất.'],
+        ['Đi sai', 'quân trở về chỗ cũ, trò chơi báo Đen đỡ bằng nước nào để bạn thử lại.'],
+        ['Dấu ★ và ✓', '★ là tự giải đúng ngay lần đầu, ✓ là đã giải nhưng có đi sai hoặc xem gợi ý.']
+      ] },
+      { title: 'Cách ghi nước đi', items: [
+        ['Tên quân', 'Tg là tướng, S sĩ, T tượng, X xe, P pháo, M mã, B tốt (binh).'],
+        ['P2-5', 'pháo 2 bình 5: pháo ở cột 2 đi ngang sang cột 5. Mỗi bên đếm cột từ phải sang trái theo phía mình.'],
+        ['Tấn, thoái', 'tiến ghi dấu chấm (M2.3), lùi ghi dấu gạch chéo (X1/2). Xe, pháo, tướng, tốt ghi số bước; mã, sĩ, tượng ghi cột đến.'],
+        ['Trước, sau', 'chữ t và s sau tên quân, dùng khi hai quân giống nhau đứng cùng một cột.']
+      ] }
+    ],
+    tips: ['Đưa xe ra sớm, xe là quân mạnh nhất.', 'Trước khi đi, xem quân vừa rời chỗ có mở đường cho pháo hay xe đối thủ chiếu tướng không.', 'Muốn cân sức với người mới thì chọn chấp mã hoặc chấp xe.'],
+    score: 'Chỉ ván trong phòng online được xếp hạng. Ai cũng bắt đầu từ 1200 Elo; thắng người mạnh hơn thì được cộng nhiều hơn.',
+    play: [['co-tuong', 'Chơi ngay']]
   },
   {
     id: 'co-caro', name: 'Cờ caro', cover: 'caro', people: '1–2 người',

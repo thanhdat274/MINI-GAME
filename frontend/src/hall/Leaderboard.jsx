@@ -9,6 +9,7 @@ const games = {
   sudoku: { name: 'Sudoku', cover: 'sudoku', path: 'sudoku' },
   guess: { name: 'Đoán từ', cover: 'guess', path: 'doan-tu' },
   chess: { name: 'Cờ vua', cover: 'chess2d', path: 'co-vua-2d' },
+  xiangqi: { name: 'Cờ tướng', cover: 'xiangqi', path: 'co-tuong' },
   caro: { name: 'Cờ caro', cover: 'caro', path: 'co-caro' },
   mandarin: { name: 'Ô ăn quan', cover: 'mandarin', path: 'o-an-quan' },
   marbles: { name: 'Bắn bi', cover: 'marbles', path: 'ban-bi' },
@@ -99,7 +100,7 @@ function Points() {
           : <Empty path={path}>{period === 'week' ? 'Tuần này chưa ai có điểm.' : 'Chưa ai có điểm.'}</Empty>}
       </section>
     })}</div>}
-    <p className="hall-note">Lật ảnh cộng 1 điểm mỗi cặp khi hoàn thành. Sudoku cộng 1–4 điểm theo độ khó. Đoán từ cộng điểm Từ hôm nay và 1 điểm mỗi lần thắng Gameshow online. Đuổi hình bắt chữ cộng điểm ghi được trong phòng online. Ván hai người trên cùng máy không tính vào đây. Cờ vua xếp theo Elo ở mục Tất cả và theo điểm phòng online trong tuần.</p>
+    <p className="hall-note">Lật ảnh cộng 1 điểm mỗi cặp khi hoàn thành. Sudoku cộng 1–4 điểm theo độ khó. Đoán từ cộng điểm Từ hôm nay và 1 điểm mỗi lần thắng Gameshow online. Đuổi hình bắt chữ cộng điểm ghi được trong phòng online. Ván hai người trên cùng máy không tính vào đây. Cờ vua và Cờ tướng xếp theo Elo ở mục Tất cả và theo điểm phòng online trong tuần.</p>
   </>
 }
 
@@ -130,7 +131,7 @@ function Levels() {
       </section>
     </div>
     <p className="hall-note">{game === 'memory' ? `Xong một bàn Lật ảnh được ${XP.pair} kinh nghiệm cho mỗi cặp hình.`
-      : `Mỗi ván thắng được ${XP.win} kinh nghiệm, hòa ${XP.draw}, thua ${XP.loss}. Cấp độ không bị giảm.${['chess', 'mandarin', 'marbles', 'rebus', 'tug'].includes(game) ? ` ${games[game].name} chỉ tính ván trong phòng online.` : ''}`}</p>
+      : `Mỗi ván thắng được ${XP.win} kinh nghiệm, hòa ${XP.draw}, thua ${XP.loss}. Cấp độ không bị giảm.${['chess', 'xiangqi', 'mandarin', 'marbles', 'rebus', 'tug'].includes(game) ? ` ${games[game].name} chỉ tính ván trong phòng online.` : ''}`}</p>
   </>
 }
 

@@ -18,6 +18,8 @@ const readers = {
     playing: r.players.length > 1, locked: !r.lobby, people: r.players } },
   chess: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.over && r.left === false && { host: r.players[0].name, count: r.players.length, capacity: 2,
     playing: r.players.length > 1, locked: !r.open && !r.lobby, people: r.players } },
+  xiangqi: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.over && r.left === false && { host: r.players[0].name, count: r.players.length, capacity: 2,
+    playing: r.players.length > 1, locked: !r.open && !r.lobby, people: r.players } },
   ship: { fresh: [MINUTE, MINUTE], read: r => !r.bot && r.phase !== 'done' && { host: r.names[0], count: r.names.length, capacity: 2,
     playing: r.phase !== 'lobby', locked: r.private, membersOnly: r.members, people: r.players } },
   ludo: { fresh: [90 * SECOND, 90 * SECOND], read: r => { const host = stay(r).find(p => !p.bot); return host && r.phase !== 'over' && { host: host.name, count: stay(r).length,

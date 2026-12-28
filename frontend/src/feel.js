@@ -9,7 +9,7 @@ export function setBuzz(on) {
 }
 const buzzes = {
   X: 12, O: 12, move: 12, flip: 8, roll: 20, match: 25, matchTone: 18, miss: 35, home: 45, bonus: 45, hit: 40, shield: 30,
-  kick: [40, 30, 90], sunk: [60, 40, 140], win: [50, 40, 50, 40, 160], victory: [50, 40, 50, 40, 160], loss: 200, draw: 80
+  kick: [40, 30, 90], sunk: [60, 40, 140], win: [50, 40, 50, 40, 160], victory: [50, 40, 50, 40, 160], loss: 200, draw: 80, check: [30, 40, 60]
 }
 const moments = {
   kick: { icon: '🐴', text: 'Đá ngựa!', burst: '💥' },

@@ -9,6 +9,7 @@ module.exports = function createHandler(db) {
   const ship = require('./games/ship/ship')(db)
   const chain = require('./games/chain/chain')(db)
   const chess = require('./games/chess/chess')(db)
+  const xiangqi = require('./games/xiangqi/xiangqi')(db)
   const ludo = require('./games/ludo/ludo')(db)
   const mandarin = require('./games/mandarin/mandarin')(db)
   const marbles = require('./games/marbles/marbles')(db)
@@ -17,7 +18,7 @@ module.exports = function createHandler(db) {
   const prism = require('./games/prism/prism')(db)
   const tug = require('./games/tug/tug')(db)
   // Phần chung đọc bảng của mọi trò nên nạp sau cùng.
-  const site = { sudoku: require('./games/sudoku/sudoku')(db), wordshow: require('./games/wordshow/wordshow')(db), daily: require('./site/daily')(db), hub: require('./site/hub')(db), party: require('./site/party')(db), rebus: require('./games/rebus/rebus')(db), lounge: require('./site/lounge')(db) }
+  const site = { results: require('./site/results')(db), sudoku: require('./games/sudoku/sudoku')(db), wordshow: require('./games/wordshow/wordshow')(db), daily: require('./site/daily')(db), hub: require('./site/hub')(db), party: require('./site/party')(db), rebus: require('./games/rebus/rebus')(db), lounge: require('./site/lounge')(db) }
   site.profile = require('./site/profile')(db, site.hub)
   const hall = require('./site/hall')(db) // Đọc bảng của các trò ở trên.
   return async (req, res) => {
@@ -29,7 +30,7 @@ module.exports = function createHandler(db) {
       const sid = req.headers.cookie?.match(/(?:^|; *)cv=([a-f0-9]+)/)?.[1]
       const { name: member, nick, avatar } = sessions.who(sid)
       let guest = req.headers.cookie?.match(/(?:^|; *)cvGuest=([a-f0-9-]{36})(?:;|$)/)?.[1]
-      if (!guest && !member && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(mandarin|marbles|hub|profile|daily|party|lounge|sudoku|wordshow|snake|rebus|bomb|prism|tug)\//.test(req.url))) {
+      if (!guest && !member && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(mandarin|marbles|results|hub|profile|daily|party|lounge|sudoku|wordshow|snake|rebus|bomb|prism|tug|xiangqi)\//.test(req.url))) {
         guest = randomUUID()
         res.setHeader('Set-Cookie','cvGuest='+guest+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
       }
@@ -55,6 +56,8 @@ module.exports = function createHandler(db) {
         return caro('ranking',{mode:req.url.split('/').at(-1)},member,send,guest)
       const isChess = req.url.startsWith('/chess/')
       if (isChess && req.method === 'GET' && req.url === '/chess/ranking') return chess('ranking',{},member,send,guest)
+      const isXiangqi = req.url.startsWith('/xiangqi/')
+      if (isXiangqi && req.method === 'GET' && req.url === '/xiangqi/ranking') return xiangqi('ranking',{},member,send,guest)
       const isSnake = req.url.startsWith('/snake/')
       const isBomb = req.url.startsWith('/bomb/')
       const isPrism = req.url.startsWith('/prism/')
@@ -62,8 +65,8 @@ module.exports = function createHandler(db) {
       if (isSnake && req.method === 'GET' && req.url.startsWith('/snake/ranking/'))
         return snake('ranking',{mode:req.url.split('/').at(-1)},member,send,guest)
       if (isMemory && req.method === 'GET') return memory(req,res,send,sessions.get(sid))
-      const [, shared, sharedAction] = req.url.match(/^\/(hub|profile|daily|party|lounge|sudoku|wordshow|rebus)\/([a-z]+)$/) || []
-      if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isShip || isChain || isChess || isMandarin || isMarbles || isSnake || isBomb || isTug || isPrism || shared || ['/login', '/register', '/google', '/google/link', '/google/unlink', '/logout'].includes(req.url))) return send({}, 404)
+      const [, shared, sharedAction] = req.url.match(/^\/(results|hub|profile|daily|party|lounge|sudoku|wordshow|rebus)\/([a-z]+)$/) || []
+      if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isShip || isChain || isChess || isMandarin || isMarbles || isSnake || isBomb || isTug || isPrism || isXiangqi || shared || ['/login', '/register', '/google', '/google/link', '/google/unlink', '/logout'].includes(req.url))) return send({}, 404)
       if (req.url === '/logout') {
         sessions.delete(sid)
         res.setHeader('Set-Cookie', 'cv=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0')
@@ -87,6 +90,7 @@ module.exports = function createHandler(db) {
       if (isChain) return chain(req.url.slice(7),data,member,send,guest)
       if (isCaro) return caro(req.url.slice(6),data,member,send,guest)
       if (isChess) return chess(req.url.slice(7),data,member,send,guest)
+      if (isXiangqi) return xiangqi(req.url.slice(9),data,member,send,guest)
       if (isMandarin) return mandarin(req.url.slice(10),data,member,send,guest)
       if (isMarbles) return marbles(req.url.slice(9),data,member,send,guest)
       if (isShip) return ship(req.url.slice(6),data,member,send,guest)

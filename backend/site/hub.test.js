@@ -86,7 +86,7 @@ test('đoán từ: cùng từ cho mọi người, giấu đáp án, mỗi ngày 
   }
   const list = call('daily', 'list', 'An', { game: 'guess' })
   assert.deepEqual([list.items.length, list.stars], [4, 1])
-  assert.equal(call('daily', 'list', 'An').items.length, 4)
+  assert.equal(call('daily', 'list', 'An').items.length, 5)
   // Từ lạ báo nhẹ, không mất lượt; hết 6 lượt thì thua và mới thấy đáp án.
   const kind = 'guess-coThu', { day, shape } = call('daily', 'start', 'Bo', { kind })
   assert.ok(call('daily', 'act', 'Bo', { kind, day, word: shape.map(n => 'b'.repeat(n)).join(' ') }).notice)
@@ -194,4 +194,15 @@ test('đuổi hình mỗi ngày: cùng đề, máy chủ chấm, không lộ đ�
   call('daily', 'start', 'An', { kind: 'rebus' })
   const next = JSON.parse(db.prepare("SELECT state FROM daily_runs WHERE kind='rebus' AND name='An' ORDER BY day DESC LIMIT 1").get().state).queue
   if (Math.floor((day + 1) / 30) === Math.floor(day / 30)) assert.ok(!next.some(id => queue.includes(id)))
+})
+
+test('cờ thế Cờ tướng mỗi ngày: giấu đáp án, giải đúng nhận sao, đi sai thua', () => {
+  const { call } = setup()
+  const xqMates = require('./daily-xiangqi.json')
+  const open = call('daily', 'start', 'An', { kind: 'xiangqi' })
+  assert.equal(open.answer, null)
+  const { answer: [from, to] } = xqMates[open.day % xqMates.length]
+  const solved = call('daily', 'act', 'An', { kind: 'xiangqi', day: open.day, from, to })
+  assert.deepEqual([solved.over, solved.score, solved.answer], [true, 1, [from, to]])
+  assert.equal(call('daily', 'list', 'An').stars, 1)
 })
