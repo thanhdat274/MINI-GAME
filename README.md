@@ -57,6 +57,7 @@ Tên khách và kỷ lục lưu trên trình duyệt. Mỗi game nên dùng khó
 
 - Trang chủ có cấp độ, ví sao, chuỗi ngày chơi, ba nhiệm vụ hôm nay, ván dở, phòng đang chờ và top tuần. Mỗi ván xong được ghi qua `backend/plays.js`; cách tính nằm trong `frontend/src/progress.mjs`.
 - `#/thu-thach`: mỗi ngày một thế cờ chiếu hết sau 2 nước, một bàn Lật ảnh và một lượt Nối từ 90 giây. Ai cũng cùng đề, mỗi người một lượt, đổi đề lúc 0 giờ giờ Việt Nam. Máy chủ giữ đáp án và chấm. Thế cờ nằm trong `backend/daily-mates.json`.
+- `#/doan-tu`: Đoán từ với bốn cấp Mầm, Chồi, Lá, Cổ thụ. Luật ở `frontend/src/games/guess/rules.mjs`, danh sách từ và gợi ý ở `words.mjs` cùng thư mục. Từ hôm nay do `backend/daily.js` chọn và chấm; Chơi tự do chạy hẳn trên trình duyệt. Kiểm thử bằng `node --test frontend/src/games/guess/rules.test.mjs`.
 - `#/ban-be`: kết bạn bằng mã 6 số hoặc tên tài khoản, xem ai đang online, tỉ số đối đầu và rủ vào phòng bằng một nút. Mã người chơi thật không bao giờ được gửi ra trình duyệt, vì mã của khách chứa khóa đăng nhập.
 - `#/dem-hoi`: chủ hội chọn 3 đến 5 trò. Ván đầu tiên của mỗi bàn được cộng điểm, hết các vòng thì trao giải.
 - `frontend/src/bots.mjs` khai báo nhân vật máy và lời thoại; `frontend/src/feel.js` lo rung và hiệu ứng lớn.

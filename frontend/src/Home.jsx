@@ -125,8 +125,20 @@ function Chess3DCover() {
   </svg>
 }
 
+function GuessCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#a8e6a1'}}>
+    <g stroke="#201d35" strokeWidth="4" strokeLinejoin="round" fontWeight="700" fontSize="34" textAnchor="middle">
+      {[['S','#5fd6a4'],['Ạ','#8ccdf7'],['C','#ffda50'],['H','#fffdf6']].map(([c,fill],i)=><g key={c} transform={`translate(${14+i*50} ${i%2 ? 26 : 34})`}>
+        <rect width="46" height="46" rx="10" fill={fill}/><text x="23" y="35" fill="#201d35" stroke="none">{c}</text></g>)}
+      {[0,1,2,3].map(i=><rect key={i} x={14+i*50} y={i%2 ? 82 : 90} width="46" height="46" rx="10" fill={i ? '#fffdf6' : '#c9baff'}/>)}
+      <text x="37" y="125" fill="#201d35" stroke="none">?</text>
+    </g>
+  </svg>
+}
+
 export const catalog = [
   {id:'memory',path:'lat-anh',name:'Lật ảnh',detail:'1 người · Trí nhớ',Cover:Cards},
+  {id:'guess',path:'doan-tu',name:'Đoán từ',detail:'1 người · Từ lớp 1 đến người lớn',Cover:GuessCover},
   {id:'caro',path:'co-caro',name:'Cờ caro',detail:'1–2 người · Chiến thuật',Cover:CaroCover},
   {id:'words',path:'noi-tu',name:'Nối từ',detail:'1–12 người · Anh / Việt',Cover:WordsCover},
   {id:'ship',path:'ban-tau',name:'Bắn tàu',detail:'1–2 người · Chiến thuật',Cover:ShipCover},

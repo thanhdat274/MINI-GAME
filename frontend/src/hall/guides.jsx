@@ -48,6 +48,12 @@ export const Extras = ({ list = [] }) => list.map(({ title, items }) => <section
   <ul>{items.map(([name, text]) => <li key={name}><strong>{name}:</strong> {text}</li>)}</ul>
 </section>)
 
+const Marks = () => <svg viewBox="-2 -2 200 100" role="img" aria-label="Đoán SẠCH: S, C, H đúng, chữ A sai dấu. Đoán SÁCH: đúng cả bốn chữ">
+  {['SẠCH', 'SÁCH'].flatMap((word, y) => [...word].map((c, x) => <g key={word + x} transform={`translate(${x * 50} ${y * 50})`}>
+    <rect width="44" height="44" rx="9" fill={c === 'Ạ' ? '#8ccdf7' : '#5fd6a4'} stroke={ink} strokeWidth="2.5"/>
+    <text x="22" y="33" textAnchor="middle" fontSize="28" fontWeight="700" fill={ink}>{c}</text></g>))}
+</svg>
+
 export const groups = ['Board game', 'Từ vựng', 'Trí nhớ']
 
 export const guides = [
@@ -177,6 +183,30 @@ export const guides = [
     tips: ['Từ từ 7 chữ cái trở lên hoặc từ hiếm được cộng thêm điểm trong ván.', 'Kết thúc bằng x, z, q để làm khó người sau.'],
     score: 'Xếp theo số trận thắng, sau đó tới tổng số từ nối đúng.',
     play: [['noi-tu', 'Chơi ngay']]
+  },
+  {
+    id: 'doan-tu', name: 'Đoán từ', cover: 'guess', group: 'Từ vựng', people: '1 người',
+    goal: 'Tìm ra từ bí mật với ít lần đoán nhất.',
+    steps: [
+      'Chọn cấp vừa sức, rồi chọn Chơi tự do hoặc Từ hôm nay.',
+      'Điền đủ các ô rồi bấm Đoán. Mỗi chữ cái là một ô; ă, â, đ, ê, ô, ơ, ư là các chữ riêng.',
+      'Xanh lá là đúng chỗ. Xanh dương là đúng chỗ nhưng sai dấu. Vàng là có chữ này nhưng ở chỗ khác. Xám là không có.',
+      'Dựa vào màu để đoán tiếp đến khi ra từ hoặc hết lượt.'
+    ],
+    figure: <Marks/>,
+    caption: 'Từ cần tìm là SÁCH. Lần đầu chỉ sai dấu chữ A.',
+    extras: [{ title: 'Bốn cấp độ', items: [
+      ['🐣 Mầm (lớp 1)', 'nhìn hình, chạm chữ để ghép từ. Sai thì thử lại, không bị thua.'],
+      ['🌱 Chồi (lớp 2–3)', 'có câu gợi ý, chọn trong 8 chữ, 8 lượt.'],
+      ['🌿 Lá (lớp 4 trở lên)', 'bàn phím đầy đủ, 6 lượt. Được xem một câu gợi ý, bớt 1 điểm.'],
+      ['🌳 Cổ thụ (người lớn)', 'từ hai tiếng, 6 lượt, không có gợi ý.']
+    ] }, { title: 'Từ hôm nay', items: [
+      ['Cùng một từ', 'ai chơi cùng cấp cũng gặp từ giống nhau, mỗi người một lần. Từ mới lúc 0 giờ.'],
+      ['Từ lạ', 'ở cấp Lá và Cổ thụ, tiếng không có trong từ điển được báo lại và không mất lượt.']
+    ] }],
+    tips: ['Lần đầu nên đoán từ có nhiều chữ khác nhau.', 'Có thể gõ bằng bàn phím máy tính, kể cả khi chưa bật bộ gõ: “meof” thành “mèo”.'],
+    score: 'Đúng ngay lần đầu được 10 điểm, mỗi lần sai bớt 1. Từ hôm nay xếp theo điểm, bằng điểm thì ai nhanh hơn xếp trên. Đoán ra ít nhất một cấp thì được một sao trong ngày.',
+    play: [['doan-tu', 'Chơi ngay']]
   },
   {
     id: 'lat-anh', name: 'Lật ảnh', cover: 'memory', group: 'Trí nhớ', people: '1 người',

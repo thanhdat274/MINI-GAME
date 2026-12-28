@@ -4,6 +4,7 @@ const { readFileSync } = require('node:fs')
 const { createGame, current, legalMoves, play, result } = require('../frontend/src/games/chess/rules.mjs')
 const { check, dictionary, options, starters, tail } = require('../frontend/src/games/words/rules.mjs')
 const { DAILY, WORD_SECONDS, dayOf } = require('../frontend/src/progress.mjs')
+const guess = require('../frontend/src/games/guess/rules.mjs')
 const plays = require('./plays')
 const who = require('./who')
 const mates = require('./daily-mates.json')
@@ -116,13 +117,29 @@ module.exports = function daily(db, clock = Date.now) {
       star: score => score >= STAR_WORDS
     }
   }
+  // Đoán từ: mỗi cấp một từ chung trong ngày. Đi hết danh sách mới lặp lại từ cũ.
+  let known
+  for (const level of Object.keys(guess.LEVELS)) {
+    const { words: list, strict } = guess.LEVELS[level], kind = 'guess-' + level
+    kinds[kind] = {
+      begin(day) {
+        const order = shuffled(list.map(([word]) => word), rolls(kind + Math.floor(day / list.length)))
+        return guess.begin(level, order[day % list.length], rolls(kind + ':' + day))
+      },
+      view: (day, state) => guess.view(level, state),
+      act: (day, state, body) => guess.act(level, state, body, strict && (known ||= guess.syllables(readFileSync(__dirname + '/../frontend/src/games/words/words.txt', 'utf8')))),
+      star: score => score > 0,
+      prize: 'daily-guess' // Cả bốn cấp chung một sao mỗi ngày.
+    }
+  }
+  const guessKinds = Object.keys(guess.LEVELS).map(level => 'guess-' + level)
   const count = ({ chain }) => Math.floor(chain.length / 2)
 
   function finish(run, state, score, now) {
     run.score = score
     run.seconds = Math.max(0, Math.round((now - run.started) / 1000))
     run.finished = now
-    if (kinds[run.kind].star(score)) award.run(run.player, run.day, 'daily-' + run.kind)
+    if (kinds[run.kind].star(score)) award.run(run.player, run.day, kinds[run.kind].prize || 'daily-' + run.kind)
     save.run(JSON.stringify(state), run.score, run.seconds, now, run.player, run.day, run.kind)
     plays(db).rewardStreak(run.player, now)
   }
@@ -144,7 +161,7 @@ module.exports = function daily(db, clock = Date.now) {
   function run(action, body, { id, name }) {
     const fail = (error, status = 409) => [{ error }, status]
     const now = clock(), day = dayOf(now)
-    if (action === 'list') return [{ day, stars: stars(id), items: Object.keys(DAILY).map(kind => {
+    if (action === 'list') return [{ day, stars: stars(id), items: (body.game === 'guess' ? guessKinds : Object.keys(DAILY)).map(kind => {
       const row = settle(get.get(id, day, kind), now)
       return { kind, started: Boolean(row), over: Boolean(row?.finished), score: row?.score ?? null, seconds: row?.seconds ?? null, ranking: ranking.all(day, kind, id) }
     }) }]

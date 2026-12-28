@@ -9,7 +9,7 @@ const sources = {
   ludo_scores: "SELECT 'ludo',game,player,name,CASE won WHEN 1 THEN 1 ELSE -1 END,mode='room',finished,0 FROM ludo_scores",
   chess_scores: "SELECT 'chess',game,player,name,outcome,1,finished,0 FROM chess_scores",
   chess_bots: "SELECT 'chess',game,player,'',outcome,0,finished,0 FROM chess_bots",
-  daily_runs: "SELECT 'daily',day||':'||kind,player,name,CASE WHEN kind<>'mate' OR score>0 THEN 1 ELSE -1 END,0,finished,0 FROM daily_runs WHERE finished IS NOT NULL"
+  daily_runs: "SELECT 'daily',day||':'||kind,player,name,CASE WHEN kind IN ('memory','words') OR score>0 THEN 1 ELSE -1 END,0,finished,0 FROM daily_runs WHERE finished IS NOT NULL"
 }
 const ready = new WeakMap()
 

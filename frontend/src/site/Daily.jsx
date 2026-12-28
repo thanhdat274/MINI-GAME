@@ -43,7 +43,10 @@ function Overview() {
           : <a className="site-button" href={'#/thu-thach/' + item.kind}>{item.started ? 'Làm tiếp' : 'Bắt đầu'}</a>}
         {item.over && <a href={'#/thu-thach/' + item.kind}>Xem lại bài làm</a>}
         <Ranking kind={item.kind} rows={item.ranking}/>
-      </section>)}</div>
+      </section>)}
+        <section className="site-card"><h2><i aria-hidden="true">🔤</i>Đoán từ hôm nay</h2>
+          <p>Bốn cấp từ lớp 1 đến người lớn, mỗi cấp một từ chung.</p>
+          <a className="site-button" href="#/doan-tu?hom-nay">Vào đoán từ</a></section></div>
       {data.items.some(i => i.over) && <button className="site-main" onClick={share}>Tạo ảnh khoe kết quả</button>}
     </>}
   </main>

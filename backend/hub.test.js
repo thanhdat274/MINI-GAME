@@ -72,6 +72,38 @@ test('nối từ: từ sai không mất lượt, hết 90 giây tự chốt', ()
   assert.deepEqual([end.over, end.score, end.seconds], [true, 1, 90])
 })
 
+test('đoán từ: cùng từ cho mọi người, giấu đáp án, mỗi ngày tối đa một sao', () => {
+  const { call, time, db } = setup(), { LEVELS } = require('../frontend/src/games/guess/rules.mjs')
+  const word = (who, kind) => JSON.parse(db.prepare('SELECT state FROM daily_runs WHERE kind=? AND name=?').get(kind, who).state).word
+  for (const level of Object.keys(LEVELS)) {
+    const kind = 'guess-' + level, open = call('daily', 'start', 'An', { kind })
+    assert.equal(open.answer, null)
+    assert.ok(!('word' in open))
+    assert.equal(call('daily', 'start', 'Bo', { kind }).shape.join(), open.shape.join())
+    assert.equal(word('An', kind), word('Bo', kind))
+    const done = call('daily', 'act', 'An', { kind, day: open.day, word: word('An', kind) })
+    assert.deepEqual([done.over, done.score, done.answer], [true, 10, word('An', kind)])
+  }
+  const list = call('daily', 'list', 'An', { game: 'guess' })
+  assert.deepEqual([list.items.length, list.stars], [4, 1])
+  assert.equal(call('daily', 'list', 'An').items.length, 3)
+  // Từ lạ báo nhẹ, không mất lượt; hết 6 lượt thì thua và mới thấy đáp án.
+  const kind = 'guess-coThu', { day, shape } = call('daily', 'start', 'Bo', { kind })
+  assert.ok(call('daily', 'act', 'Bo', { kind, day, word: shape.map(n => 'b'.repeat(n)).join(' ') }).notice)
+  const wrong = LEVELS.coThu.words.map(([w]) => w).filter(w => w !== word('Bo', kind) && w.split(' ').map(p => p.length).join() === shape.join())
+  let last
+  for (const w of wrong.slice(0, 6)) last = call('daily', 'act', 'Bo', { kind, day, word: w })
+  if (wrong.length >= 6) assert.deepEqual([last.over, last.score, last.won], [true, 0, false])
+  // Cả danh sách được dùng hết rồi mới lặp.
+  const seen = new Set(), size = LEVELS.mam.words.length
+  time.now += (size - day % size) * 24 * HOUR
+  for (let i = 0; i < size; i++, time.now += 24 * HOUR) {
+    call('daily', 'start', 'Cu', { kind: 'guess-mam' })
+    seen.add(JSON.parse(db.prepare("SELECT state FROM daily_runs WHERE kind='guess-mam' AND name='Cu' ORDER BY day DESC LIMIT 1").get().state).word)
+  }
+  assert.equal(seen.size, size)
+})
+
 test('bạn bè: kết bạn, tỉ số đối đầu, mời phòng và không lộ id', () => {
   const { call, caro, time } = setup()
   const an = call('hub', 'friends', 'An').code, bo = call('hub', 'friends', 'Bo').code
