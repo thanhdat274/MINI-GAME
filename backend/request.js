@@ -2,7 +2,6 @@ const { randomBytes, randomUUID, scrypt, timingSafeEqual } = require('node:crypt
 const derive = require('node:util').promisify(scrypt)
 
 module.exports = function createHandler(db) {
-  db.exec('CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT,salt TEXT,hash BLOB)')
   const sessions = require('./sessions')(db)
   const google = require('./google')(db)
   const memory = require('./memory')(db)
@@ -18,6 +17,7 @@ module.exports = function createHandler(db) {
   const tug = require('./tug')(db)
   // Phần chung đọc bảng của mọi trò nên nạp sau cùng.
   const site = { sudoku: require('./sudoku')(db), wordshow: require('./wordshow')(db), daily: require('./daily')(db), hub: require('./hub')(db), party: require('./party')(db), rebus: require('./rebus')(db), lounge: require('./lounge')(db) }
+  site.profile = require('./profile')(db, site.hub)
   const hall = require('./hall')(db) // Đọc bảng của các trò ở trên.
   return async (req, res) => {
     const send = (data, status = 200) => {
@@ -26,13 +26,13 @@ module.exports = function createHandler(db) {
     }
     try {
       const sid = req.headers.cookie?.match(/(?:^|; *)cv=([a-f0-9]+)/)?.[1]
-      const member = sessions.get(sid)
+      const { name: member, nick, avatar } = sessions.who(sid)
       let guest = req.headers.cookie?.match(/(?:^|; *)cvGuest=([a-f0-9-]{36})(?:;|$)/)?.[1]
-      if (!guest && !member && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(mandarin|marbles|hub|daily|party|lounge|sudoku|wordshow|snake|rebus|bomb|tug)\//.test(req.url))) {
+      if (!guest && !member && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(mandarin|marbles|hub|profile|daily|party|lounge|sudoku|wordshow|snake|rebus|bomb|tug)\//.test(req.url))) {
         guest = randomUUID()
         res.setHeader('Set-Cookie','cvGuest='+guest+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
       }
-      if (req.url === '/me') return send({ name: member })
+      if (req.url === '/me') return send({ name: member, ...nick && { nick }, ...avatar && { avatar } })
       if (req.method === 'GET' && req.url === '/google') return send(google.info(member))
       if (req.method === 'GET' && req.url.startsWith('/hall/')) return hall(req.url.slice(6),member,send,guest)
       const isMandarin = req.url.startsWith('/mandarin/')
@@ -60,7 +60,7 @@ module.exports = function createHandler(db) {
       if (isSnake && req.method === 'GET' && req.url.startsWith('/snake/ranking/'))
         return snake('ranking',{mode:req.url.split('/').at(-1)},member,send,guest)
       if (isMemory && req.method === 'GET') return memory(req,res,send,sessions.get(sid))
-      const [, shared, sharedAction] = req.url.match(/^\/(hub|daily|party|lounge|sudoku|wordshow|rebus)\/([a-z]+)$/) || []
+      const [, shared, sharedAction] = req.url.match(/^\/(hub|profile|daily|party|lounge|sudoku|wordshow|rebus)\/([a-z]+)$/) || []
       if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isShip || isChain || isChess || isMandarin || isMarbles || isSnake || isBomb || isTug || shared || ['/login', '/register', '/google', '/google/link', '/google/unlink', '/logout'].includes(req.url))) return send({}, 404)
       if (req.url === '/logout') {
         sessions.delete(sid)
@@ -74,6 +74,9 @@ module.exports = function createHandler(db) {
         if (body.length > (isMemory || req.url==='/chain/finish' || req.url==='/chess/bot' ? 65536 : req.url==='/snake/sync' || req.url==='/bomb/sync' ? 32768 : req.url.startsWith('/google') ? 8192 : 2048)) return send({}, 413)
       }
       const data = JSON.parse(body)
+      // Tên hiển thị chỉ lấy từ hồ sơ, không tin tên trình duyệt gửi lên.
+      delete data.nick
+      if (nick) data.nick = nick
       if (shared) return site[shared](sharedAction,data,member,send,guest)
       if (isBomb) return bomb(req.url.slice(6),data,member,send,guest)
       if (isTug) return tug(req.url.slice(5),data,member,send,guest)
@@ -109,7 +112,7 @@ module.exports = function createHandler(db) {
       const salt = user?.salt || randomBytes(16).toString('hex')
       const hash = await derive(password, salt, 64, { N: 32768, maxmem: 67108864 })
       if (req.url === '/register') {
-        if (!db.prepare('INSERT OR IGNORE INTO users VALUES(?,?,?,?)').run(id, name.trim(), salt, hash).changes)
+        if (!db.prepare('INSERT OR IGNORE INTO users SELECT ?1,?2,?3,?4 WHERE NOT EXISTS(SELECT 1 FROM profiles WHERE key=?1)').run(id, name.trim(), salt, hash).changes)
           return send({ error: 'Tên này đã được sử dụng.' }, 409)
       } else if (user && !user.hash) return send({ error: 'Tài khoản này đăng nhập bằng Google. Hãy bấm nút Google.' }, 401)
       else if (!user || !timingSafeEqual(hash, user.hash)) return send({ error: 'Tên đăng nhập hoặc mật khẩu chưa đúng.' }, 401)

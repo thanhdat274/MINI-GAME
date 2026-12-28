@@ -151,7 +151,7 @@ module.exports = function chainRooms(db,clock=Date.now) {
     if (['create','join','watch','finish','report'].includes(action) && body.type && body.type!==(member?'user':'guest'))
       return error('Phiên đã thay đổi. Hãy đăng nhập lại.')
     if (action==='finish') {
-      const name=member || (typeof body.name==='string' && body.name.trim())
+      const name=body.nick || member || (typeof body.name==='string' && body.name.trim())
       if (!name || name.length>20) return error('Tên không hợp lệ.',400)
       return scores.finish(body,id,name,lexicon)
     }
@@ -195,7 +195,7 @@ module.exports = function chainRooms(db,clock=Date.now) {
     }
     if (action==='watch') {
       if (room.membersOnly && !member) return error('Phòng này chỉ dành cho tài khoản đã đăng nhập.',403)
-      const name=member || (typeof body.name==='string' && body.name.trim())
+      const name=body.nick || member || (typeof body.name==='string' && body.name.trim())
       if (!name || name.length>20) return error('Tên người chơi không hợp lệ.',400)
       room.watchers=room.watchers.filter(w=>now-w.seen<30000)
       if (room.watchers.length>=30) return error('Phòng đã đủ khán giả.')
@@ -207,7 +207,7 @@ module.exports = function chainRooms(db,clock=Date.now) {
     }
     if (action==='create' || action==='join') {
       if (room.membersOnly && !member) return error('Phòng này chỉ dành cho tài khoản đã đăng nhập.',403)
-      const name=member || (typeof body.name==='string' && body.name.trim())
+      const name=body.nick || member || (typeof body.name==='string' && body.name.trim())
       if (!name || name.length>20) return error('Tên người chơi không hợp lệ.',400)
       if (room.game) return error('Phòng đang chơi. Bấm “Xem” để vào xem trước.')
       if (room.slots.length>=room.capacity) return error('Phòng đã đủ người.')

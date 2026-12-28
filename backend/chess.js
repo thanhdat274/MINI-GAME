@@ -196,7 +196,7 @@ module.exports = function createChess(db) {
     if (['create', 'join', 'quick'].includes(action)) {
       if (body.type && body.type !== (member ? 'user' : 'guest'))
         return send({ error: 'Phiên đã thay đổi. Hãy tải lại trang.' }, 409)
-      const name = member || (typeof body.name === 'string' && body.name.trim())
+      const name = body.nick || member || (typeof body.name === 'string' && body.name.trim())
       if (!name || name.length > 20) return send({ error: 'Tên người chơi không hợp lệ.' }, 400)
       player = { id, name }
     }

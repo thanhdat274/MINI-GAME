@@ -1,12 +1,14 @@
 // Phần chung của cả trang: hồ sơ, nhiệm vụ, bạn bè, lời mời và phòng đang chờ người.
 const { randomInt } = require('node:crypto')
 const { DAILY, GAMES, dayOf, levelOf, missionsOf, roomLink, weekStart } = require('../frontend/src/progress.mjs')
+const { fold } = require('./nick')
 const plays = require('./plays')
 const who = require('./who')
 const ONLINE = 50000, WAITING = 60000, INVITE = 300000, MAX_FRIENDS = 100
 
 module.exports = function hub(db, clock = Date.now) {
   const stars = require('./stars')(db)
+  require('./nick')(db)
   db.exec(`
     CREATE TABLE IF NOT EXISTS people (player TEXT PRIMARY KEY, name TEXT NOT NULL, code TEXT NOT NULL UNIQUE, seen INTEGER NOT NULL, place TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS friends (sender TEXT NOT NULL, target TEXT NOT NULL, ok INTEGER NOT NULL, time INTEGER NOT NULL, PRIMARY KEY(sender,target));
@@ -15,7 +17,7 @@ module.exports = function hub(db, clock = Date.now) {
   `)
   const person = db.prepare('SELECT * FROM people WHERE player=?')
   const byCode = db.prepare('SELECT * FROM people WHERE code=?')
-  const member = db.prepare("SELECT * FROM people WHERE player='user:'||?")
+  const member = db.prepare("SELECT * FROM people WHERE player=coalesce((SELECT player FROM profiles WHERE key=?2),'user:'||?1)")
   const meet = db.prepare('INSERT INTO people VALUES(?,?,?,?,?)')
   const seen = db.prepare('UPDATE people SET name=?,seen=?,place=? WHERE player=?')
   const link = db.prepare('SELECT * FROM friends WHERE (sender=?1 AND target=?2) OR (sender=?2 AND target=?1)')
@@ -97,7 +99,7 @@ module.exports = function hub(db, clock = Date.now) {
     if (action === 'friends') return [{ code: mine.code, friends: friendsOf(id, now) }]
     if (action === 'add') {
       const text = typeof body.friend === 'string' ? body.friend.trim() : ''
-      const other = /^\d{6}$/.test(text) ? byCode.get(text) : member.get(text)
+      const other = /^\d{6}$/.test(text) ? byCode.get(text) : member.get(text, fold(text))
       if (!other) return fail('Không tìm thấy người này. Hãy nhập mã bạn bè 6 số hoặc đúng tên tài khoản.', 404)
       if (other.player === id) return fail('Đây là mã của chính bạn.')
       const old = link.get(id, other.player)
@@ -133,12 +135,12 @@ module.exports = function hub(db, clock = Date.now) {
   const doneRun = tables.has('daily_runs') && db.prepare('SELECT finished FROM daily_runs WHERE player=? AND day=? AND kind=?')
   const earnedRun = (...key) => Boolean(doneRun && doneRun.get(...key)?.finished)
 
-  return (action, body, member, send, guest) => {
+  return Object.assign((action, body, member, send, guest) => {
     const me = who(body, member, guest)
     if (me.error) return send({ error: me.error }, me.status)
     db.exec('BEGIN IMMEDIATE')
     let reply
     try { reply = run(action, body, me); db.exec('COMMIT') } catch (err) { db.exec('ROLLBACK'); throw err }
     return send(...reply)
-  }
+  }, { visit })
 }

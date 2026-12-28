@@ -34,8 +34,9 @@ async function check(credential, clientId) {
 module.exports = db => {
   // sub là mã cố định của tài khoản Google, không đổi khi người dùng đổi email. Không lưu email.
   db.exec('CREATE TABLE IF NOT EXISTS google_users(sub TEXT PRIMARY KEY,user TEXT NOT NULL UNIQUE)')
+  require('./nick')(db)
   const find = db.prepare('SELECT u.name FROM google_users g JOIN users u ON u.id=g.user WHERE g.sub=?')
-  const addUser = db.prepare('INSERT OR IGNORE INTO users VALUES(?,?,NULL,NULL)')
+  const addUser = db.prepare('INSERT OR IGNORE INTO users SELECT ?1,?2,NULL,NULL WHERE NOT EXISTS(SELECT 1 FROM profiles WHERE key=?1)')
   const link = db.prepare('INSERT OR IGNORE INTO google_users VALUES(?,?)')
 
   const own = db.prepare('SELECT u.id,u.hash IS NOT NULL AS password,g.sub FROM users u LEFT JOIN google_users g ON g.user=u.id WHERE u.id=?')

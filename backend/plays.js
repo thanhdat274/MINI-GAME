@@ -57,3 +57,4 @@ module.exports = db => {
   if (!ready.has(db)) ready.set(db, build(db))
   return ready.get(db)
 }
+module.exports.tables = Object.keys(sources)

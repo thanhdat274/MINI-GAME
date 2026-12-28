@@ -29,7 +29,7 @@ module.exports = function createRooms(db) {
     if (['finish','create','join','quick'].includes(action)) {
       if (body.type && body.type !== (member ? 'user' : 'guest'))
         return send({error:'Phiên đã thay đổi. Hãy tải lại trang.'},409)
-      const name = member || (typeof body.name==='string' && body.name.trim())
+      const name = body.nick || member || (typeof body.name==='string' && body.name.trim())
       if (!name || name.length>20) return send({error:'Tên người chơi không hợp lệ.'},400)
       body.player = {id,name}
       if (action === 'finish') return scores.finish(body,body.player,send)
@@ -63,7 +63,7 @@ function caro(rooms,action, body, member, send) {
   let {code, token, index, version} = body
   let room = rooms.get(code)
   if (action === 'create' || action === 'join') {
-    const name = member || (typeof body.name === 'string' && body.name.trim())
+    const name = body.nick || member || (typeof body.name === 'string' && body.name.trim())
     if (!name || name.length > 20) return fail('Tên người chơi không hợp lệ.',400)
     if (action === 'create') {
       if (rooms.size >= 1000) return fail('Máy chủ đang đầy phòng.')
