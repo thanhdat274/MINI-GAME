@@ -1,3 +1,4 @@
+import { isPage } from './pages.mjs'
 // Máy chủ để đưa Chơi Vui lên Internet, đặt sau một proxy có HTTPS. Chơi trong nhà thì dùng lan.mjs.
 import { createServer } from 'node:http'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -41,7 +42,7 @@ export const server = createServer((req, res) => {
     const ip = trusted && req.headers['x-forwarded-for']?.split(',').at(-1).trim() || req.socket.remoteAddress
     return gate(req, res, { ip, secure })
   }
-  const file = req.method === 'GET' || req.method === 'HEAD' ? files.get(path) : null
+  const file = req.method === 'GET' || req.method === 'HEAD' ? files.get(isPage(path) ? '/' : path) : null
   if (!file) return res.writeHead(404).end()
   const zip = file.zip && /\bgzip\b/.test(req.headers['accept-encoding'] || '')
   const body = zip ? file.zip : file.body

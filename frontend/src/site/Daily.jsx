@@ -42,13 +42,13 @@ function Overview() {
         <h2><i aria-hidden="true">{DAILY[item.kind].icon}</i>{DAILY[item.kind].name}</h2>
         <p>{DAILY[item.kind].about}</p>
         {item.over ? <p className="site-score">{scoreText(item.kind, item)}</p>
-          : <a className="site-button" href={'#/thu-thach/' + item.kind}>{item.started ? 'Làm tiếp' : 'Bắt đầu'}</a>}
-        {item.over && <a href={'#/thu-thach/' + item.kind}>Xem lại bài làm</a>}
+          : <a className="site-button" href={'/thu-thach/' + item.kind}>{item.started ? 'Làm tiếp' : 'Bắt đầu'}</a>}
+        {item.over && <a href={'/thu-thach/' + item.kind}>Xem lại bài làm</a>}
         <Ranking kind={item.kind} rows={item.ranking}/>
       </section>)}
         <section className="site-card"><h2><i aria-hidden="true">🔤</i>Đoán từ hôm nay</h2>
           <p>Bốn cấp từ lớp 1 đến người lớn, mỗi cấp một từ chung.</p>
-          <a className="site-button" href="#/doan-tu?hom-nay">Vào đoán từ</a></section></div>
+          <a className="site-button" href="/doan-tu?hom-nay">Vào đoán từ</a></section></div>
       {data.items.some(i => i.over) && <button className="site-main" onClick={share}>Tạo ảnh khoe kết quả</button>}
     </>}
   </main>
@@ -84,13 +84,13 @@ function Play({ kind }) {
   }
   const View = { mate: Mate, memory: Pairs, words: Words, rebus: Rebus }[kind]
   return <main className="site site-play" onClickCapture={sound.enabled ? sound.prepare : undefined}>
-    <div className="site-bar"><a className="library-link" href="#/thu-thach">← Thử thách</a><SoundButton sound={sound}/></div>
+    <div className="site-bar"><a className="library-link" href="/thu-thach">← Thử thách</a><SoundButton sound={sound}/></div>
     <h1>{DAILY[kind].name}</h1>
     {!run && !error && <p role="status">Đang tải…</p>}
     {run && <>
       {run.over && <p className="site-score" role="status">{scoreText(kind, run)}</p>}
       <Suspense fallback={<p role="status">Đang tải…</p>}><View run={run} act={act} busy={busy}/></Suspense>
-      {run.over && <a className="site-button" href="#/thu-thach">Xem xếp hạng hôm nay</a>}
+      {run.over && <a className="site-button" href="/thu-thach">Xem xếp hạng hôm nay</a>}
     </>}
     {error && <p role="alert">{error} {!run && <button onClick={start}>Thử lại</button>}</p>}
   </main>

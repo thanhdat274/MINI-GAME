@@ -7,9 +7,9 @@ import { connect, ticker } from './net'
 import { DT, createGuest, createHost } from './online.mjs'
 import { Bar, Choice, Hud, LEVELS, Pad, Stage, useControls, usePlay } from './parts'
 
-export const inviteCode = () => location.hash.match(/^#\/dat-bom\?phong=(\d{6})$/)?.[1]
-// Không tạo sự kiện hashchange, nếu không cả trang trò chơi sẽ dựng lại.
-const clearLink = () => history.replaceState(null, '', '#/dat-bom')
+export const inviteCode = () => (location.pathname+location.search).match(/^\/dat-bom\?phong=(\d{6})$/)?.[1]
+// Không tạo sự kiện popstate, nếu không cả trang trò chơi sẽ dựng lại.
+const clearLink = () => history.replaceState(null, '', '/dat-bom')
 
 export default function Online({ setup, back, ...shared }) {
   const [seat, setSeat] = useState(() => seatOf('bomb'))

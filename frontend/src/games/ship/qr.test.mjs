@@ -9,5 +9,5 @@ test('check bytes match the published HELLO WORLD example',()=>{
 test('codes grow with the text and refuse long text',()=>{
   assert.deepEqual([1,17,18,32,53,78,106].map(n=>qr('a'.repeat(n)).length),[21,21,25,25,29,33,37])
   assert.equal(qr('a'.repeat(107)),null)
-  assert.ok(qr('https://example.com/#/ban-tau?phong=123456').every(row=>row.every(v=>typeof v==='boolean')))
+  assert.ok(qr('https://example.com/ban-tau?phong=123456').every(row=>row.every(v=>typeof v==='boolean')))
 })

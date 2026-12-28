@@ -355,7 +355,16 @@ export const categories = [
   {id:'dan-gian',name:'Dân gian',icon:'🪁'}
 ]
 
+function PrismCover(){
+  return <svg viewBox="0 0 260 156" style={{background:'#181637'}} aria-hidden="true">
+    {['#da476d','#098675','#6346dc'].map((fill,i)=><g key={i} transform={'translate('+(76+i*54)+' '+(i===1?68:86)+') rotate('+(i-1)*18+')'}>
+      <rect x="-34" y="-49" width="68" height="98" rx="11" fill={fill} stroke="#fff" strokeWidth="4"/>
+      <text textAnchor="middle" y="15" fontSize="44" fill="white" fontWeight="900">{'5★8'[i]}</text>
+    </g>)}
+  </svg>
+}
 export const catalog = [
+  {id:'prism',group:'co',path:'UNO',name:'UNO',detail:'2–20 người · Bài đổi màu · Online',Cover:PrismCover},
   {id:'tug',group:'dan-gian',path:'keo-co',name:'Kéo co',detail:'1–8 người · Bấm theo nhịp · Đấu máy & Online',Cover:TugCover},
   {id:'marbles',group:'dan-gian',path:'ban-bi',name:'Bắn bi',detail:'1–2 người · Tuổi thơ · Đấu máy & Online',Cover:MarblesCover},
   {id:'rebus',group:'chu',path:'duoi-hinh-bat-chu',name:'Đuổi hình bắt chữ',detail:'1–8 người · Đố vui · 180 câu',Cover:RebusCover},
@@ -363,7 +372,7 @@ export const catalog = [
   {id:'snake',group:'hanh-dong',path:'ran-san-moi',name:'Rắn săn mồi online',detail:'1–16 người · Đấu trường · Sinh tồn',Cover:SnakeCover},
   {id:'link',group:'giai-do',path:'noi-hinh',name:'Nối hình',detail:'1 người · Tinh mắt · 3 độ khó',Cover:LinkCover},
   {id:'mines',group:'giai-do',path:'do-min',name:'Dò mìn',detail:'1 người · Suy luận · 3 độ khó',Cover:MinesCover},
-  {id:'stars',group:'giai-do',path:'2048',name:'Gộp sao 2048',detail:'1 người · Vuốt để gộp số',Cover:StarsCover},
+  {id:'stars',group:'giai-do',path:'2048',name:'2048',detail:'1 người · Vuốt để gộp số',Cover:StarsCover},
   {id:'memory',group:'giai-do',path:'lat-anh',name:'Lật ảnh',detail:'1 người · Trí nhớ',Cover:Cards},
   {id:'guess',group:'chu',path:'doan-tu',name:'Đoán từ',detail:'1 người · Từ lớp 1 đến người lớn',Cover:GuessCover},
   {id:'caro',group:'co',path:'co-caro',name:'Cờ caro',detail:'1–2 người · Chiến thuật',Cover:CaroCover},
@@ -395,7 +404,7 @@ export default function Home({ player, section, page }) {
     row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2
   }, [chosen])
   const card = ({id,path,name,detail,Cover}) => <article key={id} className="gameCard">
-    <a href={'#/'+path}>
+    <a href={'/'+path}>
       <Cover/>
       <strong>{name}</strong>
       <footer>{detail}</footer>
@@ -425,8 +434,8 @@ export default function Home({ player, section, page }) {
       </button>
     </div>
     <nav className="chips" ref={chips} aria-label="Danh mục game">
-      <a href="#/the-loai" aria-current={chosen ? undefined : 'page'}>Tất cả</a>
-      {categories.map(c=><a key={c.id} href={'#/the-loai/'+c.id} aria-current={chosen===c ? 'page' : undefined}><i aria-hidden="true">{c.icon}</i>{c.name}</a>)}
+      <a href="/the-loai" aria-current={chosen ? undefined : 'page'}>Tất cả</a>
+      {categories.map(c=><a key={c.id} href={'/the-loai/'+c.id} aria-current={chosen===c ? 'page' : undefined}><i aria-hidden="true">{c.icon}</i>{c.name}</a>)}
     </nav>
     {shelves.map(({id,name,icon,games})=><section key={id} className="shelf">
       <h3><i aria-hidden="true">{icon}</i>{name} <small>{games.length} trò</small></h3>

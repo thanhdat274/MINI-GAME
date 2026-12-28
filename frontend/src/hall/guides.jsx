@@ -85,6 +85,25 @@ const MarblesRing = () => <svg viewBox="0 0 220 110" role="img" aria-label="Bi c
 
 export const guides = [
   {
+    id:'UNO', name:'UNO', cover:'prism', people:'2–20 người · Online',
+    goal:'Đánh hết bài trước những người còn lại.',
+    steps:[
+      'Tạo bàn công khai hoặc gửi mã phòng riêng cho bạn bè. Chủ phòng chọn số ghế, số bài, thời gian và luật trước mỗi ván.',
+      'Đánh một lá cùng màu hoặc cùng ký hiệu ở giữa với lá trên bàn. Rút một lá để kết thúc lượt. Hết giờ cũng tự rút.',
+      'Nếu bật luật thêm lượt, ghép cùng ký hiệu nhưng khác màu để đánh tiếp, trừ lá phạt và cấm lượt.',
+      '⊘ bỏ qua người kế tiếp. +2 và +4 buộc người kế tiếp rút bài và mất lượt. Nếu bật cộng dồn, bạn có thể chồng bất kỳ lá +2 hoặc +4 nào để chuyển tổng phạt cho người sau.',
+      'Nếu bật luật hô, bấm Hô UNO trong 5 giây khi còn một lá, kể cả ngoài lượt. Quên hô phải rút 2 lá.',
+      'Chủ phòng có thể bật lá ↶ đảo chiều và lá ★ đánh tự do để chuyển sang màu in trên lá.'
+    ],
+    figure:<svg viewBox="0 0 210 90">{['#be315a','#2266c7','#047866'].map((fill,i)=><g key={i} transform={'translate('+(i*72+3)+' 4)'}>
+      <rect width="60" height="82" rx="9" fill={fill}/><text x="30" y="54" textAnchor="middle" fontSize="34" fill="white">{'55★'[i]}</text>
+    </g>)}</svg>,
+    caption:'Từ 5 đỏ sang 5 xanh, bạn được đi tiếp nếu bật luật thêm lượt.',
+    tips:['Giữ lá sao cho lúc không thể ghép màu hoặc số.'],
+    score:'Mỗi ván có một người thắng. Trò này chưa tính điểm xếp hạng.',
+    play:[['UNO','Mở UNO']]
+  },
+  {
     id: 'keo-co', name: 'Kéo co', cover: 'tug', people: '1–8 người',
     goal: 'Bấm KÉO đúng nhịp trống để kéo chiếc khăn qua vạch đội mình.',
     steps: [
@@ -236,7 +255,7 @@ export const guides = [
     play: [['ran-san-moi', 'Chơi ngay']]
   },
   {
-    id: '2048', name: 'Gộp sao 2048', cover: 'stars', people: '1 người',
+    id: '2048', name: '2048', cover: 'stars', people: '1 người',
     goal: 'Gộp hai ô 1024 để tạo ô 2048. Sau khi thắng, bạn có thể chơi tiếp để phá kỷ lục.',
     steps: [
       'Vuốt hoặc kéo trên bàn, dùng phím mũi tên, WASD hay các nút hướng để dồn tất cả các ô về một phía.',

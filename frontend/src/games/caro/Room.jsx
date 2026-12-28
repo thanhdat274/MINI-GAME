@@ -18,7 +18,7 @@ function readSeat(key) {
   try { return JSON.parse(sessionStorage.getItem(key)) } catch { return null }
 }
 
-export const inviteCode = () => location.hash.match(/^#\/co-caro\?phong=(\d{6})$/)?.[1]
+export const inviteCode = () => (location.pathname+location.search).match(/^\/co-caro\?phong=(\d{6})$/)?.[1]
 
 export function seatKey(player) {
   return JSON.stringify(['caro',player.type,player.name])
@@ -75,7 +75,7 @@ export default function Room({player, exit, sound}) {
   useEffect(() => {
     const invited = inviteCode()
     if (!invited) return
-    history.replaceState(null,'','#/co-caro')
+    history.replaceState(null,'','/co-caro')
     if (!seat) act('join')
     else if (seat.code !== invited) setError('Bạn đang ở phòng '+seat.code+'. Hãy rời phòng này rồi mở lại link mời.')
   }, [])

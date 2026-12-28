@@ -5,7 +5,7 @@ import Invite from '../ship/Invite'
 import { Answer, Board, Confetti, Picture, useStage } from './Play'
 import { DEFAULT_ROOM, ROOM, levels } from './rules.mjs'
 
-export const inviteCode = () => location.hash.match(/^#\/duoi-hinh-bat-chu\?phong=(\d{6})$/)?.[1]
+export const inviteCode = () => (location.pathname+location.search).match(/^\/duoi-hinh-bat-chu\?phong=(\d{6})$/)?.[1]
 const POLL = 1000
 const levelNames = [['mix', 'Trộn'], ...levels.map(l => [l.id, l.name])]
 
@@ -75,7 +75,7 @@ export default function Room({ sound }) {
   useEffect(() => {
     const invited = inviteCode()
     if (!invited) return
-    history.replaceState(null, '', '#/duoi-hinh-bat-chu')
+    history.replaceState(null, '', '/duoi-hinh-bat-chu')
     if (!seat) act('join', { code: invited })
     else if (seat.code !== invited) setError('Bạn đang ở phòng ' + seat.code + '. Hãy rời phòng này rồi mở lại link mời.')
   }, [])

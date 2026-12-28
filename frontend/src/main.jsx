@@ -1,3 +1,4 @@
+import { currentRoute, listenRoutes } from './navigation.js'
 import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { accountInfo } from './api'
@@ -39,32 +40,33 @@ const Sudoku = React.lazy(()=>import('./games/sudoku/Sudoku'))
 const Stars = React.lazy(()=>import('./games/stars/Stars'))
 const Snake = React.lazy(()=>import('./games/snake/Snake'))
 const games = new Map([
-  ['#/keo-co',[React.lazy(()=>import('./games/tug/Tug')),'Kéo co']],
-  ['#/duoi-hinh-bat-chu',[React.lazy(()=>import('./games/rebus/Rebus')),'Đuổi hình bắt chữ']],
-  ['#/ban-bi',[Marbles,'Bắn bi']],
-  ['#/dat-bom',[React.lazy(()=>import('./games/bomb/Bomb')),'Đặt bom mê cung']],
-  ['#/ran-san-moi',[Snake,'Rắn săn mồi online']],
-  ['#/noi-hinh',[React.lazy(()=>import('./games/link/Link')),'Nối hình']],
-  ['#/do-min',[React.lazy(()=>import('./games/mines/Mines')),'Dò mìn']],
-  ['#/2048',[Stars,'Gộp sao 2048']],
-  ['#/lat-anh', [Memory,'Lật ảnh']],
-  ['#/doan-tu', [Guess,'Đoán từ']],
-  ['#/co-caro', [Caro,'Cờ caro']],
-  ['#/o-an-quan', [Mandarin,'Ô ăn quan']],
-  ['#/noi-tu',[Chain,'Nối từ']],
-  ['#/noi-tu-viet',[Chain,'Nối từ tiếng Việt']],
-  ['#/ban-tau',[Ship,'Bắn tàu']],
-  ['#/ca-ngua-2d',[Ludo2D,'Cờ cá ngựa 2D']],
-  ['#/ca-ngua-3d',[Ludo3D,'Cờ cá ngựa 3D']],
-  ['#/co-vua-2d',[Chess2D,'Cờ vua 2D']],
-  ['#/co-vua-3d',[Chess3D,'Cờ vua 3D']],
-  ['#/sudoku',[Sudoku,'Sudoku']]
+  ['/UNO',[React.lazy(()=>import('./games/Prism')),'UNO']],
+  ['/keo-co',[React.lazy(()=>import('./games/tug/Tug')),'Kéo co']],
+  ['/duoi-hinh-bat-chu',[React.lazy(()=>import('./games/rebus/Rebus')),'Đuổi hình bắt chữ']],
+  ['/ban-bi',[Marbles,'Bắn bi']],
+  ['/dat-bom',[React.lazy(()=>import('./games/bomb/Bomb')),'Đặt bom mê cung']],
+  ['/ran-san-moi',[Snake,'Rắn săn mồi online']],
+  ['/noi-hinh',[React.lazy(()=>import('./games/link/Link')),'Nối hình']],
+  ['/do-min',[React.lazy(()=>import('./games/mines/Mines')),'Dò mìn']],
+  ['/2048',[Stars,'2048']],
+  ['/lat-anh', [Memory,'Lật ảnh']],
+  ['/doan-tu', [Guess,'Đoán từ']],
+  ['/co-caro', [Caro,'Cờ caro']],
+  ['/o-an-quan', [Mandarin,'Ô ăn quan']],
+  ['/noi-tu',[Chain,'Nối từ']],
+  ['/noi-tu-viet',[Chain,'Nối từ tiếng Việt']],
+  ['/ban-tau',[Ship,'Bắn tàu']],
+  ['/ca-ngua-2d',[Ludo2D,'Cờ cá ngựa 2D']],
+  ['/ca-ngua-3d',[Ludo3D,'Cờ cá ngựa 3D']],
+  ['/co-vua-2d',[Chess2D,'Cờ vua 2D']],
+  ['/co-vua-3d',[Chess3D,'Cờ vua 3D']],
+  ['/sudoku',[Sudoku,'Sudoku']]
 ])
 
 // Bắn tàu có thanh đầu trang riêng nên tự đặt nút Cách chơi.
 const guideOf = route => {
   const [path, query = ''] = route.split('?')
-  const clean = path.slice(2).replace(/-(2d|3d)$/, '')
+  const clean = path.slice(1).replace(/-(2d|3d)$/, '')
   if (clean === 'noi-tu') return new URLSearchParams(query).get('lang') === 'vi' ? 'noi-tu-viet' : 'noi-tu-anh'
   return clean
 }
@@ -83,18 +85,17 @@ function App() {
   const member = me && me.name
   const [open, setOpen] = useState(false)
   const [menu, setMenu] = useState(false)
-  const [route, setRoute] = useState(location.hash)
+  const [route, setRoute] = useState(currentRoute)
   const [, section, page] = route.split('?')[0].split('/')
   const [Page, pageTitle] = pages.get(section) || []
   const [Game, title] = games.get(route.split('?')[0]) || [null,pageTitle || (section === 'the-loai' && categories.find(c => c.id === page)?.name) || 'Kho game']
   useEffect(() => {
     function navigate() {
-      setRoute(location.hash)
+      setRoute(currentRoute())
       setMenu(false)
       window.scrollTo(0, 0)
     }
-    window.addEventListener('hashchange', navigate)
-    return () => window.removeEventListener('hashchange', navigate)
+    return listenRoutes(navigate)
   }, [])
   useEffect(() => {
     document.title = title + ' • Chơi Vui'
@@ -115,7 +116,7 @@ function App() {
       <button type="button" className="menu-open" aria-label="Mở menu" aria-haspopup="dialog" onClick={() => setMenu(true)}>
         <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
-      <a href="#/" id="logo"><img width="51" height="46" alt="" src={padImage}/> Chơi<span>Vui</span></a>
+      <a href="/" id="logo"><img width="51" height="46" alt="" src={padImage}/> Chơi<span>Vui</span></a>
       <div className="nav-actions">
         <ThemeToggle/>
         <button id="profile" aria-haspopup="dialog" onClick={() => setOpen(true)}>

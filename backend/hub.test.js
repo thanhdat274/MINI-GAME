@@ -118,7 +118,7 @@ test('bạn bè: kết bạn, tỉ số đối đầu, mời phòng và không l
   assert.equal(call('hub', 'invite', 'An', { friend: bo, game: 'caro', room: '"><x' }).status, 400)
   call('hub', 'invite', 'An', { friend: bo, game: 'caro', room: 'ABC123' })
   const pulse = call('hub', 'pulse', 'Bo')
-  assert.deepEqual([pulse.invites[0].path, pulse.invites[0].name], ['#/co-caro?phong=ABC123', 'An'])
+  assert.deepEqual([pulse.invites[0].path, pulse.invites[0].name], ['/co-caro?phong=ABC123', 'An'])
   const home = call('hub', 'home', 'Bo')
   assert.ok(![friend, pulse, home].some(x => JSON.stringify(x).includes('cookie')))
   assert.deepEqual(home.top.map(t => [t.name, t.mine]), [['An', false], ['Bo', true]])
@@ -150,7 +150,7 @@ test('Đêm hội: xếp bàn, tự lấy kết quả, sang vòng và chọn vô
   for (let n = 0; n < 3; n++) {
     const [a, b] = room.rounds[n].tables.find(t => t.seats.length === 2).seats.toSorted()
     met.add(a + '' + b)
-    assert.equal(call('party', 'open', names[a], { code, round: n, room: 'ABC12' + n }).rounds[n].tables.find(t => t.path).path, '#/co-caro?phong=ABC12' + n)
+    assert.equal(call('party', 'open', names[a], { code, round: n, room: 'ABC12' + n }).rounds[n].tables.find(t => t.path).path, '/co-caro?phong=ABC12' + n)
     call('party', 'open', names[b], { code, round: n, room: 'ZZZZZZ' })
     time.now += 1000
     caro('g' + n, names[a], 1); caro('g' + n, names[b], -1)

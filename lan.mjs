@@ -1,3 +1,4 @@
+import { isPage } from './pages.mjs'
 import {createServer} from 'node:http'
 import {networkInterfaces} from 'node:os'
 import {readFileSync, readdirSync} from 'node:fs'
@@ -17,7 +18,7 @@ const server = createServer((req,res)=>{
     req.url = req.url.slice(4)
     return backend.emit('request',req,res)
   }
-  const file = assets.get(req.url)
+  const file = assets.get(isPage(req.url.split('?')[0]) ? '/' : req.url)
   if (!file) return res.writeHead(404).end()
   res.writeHead(200,{'Content-Type':types[extname(file)] || 'text/plain; charset=utf-8'})
   res.end(readFileSync(new URL(file,root)))
@@ -30,7 +31,7 @@ server.on('listening',()=>{
   console.log('Chơi Vui · Chỉ chia sẻ trên mạng nội bộ tin cậy')
   for (const ip of Object.values(networkInterfaces()).flat()) {
     if (ip.family === 'IPv4' && !ip.internal) {
-      const base = 'http://'+ip.address+':'+port+'/#/'
+      const base = 'http://'+ip.address+':'+port+'/'
       console.log('Nối từ:',base+'noi-tu')
       console.log('Cờ caro:',base+'co-caro')
       console.log('Bắn tàu:',base+'ban-tau')

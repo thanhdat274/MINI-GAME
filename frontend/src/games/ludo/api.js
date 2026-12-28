@@ -10,7 +10,7 @@ export async function ludoRequest(action, body) {
 
 export const errorText = err => (err.status ? err.message : 'Không kết nối được máy chủ. Hãy thử lại.')
 
-export const inviteCode = () => location.hash.match(/^#\/ca-ngua-[23]d\?phong=(\d{6})$/)?.[1]
+export const inviteCode = () => (location.pathname+location.search).match(/^\/ca-ngua-[23]d\?phong=(\d{6})$/)?.[1]
 
 // The seat survives a reload of this tab
 const seatKey = player => JSON.stringify(['ludo-room', player.type, player.name])

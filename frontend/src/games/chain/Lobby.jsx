@@ -92,7 +92,7 @@ export function Entry({value,change,busy,guest,act,api,initialCode}) {
 
 function Invite({code}) {
   const [status,setStatus]=useState('')
-  const link=location.origin+location.pathname+'#/noi-tu?room='+code
+  const link=location.origin+'/noi-tu?room='+code
   async function copy(text) {
     try {
       await navigator.clipboard.writeText(text)

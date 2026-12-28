@@ -155,7 +155,7 @@ async function main(){
     p.on('pageerror',e=>errors.push(e.message))
     p.setDefaultTimeout(6000)
     await p.addInitScript(n=>localStorage.setItem('cvGuest','Tester'+n),i)
-    await p.goto('http://127.0.0.1:'+server.address().port+'/#/doan-tu')
+    await p.goto('http://127.0.0.1:'+server.address().port+'/doan-tu')
     await click(p,'Gameshow')
     return p
   }

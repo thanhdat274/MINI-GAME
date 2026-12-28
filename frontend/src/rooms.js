@@ -1,3 +1,4 @@
+import { goTo } from './navigation.js'
 // Mở hoặc vào phòng của bất kỳ trò nào từ trang chung. Trang của trò đọc ghế trong sessionStorage rồi tự vào phòng.
 import { GAMES, roomLink } from './progress.mjs'
 import { defaults } from './games/ship/rules.mjs'
@@ -54,17 +55,17 @@ export async function enterRoom(game, code, quiet) {
       const { token } = await post('chain/join', { code })
       sessionStorage.setItem(keyOf(game), JSON.stringify({ code, token }))
     }
-    location.hash = roomLink(game, code)
+    goTo(roomLink(game, code))
     return
   }
-  location.hash = seatOf(game)?.code === code ? '#/' + GAMES[game].path : roomLink(game, code)
+  goTo(seatOf(game)?.code === code ? '/' + GAMES[game].path : roomLink(game, code))
 }
 // Tìm trận: ghép với người đang chờ, chưa có ai thì mở phòng công khai.
 export async function quickRoom(game) {
   if (game === 'snake') {
     const { waiting } = await post('lounge/rooms')
     const found = waiting.find(r => r.game === 'snake' && !r.locked && !r.mine)
-    location.hash = found ? roomLink('snake', found.code) : '#/ran-san-moi'
+    goTo(found ? roomLink('snake', found.code) : '/ran-san-moi')
     return
   }
   if (!await free(game, null)) return
@@ -81,14 +82,14 @@ export async function quickRoom(game) {
 export async function watchRoom(game, code) {
   if (!await free(game, code)) return
   if (seatOf(game)?.code !== code) return sit(game, await post(game + '/watch', { code }))
-  location.hash = '#/' + GAMES[game].path
+  goTo('/' + GAMES[game].path)
 }
 function sit(game, { code, token }) {
   sessionStorage.setItem(keyOf(game), JSON.stringify({ code, token }))
-  location.hash = '#/' + GAMES[game].path
+  goTo('/' + GAMES[game].path)
 }
-// Link mời dạng #/ban-tau?phong=123456 → [trò, mã].
+// Link mời dạng /ban-tau?phong=123456 → [trò, mã].
 export function readLink(path) {
-  const [route, code] = path.slice(2).split(/\?(?:phong|room)=/)
+  const [route, code] = path.replace(/^#?\//, '').split(/\?(?:phong|room)=/)
   return [Object.keys(GAMES).find(game => GAMES[game].path === route), code]
 }

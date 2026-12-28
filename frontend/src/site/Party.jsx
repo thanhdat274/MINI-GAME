@@ -6,7 +6,7 @@ import { errorText, post } from '../site'
 import { moment } from '../feel'
 import { partyCode, setPartyCode } from './partyCode'
 
-const invited = () => location.hash.match(/^#\/dem-hoi\?phong=(\d{6})$/)?.[1]
+const invited = () => (location.pathname+location.search).match(/^\/dem-hoi\?phong=(\d{6})$/)?.[1]
 
 export default function Party() {
   const [code, setCode] = useState(partyCode)
@@ -37,15 +37,15 @@ export default function Party() {
   accept.current = () => {
     const wanted = invited()
     if (!wanted) return
-    history.replaceState(null, '', '#/dem-hoi')
+    history.replaceState(null, '', '/dem-hoi')
     if (code && code !== wanted) setError('Bạn đang ở một Đêm hội khác. Hãy rời đi rồi mở lại link mời.')
     else act('join', { code: wanted })
   }
   useEffect(() => {
     const open = () => accept.current()
     open()
-    window.addEventListener('hashchange', open)
-    return () => window.removeEventListener('hashchange', open)
+    window.addEventListener('popstate', open)
+    return () => window.removeEventListener('popstate', open)
   }, [])
   useEffect(() => {
     if (!code) return

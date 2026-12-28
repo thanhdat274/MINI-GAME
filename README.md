@@ -6,9 +6,9 @@ Dùng Node.js 24 và Yarn Classic. Khi cài mới, chạy `npm --prefix frontend
 
 Tại thư mục gốc, chạy `yarn dev` rồi mở http://127.0.0.1:3319. Nhấn Ctrl+C để dừng cả hai. Không chạy đồng thời với các lệnh chạy riêng bên dưới.
 
-Trang chủ hiển thị kho trò chơi. Chọn Lật ảnh để vào `#/lat-anh`, bấm logo hoặc liên kết Kho trò chơi để quay lại.
+Trang chủ hiển thị kho trò chơi. Chọn Lật ảnh để vào `/lat-anh`, bấm logo hoặc liên kết Kho trò chơi để quay lại.
 
-Game được xếp theo danh mục khai báo ở `categories` trong `frontend/src/Home.jsx`. `#/the-loai` hiện toàn bộ kho, `#/the-loai/<id>` (ví dụ `#/the-loai/giai-do`) hiện một danh mục. Các trang và danh mục nằm trong thanh bên trái (`Sidebar.jsx`): cố định trên máy tính, thu vào nút ☰ khi màn hình rộng từ 1150px trở xuống.
+Game được xếp theo danh mục khai báo ở `categories` trong `frontend/src/Home.jsx`. `/the-loai` hiện toàn bộ kho, `/the-loai/<id>` (ví dụ `/the-loai/giai-do`) hiện một danh mục. Các trang và danh mục nằm trong thanh bên trái (`Sidebar.jsx`): cố định trên máy tính, thu vào nút ☰ khi màn hình rộng từ 1150px trở xuống.
 
 ## Backend
 
@@ -30,7 +30,7 @@ Máy chủ tự kiểm tra ID token trong `backend/google.js` và chỉ lưu mã
 
 ### Trang cá nhân
 
-`#/ho-so` là trang của mình, `#/ho-so/<mã bạn bè>` là trang người khác: thống kê từng trò, 20 ván gần nhất mỗi trò, bạn bè và lượt thích. Tài khoản đổi được tên hiển thị, ảnh đại diện và lời giới thiệu; khách chỉ xem.
+`/ho-so` là trang của mình, `/ho-so/<mã bạn bè>` là trang người khác: thống kê từng trò, 20 ván gần nhất mỗi trò, bạn bè và lượt thích. Tài khoản đổi được tên hiển thị, ảnh đại diện và lời giới thiệu; khách chỉ xem.
 
 Tên hiển thị (`profiles.nick`) tách khỏi tên đăng nhập. Điểm, phiên và khóa lưu trên trình duyệt vẫn gắn với tên đăng nhập, nên trong mã dùng `player.name` để làm khóa và `player.nick` để hiện lên màn hình. Kiểm thử bằng `node --test backend/profile.test.js`.
 
@@ -76,13 +76,13 @@ Tên khách và kỷ lục lưu trên trình duyệt. Mỗi game nên dùng khó
 ## Hồ sơ, thử thách, bạn bè và Đêm hội
 
 - Trang chủ có cấp độ, ví sao, chuỗi ngày chơi, ba nhiệm vụ hôm nay, ván dở, phòng đang chờ và top tuần. Mỗi ván xong được ghi qua `backend/plays.js`; cách tính nằm trong `frontend/src/progress.mjs`.
-- `#/thu-thach`: mỗi ngày một thế cờ chiếu hết sau 2 nước, một bàn Lật ảnh và một lượt Nối từ 90 giây. Ai cũng cùng đề, mỗi người một lượt, đổi đề lúc 0 giờ giờ Việt Nam. Máy chủ giữ đáp án và chấm. Thế cờ nằm trong `backend/daily-mates.json`.
-- `#/duoi-hinh-bat-chu`: Đuổi hình bắt chữ với Vượt ải, Tính giờ và phòng online 2–8 người, thêm 5 câu chung mỗi ngày ở `#/thu-thach/rebus` (`backend/daily.js`). Câu đố ở `frontend/src/games/rebus/puzzles.mjs`, chỉ thêm câu mới vào cuối mỗi bậc để không lệch tiến trình đã lưu. Hình nằm sẵn trong `art.mjs` (Fluent Emoji Flat của Microsoft, giấy phép MIT); dùng hình mới thì chạy lại `frontend/scripts/rebus-art.mjs`. Luật ở `rules.mjs` cùng thư mục, phòng ở `backend/rebus.js`: máy chủ giữ đáp án và chấm điểm. Kiểm thử bằng `node --test frontend/src/games/rebus/rules.test.mjs backend/rebus.test.js`.
-- `#/doan-tu`: Đoán từ với bốn cấp Mầm, Chồi, Lá, Cổ thụ. Luật ở `frontend/src/games/guess/rules.mjs`, danh sách từ và gợi ý ở `words.mjs` cùng thư mục. Từ hôm nay do `backend/daily.js` chọn và chấm; Chơi tự do chạy hẳn trên trình duyệt. Kiểm thử bằng `node --test frontend/src/games/guess/rules.test.mjs`.
-- `#/keo-co`: Kéo co, bấm theo nhịp, đấu máy ba mức, hai người cùng máy hoặc phòng online 2–8 người (`?phong=<mã>`), thắng trước 2 hiệp. Máy chủ (`backend/tug.js`) chỉ giữ giờ bắt đầu hiệp và kết quả từng nhịp, khăn và người thắng được tính lại bằng `online.mjs`. Từng nhịp do trình duyệt tự chấm nên không chặn được hết gian lận. Luật và độ khó ở `frontend/src/games/tug/rules.mjs`. Kiểm thử bằng `node --test frontend/src/games/tug/*.test.mjs backend/tug.test.js`.
-- `#/o-an-quan`: Ô ăn quan, đấu máy ba mức, hai người cùng máy, hoặc phòng online (mã 6 số, link mời, tìm trận). Chỉ ván online giữa hai người chơi khác nhau mới vào bảng xếp hạng; rời giữa ván hoặc để đối thủ chờ quá 2 phút rồi bị nhận thắng thì tính thua. Phòng ở `backend/mandarin.js`, máy chủ tự kiểm từng nước. Luật và máy ở `frontend/src/games/mandarin/rules.mjs`; `play` ghi từng bước để `Board.jsx` diễn lại. Kiểm thử bằng `node --test frontend/src/games/mandarin/rules.test.mjs backend/mandarin.test.js`.
-- `#/ban-be`: kết bạn bằng mã 6 số hoặc tên tài khoản, xem ai đang online, tỉ số đối đầu và rủ vào phòng bằng một nút. Mã người chơi thật không bao giờ được gửi ra trình duyệt, vì mã của khách chứa khóa đăng nhập.
-- `#/dem-hoi`: chủ hội chọn 3 đến 5 trò. Ván đầu tiên của mỗi bàn được cộng điểm, hết các vòng thì trao giải.
+- `/thu-thach`: mỗi ngày một thế cờ chiếu hết sau 2 nước, một bàn Lật ảnh và một lượt Nối từ 90 giây. Ai cũng cùng đề, mỗi người một lượt, đổi đề lúc 0 giờ giờ Việt Nam. Máy chủ giữ đáp án và chấm. Thế cờ nằm trong `backend/daily-mates.json`.
+- `/duoi-hinh-bat-chu`: Đuổi hình bắt chữ với Vượt ải, Tính giờ và phòng online 2–8 người, thêm 5 câu chung mỗi ngày ở `/thu-thach/rebus` (`backend/daily.js`). Câu đố ở `frontend/src/games/rebus/puzzles.mjs`, chỉ thêm câu mới vào cuối mỗi bậc để không lệch tiến trình đã lưu. Hình nằm sẵn trong `art.mjs` (Fluent Emoji Flat của Microsoft, giấy phép MIT); dùng hình mới thì chạy lại `frontend/scripts/rebus-art.mjs`. Luật ở `rules.mjs` cùng thư mục, phòng ở `backend/rebus.js`: máy chủ giữ đáp án và chấm điểm. Kiểm thử bằng `node --test frontend/src/games/rebus/rules.test.mjs backend/rebus.test.js`.
+- `/doan-tu`: Đoán từ với bốn cấp Mầm, Chồi, Lá, Cổ thụ. Luật ở `frontend/src/games/guess/rules.mjs`, danh sách từ và gợi ý ở `words.mjs` cùng thư mục. Từ hôm nay do `backend/daily.js` chọn và chấm; Chơi tự do chạy hẳn trên trình duyệt. Kiểm thử bằng `node --test frontend/src/games/guess/rules.test.mjs`.
+- `/keo-co`: Kéo co, bấm theo nhịp, đấu máy ba mức, hai người cùng máy hoặc phòng online 2–8 người (`?phong=<mã>`), thắng trước 2 hiệp. Máy chủ (`backend/tug.js`) chỉ giữ giờ bắt đầu hiệp và kết quả từng nhịp, khăn và người thắng được tính lại bằng `online.mjs`. Từng nhịp do trình duyệt tự chấm nên không chặn được hết gian lận. Luật và độ khó ở `frontend/src/games/tug/rules.mjs`. Kiểm thử bằng `node --test frontend/src/games/tug/*.test.mjs backend/tug.test.js`.
+- `/o-an-quan`: Ô ăn quan, đấu máy ba mức, hai người cùng máy, hoặc phòng online (mã 6 số, link mời, tìm trận). Chỉ ván online giữa hai người chơi khác nhau mới vào bảng xếp hạng; rời giữa ván hoặc để đối thủ chờ quá 2 phút rồi bị nhận thắng thì tính thua. Phòng ở `backend/mandarin.js`, máy chủ tự kiểm từng nước. Luật và máy ở `frontend/src/games/mandarin/rules.mjs`; `play` ghi từng bước để `Board.jsx` diễn lại. Kiểm thử bằng `node --test frontend/src/games/mandarin/rules.test.mjs backend/mandarin.test.js`.
+- `/ban-be`: kết bạn bằng mã 6 số hoặc tên tài khoản, xem ai đang online, tỉ số đối đầu và rủ vào phòng bằng một nút. Mã người chơi thật không bao giờ được gửi ra trình duyệt, vì mã của khách chứa khóa đăng nhập.
+- `/dem-hoi`: chủ hội chọn 3 đến 5 trò. Ván đầu tiên của mỗi bàn được cộng điểm, hết các vòng thì trao giải.
 - `frontend/src/bots.mjs` khai báo nhân vật máy và lời thoại; `frontend/src/feel.js` lo rung và hiệu ứng lớn.
 
 Kiểm thử bằng `node --test backend/hub.test.js backend/mates.test.js` và `node --test frontend/src/site.test.mjs`.
@@ -98,16 +98,16 @@ Trang chủ có khung "Chơi cùng mọi người", mã nằm trong `frontend/sr
 
 ## Hướng dẫn chơi và bảng xếp hạng chung
 
-- `#/huong-dan` liệt kê các trò theo nhóm, `#/huong-dan/<trò>` là trang luật của từng trò. Nội dung nằm trong `frontend/src/hall/guides.jsx`; đổi luật một trò thì sửa cả ở đây.
+- `/huong-dan` liệt kê các trò theo nhóm, `/huong-dan/<trò>` là trang luật của từng trò. Nội dung nằm trong `frontend/src/hall/guides.jsx`; đổi luật một trò thì sửa cả ở đây.
 - Nút Cách chơi trong từng trò mở cùng nội dung đó ngay trong ván (`frontend/src/hall/HowToPlay.jsx`).
-- `#/bang-xep-hang` có ba mục: Điểm (tuần này hoặc tất cả, Cờ vua dùng Elo ở mục tất cả), Cấp độ từng trò và Kỷ lục. Tuần mới bắt đầu lúc 0 giờ thứ Hai, giờ Việt Nam.
+- `/bang-xep-hang` có ba mục: Điểm (tuần này hoặc tất cả, Cờ vua dùng Elo ở mục tất cả), Cấp độ từng trò và Kỷ lục. Tuần mới bắt đầu lúc 0 giờ thứ Hai, giờ Việt Nam.
 - `backend/hall.js` chỉ đọc bảng kết quả của các trò, không lưu gì thêm. Ván hai người cùng máy không được tính. Mức kinh nghiệm nằm trong `frontend/src/hall/levels.mjs`.
 
 Kiểm thử bằng `node --test backend/hall.test.js`.
 
 ## Cờ caro
 
-Mở `#/co-caro`. X đi trước trên bàn 15 × 15, bên nào có ít nhất 5 quân liên tiếp theo hàng ngang, dọc hoặc chéo sẽ thắng, kể cả khi bị chặn hai đầu.
+Mở `/co-caro`. X đi trước trên bàn 15 × 15, bên nào có ít nhất 5 quân liên tiếp theo hàng ngang, dọc hoặc chéo sẽ thắng, kể cả khi bị chặn hai đầu.
 
 - Đấu máy có ba mức Dễ, Trung bình và Khó. Độ khó được lưu trên trình duyệt. Cùng máy cho phép hai người chơi luân phiên.
 - Mức Khó nằm trong `frontend/src/games/caro/hard.mjs`. Máy chủ đi lại ván để kiểm tra kết quả, nên máy phải ra cùng một nước với cùng seed: giới hạn bằng số nút, không bằng thời gian.
@@ -132,7 +132,7 @@ Máy chủ lưu kết quả ván hoàn thành vào bảng SQLite `caro_scores`. 
 
 ## Bắn tàu
 
-Mở `#/ban-tau`. Chơi nhanh ghép với phòng công khai cùng chế độ đang chờ, ưu tiên phòng cùng luật. Có thể tạo phòng rồi gửi link, mã QR hoặc mã 6 số, hoặc đấu với máy mức Dễ, Vừa, Khó. Hai người trên hai thiết bị dùng `yarn lan` như Cờ caro.
+Mở `/ban-tau`. Chơi nhanh ghép với phòng công khai cùng chế độ đang chờ, ưu tiên phòng cùng luật. Có thể tạo phòng rồi gửi link, mã QR hoặc mã 6 số, hoặc đấu với máy mức Dễ, Vừa, Khó. Hai người trên hai thiết bị dùng `yarn lan` như Cờ caro.
 
 - Bàn 10 × 10 có 5 tàu dài 5, 4, 3, 3, 2 ô. Bàn 8 × 8 có 4 tàu dài 4, 3, 3, 2 ô. Khi tắt Tàu được chạm nhau, các tàu phải cách nhau một ô, kể cả theo đường chéo.
 - Chủ phòng đổi được luật đến khi có đối thủ. Chặn vãng lai chỉ nhận người có tài khoản và mặc định tắt.
@@ -142,7 +142,7 @@ Mở `#/ban-tau`. Chơi nhanh ghép với phòng công khai cùng chế độ đ
 - Bảng xếp hạng có mục Tuần này và Tất cả, tách riêng Hai người và Đấu máy. Tuần bắt đầu lúc 0 giờ thứ Hai, giờ Việt Nam.
 - Tổng điểm quyết định cấp bậc: Thủy thủ 0, Thủy thủ trưởng 15, Thuyền trưởng 45, Phó đô đốc 120, Đô đốc 300.
 - Mỗi ngày có 3 nhiệm vụ, mỗi nhiệm vụ được 1 sao. Đủ 3, 6, 10, 16, 25 sao thì mở khóa thêm màu tàu; sao không bị trừ.
-- Link mời có dạng `#/ban-tau?phong=<mã>` và vào thẳng phòng. Link dùng địa chỉ đang mở, nên muốn mời thiết bị khác thì mở trang bằng địa chỉ mạng, không phải `localhost`.
+- Link mời có dạng `/ban-tau?phong=<mã>` và vào thẳng phòng. Link dùng địa chỉ đang mở, nên muốn mời thiết bị khác thì mở trang bằng địa chỉ mạng, không phải `localhost`.
 - Số trận: 1, loạt 3 hoặc loạt 5. Thắng 2 hoặc 3 trận trước thì thắng cả loạt; rời giữa loạt thì đối thủ thắng loạt. Mỗi trận vẫn tính điểm riêng.
 - Chuỗi ngày chơi: ngày thứ 3 được thêm 1 sao, ngày thứ 7 thêm 2 sao, lặp lại mỗi 7 ngày. Mỗi ngày cần xong một trận có tính kết quả, kể cả chiến dịch.
 - Chiến dịch có 10 màn đấu máy, thắng màn trước mới mở màn sau. Khi thắng còn 1, 2 hoặc từ 3 tàu thì được 1, 2 hoặc 3 sao chiến dịch; đủ 20 sao mở màu San hô. Chiến dịch không cho điểm xếp hạng. Các màn được khai báo ở `frontend/src/games/ship/campaign.mjs`.
@@ -161,7 +161,7 @@ Kiểm thử bằng `node --test backend/ship.test.js frontend/src/games/ship/*.
 
 ## Nối từ
 
-Mở `#/noi-tu` để đấu máy hoặc chơi luân phiên trên cùng thiết bị. Chọn 15, 30 hoặc 60 giây mỗi lượt. Mỗi người có hai gợi ý trong một ván. Tiếng cuối của từ trước là tiếng đầu của từ tiếp theo. Nhập cả cụm hai tiếng hoặc chỉ nhập tiếng thứ hai. Từ đã dùng không được lặp lại. Kỷ lục độ dài chuỗi được lưu trong trình duyệt theo hồ sơ, chế độ và thời gian.
+Mở `/noi-tu` để đấu máy hoặc chơi luân phiên trên cùng thiết bị. Chọn 15, 30 hoặc 60 giây mỗi lượt. Mỗi người có hai gợi ý trong một ván. Tiếng cuối của từ trước là tiếng đầu của từ tiếp theo. Nhập cả cụm hai tiếng hoặc chỉ nhập tiếng thứ hai. Từ đã dùng không được lặp lại. Kỷ lục độ dài chuỗi được lưu trong trình duyệt theo hồ sơ, chế độ và thời gian.
 
 Dữ liệu hai tiếng được lọc từ Viet74K trong gói @vntk/dictionary, kèm một số từ bổ sung. Giấy phép MIT của VNTK nằm trong `frontend/src/games/words/VNTK-LICENSE.txt`. Chạy `node frontend/src/games/words/build-list.mjs` để tạo lại danh sách và `node --test frontend/src/games/words/rules.test.mjs` để kiểm thử.
 
@@ -169,7 +169,7 @@ Từ đời thường nằm trong `frontend/src/games/words/everyday.txt`; sửa
 
 ## Nối từ tiếng Anh
 
-Mở `#/noi-tu` để chơi với máy hoặc 2–4 người trên cùng thiết bị. Chọn Tiếng Việt để mở bản hai tiếng ở `#/noi-tu-viet`. Mỗi lượt nhập một từ tiếng Anh dài 2–16 chữ cái bắt đầu bằng chữ cái cuối của từ trước. Không lặp từ. Khi bỏ lượt hoặc hết giờ, người chơi mất một tim và trò chơi chọn từ mở đầu khác. Người cuối cùng còn tim thắng.
+Mở `/noi-tu` để chơi với máy hoặc 2–4 người trên cùng thiết bị. Chọn Tiếng Việt để mở bản hai tiếng ở `/noi-tu-viet`. Mỗi lượt nhập một từ tiếng Anh dài 2–16 chữ cái bắt đầu bằng chữ cái cuối của từ trước. Không lặp từ. Khi bỏ lượt hoặc hết giờ, người chơi mất một tim và trò chơi chọn từ mở đầu khác. Người cuối cùng còn tim thắng.
 
 Từ điển Anh–Việt được trích và rút gọn từ tratu-core 2.2.0 (Hieu Dong, ISC), có bổ sung và chỉnh sửa. Để tạo lại dữ liệu, chạy `npm pack tratu-core@2.2.0 --ignore-scripts` rồi `node frontend/src/games/chain/build.mjs`. Kiểm thử bằng `node --test frontend/src/games/chain/game.test.mjs`.
 
@@ -187,7 +187,7 @@ Cơ sở dữ liệu SQLite lưu một dòng cho mỗi người thật trong m�
 
 ## Cờ cá ngựa
 
-Mở `#/ca-ngua-2d` hoặc `#/ca-ngua-3d`. Hai bản dùng chung luật và ván đang chơi, đổi qua lại được giữa ván. Chơi 2–4 người trên cùng thiết bị, mỗi màu là người hoặc máy.
+Mở `/ca-ngua-2d` hoặc `/ca-ngua-3d`. Hai bản dùng chung luật và ván đang chơi, đổi qua lại được giữa ván. Chơi 2–4 người trên cùng thiết bị, mỗi màu là người hoặc máy.
 
 - Tung được 1 hoặc 6 thì xuất quân. Tung 6 hoặc đá được quân thì tung thêm, tối đa hai lượt thưởng liên tiếp. Không nhảy qua quân khác trên đường đua.
 - Máy có ba mức: Dễ đi ngẫu nhiên, Vừa thỉnh thoảng đi ngẫu nhiên, Khó tránh ô dễ bị đá và ưu tiên đá quân đi xa.
@@ -211,7 +211,7 @@ Thắng ván có từ hai người được 3 điểm; ván một người với
 
 ## Cờ vua
 
-Mở `#/co-vua-2d` hoặc `#/co-vua-3d`. Hai bàn dùng chung một ván, đổi qua lại giữa trận không mất nước đi. Có đấu máy, hai người cùng máy và phòng online.
+Mở `/co-vua-2d` hoặc `/co-vua-3d`. Hai bàn dùng chung một ván, đổi qua lại giữa trận không mất nước đi. Có đấu máy, hai người cùng máy và phòng online.
 
 - Đủ luật nhập thành, bắt tốt qua đường, phong cấp, chiếu hết. Tự xử hòa khi hết nước đi, không đủ quân, 50 nước không ăn quân hay đi tốt, hoặc thế cờ lặp lại ba lần.
 - Bàn 2D nhấp hoặc kéo quân. Bàn 3D nhấp để đi, kéo nền để xoay, cuộn hoặc chụm để phóng to.
@@ -223,7 +223,7 @@ Mở `#/co-vua-2d` hoặc `#/co-vua-3d`. Hai bàn dùng chung một ván, đổi
 
 ### Phòng và xếp hạng Cờ vua
 
-- **Chơi nhanh** ghép với người đang chờ, ưu tiên cùng thời gian rồi tới Elo gần nhất. **Tạo phòng riêng** cho link, mã QR và mã 6 số. Hai thiết bị dùng `yarn lan` như Cờ caro. Link có dạng `#/co-vua-2d?phong=<mã>`.
+- **Chơi nhanh** ghép với người đang chờ, ưu tiên cùng thời gian rồi tới Elo gần nhất. **Tạo phòng riêng** cho link, mã QR và mã 6 số. Hai thiết bị dùng `yarn lan` như Cờ caro. Link có dạng `/co-vua-2d?phong=<mã>`.
 - Mỗi bên có 5, 10 hoặc 30 phút, cộng 3, 5 hoặc 10 giây sau mỗi nước. Máy chủ giữ đồng hồ, kiểm tra luật và chạy đồng hồ ngay khi đối thủ vào. Đóng tab không dừng đồng hồ; tải lại cùng tab để vào lại.
 - Hết giờ hoặc rời phòng giữa ván thì thua. Hết giờ khi đối thủ chỉ còn vua thì hòa. Ván chưa đủ một nước mỗi bên thì hủy, không tính điểm.
 - Xin hòa có hiệu lực đến khi đối thủ đồng ý hoặc đi tiếp. Đấu lại thì đổi màu quân.

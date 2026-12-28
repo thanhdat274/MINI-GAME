@@ -126,7 +126,7 @@ module.exports = function hub(db, clock = Date.now) {
       const party = body.game === 'party'
       if (!party && (!Object.hasOwn(GAMES, body.game) || ['daily', 'memory'].includes(body.game))) return fail('Trò chơi không hợp lệ.', 400)
       expire.run(now - INVITE)
-      send1.run(id, other.player, party ? '#/dem-hoi?phong=' + body.room : roomLink(body.game, body.room), party ? 'Đêm hội' : GAMES[body.game].name, now)
+      send1.run(id, other.player, party ? '/dem-hoi?phong=' + body.room : roomLink(body.game, body.room), party ? 'Đêm hội' : GAMES[body.game].name, now)
       return [{ sent: true }]
     }
     if (action === 'dismiss') { clear.run(id, Number(body.id) || 0); return [{}] }

@@ -14,7 +14,7 @@ function readSeat(player) {
   try { return JSON.parse(sessionStorage.getItem(seatKey(player))) } catch { return null }
 }
 export const hasSeat = player => !!readSeat(player)
-export const inviteCode = () => location.hash.match(/^#\/co-vua-[23]d\?phong=(\d{6})$/)?.[1]
+export const inviteCode = () => (location.pathname+location.search).match(/^\/co-vua-[23]d\?phong=(\d{6})$/)?.[1]
 
 // Chỉ đi thêm các nước mới để quân cờ trượt từ thế cũ, dựng lại từ đầu khi ván đã khác.
 const same = (m, [from, to, promo]) => m.from === from && m.to === to && m.promo === promo
@@ -125,15 +125,15 @@ export default function Room({ player, sound, view, setView, look, looks, onFini
   accept.current = () => {
     const invited = inviteCode()
     if (!invited) return
-    history.replaceState(null, '', location.hash.split('?')[0])
+    history.replaceState(null, '', (location.pathname+location.search).split('?')[0])
     if (!seat) { setCode(invited); act('join', { code: invited }) }
     else if (seat.code !== invited) setError('Bạn đang ở phòng ' + seat.code + '. Hãy rời phòng này rồi mở lại link mời.')
   }
   useEffect(() => {
     const open = () => accept.current()
     open()
-    window.addEventListener('hashchange', open)
-    return () => window.removeEventListener('hashchange', open)
+    window.addEventListener('popstate', open)
+    return () => window.removeEventListener('popstate', open)
   }, [])
 
   // Nước vừa đi hiện ngay, không chờ máy chủ trả lời.

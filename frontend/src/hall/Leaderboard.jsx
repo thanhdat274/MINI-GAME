@@ -25,7 +25,7 @@ export default function Leaderboard({ page = '' }) {
   return <main className="hall">
     <h1>Bảng xếp hạng</h1>
     <nav className="hall-tabs" aria-label="Loại bảng xếp hạng">{tabs.map(([path, label]) =>
-      <a key={path} href={'#/bang-xep-hang' + (path && '/' + path)} aria-current={(page || '') === path ? 'page' : undefined}>{label}</a>)}</nav>
+      <a key={path} href={'/bang-xep-hang' + (path && '/' + path)} aria-current={(page || '') === path ? 'page' : undefined}>{label}</a>)}</nav>
     <Tab/>
   </main>
 }
@@ -70,7 +70,7 @@ function Rows({ rows, value }) {
     <strong>{row.position}</strong><Avatar name={row.name}/><Name row={row}/>{value(row)}
   </li>)}</ol>
 }
-const Empty = ({ path, children }) => <div className="hall-empty"><p>{children}</p><a className="hall-button" href={'#/' + path}>Vào chơi</a></div>
+const Empty = ({ path, children }) => <div className="hall-empty"><p>{children}</p><a className="hall-button" href={'/' + path}>Vào chơi</a></div>
 
 function Chips({ label, options, value, onChange }) {
   return <div className="hall-chips" role="group" aria-label={label}>{options.map(([key, text]) =>

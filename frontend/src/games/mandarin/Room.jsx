@@ -5,7 +5,7 @@ import Invite from '../ship/Invite'
 import { Hint, Speed, Table, Ways, tell, useFilm, wayOf } from './Table'
 import { moves, points, turned, winner } from './rules.mjs'
 
-export const inviteCode = () => location.hash.match(/^#\/o-an-quan\?phong=(\d{6})$/)?.[1]
+export const inviteCode = () => (location.pathname+location.search).match(/^\/o-an-quan\?phong=(\d{6})$/)?.[1]
 export const hasSeat = () => Boolean(seatOf('mandarin'))
 const POLL = 850
 
@@ -88,7 +88,7 @@ export default function Room({ sound, speed, setSpeed, earn }) {
   useEffect(() => {
     const invited = inviteCode()
     if (!invited) return
-    history.replaceState(null, '', '#/o-an-quan')
+    history.replaceState(null, '', '/o-an-quan')
     if (!seat) act('join', { code: invited })
     else if (seat.code !== invited) setError('Bạn đang ở phòng ' + seat.code + '. Hãy rời phòng này rồi mở lại link mời.')
   }, [])

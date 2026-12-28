@@ -15,18 +15,18 @@ const icons = {
 function Body({ links, section = '', page, name, member, onAccount, close }) {
   return <div className="side-body">
     <div className="side-head">
-      <a href="#/" className="side-logo"><img width="40" height="36" alt="" src={padImage}/> Chơi<span>Vui</span></a>
+      <a href="/" className="side-logo"><img width="40" height="36" alt="" src={padImage}/> Chơi<span>Vui</span></a>
       {close && <button type="button" aria-label="Đóng menu" onClick={close}>×</button>}
     </div>
     <div className="side-scroll">
       <nav aria-label="Trang">{[['', 'Chơi'], ...links].map(([path, label]) =>
-        <a key={path} href={'#/' + path} aria-current={section === path ? 'page' : undefined}>
+        <a key={path} href={'/' + path} aria-current={section === path ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icons[path]}</svg>
           {label}
         </a>)}</nav>
       <h2>Danh mục game</h2>
       <nav aria-label="Danh mục game">{categories.map(({ id, name, icon }) =>
-        <a key={id} href={'#/the-loai/' + id} aria-current={section === 'the-loai' && page === id ? 'page' : undefined}>
+        <a key={id} href={'/the-loai/' + id} aria-current={section === 'the-loai' && page === id ? 'page' : undefined}>
           <i aria-hidden="true">{icon}</i>{name}
           <small>{catalog.filter(game => game.group === id).length}</small>
         </a>)}</nav>

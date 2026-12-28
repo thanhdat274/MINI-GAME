@@ -74,7 +74,7 @@ export default function Mines({player}) {
     <p className="entry-note">🏆 {best===null?'Chưa có kỷ lục ở mức này':'Kỷ lục mức này: '+best+' giây'}</p>
   </StartScreen>
   return <main className={'xpMine cols'+level.cols} style={{'--cols':level.cols,'--rows':level.rows}}>
-    <div className="xpTitle"><Icon/>Dò mìn<a href="#/" aria-label="Đóng">×</a></div>
+    <div className="xpTitle"><Icon/>Dò mìn<a href="/" aria-label="Đóng">×</a></div>
     <div className="xpMenu"><button onClick={leave}>⚙ Đổi độ khó · {level.name}</button>
       <button aria-pressed={mark} onClick={()=>setMark(!mark)}><Icon flag/>Cờ</button>
     </div>
