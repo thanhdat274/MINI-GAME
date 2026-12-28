@@ -28,7 +28,7 @@ let known
 const loadKnown = () => known ||= import('../words/words.txt?raw').then(m => syllables(m.default)).catch(err => { known = null; throw err })
 
 function parseHashCustom() {
-  const m = location.hash.match(/[?&]do=([A-Za-z0-9_-]+)/)
+  const m = (location.pathname+location.search).match(/[?&]do=([A-Za-z0-9_-]+)/)
   return m ? decodeCustom(m[1]) : null
 }
 
@@ -44,7 +44,7 @@ export default function Guess({ player }) {
   const own = name => JSON.stringify(['guess', name, player.type, player.name])
   const [level, setLevel] = useState(() => Object.hasOwn(LEVELS, read(own('level')) || '') ? read(own('level')) : 'mam')
   const [incoming, setIncoming] = useState(parseHashCustom)
-  const [mode, setMode] = useState(() => parseHashCustom() ? 'custom' : location.hash.includes('?hom-nay') ? 'today' : 'free')
+  const [mode, setMode] = useState(() => parseHashCustom() ? 'custom' : (location.pathname+location.search).includes('?hom-nay') ? 'today' : 'free')
   // Link đố bạn vào thẳng câu đố.
   const [started, setStarted] = useState(mode === 'custom')
   const [topic, setTopic] = useState('all')
@@ -56,8 +56,8 @@ export default function Guess({ player }) {
       const c = parseHashCustom()
       if (c) { setIncoming(c); setMode('custom'); setStarted(true) }
     }
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    window.addEventListener('popstate', onHash)
+    return () => window.removeEventListener('popstate', onHash)
   }, [])
   function leave() {
     if (playing.current && !window.confirm('Bỏ ván đang chơi để chọn chế độ khác?')) return
@@ -388,7 +388,7 @@ function Custom({ incoming, onClearIncoming, sound }) {
     setErr('')
     const code = encodeCustom(word, clue)
     if (!code) { setErr('Hãy nhập 1 hoặc 2 tiếng tiếng Việt hợp lệ (không có số/ký tự đặc biệt).'); return }
-    const url = `${location.origin}${location.pathname}#guess?do=${code}`
+    const url = `${location.origin}/doan-tu?do=${code}`
     setLink(url)
     setCopied(false)
   }

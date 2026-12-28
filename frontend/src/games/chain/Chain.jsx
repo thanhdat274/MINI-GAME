@@ -1,3 +1,4 @@
+import { goTo } from '../../navigation.js'
 import React, {useState,useRef,useEffect,useEffectEvent} from 'react'
 import BotSay from '../../site/BotSay'
 import { CAST, botNamed } from '../../bots.mjs'
@@ -107,10 +108,10 @@ function Summary({game,replay,exit,payload}) {
 }
 
 export default function Chain({player}) {
-  const [routePath, queryString = ''] = location.hash.split('?')
+  const [routePath, queryString = ''] = (location.pathname+location.search).split('?')
   const params = new URLSearchParams(queryString)
   const invite = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)
-  const initialLang = routePath === '#/noi-tu-viet' || params.get('lang') === 'vi' ? 'vi' : 'en'
+  const initialLang = routePath === '/noi-tu-viet' || params.get('lang') === 'vi' ? 'vi' : 'en'
   const [lang,setLang] = useState(initialLang)
   const [online,setOnline] = useState(()=>!!storedSeat(player) || !!invite || params.has('lang'))
   const [lexicon,setLexicon] = useState(cached)
@@ -150,12 +151,12 @@ export default function Chain({player}) {
   const events=game?.events || (vi ? sampleVi : sampleEn)
 
   useEffect(()=>{
-    const [p, q = ''] = location.hash.split('?')
+    const [p, q = ''] = (location.pathname+location.search).split('?')
     const sp = new URLSearchParams(q)
-    const nextLang = p === '#/noi-tu-viet' || sp.get('lang') === 'vi' ? 'vi' : 'en'
+    const nextLang = p === '/noi-tu-viet' || sp.get('lang') === 'vi' ? 'vi' : 'en'
     if (!game) setLang(nextLang)
     if (sp.get('room') || sp.has('lang')) setOnline(true)
-  },[location.hash])
+  },[(location.pathname+location.search)])
 
   useEffect(()=>{
     if (cached) return
@@ -173,8 +174,8 @@ export default function Chain({player}) {
     setLang(nextLang)
     setError('')
     setDraft('')
-    history.replaceState(null, '', nextLang === 'vi' ? '#/noi-tu-viet' : '#/noi-tu')
-    window.dispatchEvent(new HashChangeEvent('hashchange'))
+    history.replaceState(null, '', nextLang === 'vi' ? '/noi-tu-viet' : '/noi-tu')
+    window.dispatchEvent(new Event('popstate'))
   }
 
   function change(next) {
@@ -314,7 +315,7 @@ export default function Chain({player}) {
   if (!vi && !lexicon) return <main className="chain"><div className="chain-loading">{failed?'Không tải được từ điển. Hãy tải lại trang.':'Đang tải từ điển Anh – Việt…'}</div></main>
   if (online) return <Online player={player} lexicon={lexicon} sound={sound} initialCount={count} initialLimit={limit}
     invite={invite} language={params.get('lang')==='vi' ? 'vi' : lang}
-    exit={()=>{setOnline(false);if(params.size) location.hash='#/noi-tu'}}/>
+    exit={()=>{setOnline(false);if(params.size) goTo('/noi-tu')}}/>
 
   return <main className="chain" onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="chain-head">

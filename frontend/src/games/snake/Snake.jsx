@@ -53,7 +53,7 @@ const POWERUP_META = {
 const QUICK_EMOTES = ['🔥', '😎', '😂', '😱', '👋']
 
 function getInviteCode() {
-  return window.location.hash.match(/^#\/ran-san-moi\?phong=(\d{6})$/)?.[1] || ''
+  return (location.pathname+location.search).match(/^\/ran-san-moi\?phong=(\d{6})$/)?.[1] || ''
 }
 
 function formatTime(sec) {
@@ -627,11 +627,11 @@ export default function Snake({ player }) {
     setScreen('playing')
   }, [playerName, skinId, pushPopup, pushBurst, triggerShake, showMilestone, submitScoreOnce])
 
-  // Auto-join invite link #/ran-san-moi?phong=XXXXXX
+  // Auto-join invite link /ran-san-moi?phong=XXXXXX
   useEffect(() => {
     const invited = getInviteCode()
     if (!invited) return
-    window.history.replaceState(null, '', '#/ran-san-moi')
+    window.history.replaceState(null, '', '/ran-san-moi')
     setTab('online')
     setJoinCode(invited)
     setBusy(true)
@@ -1395,7 +1395,7 @@ export default function Snake({ player }) {
     const room = roomInfo.room || {}
     const players = room.players || []
     const isHost = room.hostSeat === roomInfo.seat
-    const inviteLink = `${window.location.origin}${window.location.pathname}#/ran-san-moi?phong=${roomInfo.code}`
+    const inviteLink = `${window.location.origin}/ran-san-moi?phong=${roomInfo.code}`
     const ruleLabel = RULES.find((r) => r.id === room.mode)?.name || 'Vô tận'
 
     return (

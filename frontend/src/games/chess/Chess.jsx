@@ -105,8 +105,8 @@ export default function Chess({ player, initialMode = '2d' }) {
   useEffect(() => {
     // Mở link mời khi đang ở sẵn trang này thì chuyển sang phòng online.
     const open = () => { if (inviteCode()) { setPlaying(false); setMode('online') } }
-    window.addEventListener('hashchange', open)
-    return () => window.removeEventListener('hashchange', open)
+    window.addEventListener('popstate', open)
+    return () => window.removeEventListener('popstate', open)
   }, [])
 
   function clear() {

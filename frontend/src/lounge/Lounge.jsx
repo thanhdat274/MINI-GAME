@@ -1,3 +1,4 @@
+import { goTo } from '../navigation.js'
 import React, { useEffect, useRef, useState } from 'react'
 import { GAMES } from '../progress.mjs'
 import { ROOM_GAMES, enterRoom, quickRoom, seatOf, watchRoom } from '../rooms'
@@ -39,7 +40,7 @@ export default function Lounge({ player }) {
   }
   const enterCode = () => run(async () => {
     const found = await post('lounge/code', { code })
-    if (found.game === 'party') location.hash = '#/dem-hoi?phong=' + found.code
+    if (found.game === 'party') goTo('/dem-hoi?phong=' + found.code)
     else await enterRoom(found.game, found.code)
   })
   const rooms = (data?.[tab] || []).filter(r => !only || r.game === only)
@@ -62,7 +63,7 @@ export default function Lounge({ player }) {
           <button key={id} aria-pressed={game === id} onClick={() => setGame(id)}><GameIcon game={id}/>{GAMES[id].name}</button>)}</div>
         <div className="lounge-go">
           <p>Ghép bạn với người đang chờ. Chưa có ai thì mở phòng công khai để người khác vào.</p>
-          <a className="lounge-link" href="#/bang-xep-hang">Bảng xếp hạng</a>
+          <a className="lounge-link" href="/bang-xep-hang">Bảng xếp hạng</a>
           <button className="lounge-find" disabled={busy} onClick={() => run(() => quickRoom(game))}>{busy ? 'Đang vào…' : 'Tìm trận'}</button>
         </div>
       </div>

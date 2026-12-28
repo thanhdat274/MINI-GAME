@@ -29,7 +29,7 @@ export const GAMES = {
   tug: { name: 'Kéo co', icon: '🪢', path: 'keo-co' },
   daily: { name: 'Thử thách ngày', icon: '📅', path: 'thu-thach' }
 }
-export const roomLink = (game, code) => `#/${GAMES[game].path}?${game === 'chain' ? 'room' : 'phong'}=${code}`
+export const roomLink = (game, code) => `/${GAMES[game].path}?${game === 'chain' ? 'room' : 'phong'}=${code}`
 
 // Mỗi dòng: { src, res: -1|0|1, online }
 const count = test => rows => rows.filter(test).length

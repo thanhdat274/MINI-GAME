@@ -11,6 +11,12 @@ const db=require('./backend/server').db
 const errors=[]
 const button=(p,s)=>p.locator('.guess button:visible').filter({hasText:s}).first()
 const click=(p,s)=>button(p,s).tap()
+// Chọn chế độ ở màn hình bắt đầu rồi mới vào chơi.
+const enter=async(p,mode,label)=>{
+  await p.locator('.game-entry .entry-choices button').filter({hasText:mode}).tap()
+  await p.locator('.game-entry button.primary').filter({hasText:label}).tap()
+}
+const show=p=>enter(p,'Gameshow','Vào Gameshow')
 const back=p=>click(p,'Chọn trò')
 const see=(p,s)=>p.locator('.gs').getByText(s).first().waitFor()
 async function fit(p){
@@ -37,7 +43,7 @@ async function solo(p){
     localStorage[key]=JSON.stringify({...JSON.parse(localStorage[key]),coins:500})
   })
   await p.reload()
-  await click(p,'Gameshow')
+  await show(p)
   await see(p,/Ngày 1.*Đã nhận/)
   await click(p,'Túi đồ')
   await fit(p)
@@ -125,7 +131,7 @@ async function solo(p){
     await see(p,'Tuyệt lắm')
   }
   await p.reload()
-  await click(p,'Gameshow')
+  await show(p)
   await see(p,'Thánh Đoán')
   assert.equal((await profile(p)).solved,41)
   await click(p,'Túi đồ')
@@ -137,9 +143,8 @@ async function solo(p){
   await p.locator('.gs .gs-hot').waitFor({timeout:32000})
   await see(p,'Suýt nữa')
   assert.equal((await profile(p)).combo,0)
-  await click(p,'Đoán từ')
-  await click(p,'Đua 90s')
-  await click(p,'Bắt đầu đua')
+  await click(p,'Đổi chế độ')
+  await enter(p,'Đua 90s','Bắt đầu chơi')
   for(let i=0;i<17;i++)await click(p,'Bỏ qua')
   await p.locator('.guess-blitz-bar .urgent').waitFor()
   await p.getByText(/Bạn đoán đúng/).first().waitFor({timeout:8000})
@@ -155,8 +160,8 @@ async function main(){
     p.on('pageerror',e=>errors.push(e.message))
     p.setDefaultTimeout(6000)
     await p.addInitScript(n=>localStorage.setItem('cvGuest','Tester'+n),i)
-    await p.goto('http://127.0.0.1:'+server.address().port+'/#/doan-tu')
-    await click(p,'Gameshow')
+    await p.goto('http://127.0.0.1:'+server.address().port+'/doan-tu')
+    await show(p)
     return p
   }
   try{
@@ -223,7 +228,7 @@ async function online(page){
   }
   assert.deepEqual(room().passes,Array(8).fill(1))
   await a.reload()
-  await click(a,'Gameshow')
+  await show(a)
   await click(a,'Phòng online')
   assert.equal(await a.getByPlaceholder('Mã phòng 8 số').inputValue(),code)
   await click(a,'Vào phòng')

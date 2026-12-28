@@ -8,10 +8,10 @@ import { Arena, PullButton, teams, tones, track, useFit, words } from './parts'
 import { beatAt, levels } from './rules.mjs'
 import { TEAM, WAIT, fill, hitName, replay, streakOf, tap } from './online.mjs'
 
-export const inviteCode = () => location.hash.match(/^#\/keo-co\?phong=(\d{6})$/)?.[1]
+export const inviteCode = () => (location.pathname+location.search).match(/^\/keo-co\?phong=(\d{6})$/)?.[1]
 export const hasSeat = () => Boolean(seatOf('tug'))
-// Không tạo sự kiện hashchange, nếu không cả trang trò chơi sẽ dựng lại.
-const clearLink = () => history.replaceState(null, '', '#/keo-co')
+// Không tạo sự kiện popstate, nếu không cả trang trò chơi sẽ dựng lại.
+const clearLink = () => history.replaceState(null, '', '/keo-co')
 
 export default function Online({ sound, back }) {
   const [seat, setSeat] = useState(() => seatOf('tug'))

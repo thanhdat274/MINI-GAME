@@ -180,14 +180,14 @@ export default function ShipGame({player}) {
     const code = inviteCode()
     if (!code) return
     if (!seat) return act('join',{code})
-    history.replaceState(null,'','#/ban-tau')
+    history.replaceState(null,'','/ban-tau')
     if (seat.code!==code) setError('Bạn đang ở phòng khác. Hãy rời phòng này rồi mở lại link mời.')
   })
   useEffect(()=>{
     accept()
     const open = () => accept()
-    window.addEventListener('hashchange',open)
-    return ()=>window.removeEventListener('hashchange',open)
+    window.addEventListener('popstate',open)
+    return ()=>window.removeEventListener('popstate',open)
   },[])
 
   async function act(action,body) {
@@ -210,7 +210,7 @@ export default function ShipGame({player}) {
         const auth = {code:state.code,token:state.token}
         if (computer) state = await shipRequest('bot',{...auth,level:body.level})
         try { sessionStorage.setItem(key,JSON.stringify(auth)) } catch {}
-        if (inviteCode()) history.replaceState(null,'','#/ban-tau')
+        if (inviteCode()) history.replaceState(null,'','/ban-tau')
         setSeat(auth)
         receive(state)
       }

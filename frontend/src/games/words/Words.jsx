@@ -1,3 +1,4 @@
+import { goTo } from '../../navigation.js'
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react'
 import BackToLibrary from '../../BackToLibrary'
 import SoundButton from '../../SoundButton'
@@ -151,7 +152,7 @@ export default function Words({player}) {
           {[15,30,60].map(n=><button key={n} aria-pressed={n===limit} onClick={()=>setLimit(n)}>{n} giây</button>)}
         </div>
         <p>🏆 Kỷ lục trên máy · {best ? best+' từ' : 'Chưa có'}</p>
-        <button className="primary" style={{marginBottom:14}} onClick={()=>{location.hash='#/noi-tu?lang=vi'}}>Phòng online · Tạo / nhập mã</button>
+        <button className="primary" style={{marginBottom:14}} onClick={()=>{goTo('/noi-tu?lang=vi')}}>Phòng online · Tạo / nhập mã</button>
         <Ranking language="vi"/>
       </> : <>
         <div className="word-players">{names.map((name,i)=>

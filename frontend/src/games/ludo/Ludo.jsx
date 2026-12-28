@@ -145,8 +145,8 @@ export default function Ludo({ player, initialMode = '2d' }) {
       setInvite(code)
       setOnline(true)
     }
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    window.addEventListener('popstate', onHash)
+    return () => window.removeEventListener('popstate', onHash)
   }, [])
 
   if (online) {

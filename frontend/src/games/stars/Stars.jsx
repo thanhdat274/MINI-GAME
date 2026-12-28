@@ -67,7 +67,7 @@ export default function Stars({player}){
   </StartScreen>
   return <main className="star-game">
     <section>
-      <h1>Gộp sao <span>2048</span></h1>
+      <h1>2048</h1>
       <p>Vuốt để gộp hai số giống nhau. Tạo ô <b>2048</b> để thắng!</p>
       <div className="star-stats" aria-live="polite">
         <div>Điểm<b>{score}</b></div><div>Kỷ lục<b>{best}</b></div><div>Lượt<b>{moves}</b></div>

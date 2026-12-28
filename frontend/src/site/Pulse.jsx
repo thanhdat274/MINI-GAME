@@ -1,3 +1,4 @@
+import { goTo } from '../navigation.js'
 import React, { useEffect, useState } from 'react'
 import { GAMES } from '../progress.mjs'
 import { enterRoom, readLink } from '../rooms'
@@ -31,7 +32,7 @@ export default function Pulse({ section }) {
     const [game, code] = readLink(path)
     try {
       if (game) await enterRoom(game, code)
-      else location.hash = path
+      else goTo(path)
       drop(id)
     } catch (err) { setError(errorText(err)) }
   }
@@ -41,8 +42,8 @@ export default function Pulse({ section }) {
       <p><b>{invite.name}</b> rủ bạn chơi {invite.title}</p>
       <button className="primary" onClick={() => accept(invite)}>Vào chơi</button><button onClick={() => drop(invite.id)}>Bỏ qua</button>
     </div>)}
-    {news.asks.length > 0 && section !== 'ban-be' && <div><p><b>{news.asks[0].name}</b> muốn kết bạn</p><a className="site-button" href="#/ban-be">Xem</a></div>}
+    {news.asks.length > 0 && section !== 'ban-be' && <div><p><b>{news.asks[0].name}</b> muốn kết bạn</p><a className="site-button" href="/ban-be">Xem</a></div>}
     {error && <div><p role="alert">{error}</p></div>}
-    {party && section !== 'dem-hoi' && <a className="site-button" href="#/dem-hoi">🎪 Về Đêm hội</a>}
+    {party && section !== 'dem-hoi' && <a className="site-button" href="/dem-hoi">🎪 Về Đêm hội</a>}
   </div>
 }

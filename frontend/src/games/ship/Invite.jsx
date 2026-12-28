@@ -2,8 +2,8 @@ import React, { useState } from 'react'
 import { qr } from './qr.mjs'
 import AskFriends from '../../site/AskFriends'
 
-export const inviteCode = () => location.hash.match(/^#\/ban-tau\?phong=(\d{6})$/)?.[1]
-const linkTo = (path,code) => location.origin+location.pathname+'#/'+path+'?phong='+code
+export const inviteCode = () => (location.pathname+location.search).match(/^\/ban-tau\?phong=(\d{6})$/)?.[1]
+const linkTo = (path,code) => location.origin+'/'+path+'?phong='+code
 
 // The clipboard API needs https, so pages on the local network use the older command.
 async function copy(text) {

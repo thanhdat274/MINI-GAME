@@ -134,8 +134,8 @@ function People({ data }) {
     <div className="pf-tabs" role="group" aria-label="Danh sách">
       <button aria-pressed={!fans} onClick={() => setFans(false)}>Bạn bè {data.friends}</button><button aria-pressed={fans} onClick={() => setFans(true)}>Lượt thích {data.likes}</button></div>
     {error ? <p role="alert">{error}</p> : !list ? <p role="status">Đang tải…</p> : !list.length ? <p>{fans ? 'Chưa có lượt thích.' : 'Chưa có bạn bè.'}</p>
-      : <ul className="pf-people">{list.map(p => <li key={p.code}><a href={'#/ho-so/' + p.code}><Avatar value={p.avatar} code={p.code} small/><b>{p.name}</b><small>{p.online ? 'Đang online' : ''}</small></a></li>)}</ul>}
-    {data.mine && <a className="site-button" href="#/ban-be">Tìm và quản lý bạn bè</a>}
+      : <ul className="pf-people">{list.map(p => <li key={p.code}><a href={'/ho-so/' + p.code}><Avatar value={p.avatar} code={p.code} small/><b>{p.name}</b><small>{p.online ? 'Đang online' : ''}</small></a></li>)}</ul>}
+    {data.mine && <a className="site-button" href="/ban-be">Tìm và quản lý bạn bè</a>}
   </section>
 }
 

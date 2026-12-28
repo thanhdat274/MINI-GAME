@@ -1,0 +1,378 @@
+import React,{useEffect,useRef,useState} from 'react'
+import {post,errorText} from '../site'
+import qrcode from 'qrcode-generator'
+import './prism.css'
+import {practice,update,levels} from './prismBot.mjs'
+import {open as alwaysOpen,switchMode,values,TARGET} from './prismRules.mjs'
+import StartScreen,{Choices} from '../StartScreen'
+
+const paints=['#c82348','#1d5fd6','#047857','#f2b90c']
+const colorNames=['Đỏ','Xanh dương','Xanh lá','Vàng']
+const symbols='♥◆♣☀'
+const modeNames={standard:'Luật chuẩn',friends:'Chơi với bạn bè'}
+const scoringNames={win:'Tới '+TARGET+' điểm',low:'Ít điểm nhất thắng',single:'Một ván'}
+const options={limit:'Số ghế',seconds:'Giây mỗi lượt',cards:'Bài mỗi người',scoring:'Tính điểm'}
+const toggles={
+  stack:['Cộng dồn','Bị +2 thì chồng +2, bị +4 thì chồng +4 để đẩy cả tổng cho người sau.'],
+  mix:['Chồng lẫn +2 và +4','Chồng được cả hai loại lên nhau. Cần bật Cộng dồn.'],
+  seven:['Lá 7 đổi bài','Đánh 7 thì đổi cả bài trên tay với một người bạn chọn.'],
+  zero:['Lá 0 chuyền bài','Đánh 0 thì cả bàn chuyền bài cho người kế tiếp theo chiều đang chơi.'],
+  jump:['Chen ngang','Có lá giống hệt cả màu lẫn ký hiệu thì đánh ngay khi chưa tới lượt, rồi chơi tiếp từ bạn.'],
+  untilPlayable:['Rút tới khi đánh được','Không đánh thì rút liên tục đến khi gặp lá hợp lệ.'],
+  force:['Bắt buộc đánh','Có lá hợp lệ thì phải đánh, không được chọn rút.'],
+  replay:['Đánh lá vừa rút','Lá vừa rút hợp lệ thì được đánh ngay, hoặc giữ lại.'],
+  dispute:['Thách đấu +4','Người đánh +4 còn lá cùng màu thì họ rút 4. Đoán sai thì bạn rút 6. Tắt thì +4 đánh lúc nào cũng được.'],
+  shout:['Hô UNO','Quên hô mà bị bắt trước khi người sau bắt đầu lượt thì rút 2 lá.'],
+  numberOut:['Không về bằng lá chức năng','Lá cuối cùng phải là lá số.']
+}
+const Card=React.forwardRef(function Card({x,color,i=0,...props},ref){
+  const mark=x.slice(1)
+  const wild=x[0]==='w'
+  const tone=wild?color:x[0]
+  const known=tone!==undefined&&tone!==null
+  const pip=known?symbols[tone]:'✦'
+  const label=(mark==='★'?'Đổi màu':mark==='↶'?'Đảo chiều':mark==='⊘'?'Cấm lượt':mark)+(known?' '+colorNames[tone].toLowerCase():'')
+  return <button ref={ref} aria-label={label} className={['ps-card',mark.length>1?'ps-plus':'',wild?'ps-wild':'',tone==='3'?'ps-yellow':''].filter(Boolean).join(' ')}
+    style={{'--paint':known?paints[tone]:'#17152c',animationDelay:Math.min(i,8)*45+'ms'}} {...props}>
+    <small className="ps-pip" aria-hidden="true">{pip}</small>
+    <span className="ps-val" aria-hidden="true">{mark}</span>
+    <small className="ps-pip ps-pip-br" aria-hidden="true">{pip}</small>
+  </button>
+})
+// Bảng luật dùng chung cho màn hình bắt đầu (đấu máy) và phòng online.
+function RulePanel({mode,rules,seats=2,local,onMode,onChange}){
+  const custom=mode==='friends'
+  const shown=v=>v==='single'&&!custom
+  return <>
+    <div className="ps-actions" role="group" aria-label="Chế độ luật">
+      {Object.entries(modeNames).map(([id,label])=><button type="button" key={id} aria-pressed={mode===id}
+        className={mode===id?'ps-go':''} onClick={()=>onMode(id)}>{label}</button>)}
+    </div>
+    <p className="ps-hint">{custom?'Bật tắt từng luật nhà bên dưới.':'Theo tờ luật chính thức của Mattel: 108 lá, chia 7 lá, không cộng dồn.'}</p>
+    <div className="ps-opts">{Object.keys(options).map(k=><label key={k}><span>{local&&k==='limit'?'Số đối thủ':options[k]}</span>
+      <select name={k} className={k==='limit'?'ps-select ps-select-grid':'ps-select'} disabled={!custom&&!alwaysOpen.includes(k)}
+        value={rules[k]} onChange={e=>onChange(k,k==='scoring'?e.target.value:+e.target.value)}>
+        {values[k].filter(v=>!shown(v)&&(k!=='limit'||v>=seats)).map(v=><option key={v} value={v}>
+          {k==='scoring'?scoringNames[v]:k==='seconds'?v+'s':k==='cards'?v+' lá':local?v-1+' máy':v}</option>)}
+      </select></label>)}</div>
+    {custom&&<div className="ps-toggles">{Object.entries(toggles).map(([k,[name,note]])=><label key={k}>
+      <input type="checkbox" disabled={k==='mix'&&!rules.stack||k==='replay'&&rules.untilPlayable} checked={k==='mix'?rules.mix&&rules.stack:k==='replay'?rules.replay||rules.untilPlayable:rules[k]}
+        onChange={e=>onChange(k,e.target.checked)}/>
+      <span><b>{name}</b> · {note}</span></label>)}</div>}
+  </>
+}
+function Scores({r}){
+  const order=r.players.map((p,i)=>({...p,i,left:r.result?.left[i]})).sort((a,b)=>r.rules.scoring==='low'?a.score-b.score:b.score-a.score)
+  return <div className="ps-scores"><table>
+    <thead><tr><th>Người chơi</th>{r.result&&<th>Bài còn lại</th>}<th>Tổng điểm</th></tr></thead>
+    <tbody>{order.map(p=><tr key={p.i} className={p.i===r.me?'me':undefined}>
+      <td>{p.name}{p.i===r.me&&!r.local?' (bạn)':''}</td>{r.result&&<td>{p.left??'–'}</td>}<td>{p.score}</td></tr>)}</tbody>
+  </table></div>
+}
+function RoomInvite({code}){
+  const target=new URL('/UNO',location.origin)
+  target.searchParams.set('phong',code)
+  const loopback=/^(localhost|127\.|\[::1\])/.test(target.hostname)
+  const local=/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.local$/.test(target.hostname)
+  const src=React.useMemo(()=>{
+    const qr=qrcode(0,'M')
+    qr.addData(target.href)
+    qr.make()
+    const scale=12,size=qr.getModuleCount()
+    const canvas=document.createElement('canvas')
+    canvas.width=canvas.height=(size+8)*scale
+    const ctx=canvas.getContext('2d')
+    ctx.fillStyle='white'
+    ctx.fillRect(0,0,canvas.width,canvas.height)
+    ctx.fillStyle='black'
+    for(let y=0;y<size;y++) for(let x=0;x<size;x++){
+      if(qr.isDark(y,x)) ctx.fillRect((x+4)*scale,(y+4)*scale,scale,scale)
+    }
+    return canvas.toDataURL()
+  },[target.href])
+  return <div className="ps-invite">
+    {!loopback&&<img src={src} alt="Quét QR để vào thẳng phòng"/>}
+    <div>
+      <input className="ps-code" aria-label="Mã mời bạn" readOnly value={code} onFocus={e=>e.target.select()}/>
+      {!loopback&&<a href={src} download={'Phong-'+code+'.png'}>Tải QR</a>}
+    </div>
+    <p className="ps-hint">{loopback?'Mở game bằng địa chỉ LAN hoặc tên miền để tạo QR cho thiết bị khác.':local?'Quét để vào thẳng phòng trên cùng mạng LAN.':'Quét QR để vào thẳng phòng. Chỉ gửi ảnh cho người bạn muốn mời.'}</p>
+  </div>
+}
+export default function Prism({player}){
+  const key='prism:'+JSON.stringify([player.type,player.name])
+  const invite=new URLSearchParams(location.search).get('phong')?.match(/^\d{6}$/)?.[0]
+  const [code,setCode]=useState(invite||'')
+  const [seat,setSeat]=useState(()=>invite?null:JSON.parse(sessionStorage.getItem(key)||'null'))
+  const [room,setRoom]=useState(null)
+  const [rooms,setRooms]=useState([])
+  const [error,setError]=useState('')
+  const [busy,setBusy]=useState(false)
+  // Có link mời hoặc đang giữ ghế thì vào thẳng phòng, bỏ qua màn hình bắt đầu.
+  const [entered,setEntered]=useState(()=>!!invite||!!seat)
+  const [versus,setVersus]=useState('bot')
+  const [setup,setSetup]=useState(()=>{
+    const first=practice()
+    first.rules.limit=4
+    return first
+  })
+  const seq=useRef(0)
+  const local=useRef(null)
+  function sit(next){
+    if(next) sessionStorage.setItem(key,JSON.stringify(next))
+    else sessionStorage.removeItem(key)
+    history.replaceState(null,'','/UNO')
+    setSeat(next)
+    if(!next) setRoom(null)
+  }
+  useEffect(()=>{
+    if(seat?.local){
+      const timer=setInterval(()=>{
+        if(local.current?.phase==='play') setRoom(update(local.current,'tick'))
+      },200)
+      return ()=>clearInterval(timer)
+    }
+    if(!seat&&!entered) return
+    let done=false,timer
+    async function sync(){
+      const id=seq.current
+      try{
+        const data=await post(seat?'prism/state':'prism/list',seat)
+        if(!done && id===seq.current){
+          if(seat) setRoom(data)
+          else setRooms(data.rooms)
+          setError(old=>old.startsWith('Không kết nối')?'':old)
+        }
+      }catch(e){
+        if(!done && id===seq.current){
+          if(seat && [403,404].includes(e.status)) sit(null)
+          setError(errorText(e))
+        }
+      }
+      if(!done) timer=setTimeout(sync,seat?650:4000)
+    }
+    sync()
+    return ()=>{done=true;clearTimeout(timer)}
+  },[seat,entered])
+  async function act(action,body={}){
+    if(busy) return
+    ++seq.current
+    if(local.current){
+      if(action==='leave'){
+        local.current=null
+        setSeat(null)
+        setRoom(null)
+        setEntered(false)
+      }else setRoom(update(local.current,action,body))
+      return
+    }
+    setBusy(true)
+    setError('')
+    try{
+      const data=await post('prism/'+action,{...seat,version:room?.version,match:room?.match,...body})
+      if(action==='leave') sit(null)
+      else{
+        if(!seat) sit({code:data.code,token:data.token})
+        setRoom(data)
+      }
+    }catch(e){setError(errorText(e))}
+    finally{++seq.current;setBusy(false)}
+  }
+  const joined=useRef(false)
+  useEffect(()=>{
+    if(!invite||joined.current) return
+    joined.current=true
+    act('join',{code:invite})
+  },[invite])
+  const r=room,playing=r?.phase==='play',mine=playing&&r.me===r.turn
+  const [copied,setCopied]=useState(false)
+  useEffect(()=>{
+    if(!copied) return
+    const timer=setTimeout(()=>setCopied(false),2000)
+    return ()=>clearTimeout(timer)
+  },[copied])
+  async function copyCode(){
+    try{
+      await navigator.clipboard.writeText(r.code)
+      setCopied(true)
+    }catch{
+      window.prompt('Sao chép mã phòng',r.code)
+    }
+  }
+  const [choice,setChoice]=useState(null)
+  const choosing=playing&&choice&&choice.match===r.match&&choice.turn===r.until&&r.hand.includes(choice.card)
+  const lastCard=useRef(null)
+  useEffect(()=>{
+    if(room?.drawnIndex>=0) lastCard.current?.scrollIntoView({block:'nearest',inline:'center'})
+  },[room?.drawnIndex])
+  function play(card){
+    const kind=card[0]==='w'?'color':card.slice(1)==='7'&&r.rules.seven&&r.hand.length>1?'target':null
+    if(kind) setChoice({card,kind,match:r.match,turn:r.until})
+    else act('play',{card})
+  }
+  function finish(body){
+    setChoice(null)
+    act('play',{card:choice.card,...body})
+  }
+  const change=(k,v)=>act('rules',{rules:{...r.rules,[k]:v}})
+  const bots=r?.botCount??0
+  const humans=(r?.players.length??0)-bots
+  const setBots=(count,level=r.level)=>act('bots',{count,level})
+  const secsLeft=playing?Math.max(0,Math.ceil((r.until-r.now)/1000)):0
+  const host=r?.me===0
+  function begin(){
+    if(versus==='online') return setEntered(true)
+    local.current=structuredClone(setup)
+    setError('')
+    setSeat({local:true})
+    setRoom(update(local.current,'start'))
+    setEntered(true)
+  }
+  function leave(){
+    if((playing||r.phase==='round')&&!window.confirm('Đang chơi dở. Bỏ trận này?')) return
+    act('leave')
+  }
+  if(!entered) return <StartScreen path="UNO" start={begin} label={versus==='online'?'🌐 Vào sảnh online':undefined}>
+    <Choices title="Chế độ chơi" value={versus} onChange={setVersus} options={[['bot','🤖 Đấu máy','1–19 máy'],['online','🌐 Chơi online','Có thể thêm máy, tối đa 20 ghế']]}/>
+    {versus==='bot'?<>
+      <Choices title="Độ khó" value={setup.level} onChange={level=>setSetup({...setup,level})} options={levels.map((name,i)=>[i,name])}/>
+      <div className="ps ps-setup"><RulePanel local mode={setup.mode} rules={setup.rules}
+        onMode={mode=>{const next={...setup};switchMode(next,mode);setSetup(next)}}
+        onChange={(k,v)=>setSetup({...setup,rules:{...setup.rules,[k]:v}})}/></div>
+    </>:<p>Chủ phòng chọn luật chuẩn hoặc bật tắt từng luật trong phòng.</p>}
+  </StartScreen>
+  return <main className={playing?(mine?'ps ps-live ps-mine':'ps ps-live'):'ps'}>
+    <div className="ps-row">
+      <div className="ps-brand">
+        <strong>✦ UNO</strong>
+        {r?<span className="ps-chip">{r.local?'Đấu máy · '+levels[r.level]+' · '+modeNames[r.mode]:(r.public?'Công khai':'Riêng tư')+' · '+r.code}</span>:<span className="ps-chip">Sảnh online · 2–20 người</span>}
+      </div>
+      {r&&<div className="ps-bar-actions">
+        {playing&&<span className="ps-total">Bài bạn · {r.hand.length}</span>}
+        <button className="ps-leave" disabled={busy} onClick={leave}>{r.local?'⚙ Đổi chế độ':'Rời phòng'}</button>
+      </div>}
+      {!seat&&<button className="ps-leave" disabled={busy} onClick={()=>setEntered(false)}>⚙ Đổi chế độ</button>}
+    </div>
+    {error&&<p className="ps-alert" role="alert">{error}</p>}
+    {!seat?<div className="ps-grid">
+      <section className="ps-panel"><h2>Mở bàn mới</h2>
+        <p>Ghép màu hoặc ký hiệu. Ai hết bài trước sẽ thắng.</p>
+        <div className="ps-actions"><button disabled={busy} onClick={()=>act('create',{public:true})}>Tạo phòng công khai</button>
+        <button disabled={busy} onClick={()=>act('create')}>Tạo phòng riêng</button></div>
+        <p className="ps-hint">Nhập mã 6 chữ số để vào phòng riêng.</p>
+        <form className="ps-join" onSubmit={e=>{e.preventDefault();act('join',{code})}}>
+          <input placeholder="Mã 6 số" aria-label="Mã phòng" inputMode="numeric" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))}/>
+          <button disabled={busy||code.length!==6}>Vào phòng</button>
+        </form>
+      </section>
+      <section className="ps-panel"><h2>Phòng đang chờ</h2>
+        {!rooms.length&&<p className="ps-hint">Chưa có phòng công khai còn ghế.</p>}
+        {rooms.map(x=><button className="ps-list" key={x.code} disabled={busy} onClick={()=>act('join',{code:x.code})}>{x.host} · {x.n}/{x.capacity} · Vào →</button>)}
+      </section>
+    </div>:!r?<p className="ps-loading">Đang nối lại phòng…</p>:<>
+      {!playing&&(r.winner||r.result)&&<section className="ps-panel ps-result">
+        <h2 className="ps-winner">🏆 {r.winner?r.winner+' thắng '+(r.rules.scoring==='single'?'ván này':'cả trận')+'!':r.result.winner+' hết bài, thắng ván '+r.round}</h2>
+        {r.result&&<p>{r.last}. {r.rules.scoring==='low'?'Ai cũng cộng điểm bài còn trên tay. Có người chạm '+TARGET+' thì ít điểm nhất thắng.':r.result.winner+' được '+r.result.gained+' điểm.'}</p>}
+        {r.result&&<Scores r={r}/>}
+        {r.local?<button className="ps-go ps-practice" onClick={()=>act('start')}>{r.winner?'Chơi lại':'Ván tiếp theo'}</button>
+          :r.phase==='round'&&(host?<div className="ps-actions">
+            <button className="ps-go" disabled={busy} onClick={()=>act('start')}>Ván tiếp theo</button>
+            <button disabled={busy} onClick={()=>window.confirm('Dừng trận và về phòng chờ?')&&act('finish')}>Dừng trận</button>
+          </div>:<p className="ps-wait">Chờ chủ phòng chia ván tiếp theo</p>)}
+      </section>}
+      {(playing||!r.local&&r.phase==='lobby')&&<div className={r.players.length>8?'ps-people ps-many':'ps-people'} style={{'--seats':Math.min(5,r.players.length)}}>
+        {r.players.map((p,i)=>{
+          const active=playing&&r.turn===i
+          const isMe=playing&&i===r.me
+          const cls=[active?'active':'',isMe?'me':'',playing&&p.count===1?'uno':''].filter(Boolean).join(' ')
+          return <span key={i} className={cls||undefined} aria-current={active?'step':undefined} title={p.name}>
+            {playing&&<small>{active?'▶':''}{i+1}</small>}
+            <em>{isMe?'Bạn':p.name}</em>
+            {playing?<b aria-label={p.count+' lá'}>{p.count}</b>:i===0?' ♛':''}
+          </span>
+        })}
+      </div>}
+      {!playing?!r.local&&r.phase==='lobby'&&<div className="ps-grid">
+        <section className="ps-panel"><h2>Mời bạn · {r.players.length}/{r.rules.limit}</h2>
+          <RoomInvite code={r.code}/>
+          <div className="ps-bots">
+            <b>{humans} người · {bots} máy · {r.rules.limit-r.players.length} ghế trống</b>
+            {r.me===0?<fieldset disabled={busy}>
+              <div className="ps-actions">
+                <button disabled={r.players.length>=r.rules.limit} onClick={()=>setBots(bots+1)}>+ Thêm máy</button>
+                <button disabled={!bots} onClick={()=>setBots(bots-1)}>− Bớt máy</button>
+              </div>
+              <div className="ps-opts">
+                <label>Số máy<select className="ps-select" value={bots} onChange={e=>setBots(Number(e.target.value))}>
+                  {Array.from({length:r.rules.limit-humans+1},(_,i)=><option key={i} value={i}>{i}</option>)}
+                </select></label>
+                <label>Độ khó<select className="ps-select" value={r.level} onChange={e=>setBots(bots,Number(e.target.value))}>
+                  {levels.map((name,i)=><option key={name} value={i}>{name}</option>)}
+                </select></label>
+              </div>
+            </fieldset>:bots>0&&<p className="ps-hint">Độ khó của máy · {levels[r.level]}</p>}
+          </div>
+          <div className="ps-actions"><button onClick={copyCode} aria-live="polite">{copied?'✓ Đã chép mã':'Chép mã'}</button>
+          {r.me===0?<button className="ps-go" disabled={busy||r.players.length<2} onClick={()=>act('start')}>Bắt đầu</button>:<span className="ps-wait">Chờ chủ phòng</span>}</div>
+          {r.players.length<2&&<p className="ps-hint">Mời bạn hoặc thêm máy để bắt đầu.</p>}
+        </section>
+        <section className="ps-panel"><h2>Luật của bàn</h2>
+          {!host&&<p className="ps-hint">Chỉ chủ phòng đổi được luật.</p>}
+          <fieldset disabled={busy||!host}>
+            <RulePanel mode={r.mode} rules={r.rules} seats={r.players.length} onMode={mode=>act('mode',{mode})} onChange={change}/>
+          </fieldset>
+        </section>
+      </div>:<>
+        <section className="ps-table" style={{'--active-paint':r.color===null?'#7434c7':paints[r.color]}} aria-label="Bàn bài">
+          <div className="ps-piles">
+            <button className={r.debt?'ps-draw ps-draw-debt':'ps-draw'} disabled={!r.canDraw||busy} onClick={()=>act('draw')}>
+              <span className="ps-draw-mark" aria-hidden="true">✦</span>
+              <span>{r.drawnIndex>=0?'Giữ lá':'Rút '+(r.debt||1)}</span>
+            </button>
+            <div className="ps-discard">
+              <Card key={r.match+':'+r.pileLength} x={r.top} color={r.color} disabled/>
+            </div>
+          </div>
+          <div className="ps-turn">
+            <div className="ps-turn-top">
+              <b>{r.dir===1?'↻':'↺'} {mine?'Lượt bạn':'Lượt '+(r.turn+1)+' · '+r.players[r.turn].name} · {secsLeft}s</b>
+            </div>
+            <p>{r.drawnIndex>=0?'Đánh lá vừa rút hoặc giữ lại':r.noticeUntil>r.now?r.notice:r.last}</p>
+            <div className="ps-color">Màu đang chơi: <b>{r.color===null?'chờ chọn':symbols[r.color]+' '+colorNames[r.color]}</b></div>
+            {!!r.debt&&<div className="ps-debt" role="status">{r.rules.stack?'Chồng hoặc rút ':r.canChallenge?'Thách đấu hoặc rút ':'Rút '}{r.debt} lá</div>}
+          </div>
+          {r.canChallenge&&<button className="ps-decision" disabled={busy} onClick={()=>act('challenge')}>Thách đấu +4</button>}
+          {r.catchSeats.map(i=><button key={i} className="ps-decision" disabled={busy} onClick={()=>act('catch',{seat:i})}>Bắt lỗi {r.players[i].name} quên hô UNO</button>)}
+          {r.canShout&&<button className="ps-go ps-call" disabled={busy} onClick={()=>act('shout')}>
+            {r.mustShout?'Quên hô! Hô UNO ngay':'Hô UNO!'}
+          </button>}
+          {r.reveal&&<div className="ps-reveal" role="status"><b>Bài của {r.reveal.name}</b>
+            <div>{r.reveal.hand.map((x,i)=><Card key={i} x={x} disabled/>)}</div></div>}
+          {(r.chooseColor||choosing)&&<div className="ps-picker" role="dialog" aria-modal="true" aria-label={choosing&&choice.kind==='target'?'Chọn người đổi bài':'Chọn màu'}>
+            <div>{choosing&&choice.kind==='target'?<><b>Đổi bài với ai?</b>
+              <div className="ps-targets">{r.players.map((p,i)=>i!==r.me&&<button key={i} onClick={()=>finish({target:i})}>{p.name} · {p.count} lá</button>)}</div></>
+              :<><b>{choosing?'Chọn màu tiếp theo':'Lá mở đầu là ★, bạn chọn màu'}</b>
+              {choosing&&choice.card==='w+4'&&r.rules.dispute&&r.matchesColor&&<p>Bạn còn lá cùng màu. Đánh +4 lúc này là sai luật, bị thách đấu thì bạn rút 4 lá.</p>}
+              <div>{paints.map((paint,color)=><button key={paint} style={{background:paint,color:color===3?'#21163d':'#fff'}} aria-label={colorNames[color]}
+                onClick={()=>choosing?finish({color}):act('color',{color})}>{symbols[color]}</button>)}</div></>}
+              {choosing&&<button onClick={()=>setChoice(null)}>Hủy</button>}
+            </div>
+          </div>}
+        </section>
+        <section className="ps-dock" aria-label="Bài của bạn">
+          <div className="ps-dock-head">
+            <span>Bài của bạn · {r.hand.length} lá</span>
+            <span className="ps-dock-hint">{r.canShout?'Nhớ hô UNO trước khi đánh lá áp chót':mine?'Chọn lá sáng viền để đánh':r.playable.includes(true)?'Có thể chen ngang!':'Đang chờ tới lượt…'}</span>
+          </div>
+          <div className="ps-hand" key={r.match}>{r.hand.map((x,i)=><Card key={i} ref={i===r.drawnIndex?lastCard:null} x={x} i={i} disabled={busy||!r.playable[i]} onClick={()=>play(x)}/>)}</div>
+        </section>
+      </>}
+    </>}
+    {r&&<details className="ps-rules"><summary>Điểm và luật của bàn</summary>
+      {playing&&<><p>Ván {r.round} · {r.players[r.dealer]?.name} chia bài · {scoringNames[r.rules.scoring]}</p>{r.rules.scoring!=='single'&&<Scores r={r}/>}</>}
+      <p><b>{modeNames[r.mode]}</b> · {r.rules.cards} lá mỗi người{r.players.length>10?' · trộn thêm bộ bài vì đông hơn 10 người':''}</p>
+      {Object.entries(toggles).map(([k,[name,note]])=>r.rules[k]&&(k!=='mix'||r.rules.stack)&&<p key={k}><b>{name}</b> · {note}</p>)}
+      {!r.local&&<p>Mở lại trò chơi trong cùng thẻ để nối lại. Sau 60 giây mất kết nối, ghế được giải phóng.</p>}
+    </details>}
+  </main>
+}

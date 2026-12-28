@@ -5,7 +5,7 @@ import Invite from '../ship/Invite'
 import Board from './Board'
 import { simulateShot, winner } from './rules.mjs'
 
-export const inviteCode = () => location.hash.match(/^#\/ban-bi\?phong=(\d{6})$/)?.[1]
+export const inviteCode = () => (location.pathname+location.search).match(/^\/ban-bi\?phong=(\d{6})$/)?.[1]
 export const hasSeat = () => Boolean(seatOf('marbles'))
 const POLL = 850
 const EMOTES = [
@@ -141,7 +141,7 @@ export default function Room({ sound, skin, quick }) {
       if (quick && !seat) act('quick', { skin })
       return
     }
-    history.replaceState(null, '', '#/ban-bi')
+    history.replaceState(null, '', '/ban-bi')
     if (!seat) act('join', { code: invited, skin })
     else if (seat.code !== invited) setError('Bạn đang ở phòng ' + seat.code + '. Hãy rời phòng này rồi mở lại link mời.')
   }, [])

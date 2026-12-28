@@ -1,5 +1,5 @@
 const http = require('node:http')
-const db = require('./db').open()
+const db = require('./core/db').open()
 const port = Number(process.env.PORT || 3001)
 const server = http.createServer(require('./request')(db))
 

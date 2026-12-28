@@ -59,7 +59,7 @@ export default function Account({ member, nick, onChange, close }) {
     <h2 id="title">{member ? nick : 'Tài khoản'}</h2>
     {member ? <>
       {nick !== member && <p>Tên đăng nhập: <b>{member}</b></p>}
-      <a className="account-profile" href="#/ho-so" onClick={close}>Trang cá nhân</a>
+      <a className="account-profile" href="/ho-so" onClick={close}>Trang cá nhân</a>
       {info?.linked ? <>
         <p role="status">✓ Đã liên kết Google. {info.password ? 'Bạn đăng nhập được bằng Google hoặc mật khẩu.' : 'Tài khoản này chỉ đăng nhập bằng Google.'}</p>
         {info.password && <button className="google-unlink" disabled={busy} onClick={unlinkGoogle}>Hủy liên kết Google</button>}

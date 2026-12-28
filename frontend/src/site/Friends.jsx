@@ -49,7 +49,7 @@ export default function Friends() {
     {notice && <p role="status">{notice}</p>}
     {error && <p role="alert">{error}</p>}
     {waiting.length > 0 && <><h2>Đang chờ</h2><ul className="site-people">{waiting.map(f => <li key={f.code}>
-      <div><b><a href={'#/ho-so/' + f.code}>{f.name}</a></b><small>{f.sent ? 'Chờ đồng ý' : 'Muốn kết bạn với bạn'}</small></div>
+      <div><b><a href={'/ho-so/' + f.code}>{f.name}</a></b><small>{f.sent ? 'Chờ đồng ý' : 'Muốn kết bạn với bạn'}</small></div>
       {!f.sent && <button className="primary" disabled={busy} onClick={() => act('accept', f.code)}>Đồng ý</button>}
       <button disabled={busy} onClick={() => act('remove', f.code)}>{f.sent ? 'Thu hồi' : 'Từ chối'}</button>
     </li>)}</ul></>}
@@ -58,7 +58,7 @@ export default function Friends() {
     {data && !friends.length && <p>Chưa có ai. Hãy trao đổi mã với một người bạn.</p>}
     <ul className="site-people">{friends.map(f => <li key={f.code}>
       <span className={'site-dot' + (f.online ? ' on' : '')} aria-hidden="true"/>
-      <div><b><a href={'#/ho-so/' + f.code}>{f.name}</a></b><small>Cấp {f.level} · {f.online ? placeText(f.place) : 'Không online'}</small></div>
+      <div><b><a href={'/ho-so/' + f.code}>{f.name}</a></b><small>Cấp {f.level} · {f.online ? placeText(f.place) : 'Không online'}</small></div>
       <div className="site-versus" title="Các ván online đã đấu với nhau">Bạn <b>{f.versus.won} – {f.versus.lost}</b> {f.name}{f.versus.even > 0 && <small>{f.versus.even} hòa</small>}</div>
       <button className="primary" aria-expanded={asking === f.code} onClick={() => setAsking(asking === f.code ? '' : f.code)}>Rủ chơi</button>
       <button disabled={busy} onClick={() => { if (window.confirm(`Xóa ${f.name} khỏi danh sách bạn bè?`)) act('remove', f.code) }}>Xóa</button>

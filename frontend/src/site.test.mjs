@@ -12,6 +12,6 @@ test('mỗi nhân vật máy có đủ lời thoại và tên riêng', () => {
   for (const id of Object.values(byLevel)) assert.ok(CAST[id])
 })
 test('link phòng đọc lại được đúng trò và mã', () => {
-  for (const game of Object.keys(GAMES)) assert.match(roomLink(game, '123456'), new RegExp(`^#/${GAMES[game].path}\\?(phong|room)=123456$`))
+  for (const game of Object.keys(GAMES)) assert.match(roomLink(game, '123456'), new RegExp(`^/${GAMES[game].path}\\?(phong|room)=123456$`))
   assert.deepEqual(Object.keys(DAILY), ['mate', 'memory', 'words', 'rebus'])
 })

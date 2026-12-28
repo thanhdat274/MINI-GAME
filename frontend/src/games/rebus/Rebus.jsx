@@ -1,3 +1,4 @@
+import { goTo } from '../../navigation.js'
 import React, { useRef, useState } from 'react'
 import { read } from '../../storage'
 import SoundButton from '../../SoundButton'
@@ -21,7 +22,7 @@ export default function Rebus({ player }) {
   const sound = useSounds()
 
   function enter() {
-    if (mode === 'daily') location.hash = '#/thu-thach/rebus'
+    if (mode === 'daily') goTo('/thu-thach/rebus')
     else setStarted(true)
   }
   function leave() {

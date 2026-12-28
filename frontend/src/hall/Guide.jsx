@@ -19,7 +19,7 @@ function List() {
     {categories.map(group => <section key={group.id}>
       <h2>{group.name}</h2>
       <div className="guide-grid">{guides.filter(g => catalog.find(game => game.id === g.cover).group === group.id).map(g =>
-        <a key={g.id} className="guide-card" href={'#/huong-dan/' + g.id}>
+        <a key={g.id} className="guide-card" href={'/huong-dan/' + g.id}>
           <Cover id={g.cover}/>
           <strong>{g.name}</strong>
           <small>{g.people}</small>
@@ -31,14 +31,14 @@ function List() {
 function Detail({ guide: { id, name, cover, people, goal, steps, figure, caption, extras, tips, score, play } }) {
   const at = guides.findIndex(g => g.id === id), next = guides[(at + 1) % guides.length]
   return <main className="hall guide">
-    <a className="library-link" href="#/huong-dan">← Tất cả hướng dẫn</a>
+    <a className="library-link" href="/huong-dan">← Tất cả hướng dẫn</a>
     <div className="guide-head">
       <Cover id={cover}/>
       <div>
         <h1>{name}</h1>
         <p>{people}</p>
         <div className="guide-play">{play.map(([path, label], i) =>
-          <a key={path} className={'hall-button' + (i ? '' : ' main')} href={'#/' + path}>{label}</a>)}</div>
+          <a key={path} className={'hall-button' + (i ? '' : ' main')} href={'/' + path}>{label}</a>)}</div>
       </div>
     </div>
     <p className="guide-goal"><strong>Mục tiêu:</strong> {goal}</p>
@@ -52,8 +52,8 @@ function Detail({ guide: { id, name, cover, people, goal, steps, figure, caption
     {extras && <div className="guide-extras"><Extras list={extras}/></div>}
     <div className="guide-notes">
       <section><h2>Mẹo</h2><ul>{tips.map(tip => <li key={tip}>{tip}</li>)}</ul></section>
-      <section><h2>Tính điểm</h2><p>{score}</p><a href="#/bang-xep-hang">Xem bảng xếp hạng</a></section>
+      <section><h2>Tính điểm</h2><p>{score}</p><a href="/bang-xep-hang">Xem bảng xếp hạng</a></section>
     </div>
-    <p>Đọc tiếp: <a href={'#/huong-dan/' + next.id}>{next.name}</a></p>
+    <p>Đọc tiếp: <a href={'/huong-dan/' + next.id}>{next.name}</a></p>
   </main>
 }

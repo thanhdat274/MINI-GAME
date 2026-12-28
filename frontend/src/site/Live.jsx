@@ -33,7 +33,7 @@ export default function Live({ player }) {
   }, [])
   const resume = open.length > 0 && <section className="site-card"><h2>Chơi tiếp ván dở</h2>
     <ul className="site-people">{open.map(({ game, note }) => <li key={game}><i aria-hidden="true">{GAMES[game].icon}</i>
-      <div><b>{GAMES[game].name}</b><small>{note}</small></div><a className="site-button" href={'#/' + GAMES[game].path}>Chơi tiếp</a></li>)}</ul></section>
+      <div><b>{GAMES[game].name}</b><small>{note}</small></div><a className="site-button" href={'/' + GAMES[game].path}>Chơi tiếp</a></li>)}</ul></section>
   if (!data) return <div className="site-live">{resume}{error && <p role="alert">{error}</p>}</div>
   const { profile, daily, top, friends } = data, title = titleOf(profile.level)
   return <div className="site-live">
@@ -42,7 +42,7 @@ export default function Live({ player }) {
       <p><b>Cấp {profile.level}</b> · {title.name}</p>
       <progress max={profile.need} value={profile.done} aria-label="Tiến độ lên cấp"/>
       <small>{profile.done}/{profile.need} kinh nghiệm</small>
-      <p><a href="#/ho-so">Xem trang cá nhân</a></p>
+      <p><a href="/ho-so">Xem trang cá nhân</a></p>
       <p>⭐ <b>{profile.stars}</b> sao · 🔥 <b>{profile.streak}</b> ngày liên tiếp{profile.streak > 0 && !profile.playedToday && '. Chơi hôm nay để giữ chuỗi!'}</p>
       {canBuzz && <label><input type="checkbox" checked={buzz} onChange={e => { setBuzz(e.target.checked); toggle(e.target.checked) }}/> Rung khi chơi</label>}
     </section>
@@ -52,15 +52,15 @@ export default function Live({ player }) {
       <p>Mỗi nhiệm vụ được 1 sao.</p></section>
     <section className="site-card"><h2>Thử thách mỗi ngày</h2>
       <ul className="site-missions">{daily.map(({ kind, done }) => <li key={kind} className={done ? 'done' : ''}><span>{done ? '✅' : DAILY[kind].icon}</span>{DAILY[kind].name}</li>)}</ul>
-      <a className="site-button" href="#/thu-thach">{daily.every(d => d.done) ? 'Xem xếp hạng' : 'Vào thử thách'}</a></section>
+      <a className="site-button" href="/thu-thach">{daily.every(d => d.done) ? 'Xem xếp hạng' : 'Vào thử thách'}</a></section>
     {resume}
     <section className="site-card"><h2>Bạn bè và Đêm hội</h2>
       <p>{friends.length ? 'Đang online: ' + friends.map(f => f.name).join(', ') : 'Chưa có bạn nào online.'}</p>
-      <div className="row"><a className="site-button" href="#/ban-be">Bạn bè</a><a className="site-button" href="#/dem-hoi">Đêm hội</a></div></section>
+      <div className="row"><a className="site-button" href="/ban-be">Bạn bè</a><a className="site-button" href="/dem-hoi">Đêm hội</a></div></section>
     <section className="site-card"><h2>Top tuần này</h2>
       {top.length ? <ol className="site-rows">{top.map((row, i) => <li key={i} className={row.mine ? 'mine' : ''}><strong>{row.position}</strong><b>{row.name}</b><data>{row.xp} KN</data></li>)}</ol>
         : <p>Tuần này chưa ai chơi.</p>}
-      <a href="#/bang-xep-hang">Xem bảng xếp hạng đầy đủ</a></section>
+      <a href="/bang-xep-hang">Xem bảng xếp hạng đầy đủ</a></section>
     {error && <p role="alert">{error}</p>}
   </div>
 }
