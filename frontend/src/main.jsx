@@ -7,7 +7,8 @@ import ThemeToggle from './ThemeToggle'
 import BackToLibrary from './BackToLibrary'
 import Memory from './games/memory/Memory'
 import Caro from './games/caro/Caro'
-import Home, { padImage } from './Home'
+import Home, { categories, padImage } from './Home'
+import Sidebar, { DesktopSidebar } from './Sidebar'
 import Guide from './hall/Guide'
 import HowToPlay from './hall/HowToPlay'
 import Leaderboard from './hall/Leaderboard'
@@ -19,6 +20,7 @@ import Pulse from './site/Pulse'
 import Moment from './site/Moment'
 import { setPlayer } from './site'
 import './site/site.css'
+import './sidebar.css'
 
 const Daily = React.lazy(()=>import('./site/Daily'))
 const Guess = React.lazy(()=>import('./games/guess/Guess'))
@@ -76,13 +78,15 @@ const pages = new Map([
 function App() {
   const [member, setMember] = useState()
   const [open, setOpen] = useState(false)
+  const [menu, setMenu] = useState(false)
   const [route, setRoute] = useState(location.hash)
   const [, section, page] = route.split('?')[0].split('/')
   const [Page, pageTitle] = pages.get(section) || []
-  const [Game, title] = games.get(route.split('?')[0]) || [null,pageTitle || 'Kho game']
+  const [Game, title] = games.get(route.split('?')[0]) || [null,pageTitle || (section === 'the-loai' && categories.find(c => c.id === page)?.name) || 'Kho game']
   useEffect(() => {
     function navigate() {
       setRoute(location.hash)
+      setMenu(false)
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', navigate)
@@ -97,11 +101,15 @@ function App() {
   if (member === undefined) return <p>Đang tải…</p>
   const player = { name: member || guestName, type: member ? 'user' : 'guest' }
   setPlayer(player) // Trước khi các trang con gọi máy chủ.
+  const side = { links: [...pages].map(([path,[,label]]) => [path,label]), section, page, name: player.name, member,
+    onAccount: () => { setMenu(false); setOpen(true) } }
   return <>
+    <DesktopSidebar {...side}/>
     <header><nav>
+      <button type="button" className="menu-open" aria-label="Mở menu" aria-haspopup="dialog" onClick={() => setMenu(true)}>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
       <a href="#/" id="logo"><img width="51" height="46" alt="" src={padImage}/> Chơi<span>Vui</span></a>
-      <div className="nav-links">{[...pages].map(([path,[,label]])=>
-        <a key={path} href={'#/'+path} aria-current={section===path ? 'page' : undefined}>{label}</a>)}</div>
       <div className="nav-actions">
         <ThemeToggle/>
         <button id="profile" aria-haspopup="dialog" onClick={() => setOpen(true)}>
@@ -114,9 +122,10 @@ function App() {
       <React.Suspense fallback={<main>Đang tải trò chơi…</main>}>
         <Game key={(Game===Chain ? 'chain' : route)+player.type + player.name} player={player}/>
       </React.Suspense>
-    </> : Page ? <React.Suspense fallback={<main>Đang tải…</main>}><Page key={section+player.type+player.name} page={page}/></React.Suspense> : <Home key={player.type + player.name} player={player}/>}
+    </> : Page ? <React.Suspense fallback={<main>Đang tải…</main>}><Page key={section+player.type+player.name} page={page}/></React.Suspense> : <Home key={player.type + player.name} player={player} section={section} page={page}/>}
     <Pulse key={player.type + player.name + 'pulse'} section={section}/>
     <Moment/>
+    {menu && <Sidebar {...side} close={() => setMenu(false)}/>}
     {open && <Account member={member} onChange={setMember} close={() => setOpen(false)}/>}
   </>
 }

@@ -24,7 +24,7 @@ Mọi game:
 | --- | --- |
 | `frontend/src/games/<id>/` | Mã, CSS và kiểm thử của game |
 | `frontend/src/main.jsx` | Thêm đường dẫn vào `games` bằng `React.lazy` |
-| `frontend/src/Home.jsx` | Vẽ ảnh bìa SVG và thêm vào `catalog` (`id`, `path`, `name`, `detail`, `Cover`) |
+| `frontend/src/Home.jsx` | Vẽ ảnh bìa SVG và thêm vào `catalog` (`id`, `group`, `path`, `name`, `detail`, `Cover`). `group` là `id` của một danh mục trong `categories`; thiếu là game không hiện ở kho và trang Hướng dẫn |
 | `frontend/src/hall/guides.jsx` | Thêm hướng dẫn. `id` phải trùng `path`, `cover` phải trùng `id` trong `catalog`; thiếu là nút Cách chơi bị lỗi |
 
 Game có phòng online, thêm:

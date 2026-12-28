@@ -8,6 +8,8 @@ Tại thư mục gốc, chạy `yarn dev` rồi mở http://127.0.0.1:3319. Nh�
 
 Trang chủ hiển thị kho trò chơi. Chọn Lật ảnh để vào `#/lat-anh`, bấm logo hoặc liên kết Kho trò chơi để quay lại.
 
+Game được xếp theo danh mục khai báo ở `categories` trong `frontend/src/Home.jsx`. `#/the-loai` hiện toàn bộ kho, `#/the-loai/<id>` (ví dụ `#/the-loai/giai-do`) hiện một danh mục. Các trang và danh mục nằm trong thanh bên trái (`Sidebar.jsx`): cố định trên máy tính, thu vào nút ☰ khi màn hình rộng từ 1150px trở xuống.
+
 ## Backend
 
 Để chạy riêng API, dùng `npm --prefix backend start`. API lắng nghe tại http://127.0.0.1:3001. Backend dùng thư viện tích hợp của Node.js, không cần cài thêm gói.
