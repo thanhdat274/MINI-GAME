@@ -2,6 +2,7 @@ import React,{useState,useEffect,useEffectEvent,useRef} from 'react'
 import {isWinner,canChop} from './game.mjs'
 import {Avatar,tint,Tiles,Message,ReportWord} from './Widgets'
 import SoundButton from '../../SoundButton'
+import HowToPlay from '../../hall/HowToPlay'
 import './online.css'
 import Ranking from './Ranking'
 import {Entry,Lobby} from './Lobby'
@@ -175,6 +176,7 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
       {auth ? <button disabled={busy} onClick={()=>{if (!active || watching || window.confirm('Rời phòng sẽ bỏ cuộc trong ván này.')) act('leave')}}>{watching?'Thôi xem':'Rời phòng'}</button> :
         <button disabled={busy} onClick={exit}>← Nối từ</button>}
       <h1>{auth ? 'Phòng '+auth.code : 'Nối từ online'}</h1>
+      <HowToPlay small id={(room || settings).language==='vi' ? 'noi-tu-viet' : 'noi-tu-anh'}/>
       <SoundButton sound={sound}/>
     </div>
     {!active ? <div className="online-scroll">

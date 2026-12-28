@@ -1,3 +1,5 @@
+import {hardMove} from './hard.mjs'
+
 export const width = 15
 export const emptyGame = () => ({
   cells: Array(width * width).fill(''), turn: 'X', last: -1, line: [], done: false
@@ -44,6 +46,7 @@ export function computerMove(game, level='medium', seed) {
     state = (Math.imul(state,1664525) + 1013904223) >>> 0
     return state / 4294967296
   } : Math.random
+  if (level === 'hard') return hardMove(game.cells,random)
   const options = []
   game.cells.forEach((cell,i) => {
     if (cell) return
@@ -59,20 +62,5 @@ export function computerMove(game, level='medium', seed) {
   if (level === 'easy') return options[Math.floor(random()*Math.min(9,options.length))].i
   const block = options.find(o=>o.defend >= 1e7)
   if (block) return block.i
-  if (level === 'medium') return options[0].i
-
-  // Compare promising moves against the opponent's strongest reply.
-  const candidates = options.slice(0,12)
-  for (const move of candidates) {
-    const cells = [...game.cells]
-    cells[move.i] = 'O'
-    let threat = 0, winningReplies = 0
-    for (const {i} of options) {
-      if (i === move.i) continue
-      threat = Math.max(threat,strength(cells,i,'X'))
-      if (strength(cells,i,'O') >= 1e7) winningReplies++
-    }
-    move.score += (winningReplies >= 2 ? 1e6 : winningReplies * 5000) - threat * 1.4
-  }
-  return candidates.sort((a,b)=>b.score-a.score)[0].i
+  return options[0].i
 }

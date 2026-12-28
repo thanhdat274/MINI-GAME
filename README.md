@@ -75,6 +75,7 @@ Trang chủ có khung "Chơi cùng mọi người", mã nằm trong `frontend/sr
 ## Hướng dẫn chơi và bảng xếp hạng chung
 
 - `#/huong-dan` liệt kê các trò theo nhóm, `#/huong-dan/<trò>` là trang luật của từng trò. Nội dung nằm trong `frontend/src/hall/guides.jsx`; đổi luật một trò thì sửa cả ở đây.
+- Nút Cách chơi trong từng trò mở cùng nội dung đó ngay trong ván (`frontend/src/hall/HowToPlay.jsx`).
 - `#/bang-xep-hang` có ba mục: Điểm (tuần này hoặc tất cả, Cờ vua dùng Elo ở mục tất cả), Cấp độ từng trò và Kỷ lục. Tuần mới bắt đầu lúc 0 giờ thứ Hai, giờ Việt Nam.
 - `backend/hall.js` chỉ đọc bảng kết quả của các trò, không lưu gì thêm. Ván hai người cùng máy không được tính. Mức kinh nghiệm nằm trong `frontend/src/hall/levels.mjs`.
 
@@ -85,6 +86,8 @@ Kiểm thử bằng `node --test backend/hall.test.js`.
 Mở `#/co-caro`. X đi trước trên bàn 15 × 15, bên nào có ít nhất 5 quân liên tiếp theo hàng ngang, dọc hoặc chéo sẽ thắng, kể cả khi bị chặn hai đầu.
 
 - Đấu máy có ba mức Dễ, Trung bình và Khó. Độ khó được lưu trên trình duyệt. Cùng máy cho phép hai người chơi luân phiên.
+- Mức Khó nằm trong `frontend/src/games/caro/hard.mjs`. Máy chủ đi lại ván để kiểm tra kết quả, nên máy phải ra cùng một nước với cùng seed: giới hạn bằng số nút, không bằng thời gian.
+- Trên màn hình cảm ứng, chạm lần đầu để ngắm, chạm lại hoặc bấm Đặt quân ở đây để đi. Tắt được bằng ô Ngắm trước khi đặt.
 - Phòng chơi dùng mã 6 chữ số. Chọn Tạo phòng mới, gửi mã cho người thứ hai. Hai bên cần dùng cùng máy chủ. Tải lại trong cùng tab để nối lại. Bấm Rời và đóng phòng để kết thúc cho cả hai.
 - Phòng lưu trong SQLite, hết hạn sau 60 phút không có nước đi hoặc thao tác tạo, tham gia hay mời chơi lại. Các phiên máy chủ cùng dùng một tệp SQLite có thể truy cập cùng phòng.
 

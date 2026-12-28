@@ -1,6 +1,6 @@
 import React from 'react'
 import { catalog } from '../Home'
-import { groups, guides } from './guides'
+import { Extras, groups, guides } from './guides'
 
 export function Cover({ id }) {
   const { Cover: Art } = catalog.find(game => game.id === id)
@@ -28,7 +28,7 @@ function List() {
   </main>
 }
 
-function Detail({ guide: { id, name, cover, people, goal, steps, figure, caption, tips, score, play } }) {
+function Detail({ guide: { id, name, cover, people, goal, steps, figure, caption, extras, tips, score, play } }) {
   const at = guides.findIndex(g => g.id === id), next = guides[(at + 1) % guides.length]
   return <main className="hall guide">
     <a className="library-link" href="#/huong-dan">← Tất cả hướng dẫn</a>
@@ -49,6 +49,7 @@ function Detail({ guide: { id, name, cover, people, goal, steps, figure, caption
       </section>
       <figure>{figure}<figcaption>{caption}</figcaption></figure>
     </div>
+    {extras && <div className="guide-extras"><Extras list={extras}/></div>}
     <div className="guide-notes">
       <section><h2>Mẹo</h2><ul>{tips.map(tip => <li key={tip}>{tip}</li>)}</ul></section>
       <section><h2>Tính điểm</h2><p>{score}</p><a href="#/bang-xep-hang">Xem bảng xếp hạng</a></section>

@@ -23,7 +23,7 @@ a{color:inherit;text-decoration:none}
 .gameCard footer{margin:0 16px 16px;color:#656077;font-size:14px}
 .gameCard button{position:absolute;right:9px;top:9px;border-radius:50%;width:36px;height:36px;font-size:22px;padding:0;box-shadow:none;border-color:#201d35}
 .gameCard button[aria-pressed=true]{color:#d72c65}
-.back{display:block;width:min(1050px,92%);margin:22px auto 0;font-weight:bold}
+.back{display:flex;justify-content:space-between;align-items:center;gap:12px;width:min(1050px,92%);margin:22px auto 0;font-weight:bold}
 .library-link{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:10px 17px;border:2px solid #201d35;border-radius:14px;background:#eee6ff;box-shadow:0 3px #201d35;color:#201d35;font-weight:700}
 .library-link:hover{background:#ddceff;transform:translateY(-2px)}
 .library-link:active{transform:translateY(2px);box-shadow:0 1px #201d35}

@@ -8,6 +8,7 @@ import Memory from './games/memory/Memory'
 import Caro from './games/caro/Caro'
 import Home, { padImage } from './Home'
 import Guide from './hall/Guide'
+import HowToPlay from './hall/HowToPlay'
 import Leaderboard from './hall/Leaderboard'
 import './styles.css'
 import './hall/hall.css'
@@ -38,6 +39,9 @@ const games = new Map([
   ['#/co-vua-2d',[Chess2D,'Cờ vua 2D']],
   ['#/co-vua-3d',[Chess3D,'Cờ vua 3D']]
 ])
+
+// Nối từ và Bắn tàu có thanh đầu trang riêng nên tự đặt nút Cách chơi.
+const guideOf = path => ({'#/lat-anh':'lat-anh','#/co-caro':'co-caro'})[path] || (path.startsWith('#/co-vua') ? 'co-vua' : 'ca-ngua')
 
 const pages = new Map([
   ['huong-dan',[Guide,'Hướng dẫn chơi']],
@@ -81,7 +85,7 @@ function App() {
       </button>
     </nav></header>
     {Game ? <>
-      {Game!==Chain && Game!==Ship && <div className="back"><BackToLibrary/></div>}
+      {Game!==Chain && Game!==Ship && <div className="back"><BackToLibrary/><HowToPlay id={guideOf(route.split('?')[0])}/></div>}
       <React.Suspense fallback={<main>Đang tải trò chơi…</main>}>
         <Game key={route+player.type + player.name} player={player}/>
       </React.Suspense>

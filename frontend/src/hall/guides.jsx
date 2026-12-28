@@ -42,6 +42,12 @@ const Cards = () => <div className="guide-cards" role="img" aria-label="Hai th�
   <b>🐱</b><b className="shut">★</b><b>🐱</b><b className="shut">★</b>
 </div>
 
+// Luật ít gặp hoặc chỉ có khi bật tùy chọn, tách khỏi các bước chính.
+export const Extras = ({ list = [] }) => list.map(({ title, items }) => <section key={title} className="guide-extra">
+  <h3>{title}</h3>
+  <ul>{items.map(([name, text]) => <li key={name}><strong>{name}:</strong> {text}</li>)}</ul>
+</section>)
+
 export const groups = ['Board game', 'Từ vựng', 'Trí nhớ']
 
 export const guides = [
@@ -57,6 +63,20 @@ export const guides = [
     ],
     figure: <Grid label="Mã ở giữa bàn nhảy được tới tám ô quanh nó theo hình chữ L" draw={chess} rows={['.*.*.', '*...*', '..n..', '*...*', '.*.*.']}/>,
     caption: 'Tám ô mã có thể nhảy tới.',
+    extras: [
+      { title: 'Bắt tốt qua đường', items: [
+        ['Khi nào', 'tốt đối thủ vừa tiến hai ô và dừng ngay cạnh tốt của bạn.'],
+        ['Cách bắt', 'đi chéo vào ô tốt đó vừa lướt qua, tốt đối thủ bị ăn. Chỉ làm được ở ngay nước kế tiếp.']
+      ] },
+      { title: 'Khi nào ván hòa', items: [
+        ['Hết nước đi', 'bên tới lượt không bị chiếu nhưng không còn nước hợp lệ nào.'],
+        ['Không đủ quân', 'chỉ còn hai vua, hoặc thêm một mã hay một tượng. Các tượng còn lại đều đứng cùng màu ô cũng hòa.'],
+        ['Lặp lại', 'cùng một thế cờ xuất hiện ba lần.'],
+        ['50 nước', 'mỗi bên đi 50 nước liền mà không ai ăn quân hay đi tốt.'],
+        ['Xin hòa', 'trong phòng online, sau khi mỗi bên đã đi ít nhất một nước. Đối thủ đi tiếp nghĩa là từ chối.'],
+        ['Hết giờ', 'trong phòng online, hết giờ là thua, nhưng nếu đối thủ chỉ còn vua thì hòa.']
+      ] }
+    ],
     tips: ['Đưa mã và tượng ra sớm, chiếm bốn ô giữa bàn.', 'Trước khi đi, xem nước vừa rồi của đối thủ đang đe dọa quân nào.'],
     score: 'Chỉ ván trong phòng online được xếp hạng. Ai cũng bắt đầu từ 1200 Elo; thắng người mạnh hơn thì được cộng nhiều hơn.',
     play: [['co-vua-2d', 'Chơi bàn 2D'], ['co-vua-3d', 'Chơi bàn 3D']]
@@ -88,6 +108,10 @@ export const guides = [
     ],
     figure: <div className="guide-dice"><Dice n={1}/><Dice n={6}/></div>,
     caption: 'Hai mặt cho phép xuất quân.',
+    extras: [{ title: 'Ô đặc biệt (khi bật trong cài đặt)', items: [
+      ['⚡ Ô tia chớp', 'dừng đúng ô này thì được tung thêm, vẫn tính vào giới hạn hai lượt thưởng liền nhau.'],
+      ['🛡️ Ô khiên', 'ngựa đứng ở đây không bị đá. Ngựa khác không dừng được ở ô khiên đang có ngựa.']
+    ] }],
     tips: ['Ngựa đã đi xa mà bị đá thì mất nhiều nhất, nên ưu tiên đưa vào chuồng.', 'Đừng dừng ngay trước mũi ngựa đối thủ trong tầm 6 ô.'],
     score: 'Chỉ ván online được tính. Thắng ván có từ hai người được 3 điểm; thắng máy Dễ, Vừa, Khó được 1, 2, 3 điểm.',
     play: [['ca-ngua-2d', 'Chơi bàn 2D'], ['ca-ngua-3d', 'Chơi bàn 3D']]
@@ -104,6 +128,20 @@ export const guides = [
     ],
     figure: <Grid label="Một tàu bốn ô đã trúng hai phát, quanh đó có ba phát trượt" draw={sea} rows={['..m....', '.......', '.hhss..', '..m....', '.....m.']}/>,
     caption: 'Đỏ là trúng, trắng là trượt.',
+    extras: [
+      { title: 'Chế độ kỹ năng', items: [
+        ['Năng lượng', 'thường bắt đầu với 1, giữ tối đa 6. Mỗi phát bắn thường trúng tàu được 1; mỗi tàu của bạn bị chìm cũng cho bạn 1.'],
+        ['📡 Radar (2 năng lượng)', 'cho biết vùng 3 × 3 còn bao nhiêu ô tàu chưa trúng. Dùng xong vẫn được bắn.'],
+        ['🛡️ Khiên (3 năng lượng)', 'chặn phát bắn trúng kế tiếp của đối thủ và kết thúc lượt của họ. Bật xong vẫn được bắn.'],
+        ['💣 Bom (4 năng lượng)', 'bắn một ô và bốn ô kề bên, thay cho phát bắn của lượt. Bom trúng không cho năng lượng.'],
+        ['Giới hạn', 'mỗi lượt dùng một kỹ năng, kể cả khi bắn trúng và được bắn tiếp.']
+      ] },
+      { title: 'Sự kiện trên biển (chỉ có ở chế độ kỹ năng)', items: [
+        ['Thùng tiếp tế', 'bắn trúng được 2 năng lượng.'],
+        ['Thủy lôi', 'ai bắn trúng thì mất lượt kế tiếp.'],
+        ['Bão', 'đổi chỗ một tàu chưa trúng đạn của mỗi bên. Số trên vùng radar đã dò tự cập nhật theo.']
+      ] }
+    ],
     tips: ['Bắn cách ô như bàn cờ: tàu ngắn nhất dài 2 ô nên không lọt được.', 'Trúng một ô thì dò bốn ô kề bên để tìm hướng tàu.'],
     score: 'Thắng người được 3 điểm; thắng máy Dễ, Vừa, Khó được 1, 3, 5 điểm. Chiến dịch chỉ cho sao và kinh nghiệm.',
     play: [['ban-tau', 'Chơi ngay']]

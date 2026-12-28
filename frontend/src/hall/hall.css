@@ -114,3 +114,22 @@ header>nav:has(.nav-links){height:auto;flex-wrap:wrap;padding:9px 0}
 .hall-rows progress{width:60px}
 }
 @media(prefers-reduced-motion:reduce){.guide-card,.hall-button{transition:none}.guide-card:hover,.hall-button:hover{transform:none}}
+.how-open{display:inline-flex;align-items:center;gap:8px;min-height:46px}
+.how-open.small{justify-content:center;font-weight:900}
+.how-to{width:min(560px,94%);max-height:88dvh;padding:0;color:#201d35;overflow:auto;overscroll-behavior:contain;font-size:16px}
+.how-to>div{padding:20px 22px}
+.how-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.how-to h2{margin:0}
+.how-to h3{margin:20px 0 8px}
+.how-head button{width:44px;height:44px;padding:0;font-size:22px;flex:none}
+.how-to .guide-goal{font-size:16px;margin-bottom:18px}
+.how-to figure{margin:20px auto 0;max-width:300px}
+.how-to ul{margin:0;padding-left:20px;line-height:1.5}
+.how-to p{margin:0;font-size:16px;line-height:1.5}
+.how-to .how-note{margin-top:16px;font-size:14px;color:#554e69}
+.how-open.small{flex:none;min-width:40px}
+.guide-extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:0 34px;margin-top:20px}
+.guide-extra h3{margin:20px 0 8px;font-size:20px}
+.guide-extra ul{margin:0;padding-left:20px;line-height:1.5}
+.guide-extra li{margin-bottom:8px}
+.how-to .guide-extra h3{font-size:inherit}

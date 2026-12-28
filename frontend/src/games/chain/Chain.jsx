@@ -7,6 +7,7 @@ import viText from '../words/words.txt?raw'
 import common from './common.json'
 import url from './dictionary.txt?url'
 import SoundButton from '../../SoundButton'
+import HowToPlay from '../../hall/HowToPlay'
 import useGameSounds from '../../useGameSounds'
 import matchTone from '../memory/audio/match.mp3'
 import miss from '../memory/audio/miss.mp3'
@@ -312,6 +313,7 @@ export default function Chain({player}) {
         <button type="button" aria-pressed={!vi} onClick={()=>switchLang('en')}>EN</button>
         <button type="button" aria-pressed={vi} onClick={()=>switchLang('vi')}>VI</button>
       </div>}
+      <HowToPlay small id={vi ? 'noi-tu-viet' : 'noi-tu-anh'}/>
       <SoundButton sound={sound}/>
       {game && <button type="button" onClick={()=>{if(window.confirm('Rời ván hiện tại?')){sound.stop();setGame(null)}}}>Rời ván</button>}
     </div>

@@ -31,6 +31,28 @@ test('computer blocks a forced win and takes a winning move',()=>{
   assert.equal(computerMove(game),34)
 })
 
+test('hard computer beats medium, finds forced wins and repeats its moves for a seed',()=>{
+  const swap = g=>({...g,turn:'O',cells:g.cells.map(c=>c==='X'?'O':c==='O'?'X':'')})
+  let wins = 0
+  for (let n=0;n<6;n++) {
+    const seed = String(n+1).repeat(32)
+    let game = emptyGame()
+    while (!game.done) game = place(game,game.turn==='O' ? computerMove(game,'hard',seed) : computerMove(swap(game),'medium',seed))
+    if (game.line.length && game.cells[game.last]==='O') wins++
+  }
+  assert.ok(wins>=5,'hard won '+wins+'/6 going second')
+
+  // O: ba quân ngang bị chặn một đầu và ba quân dọc bị chặn một đầu, giao nhau ở ô 109.
+  let game = emptyGame()
+  for (const i of [105,106,64,107,0,108,14,79,210,94,224,124,49]) game = place(game,i)
+  const first = computerMove(game,'hard','a'.repeat(32))
+  assert.equal(computerMove(game,'hard','a'.repeat(32)),first)
+  let turns = 0
+  while (!game.done && turns++<12) game = place(game,computerMove(game.turn==='O' ? game : swap(game),'hard','a'.repeat(32)))
+  assert.equal(game.cells[game.last],'O')
+  assert.ok(game.line.length)
+})
+
 test('only two seats, authenticated turns, no stale or duplicate moves',()=>{
   const call = (action,body) => caro(action,body,null,(data,status=200)=>({...data,status}))
   const x = call('create',{name:'An'})
