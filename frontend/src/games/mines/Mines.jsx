@@ -25,6 +25,7 @@ export default function Mines({player}) {
   const [game,setGame]=useState(()=>fresh(levels[0]))
   const [clock,tick]=useState(Date.now)
   const [mark,setMark]=useState(false)
+  const [zoom,setZoom]=useState(false)
   const [pressed,press]=useState(false)
   const hold=useRef(), held=useRef(false)
   const scroll=useRef(null)
@@ -55,10 +56,11 @@ export default function Mines({player}) {
   function reset(l) {
     release()
     scroll.current.scrollLeft=0
+    if(l!==level) setZoom(false)
     setGame(fresh(l))
     setMark(false)
   }
-  return <main className="xpMine" style={{'--cols':level.cols,'--rows':level.rows}}>
+  return <main className={'xpMine cols'+level.cols} style={{'--cols':level.cols,'--rows':level.rows}}>
     <div className="xpTitle"><Icon/>Dò mìn<a href="#/" aria-label="Đóng">×</a></div>
     <div className="xpMenu">{levels.map(l=><button key={l.name} aria-pressed={l===level} onClick={()=>reset(l)}>{l.name}</button>)}
       <button aria-pressed={mark} onClick={()=>setMark(!mark)}><Icon flag/>Cờ</button>
@@ -75,8 +77,11 @@ export default function Mines({player}) {
         </button>
         <Counter label="Giây" value={seconds}/>
       </div>
-      {level.cols===30&&<div className="xpHint">Vuốt ngang để xem hết bàn</div>}
-      <div ref={scroll} className="xpScroll"><div className="xpGrid" onContextMenu={e=>e.preventDefault()}>
+      {level.cols>9&&<div className="xpHint">
+        {(zoom||level.cols===30)&&<span>Vuốt ngang để xem hết bàn</span>}
+        <button aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{zoom?'− Thu nhỏ':'+ Phóng to'}</button>
+      </div>}
+      <div ref={scroll} className="xpScroll"><div className={'xpGrid'+(zoom?' zoom':'')} onContextMenu={e=>e.preventDefault()}>
         {cells.map((c,i)=>{
           const wrong=lost&&c.flag&&!c.mine
           const content=c.flag?<Icon flag/>:lost&&c.mine?<Icon/>:c.open&&c.count||''
