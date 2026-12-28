@@ -2,7 +2,8 @@
 let gate
 module.exports = (req, res) => {
   try {
-    gate ||= require('../backend/gate')
+    // Tệp do backend/bundle.mjs tạo ra lúc triển khai.
+    gate ||= require('../backend/dist/api')
     // Vercel tự ghi x-forwarded-for nên người gọi không giả được.
     gate(req, res, { secure: true, ip: req.headers['x-forwarded-for']?.split(',')[0].trim() })
   } catch (error) {
