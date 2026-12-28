@@ -4,6 +4,7 @@ const derive = require('node:util').promisify(scrypt)
 module.exports = function createHandler(db) {
   db.exec('CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT,salt TEXT,hash BLOB)')
   const sessions = require('./sessions')(db)
+  const google = require('./google')(db)
   const memory = require('./memory')(db)
   const caro = require('./caro')(db)
   const ship = require('./ship')(db)
@@ -31,6 +32,7 @@ module.exports = function createHandler(db) {
         res.setHeader('Set-Cookie','cvGuest='+guest+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
       }
       if (req.url === '/me') return send({ name: member })
+      if (req.method === 'GET' && req.url === '/google') return send(google.info(member))
       if (req.method === 'GET' && req.url.startsWith('/hall/')) return hall(req.url.slice(6),member,send,guest)
       const isMandarin = req.url.startsWith('/mandarin/')
       const isMarbles = req.url.startsWith('/marbles/')
@@ -57,7 +59,7 @@ module.exports = function createHandler(db) {
         return snake('ranking',{mode:req.url.split('/').at(-1)},member,send,guest)
       if (isMemory && req.method === 'GET') return memory(req,res,send,sessions.get(sid))
       const [, shared, sharedAction] = req.url.match(/^\/(hub|daily|party|lounge|sudoku|wordshow|rebus)\/([a-z]+)$/) || []
-      if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isShip || isChain || isChess || isMandarin || isMarbles || isSnake || isBomb || shared || ['/login', '/register', '/logout'].includes(req.url))) return send({}, 404)
+      if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isShip || isChain || isChess || isMandarin || isMarbles || isSnake || isBomb || shared || ['/login', '/register', '/google', '/google/link', '/google/unlink', '/logout'].includes(req.url))) return send({}, 404)
       if (req.url === '/logout') {
         sessions.delete(sid)
         res.setHeader('Set-Cookie', 'cv=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0')
@@ -67,7 +69,7 @@ module.exports = function createHandler(db) {
       req.setEncoding('utf8')
       for await (const chunk of req) {
         body += chunk
-        if (body.length > (isMemory || req.url==='/chain/finish' || req.url==='/chess/bot' ? 65536 : req.url==='/snake/sync' || req.url==='/bomb/sync' ? 32768 : 2048)) return send({}, 413)
+        if (body.length > (isMemory || req.url==='/chain/finish' || req.url==='/chess/bot' ? 65536 : req.url==='/snake/sync' || req.url==='/bomb/sync' ? 32768 : req.url.startsWith('/google') ? 8192 : 2048)) return send({}, 413)
       }
       const data = JSON.parse(body)
       if (shared) return site[shared](sharedAction,data,member,send,guest)
@@ -81,6 +83,21 @@ module.exports = function createHandler(db) {
       if (isShip) return ship(req.url.slice(6),data,member,send,guest)
       if (isLudo) return ludo(req.url.slice(6),data,member,send,guest)
       if (isMemory) return memory(req,res,send,sessions.get(sid),data)
+      const enter = display => {
+        sessions.delete(sid)
+        const token = randomBytes(32).toString('hex')
+        sessions.set(token, display)
+        res.setHeader('Set-Cookie', 'cv=' + token + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=86400')
+        send({ name: display })
+      }
+      if (req.url.startsWith('/google/')) {
+        const { status, ...result } = await google[req.url === '/google/link' ? 'connect' : 'disconnect'](data, member)
+        return send(result, status)
+      }
+      if (req.url === '/google') {
+        const { status, ...result } = await google.login(data)
+        return result.name ? enter(result.name) : send(result, status)
+      }
       const { name, password } = data
       if (typeof name !== 'string' || name.trim().length < 3 || name.length > 20 || typeof password !== 'string' || password.length < 8 || password.length > 128)
         return send({ error: 'Tên cần 3–20 ký tự và mật khẩu cần ít nhất 8 ký tự.' }, 400)
@@ -91,13 +108,9 @@ module.exports = function createHandler(db) {
       if (req.url === '/register') {
         if (!db.prepare('INSERT OR IGNORE INTO users VALUES(?,?,?,?)').run(id, name.trim(), salt, hash).changes)
           return send({ error: 'Tên này đã được sử dụng.' }, 409)
-      } else if (!user || !timingSafeEqual(hash, user.hash)) return send({ error: 'Tên đăng nhập hoặc mật khẩu chưa đúng.' }, 401)
-      sessions.delete(sid)
-      const token = randomBytes(32).toString('hex')
-      const display = user?.name || name.trim()
-      sessions.set(token, display)
-      res.setHeader('Set-Cookie', 'cv=' + token + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=86400')
-      send({ name: display })
+      } else if (user && !user.hash) return send({ error: 'Tài khoản này đăng nhập bằng Google. Hãy bấm nút Google.' }, 401)
+      else if (!user || !timingSafeEqual(hash, user.hash)) return send({ error: 'Tên đăng nhập hoặc mật khẩu chưa đúng.' }, 401)
+      enter(user?.name || name.trim())
     } catch { send({ error: 'Không xử lý được yêu cầu.' }, 400) }
   }
 }

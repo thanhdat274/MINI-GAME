@@ -1,5 +1,7 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 
 process.env.DB_PATH = ':memory:'
 process.env.TRUST_PROXY = '1'
@@ -19,7 +21,14 @@ test('trang, tệp tĩnh và đường dẫn lạ', async () => {
   const html = await page.text()
   assert.match(html, /<div id="root">/)
   assert.equal(page.headers.get('cache-control'), 'no-cache')
-  assert.match(page.headers.get('content-security-policy'), /default-src 'self'; connect-src 'self' data:;/)
+  const csp = page.headers.get('content-security-policy')
+  assert.match(csp, /default-src 'self'; script-src 'self' 'sha256-[^']+' https:\/\/accounts\.google\.com\/gsi\/client;/)
+  // Script viết thẳng trong trang chỉ chạy khi CSP có đúng mã của nó, ở cả hai cách triển khai.
+  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+  assert.equal(inline.length, 1)
+  for (const [, code] of inline) assert.ok(csp.includes(`'sha256-${createHash('sha256').update(code).digest('base64')}'`))
+  const vercel = JSON.parse(readFileSync(new URL('./vercel.json', import.meta.url), 'utf8'))
+  assert.equal(vercel.headers[0].headers.find(h => h.key === 'Content-Security-Policy').value, csp)
   const script = await fetch(base + html.match(/src="([^"]+)"/)[1])
   assert.deepEqual([script.status, script.headers.get('content-encoding')], [200, 'gzip'])
   assert.match(script.headers.get('cache-control'), /immutable/)

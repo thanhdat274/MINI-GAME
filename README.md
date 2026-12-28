@@ -16,6 +16,18 @@ Game được xếp theo danh mục khai báo ở `categories` trong `frontend/s
 
 Tài khoản nằm trong `players.sqlite` ở thư mục gốc. Biến môi trường `DB_PATH` cho phép chọn tệp khác. Phiên đăng nhập lưu trong cùng tệp và hết hạn sau 24 giờ.
 
+### Đăng nhập bằng Google
+
+Tùy chọn. Chưa đặt `GOOGLE_CLIENT_ID` thì nút Google tự ẩn, đăng nhập bằng mật khẩu vẫn như cũ.
+
+1. Vào [Google Cloud Console](https://console.cloud.google.com/apis/credentials), tạo OAuth client ID loại Web application.
+2. Ở Authorized JavaScript origins, thêm `http://localhost`, `http://localhost:3319` và tên miền thật (ví dụ `https://ten-mien.vercel.app`). Không cần redirect URI hay client secret.
+3. Đặt `GOOGLE_CLIENT_ID` trong `.env` ở máy và trong Environment Variables của Vercel, rồi khởi động lại hoặc Deploy lại.
+
+Thử ở máy bằng http://localhost:3319, không dùng địa chỉ 127.0.0.1. Chơi qua Wi-Fi bằng `lan.mjs` không có nút này vì Google không nhận địa chỉ IP trong mạng nhà.
+
+Máy chủ tự kiểm tra ID token trong `backend/google.js` và chỉ lưu mã `sub` của Google, không lưu email. Lần đầu người chơi tự chọn tên. Tên đã có chủ thì phải chọn tên khác; tài khoản mật khẩu cũ không tự gộp với Google, mà chủ tài khoản đăng nhập rồi bấm nút Google trong hộp Tài khoản để liên kết. Mỗi Google gắn với một tài khoản. Hủy liên kết được khi tài khoản có mật khẩu. Kiểm thử bằng `node --test backend/google.test.js`.
+
 ## Frontend
 
 Để chạy riêng frontend, dùng `npm --prefix frontend run dev`.
@@ -32,7 +44,7 @@ Chạy `npm --prefix frontend run build` để tạo `frontend/dist`. Để đư
 
 1. Tạo cơ sở dữ liệu ở Turso, vùng Singapore (`aws-ap-southeast-1`), rồi lấy URL và tạo token.
 2. Ở Vercel, nhập repo này, để Root Directory là thư mục gốc.
-3. Thêm hai biến môi trường `TURSO_DATABASE_URL` và `TURSO_AUTH_TOKEN`, rồi Deploy. Thiếu biến thì API báo lỗi 503 thay vì ghi vào chỗ tạm.
+3. Thêm hai biến môi trường `TURSO_DATABASE_URL` và `TURSO_AUTH_TOKEN`, rồi Deploy. Muốn có đăng nhập Google thì thêm `GOOGLE_CLIENT_ID`. Thiếu hai biến Turso thì API báo lỗi 503 thay vì ghi vào chỗ tạm.
 
 Các bảng được tạo tự động. Dữ liệu trong `players.sqlite` ở máy không tự chuyển lên. Kiểm thử bằng `node --test backend/db.test.js` (dùng Turso giả, không cần mạng).
 

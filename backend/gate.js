@@ -22,7 +22,7 @@ module.exports = (req, res, { ip, secure }) => {
     res.setHeader = (name, value) => set.call(res, name, name === 'Set-Cookie' ? [value].flat().map(v => v + '; Secure') : value)
   }
   req.url = req.url.replace(/^\/api(?=\/)/, '')
-  if ((req.url === '/login' || req.url === '/register') && tooMany(ip)) {
+  if (req.method === 'POST' && ['/login', '/register', '/google', '/google/link'].includes(req.url) && tooMany(ip)) {
     res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': SPAN / 1000 })
     return res.end(JSON.stringify({ error: 'Bạn thử quá nhiều lần. Hãy đợi 10 phút rồi thử lại.' }))
   }
