@@ -1,0 +1,112 @@
+import React,{useEffect,useRef,useState} from 'react'
+import {read,save} from '../../storage'
+import {fresh,levels,move} from './game.mjs'
+import './mines.css'
+
+function Icon({flag}) {
+  return <svg viewBox="0 0 20 20" width="78%" aria-hidden="true">
+    {flag ? <><path d="M10 3h2v11h3v2h2v2H3v-2h3v-2h4z"/><path fill="red" d="M11 2v9L2 7V6z"/></>
+      : <><path stroke="black" strokeWidth="1.6" d="M10 1v18M1 10h18M4 4l12 12M4 16L16 4"/><circle cx="10" cy="10" r="6.5"/><path fill="white" d="M6 6h3v3H6z"/></>}
+  </svg>
+}
+
+function Counter({value,label}) {
+  const digits=String(Math.min(999,Math.max(-99,value))).padStart(3,'0').replace('0-','-0')
+  return <svg width="66" height="36" viewBox="0 0 66 36" aria-label={label+' '+value} role="img">
+    <rect width="66" height="36"/>
+    {[...digits].map((d,i)=><g key={i} transform={'translate('+(3+i*21)+' 3)'}>
+      {['M2 2h14','M16 3v11','M16 16v11','M2 28h14','M2 16v11','M2 3v11','M2 15h14'].map((path,j)=>
+        <path key={j} d={path} strokeWidth="3.5" stroke={['02356789','01234789','013456789','0235689','0268','045689','2345689-'][j].includes(d)?'#ff1919':'#310000'}/>)}
+    </g>)}
+  </svg>
+}
+
+export default function Mines({player}) {
+  const [game,setGame]=useState(()=>fresh(levels[0]))
+  const [clock,tick]=useState(Date.now)
+  const [mark,setMark]=useState(false)
+  const [pressed,press]=useState(false)
+  const hold=useRef(), held=useRef(false)
+  const scroll=useRef(null)
+  const {level,cells,status,start,end}=game
+  const lost=status==='lost', won=status==='won'
+  const seconds=start?Math.max(0,Math.floor(((end??clock)-start)/1000)):0
+  const key=JSON.stringify(['mines',player.type,player.name,level.cols])
+  const best=read(key)
+  useEffect(()=>{
+    if(status!=='playing') return
+    const timer=setInterval(()=>tick(Date.now()),250)
+    return ()=>clearInterval(timer)
+  },[status])
+  useEffect(()=>()=>clearTimeout(hold.current),[])
+  function play(i,flag) {
+    const next=move(game,i,flag)
+    if(next===game) return
+    if(next.status==='won') {
+      const time=Math.floor((next.end-next.start)/1000)
+      if(best===null||time<Number(best)) save(key,String(time))
+    }
+    setGame(next)
+  }
+  function release() {
+    clearTimeout(hold.current)
+    press(false)
+  }
+  function reset(l) {
+    release()
+    scroll.current.scrollLeft=0
+    setGame(fresh(l))
+    setMark(false)
+  }
+  return <main className="xpMine" style={{'--cols':level.cols,'--rows':level.rows}}>
+    <div className="xpTitle"><Icon/>Dò mìn<a href="#/" aria-label="Đóng">×</a></div>
+    <div className="xpMenu">{levels.map(l=><button key={l.name} aria-pressed={l===level} onClick={()=>reset(l)}>{l.name}</button>)}
+      <button aria-pressed={mark} onClick={()=>setMark(!mark)}><Icon flag/>Cờ</button>
+    </div>
+    <div className="xpPanel">
+      <div className="xpScore">
+        <Counter label="Mìn còn lại" value={level.mines-cells.filter(c=>c.flag).length}/>
+        <button aria-label="Chơi lại" title="Chơi lại" onClick={()=>reset(level)}>
+          <svg width="30" viewBox="0 0 30 30" stroke="black" strokeWidth="2" fill="none">
+            <circle cx="15" cy="15" r="13" fill="yellow"/>
+            <path d={lost?'M8 9l5 5m0-5l-5 5m9-5l5 5m0-5l-5 5':won?'M5 10h20l-4 5h-4l-2-4-2 4H9z':'M11 10v4m8-4v4'} fill="black"/>
+            {pressed&&!won&&!lost?<circle cx="15" cy="20" r="3"/>:<path d={lost?'M9 23q6-9 12 0':'M8 18q7 10 14 0'}/>}
+          </svg>
+        </button>
+        <Counter label="Giây" value={seconds}/>
+      </div>
+      {level.cols===30&&<div className="xpHint">Vuốt ngang để xem hết bàn</div>}
+      <div ref={scroll} className="xpScroll"><div className="xpGrid" onContextMenu={e=>e.preventDefault()}>
+        {cells.map((c,i)=>{
+          const wrong=lost&&c.flag&&!c.mine
+          const content=c.flag?<Icon flag/>:lost&&c.mine?<Icon/>:c.open&&c.count||''
+          return <button key={i} className={c.hit?'hit':c.open||lost&&c.mine&&!c.flag?'opened':''}
+            aria-label={Math.floor(i/level.cols)+1+', '+(i%level.cols+1)+' · '+(wrong?'Cờ sai':c.flag?'Cờ':lost&&c.mine?'Mìn':c.open?c.count:'Chưa mở')}
+            style={{color:c.open?['','blue','green','red','navy','maroon','teal','black','gray'][c.count]:undefined}}
+            onPointerDown={e=>{
+              if(!e.isPrimary) return
+              release()
+              held.current=false
+              if(e.button!==0||lost||won||c.open) return
+              press(true)
+              if(e.pointerType!=='mouse') hold.current=setTimeout(()=>{
+                held.current=true
+                press(false)
+                play(i,true)
+              },450)
+            }}
+            onPointerUp={release} onPointerCancel={release} onPointerLeave={release}
+            onContextMenu={e=>{if(!held.current&&e.nativeEvent.pointerType!=='touch') play(i,true)}}
+            onClick={e=>{if(!held.current||!e.detail) play(i,mark)}}>
+            {content}{wrong&&<span>×</span>}
+          </button>
+        })}
+      </div></div>
+    </div>
+    <div className="xpFoot" role="status">
+      <strong>{won?'Bạn thắng! '+seconds+' giây':lost?'Trúng mìn! Bấm mặt buồn để chơi lại.':mark?'Chế độ cắm cờ':status==='ready'?'Lượt mở đầu luôn an toàn':'Đang chơi'}</strong>
+      <div>Kỷ lục {level.name.toLowerCase()} · {best===null?'—':best+' giây'}</div>
+      Chuột phải hoặc nhấn giữ để cắm cờ
+    </div>
+  </main>
+}

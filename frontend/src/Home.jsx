@@ -186,7 +186,29 @@ function StarsCover(){
   </svg>
 }
 
+function MinesCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#80caff'}}>
+    <path fill="#80ce47" d="M0 119Q90 66 260 123V156H0Z"/>
+    <g transform="translate(59 18) rotate(-6 71 60)">
+      <rect width="142" height="124" rx="7" fill="#145be6" stroke="#201d35" strokeWidth="4"/>
+      <rect x="5" y="21" width="132" height="98" fill="silver"/>
+      <rect x="122" y="4" width="13" height="13" rx="2" fill="tomato" stroke="white"/>
+      {['1','2','','','1','⚑','','','1','1','1',''].map((v,i)=>
+        <g key={i} transform={`translate(${7+i%4*32} ${22+Math.floor(i/4)*32})`}>
+          <rect width="32" height="32" fill="silver" stroke="gray"/>
+          {(!v||v==='⚑')&&<path fill="white" d="M0 32V0H32L28 4H4V28Z"/>}
+          <text x="16" y="25" textAnchor="middle" fontSize="25" fontWeight="bold" fill={v==='1'?'blue':v==='2'?'green':'red'}>{v}</text>
+        </g>)}
+    </g>
+    <g transform="translate(191 90)" stroke="#18182b" strokeWidth="5">
+      <path d="M-39 0H39M0-39V39M-28-28L28 28M28-28L-28 28"/>
+      <circle r="28" fill="#30304a"/><circle cx="-10" cy="-10" r="6" fill="white" stroke="none"/>
+    </g>
+  </svg>
+}
+
 export const catalog = [
+  {id:'mines',path:'do-min',name:'Dò mìn',detail:'1 người · Suy luận · 3 độ khó',Cover:MinesCover},
   {id:'stars',path:'2048',name:'Gộp sao 2048',detail:'1 người · Vuốt để gộp số',Cover:StarsCover},
   {id:'memory',path:'lat-anh',name:'Lật ảnh',detail:'1 người · Trí nhớ',Cover:Cards},
   {id:'guess',path:'doan-tu',name:'Đoán từ',detail:'1 người · Từ lớp 1 đến người lớn',Cover:GuessCover},

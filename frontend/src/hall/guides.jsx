@@ -83,6 +83,23 @@ export const guides = [
     play: [['2048','Chơi ngay']]
   },
   {
+    id: 'do-min', name: 'Dò mìn', cover: 'mines', group: 'Board game', people: '1 người',
+    goal: 'Mở hết các ô không có mìn.',
+    steps: [
+      'Chọn độ khó rồi mở một ô bất kỳ. Ô đầu tiên và các ô sát bên luôn an toàn.',
+      'Mỗi số cho biết có bao nhiêu mìn ở các ô liền kề, kể cả đường chéo.',
+      'Chuột phải hoặc nhấn giữ để cắm hay gỡ cờ. Bật Cờ để đánh dấu bằng một chạm.',
+      'Mở trúng mìn là thua. Bấm mặt cười để chơi lại.'
+    ],
+    figure: <Grid rows={['111','1⚑1','111']} label="Một quả mìn ở giữa" draw={c=><>
+      {square('#ddd')}<text x="12" y="18" textAnchor="middle" fill={c==='1'?'blue':'red'}>{c}</text>
+    </>}/>,
+    caption: 'Cả tám ô đều tiếp giáp với quả mìn ở giữa.',
+    tips: ['Nếu đã xác định đủ mìn quanh một số, bạn có thể mở các ô còn lại quanh số đó.'],
+    score: 'Thời gian thắng nhanh nhất được lưu trên thiết bị theo từng độ khó.',
+    play: [['do-min', 'Chơi ngay']]
+  },
+  {
     id: 'sudoku', name: 'Sudoku', cover: 'sudoku', group: 'Board game', people: '1 người',
     goal: 'Điền số từ 1 đến 9 sao cho mỗi hàng, mỗi cột và mỗi khối 3×3 đều có đủ chín số, không lặp.',
     steps: [

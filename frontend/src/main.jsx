@@ -36,6 +36,7 @@ const Chess3D = props => <Chess {...props} initialMode="3d"/>
 const Sudoku = React.lazy(()=>import('./games/sudoku/Sudoku'))
 const Stars = React.lazy(()=>import('./games/stars/Stars'))
 const games = new Map([
+  ['#/do-min',[React.lazy(()=>import('./games/mines/Mines')),'Dò mìn']],
   ['#/2048',[Stars,'Gộp sao 2048']],
   ['#/lat-anh', [Memory,'Lật ảnh']],
   ['#/doan-tu', [Guess,'Đoán từ']],
