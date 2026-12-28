@@ -31,7 +31,9 @@ const readers = {
   bomb: { fresh: [20 * SECOND, 20 * SECOND], read: r => { const host = r.slots.find(p => p.pid === r.host); return host && { host: host.name, count: r.slots.length,
     capacity: 4, playing: r.phase === 'play', locked: !r.public, people: r.slots } } },
   tug: { fresh: [20 * SECOND, 20 * SECOND], read: r => { const host = r.slots.find(p => p.pid === r.host); return host && { host: host.name, count: r.slots.length,
-    capacity: 8, playing: r.phase === 'play', locked: !r.public, people: r.slots } } }
+    capacity: 8, playing: r.phase === 'play', locked: !r.public, people: r.slots } } },
+  chicken: { fresh: [20 * SECOND, 20 * SECOND], read: r => { const host = r.slots.find(p => p.pid === r.host); return host && { host: host.name, count: r.slots.length,
+    capacity: 2, playing: r.phase === 'play', locked: !r.public, people: r.slots } } }
 }
 const WATCHABLE = ['ludo', 'chain']
 

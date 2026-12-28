@@ -1,0 +1,93 @@
+.ga{display:block;width:min(560px,94%,max(300px,calc((100dvh - 172px)*.75)));margin:8px auto 28px}
+.ga:has(>.ga-card){width:min(620px,94%)}
+.ga-bar{position:relative;z-index:6;display:flex;gap:8px;margin-bottom:8px}
+.ga-bar button{flex:1;margin:0;padding:8px 4px}
+.ga-bar .sound-toggle{flex:none;width:46px;display:grid;place-items:center}
+.ga button:disabled{opacity:.55;cursor:default;box-shadow:none}
+.ga-hud{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin-bottom:8px;color:var(--ink)}
+.ga-hud.two{grid-template-columns:auto repeat(2,minmax(0,1fr));gap:6px}
+.ga-hud>div{min-height:52px;padding:5px 10px;border:2px solid var(--border);border-radius:14px;background:var(--surface);font-size:14px;font-weight:bold}
+.ga-score{display:grid;align-content:center;min-width:104px;font-variant-numeric:tabular-nums}
+.ga-score small{display:none}
+.ga-score b{font-size:20px;line-height:1.1}
+.ga-score span{font-size:12px;color:var(--ink-muted)}
+.ga-score em{margin-left:6px;padding:1px 6px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-style:normal}
+.ga-pilot{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;border-left:7px solid var(--scarf)!important}
+.ga-pilot strong{flex-basis:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.ga-meter{display:flex;flex-basis:100%;align-items:center;gap:6px;font-size:12px}
+.ga-pilot progress{flex:1;min-width:0;width:0;height:8px;accent-color:#ffb020}
+.ga-pilot.out>*{opacity:.5}
+.ga-pips{font-style:normal;letter-spacing:-1px}
+.ga-pips u{text-decoration:none;opacity:.25}
+.ga-stage{position:relative;overflow:hidden;aspect-ratio:3/4;border:3px solid var(--border);border-radius:20px;background:#1b1b4b;box-shadow:0 5px var(--shadow)}
+.ga-stage canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.ga-title,.ga-boss{position:absolute;left:0;right:0;display:grid;justify-items:center;gap:4px;padding:0 12px;color:white;text-align:center;pointer-events:none;text-shadow:0 2px 0 #201d35,0 0 8px #201d35}
+.ga-title{top:36%}
+.ga-title small{color:white;font-size:16px;font-weight:bold}
+.ga-title b{color:#ffda50;font-size:clamp(26px,7vw,38px)}
+.ga-title b.boss{color:#ff9fae}
+.ga-title .ga-count{font-size:72px}
+.ga-boss{top:8px}
+.ga-boss b{font-size:14px}
+.ga-boss progress{width:min(300px,80%);height:12px;accent-color:#ff5c7a}
+.ga-drum{position:absolute;z-index:2;bottom:10px;width:58px;height:58px;margin:0;padding:0;border:3px solid #fff8;border-radius:50%;background:linear-gradient(to top,#ffb020 var(--fill),#201d3599 var(--fill));font-size:26px;opacity:.75;touch-action:none}
+.ga-drum.right{right:10px}
+.ga-drum.left{left:10px}
+.ga-drum.ready{border-color:#fff;background:#ffda50;opacity:1}
+.ga-drum.near{opacity:.35}
+.ga-end{position:absolute;z-index:3;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;background:#201d35e6;color:white;text-align:center}
+.ga-end h2,.ga-end p{margin:0;color:white}
+.ga-end h2{color:#ffda50}
+.ga-end button{min-height:46px;margin:0;background:#ffda50;color:#201d35}
+.ga-end a{padding:12px;color:white;font-weight:bold}
+.ga-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;margin:0;text-align:center}
+.ga-facts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ga-facts dt{font-size:13px}
+.ga-facts dd{margin:0;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+.ga-keys{margin:10px 0 0;color:var(--ink-muted);font-size:13px;line-height:1.9;text-align:center}
+.ga-keys kbd{padding:2px 6px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--ink)}
+@media(hover:none) and (pointer:coarse){.ga-keys{display:none}}
+@media(hover:hover) and (pointer:fine){.ga-drum{display:none}} /* Có chuột thì đã có phím E và chuột phải. */
+/* Biểu cảm online */
+.ga .ship-emotes{position:relative;flex:none}
+.ga .ship-emotes button{width:46px;height:100%;min-height:44px;padding:0;font-size:21px;line-height:1}
+.ga .ship-emotes div{position:absolute;z-index:8;top:50px;right:0;display:grid;grid-template-columns:repeat(3,46px);gap:8px;padding:10px;background:var(--surface);border:2px solid var(--border);border-radius:16px;box-shadow:0 4px var(--shadow)}
+.ga .ship-reaction{position:absolute;z-index:7;left:8px;top:calc(100% - 4px);padding:4px 9px;background:var(--surface);border:2px solid var(--border);border-radius:4px 18px 18px 18px;font-size:30px;line-height:1.2;pointer-events:none}
+/* Phòng online */
+.ga-card{padding:clamp(14px,3vw,24px);border:3px solid var(--border);border-radius:22px;background:var(--surface);color:var(--ink);box-shadow:0 5px var(--shadow)}
+.ga-card h1{margin:0 0 12px;font-size:26px;text-align:center}
+.ga-card button{min-height:46px;margin:0}
+.ga-lobby{display:grid;gap:12px;max-width:440px;margin:auto}
+.ga-lobby p{margin:0;text-align:center}
+.ga-lobby form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.ga-lobby input{min-width:0;min-height:46px;margin:0;font-size:16px}
+.ga-result{margin-bottom:14px;padding:12px;border-radius:16px;background:var(--surface-soft);text-align:center}
+.ga-result h2{margin:0 0 8px}
+.ga-result p{margin:8px 0 0}
+.ga-seats{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.ga-seats li{display:flex;align-items:center;gap:8px;min-height:54px;padding:6px 12px;border:2px solid var(--border);border-radius:14px}
+.ga-seats li:first-child{border-left:7px solid #ff5c7a}
+.ga-seats li:nth-child(2){border-left:7px solid #4aa8ff}
+.ga-seats li div{flex:1;min-width:0}
+.ga-seats b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ga-seats small{font-size:12px}
+.ga-seats button{flex:none;width:44px;padding:0}
+.ga-empty{opacity:.75;border-style:dashed!important}
+.ga-go{width:100%;margin:14px 0 4px!important}
+.ga-note{margin:10px 0;text-align:center;font-weight:bold;color:var(--ink)}
+.ga-card .entry-choices{margin:14px 0}
+.ga-card .ship-invite{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px 14px;align-items:center;max-width:420px;margin:16px auto 0}
+.ga-card .ship-invite svg{display:block;width:100%;border:3px solid var(--border);border-radius:14px}
+.ga-card .ship-invite div{display:grid;gap:8px;min-width:0}
+.ga-card .ship-invite strong{font-size:26px;letter-spacing:3px;text-align:center;user-select:all}
+.ga-card .ship-invite p{grid-column:1/-1;margin:0;font-size:14px}
+@media(max-width:420px){.ga-hud.two>div{padding:4px 7px;font-size:12px}.ga-hud.two .ga-score{min-width:78px}.ga-hud.two .ga-score b{font-size:16px}.ga-pilot{gap:2px 4px}}
+@media(prefers-reduced-motion:no-preference){.ga-title{animation:ga-in .35s ease-out}@keyframes ga-in{from{opacity:0;transform:translateY(-10px)}}}
+@media(max-height:520px) and (orientation:landscape){
+/* Điện thoại xoay ngang: bảng điểm nằm cạnh bàn chơi. */
+.ga:has(>.ga-stage){display:grid;grid-template-columns:minmax(150px,220px) auto;align-content:start;justify-content:center;gap:8px;width:96%;margin:0 auto}
+.ga>.ga-bar,.ga>.ga-hud{grid-column:1;margin:0;flex-wrap:wrap}
+.ga>.ga-hud,.ga>.ga-hud.two{grid-template-columns:1fr;align-content:start}
+.ga>.ga-stage{grid-area:1/2/4/3;height:calc(100dvh - 12px)}
+.ga>.ga-keys{display:none}
+}

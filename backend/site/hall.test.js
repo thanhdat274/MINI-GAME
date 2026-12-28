@@ -118,3 +118,17 @@ test('Rắn săn mồi hiện trên bảng điểm, cấp độ và chuỗi th�
   assert.equal(get('levels/snake').data[0].value, 60)
   assert.deepEqual(get('records').data.streak.snake.map(r => [r.name, r.value]), [['An', 2]])
 })
+
+test('Gà Quậy Đêm Rằm có điểm, cấp độ và kỷ lục theo độ khó',()=>{
+  const db = new DatabaseSync(':memory:')
+  for (const path of ['games/memory/memory','games/caro/caro','games/ship/ship','games/chain/chain','games/chess/chess','games/ludo/ludo','games/mandarin/mandarin','games/chicken/chicken','games/sudoku/sudoku','games/wordshow/wordshow','site/daily']) require('../'+path)(db)
+  const add = db.prepare('INSERT INTO chicken_scores VALUES(?,?,?,?,?,?,?,?,?,?,?)')
+  add.run('1','user:An','An','campaign','easy',0,900,20,300,1,now)
+  add.run('2','user:An','An','campaign','easy',0,1200,9,90,-1,now)
+  add.run('2','user:Bo','Bo','endless','easy',1,1200,12,90,1,now)
+  const hall = require('./hall')(db,()=>now), get = path=>{ let reply; hall(path,'An',data=>{reply=data},'g'); return reply }
+  assert.deepEqual(get('points/all').boards.find(b=>b.board==='chicken').rows.map(r=>[r.name,r.value]),[['Bo',3],['An',3]])
+  assert.equal(get('levels/chicken').find(r=>r.name==='An').value,40)
+  assert.deepEqual(get('records').chicken.easy.map(r=>[r.name,r.value,r.detail]),[['Bo',1200,-12],['An',1200,-9]])
+  assert.deepEqual(get('records').chicken.hard,[])
+})

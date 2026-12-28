@@ -2,7 +2,7 @@ const { XP } = require('../../frontend/src/hall/levels.mjs')
 const { weekStart } = require('../../frontend/src/games/ship/progress.mjs')
 
 // Bảng xếp hạng chung. Chỉ đọc kết quả các trò đã lưu, nên phải tạo sau các mô-đun trò chơi.
-const boards = ['chess','caro','mandarin','marbles','ludo','ship','chain-en','chain-vi','snake','rebus','tug']
+const boards = ['chess','caro','mandarin','marbles','ludo','ship','chain-en','chain-vi','snake','rebus','tug','chicken']
 const pointBoards = [...boards, 'memory', 'guess', 'sudoku']
 const sizes = [4,6,8,10,12,15,18]
 const TOP = 10, RECORD_TOP = 5
@@ -14,6 +14,7 @@ module.exports = function createHall(db,clock=Date.now) {
   const hasRebus = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='rebus_scores'").get())
   const hasMarbles = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='marbles_scores'").get())
   const hasTug = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tug_scores'").get())
+  const hasChicken = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='chicken_scores'").get())
   db.exec(`
     CREATE TEMP VIEW IF NOT EXISTS hall_plays AS
       SELECT 'chess' AS board, game, player, name, finished, outcome, max(0,outcome*2+1) AS points, outcome=1 AS tie, 1 AS ranked, ${xp('outcome')} AS xp FROM chess_scores
@@ -29,7 +30,8 @@ module.exports = function createHall(db,clock=Date.now) {
       UNION ALL SELECT 'snake', id, player_id, player_name, played_at, CASE WHEN won=1 THEN 1 ELSE -1 END, score, kills, 1, ${xp('CASE WHEN won=1 THEN 1 ELSE -1 END')} FROM snake_scores` : ''}${hasRebus ? `
       UNION ALL SELECT 'rebus', game, player, name, finished, outcome, points, outcome=1, 1, ${xp('outcome')} FROM rebus_scores` : ''}${hasMarbles ? `
       UNION ALL SELECT 'marbles', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM marbles_scores` : ''}${hasTug ? `
-      UNION ALL SELECT 'tug', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM tug_scores` : ''}
+      UNION ALL SELECT 'tug', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM tug_scores` : ''}${hasChicken ? `
+      UNION ALL SELECT 'chicken', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM chicken_scores` : ''}
   `)
   const guest = "player NOT LIKE 'user:%' AS guest"
 
@@ -94,7 +96,9 @@ module.exports = function createHall(db,clock=Date.now) {
       accuracy:best(`SELECT player, name, CAST(round(hits*100.0/shots) AS INTEGER) AS value, 0 AS detail, finished
         FROM ship_scores WHERE mode<>'campaign' AND won=1 AND shots>=10`)
     },
-    ludo:{kicks:best('SELECT player, name, kicks AS value, 0 AS detail, finished FROM ludo_scores WHERE kicks>0')}
+    ludo:{kicks:best('SELECT player, name, kicks AS value, 0 AS detail, finished FROM ludo_scores WHERE kicks>0')},
+    chicken:Object.fromEntries(['easy','medium','hard'].map(level=>[level,hasChicken
+      ? best(`SELECT player, name, score AS value, -cleared AS detail, finished FROM chicken_scores WHERE level='${level}'`) : {all:()=>[]}]))
   }
 
   // `path` là phần sau /hall/: points/week, points/all, levels/<trò>, records.

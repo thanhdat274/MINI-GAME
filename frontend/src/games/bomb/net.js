@@ -20,7 +20,7 @@ export function ticker(run, ms) {
   }
 }
 
-export function connect({ seat, onRoom, onPacket, onGone, onTrouble }) {
+export function connect({ game = 'bomb', seat, onRoom, onPacket, onGone, onTrouble }) {
   const conn = newId(), peers = new Map(), letters = new Map()
   let room = null, busy = false, nextAt = 0, stopped = false, fails = 0, urgent = false
   const isHost = () => room?.host === room?.me
@@ -95,7 +95,7 @@ export function connect({ seat, onRoom, onPacket, onGone, onTrouble }) {
     const mail = [...letters.values()]
     letters.clear()
     try {
-      const next = await post('bomb/sync', { ...seat, conn, mail })
+      const next = await post(game + '/sync', { ...seat, conn, mail })
       if (stopped) return
       fails = 0
       onTrouble(false)
@@ -130,7 +130,7 @@ export function connect({ seat, onRoom, onPacket, onGone, onTrouble }) {
   return {
     stop,
     async call(action, body = {}) {
-      const next = await post('bomb/' + action, { ...seat, ...body })
+      const next = await post(game + '/' + action, { ...seat, ...body })
       if (!stopped && next.version) take(next)
       return next
     },

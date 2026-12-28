@@ -35,7 +35,11 @@ const art = {
     <rect x="24" y="23" width="18" height="17" rx="4" fill="#8750ec"/><path d="M29 36l4-9 4 9M30.500 33.500h5" fill="none" stroke="#fffdf6"/></g>],
   tug: ['#a9dcf7', <g {...line}>
     <path d="M3 22H45" strokeWidth="7"/><path d="M3 22H45" stroke="#c98d4b" strokeWidth="3"/>
-    <path d="M20 17h8v11l3 12-7-5-7 5 3-12z" fill="#ff5c7a"/><path d="M9 14v17" stroke="#c92549" strokeWidth="4"/><path d="M39 14v17" stroke="#2367d1" strokeWidth="4"/></g>]
+    <path d="M20 17h8v11l3 12-7-5-7 5 3-12z" fill="#ff5c7a"/><path d="M9 14v17" stroke="#c92549" strokeWidth="4"/><path d="M39 14v17" stroke="#2367d1" strokeWidth="4"/></g>],
+  chicken: ['#2b2a6b', <g {...line}>
+    <circle cx="37" cy="11" r="6" fill="#ffe9a8"/><path d="M20 12q-4-7 1-6 1-4 4 0 5-2 3 5z" fill="#ff5c7a"/>
+    <path d="M12 26c0-10 5-15 12-15s12 5 12 15-5 14-12 14-12-4-12-14z" fill="#fffdf6"/><path d="M12 25q-7 0-7 7 6 2 9 0M36 25q7 0 7 7-6 2-9 0" fill="#ffda50"/>
+    <path d="M20 24h8l-4 6z" fill="#ffb020"/><circle cx="19" cy="20" r="1.800" fill="#201d35" stroke="none"/><circle cx="29" cy="20" r="1.800" fill="#201d35" stroke="none"/></g>]
 }
 export default function GameIcon({ game }) {
   const [color, shape] = art[game]

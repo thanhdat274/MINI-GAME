@@ -289,6 +289,26 @@ function BombCover() {
   </svg>
 }
 
+function ChickenCover() {
+  const bird=(x,y,fill,size=1)=><g key={x} transform={`translate(${x} ${y}) scale(${size})`}>
+    <path d="M-6-20q-6-11 2-9 2-6 6 0 8-2 4 9z" fill="#ff5c7a"/>
+    <path d="M-20 0q-15-6-17 6 9 9 19 4M20 0q15-6 17 6-9 9-19 4" fill="#ffda50"/>
+    <path d="M-20 3c0-15 8-24 20-24s20 9 20 24-8 20-20 20-20-5-20-20z" fill={fill}/>
+    <path d="M-6 1H6L0 10z" fill="#ffb020"/><circle cx="-8" cy="-6" r="2" fill="#201d35"/><circle cx="8" cy="-6" r="2" fill="#201d35"/>
+  </g>
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#25245f'}}>
+    <circle cx="206" cy="42" r="50" fill="#ffe9a8" opacity=".25"/><circle cx="206" cy="42" r="32" fill="#ffe9a8"/>
+    <g fill="#fff6d0"><circle cx="22" cy="20" r="2"/><circle cx="98" cy="14" r="2"/><circle cx="246" cy="98" r="2"/><circle cx="14" cy="88" r="2"/></g>
+    <path d="M0 134Q60 116 130 132T260 126V156H0Z" fill="#3f7d4e"/>
+    <g stroke="#201d35" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+      {bird(54,46,'#fffdf6')}{bird(130,38,'#ffb3c4',1.1)}{bird(206,50,'#fffdf6')}
+      <path d="M130 100V84M112 104V92M148 104V92" stroke="#ffda50" strokeWidth="5"/>
+      <path d="M92 134Q130 88 168 134Q130 146 92 134Z" fill="#f2d08a"/><path d="M112 128q18-24 36 0" fill="none" stroke="#c98d4b" strokeWidth="3"/>
+      <path d="M104 138q26 8 52 0" fill="none" stroke="#ff5c7a" strokeWidth="6"/>
+    </g>
+  </svg>
+}
+
 function RebusCover() {
   return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#ffc4e1'}}>
     <g stroke="#201d35" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
@@ -369,6 +389,7 @@ export const catalog = [
   {id:'marbles',group:'dan-gian',path:'ban-bi',name:'Bắn bi',detail:'1–2 người · Tuổi thơ · Đấu máy & Online',Cover:MarblesCover},
   {id:'rebus',group:'chu',path:'duoi-hinh-bat-chu',name:'Đuổi hình bắt chữ',detail:'1–8 người · Đố vui · 180 câu',Cover:RebusCover},
   {id:'bomb',group:'hanh-dong',path:'dat-bom',name:'Đặt bom mê cung',detail:'1–4 người · Online hoặc đấu máy · 2D và 3D',Cover:BombCover},
+  {id:'chicken',group:'hanh-dong',path:'ban-ga',name:'Gà Quậy Đêm Rằm',detail:'1–2 người · Bắn gà · Cùng máy & Online',Cover:ChickenCover},
   {id:'snake',group:'hanh-dong',path:'ran-san-moi',name:'Rắn săn mồi online',detail:'1–16 người · Đấu trường · Sinh tồn',Cover:SnakeCover},
   {id:'link',group:'giai-do',path:'noi-hinh',name:'Nối hình',detail:'1 người · Tinh mắt · 3 độ khó',Cover:LinkCover},
   {id:'mines',group:'giai-do',path:'do-min',name:'Dò mìn',detail:'1 người · Suy luận · 3 độ khó',Cover:MinesCover},

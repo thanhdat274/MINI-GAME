@@ -231,6 +231,31 @@ export const guides = [
     play: [['dat-bom', 'Chơi ngay']]
   },
   {
+    id: 'ban-ga', name: 'Gà Quậy Đêm Rằm', cover: 'chicken', people: '1–2 người, cùng máy hoặc online',
+    goal: 'Lái nón bay bắn tan đàn gà quậy trước khi hết mạng.',
+    steps: [
+      'Máy tính: bay bằng W A S D hoặc phím mũi tên, giữ Space để bắn, E để đánh trống hội. Dùng chuột thì nón đi theo con trỏ, giữ chuột trái để bắn, chuột phải đánh trống.',
+      'Điện thoại: kéo ngón tay ở bất cứ đâu trên bàn chơi, nón đi theo và tự bắn. Bấm nút 🥁 để đánh trống.',
+      'Tránh bắp gà ném xuống và đừng đâm vào gà. Mỗi lần trúng mất một mạng và giảm một nấc sức mạnh.',
+      'Nhặt sao gà đánh rơi để nạp trống. Trống đầy thì đánh một hồi, xóa hết bắp quanh màn hình và làm đau cả đàn gà.',
+      'Cứ năm đợt gặp một trùm. Chiến dịch có 20 đợt qua bốn vùng, Vô tận thì khó dần cho đến khi hết mạng.',
+      'Hai người thì chung điểm. Ai hết mạng được cứu khi đồng đội qua đợt.',
+      'Chơi online: tìm trận nhanh, hoặc tạo phòng rồi gửi link, mã 6 số. Chủ phòng nên giữ trang mở vì trận chạy trên máy chủ phòng.'
+    ],
+    figure: <Grid rows={['g.g.g','.g.g.','b...b','..n..']} label="Nón bay ở dưới bắn lên đàn gà" draw={c => <>
+      {square('#c9d6ff')}
+      {c==='g' && <text x="12" y="18" textAnchor="middle" fontSize="16">🐔</text>}
+      {c==='b' && <circle cx="12" cy="12" r="5" fill="#ffda50" stroke={ink} strokeWidth="1.5"/>}
+      {c==='n' && <path d="M3 17Q12 3 21 17Z" fill="#f2d08a" stroke={ink} strokeWidth="1.5"/>}
+    </>}/>,
+    caption: 'Nón bay ở dưới, đàn gà ở trên ném bắp xuống. Len vào khoảng trống giữa các hạt bắp.',
+    extras: [{ title: 'Ba loại đạn', items: [
+      ['🌾 Gạo nếp', 'Bắn thẳng và nhanh.'], ['🎵 Sáo trúc', 'Nốt nhạc tự tìm gà.'], ['🎆 Pháo hoa', 'Bắn chậm nhưng nổ lan ra xung quanh.']] }],
+    tips: ['Hạ gà liên tiếp để nhân điểm, trúng đòn là mất chuỗi.', 'Để dành trống cho trùm hoặc lúc bắp phủ kín màn hình.', 'Nhặt đúng loại đạn đang dùng thì mạnh thêm một nấc.'],
+    score: 'Ván một mình và ván online được ghi vào bảng xếp hạng khi qua ít nhất một đợt. Phá đảo Chiến dịch hoặc qua 10 đợt Vô tận tính là thắng. Ván cùng máy chỉ lưu kỷ lục trên thiết bị.',
+    play: [['ban-ga', 'Chơi ngay']]
+  },
+  {
     id: 'ran-san-moi', name: 'Rắn săn mồi online', cover: 'snake', people: '1–16 người',
     goal: 'Ăn mồi và hạ gục đối thủ để trở thành chú rắn dài nhất, ghi điểm cao nhất hoặc sống sót cuối cùng trong đấu trường.',
     steps: [

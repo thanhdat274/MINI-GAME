@@ -3,6 +3,7 @@ import { Cover } from './Guide'
 import { levelOf, XP } from './levels.mjs'
 
 const games = {
+  chicken: { name: 'Gà Quậy Đêm Rằm', cover: 'chicken', path: 'ban-ga' },
   tug: { name: 'Kéo co', cover: 'tug', path: 'keo-co' },
   rebus: { name: 'Đuổi hình bắt chữ', cover: 'rebus', path: 'duoi-hinh-bat-chu' },
   snake: { name: 'Rắn săn mồi', cover: 'snake', path: 'ran-san-moi' },
@@ -99,7 +100,7 @@ function Points() {
           : <Empty path={path}>{period === 'week' ? 'Tuần này chưa ai có điểm.' : 'Chưa ai có điểm.'}</Empty>}
       </section>
     })}</div>}
-    <p className="hall-note">Lật ảnh cộng 1 điểm mỗi cặp khi hoàn thành. Sudoku cộng 1–4 điểm theo độ khó. Đoán từ cộng điểm Từ hôm nay và 1 điểm mỗi lần thắng Gameshow online. Đuổi hình bắt chữ cộng điểm ghi được trong phòng online. Ván hai người trên cùng máy không tính vào đây. Cờ vua xếp theo Elo ở mục Tất cả và theo điểm phòng online trong tuần.</p>
+    <p className="hall-note">Lật ảnh cộng 1 điểm mỗi cặp khi hoàn thành. Sudoku cộng 1–4 điểm theo độ khó. Đoán từ cộng điểm Từ hôm nay và 1 điểm mỗi lần thắng Gameshow online. Đuổi hình bắt chữ cộng điểm ghi được trong phòng online. Gà Quậy Đêm Rằm tính thắng khi phá đảo Chiến dịch hoặc qua 10 đợt Vô tận. Ván hai người trên cùng máy không tính vào đây. Cờ vua xếp theo Elo ở mục Tất cả và theo điểm phòng online trong tuần.</p>
   </>
 }
 
@@ -143,7 +144,9 @@ const records = [
   { key: 'words', title: 'Nối nhiều từ nhất một ván', cover: 'words', path: 'noi-tu-viet', unit: row => row.value + ' từ', options: [['vi', 'Tiếng Việt'], ['en', 'Tiếng Anh']] },
   { key: 'ship', title: 'Xạ thủ Bắn tàu', cover: 'ship', path: 'ban-tau', unit: (row, option) => option === 'combo' ? row.value + ' phát liền' : row.value + '% trúng',
     options: [['combo', 'Combo dài nhất'], ['accuracy', 'Chính xác nhất']] },
-  { key: 'ludo', title: 'Đá nhiều ngựa nhất một ván', cover: 'ludo2d', path: 'ca-ngua-2d', unit: row => row.value + ' lần', options: [['kicks', '']] }
+  { key: 'ludo', title: 'Đá nhiều ngựa nhất một ván', cover: 'ludo2d', path: 'ca-ngua-2d', unit: row => row.value + ' lần', options: [['kicks', '']] },
+  { key: 'chicken', title: 'Điểm cao Gà Quậy', cover: 'chicken', path: 'ban-ga', unit: row => `${row.value.toLocaleString('vi-VN')} điểm, ${-row.detail} đợt`,
+    options: [['easy', 'Dễ'], ['medium', 'Vừa'], ['hard', 'Khó']] }
 ]
 
 function Records() {
