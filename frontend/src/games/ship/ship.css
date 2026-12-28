@@ -21,6 +21,11 @@ body:has(.ship-players) header{display:none}
 
 .ship-panel,.ship-result{background:var(--surface);border:3px solid var(--ship-border);border-radius:24px;box-shadow:0 5px var(--shadow)}
 .ship-panel{display:grid;gap:14px;width:min(430px,100%);padding:22px}
+.ship-setup{width:min(900px,100%)}
+.ship-setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.ship-setup-col{display:grid;gap:14px;align-content:start;min-width:0}
+.ship-setup-col:last-child{padding-left:24px;border-left:2px solid var(--divider)}
+.ship-setup-col>.ship-rules-title:first-child{padding-top:0;border-top:0}
 .ship-panel-title{display:flex;align-items:center;gap:14px;margin:-22px -22px 0;padding:16px 22px;border-bottom:3px solid var(--ship-border);border-radius:20px 20px 0 0;background:radial-gradient(#eaa82a99 1px,transparent 1.5px) 0 0/11px 11px,var(--yellow);color:var(--accent-ink)}
 .ship-panel-title div{width:76px}
 .ship .ship-panel-title h1{font-size:30px}
@@ -232,6 +237,9 @@ body:has(.ship-players) header{display:none}
   @keyframes ship-drop{from{transform:translateY(calc(var(--along)*100%))}}
 }
 @media(max-width:740px){
+  .ship-setup{width:min(430px,100%)}
+  .ship-setup-grid{grid-template-columns:1fr;gap:14px}
+  .ship-setup-col:last-child{padding-left:0;padding-top:14px;border-left:0;border-top:2px solid var(--divider)}
   .ship-boards figure:last-child .ship-fleet{display:none}
   .ship-fleet{margin-bottom:6px}
   .ship{gap:10px;padding:10px 10px 26px;max-width:none}
