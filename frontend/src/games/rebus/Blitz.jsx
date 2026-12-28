@@ -6,14 +6,17 @@ import { BLITZ, blitzPoints, blitzQueue, board as makeBoard, isRight } from './r
 
 const fresh = () => ({ queue: blitzQueue(), at: 0, left: BLITZ.seconds * 1000, score: 0, combo: 0, log: [], status: 'play' })
 
+export const blitzKeyOf = player => JSON.stringify(['rebus-blitz', player.type, player.name])
+
 // Tính giờ: đúng được cộng giây, bỏ qua bị trừ giây. Hết giờ thì dừng.
-export default function Blitz({ player, sound }) {
-  const key = JSON.stringify(['rebus-blitz', player.type, player.name])
-  const [run, setRun] = useState(null)
+export default function Blitz({ player, sound, playing }) {
+  const key = blitzKeyOf(player)
+  const [run, setRun] = useState(fresh)
   const [misses, setMisses] = useState(0)
   const [best, setBest] = useState(() => Number(read(key)) || 0)
   const before = useRef(best)
-  const status = run?.status, puzzle = run?.queue[run.at]
+  const status = run.status, puzzle = run.queue[run.at]
+  playing.current = status !== 'over'
   const stage = useStage(status === 'play' ? puzzle.id : null)
   const board = useMemo(() => puzzle && makeBoard(puzzle), [puzzle])
 
@@ -54,12 +57,6 @@ export default function Blitz({ player, sound }) {
     else { sound.play('miss'); setMisses(n => n + 1); setRun({ ...run, combo: 0 }) }
   }
 
-  if (!run) return <section className="rebus-card">
-    <h2>⏱️ {BLITZ.seconds} giây đuổi chữ</h2>
-    <p>Giải càng nhiều hình càng tốt. Mỗi câu đúng cộng {BLITZ.right} giây, bỏ qua mất {BLITZ.skip} giây. Đúng liên tiếp được thêm điểm. Gợi ý nghĩa luôn hiện sẵn.</p>
-    <p>Kỷ lục của bạn: <b>{best} điểm</b></p>
-    <button className="primary" onClick={start}>▶ Bắt đầu</button>
-  </section>
   if (status === 'over') {
     const right = run.log.filter(l => l.right).length
     return <section className="rebus-card">

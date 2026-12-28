@@ -328,14 +328,14 @@ export default function Chain({player}) {
           <button type="button" aria-pressed={vi} onClick={()=>switchLang('vi')}>🇻🇳 Tiếng Việt</button>
         </div>}
         <SoundButton sound={sound}/>
-        {game && <button type="button" onClick={()=>{if(window.confirm('Rời ván hiện tại?')){sound.stop();setGame(null)}}}>Rời ván</button>}
+        {game && <button type="button" onClick={()=>{if(!active || window.confirm('Bỏ ván đang chơi để chọn chế độ khác?')){sound.stop();setGame(null)}}}>⚙ Đổi chế độ</button>}
       </div>
     </div>
-    <div className="chain-modes" role="group" aria-label="Chế độ chơi">
-      <button type="button" aria-pressed={!local} disabled={!!game} onClick={()=>setLocal(false)}>Đấu máy</button>
-      <button type="button" aria-pressed={local} disabled={!!game} onClick={()=>setLocal(true)}>Cùng máy</button>
-      <button type="button" aria-pressed={false} disabled={!!game} onClick={()=>setOnline(true)}>Phòng online</button>
-    </div>
+    {!game && <div className="chain-modes" role="group" aria-label="Chế độ chơi">
+      <button type="button" aria-pressed={!local} onClick={()=>setLocal(false)}>Đấu máy</button>
+      <button type="button" aria-pressed={local} onClick={()=>setLocal(true)}>Cùng máy</button>
+      <button type="button" aria-pressed={false} onClick={()=>setOnline(true)}>Phòng online</button>
+    </div>}
     <section className="chain-panel" aria-label="Bàn chơi Nối từ">
       <div className="word-seats" style={{'--count':count}}>
         {players.map((p,i)=><div key={i} style={tint(i)} className={'word-seat'+(!p.lives?' out':'')+(game && i===seat?' playing':'')}>

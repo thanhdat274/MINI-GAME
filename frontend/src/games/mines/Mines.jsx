@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {read,save} from '../../storage'
+import StartScreen,{Choices} from '../../StartScreen'
 import {fresh,levels,move} from './game.mjs'
 import './mines.css'
 
@@ -22,6 +23,7 @@ function Counter({value,label}) {
 }
 
 export default function Mines({player}) {
+  const [playing,setPlaying]=useState(false)
   const [game,setGame]=useState(()=>fresh(levels[0]))
   const [clock,tick]=useState(Date.now)
   const [mark,setMark]=useState(false)
@@ -55,14 +57,25 @@ export default function Mines({player}) {
   }
   function reset(l) {
     release()
-    scroll.current.scrollLeft=0
+    if(scroll.current) scroll.current.scrollLeft=0
     if(l!==level) setZoom(false)
     setGame(fresh(l))
     setMark(false)
   }
+  function leave() {
+    if(status==='playing'&&!window.confirm('Bỏ ván đang chơi để chọn độ khó khác?')) return
+    reset(level)
+    setPlaying(false)
+    window.scrollTo(0,0)
+  }
+  if(!playing) return <StartScreen path="do-min" start={()=>setPlaying(true)}>
+    <Choices title="Độ khó" value={level.name} onChange={name=>reset(levels.find(l=>l.name===name))}
+      options={levels.map(l=>[l.name,l.name,l.cols+'×'+l.rows+' · '+l.mines+' mìn'])}/>
+    <p className="entry-note">🏆 {best===null?'Chưa có kỷ lục ở mức này':'Kỷ lục mức này: '+best+' giây'}</p>
+  </StartScreen>
   return <main className={'xpMine cols'+level.cols} style={{'--cols':level.cols,'--rows':level.rows}}>
     <div className="xpTitle"><Icon/>Dò mìn<a href="#/" aria-label="Đóng">×</a></div>
-    <div className="xpMenu">{levels.map(l=><button key={l.name} aria-pressed={l===level} onClick={()=>reset(l)}>{l.name}</button>)}
+    <div className="xpMenu"><button onClick={leave}>⚙ Đổi độ khó · {level.name}</button>
       <button aria-pressed={mark} onClick={()=>setMark(!mark)}><Icon flag/>Cờ</button>
     </div>
     <div className="xpPanel">

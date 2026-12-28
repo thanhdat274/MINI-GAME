@@ -1,5 +1,5 @@
-.gs-tabs,.gs-menu,.gs-boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 18px}
-.gs-tabs [aria-pressed=true],.gs .gs-main{background:#7444eb;color:white}
+.gs-menu,.gs-boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 18px}
+.gs .gs-main{background:#7444eb;color:white}
 .gs{text-align:center;color:var(--ink)}
 .gs header,.gs-task,.gs form{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0}
 .gs header{font-size:15px}

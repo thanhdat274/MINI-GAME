@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { read, save } from './storage'
 import logo from './logo'
 import './home.css'
@@ -327,28 +327,37 @@ function MarblesCover() {
   </svg>
 }
 
-export const catalog = [
-  {id:'marbles',path:'ban-bi',name:'Bắn bi',detail:'1–2 người · Tuổi thơ · Đấu máy & Online',Cover:MarblesCover},
-  {id:'rebus',path:'duoi-hinh-bat-chu',name:'Đuổi hình bắt chữ',detail:'1–8 người · Đố vui · 180 câu',Cover:RebusCover},
-  {id:'bomb',path:'dat-bom',name:'Đặt bom mê cung',detail:'1–4 người · Online hoặc đấu máy · 2D và 3D',Cover:BombCover},
-  {id:'snake',path:'ran-san-moi',name:'Rắn săn mồi online',detail:'1–16 người · Đấu trường · Sinh tồn',Cover:SnakeCover},
-  {id:'link',path:'noi-hinh',name:'Nối hình',detail:'1 người · Tinh mắt · 3 độ khó',Cover:LinkCover},
-  {id:'mines',path:'do-min',name:'Dò mìn',detail:'1 người · Suy luận · 3 độ khó',Cover:MinesCover},
-  {id:'stars',path:'2048',name:'Gộp sao 2048',detail:'1 người · Vuốt để gộp số',Cover:StarsCover},
-  {id:'memory',path:'lat-anh',name:'Lật ảnh',detail:'1 người · Trí nhớ',Cover:Cards},
-  {id:'guess',path:'doan-tu',name:'Đoán từ',detail:'1 người · Từ lớp 1 đến người lớn',Cover:GuessCover},
-  {id:'caro',path:'co-caro',name:'Cờ caro',detail:'1–2 người · Chiến thuật',Cover:CaroCover},
-  {id:'mandarin',path:'o-an-quan',name:'Ô ăn quan',detail:'1–2 người · Dân gian',Cover:MandarinCover},
-  {id:'words',path:'noi-tu',name:'Nối từ',detail:'1–12 người · Anh / Việt',Cover:WordsCover},
-  {id:'ship',path:'ban-tau',name:'Bắn tàu',detail:'1–2 người · Chiến thuật',Cover:ShipCover},
-  {id:'ludo2d',path:'ca-ngua-2d',name:'Cờ cá ngựa 2D',detail:'2–4 người · Bàn cờ 2D',Cover:Ludo2DCover},
-  {id:'ludo3d',path:'ca-ngua-3d',name:'Cờ cá ngựa 3D',detail:'2–4 người · Bàn cờ 3D',Cover:Ludo3DCover},
-  {id:'chess2d',path:'co-vua-2d',name:'Cờ vua 2D',detail:'1–2 người · Bàn cờ 2D',Cover:Chess2DCover},
-  {id:'chess3d',path:'co-vua-3d',name:'Cờ vua 3D',detail:'1–2 người · Bàn cờ 3D',Cover:Chess3DCover},
-  {id:'sudoku',path:'sudoku',name:'Sudoku',detail:'1 người · Nhiều mức, ghi chú & gợi ý',Cover:SudokuCover}
+// Danh mục dùng chung cho kho game, menu và trang Hướng dẫn. `group` trong catalog là một `id` ở đây.
+export const categories = [
+  {id:'hanh-dong',name:'Hành động',icon:'⚡'},
+  {id:'co',name:'Cờ & chiến thuật',icon:'♟️'},
+  {id:'giai-do',name:'Giải đố',icon:'🧩'},
+  {id:'chu',name:'Chữ & đố vui',icon:'🔤'},
+  {id:'dan-gian',name:'Dân gian',icon:'🪁'}
 ]
 
-export default function Home({ player }) {
+export const catalog = [
+  {id:'marbles',group:'dan-gian',path:'ban-bi',name:'Bắn bi',detail:'1–2 người · Tuổi thơ · Đấu máy & Online',Cover:MarblesCover},
+  {id:'rebus',group:'chu',path:'duoi-hinh-bat-chu',name:'Đuổi hình bắt chữ',detail:'1–8 người · Đố vui · 180 câu',Cover:RebusCover},
+  {id:'bomb',group:'hanh-dong',path:'dat-bom',name:'Đặt bom mê cung',detail:'1–4 người · Online hoặc đấu máy · 2D và 3D',Cover:BombCover},
+  {id:'snake',group:'hanh-dong',path:'ran-san-moi',name:'Rắn săn mồi online',detail:'1–16 người · Đấu trường · Sinh tồn',Cover:SnakeCover},
+  {id:'link',group:'giai-do',path:'noi-hinh',name:'Nối hình',detail:'1 người · Tinh mắt · 3 độ khó',Cover:LinkCover},
+  {id:'mines',group:'giai-do',path:'do-min',name:'Dò mìn',detail:'1 người · Suy luận · 3 độ khó',Cover:MinesCover},
+  {id:'stars',group:'giai-do',path:'2048',name:'Gộp sao 2048',detail:'1 người · Vuốt để gộp số',Cover:StarsCover},
+  {id:'memory',group:'giai-do',path:'lat-anh',name:'Lật ảnh',detail:'1 người · Trí nhớ',Cover:Cards},
+  {id:'guess',group:'chu',path:'doan-tu',name:'Đoán từ',detail:'1 người · Từ lớp 1 đến người lớn',Cover:GuessCover},
+  {id:'caro',group:'co',path:'co-caro',name:'Cờ caro',detail:'1–2 người · Chiến thuật',Cover:CaroCover},
+  {id:'mandarin',group:'dan-gian',path:'o-an-quan',name:'Ô ăn quan',detail:'1–2 người · Dân gian',Cover:MandarinCover},
+  {id:'words',group:'chu',path:'noi-tu',name:'Nối từ',detail:'1–12 người · Anh / Việt',Cover:WordsCover},
+  {id:'ship',group:'co',path:'ban-tau',name:'Bắn tàu',detail:'1–2 người · Chiến thuật',Cover:ShipCover},
+  {id:'ludo2d',group:'co',path:'ca-ngua-2d',name:'Cờ cá ngựa 2D',detail:'2–4 người · Bàn cờ 2D',Cover:Ludo2DCover},
+  {id:'ludo3d',group:'co',path:'ca-ngua-3d',name:'Cờ cá ngựa 3D',detail:'2–4 người · Bàn cờ 3D',Cover:Ludo3DCover},
+  {id:'chess2d',group:'co',path:'co-vua-2d',name:'Cờ vua 2D',detail:'1–2 người · Bàn cờ 2D',Cover:Chess2DCover},
+  {id:'chess3d',group:'co',path:'co-vua-3d',name:'Cờ vua 3D',detail:'1–2 người · Bàn cờ 3D',Cover:Chess3DCover},
+  {id:'sudoku',group:'giai-do',path:'sudoku',name:'Sudoku',detail:'1 người · Nhiều mức, ghi chú & gợi ý',Cover:SudokuCover}
+]
+
+export default function Home({ player, section, page }) {
   const key = id => JSON.stringify(['favorite',id,player.type,player.name])
   const [liked,setLiked] = useState(() => Object.fromEntries(catalog.map(g=>[g.id,read(key(g.id))==='1'])))
   const [favorites,setFavorites] = useState(false)
@@ -356,8 +365,28 @@ export default function Home({ player }) {
   const fold = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s-]/g,'')
   const search = fold(query)
   const visible = catalog.filter(g=>(!favorites || liked[g.id]) && (fold(g.path)+' '+fold(g.name)).includes(search))
+  const browsing = section === 'the-loai' // Trang danh mục chỉ hiện kho game.
+  const chosen = browsing && categories.find(c=>c.id===page)
+  const shelves = (chosen ? [chosen] : categories)
+    .map(c=>({...c,games:visible.filter(g=>g.group===c.id)})).filter(c=>c.games.length)
+  const chips = useRef(null)
+  useEffect(() => { // Trên điện thoại, đưa danh mục đang chọn vào giữa hàng cuộn ngang.
+    const row = chips.current, on = row.querySelector('[aria-current]')
+    row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2
+  }, [chosen])
+  const card = ({id,path,name,detail,Cover}) => <article key={id} className="gameCard">
+    <a href={'#/'+path}>
+      <Cover/>
+      <strong>{name}</strong>
+      <footer>{detail}</footer>
+    </a>
+    <button aria-label={'Yêu thích '+name} aria-pressed={liked[id]} onClick={()=>{
+      save(key(id),liked[id] ? '0' : '1')
+      setLiked({...liked,[id]:!liked[id]})
+    }}>{liked[id] ? '♥' : '♡'}</button>
+  </article>
   return <main className="home">
-    <div className="hero">
+    {!browsing && <><div className="hero">
       <small>✦ KHO MINI GAME</small>
       <h1>Chơi là vui!</h1>
       <p>Khám phá và lưu trò chơi bạn thích.</p>
@@ -367,7 +396,7 @@ export default function Home({ player }) {
       </div>
     </div>
     <Lounge player={player}/>
-    <Live player={player}/>
+    <Live player={player}/></>}
     <div id="library">
       <h2>Kho trò chơi</h2>
       <input type="search" value={query} aria-label="Tìm trò chơi" placeholder="Tìm trò chơi..." onChange={e=>setQuery(e.target.value)}/>
@@ -375,17 +404,14 @@ export default function Home({ player }) {
         {favorites ? '♥' : '♡'} Yêu thích
       </button>
     </div>
-    <div className="catalog">{visible.map(({id,path,name,detail,Cover}) => <article key={id} className="gameCard">
-      <a href={'#/'+path}>
-        <Cover/>
-        <strong>{name}</strong>
-        <footer>{detail}</footer>
-      </a>
-      <button aria-label={'Yêu thích '+name} aria-pressed={liked[id]} onClick={()=>{
-        save(key(id),liked[id] ? '0' : '1')
-        setLiked({...liked,[id]:!liked[id]})
-      }}>{liked[id] ? '♥' : '♡'}</button>
-    </article>)}</div>
-    {!visible.length && <p>{favorites && !Object.values(liked).some(Boolean) ? 'Chưa có trò yêu thích. Bấm ♡ trên thẻ trò chơi để lưu.' : 'Không tìm thấy trò chơi phù hợp.'}</p>}
+    <nav className="chips" ref={chips} aria-label="Danh mục game">
+      <a href="#/the-loai" aria-current={chosen ? undefined : 'page'}>Tất cả</a>
+      {categories.map(c=><a key={c.id} href={'#/the-loai/'+c.id} aria-current={chosen===c ? 'page' : undefined}><i aria-hidden="true">{c.icon}</i>{c.name}</a>)}
+    </nav>
+    {shelves.map(({id,name,icon,games})=><section key={id} className="shelf">
+      <h3><i aria-hidden="true">{icon}</i>{name} <small>{games.length} trò</small></h3>
+      <div className="catalog">{games.map(card)}</div>
+    </section>)}
+    {!shelves.length && <p>{favorites && !Object.values(liked).some(Boolean) ? 'Chưa có trò yêu thích. Bấm ♡ trên thẻ trò chơi để lưu.' : 'Không tìm thấy trò chơi phù hợp.'}</p>}
   </main>
 }

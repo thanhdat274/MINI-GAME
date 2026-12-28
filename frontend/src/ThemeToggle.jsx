@@ -49,7 +49,7 @@ export default function ThemeToggle() {
   }
 
   return (
-    <button type="button" id="theme-toggle" className="theme-toggle" onClick={toggle} title="Đổi giao diện sáng / tối">
+    <button type="button" className="theme-toggle" onClick={toggle} title="Đổi giao diện sáng / tối">
       <span className="theme-opt-dark">
         <span aria-hidden="true">🌙</span>
         <span className="sr-only">Chuyển sang chế độ tối</span>

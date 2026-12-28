@@ -49,7 +49,7 @@ Khi viết thêm mã backend: không giữ trạng thái người chơi trong bi
 
 ## Thêm trò chơi
 
-Tạo thư mục riêng trong `frontend/src/games/` theo mẫu `memory/`. Component game nhận `player` gồm `name` và `type` (guest hoặc user) từ `main.jsx`. Khi có game thứ hai, thêm lựa chọn game tại đây. Giữ logic tài khoản trong `Account.jsx` và các lệnh gọi API trong `api.js`.
+Tạo thư mục riêng trong `frontend/src/games/` theo mẫu `memory/`. Component game nhận `player` gồm `name` và `type` (guest hoặc user) từ `main.jsx`. Quy tắc chung, gồm màn hình bắt đầu và các chỗ phải đăng ký game, nằm trong `CLAUDE.md`. Giữ logic tài khoản trong `Account.jsx` và các lệnh gọi API trong `api.js`.
 
 Tên khách và kỷ lục lưu trên trình duyệt. Mỗi game nên dùng khóa riêng gồm tên game, loại người chơi, tên người chơi và mức độ.
 

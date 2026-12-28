@@ -9,9 +9,6 @@
 .rebus-chips button{padding:8px 13px;font-size:14px;border-radius:20px;box-shadow:none}
 .rebus-chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .rebus .rebus-chips [aria-pressed=true]:disabled{opacity:.85}
-.rebus-modes{margin-bottom:14px}
-.rebus-modes a{padding:8px 13px;border:2px solid var(--border);border-radius:20px;background:var(--surface);color:inherit;font-size:14px;font-weight:700;text-decoration:none;text-align:center}
-.rebus-modes i{font-style:normal}
 .rebus-climb{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;align-items:start}
 .rebus-stage{min-width:0;width:100%;max-width:720px;margin:0 auto}
 .rebus-top{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:8px}
@@ -119,7 +116,6 @@
 }
 @media(max-width:740px){
 .rebus-climb{grid-template-columns:minmax(0,1fr)}
-.rebus-modes{flex-wrap:nowrap}
 .rebus-picture{min-height:120px;padding:8px}
 .rebus-scene{width:min(100%,260px)}
 .rebus-picture li span{min-width:70px;height:70px;font-size:56px}
@@ -127,10 +123,6 @@
 .rebus-picture li .sign{min-width:32px;font-size:32px}
 .rebus header{margin:0 0 6px}
 .rebus h1{font-size:24px}
-.rebus-modes{margin-bottom:8px;gap:5px}
-.rebus-modes i{display:none}
-.rebus-modes>*{flex:1 1 auto;display:grid;place-items:center;white-space:nowrap}
-.rebus .rebus-modes>*{padding:9px 5px;font-size:clamp(11.5px,3.4vw,13px)}
 .rebus-top{margin-bottom:4px}
 .rebus-picture li{gap:2px}
 .rebus-tiles{gap:5px}

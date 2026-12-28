@@ -3,6 +3,7 @@ import { read, save } from '../../storage'
 import { errorText, post } from '../../site'
 import useGameSounds from '../../useGameSounds'
 import SoundButton from '../../SoundButton'
+import StartScreen, { Choices } from '../../StartScreen'
 import flip from '../memory/audio/flip.mp3'
 import match from '../memory/audio/match.mp3'
 import miss from '../memory/audio/miss.mp3'
@@ -19,7 +20,8 @@ const MODES = [
   ['free', 'Chơi tự do'],
   ['today', 'Từ hôm nay'],
   ['blitz', '⚡ Đua 90s'],
-  ['custom', '🎁 Đố bạn']
+  ['custom', '🎁 Đố bạn'],
+  ['show', '🎡 Gameshow']
 ]
 let known
 // Từ điển chỉ tải khi chơi hai cấp cần kiểm tra từ.
@@ -43,30 +45,55 @@ export default function Guess({ player }) {
   const [level, setLevel] = useState(() => Object.hasOwn(LEVELS, read(own('level')) || '') ? read(own('level')) : 'mam')
   const [incoming, setIncoming] = useState(parseHashCustom)
   const [mode, setMode] = useState(() => parseHashCustom() ? 'custom' : location.hash.includes('?hom-nay') ? 'today' : 'free')
+  // Link đố bạn vào thẳng câu đố.
+  const [started, setStarted] = useState(mode === 'custom')
+  const [topic, setTopic] = useState('all')
+  const [hard, setHard] = useState(() => read(own('hard')) === '1')
+  const playing = useRef(false) // Ván đang dở thì hỏi trước khi bỏ.
   const sound = useGameSounds('guess:sound', files)
   useEffect(() => {
     const onHash = () => {
       const c = parseHashCustom()
-      if (c) { setIncoming(c); setMode('custom') }
+      if (c) { setIncoming(c); setMode('custom'); setStarted(true) }
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
-  const { about } = LEVELS[level]
+  function leave() {
+    if (playing.current && !window.confirm('Bỏ ván đang chơi để chọn chế độ khác?')) return
+    playing.current = false
+    setStarted(false)
+    window.scrollTo(0, 0)
+  }
+  const leveled = mode !== 'custom' && mode !== 'show', canHard = level === 'la' || level === 'coThu'
+  if (!started) return <StartScreen path="doan-tu" start={() => setStarted(true)}
+    label={{ custom: '🎁 Soạn câu đố', show: '🎡 Vào Gameshow' }[mode]}>
+    <Choices title="Chế độ chơi" options={MODES} value={mode} onChange={setMode} columns={3}/>
+    {leveled && <Choices title="Cấp độ" value={level} onChange={id => { save(own('level'), id); setLevel(id) }} columns={2}
+      options={Object.entries(LEVELS).map(([id, { name, icon, who }]) => [id, icon + ' ' + name, who])}/>}
+    {mode === 'free' && <Choices title="Chủ đề" options={TOPICS.map(t => [t.id, t.icon + ' ' + t.name])} value={topic} onChange={setTopic} columns={2}/>}
+    {mode === 'free' && canHard && <div className="entry-choices">
+      <h2>Luật chơi</h2>
+      <label><input type="checkbox" checked={hard} onChange={e => {
+        setHard(e.target.checked)
+        save(own('hard'), e.target.checked ? '1' : '0')
+      }}/> ⚔️ Khó: phải dùng lại các chữ đã đoán đúng</label>
+    </div>}
+    <p className="entry-note">{{
+      today: 'Hôm nay ai chơi cấp này cũng đoán cùng một từ. Mỗi người một lần, tính cả thời gian.',
+      blitz: 'Đoán càng nhiều từ càng tốt trong 90 giây. Mỗi từ đúng được thêm 10 giây và nhân điểm combo, tối đa ×4. Kỷ lục: ' + (Number(read(own('blitz-' + level))) || 0) + ' điểm.',
+      custom: 'Chọn một từ, viết gợi ý rồi gửi link để bạn bè đoán.',
+      show: 'Nhiều trò chữ nhỏ, đấu Bot, cùng máy và phòng online. Vào trong rồi chọn trò.'
+    }[mode] || LEVELS[level].about}</p>
+  </StartScreen>
   return <main className="guess" onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="guess-top"><h1>Đoán từ</h1><SoundButton sound={sound}/></div>
-    <div className="gs-tabs"><button aria-pressed={mode!=='show'} onClick={()=>{if(mode==='show')setMode('free')}}>Đoán từ</button><button aria-pressed={mode==='show'} onClick={()=>setMode('show')}>🎡 Gameshow</button></div>
-    {mode==='show'?<Show key={own('show')} sound={sound} own={own}/>:<>
-    {mode !== 'custom' && <div className="guess-levels" role="group" aria-label="Cấp độ">{Object.entries(LEVELS).map(([id, { name, icon, who }]) =>
-      <button key={id} aria-pressed={id === level} onClick={() => { save(own('level'), id); setLevel(id) }}><i aria-hidden="true">{icon}</i><b>{name}</b><small>{who}</small></button>)}</div>}
-    <div className="guess-modes" role="group" aria-label="Chế độ">{MODES.map(([id, label]) =>
-      <button key={id} aria-pressed={mode === id} onClick={() => setMode(id)}>{label}</button>)}</div>
-    {mode !== 'custom' && <p className="guess-about">{about}</p>}
-    {mode === 'free' && <Free key={level} level={level} sound={sound} own={own}/>}
-    {mode === 'today' && <Today key={level} level={level} sound={sound}/>}
-    {mode === 'blitz' && <Blitz key={level} level={level} sound={sound} own={own}/>}
+    <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {MODES.find(([id]) => id === mode)[1]}{leveled && ' · ' + LEVELS[level].name}</button>
+    {mode === 'show' && <Show sound={sound} own={own} playing={playing}/>}
+    {mode === 'free' && <Free level={level} topic={topic} hard={hard && canHard} sound={sound} own={own} playing={playing}/>}
+    {mode === 'today' && <Today level={level} sound={sound}/>}
+    {mode === 'blitz' && <Blitz level={level} sound={sound} own={own} playing={playing}/>}
     {mode === 'custom' && <Custom incoming={incoming} onClearIncoming={() => setIncoming(null)} sound={sound}/>}
-    </>}
   </main>
 }
 
@@ -121,16 +148,14 @@ function StatsPanel({ stats, level, onClose }) {
   </section>
 }
 
-function Free({ level, sound, own }) {
+function Free({ level, topic, hard, sound, own, playing }) {
   const seenKey = own('seen-' + level), statsKey = own('stats-' + level)
-  const [topic, setTopic] = useState('all')
-  const [hard, setHard] = useState(() => read(own('hard')) === '1')
   const [showStats, setShowStats] = useState(false)
   const [stats, setStats] = useState(() => readStats(statsKey))
   const [celebrate, setCelebrate] = useState(false)
 
-  const fresh = (nextTopic = topic) => {
-    const pool = wordsByTopic(level, nextTopic).map(([word]) => word)
+  const fresh = () => {
+    const pool = wordsByTopic(level, topic).map(([word]) => word)
     let seen = (read(seenKey) || '').split('|').filter(word => pool.includes(word))
     if (seen.length >= pool.length) seen = seen.slice(-1)
     const left = pool.filter(word => !seen.includes(word)), word = left[roll(left.length)]
@@ -138,20 +163,13 @@ function Free({ level, sound, own }) {
     return begin(level, word, roll)
   }
 
-  const [state, setState] = useState(() => fresh('all'))
+  const [state, setState] = useState(fresh)
   const [round, setRound] = useState(0)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   useEffect(() => { if (LEVELS[level].strict) loadKnown().catch(() => {}) }, [])
   const now = view(level, state), over = ended(level, state)
-
-  function pickTopic(id) {
-    setTopic(id)
-    setState(fresh(id))
-    setNotice('')
-    setCelebrate(false)
-    setRound(r => r + 1)
-  }
+  playing.current = !over && now.rows.length > 0
 
   async function move(body) {
     if (busy) return null
@@ -185,22 +203,17 @@ function Free({ level, sound, own }) {
     finally { setBusy(false) }
   }
 
-  const canHard = level === 'la' || level === 'coThu'
   return <>
     <div className="guess-toolbar">
       <div className="guess-streak">🔥 Chuỗi: <b>{stats.streak}</b> <small>(Kỷ lục: {stats.best})</small></div>
       <div className="guess-toolbar-actions">
-        {canHard && <button type="button" className="guess-pill" aria-pressed={hard}
-          onClick={() => { const v = !hard; setHard(v); save(own('hard'), v ? '1' : '0') }}>⚔️ Khó</button>}
         <button type="button" className="guess-pill" onClick={() => setShowStats(s => !s)}>📊 Thống kê</button>
       </div>
     </div>
     {showStats && <StatsPanel stats={stats} level={level} onClose={() => setShowStats(false)}/>}
-    <div className="guess-topics" role="group" aria-label="Chủ đề">{TOPICS.map(t =>
-      <button key={t.id} type="button" aria-pressed={topic === t.id} onClick={() => pickTopic(t.id)}>{t.icon} {t.name}</button>)}</div>
     <Round key={round} now={now} over={over} score={scoreOf(state)} move={move} busy={busy} notice={notice} sound={sound}
       allowPowerups celebrate={celebrate} streak={stats.streak}/>
-    {over && <button className="guess-main" autoFocus onClick={() => { setState(fresh(topic)); setNotice(''); setCelebrate(false); setRound(round + 1) }}>Từ tiếp theo →</button>}
+    {over && <button className="guess-main" autoFocus onClick={() => { setState(fresh()); setNotice(''); setCelebrate(false); setRound(round + 1) }}>Từ tiếp theo →</button>}
     <p className="guess-count">Đã đoán đúng {stats.won}/{stats.played} từ ở cấp {LEVELS[level].name}.</p>
   </>
 }
@@ -244,7 +257,7 @@ function Today({ level, sound }) {
       <p>Hôm nay ai chơi cấp này cũng đoán cùng một từ. Mỗi người một lần, tính cả thời gian.</p>
       <button className="guess-main" onClick={start}>Bắt đầu</button></div>}
     {run && <Round now={run} over={run.over} score={run.score} move={move} busy={busy} notice={notice} sound={sound} today celebrate={run.over && run.won}/>}
-    {run?.over && <p className="guess-count">Từ mới có lúc 0 giờ. Muốn chơi thêm thì chọn Chơi tự do.</p>}
+    {run?.over && <p className="guess-count">Từ mới có lúc 0 giờ. Muốn chơi thêm thì bấm Đổi chế độ rồi chọn Chơi tự do.</p>}
     {item && <section className="guess-rank"><h2>Xếp hạng hôm nay</h2>
       {item.ranking.length ? <ol className="site-rows">{item.ranking.map((row, i) => <li key={i} className={row.mine ? 'mine' : ''}>
         <strong>{row.position}</strong><b>{row.name}</b><data>{row.score ? row.score + ' điểm' : 'Chưa đoán ra'} · {row.seconds} giây</data></li>)}</ol>
@@ -252,23 +265,23 @@ function Today({ level, sound }) {
   </>
 }
 
-function Blitz({ level, sound, own }) {
+function Blitz({ level, sound, own, playing }) {
+  const pickWord = () => {
+    const list = LEVELS[level].words
+    return begin(level, list[roll(list.length)][0], roll)
+  }
   const bestKey = own('blitz-' + level)
   const [best, setBest] = useState(() => Number(read(bestKey)) || 0)
-  const [phase, setPhase] = useState('idle') // idle | play | done
+  const [phase, setPhase] = useState('play') // play | done
+  playing.current = phase === 'play'
   const [left, setLeft] = useState(90)
   const [points, setPoints] = useState(0)
   const [solved, setSolved] = useState(0)
   const [combo, setCombo] = useState(0)
   const [round, setRound] = useState(0)
-  const [state, setState] = useState(null)
+  const [state, setState] = useState(pickWord)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
-
-  const pickWord = () => {
-    const list = LEVELS[level].words
-    return begin(level, list[roll(list.length)][0], roll)
-  }
 
   useEffect(() => { if (LEVELS[level].strict) loadKnown().catch(() => {}) }, [])
   useEffect(() => {
@@ -329,13 +342,6 @@ function Blitz({ level, sound, own }) {
     } catch { setNotice('Không tải được từ điển.'); return null }
     finally { setBusy(false) }
   }
-
-  if (phase === 'idle') return <div className="guess-start guess-round">
-    <h2>⚡ Đua 90 giây · {LEVELS[level].name}</h2>
-    <p>Đoán càng nhiều từ càng tốt trong 90 giây! Mỗi từ đúng được <b>+10 giây</b> và nhân điểm combo (tối đa ×4).</p>
-    {best > 0 && <p>🏆 Kỷ lục của bạn: <b>{best} điểm</b></p>}
-    <button className="guess-main" onClick={startBlitz}>Bắt đầu đua!</button>
-  </div>
 
   if (phase === 'done') return <div className="guess-start guess-round">
     <Confetti active={solved > 0}/>

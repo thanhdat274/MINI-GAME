@@ -73,8 +73,6 @@ const SnakeFigure = () => <svg viewBox="0 0 260 120" role="img" aria-label="Rắ
   <circle cx="146" cy="96" r="6" fill="#ff5c8a"/>
 </svg>
 
-export const groups = ['Hành động', 'Board game', 'Từ vựng', 'Trí nhớ']
-
 const MarblesRing = () => <svg viewBox="0 0 220 110" role="img" aria-label="Bi cái ngắm từ ngoài vòng phấn để bắn bi mục tiêu văng ra ngoài">
   <rect width="220" height="110" rx="12" fill="#dfae74" stroke={ink} strokeWidth="2.5"/>
   <circle cx="136" cy="55" r="38" fill="none" stroke="#fffdf6" strokeWidth="3.5"/>
@@ -87,7 +85,7 @@ const MarblesRing = () => <svg viewBox="0 0 220 110" role="img" aria-label="Bi c
 
 export const guides = [
   {
-    id: 'ban-bi', name: 'Bắn bi', cover: 'marbles', group: 'Dân gian', people: '1–2 người',
+    id: 'ban-bi', name: 'Bắn bi', cover: 'marbles', people: '1–2 người',
     goal: 'Canh góc và lực để bắn bi mục tiêu văng ra khỏi vòng phấn trắng.',
     steps: [
       'Khi bi cái chưa nằm trên sân, chạm vào vòng nét đứt bên ngoài để chọn góc đặt bi.',
@@ -114,7 +112,7 @@ export const guides = [
     play: [['ban-bi', 'Chơi ngay']]
   },
   {
-    id: 'duoi-hinh-bat-chu', name: 'Đuổi hình bắt chữ', cover: 'rebus', group: 'Từ vựng', people: '1–8 người',
+    id: 'duoi-hinh-bat-chu', name: 'Đuổi hình bắt chữ', cover: 'rebus', people: '1–8 người',
     goal: 'Nhìn hình, đọc tên từng vật rồi ghép lại thành từ, cụm từ, thành ngữ hoặc tục ngữ.',
     steps: [
       'Nhìn từ trái sang phải và gọi tên từng hình. Một hình có thể đọc theo nhiều cách, ví dụ hình con heo là “heo” hoặc “lợn”.',
@@ -153,7 +151,7 @@ export const guides = [
     play: [['duoi-hinh-bat-chu', 'Chơi ngay']]
   },
   {
-    id: 'dat-bom', name: 'Đặt bom mê cung', cover: 'bomb', group: 'Board game', people: '1–4 người, online hoặc cùng máy',
+    id: 'dat-bom', name: 'Đặt bom mê cung', cover: 'bomb', people: '1–4 người, online hoặc cùng máy',
     goal: 'Dùng bom hạ hết đối thủ và là người sống sót cuối cùng.',
     steps: [
       'Người chơi 1 đi bằng W A S D và đặt bom bằng Space. Người chơi 2 dùng phím mũi tên và Enter. Chơi một mình thì dùng bộ phím nào cũng được.',
@@ -174,7 +172,7 @@ export const guides = [
     play: [['dat-bom', 'Chơi ngay']]
   },
   {
-    id: 'ran-san-moi', name: 'Rắn săn mồi online', cover: 'snake', group: 'Hành động', people: '1–16 người',
+    id: 'ran-san-moi', name: 'Rắn săn mồi online', cover: 'snake', people: '1–16 người',
     goal: 'Ăn mồi và hạ gục đối thủ để trở thành chú rắn dài nhất, ghi điểm cao nhất hoặc sống sót cuối cùng trong đấu trường.',
     steps: [
       'Di chuyển chuột, dùng phím mũi tên / WASD hoặc kéo cần điều khiển cảm ứng để đổi hướng cho rắn.',
@@ -210,7 +208,7 @@ export const guides = [
     play: [['ran-san-moi', 'Chơi ngay']]
   },
   {
-    id: '2048', name: 'Gộp sao 2048', cover: 'stars', group: 'Board game', people: '1 người',
+    id: '2048', name: 'Gộp sao 2048', cover: 'stars', people: '1 người',
     goal: 'Gộp hai ô 1024 để tạo ô 2048. Sau khi thắng, bạn có thể chơi tiếp để phá kỷ lục.',
     steps: [
       'Vuốt hoặc kéo trên bàn, dùng phím mũi tên, WASD hay các nút hướng để dồn tất cả các ô về một phía.',
@@ -228,7 +226,7 @@ export const guides = [
     play: [['2048','Chơi ngay']]
   },
   {
-    id: 'noi-hinh', name: 'Nối hình', cover: 'link', group: 'Board game', people: '1 người',
+    id: 'noi-hinh', name: 'Nối hình', cover: 'link', people: '1 người',
     goal: 'Nối hết các cặp hình giống nhau trước khi hết giờ.',
     steps: [
       'Chọn độ khó, bấm một hình rồi bấm hình thứ hai giống nó. Đồng hồ chạy từ lần chọn đầu tiên.',
@@ -247,7 +245,7 @@ export const guides = [
     play: [['noi-hinh', 'Chơi ngay']]
   },
   {
-    id: 'do-min', name: 'Dò mìn', cover: 'mines', group: 'Board game', people: '1 người',
+    id: 'do-min', name: 'Dò mìn', cover: 'mines', people: '1 người',
     goal: 'Mở hết các ô không có mìn.',
     steps: [
       'Chọn độ khó rồi mở một ô bất kỳ. Ô đầu tiên và các ô sát bên luôn an toàn.',
@@ -264,7 +262,7 @@ export const guides = [
     play: [['do-min', 'Chơi ngay']]
   },
   {
-    id: 'sudoku', name: 'Sudoku', cover: 'sudoku', group: 'Board game', people: '1 người',
+    id: 'sudoku', name: 'Sudoku', cover: 'sudoku', people: '1 người',
     goal: 'Điền số từ 1 đến 9 sao cho mỗi hàng, mỗi cột và mỗi khối 3×3 đều có đủ chín số, không lặp.',
     steps: [
       'Chọn độ khó rồi bấm Bắt đầu chơi. Các số cho sẵn được giữ cố định.',
@@ -282,7 +280,7 @@ export const guides = [
     play: [['sudoku', 'Chơi ngay']]
   },
   {
-    id: 'co-vua', name: 'Cờ vua', cover: 'chess2d', group: 'Board game', people: '1–2 người',
+    id: 'co-vua', name: 'Cờ vua', cover: 'chess2d', people: '1–2 người',
     goal: 'Chiếu hết vua đối thủ: vua đang bị tấn công và không còn cách nào thoát.',
     steps: [
       'Quân trắng đi trước, sau đó hai bên thay phiên, mỗi lượt một nước.',
@@ -312,7 +310,7 @@ export const guides = [
     play: [['co-vua-2d', 'Chơi bàn 2D'], ['co-vua-3d', 'Chơi bàn 3D']]
   },
   {
-    id: 'co-caro', name: 'Cờ caro', cover: 'caro', group: 'Board game', people: '1–2 người',
+    id: 'co-caro', name: 'Cờ caro', cover: 'caro', people: '1–2 người',
     goal: 'Xếp được 5 quân liền nhau trước đối thủ, theo hàng ngang, dọc hoặc chéo.',
     steps: [
       'Bàn có 15 × 15 ô. X đi trước.',
@@ -327,7 +325,7 @@ export const guides = [
     play: [['co-caro', 'Chơi ngay']]
   },
   {
-    id: 'o-an-quan', name: 'Ô ăn quan', cover: 'mandarin', group: 'Board game', people: '1–2 người',
+    id: 'o-an-quan', name: 'Ô ăn quan', cover: 'mandarin', people: '1–2 người',
     goal: 'Ăn được nhiều điểm hơn đối thủ. Mỗi dân 1 điểm, mỗi quan 10 điểm.',
     steps: [
       'Bàn có hai ô quan ở hai đầu và 10 ô dân. Mỗi ô dân có 5 dân; hàng dưới là của bạn.',
@@ -349,7 +347,7 @@ export const guides = [
     play: [['o-an-quan', 'Chơi ngay']]
   },
   {
-    id: 'ca-ngua', name: 'Cờ cá ngựa', cover: 'ludo2d', group: 'Board game', people: '2–4 người',
+    id: 'ca-ngua', name: 'Cờ cá ngựa', cover: 'ludo2d', people: '2–4 người',
     goal: 'Đưa tất cả ngựa của bạn đi hết một vòng bàn và vào chuồng trước các đối thủ.',
     steps: [
       'Tung xúc xắc. Ra 1 hoặc 6 thì được đưa một ngựa ra ô xuất phát.',
@@ -369,7 +367,7 @@ export const guides = [
     play: [['ca-ngua-2d', 'Chơi bàn 2D'], ['ca-ngua-3d', 'Chơi bàn 3D']]
   },
   {
-    id: 'ban-tau', name: 'Bắn tàu', cover: 'ship', group: 'Board game', people: '1–2 người',
+    id: 'ban-tau', name: 'Bắn tàu', cover: 'ship', people: '1–2 người',
     goal: 'Tìm và bắn chìm toàn bộ hạm đội của đối thủ trước khi tàu của bạn chìm hết.',
     steps: [
       'Xếp tàu lên bàn của bạn trong 60 giây. Bàn 10 × 10 có 5 tàu, bàn 8 × 8 có 4 tàu.',
@@ -399,7 +397,7 @@ export const guides = [
     play: [['ban-tau', 'Chơi ngay']]
   },
   {
-    id: 'noi-tu-viet', name: 'Nối từ tiếng Việt', cover: 'words', group: 'Từ vựng', people: '1–12 người',
+    id: 'noi-tu-viet', name: 'Nối từ tiếng Việt', cover: 'words', people: '1–12 người',
     goal: 'Nối từ hai tiếng liên tục và là người cuối cùng còn tim.',
     steps: [
       'Tiếng cuối của từ trước là tiếng đầu của từ tiếp theo.',
@@ -415,7 +413,7 @@ export const guides = [
     play: [['noi-tu-viet', 'Chơi ngay']]
   },
   {
-    id: 'noi-tu-anh', name: 'Nối từ tiếng Anh', cover: 'words', group: 'Từ vựng', people: '1–12 người',
+    id: 'noi-tu-anh', name: 'Nối từ tiếng Anh', cover: 'words', people: '1–12 người',
     goal: 'Nối từ tiếng Anh liên tục và là người cuối cùng còn tim.',
     steps: [
       'Chữ cái cuối của từ trước là chữ cái đầu của từ tiếp theo.',
@@ -431,7 +429,7 @@ export const guides = [
     play: [['noi-tu', 'Chơi ngay']]
   },
   {
-    id: 'doan-tu', name: 'Đoán từ', cover: 'guess', group: 'Từ vựng', people: '1–10 người',
+    id: 'doan-tu', name: 'Đoán từ', cover: 'guess', people: '1–10 người',
     goal: 'Tìm ra từ bí mật với ít lần đoán nhất.',
     steps: [
       'Chọn cấp vừa sức, rồi chọn Chơi tự do hoặc Từ hôm nay.',
@@ -462,7 +460,7 @@ export const guides = [
     play: [['doan-tu', 'Chơi ngay']]
   },
   {
-    id: 'lat-anh', name: 'Lật ảnh', cover: 'memory', group: 'Trí nhớ', people: '1 người',
+    id: 'lat-anh', name: 'Lật ảnh', cover: 'memory', people: '1 người',
     goal: 'Tìm đủ các cặp hình giống nhau với ít lượt lật nhất.',
     steps: [
       'Chọn số cặp hình, từ 4 đến 18 cặp.',

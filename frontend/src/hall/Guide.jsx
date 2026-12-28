@@ -1,6 +1,6 @@
 import React from 'react'
-import { catalog } from '../Home'
-import { Extras, groups, guides } from './guides'
+import { catalog, categories } from '../Home'
+import { Extras, guides } from './guides'
 
 export function Cover({ id }) {
   const { Cover: Art } = catalog.find(game => game.id === id)
@@ -16,9 +16,9 @@ function List() {
   return <main className="hall">
     <h1>Hướng dẫn chơi</h1>
     <p>Chưa chơi bao giờ? Chọn một trò, đọc một phút là vào chơi được.</p>
-    {groups.map(group => <section key={group}>
-      <h2>{group}</h2>
-      <div className="guide-grid">{guides.filter(g => g.group === group).map(g =>
+    {categories.map(group => <section key={group.id}>
+      <h2>{group.name}</h2>
+      <div className="guide-grid">{guides.filter(g => catalog.find(game => game.id === g.cover).group === group.id).map(g =>
         <a key={g.id} className="guide-card" href={'#/huong-dan/' + g.id}>
           <Cover id={g.cover}/>
           <strong>{g.name}</strong>

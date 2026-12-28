@@ -7,14 +7,16 @@ const NONE = { clue: false, trim: false, open: 0 }
 const spent = help => Number(help.clue) + Number(help.trim) + help.open
 const load = key => { try { return JSON.parse(read(key)) || {} } catch { return {} } }
 
+export const doneKeyOf = player => JSON.stringify(['rebus-v1', player.type, player.name])
+
 // Vượt ải: mỗi câu tối đa 3 sao, mỗi gợi ý mất 1 sao nhưng giải được thì luôn còn ít nhất 1 sao.
-export default function Climb({ player, sound }) {
-  const doneKey = JSON.stringify(['rebus-v1', player.type, player.name]), helpKey = JSON.stringify(['rebus-help', player.type, player.name])
+export default function Climb({ player, sound, level }) {
+  const doneKey = doneKeyOf(player), helpKey = JSON.stringify(['rebus-help', player.type, player.name])
   const [done, setDone] = useState(() => cleanProgress(read(doneKey)))
   // Gợi ý đã dùng được lưu lại, tải lại trang không lấy lại được sao.
   const [helps, setHelps] = useState(() => load(helpKey))
   const nextIn = (level, from = done) => packOf(level).find(p => !(p.id in from))?.id || packOf(level)[0].id
-  const [id, setId] = useState(() => nextIn((levels.find(l => packOf(l.id).some(p => !(p.id in done))) || levels[0]).id))
+  const [id, setId] = useState(() => nextIn(level))
   const [misses, setMisses] = useState(0)
   const [fresh, setFresh] = useState('') // Câu vừa giải xong, để chỉ ăn mừng một lần.
   const stage = useStage(id)
@@ -64,7 +66,7 @@ export default function Climb({ player, sound }) {
         {fresh === id && <Confetti many={!left}/>}
         <small>{done[id] ? 'Chính xác!' : 'Đáp án là'}</small><Answer text={puzzle.answer}/><p>{puzzle.hint}.</p>
         {left ? <button className="primary" onClick={() => go((pack.slice(pack.indexOf(puzzle)).find(p => !(p.id in done)) || byId.get(nextIn(puzzle.level))).id)}>Câu tiếp theo →</button>
-          : <p><b>Bạn đã đi hết bậc này. Hãy chọn bậc khác hoặc thử chế độ Tính giờ!</b></p>}
+          : <p><b>Bạn đã đi hết bậc này. Bấm Đổi chế độ để chọn bậc khác hoặc thử Tính giờ!</b></p>}
       </div> : <>
         <p className="rebus-clue" role="status">{help.clue ? '💡 ' + puzzle.hint + '.' : `Nhìn hình, đoán ${puzzle.level === 'kho' ? 'thành ngữ, tục ngữ' : 'từ hoặc cụm từ'} gồm ${puzzle.answer.split(' ').length} tiếng.`}</p>
         <Board key={id} id={id} board={board} misses={misses} onAnswer={answer} gone={help.trim ? extraTiles(puzzle, board.tiles) : []}
@@ -79,7 +81,6 @@ export default function Climb({ player, sound }) {
       </>}
     </section>
     <aside className="rebus-map">
-      <div className="rebus-chips" role="group" aria-label="Bậc">{levels.map(l => <button key={l.id} aria-pressed={l.id === puzzle.level} onClick={() => l.id !== puzzle.level && go(nextIn(l.id))}>{l.name}</button>)}</div>
       <p><b>{pack.length - left}/{pack.length}</b> câu · <b>★ {totalStars(done, puzzle.level)}/{pack.length * 3}</b></p>
       <ol>{pack.map((p, i) => <li key={p.id}><button disabled={!opened.has(p.id)} aria-current={p.id === id ? 'step' : undefined} className={p.id in done ? 'done' : ''}
         aria-label={`Câu ${i + 1}${p.id in done ? ', ' + done[p.id] + ' sao' : opened.has(p.id) ? '' : ', chưa mở'}`} onClick={() => go(p.id)}>

@@ -7,9 +7,7 @@ import ThemeToggle from './ThemeToggle'
 import BackToLibrary from './BackToLibrary'
 import Memory from './games/memory/Memory'
 import Caro from './games/caro/Caro'
-import Home, { catalog, padImage } from './Home'
-import { seatOf } from './rooms'
-import { guides } from './hall/guides'
+import Home, { padImage } from './Home'
 import Guide from './hall/Guide'
 import HowToPlay from './hall/HowToPlay'
 import Leaderboard from './hall/Leaderboard'
@@ -67,28 +65,6 @@ const guideOf = route => {
   return clean
 }
 
-// Chỉ chặn các trò chưa có màn hình thiết lập riêng.
-const direct = new Set([Memory, Caro, Guess, Mandarin])
-function GameEntry({ Game, route, player }) {
-  const path = route.split('?')[0].slice(2)
-  const [ready, setReady] = useState(() => {
-    if (!direct.has(Game)) return true
-    if (Game !== Caro && Game !== Mandarin) return false
-    return /\?phong=\d{6}$/.test(route) || Boolean(seatOf(Game === Caro ? 'caro' : 'mandarin'))
-  })
-  if (ready) return <Game player={player}/>
-  const { Cover, name, detail } = catalog.find(item => item.path === path)
-  return <main className="game-entry">
-    <div className="entry-cover"><Cover/></div>
-    <div className="entry-info">
-      <small>{detail}</small>
-      <h1>{name}</h1>
-      <p>{guides.find(item => item.id === path).goal}</p>
-      <button className="primary" onClick={() => setReady(true)}>▶ Bắt đầu chơi</button>
-    </div>
-  </main>
-}
-
 const pages = new Map([
   ['huong-dan',[Guide,'Hướng dẫn chơi']],
   ['bang-xep-hang',[Leaderboard,'Bảng xếp hạng']],
@@ -136,7 +112,7 @@ function App() {
     {Game ? <>
       {Game!==Ship && <div className="back"><BackToLibrary/>{guideOf(route) && <HowToPlay id={guideOf(route)}/>}</div>}
       <React.Suspense fallback={<main>Đang tải trò chơi…</main>}>
-        <GameEntry key={(Game===Chain ? 'chain' : route)+player.type + player.name} Game={Game} route={route} player={player}/>
+        <Game key={(Game===Chain ? 'chain' : route)+player.type + player.name} player={player}/>
       </React.Suspense>
     </> : Page ? <React.Suspense fallback={<main>Đang tải…</main>}><Page key={section+player.type+player.name} page={page}/></React.Suspense> : <Home key={player.type + player.name} player={player}/>}
     <Pulse key={player.type + player.name + 'pulse'} section={section}/>

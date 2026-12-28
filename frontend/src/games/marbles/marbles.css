@@ -43,18 +43,6 @@
   align-items: center;
 }
 
-.mb-modes {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.mb-modes button {
-  flex: 1 1 130px;
-  padding: 10px 12px;
-  font-size: 15px;
-}
-
 .mb-bar {
   display: flex;
   flex-wrap: wrap;
@@ -67,31 +55,6 @@
   border-radius: 16px;
 }
 
-.mb-chips,
-.mb-toggles,
-.mb-levels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.mb-chips button,
-.mb-levels button {
-  padding: 7px 12px;
-  font-size: 14px;
-}
-
-.mb-toggles label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.mb-toggles input[type="checkbox"],
 .mb-check input[type="checkbox"] {
   width: 18px;
   height: 18px;

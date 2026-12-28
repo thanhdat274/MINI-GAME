@@ -31,7 +31,7 @@ function load(key) {
   } catch {}
   return {xp:0,coins:0,count:0}
 }
-export default function Show({own,sound}) {
+export default function Show({own,sound,playing}) {
   const key=own('show-v1')
   const [profile,setProfile]=useState(()=>load(key))
   const [mode,select]=useState('')
@@ -40,6 +40,8 @@ export default function Show({own,sound}) {
   const [deck,setDeck]=useState([])
   const [stage,setStage]=useState(null)
   const [theme,setTheme]=useState('')
+  // Cửa hàng và màn chọn trò thì không có ván nào để hỏi.
+  playing.current=Boolean(mode)&&mode!=='shop'&&!result
   const event=eventOf(new Date().getDay())
   const {combo=0,best=0,stars={},badges=[],shields=0,hints=0}=profile
   const {xp,coins,count,date}=profile

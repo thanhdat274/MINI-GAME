@@ -3,9 +3,7 @@
 .memory h1{font-size:clamp(46px,5vw,68px);margin:10px 0}
 .memory aside p{margin:0 0 22px;max-width:360px}
 .memory section{width:53%;background:radial-gradient(#efaf38 1px,transparent 1.5px) 0 0/12px 12px,var(--accent);color:var(--accent-ink);border:3px solid var(--border);border-radius:26px;padding:18px clamp(14px,2vw,26px);box-shadow:0 6px var(--shadow)}
-#levels,.memory-actions,#score,.pair-meter{display:flex;align-items:center;gap:10px}
-#levels button{flex:1;padding:12px 4px}
-#levels [aria-pressed=true]{background:#7743de;color:white;border-color:var(--border)}
+.memory-actions,#score,.pair-meter{display:flex;align-items:center;gap:10px}
 .memory-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0;background:var(--surface);border:2px solid var(--border);border-radius:18px;padding:18px 0;box-shadow:0 4px var(--shadow);text-align:center}
 .memory-stats div+div{border-left:2px dashed var(--divider)}
 .memory-stats dt{font-size:13px;color:var(--ink-soft);font-weight:bold}
@@ -47,7 +45,7 @@
   .memory aside small{display:none}
   .memory h1{font-size:36px;letter-spacing:-1.5px;margin:4px 0}
   .memory aside p{font-size:14px;margin-bottom:10px;max-width:none}
-  #levels button,#restart{padding:8px 12px;font-size:14px}
+  #restart{padding:8px 12px;font-size:14px}
   .memory-stats{padding:9px 0;margin:14px 0}
   .memory-stats dd{margin-top:2px}
   .memory section{width:100%;margin:16px 0;padding:12px}
@@ -77,10 +75,8 @@ dialog.ranking{width:min(510px,94%);padding:22px;text-align:left}
 .memory .sound-toggle[aria-pressed=false]{background:var(--surface-soft)}
 .memory-result>.sound-toggle{position:absolute;top:14px;left:15px}
 #score .pair-meter{margin-left:auto}
-#levels,.ranking .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 7px}
-#levels button,.ranking .row button{font-size:14px;padding:9px 0}
-.picture-theme{display:flex;align-items:center;gap:12px;font-weight:bold;margin-top:16px;font-size:14px}
-.picture-theme select{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:9px}
+.ranking .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 7px}
+.ranking .row button{font-size:14px;padding:9px 0}
 #score .pair-meter{width:45%;flex-shrink:0;gap:2px}
 #score .pair-meter i{flex:1;min-width:0;border-width:1px}
 #board{grid-template-columns:repeat(var(--columns),minmax(0,1fr));container-type:inline-size;column-gap:clamp(5px,1vw,12px)}
@@ -90,5 +86,5 @@ dialog.ranking{width:min(510px,94%);padding:22px;text-align:left}
   #board .card-back,#board .card-face{border-width:2px;border-radius:9px}
   .memory section{padding:10px}
   #score{gap:6px}
-  #levels button,.ranking .row button{font-size:13px}
+  .ranking .row button{font-size:13px}
 }

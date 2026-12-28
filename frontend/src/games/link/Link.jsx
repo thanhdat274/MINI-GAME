@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {read,save} from '../../storage'
 import SoundButton from '../../SoundButton'
+import StartScreen,{Choices} from '../../StartScreen'
 import useSounds from '../memory/useSounds'
 import {choose,fresh,icons,levels,pause,takeHint,takeShuffle,tick} from './rules.mjs'
 import './link.css'
@@ -18,11 +19,13 @@ const messages = {
 }
 
 export default function Link({player}){
+  const [playing,setPlaying] = useState(false)
   const [game,setGame] = useState(()=>fresh(levels[0],tall()))
   const sound = useSounds()
   const {level,cols,rows,cells,status,left,score,combo,comboLeft,hints,shuffles,selected,hint,trail,event,turn} = game
-  const key = JSON.stringify(['link-v1',player.type,player.name,level.id])
-  const best = Number(read(key)) || 0
+  const keyOf = l=>JSON.stringify(['link-v1',player.type,player.name,l.id])
+  const bestOf = l=>Number(read(keyOf(l))) || 0
+  const best = bestOf(level)
   // Kỷ lục trước ván này, để biết ván vừa xong có vượt qua không.
   const before = useRef(best)
   const ended = status==='won' || status==='lost'
@@ -47,26 +50,35 @@ export default function Link({player}){
   useEffect(()=>{
     const name = {select:'flip',match:'match',stuck:'match',blocked:'miss',lost:'miss',won:'win'}[event]
     if(turn && name) sound.play(name)
-    if(ended && score>best) save(key,String(score))
+    if(ended && score>best) save(keyOf(level),String(score))
   },[turn])
 
-  function restart(next){
-    if(status==='playing' || paused){
-      if(!window.confirm('Bỏ ván đang chơi và bắt đầu ván mới?')) return
-    }
-    before.current = Number(read(JSON.stringify(['link-v1',player.type,player.name,next.id]))) || 0
+  function restart(next,question='Bỏ ván đang chơi và bắt đầu ván mới?'){
+    if((status==='playing' || paused) && !window.confirm(question)) return false
+    before.current = bestOf(next)
     setGame(fresh(next,tall()))
+    return true
+  }
+  function leave(){
+    if(!restart(level,'Bỏ ván đang chơi để chọn độ khó khác?')) return
+    setPlaying(false)
+    window.scrollTo(0,0)
   }
   // Tọa độ 0 và cuối là viền ngoài, kéo sát vào mép bàn.
   const spot = (n,size)=>n===0?-EDGE/2:n>size?size+EDGE/2:n-.5
   const box = {'--cols':cols,'--rows':rows,'--edge':EDGE}
 
+  if(!playing) return <StartScreen path="noi-hinh" start={()=>setPlaying(true)}>
+    <Choices title="Độ khó" value={level.id} onChange={id=>restart(levels.find(l=>l.id===id))}
+      options={levels.map(l=>[l.id,l.name,l.long+'×'+l.short+' · '+l.seconds/60+' phút'])}/>
+    <p className="entry-note">🏆 {best?'Kỷ lục mức '+level.name+': '+best+' điểm':'Chưa có kỷ lục ở mức '+level.name}</p>
+  </StartScreen>
+
   return <main className="link-game" style={box}>
     <section>
       <h1>Nối hình</h1>
       <p>Nối hai hình giống nhau bằng đường rẽ tối đa hai lần.</p>
-      <div className="link-row" role="group" aria-label="Độ khó">{levels.map(l=>
-        <button key={l.id} className={l===level?'active':''} aria-pressed={l===level} onClick={()=>l!==level && restart(l)}>{l.name}</button>)}</div>
+      <div className="link-row"><button onClick={leave}>⚙ Đổi độ khó · {level.name}</button></div>
       <div className="link-stats">
         <div className={left<=20000?'link-low':''}>Thời gian<b>{clock(left)}</b></div>
         <div>Điểm<b>{score}</b></div>

@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {read,save} from '../../storage'
+import StartScreen,{Choices} from '../../StartScreen'
 import {advance,directions,slide,start,validSave} from './rules.mjs'
 import './stars.css'
 
@@ -17,6 +18,8 @@ function restore(key){
 export default function Stars({player}){
   const key = JSON.stringify(['stars-v1',player.type,player.name])
   const [game,setGame] = useState(()=>restore(key))
+  const [playing,setPlaying] = useState(false)
+  const [resume,setResume] = useState(true)
   const origin = useRef(null)
   const {cells,score,best,moves,stars,previous,flash} = game
   const won = !game.continued && Math.max(...cells)>=2048
@@ -25,6 +28,7 @@ export default function Stars({player}){
   const locked = won || over
   useEffect(()=>save(key,JSON.stringify(game)),[game,key])
   useEffect(()=>{
+    if(!playing) return
     function handle(e){
       if(locked || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input,textarea,select,[contenteditable]') ||
         document.querySelector('dialog[open],[role="dialog"]')) return
@@ -36,7 +40,7 @@ export default function Stars({player}){
     }
     window.addEventListener('keydown',handle)
     return ()=>window.removeEventListener('keydown',handle)
-  },[locked])
+  },[locked,playing])
   function move(dir){
     if(!locked || dir==='undo') setGame(advance(game,dir))
   }
@@ -51,6 +55,16 @@ export default function Stars({player}){
   function reset(){
     if(!moves || locked || window.confirm('Bắt đầu lại và bỏ ván hiện tại? Kỷ lục vẫn được giữ.')) setGame(start(best))
   }
+  function enter(){
+    if(!resume) setGame(start(best))
+    setResume(true)
+    setPlaying(true)
+  }
+  if(!playing) return <StartScreen path="2048" start={enter}>
+    {moves>0 && <Choices title="Ván chơi" value={resume} onChange={setResume}
+      options={[[true,'Chơi tiếp',score+' điểm · '+moves+' lượt'],[false,'Ván mới','Bỏ ván cũ, giữ kỷ lục']]}/>}
+    <p className="entry-note">🏆 {best?'Kỷ lục: '+best+' điểm':'Chưa có kỷ lục'}</p>
+  </StartScreen>
   return <main className="star-game">
     <section>
       <h1>Gộp sao <span>2048</span></h1>

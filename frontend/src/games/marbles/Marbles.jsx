@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import SoundButton from '../../SoundButton'
+import StartScreen, { Choices } from '../../StartScreen'
 import { read, save } from '../../storage'
 import { CAST, byLevel } from '../../bots.mjs'
 import BotSay from '../../site/BotSay'
@@ -12,10 +13,10 @@ import { chooseShot } from './ai.mjs'
 import './marbles.css'
 
 const MODES = [
-  ['bot', '🤖 Đấu máy'],
-  ['local', '👥 Cùng máy'],
-  ['solo', '⭐ Vượt màn'],
-  ['online', '🌐 Chơi online']
+  ['bot', '🤖 Đấu máy', 'Thi bắn bi với máy'],
+  ['local', '👥 Cùng máy', 'Hai người, một thiết bị'],
+  ['solo', '⭐ Vượt màn', LEVELS.length + ' màn thử thách'],
+  ['online', '🌐 Chơi online', 'Tìm trận hoặc mời bạn']
 ]
 
 const LEVELS_DIFF = [
@@ -26,7 +27,13 @@ const LEVELS_DIFF = [
 
 export default function Marbles({ player }) {
   const sound = useMarbleSounds()
-  const [mode, setMode] = useState(() => (inviteCode() || hasSeat() ? 'online' : 'bot'))
+  // Có link mời hoặc đang giữ ghế thì vào thẳng phòng, còn lại chọn chế độ ở màn hình bắt đầu.
+  const [playing, setPlaying] = useState(() => Boolean(inviteCode() || hasSeat()))
+  const [mode, setMode] = useState(() => {
+    if (playing) return 'online'
+    const last = read('marbles-mode')
+    return MODES.some(([id]) => id === last) ? last : 'bot'
+  })
   const [difficulty, setDifficulty] = useState(() => read('marbles-diff') || 'medium')
   const [ringFoul, setRingFoul] = useState(true)
   const [obstacles, setObstacles] = useState(false)
@@ -70,10 +77,23 @@ export default function Marbles({ player }) {
     }
   }
 
-  useEffect(() => {
+  function enter() {
+    save('marbles-mode', mode)
+    save('marbles-diff', difficulty)
     if (mode !== 'online') startMatch(mode)
-    return () => clearTimeout(botTimer.current)
-  }, [mode, difficulty])
+    setPlaying(true)
+  }
+
+  function leave() {
+    const question = mode === 'online'
+      ? hasSeat() && 'Bạn vẫn giữ chỗ trong phòng và đối thủ sẽ phải chờ. Ra ngoài chọn chế độ khác?'
+      : !game.done && (game.turns > 0 || playback) && 'Bỏ ván đang chơi để chọn chế độ khác?'
+    if (question && !window.confirm(question)) return
+    clearTimeout(botTimer.current)
+    setPlayback(null)
+    setPlaying(false)
+    window.scrollTo(0, 0)
+  }
 
   function executeShot(shot, isBot = false) {
     const res = simulateShot(game, shot, { record: true })
@@ -131,13 +151,13 @@ export default function Marbles({ player }) {
 
   // Lượt máy bắn tự động
   useEffect(() => {
-    if (mode !== 'bot' || playback || game.done || game.turn !== 1) return
+    if (!playing || mode !== 'bot' || playback || game.done || game.turn !== 1) return
     botTimer.current = setTimeout(() => {
       const shot = chooseShot(game, difficulty)
       if (shot) executeShot(shot, true)
     }, 650)
     return () => clearTimeout(botTimer.current)
-  }, [mode, game, playback, difficulty])
+  }, [playing, mode, game, playback, difficulty])
 
   function pickSkin(s) {
     if (totalStars < s.unlock) return
@@ -149,6 +169,18 @@ export default function Marbles({ player }) {
   const lv = LEVELS[levelIdx]
   const w = game.done ? winner(game) : null
 
+  if (!playing) return <StartScreen path="ban-bi" start={enter} label={mode === 'online' ? '🌐 Vào sảnh online' : undefined}>
+    <Choices title="Chế độ chơi" options={MODES} value={mode} onChange={setMode} columns={2}/>
+    {mode === 'bot' && <Choices title="Độ khó" options={LEVELS_DIFF} value={difficulty} onChange={setDifficulty}/>}
+    {mode === 'solo' && <Choices title="Chọn màn" columns={5} value={levelIdx} onChange={setLevelIdx}
+      options={LEVELS.map((item, idx) => [idx, 'Màn ' + item.id, '★'.repeat(starMap[item.id] || 0) || '☆'])}/>}
+    {(mode === 'bot' || mode === 'local') && <div className="entry-choices">
+      <h2>Luật chơi</h2>
+      <label><input type="checkbox" checked={ringFoul} onChange={e => setRingFoul(e.target.checked)}/> Chết vòng: bi cái nằm lại trong vòng thì phạm luật</label>
+      <label><input type="checkbox" checked={obstacles} onChange={e => setObstacles(e.target.checked)}/> Thêm gạch chắn trên sân</label>
+    </div>}
+  </StartScreen>
+
   return <main className="marbles">
     <div className="mb-head">
       <div>
@@ -159,6 +191,7 @@ export default function Marbles({ player }) {
         <button className={showSkins ? 'active' : ''} onClick={() => setShowSkins(v => !v)}>
           🔮 Bi cái ({totalStars}★)
         </button>
+        <button onClick={leave}>⚙ Đổi chế độ</button>
         <SoundButton sound={sound}/>
       </div>
     </div>
@@ -180,44 +213,13 @@ export default function Marbles({ player }) {
       })}
     </section>}
 
-    <div className="mb-modes" role="tablist" aria-label="Chế độ chơi">
-      {MODES.map(([id, label]) => (
-        <button key={id} role="tab" aria-selected={mode === id} className={mode === id ? 'active' : ''} onClick={() => setMode(id)}>
-          {label}
-        </button>
-      ))}
-    </div>
-
     {mode === 'online' ? (
       <Room sound={sound} skin={skin}/>
     ) : <>
       <div className="mb-bar">
-        {mode === 'bot' && <div className="mb-chips" role="group" aria-label="Độ khó máy">
-          {LEVELS_DIFF.map(([id, label]) => (
-            <button key={id} aria-pressed={difficulty === id} className={difficulty === id ? 'active' : ''} onClick={() => {
-              setDifficulty(id)
-              save('marbles-diff', id)
-            }}>{label}</button>
-          ))}
-        </div>}
-
-        {mode !== 'solo' && <div className="mb-toggles">
-          <label><input type="checkbox" checked={ringFoul} onChange={e => { setRingFoul(e.target.checked); startMatch(mode, { ringFoul: e.target.checked }) }}/> Chết vòng</label>
-          <label><input type="checkbox" checked={obstacles} onChange={e => { setObstacles(e.target.checked); startMatch(mode, { obstacles: e.target.checked }) }}/> Gạch chắn</label>
-        </div>}
-
-        {mode === 'solo' && <div className="mb-levels" role="group" aria-label="Chọn màn thử thách">
-          {LEVELS.map((item, idx) => {
-            const st = starMap[item.id] || 0
-            return <button key={item.id} className={idx === levelIdx ? 'active' : ''} onClick={() => {
-              setLevelIdx(idx)
-              startMatch('solo', { levelIdx: idx })
-            }}>
-              Màn {item.id} {st > 0 ? '★'.repeat(st) : ''}
-            </button>
-          })}
-        </div>}
-
+        <strong>{mode === 'solo' ? `⭐ Vượt màn · Màn ${lv.id}` : [
+          mode === 'bot' ? '🤖 Đấu máy · ' + LEVELS_DIFF.find(([id]) => id === difficulty)?.[1] : '👥 Cùng máy',
+          ringFoul && 'Chết vòng', obstacles && 'Gạch chắn'].filter(Boolean).join(' · ')}</strong>
         <button onClick={() => startMatch(mode)}>🔄 Chơi lại</button>
       </div>
 

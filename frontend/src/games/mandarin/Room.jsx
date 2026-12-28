@@ -9,7 +9,7 @@ export const inviteCode = () => location.hash.match(/^#\/o-an-quan\?phong=(\d{6}
 export const hasSeat = () => Boolean(seatOf('mandarin'))
 const POLL = 850
 
-export default function Room({ sound, speed, setSpeed, quick, earn }) {
+export default function Room({ sound, speed, setSpeed, earn }) {
   const [seat, setSeat] = useState(() => seatOf('mandarin'))
   const [room, setRoom] = useState(null)
   const [board, setBoard] = useState(null) // Ván đang vẽ, có thể chậm hơn `room` khi còn diễn: { round, game }
@@ -87,10 +87,7 @@ export default function Room({ sound, speed, setSpeed, quick, earn }) {
   // Link mời: vào thẳng phòng, trừ khi đang ngồi ở phòng khác.
   useEffect(() => {
     const invited = inviteCode()
-    if (!invited) {
-      if (quick && !seat) act('quick')
-      return
-    }
+    if (!invited) return
     history.replaceState(null, '', '#/o-an-quan')
     if (!seat) act('join', { code: invited })
     else if (seat.code !== invited) setError('Bạn đang ở phòng ' + seat.code + '. Hãy rời phòng này rồi mở lại link mời.')

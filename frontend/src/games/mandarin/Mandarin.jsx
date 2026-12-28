@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { read, save } from '../../storage'
 import useGameSounds from '../../useGameSounds'
 import SoundButton from '../../SoundButton'
+import StartScreen, { Choices } from '../../StartScreen'
 import BotSay from '../../site/BotSay'
 import { CAST, byLevel } from '../../bots.mjs'
 import flip from './stone.wav'
@@ -25,30 +26,49 @@ const modes = { cpu: 'Đấu máy', local: 'Cùng máy', room: 'Phòng online', 
 
 export default function Mandarin({ player }) {
   const [mode, setMode] = useState(() => inviteCode() || hasSeat() ? 'room' : read('oaq:mode') === 'local' ? 'local' : 'cpu')
+  // Có link mời hoặc đang giữ ghế thì vào thẳng phòng.
+  const [started, setStarted] = useState(mode === 'room')
+  const [level, setLevel] = useState(() => pick(levels, 'oaq:level', 'easy'))
+  const [protect, setProtect] = useState(() => read('oaq:protect') !== 'off')
   const [speed, setSpeed] = useState(() => pick(speeds, 'oaq:speed', 'normal'))
   const sound = useGameSounds('oaq:sound', files)
   const playing = useRef(false) // Ván trên máy đang dở thì hỏi trước khi bỏ.
   const { state, earn, equip, status, sync } = useRewards(player)
-  const [quick, setQuick] = useState(false)
   const pace = next => { setSpeed(next); save('oaq:speed', next) }
-  const choose = (next, fast = false) => {
-    if (next === mode || (playing.current && !window.confirm('Bỏ ván đang chơi?'))) return
-    playing.current = false
-    setQuick(fast)
+  const choose = next => {
     setMode(next)
     if (next === 'cpu' || next === 'local') save('oaq:mode', next)
   }
+  function leave() {
+    const question = mode === 'room'
+      ? hasSeat() && 'Bạn vẫn giữ chỗ trong phòng và đối thủ sẽ phải chờ. Ra ngoài chọn chế độ khác?'
+      : playing.current && 'Bỏ ván đang chơi để chọn chế độ khác?'
+    if (question && !window.confirm(question)) return
+    playing.current = false
+    setStarted(false)
+    window.scrollTo(0, 0)
+  }
+  if (!started) return <StartScreen path="o-an-quan" start={() => setStarted(true)}
+    label={{ room: '🌐 Vào sảnh online', learn: '▶ Bắt đầu học', daily: '▶ Giải câu đố' }[mode]}>
+    <Choices title="Chế độ chơi" options={Object.entries(modes)} value={mode} onChange={choose} columns={3}/>
+    {mode === 'cpu' && <Choices title="Độ khó" value={level} onChange={id => { setLevel(id); save('oaq:level', id) }}
+      options={Object.entries(levels).map(([id, label]) => [id, CAST[byLevel[id]].icon + ' ' + label])}/>}
+    {(mode === 'cpu' || mode === 'local') && <div className="entry-choices">
+      <h2>Luật chơi</h2>
+      <label><input type="checkbox" checked={protect} onChange={e => {
+        setProtect(e.target.checked)
+        save('oaq:protect', e.target.checked ? 'on' : 'off')
+      }}/> Cấm ăn quan non</label>
+    </div>}
+  </StartScreen>
   return <main className="oaq" data-style={state.style} onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="oaq-top"><h1>Ô ăn quan</h1><SoundButton sound={sound}/></div>
-    <div className="oaq-modes oaq-main-modes" role="group" aria-label="Chế độ chơi">{Object.entries(modes).map(([id, label]) =>
-      <button key={id} aria-pressed={mode === id} onClick={() => choose(id)}>{label}</button>)}
-      {mode !== 'room' && <button onClick={() => choose('room', true)}>{hasSeat() ? 'Về phòng' : 'Ghép nhanh'}</button>}
-    </div>
+    <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {modes[mode]}{mode === 'cpu' && ' · ' + levels[level]}</button>
     <Rewards state={state} equip={equip} status={status} sync={sync}/>
     {mode === 'daily' ? <Daily key={state.day} day={state.day} sound={sound} earn={earn} solved={state.done.includes('puzzle')}/> :
-      mode === 'learn' ? <Lesson sound={sound} exit={() => choose('cpu')}/> :
-      mode === 'room' ? <Room quick={quick} earn={earn} sound={sound} speed={speed} setSpeed={pace}/>
-      : <Local key={mode} earn={earn} streak={state.streak} cpu={mode === 'cpu'} player={player} sound={sound} speed={speed} setSpeed={pace} playing={playing}/>}
+      mode === 'learn' ? <Lesson sound={sound} exit={() => { choose('cpu'); leave() }}/> :
+      mode === 'room' ? <Room earn={earn} sound={sound} speed={speed} setSpeed={pace}/>
+      : <Local level={level} protect={protect} earn={earn} streak={state.streak} cpu={mode === 'cpu'} player={player} sound={sound} speed={speed} setSpeed={pace} playing={playing}/>}
   </main>
 }
 
@@ -94,7 +114,7 @@ function Lesson({ sound, exit }) {
   return <>
     <section className="oaq-lesson" data-step={step}>
       <strong>Bài tập · {step + 1}/5</strong>
-      <button onClick={exit}>{step === 4 ? 'Đấu máy' : 'Bỏ qua'}</button>
+      <button onClick={exit}>{step === 4 ? 'Chơi thật' : 'Bỏ qua'}</button>
       <p role="status">{film.frame ? 'Quan sát các viên sỏi di chuyển…' : prompts[step]}</p>
       {note && <p>{note}</p>}
       {(step === 0 || step === 2) && <button onClick={advance}>{step ? 'Tự thử một nước' : 'Tập ăn quân'}</button>}
@@ -106,9 +126,7 @@ function Lesson({ sound, exit }) {
   </>
 }
 
-function Local({ cpu, player, sound, speed, setSpeed, playing, earn, streak }) {
-  const [level, setLevel] = useState(() => pick(levels, 'oaq:level', 'easy'))
-  const [protect, setProtect] = useState(() => read('oaq:protect') !== 'off')
+function Local({ cpu, level, protect, player, sound, speed, setSpeed, playing, earn, streak }) {
   const [history, setHistory] = useState(() => [newGame({ protect })])
   const [chosen, setChosen] = useState(0)
   const [news, setNews] = useState('')
@@ -159,16 +177,12 @@ function Local({ cpu, player, sound, speed, setSpeed, playing, earn, streak }) {
 
   useEffect(() => { if (game.done) result.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [game.done])
 
-  function restart(options = {}) {
+  function restart() {
     // Ván sau đổi người đi trước cho công bằng.
-    setHistory([newGame({ protect, first: game.done ? 1 - history[0].turn : 0, ...options })])
+    setHistory([newGame({ protect, first: game.done ? 1 - history[0].turn : 0 })])
     film.stop()
     setChosen(0)
     setNews('')
-  }
-  const change = apply => {
-    if (started && !game.done && !window.confirm('Bắt đầu ván mới với lựa chọn này?')) return
-    apply()
   }
   // Đấu máy thì lùi về lượt gần nhất của người chơi.
   const back = history.slice(0, -1).findLastIndex(g => !cpu || g.turn === 0)
@@ -181,11 +195,6 @@ function Local({ cpu, player, sound, speed, setSpeed, playing, earn, streak }) {
   const mood = game.done ? (!won ? 'draw' : won < 0 ? 'win' : 'lose') : history.length < 3 ? 'start' : 'play'
 
   return <>
-    {cpu && <div className="oaq-modes levels" role="group" aria-label="Độ khó của máy">
-      {Object.entries(levels).map(([id, label]) => <button key={id} aria-pressed={level === id}
-        onClick={() => level !== id && change(() => { setLevel(id); save('oaq:level', id); restart({ first: 0 }) })}>{CAST[byLevel[id]].icon} {label}</button>)}
-    </div>}
-
     <Table game={game} frame={film.frame} names={names} icons={[null, bot && CAST[bot].icon]} over={game.done} active={active} chosen={chosen}
       onChoose={at => { setChosen(chosen === at ? 0 : at); if (news.startsWith('Gợi ý')) setNews('') }} onPlay={go}/>
 
@@ -203,12 +212,8 @@ function Local({ cpu, player, sound, speed, setSpeed, playing, earn, streak }) {
 
     <div className="oaq-tools">
       <button disabled={back < 0 || rolling || thinking || game.done} onClick={undo}>↶ Đi lại</button>
-      <button onClick={() => change(() => restart())}>↻ Ván mới</button>
+      <button onClick={() => { if (!playing.current || window.confirm('Bỏ ván đang chơi và bắt đầu ván mới?')) restart() }}>↻ Ván mới</button>
       <Speed value={speed} onChange={setSpeed}/>
-      <label><input type="checkbox" checked={protect} onChange={e => {
-        const on = e.target.checked
-        change(() => { setProtect(on); save('oaq:protect', on ? 'on' : 'off'); restart({ protect: on, first: 0 }) })
-      }}/> Cấm ăn quan non</label>
     </div>
   </>
 }
