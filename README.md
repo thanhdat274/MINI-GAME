@@ -62,7 +62,7 @@ Tờ luật không nói về ván hai người và hơn 10 người. Hai ngườ
 
 ### Vercel (trang và API trong một dự án)
 
-`vercel.json` build `frontend` và chạy `api/index.js` cho mọi địa chỉ `/api/...`. Vercel không có ổ đĩa bền, nên dữ liệu nằm ở [Turso](https://turso.tech), một SQLite qua mạng. `backend/core/db.js` tự chọn: có `TURSO_DATABASE_URL` thì dùng Turso, không có thì dùng tệp như khi chạy ở nhà.
+`vercel.json` build `frontend` và chạy `api/index.js` cho mọi địa chỉ `/api/...`. Vercel không cho `require()` tệp `.mjs`, nên lúc cài đặt `backend/bundle.mjs` gộp backend thành `backend/dist/api.js`; mã backend đọc tệp thì viết đúng dạng `__dirname + '/...'`. Vercel không có ổ đĩa bền, nên dữ liệu nằm ở [Turso](https://turso.tech), một SQLite qua mạng. `backend/core/db.js` tự chọn: có `TURSO_DATABASE_URL` thì dùng Turso, không có thì dùng tệp như khi chạy ở nhà.
 
 1. Tạo cơ sở dữ liệu ở Turso, vùng Singapore (`aws-ap-southeast-1`), rồi lấy URL và tạo token.
 2. Ở Vercel, nhập repo này, để Root Directory là thư mục gốc.

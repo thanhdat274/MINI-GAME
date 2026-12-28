@@ -1,12 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npm --prefix frontend install",
+  "installCommand": "npm --prefix frontend install && node backend/bundle.mjs",
   "buildCommand": "npm run build",
   "outputDirectory": "frontend/dist",
   "regions": ["sin1"],
   "functions": {
-    "api/index.js": { "maxDuration": 30, "includeFiles": "frontend/src/games/**/*.txt" }
+    "api/index.js": { "maxDuration": 30, "includeFiles": "{backend/dist/api.js,backend/core/db.js,frontend/src/games/**/*.txt}" }
   },
   "headers": [
     {

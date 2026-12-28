@@ -110,7 +110,7 @@ function play(r,i,body,now){
   if(!s||s.length>80||!fold(s)) return 'Nhập từ 1 đến 80 ký tự.'
   if(r.mode==='bomb'){
     if(i!==r.turn) return 'Chưa đến lượt bạn.'
-    words??=dictionary(readFileSync(require.resolve('../../../frontend/src/games/words/words.txt'),'utf8')).words
+    words??=dictionary(readFileSync(__dirname+'/../../../frontend/src/games/words/words.txt','utf8')).words
     if(!s.split(' ').includes(r.prompt)||!words.has(s)) return 'Cần từ hai tiếng có “'+r.prompt+'” trong từ điển.'
     if(r.used.includes(s)) return 'Từ này đã dùng rồi.'
     r.used.push(s);(r.passes??=r.names.map(()=>0))[i]++

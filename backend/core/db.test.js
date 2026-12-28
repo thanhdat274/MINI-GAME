@@ -3,6 +3,8 @@ const assert = require('node:assert/strict')
 const password = require('node:crypto').randomUUID() // Mật khẩu thử, sinh mới mỗi lần chạy.
 const http = require('node:http')
 const { DatabaseSync } = require('node:sqlite')
+const { execFileSync } = require('node:child_process')
+const { join } = require('node:path')
 const { Remote } = require('./db')
 const startTurso = require('./turso.fixture')
 
@@ -48,12 +50,19 @@ test('giao dịch: hủy thì không còn gì, người khác phải chờ, mấ
   assert.throws(() => new Remote('http://127.0.0.1:1').prepare('SELECT 1').get(), /Không nối được Turso/)
 })
 
+test('bản gộp cho Vercel chạy được khi require() tệp .mjs bị cấm', () => {
+  const root = join(__dirname, '../..')
+  execFileSync(process.execPath, ['backend/bundle.mjs'], { cwd: root })
+  execFileSync(process.execPath, ['--no-experimental-require-module', '-e', "require('./backend/dist/api');process.exit()"],
+    { cwd: root, env: { ...process.env, TURSO_DATABASE_URL: '', VERCEL: '', DB_PATH: ':memory:' }, stdio: 'pipe' })
+})
+
 test('hàm Vercel: tài khoản còn sau khi đổi máy, cookie Secure, chặn thử mật khẩu', async t => {
   process.env.TURSO_DATABASE_URL = turso.url + '/site'
   process.env.VERCEL = '1'
   // Nạp lại mã từ đầu giống như Vercel vừa mở một máy mới.
   const boot = () => {
-    for (const key of Object.keys(require.cache)) if (/[\\/](backend|api)[\\/][^\\/]+\.js$/.test(key) && !/test|fixture/.test(key)) delete require.cache[key]
+    for (const key of Object.keys(require.cache)) if (/[\\/](backend|api)[\\/].+\.js$/.test(key) && !/test|fixture/.test(key)) delete require.cache[key]
     return require('../../api/index.js')
   }
   let handler = boot()
