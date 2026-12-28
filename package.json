@@ -5,9 +5,9 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "node dev.mjs",
-    "lan": "yarn build && node lan.mjs",
-    "start": "node serve.mjs",
+    "dev": "node --env-file-if-exists=.env dev.mjs",
+    "lan": "yarn build && node --env-file-if-exists=.env lan.mjs",
+    "start": "node --env-file-if-exists=.env serve.mjs",
     "build": "npm --prefix frontend run build"
   }
 }
