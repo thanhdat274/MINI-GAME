@@ -31,14 +31,14 @@ Game có phòng online, thêm:
 
 | Tệp | Việc cần làm |
 | --- | --- |
-| `backend/<id>.js`, `backend/request.js` | Xử lý phòng, nối đường dẫn API và cấp cookie khách |
-| `backend/lounge.js` | Cách đọc phòng để hiện ở sảnh |
+| `backend/games/<id>/<id>.js`, `backend/request.js` | Xử lý phòng, nối đường dẫn API và cấp cookie khách |
+| `backend/site/lounge.js` | Cách đọc phòng để hiện ở sảnh |
 | `frontend/src/rooms.js` | Khóa ghế và thiết lập phòng mặc định |
 | `frontend/src/progress.mjs` | Tên, biểu tượng, đường dẫn trong `GAMES` |
 | `frontend/src/lounge/icons.jsx` | Biểu tượng ở sảnh |
 | `frontend/src/games/ship/Invite.jsx` | Dùng lại để mời bạn; thêm đường dẫn vào `gameOf` |
 
-Game có lưu kết quả lên máy chủ, thêm: `backend/plays.js`, `backend/hall.js`, `frontend/src/hall/Leaderboard.jsx`, và `GAMES` trong `progress.mjs`.
+Game có lưu kết quả lên máy chủ, thêm: `backend/site/plays.js`, `backend/site/hall.js`, `frontend/src/hall/Leaderboard.jsx`, và `GAMES` trong `progress.mjs`.
 
 ## 3. Cấu trúc mã
 
@@ -46,6 +46,7 @@ Game có lưu kết quả lên máy chủ, thêm: `backend/plays.js`, `backend/h
 - Luật chơi nằm trong `rules.mjs`, là hàm thuần, không đụng React hay DOM, có `rules.test.mjs` đi kèm. Máy chủ dùng lại chính tệp này để kiểm tra nước đi.
 - Lưu trên trình duyệt bằng `read` / `save` trong `storage.js`. Khóa kỷ lục gồm tên game, `player.type`, `player.name` và mức độ.
 - Đang chơi dở mà đổi mức hoặc bấm Ván mới thì hỏi lại trước khi bỏ ván.
+- Backend chia ba thư mục: `backend/games/<id>/` cho mã, điểm và kiểm thử của từng game, `backend/site/` cho phần chung của trang, `backend/core/` cho cơ sở dữ liệu và đăng nhập. Không đặt tệp game ngay trong `backend/`.
 - Backend không giữ trạng thái trong biến hay `setInterval`, và dùng ít câu SQL mỗi yêu cầu (lý do ở mục Vercel trong README).
 
 ## 4. Giao diện

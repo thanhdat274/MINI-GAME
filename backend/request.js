@@ -2,24 +2,24 @@ const { randomBytes, randomUUID, scrypt, timingSafeEqual } = require('node:crypt
 const derive = require('node:util').promisify(scrypt)
 
 module.exports = function createHandler(db) {
-  const sessions = require('./sessions')(db)
-  const google = require('./google')(db)
-  const memory = require('./memory')(db)
-  const caro = require('./caro')(db)
-  const ship = require('./ship')(db)
-  const chain = require('./chain')(db)
-  const chess = require('./chess')(db)
-  const ludo = require('./ludo')(db)
-  const mandarin = require('./mandarin')(db)
-  const marbles = require('./marbles')(db)
-  const snake = require('./snake')(db)
-  const bomb = require('./bomb')(db)
-  const prism = require('./prism')(db)
-  const tug = require('./tug')(db)
+  const sessions = require('./core/sessions')(db)
+  const google = require('./core/google')(db)
+  const memory = require('./games/memory/memory')(db)
+  const caro = require('./games/caro/caro')(db)
+  const ship = require('./games/ship/ship')(db)
+  const chain = require('./games/chain/chain')(db)
+  const chess = require('./games/chess/chess')(db)
+  const ludo = require('./games/ludo/ludo')(db)
+  const mandarin = require('./games/mandarin/mandarin')(db)
+  const marbles = require('./games/marbles/marbles')(db)
+  const snake = require('./games/snake/snake')(db)
+  const bomb = require('./games/bomb/bomb')(db)
+  const prism = require('./games/prism/prism')(db)
+  const tug = require('./games/tug/tug')(db)
   // Phần chung đọc bảng của mọi trò nên nạp sau cùng.
-  const site = { sudoku: require('./sudoku')(db), wordshow: require('./wordshow')(db), daily: require('./daily')(db), hub: require('./hub')(db), party: require('./party')(db), rebus: require('./rebus')(db), lounge: require('./lounge')(db) }
-  site.profile = require('./profile')(db, site.hub)
-  const hall = require('./hall')(db) // Đọc bảng của các trò ở trên.
+  const site = { sudoku: require('./games/sudoku/sudoku')(db), wordshow: require('./games/wordshow/wordshow')(db), daily: require('./site/daily')(db), hub: require('./site/hub')(db), party: require('./site/party')(db), rebus: require('./games/rebus/rebus')(db), lounge: require('./site/lounge')(db) }
+  site.profile = require('./site/profile')(db, site.hub)
+  const hall = require('./site/hall')(db) // Đọc bảng của các trò ở trên.
   return async (req, res) => {
     const send = (data, status = 200) => {
       res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
