@@ -2,7 +2,7 @@ const { XP } = require('../frontend/src/hall/levels.mjs')
 const { weekStart } = require('../frontend/src/games/ship/progress.mjs')
 
 // Bảng xếp hạng chung. Chỉ đọc kết quả các trò đã lưu, nên phải tạo sau các mô-đun trò chơi.
-const boards = ['chess','caro','mandarin','ludo','ship','chain-en','chain-vi']
+const boards = ['chess','caro','mandarin','ludo','ship','chain-en','chain-vi','snake']
 const pointBoards = [...boards, 'memory', 'guess', 'sudoku']
 const sizes = [4,6,8,10,12,15,18]
 const TOP = 10, RECORD_TOP = 5
@@ -10,6 +10,7 @@ const TOP = 10, RECORD_TOP = 5
 module.exports = function createHall(db,clock=Date.now) {
   // Ván cùng máy không tính điểm. Chiến dịch Bắn tàu chỉ cho kinh nghiệm.
   const xp = won => `CASE ${won} WHEN 1 THEN ${XP.win} WHEN 0 THEN ${XP.draw} ELSE ${XP.loss} END`
+  const hasSnake = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='snake_scores'").get())
   db.exec(`
     CREATE TEMP VIEW IF NOT EXISTS hall_plays AS
       SELECT 'chess' AS board, game, player, name, finished, outcome, max(0,outcome*2+1) AS points, outcome=1 AS tie, 1 AS ranked, ${xp('outcome')} AS xp FROM chess_scores
@@ -21,7 +22,8 @@ module.exports = function createHall(db,clock=Date.now) {
       UNION ALL SELECT 'memory', game, player, name, finished, 1, size, 0, 1, size*${XP.pair} FROM memory_results
       UNION ALL SELECT 'sudoku',game,player,name,finished,1,points,0,1,${XP.win} FROM sudoku_games WHERE finished IS NOT NULL
       UNION ALL SELECT 'guess',kind||day,player,name,finished,CASE WHEN score>0 THEN 1 ELSE -1 END,score,score>0,1,${xp('CASE WHEN score>0 THEN 1 ELSE -1 END')} FROM daily_runs WHERE kind LIKE 'guess-%' AND finished IS NOT NULL
-      UNION ALL SELECT 'guess',w.code,w.player,w.name,coalesce(t.played,0),1,1,1,1,${XP.win} FROM wordwins w LEFT JOIN wordtime t USING(code)
+      UNION ALL SELECT 'guess',w.code,w.player,w.name,coalesce(t.played,0),1,1,1,1,${XP.win} FROM wordwins w LEFT JOIN wordtime t USING(code)${hasSnake ? `
+      UNION ALL SELECT 'snake', id, player_id, player_name, played_at, CASE WHEN won=1 THEN 1 ELSE -1 END, score, kills, 1, ${xp('CASE WHEN won=1 THEN 1 ELSE -1 END')} FROM snake_scores` : ''}
   `)
   const guest = "player NOT LIKE 'user:%' AS guest"
 

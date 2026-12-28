@@ -11,7 +11,7 @@ test.after(() => turso.stop())
 
 const setup = (db = new DatabaseSync(':memory:')) => {
   const mods = {}
-  for (const name of ['caro', 'ludo', 'ship', 'chain', 'chess', 'mandarin', 'hub', 'lounge']) mods[name] = require('./' + name)(db)
+  for (const name of ['caro', 'ludo', 'ship', 'chain', 'chess', 'mandarin', 'snake', 'hub', 'lounge']) mods[name] = require('./' + name)(db)
   const call = (mod, action, who, body = {}) => {
     let out
     mods[mod](action, { type: 'guest', name: who, ...body }, null, (data, status = 200) => { out = { ...data, status } }, 'cookie-' + who)
@@ -79,6 +79,9 @@ test('sảnh đọc được phòng của cả năm trò và trận nối từ c
 test('mã phòng tìm đúng trò', () => {
   const { call } = setup(), { code } = call('chess', 'create', 'An', { minutes: 10 })
   assert.equal(call('lounge', 'code', 'Bo', { code }).game, 'chess')
+  const snakeRoom = call('snake', 'create', 'An', { mode: 'endless', public: true })
+  assert.equal(call('lounge', 'code', 'Bo', { code: snakeRoom.code }).game, 'snake')
+  assert.ok(call('lounge', 'rooms', 'Bo').waiting.some(r => r.game === 'snake' && r.code === snakeRoom.code && r.capacity === 8))
   assert.equal(call('lounge', 'code', 'Bo', { code: 'ZZZZZZ' }).status, 404)
   assert.equal(call('lounge', 'code', 'Bo', { code: 5 }).status, 404)
 })

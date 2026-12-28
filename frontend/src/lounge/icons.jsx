@@ -19,7 +19,12 @@ const art = {
     <path d="M13 40c0-9 5-10 6-16h10c1 6 6 7 6 16z" fill="#ff5c7a"/><circle cx="24" cy="16" r="8" fill="#ff5c7a"/><path d="M20 13q2-2.500 5-2" fill="none" stroke="#fffdf6"/></g>],
   chain: ['#ffab87', <g {...line}>
     <path d="M8 9h22a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4H18l-6 5v-5H8a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4z" fill="#fffdf6"/><path d="M22 22h18a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4v5l-6-5H22a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4z" fill="#8750ec"/>
-    <path d="M25 29.500h12" stroke="#fffdf6"/><path d="M11 16h13" stroke="#7444eb"/></g>]
+    <path d="M25 29.500h12" stroke="#fffdf6"/><path d="M11 16h13" stroke="#7444eb"/></g>],
+  snake: ['#1d1842', <g {...line}>
+    <path d="M10 34 C16 36, 17 22, 24 21 C31 20, 30 31, 37 22" fill="none" stroke="#3bf5b5" strokeWidth="7"/>
+    <circle cx="37" cy="20" r="4.5" fill="#3bf5b5" stroke="#1d1842" strokeWidth="1.8"/>
+    <circle cx="38.5" cy="18.8" r="1.1" fill="#fff" stroke="none"/><circle cx="38.5" cy="21.2" r="1.1" fill="#fff" stroke="none"/>
+    <circle cx="15" cy="14" r="3" fill="#ffda50" stroke="none"/><circle cx="32" cy="36" r="2.5" fill="#ff5c8a" stroke="none"/></g>]
 }
 export default function GameIcon({ game }) {
   const [color, shape] = art[game]

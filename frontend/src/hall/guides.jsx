@@ -61,9 +61,57 @@ const Sowing = () => <svg viewBox="-2 -2 254 64" role="img" aria-label="Rải h�
     <text x="25" y={n ? 49 : 36} textAnchor="middle" fontSize="13" fill={ink}>{note}</text></g>)}
 </svg>
 
-export const groups = ['Board game', 'Từ vựng', 'Trí nhớ']
+const SnakeFigure = () => <svg viewBox="0 0 260 120" role="img" aria-label="Rắn xanh ăn mồi sáng và cắt đầu đối thủ" style={{ maxWidth: 360 }}>
+  <rect width="260" height="120" rx="10" fill="#161230" stroke={ink} strokeWidth="2.5"/>
+  <circle cx="195" cy="46" r="7" fill="#ffda50"/>
+  <circle cx="216" cy="70" r="5" fill="#ff5c8a"/>
+  <circle cx="228" cy="40" r="4.5" fill="#7fd3ff"/>
+  <path d="M28 84 C64 94, 78 44, 118 46 C148 48, 152 68, 178 54" fill="none" stroke="#3bf5b5" strokeWidth="14" strokeLinecap="round"/>
+  <circle cx="178" cy="54" r="8.5" fill="#3bf5b5" stroke="#161230" strokeWidth="2"/>
+  <circle cx="181" cy="51" r="2.2" fill="#fff"/><circle cx="181" cy="57" r="2.2" fill="#fff"/>
+  <path d="M54 24 C86 20, 108 86, 146 96" fill="none" stroke="#ff5c8a" strokeWidth="10" strokeLinecap="round" strokeDasharray="1 0"/>
+  <circle cx="146" cy="96" r="6" fill="#ff5c8a"/>
+</svg>
+
+export const groups = ['Hành động', 'Board game', 'Từ vựng', 'Trí nhớ']
 
 export const guides = [
+  {
+    id: 'ran-san-moi', name: 'Rắn săn mồi online', cover: 'snake', group: 'Hành động', people: '1–16 người',
+    goal: 'Ăn mồi và hạ gục đối thủ để trở thành chú rắn dài nhất, ghi điểm cao nhất hoặc sống sót cuối cùng trong đấu trường.',
+    steps: [
+      'Di chuyển chuột, dùng phím mũi tên / WASD hoặc kéo cần điều khiển cảm ứng để đổi hướng cho rắn.',
+      'Giữ chuột trái, phím Space hoặc nút Tăng tốc để bứt tốc vượt mặt đối thủ. Tăng tốc sẽ tiêu hao nhẹ chiều dài và thả ra các hạt năng lượng phía sau.',
+      'Ăn các hạt mồi phát sáng và vật phẩm đặc biệt rải khắp đấu trường để tăng chiều dài và điểm số.',
+      'Tránh đâm đầu vào thân rắn khác hoặc tường biên đấu trường. Nếu đối thủ đâm vào thân bạn, họ sẽ bị hạ và biến thành dải mồi khổng lồ sáng rực để bạn ăn ngay!'
+    ],
+    figure: <SnakeFigure/>,
+    caption: 'Lách đầu cắt ngang đường đối thủ để hạ gục và ăn trọn dải mồi rơi ra.',
+    extras: [
+      { title: 'Ba chế độ chơi', items: [
+        ['♾️ Vô tận (Endless)', 'Chơi tự do không giới hạn thời gian, ăn mồi và phá kỷ lục điểm số cùng chiều dài.'],
+        ['🔥 Sinh tồn vòng bo (Battle Royale)', 'Vòng an toàn thu hẹp dần theo thời gian. Ra ngoài vòng đỏ sẽ mất chiều dài nhanh chóng — người sống sót cuối cùng chiến thắng.'],
+        ['⏱️ Đua điểm 3 phút (Timed)', 'Tất cả cùng tranh tài trong 3 phút; hết giờ ai có điểm cao nhất sẽ giành ngôi vô địch.']
+      ] },
+      { title: 'Vật phẩm trên bản đồ', items: [
+        ['🧲 Nam châm', 'Tự động hút toàn bộ hạt mồi xung quanh trong bán kính rộng.'],
+        ['🛡️ Khiên bảo vệ', 'Chặn va chạm nguy hiểm trong thời gian ngắn, giúp bạn tự tin lao vào tranh mồi.'],
+        ['✨ x2 Điểm', 'Nhân đôi toàn bộ điểm nhận được từ ăn mồi và hạ gục đối thủ.'],
+        ['⚡ Turbo', 'Tăng tốc tối đa miễn phí mà không bị tiêu hao chiều dài.']
+      ] },
+      { title: 'Phòng Online', items: [
+        ['Tìm trận nhanh', 'Tự động ghép vào phòng công khai đang chờ hoặc mở phòng mới.'],
+        ['Tạo phòng & Mã 6 số', 'Tạo phòng công khai hoặc riêng tư, bật/tắt rắn máy và gửi mã 6 số hoặc link mời cho bạn bè cùng vào đấu.']
+      ] }
+    ],
+    tips: [
+      'Dùng Tăng tốc đúng lúc để cắt đầu đối thủ, đừng giữ liên tục khi thân còn ngắn.',
+      'Khi thấy rắn lớn bị hạ, bật Khiên hoặc Nam châm để gom dải xác rắn an toàn.',
+      'Trong chế độ Sinh tồn vòng bo, luôn để ý bản đồ nhỏ ở góc trái dưới để di chuyển sớm vào vùng an toàn.'
+    ],
+    score: 'Điểm tăng khi ăn mồi, ăn xác rắn và hạ gục đối thủ (có nhân combo khi hạ liên tiếp). Cả trận Đấu máy và Phòng Online đều được lưu lên bảng xếp hạng.',
+    play: [['ran-san-moi', 'Chơi ngay']]
+  },
   {
     id: '2048', name: 'Gộp sao 2048', cover: 'stars', group: 'Board game', people: '1 người',
     goal: 'Gộp hai ô 1024 để tạo ô 2048. Sau khi thắng, bạn có thể chơi tiếp để phá kỷ lục.',

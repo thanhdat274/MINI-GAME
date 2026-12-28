@@ -224,7 +224,54 @@ function MinesCover() {
   </svg>
 }
 
+function SnakeCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#14112c'}}>
+    <defs>
+      <radialGradient id="snk-bg" cx="50%" cy="50%" r="70%">
+        <stop offset="0%" stopColor="#261f54"/>
+        <stop offset="100%" stopColor="#120e29"/>
+      </radialGradient>
+      <linearGradient id="snk-body" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#3bf5b5"/>
+        <stop offset="55%" stopColor="#1bd1ff"/>
+        <stop offset="100%" stopColor="#8d5bff"/>
+      </linearGradient>
+    </defs>
+    <rect width="260" height="156" fill="url(#snk-bg)"/>
+    <g stroke="#ffffff" strokeOpacity=".08" strokeWidth="1">
+      <path d="M0 39h260M0 78h260M0 117h260M52 0v156M104 0v156M156 0v156M208 0v156"/>
+    </g>
+    <g>
+      <circle cx="48" cy="40" r="10" fill="#ffda50" fillOpacity=".28"/>
+      <circle cx="48" cy="40" r="5" fill="#ffda50"/>
+      <circle cx="212" cy="42" r="13" fill="#ff5c8a" fillOpacity=".28"/>
+      <circle cx="212" cy="42" r="6.5" fill="#ff5c8a"/>
+      <circle cx="222" cy="112" r="9" fill="#3bf5b5" fillOpacity=".28"/>
+      <circle cx="222" cy="112" r="4.5" fill="#3bf5b5"/>
+      <circle cx="136" cy="28" r="8" fill="#7fd3ff" fillOpacity=".28"/>
+      <circle cx="136" cy="28" r="4" fill="#7fd3ff"/>
+      <circle cx="72" cy="126" r="10" fill="#c98bff" fillOpacity=".28"/>
+      <circle cx="72" cy="126" r="5" fill="#c98bff"/>
+    </g>
+    <path d="M32 114 C56 122, 62 72, 96 68 C130 64, 128 112, 162 104 C186 98, 178 62, 198 54" fill="none" stroke="#3bf5b5" strokeOpacity=".26" strokeWidth="30" strokeLinecap="round"/>
+    <path d="M32 114 C56 122, 62 72, 96 68 C130 64, 128 112, 162 104 C186 98, 178 62, 198 54" fill="none" stroke="#110d24" strokeWidth="24" strokeLinecap="round"/>
+    <path d="M32 114 C56 122, 62 72, 96 68 C130 64, 128 112, 162 104 C186 98, 178 62, 198 54" fill="none" stroke="url(#snk-body)" strokeWidth="18" strokeLinecap="round"/>
+    <path d="M40 112 C60 115, 68 74, 96 70 C125 66, 130 105, 160 100" fill="none" stroke="#ffffff" strokeOpacity=".35" strokeWidth="4" strokeLinecap="round" strokeDasharray="10 14"/>
+    <g transform="translate(198 54) rotate(-24)">
+      <path d="M12 -1 L22 -4 M12 1 L22 4" stroke="#ff5c8a" strokeWidth="2.5" strokeLinecap="round"/>
+      <circle r="13" fill="#110d24"/>
+      <circle r="10.5" fill="#3bf5b5"/>
+      <circle cx="3" cy="-4.5" r="3.4" fill="#fffdf6"/>
+      <circle cx="3" cy="4.5" r="3.4" fill="#fffdf6"/>
+      <circle cx="4.3" cy="-4.5" r="1.7" fill="#14112c"/>
+      <circle cx="4.3" cy="4.5" r="1.7" fill="#14112c"/>
+    </g>
+    <path d="M187 30 l4 6 5-4 2 8 h-14 l2-8 5 4z" fill="#ffda50" stroke="#14112c" strokeWidth="2" strokeLinejoin="round"/>
+  </svg>
+}
+
 export const catalog = [
+  {id:'snake',path:'ran-san-moi',name:'Rắn săn mồi online',detail:'1–16 người · Đấu trường · Sinh tồn',Cover:SnakeCover},
   {id:'link',path:'noi-hinh',name:'Nối hình',detail:'1 người · Tinh mắt · 3 độ khó',Cover:LinkCover},
   {id:'mines',path:'do-min',name:'Dò mìn',detail:'1 người · Suy luận · 3 độ khó',Cover:MinesCover},
   {id:'stars',path:'2048',name:'Gộp sao 2048',detail:'1 người · Vuốt để gộp số',Cover:StarsCover},

@@ -11,6 +11,7 @@ module.exports = function createHandler(db) {
   const chess = require('./chess')(db)
   const ludo = require('./ludo')(db)
   const mandarin = require('./mandarin')(db)
+  const snake = require('./snake')(db)
   // Phần chung đọc bảng của mọi trò nên nạp sau cùng.
   const site = { sudoku: require('./sudoku')(db), wordshow: require('./wordshow')(db), daily: require('./daily')(db), hub: require('./hub')(db), party: require('./party')(db), lounge: require('./lounge')(db) }
   const hall = require('./hall')(db) // Đọc bảng của các trò ở trên.
@@ -23,7 +24,7 @@ module.exports = function createHandler(db) {
       const sid = req.headers.cookie?.match(/(?:^|; *)cv=([a-f0-9]+)/)?.[1]
       const member = sessions.get(sid)
       let guest = req.headers.cookie?.match(/(?:^|; *)cvGuest=([a-f0-9-]{36})(?:;|$)/)?.[1]
-      if (!guest && !member && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(mandarin|hub|daily|party|lounge|sudoku|wordshow)\//.test(req.url))) {
+      if (!guest && !member && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(mandarin|hub|daily|party|lounge|sudoku|wordshow|snake)\//.test(req.url))) {
         guest = randomUUID()
         res.setHeader('Set-Cookie','cvGuest='+guest+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
       }
@@ -47,9 +48,12 @@ module.exports = function createHandler(db) {
         return caro('ranking',{mode:req.url.split('/').at(-1)},member,send,guest)
       const isChess = req.url.startsWith('/chess/')
       if (isChess && req.method === 'GET' && req.url === '/chess/ranking') return chess('ranking',{},member,send,guest)
+      const isSnake = req.url.startsWith('/snake/')
+      if (isSnake && req.method === 'GET' && req.url.startsWith('/snake/ranking/'))
+        return snake('ranking',{mode:req.url.split('/').at(-1)},member,send,guest)
       if (isMemory && req.method === 'GET') return memory(req,res,send,sessions.get(sid))
       const [, shared, sharedAction] = req.url.match(/^\/(hub|daily|party|lounge|sudoku|wordshow)\/([a-z]+)$/) || []
-      if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isShip || isChain || isChess || isMandarin || shared || ['/login', '/register', '/logout'].includes(req.url))) return send({}, 404)
+      if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isShip || isChain || isChess || isMandarin || isSnake || shared || ['/login', '/register', '/logout'].includes(req.url))) return send({}, 404)
       if (req.url === '/logout') {
         sessions.delete(sid)
         res.setHeader('Set-Cookie', 'cv=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0')
@@ -59,10 +63,11 @@ module.exports = function createHandler(db) {
       req.setEncoding('utf8')
       for await (const chunk of req) {
         body += chunk
-        if (body.length > (isMemory || req.url==='/chain/finish' || req.url==='/chess/bot' ? 65536 : 2048)) return send({}, 413)
+        if (body.length > (isMemory || req.url==='/chain/finish' || req.url==='/chess/bot' ? 65536 : req.url==='/snake/sync' ? 32768 : 2048)) return send({}, 413)
       }
       const data = JSON.parse(body)
       if (shared) return site[shared](sharedAction,data,member,send,guest)
+      if (isSnake) return snake(req.url.slice(7),data,member,send,guest)
       if (isChain) return chain(req.url.slice(7),data,member,send,guest)
       if (isCaro) return caro(req.url.slice(6),data,member,send,guest)
       if (isChess) return chess(req.url.slice(7),data,member,send,guest)

@@ -21,7 +21,9 @@ const readers = {
   ludo: { fresh: [90 * SECOND, 90 * SECOND], read: r => { const host = stay(r).find(p => !p.bot); return host && r.phase !== 'over' && { host: host.name, count: stay(r).length,
     capacity: r.settings.capacity, playing: r.phase === 'play', locked: r.settings.privateRoom, membersOnly: r.settings.membersOnly, people: r.slots, watchers: r.watchers } } },
   chain: { fresh: [10 * MINUTE, 2 * MINUTE], read: r => { const host = r.slots[r.host]; return host && !(r.game && r.game.winner !== null) && { host: host.name, count: stay(r).length,
-    capacity: r.capacity, playing: Boolean(r.game), locked: r.privateRoom, membersOnly: r.membersOnly, people: r.slots, watchers: r.watchers } } }
+    capacity: r.capacity, playing: Boolean(r.game), locked: r.privateRoom, membersOnly: r.membersOnly, people: r.slots, watchers: r.watchers } } },
+  snake: { fresh: [30 * SECOND, 30 * SECOND], read: r => { const active = (r.players || []).filter(p => p && !p.left); const host = active.find(p => p.seat === r.hostSeat) || active[0]; return host && r.status !== 'ended' && { host: host.name, count: active.length,
+    capacity: 8, playing: r.status === 'playing', locked: !r.public, people: active } } }
 }
 const WATCHABLE = ['ludo', 'chain']
 

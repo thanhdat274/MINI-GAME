@@ -10,7 +10,8 @@ const rooms = {
   chess: ['chessRoom', { minutes: 10 }],
   ship: ['ship', { rules: defaults, members: false, private: true }],
   ludo: ['ludo-room', { settings: DEFAULT_ROOM }],
-  chain: ['chain-room', { capacity: 8, limit: 20, language: 'vi', mode: 'classic', lives: 2, privateRoom: true, membersOnly: false, speedUp: true }]
+  chain: ['chain-room', { capacity: 8, limit: 20, language: 'vi', mode: 'classic', lives: 2, privateRoom: true, membersOnly: false, speedUp: true }],
+  snake: ['snake-room', { mode: 'endless' }]
 }
 export const ROOM_GAMES = Object.keys(rooms)
 export const keyOf = game => { const { type, name } = getPlayer(); return JSON.stringify([rooms[game][0], type, name]) }
@@ -56,6 +57,12 @@ export async function enterRoom(game, code, quiet) {
 }
 // Tìm trận: ghép với người đang chờ, chưa có ai thì mở phòng công khai.
 export async function quickRoom(game) {
+  if (game === 'snake') {
+    const { waiting } = await post('lounge/rooms')
+    const found = waiting.find(r => r.game === 'snake' && !r.locked && !r.mine)
+    location.hash = found ? roomLink('snake', found.code) : '#/ran-san-moi'
+    return
+  }
   if (!await free(game, null)) return
   let room
   if (game === 'chain') {

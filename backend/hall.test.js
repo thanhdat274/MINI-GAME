@@ -7,7 +7,7 @@ const lastWeek = now-7*86400000
 
 function fixture() {
   const db = new DatabaseSync(':memory:')
-  for (const game of ['memory','caro','ship','chain','chess','ludo','mandarin']) require('./'+game)(db)
+  for (const game of ['memory','caro','ship','chain','chess','ludo','mandarin','snake']) require('./'+game)(db)
   db.exec('CREATE TABLE IF NOT EXISTS chess_ratings(player TEXT PRIMARY KEY,name TEXT,rating INTEGER,wins INTEGER,losses INTEGER,draws INTEGER)')
   for (const game of ['sudoku','wordshow','daily']) require('./'+game)(db)
   const hall = require('./hall')(db,()=>now)
@@ -108,4 +108,13 @@ test('Điểm Lật ảnh, Đoán từ và Sudoku theo tuần và toàn thời g
   for (let i=0;i<2;i++) assert.equal(call('finish',{game,board:answer}).points,3)
   assert.equal(board('sudoku','week').rows[0].value,3)
   assert.ok(get('levels/sudoku').data[0].value>0)
+})
+
+test('Rắn săn mồi hiện trên bảng điểm, cấp độ và chuỗi thắng của sảnh chung', () => {
+  const { db, board, get } = fixture()
+  db.prepare("INSERT INTO snake_scores VALUES('s1','user:An','An','endless','medium',420,45,3,1,?)").run(now)
+  db.prepare("INSERT INTO snake_scores VALUES('s2','user:An','An','royale','online',680,72,5,1,?)").run(now + 1000)
+  assert.equal(board('snake', 'week').rows[0].value, 1100)
+  assert.equal(get('levels/snake').data[0].value, 60)
+  assert.deepEqual(get('records').data.streak.snake.map(r => [r.name, r.value]), [['An', 2]])
 })

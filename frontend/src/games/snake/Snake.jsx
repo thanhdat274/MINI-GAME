@@ -1,0 +1,1640 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { read, save } from '../../storage'
+import Canvas from './Canvas'
+import {
+  createSnakeEngine,
+  MIN_BOOST_LENGTH,
+  POWERUP_TYPES,
+  ARENA_RADIUS,
+} from './engine.mjs'
+import { DEFAULT_SKIN_ID, SKINS, getSkin, getSegmentColor } from './skins.mjs'
+import { sound } from './sound.mjs'
+import {
+  createRoom,
+  joinRoom,
+  quickMatch,
+  syncRoom,
+  startRoom,
+  respawnInRoom,
+  leaveRoom,
+  finishMatch,
+  fetchRanking,
+} from './api'
+import './snake.css'
+
+const RULES = [
+  { id: 'endless', icon: '♾️', name: 'Vô tận', desc: 'Ăn mồi, săn rắn và phá kỷ lục' },
+  { id: 'royale', icon: '🔥', name: 'Sinh tồn', desc: 'Vòng bo thu hẹp, sống sót cuối cùng' },
+  { id: 'timed', icon: '⏱️', name: 'Đua 3 phút', desc: 'Ghi điểm cao nhất trong 180 giây' },
+]
+
+const DIFFICULTIES = [
+  { id: 'easy', label: 'Dễ' },
+  { id: 'medium', label: 'Vừa' },
+  { id: 'hard', label: 'Khó' },
+]
+
+const RANK_MODES = [
+  { id: 'solo', label: 'Đấu máy' },
+  { id: 'online', label: 'Online' },
+  { id: 'endless', label: 'Vô tận' },
+  { id: 'royale', label: 'Sinh tồn' },
+  { id: 'timed', label: 'Đua 3 phút' },
+  { id: 'all', label: 'Tất cả' },
+]
+
+const POWERUP_META = {
+  magnet: { label: 'Nam châm', icon: '🧲', color: '#c084fc', max: POWERUP_TYPES.magnet?.duration || 8 },
+  shield: { label: 'Khiên', icon: '🛡️', color: '#38bdf8', max: POWERUP_TYPES.shield?.duration || 6 },
+  double: { label: 'x2 Điểm', icon: '2×', color: '#facc15', max: POWERUP_TYPES.double?.duration || 10 },
+  turbo: { label: 'Turbo', icon: '⚡', color: '#fb7185', max: POWERUP_TYPES.turbo?.duration || 6 },
+}
+
+const QUICK_EMOTES = ['🔥', '😎', '😂', '😱', '👋']
+
+function getInviteCode() {
+  return window.location.hash.match(/^#\/ran-san-moi\?phong=(\d{6})$/)?.[1] || ''
+}
+
+function formatTime(sec) {
+  const s = Math.max(0, Math.floor(sec || 0))
+  const m = Math.floor(s / 60)
+  const r = s % 60
+  return `${m}:${String(r).padStart(2, '0')}`
+}
+
+async function copyText(text) {
+  if (navigator.clipboard?.writeText) {
+    return navigator.clipboard.writeText(text)
+  }
+  const ta = document.createElement('textarea')
+  ta.value = text
+  ta.style.position = 'fixed'
+  ta.style.opacity = '0'
+  document.body.appendChild(ta)
+  ta.select()
+  const ok = document.execCommand('copy')
+  ta.remove()
+  if (!ok) throw new Error('copy failed')
+}
+
+function formatCause(cause, killerName) {
+  if (!cause) return 'Trận đấu đã kết thúc.'
+  if (cause === 'wall') return 'Bạn đã va vào tường đấu trường.'
+  if (cause === 'zone') return 'Bạn bị loại ngoài vòng bo Sinh tồn.'
+  if (cause === 'time_up') return 'Hết thời gian 3 phút!'
+  if (cause === 'royale_survivor') return 'Vòng bo đã tìm ra nhà vô địch!'
+  if (killerName) return `Bị hạ gục bởi ${killerName}.`
+  if (cause === 'head' || cause === 'body' || cause === 'snake') return 'Va chạm với rắn khác.'
+  return String(cause)
+}
+
+function makeGameId() {
+  return 'snk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8)
+}
+
+const ONLINE_FOOD_PALETTE = [
+  '#38bdf8',
+  '#4ade80',
+  '#facc15',
+  '#fb7185',
+  '#c084fc',
+  '#fb923c',
+  '#2dd4bf',
+  '#f472b6',
+]
+
+function normalizeSnapshot(snap) {
+  if (!snap) return snap
+  const status = snap.status === 'ended' ? 'gameover' : snap.status
+  const food = Array.isArray(snap.food)
+    ? snap.food.map((f) => {
+        const rawColor = f.color ?? f.c
+        const color = typeof rawColor === 'string'
+          ? rawColor
+          : typeof rawColor === 'number' && Number.isFinite(rawColor)
+            ? ONLINE_FOOD_PALETTE[Math.abs(Math.floor(rawColor)) % ONLINE_FOOD_PALETTE.length]
+            : '#38bdf8'
+        return {
+          ...f,
+          color,
+          value: f.value ?? f.v ?? 1,
+          isLoot: Boolean(f.isLoot || f.loot),
+        }
+      })
+    : undefined
+  const killFeed = Array.isArray(snap.killFeed)
+    ? snap.killFeed.map((k) => ({
+        id: k.id,
+        killerName: k.killerName || k.killer || '',
+        victimName: k.victimName || k.victim || '',
+        reason: k.reason,
+      }))
+    : undefined
+  return { ...snap, status, food, killFeed }
+}
+
+/** Interactive animated mini-preview of the selected snake skin */
+function SkinPreview({ skinId }) {
+  const canvasRef = useRef(null)
+  const skin = getSkin(skinId)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    let raf = 0
+
+    function draw(now) {
+      raf = requestAnimationFrame(draw)
+      const t = now / 1000
+      const w = canvas.width
+      const h = canvas.height
+      ctx.clearRect(0, 0, w, h)
+
+      // Subtle grid lines
+      ctx.strokeStyle = 'rgba(130, 155, 255, 0.08)'
+      ctx.lineWidth = 1
+      for (let x = 24; x < w; x += 28) {
+        ctx.beginPath()
+        ctx.moveTo(x, 0)
+        ctx.lineTo(x, h)
+        ctx.stroke()
+      }
+
+      const count = 20
+      const startX = w * 0.78
+      const baseY = h * 0.5
+      const pts = []
+      for (let i = 0; i < count; i++) {
+        const px = startX - i * 11
+        const py = baseY + Math.sin(t * 4.2 - i * 0.42) * 14
+        pts.push({ x: px, y: py })
+      }
+
+      // Soft glow
+      ctx.save()
+      ctx.beginPath()
+      pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
+      ctx.strokeStyle = skin.glowColor || 'rgba(56, 189, 248, 0.5)'
+      ctx.lineWidth = 28
+      ctx.lineCap = 'round'
+      ctx.globalAlpha = 0.32
+      ctx.stroke()
+      ctx.restore()
+
+      // Segments tail -> head
+      for (let i = count - 1; i >= 0; i--) {
+        const p = pts[i]
+        const taper = i > count * 0.65 ? 1 - ((i - count * 0.65) / (count * 0.35)) * 0.42 : 1
+        const r = (i === 0 ? 14.5 : 13) * taper
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2)
+        ctx.fillStyle = i === 0 ? skin.headColor : getSegmentColor(skin, i, t)
+        ctx.fill()
+        if (i > 0 && skin.pattern === 'dots' && i % 3 === 0) {
+          ctx.beginPath()
+          ctx.arc(p.x, p.y, r * 0.35, 0, Math.PI * 2)
+          ctx.fillStyle = skin.accentColor || '#fff'
+          ctx.fill()
+        }
+      }
+
+      // Head eyes looking right
+      const head = pts[0]
+      const angle = Math.atan2(pts[0].y - pts[1].y, pts[0].x - pts[1].x)
+      const cos = Math.cos(angle)
+      const sin = Math.sin(angle)
+      for (const side of [-1, 1]) {
+        const ex = head.x + cos * 5 - sin * 6.5 * side
+        const ey = head.y + sin * 5 + cos * 6.5 * side
+        ctx.beginPath()
+        ctx.arc(ex, ey, 4.1, 0, Math.PI * 2)
+        ctx.fillStyle = skin.eyeColor || '#fff'
+        ctx.fill()
+        ctx.beginPath()
+        ctx.arc(ex + cos * 1.4, ey + sin * 1.4, 2.1, 0, Math.PI * 2)
+        ctx.fillStyle = skin.pupilColor || '#0f172a'
+        ctx.fill()
+      }
+    }
+
+    raf = requestAnimationFrame(draw)
+    return () => cancelAnimationFrame(raf)
+  }, [skin])
+
+  return (
+    <div className="snake-skin-preview-box">
+      <canvas ref={canvasRef} width={360} height={92} aria-hidden="true" />
+      <span className="snake-skin-preview-label">{skin.name}</span>
+    </div>
+  )
+}
+
+function LeaderboardView() {
+  const [rankMode, setRankMode] = useState('solo')
+  const [period, setPeriod] = useState('weekly')
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setLoading(true)
+    setError('')
+    fetchRanking(rankMode, controller.signal)
+      .then((res) => {
+        if (!controller.signal.aborted) {
+          setData(res)
+          setLoading(false)
+        }
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) {
+          setError(err.message || 'Không tải được bảng xếp hạng.')
+          setLoading(false)
+        }
+      })
+    return () => controller.abort()
+  }, [rankMode])
+
+  const rows = period === 'weekly' ? (data?.weekly || []) : (data?.allTime || [])
+  const mine = period === 'weekly' ? data?.myWeekly : data?.myAllTime
+
+  return (
+    <section className="snake-card">
+      <div className="snake-rank-controls">
+        <div className="snake-pill-row" role="group" aria-label="Chế độ bảng xếp hạng">
+          {RANK_MODES.map((m) => (
+            <button key={m.id} aria-pressed={rankMode === m.id} onClick={() => setRankMode(m.id)}>
+              {m.label}
+            </button>
+          ))}
+        </div>
+        <div className="snake-tabs" role="group" aria-label="Thời gian">
+          <button aria-pressed={period === 'weekly'} onClick={() => setPeriod('weekly')}>Tuần này</button>
+          <button aria-pressed={period === 'allTime'} onClick={() => setPeriod('allTime')}>Tất cả</button>
+        </div>
+      </div>
+
+      {loading ? (
+        <p>Đang tải bảng xếp hạng…</p>
+      ) : error ? (
+        <p className="snake-error" role="alert">{error}</p>
+      ) : (
+        <>
+          {mine ? (
+            <div className="snake-rank-mine">
+              <strong>Hạng của bạn: #{mine.position}</strong>
+              <span>Điểm cao: <b>{mine.score}</b> · Dài nhất: <b>{mine.bestLength}</b> · Hạ gục: <b>{mine.kills}</b></span>
+            </div>
+          ) : (
+            <p>Bạn chưa có thành tích ở mục này. Chơi một trận để ghi danh!</p>
+          )}
+
+          {rows.length === 0 ? (
+            <p>Chưa có người chơi nào trên bảng xếp hạng mục này.</p>
+          ) : (
+            <div className="snake-rank-table-wrap">
+              <table className="snake-rank-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Người chơi</th>
+                    <th>Điểm cao</th>
+                    <th>Dài nhất</th>
+                    <th>Hạ gục</th>
+                    <th>Thắng</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r, i) => (
+                    <tr key={i} className={r.mine ? 'is-mine' : ''}>
+                      <td>{r.position === 1 ? '🥇' : r.position === 2 ? '🥈' : r.position === 3 ? '🥉' : r.position}</td>
+                      <td>
+                        {r.name}
+                        {r.guest ? <span className="snake-rank-tag">Khách</span> : null}
+                        {r.mine ? <span className="snake-rank-tag">Bạn</span> : null}
+                      </td>
+                      <td><b>{r.score}</b></td>
+                      <td>{r.bestLength}</td>
+                      <td>{r.kills}</td>
+                      <td>{r.wins}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
+
+export default function Snake({ player }) {
+  const playerName = player?.name || 'Người chơi'
+  const playerType = player?.type || 'guest'
+
+  // Lobby & setup state
+  const [tab, setTab] = useState('solo') // 'solo' | 'online' | 'ranking'
+  const [rule, setRule] = useState(() => read('snake:rule') || 'endless')
+  const [difficulty, setDifficulty] = useState(() => read('snake:diff') || 'medium')
+  const [skinId, setSkinId] = useState(() => read('snake:skin') || DEFAULT_SKIN_ID)
+  const [isPublic, setIsPublic] = useState(true)
+  const [onlineBots, setOnlineBots] = useState(true)
+  const [joinCode, setJoinCode] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [copied, setCopied] = useState('')
+  const [muted, setMuted] = useState(() => {
+    const saved = read('snake:muted') === '1'
+    sound.setMuted(saved)
+    return saved
+  })
+
+  // Screen & session state: 'lobby' | 'waiting' | 'playing'
+  const [screen, setScreen] = useState('lobby')
+  const [roomInfo, setRoomInfo] = useState(null) // { code, seat, room }
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [spectating, setSpectating] = useState(false)
+  const [matchResult, setMatchResult] = useState(null)
+
+  // Live HUD snapshot (updated ~12Hz from Canvas loop)
+  const [hud, setHud] = useState({
+    length: 15,
+    score: 0,
+    kills: 0,
+    combo: 0,
+    boosting: false,
+    canBoost: true,
+    powerups: {},
+    leaderboard: [],
+    myRank: 1,
+    totalSnakes: 1,
+    aliveCount: 1,
+    timeLeft: null,
+    zoneRadius: ARENA_RADIUS,
+    arenaRadius: ARENA_RADIUS,
+    killFeed: [],
+    spectateName: '',
+  })
+
+  // Mobile touch joystick visual state
+  const [joystick, setJoystick] = useState(null) // { ox, oy, dx, dy }
+  const [touchBoostActive, setTouchBoostActive] = useState(false)
+  const [milestoneBanner, setMilestoneBanner] = useState(null) // { id, title, subtitle }
+  const [hintFaded, setHintFaded] = useState(false)
+
+  // Refs for 60fps Canvas loop & online sync
+  const arenaRef = useRef(null)
+  const engineRef = useRef(null)
+  const inputRef = useRef({
+    targetAngle: 0,
+    mouseBoost: false,
+    keyBoost: false,
+    touchBoost: false,
+    usingKeys: false,
+  })
+  const spectateIdRef = useRef(null)
+  const effectsRef = useRef({ popups: [], particles: [], emotes: [], shake: null })
+  const minimapRef = useRef(null)
+  const sessionRef = useRef(null) // { online, code, seat, mode, difficulty, gameId, submitted }
+  const touchOriginRef = useRef(null)
+  const bannerTimerRef = useRef(null)
+  const hintTimerRef = useRef(null)
+
+  const toggleMute = useCallback(() => {
+    const next = sound.toggleMuted()
+    setMuted(next)
+    save('snake:muted', next ? '1' : '0')
+  }, [])
+
+  const pushPopup = useCallback((x, y, text, color = '#fde047', size = 16) => {
+    effectsRef.current.popups.push({ x, y, text, color, size, life: 0.95, maxLife: 0.95 })
+  }, [])
+
+  const pushBurst = useCallback((x, y, color = '#fb7185', count = 22) => {
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4
+      const spd = 70 + Math.random() * 190
+      effectsRef.current.particles.push({
+        x,
+        y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        r: 3.5 + Math.random() * 4.5,
+        color,
+        life: 0.45 + Math.random() * 0.4,
+        maxLife: 0.85,
+      })
+    }
+  }, [])
+
+  const triggerShake = useCallback((intensity = 8, duration = 0.25) => {
+    const cur = effectsRef.current.shake
+    if (cur && cur.life > 0 && cur.intensity > intensity) return
+    effectsRef.current.shake = { intensity, life: duration, maxLife: duration }
+  }, [])
+
+  const showMilestone = useCallback((title, subtitle = '') => {
+    if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current)
+    setMilestoneBanner({ id: Date.now(), title, subtitle })
+    bannerTimerRef.current = setTimeout(() => setMilestoneBanner(null), 2600)
+  }, [])
+
+  const triggerEmote = useCallback((emoji) => {
+    const p = engineRef.current?.getPlayer()
+    if (!p || !p.alive) return
+    const list = effectsRef.current.emotes
+    const existingIdx = list.findIndex((e) => e.snakeId === p.id)
+    const entry = { snakeId: p.id, emoji, life: 2.5, maxLife: 2.5 }
+    if (existingIdx >= 0) list[existingIdx] = entry
+    else list.push(entry)
+  }, [])
+
+  const handleFirstMove = useCallback(() => {
+    if (hintTimerRef.current) return
+    hintTimerRef.current = setTimeout(() => setHintFaded(true), 3200)
+  }, [])
+
+  const submitScoreOnce = useCallback((engine, wonFlag) => {
+    const sess = sessionRef.current
+    if (!sess || sess.submitted) return
+    sess.submitted = true
+    const p = engine?.getPlayer()
+    const score = Math.round(p?.score || 0)
+    const length = Math.round(p?.length || 0)
+    const kills = p?.kills || 0
+    const prevBest = Number(read('snake:best') || 0)
+    if (score > prevBest) save('snake:best', String(score))
+    finishMatch({
+      gameId: sess.gameId,
+      mode: sess.mode,
+      difficulty: sess.online ? 'online' : sess.difficulty,
+      score,
+      length,
+      kills,
+      won: Boolean(wonFlag),
+      name: playerName,
+      type: playerType,
+    }).catch(() => {})
+  }, [playerName, playerType])
+
+  const startEngineMatch = useCallback(({ mode, online, difficulty: diff, botCount, code, seat, initialSnapshot }) => {
+    sound.unlock()
+    effectsRef.current = { popups: [], particles: [], emotes: [], shake: null }
+    spectateIdRef.current = null
+    setSpectating(false)
+    setMatchResult(null)
+    setMilestoneBanner(null)
+    setHintFaded(false)
+    if (hintTimerRef.current) {
+      clearTimeout(hintTimerRef.current)
+      hintTimerRef.current = null
+    }
+    inputRef.current = {
+      targetAngle: 0,
+      mouseBoost: false,
+      keyBoost: false,
+      touchBoost: false,
+      usingKeys: false,
+    }
+
+    const playerId = online ? String(seat) : 'player'
+    const savedBest = Number(read('snake:best') || 0)
+    sessionRef.current = {
+      online: Boolean(online),
+      code: code || null,
+      seat: seat || null,
+      mode,
+      difficulty: diff || 'medium',
+      gameId: makeGameId(),
+      submitted: false,
+    }
+
+    const engine = createSnakeEngine({
+      mode,
+      online: Boolean(online),
+      botCount: typeof botCount === 'number' ? botCount : (online ? 0 : 12),
+      difficulty: diff || 'medium',
+      playerName,
+      playerSkin: skinId,
+      playerId,
+      bestScore: savedBest > 0 ? savedBest : undefined,
+      onEvent: (ev) => {
+        if (!ev) return
+        const isMe = ev.snakeId === playerId || ev.isPlayer || ev.killerId === playerId
+        if (ev.type === 'eat' && ev.snakeId === playerId) {
+          if (ev.big || (ev.points || 0) >= 5) {
+            sound.playEatBig()
+            pushPopup(ev.x, ev.y - 12, `+${Math.round(ev.points || 5)}`, '#fde047', 16)
+          } else {
+            sound.playEat()
+            if (Math.random() < 0.25) {
+              pushPopup(ev.x, ev.y - 8, `+${Math.round(ev.points || 1)}`, '#93c5fd', 13)
+            }
+          }
+        } else if (ev.type === 'powerup' && ev.snakeId === playerId) {
+          sound.playPowerup(ev.powerupType)
+          const meta = POWERUP_META[ev.powerupType]
+          pushPopup(ev.x, ev.y - 18, `${meta?.icon || '✨'} ${meta?.label || 'Vật phẩm'}!`, meta?.color || '#c084fc', 18)
+        } else if (ev.type === 'boost_start' && isMe) {
+          sound.playBoostStart()
+          sound.setBoostHum(true)
+        } else if (ev.type === 'boost_stop' && isMe) {
+          sound.setBoostHum(false)
+        } else if (ev.type === 'shield_break' && ev.snakeId === playerId) {
+          sound.playShieldBreak()
+          triggerShake(9, 0.25)
+          pushPopup(ev.x, ev.y - 18, '🛡️ VỠ KHIÊN!', '#38bdf8', 18)
+          pushBurst(ev.x, ev.y, '#38bdf8', 18)
+        } else if (ev.type === 'kill' && ev.killerId === playerId) {
+          sound.playKill()
+          triggerShake(ev.isKingKill ? 12 : 7, 0.28)
+          const p = engineRef.current?.getPlayer()
+          const pts = Math.round(ev.bounty || 50)
+          if (p) {
+            pushPopup(
+              p.x,
+              p.y - 26,
+              ev.isKingKill ? `👑 SĂN VUA! +${pts}` : `🔥 HẠ GỤC! +${pts}`,
+              ev.isKingKill ? '#facc15' : '#ff6b81',
+              ev.isKingKill ? 22 : 20
+            )
+          }
+        } else if (ev.type === 'milestone' && ev.isPlayer) {
+          sound.playMilestone?.(ev.kind)
+          showMilestone(ev.title, ev.subtitle)
+          if (['king_slayer', 'double_kill', 'triple_kill', 'rampage'].includes(ev.kind)) {
+            triggerShake(9, 0.26)
+          }
+        } else if (ev.type === 'death') {
+          const deadSkin = getSkin(ev.skin || DEFAULT_SKIN_ID)
+          pushBurst(ev.x || 0, ev.y || 0, deadSkin.headColor || '#fb7185', 26)
+          if (ev.snakeId === playerId) {
+            sound.playDeath()
+            triggerShake(14, 0.35)
+            const st = engineRef.current?.state
+            const p = engineRef.current?.getPlayer()
+            const rank = engineRef.current?.getPlayerRank() || 1
+            submitScoreOnce(engineRef.current, false)
+            setMatchResult({
+              won: false,
+              title: 'Bạn đã bị hạ gục!',
+              cause: formatCause(ev.reason || st?.playerStats?.causeOfDeath, ev.killerName || st?.playerStats?.killerName),
+              length: Math.round(p?.length || 0),
+              score: Math.round(p?.score || 0),
+              kills: p?.kills || 0,
+              peakRank: Math.min(rank, st?.playerStats?.peakRank || rank),
+              survivalTime: st?.playerStats?.survivalTime || st?.elapsed || 0,
+              matchEnded: false,
+            })
+          }
+        } else if (ev.type === 'gameover') {
+          sound.setBoostHum(false)
+          const st = engineRef.current?.state
+          const p = engineRef.current?.getPlayer()
+          const rank = engineRef.current?.getPlayerRank() || 1
+          const winnerId = ev.winner?.id ?? ev.winner?.seat
+          const won = winnerId != null
+            ? String(winnerId) === String(playerId)
+            : (rank === 1 && (p?.alive || mode === 'timed'))
+          if (won) sound.playVictory()
+          submitScoreOnce(engineRef.current, won)
+          setMatchResult({
+            won,
+            title: won ? '🏆 Chiến thắng!' : 'Kết thúc trận đấu',
+            cause: ev.winner?.name
+              ? `Nhà vô địch: ${ev.winner.name} (${Math.round(ev.winner.score || 0)} điểm)`
+              : formatCause(ev.reason, null),
+            length: Math.round(p?.length || 0),
+            score: Math.round(p?.score || 0),
+            kills: p?.kills || 0,
+            peakRank: Math.min(rank, st?.playerStats?.peakRank || rank),
+            survivalTime: st?.playerStats?.survivalTime || st?.elapsed || 0,
+            matchEnded: true,
+          })
+        }
+      },
+    })
+
+    if (online && initialSnapshot) {
+      engine.applyRemoteSnapshot(normalizeSnapshot(initialSnapshot), seat)
+    }
+
+    engineRef.current = engine
+    setScreen('playing')
+  }, [playerName, skinId, pushPopup, pushBurst, triggerShake, showMilestone, submitScoreOnce])
+
+  // Auto-join invite link #/ran-san-moi?phong=XXXXXX
+  useEffect(() => {
+    const invited = getInviteCode()
+    if (!invited) return
+    window.history.replaceState(null, '', '#/ran-san-moi')
+    setTab('online')
+    setJoinCode(invited)
+    setBusy(true)
+    setError('')
+    joinRoom({ code: invited, skin: skinId, name: playerName, type: playerType })
+      .then((res) => {
+        setRoomInfo(res)
+        if (res.room?.status === 'playing') {
+          startEngineMatch({
+            mode: res.room.mode || 'endless',
+            online: true,
+            botCount: res.room.bots ? 5 : 0,
+            code: res.code,
+            seat: res.seat,
+            initialSnapshot: res.room,
+          })
+        } else {
+          setScreen('waiting')
+        }
+      })
+      .catch((err) => {
+        setError(err.message || 'Không thể vào phòng từ link mời.')
+      })
+      .finally(() => setBusy(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Waiting room polling
+  useEffect(() => {
+    if (screen !== 'waiting' || !roomInfo) return
+    let active = true
+    let timer = null
+
+    async function poll() {
+      try {
+        const snap = await syncRoom({
+          code: roomInfo.code,
+          seat: roomInfo.seat,
+          snake: {
+            x: 0,
+            y: 0,
+            angle: 0,
+            length: 15,
+            score: 0,
+            kills: 0,
+            boosting: false,
+            alive: true,
+            skin: skinId,
+            shield: false,
+            segments: [],
+          },
+        })
+        if (!active) return
+        setRoomInfo((prev) => (prev ? { ...prev, room: snap } : prev))
+        if (snap.status === 'playing') {
+          startEngineMatch({
+            mode: snap.mode || 'endless',
+            online: true,
+            botCount: snap.bots ? 5 : 0,
+            code: roomInfo.code,
+            seat: roomInfo.seat,
+            initialSnapshot: snap,
+          })
+          return
+        }
+      } catch (err) {
+        if (!active) return
+        if (err.status === 404 || err.status === 403) {
+          setError('Phòng đã đóng hoặc không còn tồn tại.')
+          setRoomInfo(null)
+          setScreen('lobby')
+          return
+        }
+      }
+      if (active) timer = setTimeout(poll, 900)
+    }
+
+    timer = setTimeout(poll, 700)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [screen, roomInfo?.code, roomInfo?.seat, skinId, startEngineMatch])
+
+  // Online active match sync (~180ms)
+  useEffect(() => {
+    if (screen !== 'playing' || !sessionRef.current?.online) return
+    let active = true
+    let timer = null
+    let inFlight = false
+
+    async function tickSync() {
+      if (!active) return
+      const engine = engineRef.current
+      const sess = sessionRef.current
+      if (!engine || !sess?.online) return
+
+      if (!inFlight) {
+        inFlight = true
+        try {
+          const payload = engine.serializeLocalSnake()
+          const snap = await syncRoom({
+            code: sess.code,
+            seat: sess.seat,
+            ...payload,
+          })
+          if (!active) return
+          setRoomInfo((prev) => (prev ? { ...prev, room: snap } : prev))
+          engine.applyRemoteSnapshot(normalizeSnapshot(snap), sess.seat)
+        } catch (err) {
+          if (active && (err.status === 404 || err.status === 403)) {
+            setError('Mất kết nối phòng online.')
+          }
+        } finally {
+          inFlight = false
+        }
+      }
+      if (active) timer = setTimeout(tickSync, 180)
+    }
+
+    timer = setTimeout(tickSync, 160)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [screen])
+
+  // Clean up sound, timers & leave room on unmount
+  useEffect(() => {
+    return () => {
+      if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current)
+      if (hintTimerRef.current) clearTimeout(hintTimerRef.current)
+      sound.setBoostHum(false)
+      const sess = sessionRef.current
+      if (sess?.online && sess.code && sess.seat) {
+        leaveRoom({ code: sess.code, seat: sess.seat }).catch(() => {})
+      }
+    }
+  }, [])
+
+  // Keyboard shortcuts: 1-5 quick emotes in match; Enter/Space instant replay on result overlay
+  useEffect(() => {
+    if (screen !== 'playing') return
+    function onKey(e) {
+      if (e.target && e.target.closest('input,textarea,select,[contenteditable]')) return
+      if (matchResult && !spectating) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          handlePlayAgain()
+        }
+        return
+      }
+      const idx = Number(e.key) - 1
+      if (idx >= 0 && idx < QUICK_EMOTES.length) {
+        triggerEmote(QUICK_EMOTES[idx])
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  // Sync HUD from engine at ~12Hz
+  const handleTickHud = useCallback((engine) => {
+    const st = engine.state
+    const p = engine.getPlayer()
+    const aliveSnakes = st.snakes.filter((s) => s.alive)
+    const specTarget = spectateIdRef.current
+      ? st.snakes.find((s) => s.id === spectateIdRef.current && s.alive)
+      : engine.getSpectateTarget()
+
+    setHud({
+      length: Math.round(p?.length || 0),
+      score: Math.round(p?.score || 0),
+      kills: p?.kills || 0,
+      combo: st.playerStats?.combo || 0,
+      boosting: Boolean(p?.boosting),
+      canBoost: Boolean(p && p.alive && (p.length > MIN_BOOST_LENGTH || (p.powerups?.turbo || 0) > 0)),
+      powerups: p?.powerups ? { ...p.powerups } : {},
+      leaderboard: st.leaderboard ? st.leaderboard.slice(0, 5) : [],
+      myRank: engine.getPlayerRank(),
+      totalSnakes: st.leaderboard ? st.leaderboard.length : 1,
+      aliveCount: aliveSnakes.length,
+      timeLeft: st.timeLeft,
+      zoneRadius: st.zoneRadius,
+      arenaRadius: st.arenaRadius,
+      killFeed: st.killFeed ? st.killFeed.slice(0, 3) : [],
+      spectateName: specTarget?.name || '',
+    })
+  }, [])
+
+  // Lobby actions
+  function handleStartSolo() {
+    setError('')
+    save('snake:rule', rule)
+    save('snake:diff', difficulty)
+    save('snake:skin', skinId)
+    startEngineMatch({
+      mode: rule,
+      online: false,
+      difficulty,
+      botCount: rule === 'royale' ? 14 : 12,
+    })
+  }
+
+  async function handleQuickMatch() {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    save('snake:rule', rule)
+    save('snake:skin', skinId)
+    try {
+      const res = await quickMatch({ mode: rule, skin: skinId, name: playerName, type: playerType })
+      setRoomInfo(res)
+      if (res.room?.status === 'playing') {
+        startEngineMatch({
+          mode: res.room.mode || rule,
+          online: true,
+          botCount: res.room.bots ? 5 : 0,
+          code: res.code,
+          seat: res.seat,
+          initialSnapshot: res.room,
+        })
+      } else {
+        setScreen('waiting')
+      }
+    } catch (err) {
+      setError(err.message || 'Không tìm được trận nhanh.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleCreateRoom() {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    save('snake:rule', rule)
+    save('snake:skin', skinId)
+    try {
+      const res = await createRoom({
+        mode: rule,
+        public: isPublic,
+        bots: onlineBots,
+        skin: skinId,
+        name: playerName,
+        type: playerType,
+        autoStart: false,
+      })
+      setRoomInfo(res)
+      setScreen('waiting')
+    } catch (err) {
+      setError(err.message || 'Không tạo được phòng.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleJoinRoom(e) {
+    e.preventDefault()
+    if (busy || joinCode.length !== 6) return
+    setBusy(true)
+    setError('')
+    save('snake:skin', skinId)
+    try {
+      const res = await joinRoom({ code: joinCode, skin: skinId, name: playerName, type: playerType })
+      setRoomInfo(res)
+      if (res.room?.status === 'playing') {
+        startEngineMatch({
+          mode: res.room.mode || 'endless',
+          online: true,
+          botCount: res.room.bots ? 5 : 0,
+          code: res.code,
+          seat: res.seat,
+          initialSnapshot: res.room,
+        })
+      } else {
+        setScreen('waiting')
+      }
+    } catch (err) {
+      setError(err.message || 'Không vào được phòng.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleHostStart() {
+    if (!roomInfo || busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const res = await startRoom({ code: roomInfo.code, seat: roomInfo.seat })
+      setRoomInfo(res)
+      startEngineMatch({
+        mode: res.room?.mode || rule,
+        online: true,
+        botCount: res.room?.bots ? 5 : 0,
+        code: res.code,
+        seat: res.seat,
+        initialSnapshot: res.room,
+      })
+    } catch (err) {
+      setError(err.message || 'Không bắt đầu được trận.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleLeaveToLobby() {
+    sound.setBoostHum(false)
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {})
+    }
+    setIsFullscreen(false)
+    const code = roomInfo?.code || sessionRef.current?.code
+    const seat = roomInfo?.seat || sessionRef.current?.seat
+    if (code && seat) {
+      leaveRoom({ code, seat }).catch(() => {})
+    }
+    engineRef.current = null
+    sessionRef.current = null
+    setRoomInfo(null)
+    setMatchResult(null)
+    setSpectating(false)
+    setScreen('lobby')
+  }
+
+  async function handlePlayAgain() {
+    const sess = sessionRef.current
+    if (!sess) return
+    setMatchResult(null)
+    setSpectating(false)
+
+    if (!sess.online) {
+      startEngineMatch({
+        mode: sess.mode,
+        online: false,
+        difficulty: sess.difficulty,
+        botCount: sess.mode === 'royale' ? 14 : 12,
+      })
+      return
+    }
+
+    // Online mode: if match ended and host, start rematch; otherwise respawn if allowed
+    if (matchResult?.matchEnded || sess.mode === 'royale') {
+      try {
+        const res = await startRoom({ code: sess.code, seat: sess.seat })
+        setRoomInfo(res)
+        startEngineMatch({
+          mode: res.room?.mode || sess.mode,
+          online: true,
+          botCount: res.room?.bots ? 5 : 0,
+          code: res.code,
+          seat: res.seat,
+          initialSnapshot: res.room,
+        })
+      } catch (err) {
+        setError(err.message || 'Chờ chủ phòng bắt đầu ván mới.')
+        setScreen('waiting')
+      }
+      return
+    }
+
+    try {
+      const res = await respawnInRoom({ code: sess.code, seat: sess.seat, skin: skinId })
+      sess.gameId = makeGameId()
+      sess.submitted = false
+      engineRef.current?.respawnPlayer()
+      if (res.room) {
+        engineRef.current?.applyRemoteSnapshot(normalizeSnapshot(res.room), sess.seat)
+      }
+    } catch {
+      engineRef.current?.respawnPlayer()
+    }
+  }
+
+  function handleCycleSpectate() {
+    const st = engineRef.current?.state
+    if (!st) return
+    const alive = st.snakes.filter((s) => s.alive)
+    if (alive.length === 0) return
+    const idx = alive.findIndex((s) => s.id === spectateIdRef.current)
+    const next = alive[(idx + 1) % alive.length]
+    spectateIdRef.current = next.id
+  }
+
+  function toggleFullscreen() {
+    const el = arenaRef.current
+    if (!isFullscreen) {
+      setIsFullscreen(true)
+      el?.requestFullscreen?.().catch(() => {})
+    } else {
+      setIsFullscreen(false)
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {})
+      }
+    }
+  }
+
+  // Touch joystick handlers on arena container
+  function handleArenaTouchStart(e) {
+    if (e.target.closest('button, .snake-overlay, .snake-spectate-bar')) return
+    const t = e.changedTouches[0]
+    if (!t) return
+    const rect = arenaRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const ox = t.clientX - rect.left
+    const oy = t.clientY - rect.top
+    touchOriginRef.current = { id: t.identifier, ox, oy }
+    setJoystick({ ox, oy, dx: 0, dy: 0 })
+    handleFirstMove()
+    sound.unlock()
+  }
+
+  function handleArenaTouchMove(e) {
+    const origin = touchOriginRef.current
+    if (!origin) return
+    const rect = arenaRef.current?.getBoundingClientRect()
+    if (!rect) return
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      const t = e.changedTouches[i]
+      if (t.identifier !== origin.id) continue
+      const rx = t.clientX - rect.left - origin.ox
+      const ry = t.clientY - rect.top - origin.oy
+      const dist = Math.hypot(rx, ry)
+      const maxR = 44
+      const clamped = dist > maxR ? maxR / dist : 1
+      setJoystick({ ox: origin.ox, oy: origin.oy, dx: rx * clamped, dy: ry * clamped })
+      if (dist > 8) {
+        inputRef.current.targetAngle = Math.atan2(ry, rx)
+      }
+      break
+    }
+  }
+
+  function handleArenaTouchEnd(e) {
+    const origin = touchOriginRef.current
+    if (!origin) return
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      if (e.changedTouches[i].identifier === origin.id) {
+        touchOriginRef.current = null
+        setJoystick(null)
+        break
+      }
+    }
+  }
+
+  // ── RENDER: ACTIVE GAMEPLAY ──
+  if (screen === 'playing') {
+    const activePowerups = Object.entries(hud.powerups).filter(([, t]) => t > 0.05)
+    const sess = sessionRef.current
+    const boostPct = Math.min(100, Math.max(0, ((hud.length - MIN_BOOST_LENGTH) / 40) * 100))
+    const zonePct = Math.round((hud.zoneRadius / (hud.arenaRadius || ARENA_RADIUS)) * 100)
+
+    return (
+      <main className="snake-page">
+        <div
+          ref={arenaRef}
+          className={`snake-arena-shell ${isFullscreen ? 'is-fullscreen' : ''}`}
+          onTouchStart={handleArenaTouchStart}
+          onTouchMove={handleArenaTouchMove}
+          onTouchEnd={handleArenaTouchEnd}
+          onTouchCancel={handleArenaTouchEnd}
+        >
+          <Canvas
+            engineRef={engineRef}
+            inputRef={inputRef}
+            spectateIdRef={spectateIdRef}
+            effectsRef={effectsRef}
+            minimapRef={minimapRef}
+            onTickHud={handleTickHud}
+            onFirstMove={handleFirstMove}
+          />
+
+          {/* HUD Overlay */}
+          <div className="snake-hud">
+            {/* Top-Left: Stats, Combo & Powerups */}
+            <div className="snake-hud-tl">
+              <div className="snake-glass snake-stat-strip" aria-live="polite">
+                <div className="snake-stat-item">
+                  <span>Độ dài</span>
+                  <b>{hud.length}</b>
+                </div>
+                <div className="snake-stat-item">
+                  <span>Điểm</span>
+                  <b>{hud.score}</b>
+                </div>
+                <div className="snake-stat-item">
+                  <span>Hạ gục</span>
+                  <b>{hud.kills}</b>
+                </div>
+              </div>
+
+              {hud.combo >= 2 && (
+                <div className="snake-combo-badge">🔥 COMBO ×{hud.combo}</div>
+              )}
+
+              {activePowerups.length > 0 && (
+                <div className="snake-powerups">
+                  {activePowerups.map(([key, rem]) => {
+                    const meta = POWERUP_META[key]
+                    if (!meta) return null
+                    const pct = Math.min(100, (rem / meta.max) * 100)
+                    return (
+                      <div key={key} className="snake-glass snake-pu-pill">
+                        <span>{meta.icon} {meta.label}</span>
+                        <div className="snake-pu-bar-wrap">
+                          <div className="snake-pu-bar" style={{ width: `${pct}%`, background: meta.color }} />
+                        </div>
+                        <span>{rem.toFixed(1)}s</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Top-Center: Mode Timer / Royale Zone + Milestone Banner + Kill Feed */}
+            <div className="snake-hud-tc">
+              {sess?.mode === 'timed' && hud.timeLeft != null && (
+                <div className="snake-glass snake-mode-banner">
+                  <span>⏱️ {formatTime(hud.timeLeft)}</span>
+                  {sess.online && <span>· Phòng {sess.code}</span>}
+                </div>
+              )}
+              {sess?.mode === 'royale' && (
+                <div className="snake-glass snake-mode-banner">
+                  <span>🐍 Còn sống: {hud.aliveCount}</span>
+                  <span className={zonePct < 75 ? 'snake-zone-warn' : ''}>
+                    🔥 Vòng bo: {zonePct}%
+                  </span>
+                </div>
+              )}
+              {sess?.mode === 'endless' && sess?.online && (
+                <div className="snake-glass snake-mode-banner">
+                  <span>🌐 Phòng {sess.code} · {hud.aliveCount} rắn</span>
+                </div>
+              )}
+
+              {milestoneBanner && (
+                <div key={milestoneBanner.id} className="snake-milestone-banner" role="status">
+                  {milestoneBanner.title}
+                  {milestoneBanner.subtitle ? ` · ${milestoneBanner.subtitle}` : ''}
+                </div>
+              )}
+
+              {hud.killFeed.length > 0 && (
+                <div className="snake-killfeed">
+                  {hud.killFeed.map((kf, idx) => (
+                    <div key={kf.id || idx} className="snake-kill-toast">
+                      {kf.killerName ? (
+                        <><b>{kf.killerName}</b> hạ gục <b>{kf.victimName}</b></>
+                      ) : (
+                        <><b>{kf.victimName}</b> bị loại</>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Top-Right: Controls & Live Leaderboard */}
+            <div className="snake-hud-tr">
+              <div className="snake-hud-actions">
+                <button
+                  className="snake-hud-btn"
+                  title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+                  aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+                  onClick={toggleMute}
+                >
+                  {muted ? '🔇' : '🔊'}
+                </button>
+                <button
+                  className="snake-hud-btn"
+                  title={isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}
+                  aria-label={isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}
+                  onClick={toggleFullscreen}
+                >
+                  {isFullscreen ? '🗗' : '⛶'}
+                </button>
+                <button
+                  className="snake-hud-btn"
+                  title="Về sảnh"
+                  aria-label="Về sảnh"
+                  onClick={handleLeaveToLobby}
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="snake-glass snake-lb">
+                <div className="snake-lb-title">
+                  <span>🏆 Xếp hạng</span>
+                  <span>#{hud.myRank}/{hud.totalSnakes}</span>
+                </div>
+                {hud.leaderboard.map((entry, idx) => {
+                  const isMe = entry.id === (sess?.online ? String(sess.seat) : 'player')
+                  return (
+                    <div key={entry.id || idx} className={`snake-lb-row ${isMe ? 'is-me' : ''}`}>
+                      <span className="snake-lb-rank">{idx === 0 ? '👑' : idx + 1}</span>
+                      <span className="snake-lb-name">{entry.name}</span>
+                      <span className="snake-lb-score">{Math.round(entry.score || 0)}</span>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Bottom-Left: Circular Minimap */}
+            <div className="snake-hud-bl">
+              <canvas
+                ref={minimapRef}
+                width={132}
+                height={132}
+                className="snake-minimap"
+                aria-label="Bản đồ nhỏ"
+              />
+            </div>
+
+            {/* Bottom-Center: Quick Emotes, Boost Bar & Auto-fading Control Hints */}
+            {!spectating && (
+              <div className="snake-hud-bc">
+                {!matchResult && (
+                  <div className="snake-glass snake-emote-bar" role="group" aria-label="Biểu cảm nhanh">
+                    {QUICK_EMOTES.map((em, i) => (
+                      <button
+                        key={em}
+                        type="button"
+                        className="snake-emote-btn"
+                        title={`Biểu cảm ${em} (phím ${i + 1})`}
+                        aria-label={`Gửi biểu cảm ${em}`}
+                        onClick={() => triggerEmote(em)}
+                      >
+                        {em}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className={`snake-glass snake-boost-meter ${hud.boosting ? 'is-boosting' : ''}`}>
+                  <span>⚡</span>
+                  <div className="snake-boost-track">
+                    <div
+                      className="snake-boost-fill"
+                      style={{ width: `${(hud.powerups.turbo || 0) > 0 ? 100 : boostPct}%` }}
+                    />
+                  </div>
+                  <span>{hud.canBoost ? (hud.boosting ? 'MAX' : 'Sẵn sàng') : 'Thiếu dài'}</span>
+                </div>
+                <div className={`snake-hint ${hintFaded ? 'is-faded' : ''}`}>
+                  Chuột / Phím mũi tên để lái · Giữ Chuột trái / Space để Tăng tốc · 1-5 Biểu cảm
+                </div>
+              </div>
+            )}
+
+            {/* Mobile Virtual Joystick Visual */}
+            {joystick && (
+              <div
+                className="snake-joystick-ring"
+                style={{ left: joystick.ox, top: joystick.oy }}
+                aria-hidden="true"
+              >
+                <div
+                  className="snake-joystick-knob"
+                  style={{ transform: `translate(${joystick.dx}px, ${joystick.dy}px)` }}
+                />
+              </div>
+            )}
+
+            {/* Mobile Dedicated Boost Button */}
+            {!spectating && !matchResult && (
+              <button
+                type="button"
+                className={`snake-touch-boost ${touchBoostActive ? 'is-active' : ''}`}
+                aria-label="Tăng tốc"
+                onTouchStart={(e) => {
+                  e.stopPropagation()
+                  inputRef.current.touchBoost = true
+                  setTouchBoostActive(true)
+                }}
+                onTouchEnd={(e) => {
+                  e.stopPropagation()
+                  inputRef.current.touchBoost = false
+                  setTouchBoostActive(false)
+                }}
+                onTouchCancel={() => {
+                  inputRef.current.touchBoost = false
+                  setTouchBoostActive(false)
+                }}
+              >
+                <span>⚡</span>
+                <span>Tăng tốc</span>
+              </button>
+            )}
+
+            {/* Spectator Bar */}
+            {spectating && (
+              <div className="snake-glass snake-spectate-bar">
+                <span>👁️ Đang xem: <b>{hud.spectateName || 'Top 1'}</b></span>
+                <button onClick={handleCycleSpectate}>Chuyển rắn</button>
+                <button className="primary" onClick={handlePlayAgain}>Chơi lại</button>
+                <button onClick={handleLeaveToLobby}>Về sảnh</button>
+              </div>
+            )}
+          </div>
+
+          {/* Death / Match Over Overlay */}
+          {matchResult && !spectating && (
+            <div className="snake-overlay" role="dialog" aria-modal="true" aria-label="Kết quả trận đấu">
+              <div className="snake-result-card">
+                <span className={`snake-result-badge ${matchResult.won ? 'is-win' : 'is-lose'}`}>
+                  {matchResult.won ? 'Nhà vô địch' : 'Kết thúc lượt'}
+                </span>
+                <h2>{matchResult.title}</h2>
+                <p className="snake-result-cause">{matchResult.cause}</p>
+
+                <div className="snake-result-stats">
+                  <div className="snake-result-stat">
+                    <span>Độ dài cuối</span>
+                    <b>{matchResult.length}</b>
+                  </div>
+                  <div className="snake-result-stat">
+                    <span>Điểm số</span>
+                    <b>{matchResult.score}</b>
+                  </div>
+                  <div className="snake-result-stat">
+                    <span>Hạ gục</span>
+                    <b>{matchResult.kills}</b>
+                  </div>
+                  <div className="snake-result-stat">
+                    <span>Hạng cao nhất</span>
+                    <b>#{matchResult.peakRank}</b>
+                  </div>
+                  <div className="snake-result-stat">
+                    <span>Sống sót</span>
+                    <b>{formatTime(matchResult.survivalTime)}</b>
+                  </div>
+                  <div className="snake-result-stat">
+                    <span>Chế độ</span>
+                    <b>{RULES.find((r) => r.id === sess?.mode)?.name || 'Vô tận'}</b>
+                  </div>
+                </div>
+
+                <div className="snake-result-actions">
+                  <button className="snake-cta" onClick={handlePlayAgain}>
+                    ↻ Chơi lại ngay
+                  </button>
+                  <div className="snake-btn-row">
+                    <button onClick={() => setSpectating(true)}>👁️ Xem trận đấu</button>
+                    <button onClick={handleLeaveToLobby}>🏠 Về sảnh</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+    )
+  }
+
+  // ── RENDER: ONLINE WAITING ROOM ──
+  if (screen === 'waiting' && roomInfo) {
+    const room = roomInfo.room || {}
+    const players = room.players || []
+    const isHost = room.hostSeat === roomInfo.seat
+    const inviteLink = `${window.location.origin}${window.location.pathname}#/ran-san-moi?phong=${roomInfo.code}`
+    const ruleLabel = RULES.find((r) => r.id === room.mode)?.name || 'Vô tận'
+
+    return (
+      <main className="snake-page">
+        <div className="snake-header">
+          <div className="snake-title-group">
+            <small>✦ PHÒNG CHỜ ONLINE</small>
+            <div className="snake-title-row">
+              <h1>Rắn săn mồi <span>online</span></h1>
+            </div>
+          </div>
+          <div className="snake-header-actions">
+            <button className="snake-sound-btn" onClick={toggleMute} aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}>
+              {muted ? '🔇' : '🔊'}
+            </button>
+            <button onClick={handleLeaveToLobby}>← Rời phòng</button>
+          </div>
+        </div>
+
+        <div className="snake-waiting">
+          <section className="snake-card">
+            <div className="snake-room-code-box">
+              <small>MÃ PHÒNG 6 SỐ</small>
+              <div className="snake-room-code">{roomInfo.code}</div>
+              <div className="snake-btn-row">
+                <button
+                  onClick={() => copyText(inviteLink).then(() => setCopied('link')).catch(() => setCopied('err'))}
+                >
+                  {copied === 'link' ? '✓ Đã chép link' : '🔗 Chép link mời'}
+                </button>
+                <button
+                  onClick={() => copyText(roomInfo.code).then(() => setCopied('code')).catch(() => setCopied('err'))}
+                >
+                  {copied === 'code' ? '✓ Đã chép mã' : '📋 Chép mã'}
+                </button>
+              </div>
+            </div>
+
+            <div className="snake-room-meta">
+              <span className="snake-meta-chip">🎮 {ruleLabel}</span>
+              <span className="snake-meta-chip">{room.public ? '🌐 Công khai' : '🔒 Riêng tư'}</span>
+              <span className="snake-meta-chip">{room.bots ? '🤖 Có rắn máy' : '👤 Chỉ người chơi'}</span>
+              <span className="snake-meta-chip">👥 {players.length}/8 người</span>
+            </div>
+
+            {error && <p className="snake-error" role="alert">{error}</p>}
+
+            {isHost ? (
+              <button className="snake-cta" disabled={busy} onClick={handleHostStart}>
+                {busy ? 'Đang khởi động…' : '▶ Bắt đầu trận'}
+              </button>
+            ) : (
+              <p>Đang chờ chủ phòng nhấn <b>Bắt đầu trận</b>…</p>
+            )}
+          </section>
+
+          <section className="snake-card">
+            <h2>👥 Người chơi trong phòng ({players.length}/8)</h2>
+            <div className="snake-player-list">
+              {players.map((p) => {
+                const s = getSkin(p.skin)
+                const isMe = p.seat === roomInfo.seat
+                return (
+                  <div key={p.seat} className={`snake-player-chip ${isMe ? 'is-me' : ''}`}>
+                    <span
+                      className="snake-skin-swatch"
+                      style={{ background: `linear-gradient(135deg, ${s.headColor}, ${s.accentColor})` }}
+                    />
+                    <div style={{ minWidth: 0 }}>
+                      <div className="p-name">
+                        {p.isHost ? '👑 ' : ''}{p.name}{isMe ? ' (Bạn)' : ''}
+                      </div>
+                      <div className="p-badge">{s.name}</div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            <p>Gửi link mời hoặc đọc mã 6 số để bạn bè vào cùng đấu trường!</p>
+          </section>
+        </div>
+      </main>
+    )
+  }
+
+  // ── RENDER: LOBBY / SETUP VIEW ──
+  return (
+    <main className="snake-page">
+      <div className="snake-header">
+        <div className="snake-title-group">
+          <small>✦ ARCADE ĐẤU TRƯỜNG · NHIỀU NGƯỜI CHƠI</small>
+          <div className="snake-title-row">
+            <h1>Rắn săn mồi <span>online</span></h1>
+          </div>
+        </div>
+
+        <div className="snake-header-actions">
+          <div className="snake-tabs" role="tablist" aria-label="Chế độ Rắn săn mồi">
+            <button role="tab" aria-pressed={tab === 'solo'} onClick={() => { setTab('solo'); setError('') }}>
+              Đấu máy
+            </button>
+            <button role="tab" aria-pressed={tab === 'online'} onClick={() => { setTab('online'); setError('') }}>
+              Phòng Online
+            </button>
+            <button role="tab" aria-pressed={tab === 'ranking'} onClick={() => { setTab('ranking'); setError('') }}>
+              🏆 Bảng xếp hạng
+            </button>
+          </div>
+          <button
+            className="snake-sound-btn"
+            title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+            aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+            onClick={toggleMute}
+          >
+            {muted ? '🔇' : '🔊'}
+          </button>
+        </div>
+      </div>
+
+      {tab === 'ranking' ? (
+        <LeaderboardView />
+      ) : (
+        <div className="snake-lobby-grid">
+          {/* Left Panel: Rules & Mode Options */}
+          <section className="snake-card">
+            <span className="snake-section-label">1. Chọn luật chơi</span>
+            <div className="snake-rule-grid" role="group" aria-label="Luật chơi">
+              {RULES.map((r) => (
+                <button
+                  key={r.id}
+                  className="snake-rule-btn"
+                  aria-pressed={rule === r.id}
+                  onClick={() => { setRule(r.id); save('snake:rule', r.id) }}
+                >
+                  <span className="rule-icon">{r.icon}</span>
+                  <strong>{r.name}</strong>
+                  <span>{r.desc}</span>
+                </button>
+              ))}
+            </div>
+
+            {tab === 'solo' ? (
+              <>
+                <span className="snake-section-label">2. Độ khó rắn máy</span>
+                <div className="snake-pill-row" role="group" aria-label="Độ khó">
+                  {DIFFICULTIES.map((d) => (
+                    <button
+                      key={d.id}
+                      aria-pressed={difficulty === d.id}
+                      onClick={() => { setDifficulty(d.id); save('snake:diff', d.id) }}
+                    >
+                      {d.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="snake-online-actions">
+                  <button className="snake-cta" onClick={handleStartSolo}>
+                    ▶ Chơi ngay (Đấu máy)
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <span className="snake-section-label">2. Tùy chọn phòng Online</span>
+                <div className="snake-toggle-row">
+                  <label className="snake-toggle">
+                    <input
+                      type="checkbox"
+                      checked={isPublic}
+                      onChange={(e) => setIsPublic(e.target.checked)}
+                    />
+                    Phòng công khai
+                  </label>
+                  <label className="snake-toggle">
+                    <input
+                      type="checkbox"
+                      checked={onlineBots}
+                      onChange={(e) => setOnlineBots(e.target.checked)}
+                    />
+                    Thêm rắn máy
+                  </label>
+                </div>
+
+                <div className="snake-online-actions">
+                  <div className="snake-btn-row">
+                    <button className="snake-cta" disabled={busy} onClick={handleQuickMatch}>
+                      ⚡ Tìm trận nhanh
+                    </button>
+                    <button className="snake-cta snake-cta-brand" disabled={busy} onClick={handleCreateRoom}>
+                      ＋ Tạo phòng
+                    </button>
+                  </div>
+
+                  <form className="snake-join-form" onSubmit={handleJoinRoom}>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]{6}"
+                      maxLength={6}
+                      placeholder="Mã 6 số"
+                      aria-label="Nhập mã phòng 6 số"
+                      value={joinCode}
+                      onChange={(e) => setJoinCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    />
+                    <button type="submit" disabled={busy || joinCode.length !== 6}>
+                      Vào phòng
+                    </button>
+                  </form>
+                </div>
+              </>
+            )}
+
+            {error && <p className="snake-error" role="alert">{error}</p>}
+          </section>
+
+          {/* Right Panel: Interactive Skin Picker */}
+          <section className="snake-card">
+            <h2>🎨 Chọn giao diện rắn</h2>
+            <SkinPreview skinId={skinId} />
+            <div className="snake-skin-grid" role="group" aria-label="Chọn giao diện rắn">
+              {SKINS.map((s) => (
+                <button
+                  key={s.id}
+                  className="snake-skin-item"
+                  aria-pressed={skinId === s.id}
+                  onClick={() => { setSkinId(s.id); save('snake:skin', s.id) }}
+                >
+                  <span
+                    className="snake-skin-swatch"
+                    style={{ background: `linear-gradient(135deg, ${s.colors[0]}, ${s.colors[s.colors.length - 1]})` }}
+                  />
+                  <span>{s.name}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+    </main>
+  )
+}

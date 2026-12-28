@@ -3,6 +3,7 @@ import { Cover } from './Guide'
 import { levelOf, XP } from './levels.mjs'
 
 const games = {
+  snake: { name: 'Rắn săn mồi', cover: 'snake', path: 'ran-san-moi' },
   sudoku: { name: 'Sudoku', cover: 'sudoku', path: 'sudoku' },
   guess: { name: 'Đoán từ', cover: 'guess', path: 'doan-tu' },
   chess: { name: 'Cờ vua', cover: 'chess2d', path: 'co-vua-2d' },
