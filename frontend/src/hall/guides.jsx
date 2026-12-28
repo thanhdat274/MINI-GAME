@@ -65,6 +65,24 @@ export const groups = ['Board game', 'Từ vựng', 'Trí nhớ']
 
 export const guides = [
   {
+    id: 'sudoku', name: 'Sudoku', cover: 'sudoku', group: 'Board game', people: '1 người',
+    goal: 'Điền số từ 1 đến 9 sao cho mỗi hàng, mỗi cột và mỗi khối 3×3 đều có đủ chín số, không lặp.',
+    steps: [
+      'Chọn độ khó rồi bấm Bắt đầu chơi. Các số cho sẵn được giữ cố định.',
+      'Chạm một ô trống, đối chiếu hàng, cột và khối của ô đó rồi chọn số.',
+      'Bật Ghi chú để đánh dấu các số có thể điền. Tắt Ghi chú trước khi nhập đáp án.',
+      'Dùng Gợi ý khi bí. Điền đúng cả 81 ô để hoàn thành.'
+    ],
+    figure: <Grid rows={['123','456','78?']} label="Khối 3×3 còn thiếu số 9" draw={(c) => <>
+      <rect width="24" height="24" fill={c === '?' ? '#ffda50' : '#eee6ff'}/>
+      <text x="12" y="17" fontSize="15" textAnchor="middle" fill={ink}>{c}</text>
+    </>}/>,
+    caption: 'Khối đã có số 1 đến 8, ô cuối phải là 9.',
+    tips: ['Bắt đầu từ hàng hoặc cột còn ít ô trống.', 'Loại dần các số đã có trong cùng hàng, cột và khối.'],
+    score: 'Mỗi đề do máy chủ cấp chỉ tính điểm một lần. Dễ được 1 điểm, Trung bình 2, Khó 3 và Chuyên gia 4. Ván ngoại tuyến chỉ lưu thành tích trên máy.',
+    play: [['sudoku', 'Chơi ngay']]
+  },
+  {
     id: 'co-vua', name: 'Cờ vua', cover: 'chess2d', group: 'Board game', people: '1–2 người',
     goal: 'Chiếu hết vua đối thủ: vua đang bị tấn công và không còn cách nào thoát.',
     steps: [
@@ -241,7 +259,7 @@ export const guides = [
       ['Từ lạ', 'ở cấp Lá và Cổ thụ, tiếng không có trong từ điển được báo lại và không mất lượt.']
     ] }],
     tips: ['Lần đầu nên đoán từ có nhiều chữ khác nhau.', 'Có thể gõ bằng bàn phím máy tính, kể cả khi chưa bật bộ gõ: “meof” thành “mèo”.'],
-    score: 'Đúng ngay lần đầu được 10 điểm, mỗi lần sai bớt 1. Từ hôm nay xếp theo điểm, bằng điểm thì ai nhanh hơn xếp trên. Đoán ra ít nhất một cấp thì được một sao trong ngày.',
+    score: 'Bảng chung tính điểm Từ hôm nay và 1 điểm mỗi lần thắng Gameshow online. Đúng ngay lần đầu được 10 điểm, mỗi lần sai bớt 1. Từ hôm nay xếp theo điểm, bằng điểm thì ai nhanh hơn xếp trên. Đoán ra ít nhất một cấp thì được một sao trong ngày.',
     play: [['doan-tu', 'Chơi ngay']]
   },
   {
@@ -255,7 +273,7 @@ export const guides = [
     figure: <Cards/>,
     caption: 'Hai thẻ giống nhau là một cặp.',
     tips: ['Lật thẻ mới trước, thẻ đã nhớ sau: nếu trùng thì ghép được ngay.', 'Đi theo hàng để dễ nhớ vị trí.'],
-    score: 'Mỗi số cặp có kỷ lục riêng. Ít lượt hơn xếp trên, bằng lượt thì ai nhanh hơn xếp trên.',
+    score: 'Hoàn thành một bàn được 1 điểm mỗi cặp trên bảng chung. Mỗi số cặp có kỷ lục riêng. Ít lượt hơn xếp trên, bằng lượt thì ai nhanh hơn xếp trên.',
     play: [['lat-anh', 'Chơi ngay']]
   }
 ]

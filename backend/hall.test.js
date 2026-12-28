@@ -9,6 +9,7 @@ function fixture() {
   const db = new DatabaseSync(':memory:')
   for (const game of ['memory','caro','ship','chain','chess','ludo','mandarin']) require('./'+game)(db)
   db.exec('CREATE TABLE IF NOT EXISTS chess_ratings(player TEXT PRIMARY KEY,name TEXT,rating INTEGER,wins INTEGER,losses INTEGER,draws INTEGER)')
+  for (const game of ['sudoku','wordshow','daily']) require('./'+game)(db)
   const hall = require('./hall')(db,()=>now)
   let n = 0
   const add = (table,row) => {
@@ -82,4 +83,29 @@ test('level thresholds',()=>{
   const {levelOf} = require('../frontend/src/hall/levels.mjs')
   assert.deepEqual([0,49,50,149,150].map(xp=>levelOf(xp).level),[1,1,2,2,3])
   assert.deepEqual(levelOf(70),{level:2,done:20,need:100})
+})
+
+test('Điểm Lật ảnh, Đoán từ và Sudoku theo tuần và toàn thời gian', () => {
+  const { db, board, add, get } = fixture()
+  add('memory_results', {player:'user:An', size:6, turns:8, seconds:19})
+  assert.equal(board('memory').rows[0].value, 6)
+  db.prepare("INSERT INTO daily_runs VALUES(1,'guess-mam','user:An','An','{}',8,15,?,?)").run(now-15000,now)
+  db.prepare("INSERT INTO wordwins VALUES('a','user:An','An','show')").run()
+  db.prepare("INSERT INTO wordtime VALUES('a',?)").run(lastWeek)
+  assert.equal(board('guess','week').rows[0].value, 8)
+  assert.equal(board('guess').rows[0].value, 9)
+  const sudoku = require('./sudoku')(db,()=>now)
+  function call(action, body, name='An') {
+    let reply
+    sudoku(action, body, name, (data,status=200)=>{reply={...data,status}})
+    return reply
+  }
+  const {game,puzzle} = call('start',{difficulty:'hard'})
+  assert.equal(board('sudoku').rows.length, 0)
+  const answer = require('../frontend/src/games/sudoku/engine.js').solveBoard(puzzle).join('')
+  assert.equal(call('finish',{game,board:'1'.repeat(81)}).status,400)
+  assert.equal(call('finish',{game,board:answer},'Binh').status,400)
+  for (let i=0;i<2;i++) assert.equal(call('finish',{game,board:answer}).points,3)
+  assert.equal(board('sudoku','week').rows[0].value,3)
+  assert.ok(get('levels/sudoku').data[0].value>0)
 })

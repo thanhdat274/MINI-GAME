@@ -2,6 +2,7 @@
 const { DAY_CAP, XP, dayOf, dayStart, streakOf, streakStars } = require('../frontend/src/progress.mjs')
 
 const sources = {
+  sudoku_games: "SELECT 'sudoku',game,player,name,1,0,finished,0 FROM sudoku_games WHERE finished IS NOT NULL",
   memory_results: "SELECT 'memory' AS src,game,player,name,1 AS res,0 AS online,finished,size AS pairs FROM memory_results",
   caro_scores: "SELECT 'caro',game,player,name,outcome,mode='room',finished,0 FROM caro_scores WHERE mode<>'local'",
   chain_scores: "SELECT 'chain',game,player,name,CASE won WHEN 1 THEN 1 ELSE -1 END,mode='room',finished,0 FROM chain_scores WHERE mode<>'local'",

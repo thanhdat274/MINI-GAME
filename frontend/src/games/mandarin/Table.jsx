@@ -11,7 +11,10 @@ export function useFilm(sound, speed, onEnd) {
     if (!film) return
     const { frames, at, next } = film, { kind } = frames[at], pace = speeds[speed][1]
     if (kind === 'drop') sound.play('flip')
-    if (kind === 'capture') sound.play('match')
+    if (kind === 'capture') {
+      sound.play('match')
+      if (frames[at].chain > 1) sound.play('flip', .11)
+    }
     const wait = kind === 'capture' ? Math.max(pace * 2.5, 420) : kind === 'refill' || kind === 'collect' ? 700 : pace
     const timer = setTimeout(() => {
       if (at + 1 < frames.length) return setFilm({ ...film, at: at + 1 })
@@ -33,7 +36,11 @@ export function useFilm(sound, speed, onEnd) {
 
 export function tell(names, side, next, frames) {
   const gain = frames.reduce((n, f) => n + (f.gain || 0), 0), refill = frames.some(f => f.kind === 'refill')
-  return (gain ? `${names[side]} ăn được ${gain} điểm.` : `${names[side]} không ăn được quân nào.`) + (refill ? ` ${names[next.turn]} hết dân, phải rải lại 5 dân.` : '')
+  const count = frames.filter(f => f.gain).length
+  const result = count > 1 ? 'ăn liên tiếp ' + count + ' ô, +' + gain + ' điểm!' :
+    gain ? 'ăn qua một ô trống, +' + gain + ' điểm!' : 'không ăn được quân nào.'
+  const reason = next.done ? 'Hai bên thu dân còn lại trên hàng mình.' : frames.find(f => f.reason)?.reason
+  return [names[side], result, reason, refill && names[next.turn] + ' hết dân, phải rải lại 5 dân.'].filter(Boolean).join(' ')
 }
 
 // Hướng trên màn hình → chiều đi quanh vòng: hàng trên đi ngược hàng dưới.
@@ -51,8 +58,13 @@ export function Table({ game, frame, names, icons = [], over, active, chosen, on
   }
   return <div className="oaq-table">
     {seat(1)}
-    <Board view={view} names={names} active={active} chosen={chosen} onChoose={onChoose} onPlay={onPlay}/>
+    <Board view={view} turn={game.turn} names={names} active={active} chosen={active.includes(chosen) ? chosen : 0} onChoose={onChoose} onPlay={onPlay}/>
     {seat(0)}
+    {frame && <div className="oaq-caption">{frame.kind === 'capture'
+      ? (frame.chain > 1 ? 'Liên tiếp ×' + frame.chain : 'Qua một ô trống') + ' · +' + frame.gain + ' điểm'
+      : frame.kind === 'refill' ? 'Hết dân trên hàng nhà, rải lại 5 dân.' :
+        frame.kind === 'collect' ? 'Thu dân còn lại về mỗi bên.' :
+        frame.kind === 'pick' ? 'Bốc ' + frame.hand + ' dân để rải' : 'Rải mỗi ô một dân'}</div>}
   </div>
 }
 

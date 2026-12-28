@@ -13,7 +13,7 @@ const spot = (at, i, ring) => {
 // Tâm ô, theo tỉ lệ bề ngang và bề cao bàn.
 const center = at => isQuan(at) ? [at ? .9167 : .0833, .5] : at < 6 ? [(at + .75) / 7.5, .75] : [(12.75 - at) / 7.5, .25]
 
-export default function Board({ view, names, active, chosen, onChoose, onPlay }) {
+export default function Board({ view, turn, names, active, chosen, onChoose, onPlay }) {
   const start = useRef(null), swiped = useRef(false)
   const { dan, quan, hand, kind, at: now } = view
   // Vuốt ngang trên ô để rải theo hướng đó. Hàng trên đi ngược chiều vòng.
@@ -27,6 +27,7 @@ export default function Board({ view, names, active, chosen, onChoose, onPlay })
     onPlay(at, dx > 0 ? 'right' : 'left')
   }
   const [x, y] = center(now >= 0 ? now : 3)
+  const [cx, cy] = center(chosen)
   return <div className="oaq-frame"><div className="oaq-board" role="group" aria-label="Bàn Ô ăn quan">
     {Array.from({ length: 12 }, (_, at) => {
       const open = active.includes(at), big = isQuan(at), Tag = big ? 'div' : 'button'
@@ -51,6 +52,20 @@ export default function Board({ view, names, active, chosen, onChoose, onPlay })
         {kind === 'capture' && now === at && <em className="oaq-gain" aria-hidden="true">+{view.gain}</em>}
       </Tag>
     })}
+    {chosen > 0 && [-1, 1].map(sign => {
+      const dir = chosen < 6 ? sign : -sign
+      const path = Array.from({ length: Math.min(dan[chosen], 11) + 1 }, (_, i) => {
+        const [px, py] = center((chosen + dir * i + 12) % 12)
+        return [px * 100, py * 40].join(',')
+      })
+      return <React.Fragment key={sign}>
+        <svg className="oaq-trail" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polyline points={path}/></svg>
+        <button className="oaq-arrow" style={{left: (cx + sign / 14) * 100 + '%', top: cy * 100 + '%'}}
+          aria-label={sign < 0 ? 'Đi trái' : 'Đi phải'} onClick={() => onPlay(chosen, sign < 0 ? 'left' : 'right')}>{sign < 0 ? '←' : '→'}</button>
+      </React.Fragment>
+    })}
+    {kind === 'capture' && [0,1,2].map(i => <i key={now + '-' + i} aria-hidden="true" className="oaq-fly"
+      style={{left:x*100+'%', top:y*100+'%', '--dx':(0.96-x)*100+'cqw', '--dy':((turn ? 0 : 1)-y)*100+'cqh', '--end':turn ? '-32px' : '32px', animationDelay:i*35+'ms'}}/>)}
     <div className={'oaq-hand' + (hand ? ' full' : '')} style={{ '--x': x, '--y': y }} aria-hidden="true"><span><i/><i/><i/><b>{hand || ''}</b></span></div>
   </div></div>
 }

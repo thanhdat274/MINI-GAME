@@ -42,6 +42,7 @@ export function play(game, from, dir, frames) {
     at = step(at, dir)
   } while (!isQuan(at) && dan[at])
 
+  let chain = 0
   while (empty(at)) {
     const prey = step(at, dir)
     if (empty(prey) || (game.protect && quan[prey] && dan[prey] < YOUNG)) break
@@ -49,10 +50,13 @@ export function play(game, from, dir, frames) {
     taken[side].quan += gain.quan
     taken[side].dan += gain.dan
     quan[prey] = dan[prey] = 0
-    shoot('capture', prey, { gain: points(gain) })
+    shoot('capture', prey, { gain: points(gain), chain: ++chain })
     at = step(prey, dir)
   }
 
+  if (frames) frames.at(-1).reason = empty(at)
+    ? empty(step(at, dir)) ? 'Hai ô trống liền nhau nên hết lượt.' : 'Quan non có dưới 5 dân nên chưa được ăn.'
+    : isQuan(at) ? 'Gặp ô quan còn quân nên dừng.' : 'Sau khi ăn, cần thêm một ô trống để ăn tiếp.'
   const turns = game.turns + 1, turn = 1 - side
   const done = (empty(0) && empty(6)) || turns >= MAX_TURNS
   if (done) {

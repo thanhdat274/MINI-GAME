@@ -148,6 +148,30 @@ function MandarinCover() {
   </svg>
 }
 
+function SudokuCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#8fd3ff'}}>
+    <g transform="rotate(-6 130 78)" stroke="#201d35" strokeWidth="4" strokeLinejoin="round">
+      <rect x="68" y="20" width="124" height="124" rx="14" fill="#3a6ea5"/>
+      <rect x="68" y="14" width="124" height="124" rx="14" fill="#fffdf6"/>
+      <rect x="110" y="56" width="40" height="40" fill="#ffda50" stroke="none"/>
+      <path d="M110 16v120m40-120v120M70 56h120M70 96h120" strokeWidth="3.5"/>
+      <g stroke="none" fontWeight="900" fontSize="28" textAnchor="middle">
+        <text x="90" y="46" fill="#201d35">5</text>
+        <text x="170" y="46" fill="#7444de">9</text>
+        <text x="130" y="86" fill="#201d35">7</text>
+        <text x="90" y="126" fill="#e63e64">3</text>
+        <text x="130" y="126" fill="#201d35">1</text>
+        <text x="170" y="126" fill="#22b573">8</text>
+      </g>
+      <g stroke="none" fontWeight="700" fontSize="11" fill="#7444de" textAnchor="middle">
+        <text x="122" y="32">2</text>
+        <text x="138" y="32">4</text>
+        <text x="130" y="46">6</text>
+      </g>
+    </g>
+  </svg>
+}
+
 export const catalog = [
   {id:'memory',path:'lat-anh',name:'Lật ảnh',detail:'1 người · Trí nhớ',Cover:Cards},
   {id:'guess',path:'doan-tu',name:'Đoán từ',detail:'1 người · Từ lớp 1 đến người lớn',Cover:GuessCover},
@@ -158,7 +182,8 @@ export const catalog = [
   {id:'ludo2d',path:'ca-ngua-2d',name:'Cờ cá ngựa 2D',detail:'2–4 người · Bàn cờ 2D',Cover:Ludo2DCover},
   {id:'ludo3d',path:'ca-ngua-3d',name:'Cờ cá ngựa 3D',detail:'2–4 người · Bàn cờ 3D',Cover:Ludo3DCover},
   {id:'chess2d',path:'co-vua-2d',name:'Cờ vua 2D',detail:'1–2 người · Bàn cờ 2D',Cover:Chess2DCover},
-  {id:'chess3d',path:'co-vua-3d',name:'Cờ vua 3D',detail:'1–2 người · Bàn cờ 3D',Cover:Chess3DCover}
+  {id:'chess3d',path:'co-vua-3d',name:'Cờ vua 3D',detail:'1–2 người · Bàn cờ 3D',Cover:Chess3DCover},
+  {id:'sudoku',path:'sudoku',name:'Sudoku',detail:'1 người · Nhiều mức, ghi chú & gợi ý',Cover:SudokuCover}
 ]
 
 export default function Home({ player }) {

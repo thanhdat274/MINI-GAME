@@ -52,9 +52,11 @@ export function RuleFields({rules,onChange,disabled}) {
 }
 
 export function BotLevels({busy,start}) {
+  const [selected, choose] = useState('easy')
   return <div className="ship-bots"><h2>Đấu với máy</h2>
     <div className="ship-actions">{Object.entries(levels).map(([level,name])=>
-      <button key={level} disabled={busy} onClick={()=>start(level)}>{name}</button>)}</div>
+      <button key={level} disabled={busy} aria-pressed={level===selected} onClick={()=>choose(level)}>{name}</button>)}</div>
+    <button className="main" disabled={busy} onClick={()=>start(selected)}>▶ Bắt đầu chơi</button>
   </div>
 }
 

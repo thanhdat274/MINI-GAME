@@ -9,7 +9,7 @@ export const inviteCode = () => location.hash.match(/^#\/o-an-quan\?phong=(\d{6}
 export const hasSeat = () => Boolean(seatOf('mandarin'))
 const POLL = 850
 
-export default function Room({ sound, speed, setSpeed }) {
+export default function Room({ sound, speed, setSpeed, quick, earn }) {
   const [seat, setSeat] = useState(() => seatOf('mandarin'))
   const [room, setRoom] = useState(null)
   const [board, setBoard] = useState(null) // Ván đang vẽ, có thể chậm hơn `room` khi còn diễn: { round, game }
@@ -87,7 +87,10 @@ export default function Room({ sound, speed, setSpeed }) {
   // Link mời: vào thẳng phòng, trừ khi đang ngồi ở phòng khác.
   useEffect(() => {
     const invited = inviteCode()
-    if (!invited) return
+    if (!invited) {
+      if (quick && !seat) act('quick')
+      return
+    }
     history.replaceState(null, '', '#/o-an-quan')
     if (!seat) act('join', { code: invited })
     else if (seat.code !== invited) setError('Bạn đang ở phòng ' + seat.code + '. Hãy rời phòng này rồi mở lại link mời.')
@@ -133,6 +136,9 @@ export default function Room({ sound, speed, setSpeed }) {
     act('move', { from: turned.at(at, me), dir, version: room.version })
   }
   const show = settled && over
+  useEffect(() => {
+    if (show && room.game.done && room.counted) earn('online', undefined, room.round)
+  }, [show, room?.round, room?.counted])
   useEffect(() => { if (show) result.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [show])
 
   if (!room) return <section className="oaq-lobby">

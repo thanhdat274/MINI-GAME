@@ -114,6 +114,7 @@ test('chạy được trên Turso, kết quả vào cấp độ và bảng xếp
     for (const name of ['memory', 'caro', 'ship', 'chain', 'chess', 'ludo']) require('./' + name)(db)
     const { pair, roll } = setup(db), seats = pair()
     roll(seats, seats[1])
+    for (const game of ['sudoku','wordshow','daily']) require('./'+game)(db)
     const hall = require('./hall')(db, () => Date.UTC(2026, 0, 7, 6))
     let board
     hall('points/week', null, data => { board = data.boards.find(b => b.board === 'mandarin') }, 'cookie-An')

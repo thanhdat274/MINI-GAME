@@ -3,11 +3,12 @@ const { weekStart } = require('../frontend/src/games/ship/progress.mjs')
 
 // Bảng xếp hạng chung. Chỉ đọc kết quả các trò đã lưu, nên phải tạo sau các mô-đun trò chơi.
 const boards = ['chess','caro','mandarin','ludo','ship','chain-en','chain-vi']
+const pointBoards = [...boards, 'memory', 'guess', 'sudoku']
 const sizes = [4,6,8,10,12,15,18]
 const TOP = 10, RECORD_TOP = 5
 
 module.exports = function createHall(db,clock=Date.now) {
-  // Ván cùng máy do một người điều khiển cả hai bên nên không được tính. Chiến dịch Bắn tàu và Lật ảnh chỉ cho kinh nghiệm.
+  // Ván cùng máy không tính điểm. Chiến dịch Bắn tàu chỉ cho kinh nghiệm.
   const xp = won => `CASE ${won} WHEN 1 THEN ${XP.win} WHEN 0 THEN ${XP.draw} ELSE ${XP.loss} END`
   db.exec(`
     CREATE TEMP VIEW IF NOT EXISTS hall_plays AS
@@ -17,7 +18,10 @@ module.exports = function createHall(db,clock=Date.now) {
       UNION ALL SELECT 'ludo', game, player, name, finished, won*2-1, points, 0, 1, ${xp('won*2-1')} FROM ludo_scores
       UNION ALL SELECT 'ship', game, player, name, finished, won*2-1, points, 0, mode<>'campaign', ${xp('won*2-1')} FROM ship_scores
       UNION ALL SELECT 'chain-'||language, game, player, name, finished, won*2-1, won, words, 1, ${xp('won*2-1')} FROM chain_scores WHERE mode<>'local'
-      UNION ALL SELECT 'memory', game, player, name, finished, 1, 0, 0, 0, size*${XP.pair} FROM memory_results
+      UNION ALL SELECT 'memory', game, player, name, finished, 1, size, 0, 1, size*${XP.pair} FROM memory_results
+      UNION ALL SELECT 'sudoku',game,player,name,finished,1,points,0,1,${XP.win} FROM sudoku_games WHERE finished IS NOT NULL
+      UNION ALL SELECT 'guess',kind||day,player,name,finished,CASE WHEN score>0 THEN 1 ELSE -1 END,score,score>0,1,${xp('CASE WHEN score>0 THEN 1 ELSE -1 END')} FROM daily_runs WHERE kind LIKE 'guess-%' AND finished IS NOT NULL
+      UNION ALL SELECT 'guess',w.code,w.player,w.name,coalesce(t.played,0),1,1,1,1,${XP.win} FROM wordwins w LEFT JOIN wordtime t USING(code)
   `)
   const guest = "player NOT LIKE 'user:%' AS guest"
 
@@ -93,13 +97,13 @@ module.exports = function createHall(db,clock=Date.now) {
       const week = weekStart(clock())
       return send({
         resetAt:week+7*86400000,
-        boards:boards.map(board=>ratings && board==='chess' && choice==='all'
+        boards:pointBoards.map(board=>ratings && board==='chess' && choice==='all'
           ? {board,unit:'Elo',rows:ratings.all({$player:player})}
           : {board,unit:board.startsWith('chain') ? 'thắng' : 'điểm',
             rows:points.all({$board:board,$since:choice==='week' ? week : 0,$player:player})})
       })
     }
-    if (kind==='levels' && [...boards,'memory'].includes(choice)) return send(levels.all({$board:choice,$player:player}))
+    if (kind==='levels' && pointBoards.includes(choice)) return send(levels.all({$board:choice,$player:player}))
     if (kind==='records' && choice===undefined) return send(Object.fromEntries(Object.entries(records).map(([key,group])=>
       [key,Object.fromEntries(Object.entries(group).map(([name,query])=>[name,query.all({$player:player})]))])))
     return send({},404)

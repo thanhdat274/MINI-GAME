@@ -26,7 +26,10 @@ test('ăn liên tiếp khi cách một ô trống, hai ô trống thì dừng', 
   const g = play(board({ 1: 1, 4: 3, 8: 4, 11: 1 }, { quan: [1, ...Array(11).fill(0)] }), 1, 1)
   // Rải vào ô 2, ô 3 trống, ăn ô 4; ô 5 và 6 đều trống nên dừng.
   assert.deepEqual([g.taken[0].dan, g.dan[8]], [3, 4])
-  const h = play(board({ 1: 1, 4: 3, 6: 2, 8: 4, 11: 1 }, { quan: [1, ...Array(11).fill(0)] }), 1, 1)
+  const frames = []
+  const h = play(board({ 1: 1, 4: 3, 6: 2, 8: 4, 11: 1 }, { quan: [1, ...Array(11).fill(0)] }), 1, 1, frames)
+  assert.deepEqual(frames.filter(f => f.gain).map(f => f.chain), [1, 2, 3])
+  assert.match(frames.at(-1).reason, /Hai ô trống/)
   assert.equal(h.taken[0].dan, 9)
 })
 

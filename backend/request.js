@@ -12,7 +12,7 @@ module.exports = function createHandler(db) {
   const ludo = require('./ludo')(db)
   const mandarin = require('./mandarin')(db)
   // Phần chung đọc bảng của mọi trò nên nạp sau cùng.
-  const site = { wordshow: require('./wordshow')(db), daily: require('./daily')(db), hub: require('./hub')(db), party: require('./party')(db), lounge: require('./lounge')(db) }
+  const site = { sudoku: require('./sudoku')(db), wordshow: require('./wordshow')(db), daily: require('./daily')(db), hub: require('./hub')(db), party: require('./party')(db), lounge: require('./lounge')(db) }
   const hall = require('./hall')(db) // Đọc bảng của các trò ở trên.
   return async (req, res) => {
     const send = (data, status = 200) => {
@@ -23,7 +23,7 @@ module.exports = function createHandler(db) {
       const sid = req.headers.cookie?.match(/(?:^|; *)cv=([a-f0-9]+)/)?.[1]
       const member = sessions.get(sid)
       let guest = req.headers.cookie?.match(/(?:^|; *)cvGuest=([a-f0-9-]{36})(?:;|$)/)?.[1]
-      if (!guest && !member && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(mandarin|hub|daily|party|lounge|wordshow)\//.test(req.url))) {
+      if (!guest && !member && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(mandarin|hub|daily|party|lounge|sudoku|wordshow)\//.test(req.url))) {
         guest = randomUUID()
         res.setHeader('Set-Cookie','cvGuest='+guest+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
       }
@@ -48,7 +48,7 @@ module.exports = function createHandler(db) {
       const isChess = req.url.startsWith('/chess/')
       if (isChess && req.method === 'GET' && req.url === '/chess/ranking') return chess('ranking',{},member,send,guest)
       if (isMemory && req.method === 'GET') return memory(req,res,send,sessions.get(sid))
-      const [, shared, sharedAction] = req.url.match(/^\/(hub|daily|party|lounge|wordshow)\/([a-z]+)$/) || []
+      const [, shared, sharedAction] = req.url.match(/^\/(hub|daily|party|lounge|sudoku|wordshow)\/([a-z]+)$/) || []
       if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isShip || isChain || isChess || isMandarin || shared || ['/login', '/register', '/logout'].includes(req.url))) return send({}, 404)
       if (req.url === '/logout') {
         sessions.delete(sid)
