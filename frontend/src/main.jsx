@@ -11,6 +11,9 @@ import './styles.css'
 
 const Chain = React.lazy(()=>import('./games/chain/Chain'))
 const Ship = React.lazy(()=>import('./games/ship/Ship'))
+const Ludo = React.lazy(()=>import('./games/ludo/Ludo'))
+const Ludo2D = props => <Ludo {...props} initialMode="2d"/>
+const Ludo3D = props => <Ludo {...props} initialMode="3d"/>
 const Chess = React.lazy(()=>import('./games/chess/Chess'))
 const Chess2D = props => <Chess {...props} initialMode="2d"/>
 const Chess3D = props => <Chess {...props} initialMode="3d"/>
@@ -20,6 +23,8 @@ const games = new Map([
   ['#/noi-tu',[Chain,'Nối từ']],
   ['#/noi-tu-viet',[Chain,'Nối từ tiếng Việt']],
   ['#/ban-tau',[Ship,'Bắn tàu']],
+  ['#/ca-ngua-2d',[Ludo2D,'Cờ cá ngựa 2D']],
+  ['#/ca-ngua-3d',[Ludo3D,'Cờ cá ngựa 3D']],
   ['#/co-vua-2d',[Chess2D,'Cờ vua 2D']],
   ['#/co-vua-3d',[Chess3D,'Cờ vua 3D']]
 ])

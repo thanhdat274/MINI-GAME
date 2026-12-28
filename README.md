@@ -106,6 +106,30 @@ Bảng tiếng Anh và tiếng Việt tách riêng. Mỗi bảng có mục Tổn
 
 Cơ sở dữ liệu SQLite lưu một dòng cho mỗi người thật trong mỗi ván hoàn thành tại bảng `chain_scores`. Từ mở đầu, từ hệ thống và lượt của máy không được cộng. Với Cùng máy, tên khách gắn với hồ sơ chính. Phòng online sử dụng danh sách người chơi khi bắt đầu trận. Người rời giữa trận nhận một trận thua khi trận kết thúc, số từ đã nối được giữ nguyên. Phòng dùng chung một định danh ở nhiều ghế hoặc thiếu thông tin người chơi từ bản cũ là phòng giao hữu.
 
+## Cờ cá ngựa
+
+Mở `#/ca-ngua-2d` hoặc `#/ca-ngua-3d`. Hai bản dùng chung luật và ván đang chơi, đổi qua lại được giữa ván. Chơi 2–4 người trên cùng thiết bị, mỗi màu là người hoặc máy.
+
+- Tung được 1 hoặc 6 thì xuất quân. Tung 6 hoặc đá được quân thì tung thêm, tối đa hai lượt thưởng liên tiếp. Không nhảy qua quân khác trên đường đua.
+- Máy có ba mức: Dễ đi ngẫu nhiên, Vừa thỉnh thoảng đi ngẫu nhiên, Khó tránh ô dễ bị đá và ưu tiên đá quân đi xa.
+- Tùy chọn: 2 hoặc 4 ngựa; vào chuồng là được hoặc phải xếp từ bậc 6 xuống; dừng khi có người thắng hoặc đấu đủ thứ hạng.
+- Ô đặc biệt (mặc định tắt): ô tia chớp cho tung thêm, quân đứng ở ô khiên không bị đá.
+- Phím cách để tung, phím 1–4 để chọn ngựa. Khi chỉ có một nước đi, game tự đi.
+- Ván đang dở, thiết lập và số trận thắng lưu trên trình duyệt. Chỉ ván có đúng một người chơi mới tính vào số trận thắng.
+
+### Phòng online
+
+- **Chơi nhanh** vào phòng công khai còn ghế, không có thì mở phòng mới. **Tạo phòng** cho mã 6 số, link mời và mã QR. Phòng có 2–4 ghế, trống ghế nào thì chủ phòng thêm máy vào.
+- Mỗi người tự chọn màu ngựa. Chủ phòng chọn luật, thời gian mỗi lượt (10, 20 hoặc 30 giây), phòng riêng hay công khai, và có nhận khách chưa đăng nhập không.
+- Máy chủ tung xúc xắc và kiểm tra nước đi. Người chơi bản 2D và 3D vào chung một phòng được.
+- Hết giờ thì máy đi hộ lượt đó. Bỏ hai lượt liền thì máy đi hộ đến khi bấm **Tôi đã quay lại**. Tải lại cùng tab để nối lại ghế.
+- Rời giữa ván thì tính thua và máy đi thay. Nếu chỉ còn một người thì người đó thắng. Rời trong 20 sự kiện đầu (mỗi lần tung hoặc đi là một sự kiện) làm ván bị hủy, không tính hạng.
+- Khán giả xem được ván đang chơi và ngồi vào ghế trống khi phòng về phòng chờ. Mọi người gửi được biểu cảm.
+
+Thắng ván có từ hai người được 3 điểm; ván một người với máy được 1, 2 hoặc 3 điểm theo độ khó. Bảng xếp hạng có mục tuần và tất cả. Hồ sơ có 5 cấp, 3 nhiệm vụ mỗi ngày, chuỗi ngày chơi và phụ kiện cho ngựa mở bằng sao. Chỉ ván online được tính; người thắng khi đang để máy đi hộ không được điểm.
+
+Âm thanh được tạo bằng `node frontend/src/games/ludo/build-audio.mjs`. Kiểm thử bằng `node --test backend/ludo.test.js frontend/src/games/ludo/rules.test.mjs`.
+
 ## Cờ vua
 
 Mở `#/co-vua-2d` hoặc `#/co-vua-3d`. Hai bàn dùng chung một ván, đổi qua lại giữa trận không mất nước đi. Có đấu máy ba mức (Dễ, Trung bình, Khó), hai người cùng máy và phòng online.

@@ -1,0 +1,167 @@
+import React, { useState, useEffect, useMemo } from 'react'
+import { read, save } from '../../storage'
+import useGameSounds from '../../useGameSounds'
+import { COLORS } from './board.mjs'
+import { DEFAULT_OPTIONS, createGame, getLegalMoves, chooseBotMove } from './rules.mjs'
+import { isForced } from './online.mjs'
+import { inviteCode, storedSeat } from './api'
+import usePlay from './usePlay'
+import OnlineRoom from './OnlineRoom'
+import Setup from './Setup'
+import Result from './Result'
+import Table from './Table'
+import './ludo.css'
+
+const files = {
+  roll: new URL('./audio/roll.wav', import.meta.url).href,
+  hop: new URL('./audio/hop.wav', import.meta.url).href,
+  kick: new URL('./audio/kick.wav', import.meta.url).href,
+  bonus: new URL('./audio/bonus.wav', import.meta.url).href,
+  home: new URL('./audio/home.wav', import.meta.url).href,
+  win: new URL('./audio/win.wav', import.meta.url).href
+}
+
+const NO_MOVES = []
+
+function readJson(key, fallback) {
+  try { return JSON.parse(read(key)) || fallback } catch { return fallback }
+}
+
+function defaultSlots(playerName) {
+  return COLORS.map((color, i) => ({
+    colorIdx: i,
+    name: i === 0 && playerName ? playerName.slice(0, 18) : `Máy ${color.name}`,
+    isBot: i > 0,
+    active: true
+  }))
+}
+
+export default function Ludo({ player, initialMode = '2d' }) {
+  const keys = useMemo(() => {
+    const key = part => JSON.stringify(['ludo', part, player.type, player.name])
+    return { setup: key('setup'), match: key('match'), record: key('record') }
+  }, [player.type, player.name])
+
+  const [viewMode, setViewMode] = useState(initialMode)
+  const [invite, setInvite] = useState(inviteCode)
+  const [online, setOnline] = useState(() => Boolean(invite || storedSeat(player)))
+  const [prefs] = useState(() => readJson(keys.setup, {}))
+  const [slots, setSlots] = useState(prefs.slots || defaultSlots(player.name))
+  const [options, setOptions] = useState({ ...DEFAULT_OPTIONS, ...prefs.options })
+  const [fast, setFast] = useState(Boolean(prefs.fast))
+  const [record, setRecord] = useState(() => readJson(keys.record, { played: 0, won: 0, streak: 0 }))
+  const [saved, setSaved] = useState(() => readJson(keys.match, null))
+  const [state, setState] = useState(null)
+  const sound = useGameSounds('ludo:sound', files)
+  const speed = fast ? 0.5 : 1
+
+  const play = usePlay(state, sound, speed, next => {
+    setState(next)
+    const humans = next.players.filter(p => !p.isBot)
+    if (next.phase !== 'over' || humans.length !== 1) return // hot-seat games have no single owner to credit
+    const won = next.winner === humans[0].id
+    const updated = { played: record.played + 1, won: record.won + won, streak: won ? record.streak + 1 : 0 }
+    setRecord(updated)
+    save(keys.record, JSON.stringify(updated))
+  })
+  const { task } = play
+  const current = state?.players[state.turn]
+  const humanTurn = Boolean(state) && !task && !current.isBot
+  const canRoll = humanTurn && state.phase === 'roll'
+
+  const legalMoves = useMemo(
+    () => (state?.phase === 'move' ? getLegalMoves(state, state.dice) : NO_MOVES),
+    [state]
+  )
+  const choices = humanTurn ? legalMoves : NO_MOVES
+
+  const startMatch = () => {
+    const players = slots.filter(s => s.active)
+      .map(s => ({ ...s, name: s.name.trim() || COLORS[s.colorIdx].name }))
+    if (players.length < 2) return
+    sound.prepare()
+    play.stop()
+    setState(createGame(players, options))
+  }
+
+  const openSetup = () => {
+    setSaved(state.phase === 'over' ? null : state)
+    play.stop()
+    setState(null)
+  }
+
+  const startRoll = () => play.start({ type: 'roll', value: Math.floor(Math.random() * 6) + 1 })
+  const startMove = move => play.start({ type: 'move', move })
+  const roll = () => { if (canRoll) startRoll() }
+  const selectPawn = pawnIdx => {
+    const move = choices.find(m => m.pawnIdx === pawnIdx)
+    if (move) startMove(move)
+  }
+
+  // Bots play on their own. A human move is automatic when there is nothing to choose.
+  useEffect(() => {
+    if (!state || task || state.phase === 'over') return
+    if (!current.isBot && (state.phase === 'roll' || !isForced(legalMoves))) return
+    const delay = state.skipped ? 1000 : current.isBot ? 480 : 420
+    const timer = setTimeout(() => {
+      if (state.phase === 'roll') startRoll()
+      else startMove(current.isBot ? chooseBotMove(state, legalMoves) : legalMoves[0])
+    }, delay * speed)
+    return () => clearTimeout(timer)
+  }, [state, task, speed])
+
+  useEffect(() => {
+    if (state) save(keys.match, JSON.stringify(state.phase === 'over' ? null : state))
+  }, [state])
+
+  useEffect(() => {
+    save(keys.setup, JSON.stringify({ slots, options, fast }))
+  }, [slots, options, fast])
+
+  // An invite link opened while this page is already showing
+  useEffect(() => {
+    const onHash = () => {
+      const code = inviteCode()
+      if (!code) return
+      setInvite(code)
+      setOnline(true)
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  if (online) {
+    return <OnlineRoom {...{ player, sound, viewMode, setViewMode, invite, options }} exit={() => setOnline(false)} />
+  }
+
+  if (!state) {
+    return (
+      <Setup
+        {...{ viewMode, setViewMode, slots, setSlots, options, setOptions, record, saved }}
+        onResume={() => { sound.prepare(); setState(saved) }}
+        onStart={startMatch}
+        onOnline={() => { sound.prepare(); setOnline(true) }}
+      />
+    )
+  }
+
+  return (
+    <Table
+      {...{ state, play, choices, canRoll, viewMode, setViewMode, sound }}
+      onRoll={roll}
+      onSelectPawn={selectPawn}
+      actions={<>
+        <button type="button" className="ludo-reset-btn" aria-pressed={fast} onClick={() => setFast(!fast)}>
+          {fast ? '⏩ Nhanh' : '▶ Thường'}
+        </button>
+        <button type="button" className="ludo-reset-btn" onClick={openSetup}>⚙ Cài đặt</button>
+      </>}
+      result={state.phase === 'over' && (
+        <Result state={state}>
+          <button type="button" className="ludo-start-btn" onClick={startMatch}>Chơi lại</button>
+          <button type="button" className="ludo-reset-btn" onClick={openSetup}>Đổi thiết lập</button>
+        </Result>
+      )}
+    />
+  )
+}

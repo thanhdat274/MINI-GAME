@@ -66,6 +66,35 @@ function ShipCover() {
   </svg>
 }
 
+function Ludo2DCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#ffe082'}}>
+    <g stroke="#201d35" strokeWidth="3.5" strokeLinejoin="round">
+      <rect x="64" y="14" width="132" height="128" rx="16" fill="#fffdf6"/>
+      <rect x="74" y="24" width="44" height="44" rx="8" fill="#e63e64"/>
+      <rect x="142" y="24" width="44" height="44" rx="8" fill="#2e86de"/>
+      <rect x="142" y="88" width="44" height="44" rx="8" fill="#f5b700"/>
+      <rect x="74" y="88" width="44" height="44" rx="8" fill="#22b573"/>
+      <circle cx="130" cy="78" r="16" fill="#ffda50"/>
+      <text x="130" y="84" textAnchor="middle" fontSize="16" fontWeight="900" fill="#201d35" stroke="none">2D</text>
+    </g>
+  </svg>
+}
+
+function Ludo3DCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#b8a9ff'}}>
+    <g stroke="#201d35" strokeWidth="3.5" strokeLinejoin="round">
+      <polygon points="130,22 214,64 130,106 46,64" fill="#fffdf6"/>
+      <polygon points="46,64 130,106 130,124 46,82" fill="#d9d2ff"/>
+      <polygon points="214,64 130,106 130,124 214,82" fill="#9c88ff"/>
+      <circle cx="102" cy="58" r="10" fill="#e63e64"/>
+      <circle cx="158" cy="58" r="10" fill="#2e86de"/>
+      <circle cx="130" cy="78" r="10" fill="#22b573"/>
+      <rect x="104" y="108" width="52" height="24" rx="8" fill="#ffda50"/>
+      <text x="130" y="125" textAnchor="middle" fontSize="14" fontWeight="900" fill="#201d35" stroke="none">3D</text>
+    </g>
+  </svg>
+}
+
 function Chess2DCover() {
   return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#ff9db0'}}>
     <g transform="rotate(-7 130 78)" stroke="#201d35" strokeWidth="4" strokeLinejoin="round">
@@ -99,6 +128,8 @@ const catalog = [
   {id:'caro',path:'co-caro',name:'Cờ caro',detail:'1–2 người · Chiến thuật',Cover:CaroCover},
   {id:'words',path:'noi-tu',name:'Nối từ',detail:'1–12 người · Anh / Việt',Cover:WordsCover},
   {id:'ship',path:'ban-tau',name:'Bắn tàu',detail:'1–2 người · Chiến thuật',Cover:ShipCover},
+  {id:'ludo2d',path:'ca-ngua-2d',name:'Cờ cá ngựa 2D',detail:'2–4 người · Bàn cờ 2D',Cover:Ludo2DCover},
+  {id:'ludo3d',path:'ca-ngua-3d',name:'Cờ cá ngựa 3D',detail:'2–4 người · Bàn cờ 3D',Cover:Ludo3DCover},
   {id:'chess2d',path:'co-vua-2d',name:'Cờ vua 2D',detail:'1–2 người · Bàn cờ 2D',Cover:Chess2DCover},
   {id:'chess3d',path:'co-vua-3d',name:'Cờ vua 3D',detail:'1–2 người · Bàn cờ 3D',Cover:Chess3DCover}
 ]
@@ -108,8 +139,9 @@ export default function Home({ player }) {
   const [liked,setLiked] = useState(() => Object.fromEntries(catalog.map(g=>[g.id,read(key(g.id))==='1'])))
   const [favorites,setFavorites] = useState(false)
   const [query,setQuery] = useState('')
-  const search = query.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s]/g,'')
-  const visible = catalog.filter(g=>(!favorites || liked[g.id]) && g.path.replace('-','').includes(search))
+  const fold = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s-]/g,'')
+  const search = fold(query)
+  const visible = catalog.filter(g=>(!favorites || liked[g.id]) && (fold(g.path)+' '+fold(g.name)).includes(search))
   return <main className="home">
     <div className="hero">
       <small>✦ KHO MINI GAME</small>
