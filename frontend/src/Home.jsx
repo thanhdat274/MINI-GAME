@@ -172,7 +172,22 @@ function SudokuCover() {
   </svg>
 }
 
+function StarsCover(){
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{background:'#49359c'}}>
+    <path fill="#ffe368" d="M46 30l5 14 14 5-14 5-5 14-5-14-14-5 14-5zm169 60 5 14 14 5-14 5-5 14-5-14-14-5 14-5z"/>
+    <g transform="rotate(-8 130 78)">
+      {['#92efd7','#ffda50','#ffa4ca','#85d6ff'].map((fill,i)=>
+        <g key={i} transform={`translate(${70+i%2*62} ${17+Math.floor(i/2)*62})`}>
+          <rect width="57" height="58" y="4" rx="12" fill="#201d35"/>
+          <rect width="57" height="57" rx="12" fill={fill} stroke="#201d35" strokeWidth="3"/>
+          <text x="28" y="41" textAnchor="middle" fill="#201d35" fontSize="36" fontWeight="900">{'2048'[i]}</text>
+        </g>)}
+    </g>
+  </svg>
+}
+
 export const catalog = [
+  {id:'stars',path:'2048',name:'Gộp sao 2048',detail:'1 người · Vuốt để gộp số',Cover:StarsCover},
   {id:'memory',path:'lat-anh',name:'Lật ảnh',detail:'1 người · Trí nhớ',Cover:Cards},
   {id:'guess',path:'doan-tu',name:'Đoán từ',detail:'1 người · Từ lớp 1 đến người lớn',Cover:GuessCover},
   {id:'caro',path:'co-caro',name:'Cờ caro',detail:'1–2 người · Chiến thuật',Cover:CaroCover},

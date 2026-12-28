@@ -65,6 +65,24 @@ export const groups = ['Board game', 'Từ vựng', 'Trí nhớ']
 
 export const guides = [
   {
+    id: '2048', name: 'Gộp sao 2048', cover: 'stars', group: 'Board game', people: '1 người',
+    goal: 'Gộp hai ô 1024 để tạo ô 2048. Sau khi thắng, bạn có thể chơi tiếp để phá kỷ lục.',
+    steps: [
+      'Vuốt hoặc kéo trên bàn, dùng phím mũi tên, WASD hay các nút hướng để dồn tất cả các ô về một phía.',
+      'Hai số bằng nhau chạm nhau sẽ cộng lại. Mỗi ô chỉ gộp một lần mỗi lượt. Sau khi bàn thay đổi, một ô 2 hoặc 4 xuất hiện.',
+      'Gộp ít nhất hai cặp trong một lượt để nhận một sao. Khi đủ 3 sao, bấm Dùng sao để xóa một ô có giá trị nhỏ nhất.',
+      'Khi hết hướng đi và không đủ sao, ván kết thúc. Bạn có thể hoàn tác một bước hoặc bắt đầu ván mới.'
+    ],
+    figure: <Grid rows={['2222','44  ']} label="Trước và sau khi vuốt trái" draw={c => <>
+      {square(c==='4'?'#ffda50':c==='2'?'#92efd7':'#eee6ff')}
+      <text x="12" y="17" fontSize="15" textAnchor="middle" fill={ink}>{c}</text>
+    </>}/>,
+    caption: 'Vuốt trái để gộp bốn ô 2 thành hai ô 4. Bạn nhận 8 điểm và 1 sao trước khi ô mới xuất hiện.',
+    tips: ['Giữ số lớn nhất ở một góc.', 'Dùng sao trước khi gộp nhiều cặp nếu đã đủ 3 sao.'],
+    score: 'Điểm tăng bằng tổng các số vừa tạo khi gộp. Trình duyệt tự lưu ván và kỷ lục của bạn trên thiết bị này.',
+    play: [['2048','Chơi ngay']]
+  },
+  {
     id: 'sudoku', name: 'Sudoku', cover: 'sudoku', group: 'Board game', people: '1 người',
     goal: 'Điền số từ 1 đến 9 sao cho mỗi hàng, mỗi cột và mỗi khối 3×3 đều có đủ chín số, không lặp.',
     steps: [
