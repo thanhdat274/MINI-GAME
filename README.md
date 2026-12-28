@@ -83,6 +83,17 @@ Khi viết thêm mã backend: không giữ trạng thái người chơi trong bi
 - Kiểm tra sức khỏe tại `/healthz`. Kiểm thử bằng `node --test serve.test.mjs` sau khi build.
 - Sao lưu bằng `sqlite3 players.sqlite ".backup ban-sao.sqlite"`.
 
+## Cài thành ứng dụng (PWA)
+
+Cần HTTPS hoặc localhost, nên bản chơi qua Wi-Fi bằng `lan.mjs` không cài và không chơi ngoại tuyến được. Android và máy tính có nút **Cài Chơi Vui** ở trang chủ; iPhone, iPad có hướng dẫn thêm vào màn hình chính.
+
+- `frontend/public/sw.js` chỉ lưu giao diện và tệp tĩnh, không lưu `/api`. Lúc build, `vite.config.js` điền mã bản và danh sách tệp vào đó. Vite dev không bật service worker.
+- Vào trang vài giây thì các trò được tải ngầm (khoảng 5 MB, bỏ qua khi máy bật tiết kiệm dữ liệu). Sau đó chơi một mình, đấu máy và cùng máy được khi mất mạng. Phòng online, bảng xếp hạng, nhiệm vụ và đăng nhập vẫn cần mạng.
+- Khi mất mạng, trang nhớ tài khoản lần trước. Trò dùng hàng đợi kết quả sẽ gửi lại khi kết nối được. Bắn tàu có ván tập 8×8 với máy, tự lưu trên thiết bị, không tính hạng. Mở lại bằng `/ban-tau?tap`. Có thể bấm Tải trò chơi ngoại tuyến để tải chủ động khi bật tiết kiệm dữ liệu.
+- Có bản mới thì trang hiện nút **Tải lại** ở ngoài ván, không tự tải lại. Bản liền trước vẫn được giữ cho các tab đang mở.
+
+Kiểm thử sau khi build: `node pwa.e2e.cjs` (cần Playwright và Chrome).
+
 ## Thêm trò chơi
 
 Tạo thư mục riêng trong `frontend/src/games/` theo mẫu `memory/`. Component game nhận `player` gồm `name` và `type` (guest hoặc user) từ `main.jsx`. Quy tắc chung, gồm màn hình bắt đầu và các chỗ phải đăng ký game, nằm trong `CLAUDE.md`. Giữ logic tài khoản trong `Account.jsx` và các lệnh gọi API trong `api.js`.

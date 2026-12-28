@@ -6,8 +6,8 @@ import {extname} from 'node:path'
 import backend from './backend/server.js'
 
 const root = new URL('./frontend/dist/',import.meta.url)
-const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.mp3':'audio/mpeg','.wav':'audio/wav'}
-const assets = new Map([['/','index.html']])
+const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/manifest+json','.mp3':'audio/mpeg','.wav':'audio/wav'}
+const assets = new Map([['/','index.html'],...['manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>['/'+name,name])])
 for (const name of readdirSync(new URL('assets/',root))) {
   if (types[extname(name)] || /^dictionary-[\w-]+\.txt$/.test(name)) assets.set('/assets/'+name,'assets/'+name)
 }

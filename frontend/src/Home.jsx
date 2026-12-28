@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { read, save } from './storage'
 import logo from './logo'
 import './home.css'
+import Install from './Install'
 import Live from './site/Live'
 import Lounge from './lounge/Lounge'
 
@@ -430,7 +431,7 @@ export default function Home({ player, section, page }) {
     }}>{liked[id] ? '♥' : '♡'}</button>
   </article>
   return <main className="home">
-    {!browsing && <><div className="hero">
+    {!browsing && <><Install/><div className="hero">
       <small>✦ KHO MINI GAME</small>
       <h1>Chơi là vui!</h1>
       <p>Khám phá và lưu trò chơi bạn thích.</p>

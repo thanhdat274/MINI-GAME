@@ -2,7 +2,10 @@ import { currentRoute, listenRoutes } from './navigation.js'
 import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { accountInfo } from './api'
-import { guestName } from './storage'
+import { guestName, read, save } from './storage'
+import { LoadGuard, Update } from './Install'
+import { setOffline } from './pwa'
+import './pwa.css'
 import Account from './Account'
 import ThemeToggle from './ThemeToggle'
 import BackToLibrary from './BackToLibrary'
@@ -103,8 +106,29 @@ function App() {
     document.title = title + ' • Chơi Vui'
   }, [title])
   useEffect(() => {
-    accountInfo().then(setMe).catch(() => setMe({}))
+    // Mất mạng thì dùng tài khoản lần trước, để kỷ lục và ván đang lưu không chuyển sang tên khách.
+    accountInfo().then(setMe).catch(() => {
+      let last
+      try { last = JSON.parse(read('cvMe')) } catch { /* Dữ liệu hỏng thì coi như khách. */ }
+      setOffline(true)
+      setMe({ ...last, offline: true })
+    })
   }, [])
+  useEffect(() => {
+    if (!me) return
+    if (!me.offline) return save('cvMe', JSON.stringify({ name: me.name, nick: me.nick, avatar: me.avatar }))
+    // Có mạng lại thì hỏi máy chủ. Đang trong ván mà tên khác thì chờ ra ngoài mới đổi.
+    let active = true
+    const again = () => { if (!document.hidden) accountInfo().then(next => {
+      if (!active) return
+      setOffline(false)
+      if (!Game || next.name === me.name) setMe(next)
+    }, () => {}) }
+    const firstRetry = setTimeout(again, 3000)
+    const timer = setInterval(again, 15000)
+    window.addEventListener('online', again)
+    return () => { active = false; clearTimeout(firstRetry); clearInterval(timer); window.removeEventListener('online', again) }
+  }, [me, Game])
   // Đăng nhập xong thì đọc thêm tên hiển thị.
   const change = name => name ? accountInfo().then(setMe, () => setMe({ name })) : setMe({})
   useEffect(() => { if (me) syncResults() }, [me])
@@ -127,12 +151,13 @@ function App() {
         </button>
       </div>
     </nav></header>
-    {Game ? <>
+    {!Game && <Update/>}
+    <LoadGuard at={route}>{Game ? <>
       {Game!==Ship && <div className="back"><BackToLibrary/>{guideOf(route) && <HowToPlay id={guideOf(route)}/>}</div>}
       <React.Suspense fallback={<main>Đang tải trò chơi…</main>}>
         <Game key={(Game===Chain ? 'chain' : route)+player.type + player.name} player={player}/>
       </React.Suspense>
-    </> : Page ? <React.Suspense fallback={<main>Đang tải…</main>}><Page key={section+player.type+player.name+(section === 'ho-so' ? page : '')} page={page} player={player} onAccount={side.onAccount} onProfile={({ name, avatar }) => setMe(old => ({ ...old, nick: name, avatar }))}/></React.Suspense> : <Home key={player.type + player.name} player={player} section={section} page={page}/>}
+    </> : Page ? <React.Suspense fallback={<main>Đang tải…</main>}><Page key={section+player.type+player.name+(section === 'ho-so' ? page : '')} page={page} player={player} onAccount={side.onAccount} onProfile={({ name, avatar }) => setMe(old => ({ ...old, nick: name, avatar }))}/></React.Suspense> : <Home key={player.type + player.name} player={player} section={section} page={page}/>}</LoadGuard>
     <Pulse key={player.type + player.name + 'pulse'} section={section}/>
     <Moment/>
     {menu && <Sidebar {...side} close={() => setMenu(false)}/>}
