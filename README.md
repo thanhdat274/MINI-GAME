@@ -105,3 +105,24 @@ Phòng lưu trong SQLite, hết hạn sau 60 phút không có thay đổi. Tải
 Bảng tiếng Anh và tiếng Việt tách riêng. Mỗi bảng có mục Tổng, Đấu máy, Cùng máy. Tiếng Anh có thêm Phòng. Xếp theo số trận thắng, sau đó tổng số từ nối đúng, rồi số trận thua ít hơn. Nếu cả ba bằng nhau, người chơi đồng hạng. Bảng hiển thị 10 hạng đầu và hạng cá nhân.
 
 Cơ sở dữ liệu SQLite lưu một dòng cho mỗi người thật trong mỗi ván hoàn thành tại bảng `chain_scores`. Từ mở đầu, từ hệ thống và lượt của máy không được cộng. Với Cùng máy, tên khách gắn với hồ sơ chính. Phòng online sử dụng danh sách người chơi khi bắt đầu trận. Người rời giữa trận nhận một trận thua khi trận kết thúc, số từ đã nối được giữ nguyên. Phòng dùng chung một định danh ở nhiều ghế hoặc thiếu thông tin người chơi từ bản cũ là phòng giao hữu.
+
+## Cờ vua
+
+Mở `#/co-vua-2d` hoặc `#/co-vua-3d`. Hai bàn dùng chung một ván, đổi qua lại giữa trận không mất nước đi. Có đấu máy ba mức (Dễ, Trung bình, Khó), hai người cùng máy và phòng online.
+
+- Đủ luật nhập thành, bắt tốt qua đường, phong cấp, chiếu hết. Tự xử hòa khi hết nước đi, không đủ quân, 50 nước không ăn quân hay đi tốt, hoặc thế cờ lặp lại ba lần.
+- Bàn 2D nhấp hoặc kéo quân. Bàn 3D nhấp để đi, kéo nền để xoay, cuộn hoặc chụm để phóng to.
+- Có đi lại, gợi ý, xoay bàn, đầu hàng. Ván đang dở được lưu trong trình duyệt theo người chơi.
+- Máy tính nước đi trong Web Worker. Mức Khó nghĩ tối đa khoảng 1,5 giây. Các mức được khai báo ở `frontend/src/games/chess/ai.mjs`.
+
+### Phòng và xếp hạng Cờ vua
+
+- Tạo phòng rồi gửi link, mã QR hoặc mã 6 số. Hai thiết bị dùng `yarn lan` như Cờ caro. Link có dạng `#/co-vua-2d?phong=<mã>`.
+- Mỗi bên có 5, 10 hoặc 30 phút, cộng 3, 5 hoặc 10 giây sau mỗi nước. Máy chủ giữ đồng hồ, kiểm tra luật và chạy đồng hồ ngay khi đối thủ vào. Đóng tab không dừng đồng hồ; tải lại cùng tab để vào lại.
+- Hết giờ hoặc rời phòng giữa ván thì thua. Hết giờ khi đối thủ chỉ còn vua thì hòa. Ván chưa đủ một nước mỗi bên thì hủy, không tính điểm.
+- Xin hòa có hiệu lực đến khi đối thủ đồng ý hoặc đi tiếp. Đấu lại thì đổi màu quân.
+- Chỉ ván trong phòng được xếp hạng: thắng 3 điểm, hòa 1 điểm. Hai bên dùng chung hồ sơ thì không tính điểm. Đấu máy không tính vì máy chủ không kiểm chứng được.
+
+Phòng và kết quả nằm trong hai bảng SQLite `chess_rooms` và `chess_scores`. Phòng hết hạn sau 60 phút không có thao tác.
+
+Kiểm thử bằng `node --test backend/chess.test.js frontend/src/games/chess/rules.test.mjs`.

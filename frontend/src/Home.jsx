@@ -66,11 +66,41 @@ function ShipCover() {
   </svg>
 }
 
+function Chess2DCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#ff9db0'}}>
+    <g transform="rotate(-7 130 78)" stroke="#201d35" strokeWidth="4" strokeLinejoin="round">
+      <rect x="66" y="16" width="128" height="128" rx="14" fill="#201d35"/>
+      <rect x="66" y="11" width="128" height="128" rx="14" fill="#fff3d6"/>
+      <path fill="#9b82e3" stroke="none" d="M100 13h30v31h-30zM162 13h18q12 0 12 12v19h-30zM68 44h32v31H68zm62 0h32v31h-32zM100 75h30v31h-30zm62 0h30v31h-30zM68 106h32v31H80q-12 0-12-12zm62 0h32v31h-32z"/>
+      <g transform="translate(75 18) scale(2.5)" strokeWidth="1.8" fill="#fffdf6">
+        <path d="M14.5 33.5c0-7 6-8.5 7-13.5-3 3-6 2.5-8 5.5-1.5 1.5-5-.5-5-3.5 2-4 4-6 5.5-9.5L15 6.5l4 3.5c10-.5 14.5 8 12.5 23.5z"/>
+        <circle cx="18" cy="15" r=".8" fill="#201d35"/><path d="M24.5 13.5q4 4.5 3.5 13" fill="none"/>
+        <path d="M10.5 40v-3.5q0-3 3-3h18q3 0 3 3V40z"/>
+      </g>
+    </g>
+  </svg>
+}
+
+function Chess3DCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#7fd3f7'}}>
+    <g stroke="#201d35" strokeWidth="4" strokeLinejoin="round">
+      <path d="M130 62 234 104v10l-104 38L26 114v-10z" fill="#4a3f86"/>
+      <path d="M130 62 234 104 130 142 26 104z" fill="#fff3d6"/>
+      <path stroke="none" fill="#9b82e3" d="M130 64l26 10.5-26 10-26-10zM182 85l26 10-26 10-26-10zM78 85l26 10-26 10-26-10zM130 105l26 9.5-26 9.5-26-9.5z"/>
+      <path d="M95 112q0-6 6-7 9-20 8-43h42q-1 23 8 43 6 1 6 7v5q-35 14-70 0z" fill="#fffdf6"/>
+      <path d="M110 56q-20-20-8-31 14-8 28 6 14-14 28-6 12 11-8 31-20 7-40 0z" fill="#ffda50"/>
+      <path d="M126 6h8v7h7v8h-7v11h-8V21h-7v-8h7z" fill="#fffdf6"/>
+    </g>
+  </svg>
+}
+
 const catalog = [
   {id:'memory',path:'lat-anh',name:'Lật ảnh',detail:'1 người · Trí nhớ',Cover:Cards},
   {id:'caro',path:'co-caro',name:'Cờ caro',detail:'1–2 người · Chiến thuật',Cover:CaroCover},
   {id:'words',path:'noi-tu',name:'Nối từ',detail:'1–12 người · Anh / Việt',Cover:WordsCover},
-  {id:'ship',path:'ban-tau',name:'Bắn tàu',detail:'1–2 người · Chiến thuật',Cover:ShipCover}
+  {id:'ship',path:'ban-tau',name:'Bắn tàu',detail:'1–2 người · Chiến thuật',Cover:ShipCover},
+  {id:'chess2d',path:'co-vua-2d',name:'Cờ vua 2D',detail:'1–2 người · Bàn cờ 2D',Cover:Chess2DCover},
+  {id:'chess3d',path:'co-vua-3d',name:'Cờ vua 3D',detail:'1–2 người · Bàn cờ 3D',Cover:Chess3DCover}
 ]
 
 export default function Home({ player }) {

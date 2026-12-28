@@ -34,6 +34,7 @@ server.on('listening',()=>{
       console.log('Nối từ:',base+'noi-tu')
       console.log('Cờ caro:',base+'co-caro')
       console.log('Bắn tàu:',base+'ban-tau')
+      console.log('Cờ vua:',base+'co-vua-2d')
     }
   }
 })

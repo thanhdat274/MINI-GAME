@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { qr } from './qr.mjs'
 
 export const inviteCode = () => location.hash.match(/^#\/ban-tau\?phong=(\d{6})$/)?.[1]
-const linkTo = code => location.origin+location.pathname+'#/ban-tau?phong='+code
+const linkTo = (path,code) => location.origin+location.pathname+'#/'+path+'?phong='+code
 
 // The clipboard API needs https, so pages on the local network use the older command.
 async function copy(text) {
@@ -16,9 +16,9 @@ async function copy(text) {
   if (!done) throw new Error('copy failed')
 }
 
-export default function Invite({code}) {
+export default function Invite({code,path='ban-tau'}) {
   const [copied,setCopied] = useState('')
-  const link = linkTo(code), grid = qr(link)
+  const link = linkTo(path,code), grid = qr(link)
   const local = ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
   const button = (key,text,label) => <button onClick={()=>copy(text).then(()=>setCopied(key),()=>setCopied('failed'))}>
     {copied===key ? 'Đã chép' : label}</button>
