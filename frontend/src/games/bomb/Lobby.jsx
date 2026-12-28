@@ -117,7 +117,7 @@ function Room({ seat, leave, mode, setMode, sound }) {
     pump()
     const g = game.current, c = clock.current
     if (!g) return { s: c.drawn, events: [], still: true }
-    c.drawn = g.show(dt) || c.blank
+    c.drawn = g.show(dt, c.bank / DT) || c.blank
     const events = g.events()
     for (const name of new Set(events.map(e => e.type))) play(name)
     if (g.result && g.cheered !== g.round) { g.cheered = g.round; play(g.result.winner === g.seat ? 'win' : 'lose') }
@@ -140,9 +140,9 @@ function Room({ seat, leave, mode, setMode, sound }) {
       <Bar time={s?.time || 0} mode={mode} setMode={setMode} sound={sound}>
         <button type="button" onClick={() => quit(true)}>Rời phòng</button>
       </Bar>
-      {failed && <p role="status">Thiết bị này không mở được 3D nên game đã chuyển sang 2D.</p>}
+      {failed && mode === '2d' && <p role="status">3D quá nặng với máy này nên game đã chuyển sang 2D.</p>}
       {!s ? <p role="status" className="bomb-wait">Đang nối với chủ phòng…</p> :
-        <Stage mode={mode} theme={room.settings.theme} onFail={() => { setFailed(true); setMode('2d') }} frame={frame}>
+        <Stage mode={mode} theme={room.settings.theme} onFail={() => { setFailed(true); setMode('2d'); setTimeout(setFailed, 5000, false) }} frame={frame}>
           {!g.result && g.count > 0 && <div className="bomb-count" key={Math.ceil(g.count)}>{Math.ceil(g.count)}</div>}
           {lost && <div className="bomb-note" role="status">Đang chờ chủ phòng…</div>}
           {!lost && relay && <div className="bomb-note">Đang đi vòng qua máy chủ, có thể trễ hơn</div>}

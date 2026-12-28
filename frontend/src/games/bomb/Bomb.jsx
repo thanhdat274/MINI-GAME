@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react'
 import { read, save } from '../../storage'
 import { seatOf } from '../../rooms'
 import { createRound, step } from './rules.mjs'
+import { between, glide } from './online.mjs'
 import { HEROES, THEMES } from './looks.mjs'
 import { Bar, Choice, Hud, LEVELS, Pad, Stage, useControls, usePlay } from './parts'
 import Online, { inviteCode } from './Lobby'
@@ -88,7 +89,7 @@ function Match({ setup, player, mode, setMode, sound, again, quit }) {
       while (g.bank >= DT) {
         g.bank -= DT
         if (g.s.over) g.after += DT
-        else step(g.s, controls.read(), DT)
+        else { const keys = controls.read(); g.drift = glide(g.s, () => step(g.s, keys, DT)) }
       }
       if (g.s.over && g.after > 1.1 && !g.done) {
         g.done = true
@@ -104,11 +105,11 @@ function Match({ setup, player, mode, setMode, sound, again, quit }) {
     for (const name of new Set(events.map(e => e.type))) play(name)
     g.hud = (g.hud || 0) + dt
     if (g.hud > 0.1) { g.hud = 0; redraw(n => n + 1) }
-    return { s: g.s, events, still }
+    return { s: g.s.over || g.count > 0 ? g.s : between(g.s, g.drift || [], g.bank / DT), events, still }
   }
 
   function nextRound() {
-    Object.assign(game.current, { s: newRound(), count: 3, after: 0, done: false })
+    Object.assign(game.current, { s: newRound(), count: 3, after: 0, done: false, drift: [] })
     controls.release()
     setResult(null)
   }
@@ -120,8 +121,8 @@ function Match({ setup, player, mode, setMode, sound, again, quit }) {
     <Bar time={s.time} mode={mode} setMode={setMode} sound={sound}>
       <button type="button" disabled={s.over} onClick={() => setPaused(!paused)}>{paused ? 'Tiếp tục' : 'Tạm dừng'}</button>
     </Bar>
-    {failed && <p role="status">Thiết bị này không mở được 3D nên game đã chuyển sang 2D.</p>}
-    <Stage mode={mode} theme={setup.theme} onFail={() => { setFailed(true); setMode('2d') }} frame={frame}>
+    {failed && mode === '2d' && <p role="status">3D quá nặng với máy này nên game đã chuyển sang 2D.</p>}
+    <Stage mode={mode} theme={setup.theme} onFail={() => { setFailed(true); setMode('2d'); setTimeout(setFailed, 5000, false) }} frame={frame}>
       {!paused && !result && count > 0 && <div className="bomb-count" key={Math.ceil(count)}>{Math.ceil(count)}</div>}
       {paused && !result && <div className="bomb-cover"><h2>Tạm dừng</h2>
         <button type="button" className="primary" autoFocus onClick={() => setPaused(false)}>Tiếp tục</button>

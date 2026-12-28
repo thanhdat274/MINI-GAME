@@ -10,6 +10,38 @@ const KEYS = {
   KeyW: [0, 'up'], KeyS: [0, 'down'], KeyA: [0, 'left'], KeyD: [0, 'right'], Space: [0, 'bomb'],
   ArrowUp: [1, 'up'], ArrowDown: [1, 'down'], ArrowLeft: [1, 'left'], ArrowRight: [1, 'right'], Enter: [1, 'bomb'], NumpadEnter: [1, 'bomb']
 }
+// Độ nét và bóng đổ: máy vẽ không kịp thì tự lùi một bậc. Nhớ lại để ván sau khỏi dò từ đầu.
+const QUALITY = [[2, true], [1.5, true], [1.25, false], [1, false], [0.75, false]]
+const quality = { '3d': 0, '2d': 0 }
+let switched = false // Chỉ tự chuyển sang 2D một lần, người chơi bật lại 3D thì thôi.
+// Trả về 'fit' khi vừa đổi bậc, 'slow' khi 3D quá sức máy. Lùi mà không nhanh hơn
+// (máy khóa 30 hình/giây để tiết kiệm pin) thì trả lại độ nét.
+function createTuner(mode) {
+  const worst = QUALITY.length - 1
+  let total = 0, frames = 0, skip = true, before = null, from = 0, tried = 0, done = false
+  return dt => {
+    if (done || dt <= 0) return null
+    total += dt; frames++
+    if (total < 1.2) return null
+    const mean = total / frames
+    total = frames = 0
+    if (skip) { skip = false; return null } // Lúc mới dựng cảnh luôn chậm.
+    if (before !== null) {
+      tried = mean > before * 0.9 ? tried + 1 : 0
+      if (!tried) from = quality[mode]
+    }
+    before = null
+    if (mean < 0.022) return null
+    if (mode === '3d' && mean > 0.045 && quality[mode] === worst && !switched) { switched = done = true; return 'slow' }
+    if (tried === 2) { quality[mode] = from; done = true; return 'fit' }
+    if (quality[mode] === worst) return null
+    if (!tried) from = quality[mode]
+    before = mean; skip = true
+    quality[mode] = mean > 0.045 ? worst : quality[mode] + 1
+    return 'fit'
+  }
+}
+
 export const LEVELS = [['easy', 'Dễ'], ['medium', 'Vừa'], ['hard', 'Khó']]
 
 export function Choice({ label, value, options, onChange, disabled }) {
@@ -108,12 +140,20 @@ export function Stage({ mode, theme, onFail, frame, children }) {
   const canvas = useRef(null), stage = useRef(null), next = useRef(frame)
   next.current = frame
   useEffect(() => {
-    let view, id, stopped = false, last = 0, observer
+    const tune = createTuner(mode), target = canvas.current
+    let view, id, stopped = false, last = 0, observer, fit
+    // Máy hết bộ nhớ đồ họa thì trình duyệt thu lại cảnh 3D.
+    const lost = () => { if (!stopped && mode === '3d') onFail() }
+    target.addEventListener('webglcontextlost', lost)
     function tick(now) {
       id = requestAnimationFrame(tick)
       const dt = Math.min(0.1, (now - last) / 1000 || 0)
       last = now
       const { s, events, still } = next.current(dt)
+      const verdict = still ? null : tune(dt)
+      if (verdict === 'fit') fit()
+      if (verdict === 'slow') return onFail()
+      if (events.some(e => e.type === 'boom' || e.type === 'die') && matchMedia('(pointer:coarse)').matches && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(events.some(e => e.type === 'die') ? 90 : 25)
       view.react(events)
       view.draw(s, still ? 0 : dt)
     }
@@ -126,10 +166,11 @@ export function Stage({ mode, theme, onFail, frame, children }) {
         onFail()
         return
       }
-      const fit = () => {
+      fit = () => {
         if (!stage.current) return // Ván vừa đóng.
         const { clientWidth: w, clientHeight: h } = stage.current
-        if (w && h) view.resize(w, h, Math.min(2, devicePixelRatio || 1))
+        const [ratio, rich] = QUALITY[quality[mode]]
+        if (w && h) view.resize(w, h, Math.min(ratio, devicePixelRatio || 1), rich)
       }
       fit()
       observer = new ResizeObserver(fit)
@@ -137,10 +178,10 @@ export function Stage({ mode, theme, onFail, frame, children }) {
       id = requestAnimationFrame(tick)
     }
     start()
-    return () => { stopped = true; cancelAnimationFrame(id); observer?.disconnect(); view?.dispose() }
+    return () => { stopped = true; cancelAnimationFrame(id); target.removeEventListener('webglcontextlost', lost); observer?.disconnect(); view?.dispose() }
   }, [mode])
-  return <div className="bomb-stage" ref={stage} style={{ '--ratio': (W + 1) / (H + 1) }}>
+  return <div className="bomb-field"><div className="bomb-stage" ref={stage} style={{ '--ratio': (W + 1) / (H + 1) }}>
     <canvas key={mode} ref={canvas} role="img" aria-label="Bàn chơi Đặt bom mê cung"/>
     {children}
-  </div>
+  </div></div>
 }

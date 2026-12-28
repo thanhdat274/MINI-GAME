@@ -114,7 +114,8 @@ export function createView(canvas, theme) {
   const finish = (target, n) => { target.count = n; target.instanceMatrix.needsUpdate = true; if (target.instanceColor) target.instanceColor.needsUpdate = true }
 
   return {
-    resize(width, height, ratio) {
+    resize(width, height, ratio, rich) {
+      sun.castShadow = rich
       renderer.setPixelRatio(ratio)
       renderer.setSize(width, height, false)
       camera.aspect = width / height

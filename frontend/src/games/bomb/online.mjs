@@ -3,6 +3,16 @@
 import { DIRS, createRound, step } from './rules.mjs'
 
 export const DT = 1 / 60
+// Ván chạy 60 nhịp/giây nhưng màn hình có thể 90 hay 120 hình/giây. Nhớ quãng vừa đi trong nhịp cuối
+// để vẽ được vị trí ở giữa hai nhịp, nhờ vậy nhân vật lướt đều. k: phần nhịp đã trôi qua, 0–1.
+export function glide(s, run) {
+  const old = s.players.map(p => [p.x, p.y])
+  run()
+  return s.players.map((p, i) => [p.x - old[i][0], p.y - old[i][1]])
+}
+export const between = (s, drift, k) => !drift.length || k >= 1 ? s : { ...s,
+  players: s.players.map((p, i) => ({ ...p, x: p.x - drift[i][0] * (1 - k), y: p.y - drift[i][1] * (1 - k) })) }
+
 export const PAUSE = 4 // giây xem kết quả trước ván sau
 const FACES = Object.keys(DIRS), AWAY = 4, MAX_PENDING = 120, KEEP = 1.5
 const round4 = n => Math.round(n * 1e4) / 1e4
@@ -28,13 +38,14 @@ export const unpack = (d, names) => ({
 
 export function createHost({ roster, settings, match, me, seed = () => Math.floor(Math.random() * 2 ** 32) }) {
   const seats = new Map(roster.filter(p => p.pid).map(p => [p.pid, { queue: [], last: 0, credit: 30, low: 0, floor: Infinity, heard: 0 }]))
-  let time = 0, eventId = 0, log = []
+  let time = 0, eventId = 0, log = [], drift = []
   const g = {
     host: true, s: null, round: 0, count: 0, after: 0, wins: roster.map(() => 0), result: null, finished: false, fresh: [],
     get names() { return roster.map(p => p.name) },
     seat: roster.findIndex(p => p.pid === me),
     tick(input) {
       time += DT
+      drift = []
       if (g.count > 0) { g.count -= DT; return }
       if (g.s.over) {
         g.after += DT
@@ -55,7 +66,7 @@ export function createHost({ roster, settings, match, me, seed = () => Math.floo
         if (away !== Boolean(player.bot)) { player.bot = away ? settings.level : null; player.goal = null; player.think = 0 }
         return take(seat)
       })
-      step(g.s, inputs, DT)
+      drift = glide(g.s, () => step(g.s, inputs, DT))
       for (const e of g.s.events.splice(0)) { log.push({ n: ++eventId, at: time, e }); g.fresh.push(e) }
       log = log.filter(l => time - l.at < KEEP)
     },
@@ -74,7 +85,7 @@ export function createHost({ roster, settings, match, me, seed = () => Math.floo
       k: Object.fromEntries([...seats].map(([pid, seat]) => [pid, seat.last])), e: log.map(l => [l.n, l.e])
     }),
     // Vẽ trên máy chủ phòng: lấy thẳng ván thật.
-    show: () => g.s,
+    show: (dt, k = 1) => between(g.s, drift, k),
     events: () => g.fresh.splice(0)
   }
   // Mỗi nhịp dùng một phím. Hàng đợi luôn thừa thì dùng thêm để đuổi kịp, nhưng tổng số phím không vượt quá thời gian đã trôi.
@@ -103,7 +114,7 @@ export function createHost({ roster, settings, match, me, seed = () => Math.floo
 
 export function createGuest({ roster, match, me }) {
   const names = roster.map(p => p.name), seat = roster.findIndex(p => p.pid === me)
-  let pending = [], n = 0, lastEvent = 0, queue = [], clock = 0, stamp = -1, live = null
+  let pending = [], n = 0, lastEvent = 0, queue = [], clock = 0, stamp = -1, live = null, drift = [0, 0]
   const shown = new Map(), heard = new Map(), off = { x: 0, y: 0 }
   // Sự kiện có thể đến hai lần: một từ bản đoán trước, một từ chủ phòng.
   function tell(e) {
@@ -120,12 +131,13 @@ export function createGuest({ roster, match, me }) {
     tick(input) {
       clock += DT
       g.silent += DT
+      drift = [0, 0]
       if (g.count > 0) { g.count = Math.max(g.s ? 0.01 : 3, g.count - DT); return }
       if (!live || g.s.over || pending.length >= MAX_PENDING) return
       const key = encode(input)
       n++
       pending.push(key)
-      advance(key)
+      drift = glide(live, () => advance(key))[seat] || drift
     },
     receive(_, d) {
       if (d?.m !== match || !d.s) return
@@ -152,12 +164,12 @@ export function createGuest({ roster, match, me }) {
     },
     packet: () => ({ m: match, r: g.round, n: n - pending.length + 1, q: pending.join('') }),
     // Trạng thái để vẽ: mình theo bản đoán trước, người khác trượt mượt tới vị trí mới nhất.
-    show(dt) {
+    show(dt, k = 1) {
       if (!live) return null
       const fade = Math.exp(-dt * 12), ease = 1 - Math.exp(-dt * 16)
       off.x *= fade; off.y *= fade
       return { ...live, players: live.players.map(p => {
-        if (p.id === seat) return { ...p, x: p.x + off.x, y: p.y + off.y }
+        if (p.id === seat) return { ...p, x: p.x + off.x - drift[0] * (1 - k), y: p.y + off.y - drift[1] * (1 - k) }
         const old = shown.get(p.id), near = old && Math.hypot(old.x - p.x, old.y - p.y) < 2.5
         const spot = near ? { x: old.x + (p.x - old.x) * ease, y: old.y + (p.y - old.y) * ease } : { x: p.x, y: p.y }
         shown.set(p.id, spot)
