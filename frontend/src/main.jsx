@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { accountRequest } from './api'
 import { guestName } from './storage'
 import Account from './Account'
+import ThemeToggle from './ThemeToggle'
 import BackToLibrary from './BackToLibrary'
 import Memory from './games/memory/Memory'
 import Caro from './games/caro/Caro'
@@ -84,9 +85,12 @@ function App() {
       <a href="#/" id="logo"><img width="51" height="46" alt="" src={padImage}/> Chơi<span>Vui</span></a>
       <div className="nav-links">{[...pages].map(([path,[,label]])=>
         <a key={path} href={'#/'+path} aria-current={section===path ? 'page' : undefined}>{label}</a>)}</div>
-      <button id="profile" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        {member || guestName + ' · Đăng nhập'}
-      </button>
+      <div className="nav-actions">
+        <ThemeToggle/>
+        <button id="profile" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          {member || guestName + ' · Đăng nhập'}
+        </button>
+      </div>
     </nav></header>
     {Game ? <>
       {Game!==Chain && Game!==Ship && <div className="back"><BackToLibrary/><HowToPlay id={guideOf(route.split('?')[0])}/></div>}
