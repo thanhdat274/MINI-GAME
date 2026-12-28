@@ -34,7 +34,7 @@
 .site-people li>div:first-of-type{flex:1;min-width:110px}
 .site-people small{display:block;letter-spacing:0;color:var(--ink-soft)}
 .site-people button,.site-people .site-button{width:auto;margin:0;padding:8px 14px}
-.site-dot{width:12px;height:12px;border-radius:50%;background:#c9c5d6}
+.site-dot{width:12px;height:12px;border-radius:50%;background:light-dark(#c9c5d6,#55506e)}
 .site-dot.on{background:#12b886}
 .site-versus{font-size:14px;text-align:center}
 .site-versus b{font-size:18px}

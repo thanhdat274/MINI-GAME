@@ -37,8 +37,10 @@
 .gs-path{display:grid;gap:8px;background:linear-gradient(#dbf4ff,#dcf8cd);border-radius:20px;padding:12px;position:relative;color:#201d35}
 .gs-path:before{content:"";position:absolute;left:50%;top:30px;bottom:30px;border-left:4px dashed #629675}
 .gs .gs-path button{width:69%;position:relative;display:grid;gap:3px;background:#ffdf73;color:#201d35;justify-self:start}
+.gs .gs-path small{color:#3c3552}
 .gs .gs-path button:nth-child(even){justify-self:end}
 .gs .gs-path button:disabled{background:#f0f2f6;opacity:1;color:#676879}
+.gs .gs-path button:disabled small{color:#676879}
 .gs>.gs-menu>button:first-child{grid-column:1/-1;background:#382476;color:white;min-height:96px;grid-template-columns:auto 1fr;align-items:center;text-align:left;justify-items:start;padding:14px 22px;column-gap:20px}
 .gs>.gs-menu>button:first-child i{grid-row:span 2}
 .gs>.gs-menu>button:first-child small{color:#fff}

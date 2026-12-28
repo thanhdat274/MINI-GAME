@@ -13,9 +13,10 @@
 .star-game button:disabled{opacity:.55;cursor:default;box-shadow:none}
 .star-play{text-align:center;width:min(100%,57dvh);margin:auto}
 .star-play button{font-size:24px;line-height:1}
-.star-board{container-type:inline-size;position:relative;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr);gap:2%;padding:3%;aspect-ratio:4/5;background:#30265d;border:3px solid #201d35;border-radius:22px;box-shadow:0 5px #201d35;touch-action:none;user-select:none}
+.star-board{container-type:inline-size;position:relative;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr);gap:2%;padding:3%;aspect-ratio:4/5;background:#30265d;border:3px solid var(--border);border-radius:22px;box-shadow:0 5px var(--shadow);touch-action:none;user-select:none}
 .star-board>div{display:grid;place-items:center;font-weight:1000;color:#201d35;background:#483e78;border-radius:16%;box-shadow:inset 0 -4px #201d3525}
 .star-end{position:absolute;inset:0;border-radius:18px;background:#201d35ed;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.star-end p{color:#f4f2ff}
 .star-end h2{margin:0;color:#ffda50}
 .star-end button{font-size:17px;padding:14px}
 @media(prefers-reduced-motion:no-preference){

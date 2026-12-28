@@ -423,6 +423,11 @@
   color: var(--accent-ink);
 }
 
+.sudoku-cell.same-num.entered,
+.sudoku-cell.hinted.entered {
+  color: light-dark(var(--brand), #ffffff);
+}
+
 .sudoku-cell.conflict {
   background: light-dark(#ffe0e9, #4c1a2c);
   color: var(--error);

@@ -32,7 +32,7 @@ nav{height:78px}
 #logo{font-size:clamp(18px,4vw,29px);letter-spacing:-1px;font-weight:1000;white-space:nowrap}
 img{vertical-align:middle}
 span{color:var(--brand)}
-button,input{font:inherit;color:inherit;border:2px solid var(--border);border-radius:14px;background:var(--surface);padding:12px;font-weight:bold;min-width:0}
+button,input{font:inherit;color:var(--ink);border:2px solid var(--border);border-radius:14px;background:var(--surface);padding:12px;font-weight:bold;min-width:0}
 button{cursor:pointer;box-shadow:0 3px var(--shadow)}
 button:enabled:hover{transform:translateY(-2px)}
 button:enabled:active{transform:translateY(2px)}
@@ -96,7 +96,7 @@ p,.row{margin:10px 0}
 .entry-info h1{margin:8px 0;font-size:clamp(30px,4vw,44px)}
 .entry-info p{line-height:1.5;margin:0 0 20px}
 .entry-info .primary{width:100%;min-height:52px}
-.ship .ship-bots button[aria-pressed=true]{background:#ffda50;color:#201d35;box-shadow:inset 0 0 0 2px #201d35}
+.ship .ship-bots button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);box-shadow:inset 0 0 0 2px var(--accent-ink)}
 .ship .ship-bots>.main{margin-top:10px}
 @media(max-width:620px){.game-entry{grid-template-columns:1fr;max-width:420px;margin:12px auto;text-align:center}.entry-cover{width:min(100%,290px);margin:auto}}
 .game-entry.with-choices{align-items:start;max-width:920px;grid-template-columns:1fr 1.4fr}

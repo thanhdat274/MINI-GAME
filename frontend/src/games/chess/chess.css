@@ -21,7 +21,7 @@
 .chess-caught{display:flex;margin-left:auto;padding-left:10px;min-width:0}
 .chess-caught .chess-piece{width:22px;margin-left:-9px}
 
-.chess-board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:3px solid #201d35;border-radius:14px;overflow:hidden;box-shadow:0 5px #201d35;user-select:none}
+.chess-board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:3px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 5px var(--shadow);user-select:none}
 .chess-board .chess-square{position:relative;border:0;border-radius:0;padding:0;box-shadow:none;transform:none;background:var(--shade);color:var(--ink);cursor:default}
 .chess-square.light{--shade:var(--light,#fff3d6);--ink:#201d35}
 .chess-square.dark{--shade:var(--dark,#9b82e3);--ink:#201d35}
@@ -45,7 +45,7 @@
 .chess-piece .chess-detail{fill:none}
 .chess-piece.black .chess-detail{stroke:var(--black-detail,#d9d0ff)}
 
-.chess-scene{position:relative;aspect-ratio:1;border:3px solid #201d35;border-radius:14px;overflow:hidden;box-shadow:0 5px #201d35;background:#cfc3ff;cursor:grab}
+.chess-scene{position:relative;aspect-ratio:1;border:3px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 5px var(--shadow);background:var(--lilac);cursor:grab}
 .chess-scene:active{cursor:grabbing}
 .chess-scene canvas{position:absolute;inset:0;display:block}
 .chess-scene p,.chess-loading{padding:24px;text-align:center}
@@ -64,7 +64,7 @@
 .chess-status{padding:14px 16px;border:2.5px solid var(--border);border-radius:16px;background:var(--surface)}
 .chess-status strong{font-size:19px}
 .chess-status p{margin:4px 0 0;font-size:14px;color:inherit}
-.chess-status.danger{background:#ffd3dc;color:#201d35}
+.chess-status.danger{background:light-dark(#ffd3dc,#4a1c2a);color:light-dark(#201d35,#ffd6df)}
 .chess-status.over{background:var(--accent);color:var(--accent-ink)}
 .chess-moves{list-style:none;margin:0;padding:8px;height:230px;overflow:auto;border:2px solid var(--border);border-radius:16px;background:var(--surface)}
 .chess-moves li{display:grid;grid-template-columns:36px 1fr 1fr;padding:5px 8px;border-radius:8px}
@@ -73,10 +73,10 @@
 .chess-moves .empty{display:block}
 .chess-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .chess-actions button{padding:10px;font-size:14px}
-.chess-actions .danger{background:#c92350;color:white;border-color:#201d35}
+.chess-actions .danger{background:#c92350;color:white;border-color:var(--border)}
 .chess-page button:disabled{opacity:.45;cursor:default}
 
-.chess-clock{flex:none;padding:3px 9px;border-radius:9px;background:#201d35;color:white;font-weight:bold;font-size:17px;font-variant-numeric:tabular-nums}
+.chess-clock{flex:none;padding:3px 9px;border-radius:9px;background:light-dark(#201d35,#2f2a4a);color:white;border:1px solid var(--border);font-weight:bold;font-size:17px;font-variant-numeric:tabular-nums}
 .chess-clock.low{background:#c92350}
 .chess-caught+.chess-clock,.chess-caught+b{margin-left:4px}
 .chess-options small{display:block;letter-spacing:0;font-weight:400;font-size:12px;color:inherit}
@@ -85,10 +85,10 @@
 .chess-join input{flex:1;margin:0;letter-spacing:2px}
 .chess-rank-open{width:100%}
 .chess-actions .chess-rank-open{padding:10px 4px}
-.chess-alert{margin:12px 0 0;padding:10px 14px;border:2px solid;border-radius:14px;background:#ffd3dc;color:#201d35;font-size:14px}
+.chess-alert{margin:12px 0 0;padding:10px 14px;border:2px solid light-dark(#201d35,#ff8aa8);border-radius:14px;background:light-dark(#ffd3dc,#4a1c2a);color:light-dark(#201d35,#ffd6df);font-size:14px}
 .chess-panel .chess-alert{margin:0}
 .chess-setup .ship-invite{display:grid;grid-template-columns:148px 1fr;gap:10px 14px;align-items:center;margin:16px 0}
-.ship-invite svg{display:block;width:100%;border:3px solid #201d35;border-radius:14px}
+.ship-invite svg{display:block;width:100%;border:3px solid var(--border);border-radius:14px}
 .chess-setup .ship-invite div{display:grid;gap:8px;min-width:0}
 .chess-setup .ship-invite strong{font-size:29px;letter-spacing:3px;line-height:1;text-align:center;user-select:all}
 .chess-setup .ship-invite button{padding-inline:6px;font-size:14px}
@@ -124,6 +124,7 @@
 .chess-better[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 .chess-prize{margin:0;padding:12px 14px;border:2px solid var(--border);border-radius:14px;background:var(--mint);color:var(--ink);font-weight:bold}
 .chess-elo{flex:none;letter-spacing:0;font-size:13px}
+.chess-seat.turn .chess-elo{color:var(--accent-ink)}
 .chess-elo b{margin-left:4px}
 .chess-seat .ship-reaction,.chess-says{position:absolute;z-index:5;left:36px;top:calc(100% - 4px);padding:5px 11px;background:var(--surface);border:2px solid var(--border);border-radius:4px 18px 18px 18px;color:var(--ink);pointer-events:none;animation:chess-pop .25s ease-out}
 .chess-seat .ship-reaction{font-size:30px;line-height:1.2}
@@ -137,7 +138,7 @@
 .chess-ranks button:disabled{opacity:.5;cursor:default}
 .chess-looks button{padding:8px;font-size:13px}
 .chess-looks button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
-.chess-looks span{display:grid;grid-template-columns:1fr 1fr;margin-bottom:6px;border:2px solid #201d35;border-radius:8px;overflow:hidden}
+.chess-looks span{display:grid;grid-template-columns:1fr 1fr;margin-bottom:6px;border:2px solid var(--border);border-radius:8px;overflow:hidden}
 .chess-looks i{padding:3px;background:var(--light)}
 .chess-looks i+i{background:var(--dark)}
 .chess-looks small{display:block;letter-spacing:0;font-size:12px;color:inherit}
@@ -153,7 +154,7 @@
 .chess-review{display:grid;gap:12px}
 .chess-review label{font-weight:bold}
 .chess-review progress{display:block;width:100%;margin-top:4px;accent-color:#7444eb}
-.chess-review svg{display:block;width:100%;height:60px;border:2px solid #201d35;border-radius:12px;cursor:pointer}
+.chess-review svg{display:block;width:100%;height:60px;border:2px solid var(--border);border-radius:12px;cursor:pointer}
 .chess-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .chess-steps button{padding:6px;font-size:20px;line-height:1.1}
 .chess-review table{width:100%;border-collapse:collapse;font-size:14px;text-align:center}

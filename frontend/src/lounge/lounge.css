@@ -9,13 +9,13 @@
 .lounge-play{display:grid;grid-template-columns:minmax(0,1fr) 250px;border:2.5px solid var(--border);border-radius:20px;box-shadow:0 4px var(--shadow);background:var(--surface);overflow:hidden}
 .lounge-match{padding:20px;background:var(--accent);color:var(--accent-ink)}
 .lounge-games{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.lounge-games button{display:grid;justify-items:center;gap:8px;padding:12px 6px;font-size:15px;border-color:transparent;box-shadow:none;background:#fff3c4;color:var(--accent-ink)}
-.lounge-games [aria-pressed=true]{background:white;color:var(--accent-ink);border-color:#201d35;box-shadow:0 3px #201d35}
+.lounge-games button{display:grid;justify-items:center;gap:8px;padding:12px 6px;font-size:15px;border-color:transparent;box-shadow:none;background:light-dark(#fff3c4,#ffe07d);color:var(--accent-ink)}
+.lounge-games [aria-pressed=true]{background:light-dark(white,#fff6d6);color:var(--accent-ink);border-color:var(--accent-ink);box-shadow:0 3px var(--accent-ink)}
 .lounge-games .lounge-icon{width:58px;height:58px}
 .lounge-go{display:flex;align-items:center;gap:16px;margin-top:18px}
 .lounge-go p{flex:1;margin:0;color:var(--accent-ink);font-size:15px}
 .lounge-link{font-weight:700;text-decoration:underline;white-space:nowrap}
-.lounge .lounge-find{padding:13px 28px;font-size:18px;background:#7444eb;color:white;border-color:#201d35;white-space:nowrap}
+.lounge .lounge-find{padding:13px 28px;font-size:18px;background:#7444eb;color:white;border-color:var(--accent-ink);white-space:nowrap}
 .lounge-code{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:20px;border-left:2.5px solid var(--border)}
 .lounge-code label{font-size:18px;font-weight:700}
 .lounge-code input{margin:0;font-size:20px;letter-spacing:3px;text-align:center}
