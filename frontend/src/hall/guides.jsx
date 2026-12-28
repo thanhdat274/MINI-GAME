@@ -1,0 +1,157 @@
+import React from 'react'
+
+const ink = '#201d35'
+
+// Bàn minh họa: mỗi ký tự là một ô, `draw` vẽ nội dung ô đó.
+function Grid({ rows, label, draw }) {
+  const width = rows[0].length * 24, height = rows.length * 24
+  return <svg viewBox={`-2 -2 ${width + 4} ${height + 4}`} role="img" aria-label={label} style={{ maxWidth: (width + 4) * 1.6 }}>
+    {rows.flatMap((row, y) => [...row].map((cell, x) => <g key={x + '-' + y} transform={`translate(${x * 24} ${y * 24})`}>{draw(cell, x, y)}</g>))}
+    <rect width={width} height={height} rx="3" fill="none" stroke={ink} strokeWidth="2.5"/>
+  </svg>
+}
+const square = fill => <rect width="24" height="24" fill={fill} stroke={ink} strokeOpacity=".25"/>
+
+const caro = (cell, x, y) => <>
+  {square(y === 3 && x > 0 && x < 6 ? '#ffe894' : '#fffcf3')}
+  {cell === 'x' && <path d="M7 7l10 10m0-10L7 17" stroke="#e63e64" strokeWidth="3.5" strokeLinecap="round"/>}
+  {cell === 'o' && <circle cx="12" cy="12" r="5.5" fill="none" stroke="#7046d5" strokeWidth="3.5"/>}
+</>
+const chess = (cell, x, y) => <>
+  {square((x + y) % 2 ? '#9b82e3' : '#fff3d6')}
+  {cell === 'n' && <text x="12" y="19" textAnchor="middle" fontSize="21" fill={ink}>♞</text>}
+  {cell === '*' && <circle cx="12" cy="12" r="5" fill="#e63e64" stroke={ink} strokeWidth="1.5"/>}
+</>
+const sea = cell => <>
+  {square(cell === 's' || cell === 'h' ? '#8fa3b5' : '#a9dcf7')}
+  {cell === 'h' && <path d="M12 3l2.6 5.6L21 8l-3.6 4.6L20 19l-6-2-4 4-1-6-6-2 5.4-3L7 4l4 2z" fill="#e63e64" stroke={ink}/>}
+  {cell === 'm' && <circle cx="12" cy="12" r="4" fill="white" stroke={ink} strokeWidth="1.5"/>}
+</>
+
+function Links({ words }) {
+  return <ol className="guide-links">{words.map(([start, shared], i) => <li key={i}>{start}<mark>{shared}</mark></li>)}</ol>
+}
+function Dice({ n }) {
+  const spots = { 1: [4], 6: [0, 2, 3, 5, 6, 8] }[n]
+  return <svg viewBox="0 0 60 60" role="img" aria-label={'Mặt ' + n}>
+    <rect x="3" y="3" width="54" height="54" rx="12" fill="white" stroke={ink} strokeWidth="4"/>
+    {spots.map(i => <circle key={i} cx={16 + i % 3 * 14} cy={16 + Math.floor(i / 3) * 14} r="5" fill={n === 1 ? '#e63e64' : ink}/>)}
+  </svg>
+}
+const Cards = () => <div className="guide-cards" role="img" aria-label="Hai thẻ giống nhau đang mở, hai thẻ còn úp">
+  <b>🐱</b><b className="shut">★</b><b>🐱</b><b className="shut">★</b>
+</div>
+
+export const groups = ['Board game', 'Từ vựng', 'Trí nhớ']
+
+export const guides = [
+  {
+    id: 'co-vua', name: 'Cờ vua', cover: 'chess2d', group: 'Board game', people: '1–2 người',
+    goal: 'Chiếu hết vua đối thủ: vua đang bị tấn công và không còn cách nào thoát.',
+    steps: [
+      'Quân trắng đi trước, sau đó hai bên thay phiên, mỗi lượt một nước.',
+      'Xe đi thẳng, tượng đi chéo, hậu đi cả hai kiểu. Mã đi hình chữ L và nhảy qua được quân khác. Vua đi một ô.',
+      'Tốt tiến một ô, từ hàng xuất phát được tiến hai ô, và ăn chéo. Tới hàng cuối thì phong thành quân khác.',
+      'Đi vào ô có quân đối thủ là ăn quân đó. Không được đi nước khiến vua mình bị chiếu.',
+      'Nhập thành: vua đi hai ô về phía xe khi cả hai chưa đi, đường trống và vua không đi qua ô bị chiếu.'
+    ],
+    figure: <Grid label="Mã ở giữa bàn nhảy được tới tám ô quanh nó theo hình chữ L" draw={chess} rows={['.*.*.', '*...*', '..n..', '*...*', '.*.*.']}/>,
+    caption: 'Tám ô mã có thể nhảy tới.',
+    tips: ['Đưa mã và tượng ra sớm, chiếm bốn ô giữa bàn.', 'Trước khi đi, xem nước vừa rồi của đối thủ đang đe dọa quân nào.'],
+    score: 'Chỉ ván trong phòng online được xếp hạng. Ai cũng bắt đầu từ 1200 Elo; thắng người mạnh hơn thì được cộng nhiều hơn.',
+    play: [['co-vua-2d', 'Chơi bàn 2D'], ['co-vua-3d', 'Chơi bàn 3D']]
+  },
+  {
+    id: 'co-caro', name: 'Cờ caro', cover: 'caro', group: 'Board game', people: '1–2 người',
+    goal: 'Xếp được 5 quân liền nhau trước đối thủ, theo hàng ngang, dọc hoặc chéo.',
+    steps: [
+      'Bàn có 15 × 15 ô. X đi trước.',
+      'Hai bên thay phiên đặt một quân vào ô trống. Quân đã đặt không di chuyển nữa.',
+      'Có từ 5 quân liền nhau là thắng, kể cả khi bị chặn hai đầu.',
+      'Kín bàn mà chưa ai thắng thì hòa.'
+    ],
+    figure: <Grid label="Năm quân X liền nhau theo hàng ngang" draw={caro} rows={['.......', '..o.o..', '...o...', '.xxxxxo', '..o....', '.......']}/>,
+    caption: 'X thắng dù một đầu đã bị chặn.',
+    tips: ['Đối thủ có 3 quân liền mà hai đầu còn trống thì chặn ngay.', 'Tạo hai đường cùng lúc: đối thủ chỉ chặn được một.'],
+    score: 'Thắng 3 điểm, hòa 1 điểm.',
+    play: [['co-caro', 'Chơi ngay']]
+  },
+  {
+    id: 'ca-ngua', name: 'Cờ cá ngựa', cover: 'ludo2d', group: 'Board game', people: '2–4 người',
+    goal: 'Đưa tất cả ngựa của bạn đi hết một vòng bàn và vào chuồng trước các đối thủ.',
+    steps: [
+      'Tung xúc xắc. Ra 1 hoặc 6 thì được đưa một ngựa ra ô xuất phát.',
+      'Ngựa đi đúng số ô vừa tung và không nhảy qua được ngựa khác.',
+      'Dừng đúng ô có ngựa đối thủ là đá nó về nhà.',
+      'Tung ra 6 hoặc đá được ngựa thì tung thêm, tối đa hai lượt thưởng liền nhau.',
+      'Ngựa phải dừng đúng cửa chuồng, rồi tung tiếp để lên các bậc từ 1 đến 6.'
+    ],
+    figure: <div className="guide-dice"><Dice n={1}/><Dice n={6}/></div>,
+    caption: 'Hai mặt cho phép xuất quân.',
+    tips: ['Ngựa đã đi xa mà bị đá thì mất nhiều nhất, nên ưu tiên đưa vào chuồng.', 'Đừng dừng ngay trước mũi ngựa đối thủ trong tầm 6 ô.'],
+    score: 'Chỉ ván online được tính. Thắng ván có từ hai người được 3 điểm; thắng máy Dễ, Vừa, Khó được 1, 2, 3 điểm.',
+    play: [['ca-ngua-2d', 'Chơi bàn 2D'], ['ca-ngua-3d', 'Chơi bàn 3D']]
+  },
+  {
+    id: 'ban-tau', name: 'Bắn tàu', cover: 'ship', group: 'Board game', people: '1–2 người',
+    goal: 'Tìm và bắn chìm toàn bộ hạm đội của đối thủ trước khi tàu của bạn chìm hết.',
+    steps: [
+      'Xếp tàu lên bàn của bạn trong 60 giây. Bàn 10 × 10 có 5 tàu, bàn 8 × 8 có 4 tàu.',
+      'Mỗi lượt chọn một ô trên biển đối thủ để bắn.',
+      'Theo luật mặc định, bắn trúng thì được bắn tiếp, bắn trượt thì đổi lượt.',
+      'Trúng mọi ô của một tàu là tàu đó chìm. Hạ hết tàu là thắng.',
+      'Chế độ kỹ năng có thêm radar, khiên và bom, dùng bằng năng lượng nhận được khi bắn trúng.'
+    ],
+    figure: <Grid label="Một tàu bốn ô đã trúng hai phát, quanh đó có ba phát trượt" draw={sea} rows={['..m....', '.......', '.hhss..', '..m....', '.....m.']}/>,
+    caption: 'Đỏ là trúng, trắng là trượt.',
+    tips: ['Bắn cách ô như bàn cờ: tàu ngắn nhất dài 2 ô nên không lọt được.', 'Trúng một ô thì dò bốn ô kề bên để tìm hướng tàu.'],
+    score: 'Thắng người được 3 điểm; thắng máy Dễ, Vừa, Khó được 1, 3, 5 điểm. Chiến dịch chỉ cho sao và kinh nghiệm.',
+    play: [['ban-tau', 'Chơi ngay']]
+  },
+  {
+    id: 'noi-tu-viet', name: 'Nối từ tiếng Việt', cover: 'words', group: 'Từ vựng', people: '1–12 người',
+    goal: 'Nối từ hai tiếng liên tục và là người cuối cùng còn tim.',
+    steps: [
+      'Tiếng cuối của từ trước là tiếng đầu của từ tiếp theo.',
+      'Gõ cả từ hoặc chỉ gõ tiếng thứ hai. Từ phải có trong từ điển và chưa dùng trong ván.',
+      'Nhập sai thì được thử lại đến khi hết giờ. Hết giờ hoặc bỏ lượt thì mất một tim.',
+      'Nối đúng 5 từ liền nhau thì hồi một tim nếu đang thiếu.',
+      'Mỗi ván có một gợi ý 💡, một lần đổi từ 🎲 và một lần chặt đẹp ⚔️.'
+    ],
+    figure: <Links words={[['học ', 'sinh'], ['sinh ', 'nhật'], ['nhật ', 'ký']]}/>,
+    caption: 'Phần tô vàng là tiếng người sau phải nối.',
+    tips: ['Chặt đẹp: sau vòng đầu, ra từ không ai nối được nữa thì người kế tiếp mất một tim.', 'Từ khó nối tiếp được cộng thêm điểm trong ván.'],
+    score: 'Xếp theo số trận thắng, sau đó tới tổng số từ nối đúng.',
+    play: [['noi-tu-viet', 'Chơi ngay']]
+  },
+  {
+    id: 'noi-tu-anh', name: 'Nối từ tiếng Anh', cover: 'words', group: 'Từ vựng', people: '1–12 người',
+    goal: 'Nối từ tiếng Anh liên tục và là người cuối cùng còn tim.',
+    steps: [
+      'Chữ cái cuối của từ trước là chữ cái đầu của từ tiếp theo.',
+      'Từ dài 2–16 chữ cái, có trong từ điển và chưa dùng trong ván.',
+      'Nhập sai thì được thử lại đến khi hết giờ. Hết giờ hoặc bỏ lượt thì mất một tim.',
+      'Nối đúng 5 từ liền nhau thì hồi một tim nếu đang thiếu.',
+      'Mỗi ván có một gợi ý 💡 và một lần đổi từ 🎲.'
+    ],
+    figure: <Links words={[['no', 'w'], ['wome', 'n'], ['nebul', 'a']]}/>,
+    caption: 'Phần tô vàng là chữ người sau phải nối.',
+    tips: ['Từ từ 7 chữ cái trở lên hoặc từ hiếm được cộng thêm điểm trong ván.', 'Kết thúc bằng x, z, q để làm khó người sau.'],
+    score: 'Xếp theo số trận thắng, sau đó tới tổng số từ nối đúng.',
+    play: [['noi-tu', 'Chơi ngay']]
+  },
+  {
+    id: 'lat-anh', name: 'Lật ảnh', cover: 'memory', group: 'Trí nhớ', people: '1 người',
+    goal: 'Tìm đủ các cặp hình giống nhau với ít lượt lật nhất.',
+    steps: [
+      'Chọn số cặp hình, từ 4 đến 18 cặp.',
+      'Mỗi lượt lật hai thẻ. Giống nhau thì giữ nguyên, khác nhau thì úp lại.',
+      'Nhớ vị trí đã thấy và ghép hết các cặp để hoàn thành.'
+    ],
+    figure: <Cards/>,
+    caption: 'Hai thẻ giống nhau là một cặp.',
+    tips: ['Lật thẻ mới trước, thẻ đã nhớ sau: nếu trùng thì ghép được ngay.', 'Đi theo hàng để dễ nhớ vị trí.'],
+    score: 'Mỗi số cặp có kỷ lục riêng. Ít lượt hơn xếp trên, bằng lượt thì ai nhanh hơn xếp trên.',
+    play: [['lat-anh', 'Chơi ngay']]
+  }
+]

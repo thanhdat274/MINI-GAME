@@ -11,6 +11,7 @@ const ship = require('./ship')(db)
 const chain = require('./chain')(db)
 const chess = require('./chess')(db)
 const ludo = require('./ludo')(db)
+const hall = require('./hall')(db) // Đọc bảng của các trò ở trên.
 const port = Number(process.env.PORT || 3001)
 const server = http.createServer(async (req, res) => {
   const send = (data, status = 200) => {
@@ -26,6 +27,7 @@ const server = http.createServer(async (req, res) => {
       res.setHeader('Set-Cookie','cvGuest='+guest+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
     }
     if (req.url === '/me') return send({ name: member })
+    if (req.method === 'GET' && req.url.startsWith('/hall/')) return hall(req.url.slice(6),member,send,guest)
     const isMemory = req.url.startsWith('/memory/')
     const isCaro = req.url.startsWith('/caro/')
     const isShip = req.url.startsWith('/ship/')

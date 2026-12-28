@@ -28,6 +28,14 @@ Tạo thư mục riêng trong `frontend/src/games/` theo mẫu `memory/`. Compon
 
 Tên khách và kỷ lục lưu trên trình duyệt. Mỗi game nên dùng khóa riêng gồm tên game, loại người chơi, tên người chơi và mức độ.
 
+## Hướng dẫn chơi và bảng xếp hạng chung
+
+- `#/huong-dan` liệt kê các trò theo nhóm, `#/huong-dan/<trò>` là trang luật của từng trò. Nội dung nằm trong `frontend/src/hall/guides.jsx`; đổi luật một trò thì sửa cả ở đây.
+- `#/bang-xep-hang` có ba mục: Điểm (tuần này hoặc tất cả, Cờ vua dùng Elo ở mục tất cả), Cấp độ từng trò và Kỷ lục. Tuần mới bắt đầu lúc 0 giờ thứ Hai, giờ Việt Nam.
+- `backend/hall.js` chỉ đọc bảng kết quả của các trò, không lưu gì thêm. Ván hai người cùng máy không được tính. Mức kinh nghiệm nằm trong `frontend/src/hall/levels.mjs`.
+
+Kiểm thử bằng `node --test backend/hall.test.js`.
+
 ## Cờ caro
 
 Mở `#/co-caro`. X đi trước trên bàn 15 × 15, bên nào có ít nhất 5 quân liên tiếp theo hàng ngang, dọc hoặc chéo sẽ thắng, kể cả khi bị chặn hai đầu.

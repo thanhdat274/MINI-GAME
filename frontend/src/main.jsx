@@ -7,7 +7,10 @@ import BackToLibrary from './BackToLibrary'
 import Memory from './games/memory/Memory'
 import Caro from './games/caro/Caro'
 import Home, { padImage } from './Home'
+import Guide from './hall/Guide'
+import Leaderboard from './hall/Leaderboard'
 import './styles.css'
+import './hall/hall.css'
 
 const Chain = React.lazy(()=>import('./games/chain/Chain'))
 const Ship = React.lazy(()=>import('./games/ship/Ship'))
@@ -29,11 +32,18 @@ const games = new Map([
   ['#/co-vua-3d',[Chess3D,'Cờ vua 3D']]
 ])
 
+const pages = new Map([
+  ['huong-dan',[Guide,'Hướng dẫn chơi']],
+  ['bang-xep-hang',[Leaderboard,'Bảng xếp hạng']]
+])
+
 function App() {
   const [member, setMember] = useState()
   const [open, setOpen] = useState(false)
   const [route, setRoute] = useState(location.hash)
-  const [Game, title] = games.get(route.split('?')[0]) || [null,'Kho game']
+  const [, section, page] = route.split('?')[0].split('/')
+  const [Page, pageTitle] = pages.get(section) || []
+  const [Game, title] = games.get(route.split('?')[0]) || [null,pageTitle || 'Kho game']
   useEffect(() => {
     function navigate() {
       setRoute(location.hash)
@@ -53,6 +63,8 @@ function App() {
   return <>
     <header><nav>
       <a href="#/" id="logo"><img width="51" height="46" alt="" src={padImage}/> Chơi<span>Vui</span></a>
+      <div className="nav-links">{[...pages].map(([path,[,label]])=>
+        <a key={path} href={'#/'+path} aria-current={section===path ? 'page' : undefined}>{label}</a>)}</div>
       <button id="profile" aria-haspopup="dialog" onClick={() => setOpen(true)}>
         {member || guestName + ' · Đăng nhập'}
       </button>
@@ -62,7 +74,7 @@ function App() {
       <React.Suspense fallback={<main>Đang tải trò chơi…</main>}>
         <Game key={route+player.type + player.name} player={player}/>
       </React.Suspense>
-    </> : <Home key={player.type + player.name} player={player}/>}
+    </> : Page ? <Page key={section+player.type+player.name} page={page}/> : <Home key={player.type + player.name} player={player}/>}
     {open && <Account member={member} onChange={setMember} close={() => setOpen(false)}/>}
   </>
 }

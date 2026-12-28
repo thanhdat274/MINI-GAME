@@ -1,0 +1,160 @@
+import React, { useEffect, useState } from 'react'
+import { Cover } from './Guide'
+import { levelOf, XP } from './levels.mjs'
+
+const games = {
+  chess: { name: 'Cờ vua', cover: 'chess2d', path: 'co-vua-2d' },
+  caro: { name: 'Cờ caro', cover: 'caro', path: 'co-caro' },
+  ludo: { name: 'Cờ cá ngựa', cover: 'ludo2d', path: 'ca-ngua-2d' },
+  ship: { name: 'Bắn tàu', cover: 'ship', path: 'ban-tau' },
+  'chain-vi': { name: 'Nối từ tiếng Việt', cover: 'words', path: 'noi-tu-viet' },
+  'chain-en': { name: 'Nối từ tiếng Anh', cover: 'words', path: 'noi-tu' },
+  memory: { name: 'Lật ảnh', cover: 'memory', path: 'lat-anh' }
+}
+const tabs = [['', 'Điểm'], ['cap-do', 'Cấp độ'], ['ky-luc', 'Kỷ lục']]
+
+export default function Leaderboard({ page = '' }) {
+  const Tab = { 'cap-do': Levels, 'ky-luc': Records }[page] || Points
+  return <main className="hall">
+    <h1>Bảng xếp hạng</h1>
+    <nav className="hall-tabs" aria-label="Loại bảng xếp hạng">{tabs.map(([path, label]) =>
+      <a key={path} href={'#/bang-xep-hang' + (path && '/' + path)} aria-current={(page || '') === path ? 'page' : undefined}>{label}</a>)}</nav>
+    <Tab/>
+  </main>
+}
+
+function useHall(path) {
+  const [state, setState] = useState({})
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('/api/hall/' + path, { signal: controller.signal })
+      .then(res => res.ok ? res.json() : Promise.reject())
+      .then(data => { if (!controller.signal.aborted) setState({ path, data }) })
+      .catch(() => { if (!controller.signal.aborted) setState({ path, error: true }) })
+    return () => controller.abort()
+  }, [path, attempt])
+  const { data, error } = state.path === path ? state : {}
+  const notice = error
+    ? <p role="alert">Không tải được bảng xếp hạng. <button onClick={() => { setState({}); setAttempt(n => n + 1) }}>Thử lại</button></p>
+    : !data && <p role="status">Đang tải…</p>
+  return [data, notice]
+}
+
+// Khách mang tên con vật thì dùng luôn con vật đó.
+const animals = { Gấu: '🐻', Mèo: '🐱', Thỏ: '🐰', Cáo: '🦊' }
+const tints = ['#ffda50', '#c9baff', '#98edc9', '#ffb3c4', '#a9dcf7', '#ffc79c']
+function Avatar({ name }) {
+  const code = [...name].reduce((sum, letter) => sum + letter.codePointAt(0), 0)
+  return <i className="hall-avatar" aria-hidden="true" style={{ background: tints[code % tints.length] }}>
+    {animals[name.split(' ')[0]] || [...name][0].toUpperCase()}</i>
+}
+const Name = ({ row }) => <b className="hall-name" title={row.name}>{row.name}{!!row.mine && <em>Bạn</em>}</b>
+
+function Podium({ rows, value }) {
+  return <ol className="podium">{rows.slice(0, 3).map((row, i) => <li key={i} className={'step' + (i + 1) + (row.mine ? ' mine' : '')}>
+    <Avatar name={row.name}/>
+    <Name row={row}/>
+    <div><strong>{row.position}</strong>{value(row)}</div>
+  </li>)}</ol>
+}
+function Rows({ rows, value }) {
+  return <ol className="hall-rows">{rows.map((row, i) => <li key={i} className={row.mine ? 'mine' : ''}>
+    <strong>{row.position}</strong><Avatar name={row.name}/><Name row={row}/>{value(row)}
+  </li>)}</ol>
+}
+const Empty = ({ path, children }) => <div className="hall-empty"><p>{children}</p><a className="hall-button" href={'#/' + path}>Vào chơi</a></div>
+
+function Chips({ label, options, value, onChange }) {
+  return <div className="hall-chips" role="group" aria-label={label}>{options.map(([key, text]) =>
+    <button key={key} aria-pressed={key === value} onClick={() => onChange(key)}>{text}</button>)}</div>
+}
+
+function left(until) {
+  const hours = Math.max(1, Math.ceil((until - Date.now()) / 3600000))
+  return hours >= 24 ? `${Math.floor(hours / 24)} ngày ${hours % 24} giờ` : hours + ' giờ'
+}
+
+function Points() {
+  const [period, setPeriod] = useState('week')
+  const [data, notice] = useHall('points/' + period)
+  return <>
+    <div className="hall-bar">
+      <Chips label="Thời gian" value={period} onChange={setPeriod} options={[['week', 'Tuần này'], ['all', 'Tất cả']]}/>
+      {period === 'week' && data && <p>⏳ Còn {left(data.resetAt)}</p>}
+    </div>
+    {notice || <div className="hall-boards">{Object.keys(games).filter(key => key !== 'memory').map(key => {
+      const { unit, rows } = data.boards.find(b => b.board === key), { name, cover, path } = games[key]
+      const value = row => <data value={row.value} title={`${row.wins} thắng, ${row.losses} thua`}>{row.value}</data>
+      return <section key={key} className="hall-board">
+        <h2><Cover id={cover}/>{name}<small>{unit}</small></h2>
+        {rows.length ? <><Podium rows={rows} value={value}/><Rows rows={rows.slice(3)} value={value}/></>
+          : <Empty path={path}>{period === 'week' ? 'Tuần này chưa ai có điểm.' : 'Chưa ai có điểm.'}</Empty>}
+      </section>
+    })}</div>}
+    <p className="hall-note">Thắng máy cũng có điểm ở các trò có tính. Ván hai người trên cùng máy không tính vào đây. Cờ vua xếp theo Elo ở mục Tất cả và theo điểm phòng online trong tuần.</p>
+  </>
+}
+
+const fold = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s]/g, '').replaceAll('đ', 'd')
+
+function Levels() {
+  const [game, setGame] = useState('chess')
+  const [query, setQuery] = useState('')
+  const [rows, notice] = useHall('levels/' + game)
+  const found = Object.entries(games).filter(([, { name }]) => fold(name).includes(fold(query)))
+  const value = row => {
+    const { level, done, need } = levelOf(row.value)
+    return <><data value={level} className="hall-level">Cấp {level}</data>
+      <progress max={need} value={done} aria-label="Tiến độ lên cấp" title={`${done}/${need} kinh nghiệm`}/></>
+  }
+  return <>
+    <div className="hall-levels">
+      <aside>
+        <input type="search" placeholder="Tìm trò chơi..." aria-label="Tìm trò chơi" value={query} onChange={e => setQuery(e.target.value)}/>
+        <div className="hall-games">{found.map(([key, { name, cover }]) =>
+          <button key={key} aria-pressed={key === game} onClick={() => setGame(key)}><Cover id={cover}/>{name}</button>)}</div>
+        {!found.length && <p>Không tìm thấy trò này.</p>}
+      </aside>
+      <section className="hall-board">
+        <h2><Cover id={games[game].cover}/>{games[game].name}</h2>
+        {notice || (rows.length ? <><Podium rows={rows} value={value}/><Rows rows={rows.slice(3)} value={value}/></>
+          : <Empty path={games[game].path}>Chưa ai có kinh nghiệm ở trò này.</Empty>)}
+      </section>
+    </div>
+    <p className="hall-note">{game === 'memory' ? `Xong một bàn Lật ảnh được ${XP.pair} kinh nghiệm cho mỗi cặp hình.`
+      : `Mỗi ván thắng được ${XP.win} kinh nghiệm, hòa ${XP.draw}, thua ${XP.loss}. Cấp độ không bị giảm.${game === 'chess' ? ' Cờ vua chỉ tính ván trong phòng online.' : ''}`}</p>
+  </>
+}
+
+const clock = seconds => Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+const records = [
+  { key: 'streak', title: 'Chuỗi thắng dài nhất', unit: row => row.value + ' ván',
+    options: Object.entries(games).filter(([key]) => key !== 'memory').map(([key, { name }]) => [key, name.replace('Nối từ tiếng', 'Nối từ')]) },
+  { key: 'memory', title: 'Lật ảnh ít lượt nhất', cover: 'memory', path: 'lat-anh', unit: row => `${row.value} lượt, ${clock(row.detail)}`,
+    options: [4, 6, 8, 10, 12, 15, 18].map(n => [String(n), n + ' cặp']) },
+  { key: 'words', title: 'Nối nhiều từ nhất một ván', cover: 'words', path: 'noi-tu-viet', unit: row => row.value + ' từ', options: [['vi', 'Tiếng Việt'], ['en', 'Tiếng Anh']] },
+  { key: 'ship', title: 'Xạ thủ Bắn tàu', cover: 'ship', path: 'ban-tau', unit: (row, option) => option === 'combo' ? row.value + ' phát liền' : row.value + '% trúng',
+    options: [['combo', 'Combo dài nhất'], ['accuracy', 'Chính xác nhất']] },
+  { key: 'ludo', title: 'Đá nhiều ngựa nhất một ván', cover: 'ludo2d', path: 'ca-ngua-2d', unit: row => row.value + ' lần', options: [['kicks', '']] }
+]
+
+function Records() {
+  const [data, notice] = useHall('records')
+  return notice || <>
+    <div className="hall-boards">{records.map(({ key, ...record }) => <Record key={key} {...record} data={data[key]}/>)}</div>
+    <p className="hall-note">Mỗi người giữ một thành tích tốt nhất. Độ chính xác chỉ tính trận thắng có từ 10 phát bắn.</p>
+  </>
+}
+
+function Record({ title, cover, path, unit, options, data }) {
+  // Mở sẵn mục đầu tiên đã có người lập kỷ lục.
+  const [option, setOption] = useState(() => (options.find(([key]) => data[key].length) || options[0])[0])
+  const rows = data[option]
+  return <section className="hall-board">
+    <h2><Cover id={cover || games[option].cover}/>{title}</h2>
+    {options.length > 1 && <Chips label={title} options={options} value={option} onChange={setOption}/>}
+    {rows.length ? <Rows rows={rows} value={row => <data value={row.value}>{unit(row, option)}</data>}/>
+      : <Empty path={option === 'en' ? 'noi-tu' : path || games[option].path}>Chưa có kỷ lục. Bạn mở màn nhé!</Empty>}
+  </section>
+}

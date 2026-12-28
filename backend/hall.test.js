@@ -1,0 +1,85 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const { DatabaseSync } = require('node:sqlite')
+
+const now = Date.UTC(2026,0,7,5) // Thứ Tư
+const lastWeek = now-7*86400000
+
+function fixture() {
+  const db = new DatabaseSync(':memory:')
+  for (const game of ['memory','caro','ship','chain','chess','ludo']) require('./'+game)(db)
+  db.exec('CREATE TABLE IF NOT EXISTS chess_ratings(player TEXT PRIMARY KEY,name TEXT,rating INTEGER,wins INTEGER,losses INTEGER,draws INTEGER)')
+  const hall = require('./hall')(db,()=>now)
+  let n = 0
+  const add = (table,row) => {
+    const full = {game:'g'+n++,finished:now,...row}
+    full.name ??= full.player.split(':')[1]
+    db.prepare(`INSERT INTO ${table}(${Object.keys(full)}) VALUES(${Object.keys(full).map(()=>'?')})`).run(...Object.values(full))
+  }
+  const get = (path,member='An') => {
+    let reply
+    hall(path,member,(data,status=200)=>{reply = {data,status}},'g')
+    return reply
+  }
+  const board = (key,period='all',member) => get('points/'+period,member).data.boards.find(b=>b.board===key)
+  return {db,add,get,board}
+}
+
+test('points ignore same-device and campaign matches and split by week',()=>{
+  const {add,board,get} = fixture()
+  add('caro_scores',{player:'user:An',mode:'room',outcome:1})
+  add('caro_scores',{player:'user:An',mode:'local',outcome:1})
+  add('caro_scores',{player:'user:Binh',mode:'easy',outcome:1,finished:lastWeek})
+  add('caro_scores',{player:'user:Binh',mode:'easy',outcome:0,finished:lastWeek})
+  add('caro_scores',{player:'user:Chi',mode:'room',outcome:-1})
+  assert.deepEqual(board('caro').rows.map(r=>[r.name,r.value,r.position,r.mine]),[['Binh',4,1,0],['An',3,2,1]])
+  assert.deepEqual(board('caro','week').rows.map(r=>r.name),['An'])
+  assert.equal(get('points/week').data.resetAt,Date.UTC(2026,0,11,17))
+  const ship = {player:'user:An',won:1,points:0,shots:20,hits:10,combo:4}
+  add('ship_scores',{...ship,mode:'campaign'})
+  assert.equal(board('ship').rows.length,0)
+  assert.equal(get('levels/ship').data[0].value,30)
+  assert.equal(get('records').data.ship.combo.length,0)
+})
+
+test('ties share a position, the viewer is added below the top ten and the newest name is shown',()=>{
+  const {add,board} = fixture()
+  for (let i=0;i<12;i++) add('ludo_scores',{player:'user:P'+i,mode:'room',won:1,points:3,kicks:0,kicked:0,sixes:0,homes:4})
+  add('ludo_scores',{player:'guest:g',name:'Cũ',mode:'bot',won:1,points:1,kicks:0,kicked:0,sixes:0,homes:4,finished:lastWeek})
+  add('ludo_scores',{player:'guest:g',name:'Mới',mode:'bot',won:0,points:0,kicks:0,kicked:0,sixes:0,homes:0})
+  const rows = board('ludo','all',null).rows
+  assert.equal(rows.length,11)
+  assert.ok(rows.slice(0,10).every(r=>r.position===1))
+  assert.deepEqual([rows[10].name,rows[10].position,rows[10].mine,rows[10].guest],['Mới',13,1,1])
+})
+
+test('chess shows Elo overall and points within the week',()=>{
+  const {db,add,board} = fixture()
+  db.prepare('INSERT INTO chess_ratings VALUES(?,?,?,?,?,?)').run('user:An','An',1240,2,0,0)
+  add('chess_scores',{player:'user:An',outcome:1})
+  assert.deepEqual([board('chess').unit,board('chess').rows[0].value],['Elo',1240])
+  assert.deepEqual([board('chess','week').unit,board('chess','week').rows[0].value],['điểm',3])
+})
+
+test('records keep the best try of each player and the longest winning streak',()=>{
+  const {add,get} = fixture()
+  for (const [turns,seconds] of [[6,30],[5,40],[5,20]]) add('memory_results',{player:'user:An',size:4,turns,seconds})
+  add('memory_results',{player:'user:Binh',size:4,turns:5,seconds:25})
+  ;[1,1,-1,1,1,1,0,1].forEach((outcome,i)=>add('caro_scores',{player:'user:An',mode:'room',outcome,finished:now+i}))
+  add('caro_scores',{player:'user:Binh',mode:'room',outcome:1})
+  const {data} = get('records')
+  assert.deepEqual(data.memory[4].map(r=>[r.name,r.value,r.detail]),[['An',5,20],['Binh',5,25]])
+  assert.deepEqual(data.streak.caro.map(r=>[r.name,r.value]),[['An',3]])
+  assert.equal(get('levels/memory').data[0].value,24)
+})
+
+test('unknown boards are refused',()=>{
+  const {get} = fixture()
+  for (const path of ['points/year','levels/none','levels','records/x','','nope']) assert.equal(get(path).status,404)
+})
+
+test('level thresholds',()=>{
+  const {levelOf} = require('../frontend/src/hall/levels.mjs')
+  assert.deepEqual([0,49,50,149,150].map(xp=>levelOf(xp).level),[1,1,2,2,3])
+  assert.deepEqual(levelOf(70),{level:2,done:20,need:100})
+})
