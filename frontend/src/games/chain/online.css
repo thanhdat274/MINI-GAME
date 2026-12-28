@@ -1,23 +1,117 @@
-.chain button.chain-online{display:block;width:100%;background:#23504b;color:#aeffdd;border:1px solid #65cfa4;margin-bottom:14px}
-.online-scroll{flex:1;width:min(100%,540px);min-height:0;overflow:auto;align-content:center;padding:16px 14px 36px}
-.chain-card{border-radius:18px;border:2px solid #405869;background:#1c303e;padding:clamp(16px,4vw,30px);box-shadow:0 6px #0b151e}
-.chain-card small{color:#ffd273}
-.chain-card h2{font-size:28px;margin:10px 0;overflow-wrap:anywhere}
-.chain-card p,.online-scroll>p{color:#bed1df;font-size:14px}
-.online-scroll [role=alert]{text-align:center;color:#ffa3ad}
-.chain-card .chain-options{display:grid;grid-template-columns:1fr 1fr}
-.chain-card .gold-button{width:100%;margin:16px 0 4px;min-height:45px}
-.chain-card form{border-top:1px solid #425c70;padding-top:18px;margin-top:22px}
-.chain-card .entry-row{align-items:center;margin-top:12px}
-.chain-card input{min-width:0;width:0;margin:0;flex:1;letter-spacing:3px;cursor:text;font-size:16px}
-.chain-card .entry-row button{background:#316358;padding:12px}
-.chain-code{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0}
-.chain-code strong{font-size:clamp(25px,7vw,36px);letter-spacing:4px;color:#ffd273;user-select:all}
-.chain-code button{font-size:13px}
-.chain-card .end-row,.waiting-slot{background:#12232f;border-radius:10px;min-height:52px;padding:8px 12px;margin:8px 0}
-.chain-card .end-row strong,.online-chain .word-by strong{overflow-wrap:anywhere;min-width:0}
-.chain-card .end-row>b{font-size:12px;color:#ffd273;flex-shrink:0}
-.waiting-slot{display:grid;place-items:center;border:1px dashed #476277;color:#9db4c9;font-weight:normal}
-.online-chain .word-by b{white-space:nowrap}
-.online-chain .chain-bar h1{font-size:clamp(14px,4vw,21px)}
-.chain-card [role=status]{margin-bottom:0;text-align:center}
+.online-scroll{
+  width:100%;
+  padding:0 0 24px;
+}
+.chain-card{
+  border-radius:22px;
+  border:2.5px solid var(--border);
+  background:var(--surface);
+  color:var(--ink);
+  padding:clamp(18px,2.8vw,30px);
+  box-shadow:0 5px var(--shadow);
+}
+.chain-card small{
+  color:var(--brand-deep);
+  letter-spacing:1.5px;
+}
+.chain-card h2{
+  font-size:28px;
+  letter-spacing:-1px;
+  margin:8px 0 16px;
+  overflow-wrap:anywhere;
+}
+.chain-card p,.online-scroll>p{
+  color:var(--ink-muted);
+  font-size:14px;
+  margin:10px 0;
+}
+.online-scroll [role=alert]{
+  text-align:center;
+  color:#972443;
+  background:#ffe7eb;
+  border:2px solid #cd5671;
+  border-radius:14px;
+  padding:10px 14px;
+  margin:0 auto 14px;
+  font-weight:700;
+}
+.chain-card .gold-button{
+  width:100%;
+  margin:16px 0 4px;
+  min-height:46px;
+}
+.chain-card form{
+  margin:0;
+  padding:0;
+  border:0;
+}
+.chain-card .entry-row{
+  align-items:center;
+  margin-top:10px;
+}
+.chain-card input{
+  min-width:0;
+  width:0;
+  margin:0;
+  flex:1;
+  background:var(--surface-subtle);
+  border-radius:12px;
+  padding:12px;
+  letter-spacing:2px;
+  cursor:text;
+  font-size:16px;
+}
+.chain-card .entry-row button,.chain-card .add-bot{
+  background:#7444eb;
+  color:white;
+  padding:12px 14px;
+}
+.chain-code{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:14px 0;
+}
+.chain-code strong{
+  font-size:clamp(25px,7vw,36px);
+  letter-spacing:4px;
+  color:var(--brand-deep);
+  user-select:all;
+}
+.chain-code button{
+  font-size:13px;
+}
+.chain-card .end-row,.waiting-slot{
+  background:var(--surface);
+  border-radius:12px;
+  min-height:48px;
+  padding:8px 12px;
+  margin:8px 0;
+}
+.chain-card .end-row strong,.online-chain .word-by strong{
+  overflow-wrap:anywhere;
+  min-width:0;
+}
+.chain-card .end-row>b{
+  font-size:12px;
+  color:var(--brand-deep);
+  flex-shrink:0;
+}
+.waiting-slot{
+  display:grid;
+  place-items:center;
+  background:var(--surface-subtle);
+  border:1.5px dashed var(--border);
+  color:var(--ink-soft);
+  font-weight:normal;
+  font-size:14px;
+}
+.online-chain .word-by b{
+  white-space:nowrap;
+}
+.chain-card [role=status]{
+  margin-bottom:0;
+  text-align:center;
+}

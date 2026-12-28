@@ -49,8 +49,13 @@ const games = new Map([
   ['#/sudoku',[Sudoku,'Sudoku']]
 ])
 
-// Nối từ và Bắn tàu có thanh đầu trang riêng nên tự đặt nút Cách chơi.
-const guideOf = path => path.slice(2).replace(/-(2d|3d)$/, '')
+// Bắn tàu có thanh đầu trang riêng nên tự đặt nút Cách chơi.
+const guideOf = route => {
+  const [path, query = ''] = route.split('?')
+  const clean = path.slice(2).replace(/-(2d|3d)$/, '')
+  if (clean === 'noi-tu') return new URLSearchParams(query).get('lang') === 'vi' ? 'noi-tu-viet' : 'noi-tu-anh'
+  return clean
+}
 
 // Chỉ chặn các trò chưa có màn hình thiết lập riêng.
 const direct = new Set([Memory, Caro, Guess, Mandarin])
@@ -119,9 +124,9 @@ function App() {
       </div>
     </nav></header>
     {Game ? <>
-      {Game!==Chain && Game!==Ship && <div className="back"><BackToLibrary/>{guideOf(route.split('?')[0]) && <HowToPlay id={guideOf(route.split('?')[0])}/>}</div>}
+      {Game!==Ship && <div className="back"><BackToLibrary/>{guideOf(route) && <HowToPlay id={guideOf(route)}/>}</div>}
       <React.Suspense fallback={<main>Đang tải trò chơi…</main>}>
-        <GameEntry key={route+player.type + player.name} Game={Game} route={route} player={player}/>
+        <GameEntry key={(Game===Chain ? 'chain' : route)+player.type + player.name} Game={Game} route={route} player={player}/>
       </React.Suspense>
     </> : Page ? <React.Suspense fallback={<main>Đang tải…</main>}><Page key={section+player.type+player.name} page={page}/></React.Suspense> : <Home key={player.type + player.name} player={player}/>}
     <Pulse key={player.type + player.name + 'pulse'} section={section}/>

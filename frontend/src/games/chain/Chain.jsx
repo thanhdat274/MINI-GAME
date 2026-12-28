@@ -7,7 +7,7 @@ import viText from '../words/words.txt?raw'
 import common from './common.json'
 import url from './dictionary.txt?url'
 import SoundButton from '../../SoundButton'
-import HowToPlay from '../../hall/HowToPlay'
+import BackToLibrary from '../../BackToLibrary'
 import useGameSounds from '../../useGameSounds'
 import matchTone from '../memory/audio/match.mp3'
 import miss from '../memory/audio/miss.mp3'
@@ -102,6 +102,7 @@ function Summary({game,replay,exit,payload}) {
     <SaveResult payload={payload}/>
     <button className="gold-button" onClick={replay}>↻ Chơi lại</button>
     <button onClick={exit}>Đổi chế độ</button>
+    <BackToLibrary/>
   </dialog>
 }
 
@@ -149,6 +150,14 @@ export default function Chain({player}) {
   const events=game?.events || (vi ? sampleVi : sampleEn)
 
   useEffect(()=>{
+    const [p, q = ''] = location.hash.split('?')
+    const sp = new URLSearchParams(q)
+    const nextLang = p === '#/noi-tu-viet' || sp.get('lang') === 'vi' ? 'vi' : 'en'
+    if (!game) setLang(nextLang)
+    if (sp.get('room') || sp.has('lang')) setOnline(true)
+  },[location.hash])
+
+  useEffect(()=>{
     if (cached) return
     fetch(url).then(r=>{
       if (!r.ok) throw new Error()
@@ -164,6 +173,8 @@ export default function Chain({player}) {
     setLang(nextLang)
     setError('')
     setDraft('')
+    history.replaceState(null, '', nextLang === 'vi' ? '#/noi-tu-viet' : '#/noi-tu')
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
   }
 
   function change(next) {
@@ -305,88 +316,94 @@ export default function Chain({player}) {
     invite={invite} language={params.get('lang')==='vi' ? 'vi' : lang}
     exit={()=>{setOnline(false);if(params.size) location.hash='#/noi-tu'}}/>
 
-  return <main className="chain">
-    <div className="chain-bar">
-      <a href="#/" aria-label="Về kho trò chơi">← Kho game</a>
-      <h1>Nối từ <span>{vi ? 'VI' : 'EN'}</span></h1>
-      {!game && <div className="lang-switch" role="group" aria-label="Ngôn ngữ chơi">
-        <button type="button" aria-pressed={!vi} onClick={()=>switchLang('en')}>EN</button>
-        <button type="button" aria-pressed={vi} onClick={()=>switchLang('vi')}>VI</button>
-      </div>}
-      <HowToPlay small id={vi ? 'noi-tu-viet' : 'noi-tu-anh'}/>
-      <SoundButton sound={sound}/>
-      {game && <button type="button" onClick={()=>{if(window.confirm('Rời ván hiện tại?')){sound.stop();setGame(null)}}}>Rời ván</button>}
+  return <main className="chain" onClickCapture={sound.enabled ? sound.prepare : undefined}>
+    <div className="chain-head">
+      <div className="chain-title-block">
+        <small>✦ TỪ VỰNG · 1–12 NGƯỜI</small>
+        <h1>Nối từ <span>{vi ? 'VI' : 'EN'}</span></h1>
+      </div>
+      <div className="chain-head-actions">
+        {!game && <div className="lang-switch" role="group" aria-label="Ngôn ngữ chơi">
+          <button type="button" aria-pressed={!vi} onClick={()=>switchLang('en')}>🇬🇧 English</button>
+          <button type="button" aria-pressed={vi} onClick={()=>switchLang('vi')}>🇻🇳 Tiếng Việt</button>
+        </div>}
+        <SoundButton sound={sound}/>
+        {game && <button type="button" onClick={()=>{if(window.confirm('Rời ván hiện tại?')){sound.stop();setGame(null)}}}>Rời ván</button>}
+      </div>
     </div>
-    <div className="word-seats" style={{'--count':count}}>
-      {players.map((p,i)=><div key={i} style={tint(i)} className={'word-seat'+(!p.lives?' out':'')+(game && i===seat?' playing':'')}>
-        <Avatar seat={i}/>
-        <div><strong>{p.name}{p.streak >= 2 && <em className="streak-pill">🔥x{p.streak}</em>}</strong><div>{p.lives ? <>{p.score} từ <span>{'♥'.repeat(p.lives)}</span>{'♡'.repeat(Math.max(0,(p.maxLives ?? startLives)-p.lives))}</> : 'Rời ván'}</div></div>
-      </div>)}
+    <div className="chain-modes" role="group" aria-label="Chế độ chơi">
+      <button type="button" aria-pressed={!local} disabled={!!game} onClick={()=>setLocal(false)}>Đấu máy</button>
+      <button type="button" aria-pressed={local} disabled={!!game} onClick={()=>setLocal(true)}>Cùng máy</button>
+      <button type="button" aria-pressed={false} disabled={!!game} onClick={()=>setOnline(true)}>Phòng online</button>
     </div>
-    <div ref={feed} className="word-feed" role="log" aria-label="Lịch sử nối từ">
-      {!game && <p className="chain-example">{vi ? 'VÍ DỤ · NỐI TIẾNG CUỐI' : 'VÍ DỤ · NỐI CHỮ CÁI CUỐI'}</p>}
-      {events.map((event,i)=><Message event={event} players={players} lexicon={lexicon} vi={vi} key={i} latest={i===events.length-1}/>)}
-      {active && !local && speech(game) && <BotSay {...speech(game)}/>}
-      {active && <div className={'word-message live'+(seat===0?' own':'')} style={tint(seat)}>
-        <Avatar seat={seat}/>
-        <div className="word-bubble">
-          <div className="word-by"><strong>{current.label}</strong><b>⌛ {Math.ceil(ms/1000)}s</b></div>
-          {vi ? <div className="vi-phrase">{prompt} <span>{draft || '…'}</span></div> :
-            <Tiles word={draft || prompt} highlight={!draft}/>}
-          <div className="chain-time"><i style={{width:(ms/(turnSec*10))+'%',background:ms<5000?'#c92e52':ms<8000?'#e69500':'#7444eb'}}/></div>
+    <section className="chain-panel" aria-label="Bàn chơi Nối từ">
+      <div className="word-seats" style={{'--count':count}}>
+        {players.map((p,i)=><div key={i} style={tint(i)} className={'word-seat'+(!p.lives?' out':'')+(game && i===seat?' playing':'')}>
+          <Avatar seat={i}/>
+          <div><strong>{p.name}{p.streak >= 2 && <em className="streak-pill">🔥x{p.streak}</em>}</strong><div>{p.lives ? <>{p.score} từ <span>{'♥'.repeat(p.lives)}</span>{'♡'.repeat(Math.max(0,(p.maxLives ?? startLives)-p.lives))}</> : 'Rời ván'}</div></div>
+        </div>)}
+      </div>
+      <div ref={feed} className="word-feed" role="log" aria-label="Lịch sử nối từ">
+        {!game && <p className="chain-example">{vi ? 'VÍ DỤ · NỐI TIẾNG CUỐI' : 'VÍ DỤ · NỐI CHỮ CÁI CUỐI'}</p>}
+        {events.map((event,i)=><Message event={event} players={players} lexicon={lexicon} vi={vi} key={i} latest={i===events.length-1}/>)}
+        {active && !local && speech(game) && <BotSay {...speech(game)}/>}
+        {active && <div className={'word-message live'+(seat===0?' own':'')} style={tint(seat)}>
+          <Avatar seat={seat}/>
+          <div className="word-bubble">
+            <div className="word-by"><strong>{current.label}</strong><b>⌛ {Math.ceil(ms/1000)}s</b></div>
+            {vi ? <div className="vi-phrase">{prompt} <span>{draft || '…'}</span></div> :
+              <Tiles word={draft || prompt} highlight={!draft}/>}
+            <div className="chain-time"><i style={{width:(ms/(turnSec*10))+'%',background:ms<5000?'#c92e52':ms<8000?'#e69500':'#7444eb'}}/></div>
+          </div>
+        </div>}
+      </div>
+      {!game ? <div className="chain-setup">
+        <div className="chain-options">
+          <label>Số người<select value={count} onChange={e=>setCount(+e.target.value)}>
+            {[2,3,4,5,6,8].map(n=><option key={n} value={n}>{n} người</option>)}
+          </select></label>
+          <label>Mỗi lượt<select value={limit} onChange={e=>setLimit(+e.target.value)}>
+            {[10,15,30,60].map(n=><option key={n} value={n}>{n} giây</option>)}
+          </select></label>
+          {!local && <label>Độ khó<select value={difficulty} onChange={e=>setDifficulty(e.target.value)}>
+            <option value="easy">Dễ</option>
+            <option value="normal">Vừa</option>
+            <option value="hard">Khó</option>
+          </select></label>}
+          <button type="button" className="gold-button" onClick={start}>▶ Bắt đầu chơi</button>
         </div>
-      </div>}
-    </div>
-    {!game ? <div className="chain-setup">
-      <div className="chain-shortcuts">
-        <button type="button" className="chain-online" onClick={()=>setOnline(true)}>Phòng online · Tạo / nhập mã</button>
-        <Ranking language={lang}/>
-      </div>
-      <div className="chain-options">
-        <label>Chế độ<select value={local?'local':'cpu'} onChange={e=>setLocal(e.target.value==='local')}>
-          <option value="cpu">Đấu máy</option><option value="local">Cùng máy</option>
-        </select></label>
-        <label>Số người<select value={count} onChange={e=>setCount(+e.target.value)}>
-          {[2,3,4,5,6,8].map(n=><option key={n} value={n}>{n} người</option>)}
-        </select></label>
-        <label>Mỗi lượt<select value={limit} onChange={e=>setLimit(+e.target.value)}>
-          {[10,15,30,60].map(n=><option key={n} value={n}>{n} giây</option>)}
-        </select></label>
-        {!local && <label>Độ khó<select value={difficulty} onChange={e=>setDifficulty(e.target.value)}>
-          <option value="easy">Dễ</option>
-          <option value="normal">Vừa</option>
-          <option value="hard">Khó</option>
-        </select></label>}
-        <button type="button" className="gold-button" onClick={start}>▶ Bắt đầu</button>
-      </div>
-      <div className="chain-toggles">
-        <label className="chain-toggle"><input type="checkbox" checked={speedUp} onChange={e=>setSpeedUp(e.target.checked)}/><span>⚡ Tăng tốc</span></label>
-        <label className="chain-toggle"><input type="checkbox" checked={survival} onChange={e=>setSurvival(e.target.checked)}/><span>💀 Sinh tồn (1 tim)</span></label>
-      </div>
-      {local && <div className="chain-guests">{guests.slice(0,count-1).map((value,i)=>
-        <input key={i} aria-label={'Tên người '+(i+2)} placeholder={'Người '+(i+2)} value={value} maxLength={20}
-          onChange={e=>{setError('');setGuests(guests.map((v,j)=>i===j?e.target.value:v))}}/>)}</div>}
-      {local && error && <p role="alert">{error}</p>}
-      <p>{vi ? 'Nối tiếng cuối thành từ 2 tiếng có nghĩa, không lặp từ.' : 'Không lặp từ.'} Hết giờ hoặc bỏ lượt mất 1 tim. Người cuối cùng còn tim sẽ thắng.{vi && ' ⚔️ Chặt đẹp: sau vòng đầu, ra từ khiến người sau hết đường nối thì họ mất 1 tim, bạn được +3 điểm (1 lần/ván).'}</p>
-      <details><summary>{(vi ? viDict.words.size : lexicon?.words.size || 0).toLocaleString('vi-VN')} từ · Nguồn từ điển</summary>
-        <p>{vi ? 'Từ điển tiếng Việt 2 tiếng lọc từ VNTK (MIT), thêm từ đời thường, chuẩn hóa dấu thanh.' : 'Trích nghĩa ngắn từ tratu-core 2.2.0 (Hieu Dong, ISC), có bổ sung và hiệu chỉnh. Một số từ có thể thiếu hoặc có nhiều nghĩa.'}</p>
-      </details>
-    </div> : active && <form className="chain-entry" onSubmit={submit}>
-      {speedNotice && <div className="speed-banner" role="status">{speedNotice}</div>}
-      <div role="status">{current.bot ? current.name+' đang nghĩ…' : error || hint || (vi ? current.label+' · Nối sau tiếng “'+prompt+'”' : current.label+' · Nhập từ bắt đầu bằng '+prompt.toUpperCase())}
-        {!current.bot && error && missing && <ReportWord key={missing} language={lang} word={missing}/>}</div>
-      <div className="entry-row">
-        <input ref={input} className={(vi ? 'vi-input' : '') + (shake ? ' shake' : '')} onAnimationEnd={()=>setShake(false)} aria-label={vi ? 'Tiếng nối tiếp' : 'Từ tiếng Anh'}
-          placeholder={vi ? prompt+' …' : prompt.toUpperCase()+'…'} value={draft} maxLength={vi ? 28 : 16}
-          autoComplete="off" autoCapitalize="off" spellCheck={false} disabled={current.bot}
-          onChange={e=>{setDraft(vi ? e.target.value : e.target.value.trim());setError('');setMissing('')}}/>
-        <button className="gold-button" disabled={current.bot || !draft.trim()}>Gửi ↑</button>
-        <button type="button" className="power-btn" title="Gợi ý (1 lần/ván)" disabled={current.bot || !current.hints || !!hint} onClick={useHint}>💡 {current.hints ?? 0}</button>
-        <button type="button" className="power-btn" title="Đổi từ không mất tim (1 lần/ván)" disabled={current.bot || !current.rerolls} onClick={useReroll}>🎲 {current.rerolls ?? 0}</button>
-        {vi && <span className={'chop-chip'+(canChop(game) ? '' : ' off')} title="Chặt đẹp: ra từ không thể nối tiếp (mở sau vòng đầu)">⚔️ {current.chops ?? 0}</span>}
-        <button type="button" disabled={current.bot} onClick={()=>move(null,'Bỏ lượt')}>Bỏ lượt</button>
-      </div>
-    </form>}
+        <div className="chain-meta-bar">
+          <div className="chain-toggles">
+            <label className="chain-toggle"><input type="checkbox" checked={speedUp} onChange={e=>setSpeedUp(e.target.checked)}/><span>⚡ Tăng tốc</span></label>
+            <label className="chain-toggle"><input type="checkbox" checked={survival} onChange={e=>setSurvival(e.target.checked)}/><span>💀 Sinh tồn (1 tim)</span></label>
+          </div>
+          <Ranking language={lang}/>
+        </div>
+        {local && <div className="chain-guests">{guests.slice(0,count-1).map((value,i)=>
+          <input key={i} aria-label={'Tên người '+(i+2)} placeholder={'Người '+(i+2)} value={value} maxLength={20}
+            onChange={e=>{setError('');setGuests(guests.map((v,j)=>i===j?e.target.value:v))}}/>)}</div>}
+        {local && error && <p role="alert">{error}</p>}
+        <p>{vi ? 'Nối tiếng cuối thành từ 2 tiếng có nghĩa, không lặp từ.' : 'Nối chữ cái cuối thành từ tiếng Anh hợp lệ, không lặp từ.'} Hết giờ hoặc bỏ lượt mất 1 tim. Người cuối cùng còn tim sẽ thắng.{vi && ' ⚔️ Chặt đẹp: sau vòng đầu, ra từ khiến người sau hết đường nối thì họ mất 1 tim, bạn được +3 điểm (1 lần/ván).'}</p>
+        <details><summary>{(vi ? viDict.words.size : lexicon?.words.size || 0).toLocaleString('vi-VN')} từ · Nguồn từ điển</summary>
+          <p>{vi ? 'Từ điển tiếng Việt 2 tiếng lọc từ VNTK (MIT), thêm từ đời thường, chuẩn hóa dấu thanh.' : 'Trích nghĩa ngắn từ tratu-core 2.2.0 (Hieu Dong, ISC), có bổ sung và hiệu chỉnh. Một số từ có thể thiếu hoặc có nhiều nghĩa.'}</p>
+        </details>
+      </div> : active && <form className="chain-entry" onSubmit={submit}>
+        {speedNotice && <div className="speed-banner" role="status">{speedNotice}</div>}
+        <div role="status">{current.bot ? current.name+' đang nghĩ…' : error || hint || (vi ? current.label+' · Nối sau tiếng “'+prompt+'”' : current.label+' · Nhập từ bắt đầu bằng '+prompt.toUpperCase())}
+          {!current.bot && error && missing && <ReportWord key={missing} language={lang} word={missing}/>}</div>
+        <div className="entry-row">
+          <input ref={input} className={(vi ? 'vi-input' : '') + (shake ? ' shake' : '')} onAnimationEnd={()=>setShake(false)} aria-label={vi ? 'Tiếng nối tiếp' : 'Từ tiếng Anh'}
+            placeholder={vi ? prompt+' …' : prompt.toUpperCase()+'…'} value={draft} maxLength={vi ? 28 : 16}
+            autoComplete="off" autoCapitalize="off" spellCheck={false} disabled={current.bot}
+            onChange={e=>{setDraft(vi ? e.target.value : e.target.value.trim());setError('');setMissing('')}}/>
+          <button className="gold-button" disabled={current.bot || !draft.trim()}>Gửi ↑</button>
+          <button type="button" className="power-btn" title="Gợi ý (1 lần/ván)" disabled={current.bot || !current.hints || !!hint} onClick={useHint}>💡 {current.hints ?? 0}</button>
+          <button type="button" className="power-btn" title="Đổi từ không mất tim (1 lần/ván)" disabled={current.bot || !current.rerolls} onClick={useReroll}>🎲 {current.rerolls ?? 0}</button>
+          {vi && <span className={'chop-chip'+(canChop(game) ? '' : ' off')} title="Chặt đẹp: ra từ không thể nối tiếp (mở sau vòng đầu)">⚔️ {current.chops ?? 0}</span>}
+          <button type="button" disabled={current.bot} onClick={()=>move(null,'Bỏ lượt')}>Bỏ lượt</button>
+        </div>
+      </form>}
+    </section>
     {game && !active && <Summary game={game} replay={start} exit={()=>{sound.stop();setGame(null)}}
       payload={{...player,seed,language:lang,mode:local?'local':'cpu',names:players.map(p=>p.name),lives:startLives,
         words:events.filter(e=>!e.chopped).map(e=>e.rerolledBy != null ? '~'+e.word : e.word || null)}}/>}
