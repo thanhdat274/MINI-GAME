@@ -1,5 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
+const password = require('node:crypto').randomUUID() // Mật khẩu thử, sinh mới mỗi lần chạy.
 const http = require('node:http')
 const { generateKeyPairSync, sign } = require('node:crypto')
 const { DatabaseSync } = require('node:sqlite')
@@ -49,7 +50,7 @@ test('đăng nhập bằng Google', async t => {
     assert.deepEqual([reply.status, reply.cookie], [401, undefined])
   }
 
-  await post('/register', { name: 'Có Chủ', password: 'mat-khau-thu' })
+  await post('/register', { name: 'Có Chủ', password })
   const first = await google(token())
   assert.deepEqual([first.status, first.needName, first.suggest, first.cookie], [200, true, 'Đạt', undefined])
   assert.equal((await google(token(), 'ab')).status, 400)
@@ -63,12 +64,12 @@ test('đăng nhập bằng Google', async t => {
   assert.equal((await google(token({ sub: '222' }), 'đạt google')).status, 409)
 
   // Mật khẩu không mở được và không chiếm được tài khoản Google.
-  assert.equal((await post('/login', { name: 'Đạt Google', password: 'mat-khau-thu' })).status, 401)
-  assert.equal((await post('/register', { name: 'Đạt Google', password: 'mat-khau-thu' })).status, 409)
-  assert.equal((await post('/login', { name: 'Có Chủ', password: 'mat-khau-thu' })).status, 200)
+  assert.equal((await post('/login', { name: 'Đạt Google', password })).status, 401)
+  assert.equal((await post('/register', { name: 'Đạt Google', password })).status, 409)
+  assert.equal((await post('/login', { name: 'Có Chủ', password })).status, 200)
 
   // Liên kết Google vào tài khoản mật khẩu.
-  const { cookie } = await post('/login', { name: 'Có Chủ', password: 'mat-khau-thu' })
+  const { cookie } = await post('/login', { name: 'Có Chủ', password })
   const info = async cookie => (await fetch(base + '/google', { headers: { cookie } })).json()
   const link = (credential, name = 'Có Chủ', as = cookie) => post('/google/link', { credential, name }, as)
   assert.deepEqual(await info(cookie), { clientId: 'app-cua-minh', linked: false, password: true })
@@ -82,7 +83,7 @@ test('đăng nhập bằng Google', async t => {
   assert.equal((await link(token({ sub: '333' }))).status, 200)
   assert.equal((await link(token({ sub: '444' }))).status, 409)
   assert.equal((await google(token({ sub: '333' }))).name, 'Có Chủ')
-  assert.equal((await post('/login', { name: 'Có Chủ', password: 'mat-khau-thu' })).status, 200)
+  assert.equal((await post('/login', { name: 'Có Chủ', password })).status, 200)
 
   // Hủy liên kết: chỉ khi còn mật khẩu để vào lại.
   assert.equal((await post('/google/unlink', { name: 'Có Chủ' })).status, 401)

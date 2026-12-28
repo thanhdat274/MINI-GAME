@@ -1,7 +1,9 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+
+const password = randomUUID() // Mật khẩu thử, sinh mới mỗi lần chạy.
 
 process.env.DB_PATH = ':memory:'
 process.env.TRUST_PROXY = '1'
@@ -41,7 +43,7 @@ test('cookie có Secure qua HTTPS, phiên còn sau khi đọc lại, chặn th�
   const guest = await fetch(base + '/api/me', { headers: https })
   assert.match(guest.headers.get('set-cookie'), /; Secure$/)
   assert.doesNotMatch((await fetch(base + '/api/me')).headers.get('set-cookie'), /Secure/)
-  const made = await post('register', { name: 'Thử nghiệm', password: 'mat-khau-thu' }, https)
+  const made = await post('register', { name: 'Thử nghiệm', password }, https)
   assert.equal(made.status, 200)
   const cookie = made.headers.get('set-cookie').split(';')[0]
   assert.equal((await (await fetch(base + '/api/me', { headers: { cookie } })).json()).name, 'Thử nghiệm')

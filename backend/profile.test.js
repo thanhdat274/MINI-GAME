@@ -1,5 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
+const password = require('node:crypto').randomUUID() // Mật khẩu thử, sinh mới mỗi lần chạy.
 const http = require('node:http')
 const { DatabaseSync } = require('node:sqlite')
 
@@ -14,7 +15,7 @@ async function setup(t) {
     return { status: res.status, cookie: res.headers.get('set-cookie')?.split(';')[0], ...await res.json() }
   }
   const join = async name => {
-    const { cookie } = await post('/register', { name, password: 'mat-khau-1' })
+    const { cookie } = await post('/register', { name, password })
     return (path, body) => post(path, { name, type: 'user', ...body }, cookie)
   }
   const me = async cookie => (await fetch(base + '/me', { headers: { cookie } })).json()
@@ -31,7 +32,7 @@ test('đổi tên hiển thị: giữ điểm, đổi tên ở phòng và bảng
   assert.deepEqual(db.prepare('SELECT name FROM tug_scores ORDER BY name').all().map(r => r.name), ['Khách', 'Sóc Nâu'])
   const { code } = await an('/caro/create', { open: true })
   assert.match(db.prepare('SELECT state FROM caro_rooms WHERE code=?').get(code).state, /"Sóc Nâu"/)
-  const { cookie } = await post('/login', { name: 'An Nam', password: 'mat-khau-1' })
+  const { cookie } = await post('/login', { name: 'An Nam', password })
   assert.ok(cookie) // Vẫn đăng nhập bằng tên cũ.
   const back = await an('/profile/save', save('An Nam'))
   assert.equal(back.name, 'An Nam')
@@ -43,7 +44,7 @@ test('không lấy được tên của người khác', async t => {
   assert.equal((await an('/profile/save', save('BO BO'))).status, 409)
   assert.equal((await an('/profile/save', save('Sóc Nâu'))).status, 200)
   assert.equal((await bo('/profile/save', save('sóc nâu'))).status, 409)
-  assert.equal((await post('/register', { name: 'SÓC NÂU', password: 'mat-khau-1' })).status, 409)
+  assert.equal((await post('/register', { name: 'SÓC NÂU', password })).status, 409)
   for (const bad of [save('ab'), save('a'.repeat(21)), save('An\u200bNam'), save('Tên Mới', { avatar: '99-1' }), save('Tên Mới', { bio: 'a'.repeat(121) })])
     assert.equal((await an('/profile/save', bad)).status, 400)
   // Tên hiển thị do trình duyệt tự gửi bị bỏ qua.
