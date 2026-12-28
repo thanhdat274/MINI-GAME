@@ -104,7 +104,7 @@ test('Vẽ và Từ cấm chỉ gửi đáp án cho người mô tả',()=>{
     const {call,state,pass}=setup(mode,3)
     assert.equal(call('state',1).card,undefined)
     call('play',0,mode==='paint'?[0,-1,2]:state.card[1],{},400)
-    call('play',0,mode==='paint'?[0,21,400]:'thứ rất quen thuộc')
+    call('play',0,mode==='paint'?[0,21,400]:'zzz')
     assert.ok(call('state',1).shared)
     const next=call('play',1,state.card[0])
     assert.deepEqual(next.points,[1,1,0])
