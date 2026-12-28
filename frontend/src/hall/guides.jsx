@@ -54,6 +54,13 @@ const Marks = () => <svg viewBox="-2 -2 200 100" role="img" aria-label="Đoán S
     <text x="22" y="33" textAnchor="middle" fontSize="28" fontWeight="700" fill={ink}>{c}</text></g>))}
 </svg>
 
+const Sowing = () => <svg viewBox="-2 -2 254 64" role="img" aria-label="Rải hết quân ở ô thứ hai, ô kế tiếp trống, ăn 4 dân ở ô sau đó">
+  {[['', '1'], ['', '2'], ['trống', ''], ['ăn', '4'], ['', '3']].map(([note, n], i) => <g key={i} transform={`translate(${i * 50} 0)`}>
+    <rect width="50" height="60" fill={note === 'ăn' ? '#83edbd' : '#f0c3a0'} stroke={ink} strokeWidth="2.5"/>
+    <text x="25" y={note ? 28 : 38} textAnchor="middle" fontSize="22" fontWeight="700" fill={ink}>{n}</text>
+    <text x="25" y={n ? 49 : 36} textAnchor="middle" fontSize="13" fill={ink}>{note}</text></g>)}
+</svg>
+
 export const groups = ['Board game', 'Từ vựng', 'Trí nhớ']
 
 export const guides = [
@@ -101,6 +108,28 @@ export const guides = [
     tips: ['Đối thủ có 3 quân liền mà hai đầu còn trống thì chặn ngay.', 'Tạo hai đường cùng lúc: đối thủ chỉ chặn được một.'],
     score: 'Thắng 3 điểm, hòa 1 điểm.',
     play: [['co-caro', 'Chơi ngay']]
+  },
+  {
+    id: 'o-an-quan', name: 'Ô ăn quan', cover: 'mandarin', group: 'Board game', people: '1–2 người',
+    goal: 'Ăn được nhiều điểm hơn đối thủ. Mỗi dân 1 điểm, mỗi quan 10 điểm.',
+    steps: [
+      'Bàn có hai ô quan ở hai đầu và 10 ô dân. Mỗi ô dân có 5 dân; hàng dưới là của bạn.',
+      'Tới lượt, chọn một ô có dân trên hàng mình rồi rải sang trái hoặc phải, mỗi ô một dân.',
+      'Rải hết mà ô kế tiếp là ô dân có quân thì bốc lên rải tiếp.',
+      'Ô kế tiếp trống, ô sau nữa có quân thì ăn hết ô đó. Cứ cách một ô trống như vậy thì được ăn tiếp.',
+      'Gặp ô quan còn quân, hoặc hai ô trống liền nhau, thì hết lượt.',
+      'Khi hai ô quan đều bị ăn hết là tàn ván. Dân còn trên hàng nào thuộc về người giữ hàng đó.'
+    ],
+    figure: <Sowing/>,
+    caption: 'Rải tới ô thứ hai là hết, cách một ô trống thì ăn 4 dân.',
+    extras: [{ title: 'Trường hợp riêng', items: [
+      ['Hết dân trên hàng nhà', 'phải bỏ 5 dân đã ăn ra rải lại mỗi ô một dân. Không đủ thì vay, bị trừ vào điểm.'],
+      ['Quan non', 'ô còn quan mà có dưới 5 dân thì chưa được ăn. Tắt được bằng ô Cấm ăn quan non.'],
+      ['Ván quá dài', 'sau 200 lượt thì dừng lại tính điểm.']
+    ] }],
+    tips: ['Đếm trước xem viên cuối rơi vào đâu: cần một ô trống ngay sau nó.', 'Đừng để ô đông dân của bạn nằm sau một ô trống.'],
+    score: 'Ai nhiều điểm hơn khi tàn ván thì thắng. Bảng xếp hạng chỉ tính ván trong phòng online: thắng 3 điểm, hòa 1. Rời phòng giữa ván hoặc để đối thủ chờ quá 2 phút rồi họ nhận thắng thì tính là thua.',
+    play: [['o-an-quan', 'Chơi ngay']]
   },
   {
     id: 'ca-ngua', name: 'Cờ cá ngựa', cover: 'ludo2d', group: 'Board game', people: '2–4 người',

@@ -10,6 +10,7 @@ const ship = require('./ship')(db)
 const chain = require('./chain')(db)
 const chess = require('./chess')(db)
 const ludo = require('./ludo')(db)
+const mandarin = require('./mandarin')(db)
 // Phần chung đọc bảng của mọi trò nên nạp sau cùng.
 const site = { daily: require('./daily')(db), hub: require('./hub')(db), party: require('./party')(db), lounge: require('./lounge')(db) }
 const hall = require('./hall')(db) // Đọc bảng của các trò ở trên.
@@ -23,12 +24,13 @@ const server = http.createServer(async (req, res) => {
     const sid = req.headers.cookie?.match(/(?:^|; *)cv=([a-f0-9]+)/)?.[1]
     const member = sessions.get(sid)
     let guest = req.headers.cookie?.match(/(?:^|; *)cvGuest=([a-f0-9-]{36})(?:;|$)/)?.[1]
-    if (!guest && !member && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(hub|daily|party|lounge)\//.test(req.url))) {
+    if (!guest && !member && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(mandarin|hub|daily|party|lounge)\//.test(req.url))) {
       guest = randomUUID()
       res.setHeader('Set-Cookie','cvGuest='+guest+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
     }
     if (req.url === '/me') return send({ name: member })
     if (req.method === 'GET' && req.url.startsWith('/hall/')) return hall(req.url.slice(6),member,send,guest)
+    const isMandarin = req.url.startsWith('/mandarin/')
     const isMemory = req.url.startsWith('/memory/')
     const isCaro = req.url.startsWith('/caro/')
     const isShip = req.url.startsWith('/ship/')
@@ -48,7 +50,7 @@ const server = http.createServer(async (req, res) => {
     if (isChess && req.method === 'GET' && req.url === '/chess/ranking') return chess('ranking',{},member,send,guest)
     if (isMemory && req.method === 'GET') return memory(req,res,send,sessions.get(sid))
     const [, shared, sharedAction] = req.url.match(/^\/(hub|daily|party|lounge)\/([a-z]+)$/) || []
-    if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isShip || isChain || isChess || shared || ['/login', '/register', '/logout'].includes(req.url))) return send({}, 404)
+    if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isShip || isChain || isChess || isMandarin || shared || ['/login', '/register', '/logout'].includes(req.url))) return send({}, 404)
     if (req.url === '/logout') {
       sessions.delete(sid)
       res.setHeader('Set-Cookie', 'cv=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0')
@@ -65,6 +67,7 @@ const server = http.createServer(async (req, res) => {
     if (isChain) return chain(req.url.slice(7),data,member,send,guest)
     if (isCaro) return caro(req.url.slice(6),data,member,send,guest)
     if (isChess) return chess(req.url.slice(7),data,member,send,guest)
+    if (isMandarin) return mandarin(req.url.slice(10),data,member,send,guest)
     if (isShip) return ship(req.url.slice(6),data,member,send,guest)
     if (isLudo) return ludo(req.url.slice(6),data,member,send,guest)
     if (isMemory) return memory(req,res,send,sessions.get(sid),data)

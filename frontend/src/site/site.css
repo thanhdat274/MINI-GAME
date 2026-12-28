@@ -61,11 +61,11 @@
 .site-chain{display:flex;flex-wrap:wrap;gap:8px}
 .site-chain li{padding:8px 13px;border:2px solid #201d35;border-radius:14px;background:white;font-weight:700}
 .site-chain .mine{background:#ffda50}
-:is(.site-card,.caro) .ship-invite{display:grid;grid-template-columns:120px 1fr;gap:10px 14px;align-items:center}
-:is(.site-card,.caro) .ship-invite svg{width:100%;border:3px solid #201d35;border-radius:14px}
-:is(.site-card,.caro) .ship-invite div{display:grid;gap:8px;min-width:0}
-:is(.site-card,.caro) .ship-invite strong{font-size:26px;letter-spacing:3px;text-align:center}
-:is(.site-card,.caro) .ship-invite p{grid-column:1/-1;margin:0}
+:is(.site-card,.caro,.oaq) .ship-invite{display:grid;grid-template-columns:120px 1fr;gap:10px 14px;align-items:center}
+:is(.site-card,.caro,.oaq) .ship-invite svg{width:100%;border:3px solid #201d35;border-radius:14px}
+:is(.site-card,.caro,.oaq) .ship-invite div{display:grid;gap:8px;min-width:0}
+:is(.site-card,.caro,.oaq) .ship-invite strong{font-size:26px;letter-spacing:3px;text-align:center}
+:is(.site-card,.caro,.oaq) .ship-invite p{grid-column:1/-1;margin:0}
 .ship-invite .ask-friends.ask-friends{grid-column:1/-1}
 .ask-friends{display:flex!important;flex-wrap:wrap;gap:8px;align-items:center}
 .ask-friends b{width:100%;font-size:14px}

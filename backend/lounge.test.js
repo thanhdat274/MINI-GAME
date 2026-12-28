@@ -11,7 +11,7 @@ test.after(() => turso.stop())
 
 const setup = (db = new DatabaseSync(':memory:')) => {
   const mods = {}
-  for (const name of ['caro', 'ludo', 'ship', 'chain', 'chess', 'hub', 'lounge']) mods[name] = require('./' + name)(db)
+  for (const name of ['caro', 'ludo', 'ship', 'chain', 'chess', 'mandarin', 'hub', 'lounge']) mods[name] = require('./' + name)(db)
   const call = (mod, action, who, body = {}) => {
     let out
     mods[mod](action, { type: 'guest', name: who, ...body }, null, (data, status = 200) => { out = { ...data, status } }, 'cookie-' + who)
@@ -59,11 +59,12 @@ test('sảnh đọc được phòng của cả năm trò và trận nối từ c
   const { defaults } = require('../frontend/src/games/ship/rules.mjs')
   call('caro', 'quick', 'An')
   call('chess', 'quick', 'An', { minutes: 10 })
+  call('mandarin', 'quick', 'An')
   call('ship', 'quick', 'An', { rules: defaults })
   call('ludo', 'quick', 'An', { settings: DEFAULT_ROOM })
   const room = call('chain', 'create', 'An', { capacity: 4, limit: 20, language: 'vi', privateRoom: false })
   assert.equal(room.status, 200)
-  assert.deepEqual(call('lounge', 'rooms', 'Xem').waiting.map(r => r.game).sort(), ['caro', 'chain', 'chess', 'ludo', 'ship'])
+  assert.deepEqual(call('lounge', 'rooms', 'Xem').waiting.map(r => r.game).sort(), ['caro', 'chain', 'chess', 'ludo', 'mandarin', 'ship'])
   assert.ok(call('lounge', 'rooms', 'Xem').waiting.every(r => !r.locked && r.host === 'An'))
   const join = call('chain', 'join', 'Bo', { code: room.code })
   const start = call('chain', 'start', 'An', { code: room.code, token: room.token, version: join.version })

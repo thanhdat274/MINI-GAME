@@ -2,7 +2,7 @@ const { XP } = require('../frontend/src/hall/levels.mjs')
 const { weekStart } = require('../frontend/src/games/ship/progress.mjs')
 
 // Bảng xếp hạng chung. Chỉ đọc kết quả các trò đã lưu, nên phải tạo sau các mô-đun trò chơi.
-const boards = ['chess','caro','ludo','ship','chain-en','chain-vi']
+const boards = ['chess','caro','mandarin','ludo','ship','chain-en','chain-vi']
 const sizes = [4,6,8,10,12,15,18]
 const TOP = 10, RECORD_TOP = 5
 
@@ -13,6 +13,7 @@ module.exports = function createHall(db,clock=Date.now) {
     CREATE TEMP VIEW IF NOT EXISTS hall_plays AS
       SELECT 'chess' AS board, game, player, name, finished, outcome, max(0,outcome*2+1) AS points, outcome=1 AS tie, 1 AS ranked, ${xp('outcome')} AS xp FROM chess_scores
       UNION ALL SELECT 'caro', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM caro_scores WHERE mode<>'local'
+      UNION ALL SELECT 'mandarin', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM mandarin_scores
       UNION ALL SELECT 'ludo', game, player, name, finished, won*2-1, points, 0, 1, ${xp('won*2-1')} FROM ludo_scores
       UNION ALL SELECT 'ship', game, player, name, finished, won*2-1, points, 0, mode<>'campaign', ${xp('won*2-1')} FROM ship_scores
       UNION ALL SELECT 'chain-'||language, game, player, name, finished, won*2-1, won, words, 1, ${xp('won*2-1')} FROM chain_scores WHERE mode<>'local'

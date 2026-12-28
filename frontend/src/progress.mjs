@@ -16,6 +16,7 @@ export const titleOf = level => {
 export const GAMES = {
   memory: { name: 'Lật ảnh', icon: '🃏', path: 'lat-anh' },
   caro: { name: 'Cờ caro', icon: '❌', path: 'co-caro' },
+  mandarin: { name: 'Ô ăn quan', icon: '🪨', path: 'o-an-quan' },
   chain: { name: 'Nối từ', icon: '💬', path: 'noi-tu' },
   ship: { name: 'Bắn tàu', icon: '🚢', path: 'ban-tau' },
   ludo: { name: 'Cờ cá ngựa', icon: '🐴', path: 'ca-ngua-2d' },
@@ -44,7 +45,7 @@ export const DAILY = {
   words: { name: 'Nối từ 90 giây', icon: '💬', about: 'Cùng một từ mở đầu. Nối được càng nhiều càng tốt.' }
 }
 export const WORD_SECONDS = 90
-export const PARTY_GAMES = ['caro', 'chess', 'ship', 'ludo', 'chain']
+export const PARTY_GAMES = ['caro', 'mandarin', 'chess', 'ship', 'ludo', 'chain']
 export const PARTY_POINTS = { win: 3, draw: 1, bye: 1 }
 
 export function scoreText(kind, { score, seconds }) {

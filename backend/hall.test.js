@@ -7,7 +7,7 @@ const lastWeek = now-7*86400000
 
 function fixture() {
   const db = new DatabaseSync(':memory:')
-  for (const game of ['memory','caro','ship','chain','chess','ludo']) require('./'+game)(db)
+  for (const game of ['memory','caro','ship','chain','chess','ludo','mandarin']) require('./'+game)(db)
   db.exec('CREATE TABLE IF NOT EXISTS chess_ratings(player TEXT PRIMARY KEY,name TEXT,rating INTEGER,wins INTEGER,losses INTEGER,draws INTEGER)')
   const hall = require('./hall')(db,()=>now)
   let n = 0

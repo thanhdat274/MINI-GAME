@@ -5,6 +5,7 @@ import { levelOf, XP } from './levels.mjs'
 const games = {
   chess: { name: 'Cờ vua', cover: 'chess2d', path: 'co-vua-2d' },
   caro: { name: 'Cờ caro', cover: 'caro', path: 'co-caro' },
+  mandarin: { name: 'Ô ăn quan', cover: 'mandarin', path: 'o-an-quan' },
   ludo: { name: 'Cờ cá ngựa', cover: 'ludo2d', path: 'ca-ngua-2d' },
   ship: { name: 'Bắn tàu', cover: 'ship', path: 'ban-tau' },
   'chain-vi': { name: 'Nối từ tiếng Việt', cover: 'words', path: 'noi-tu-viet' },
@@ -123,7 +124,7 @@ function Levels() {
       </section>
     </div>
     <p className="hall-note">{game === 'memory' ? `Xong một bàn Lật ảnh được ${XP.pair} kinh nghiệm cho mỗi cặp hình.`
-      : `Mỗi ván thắng được ${XP.win} kinh nghiệm, hòa ${XP.draw}, thua ${XP.loss}. Cấp độ không bị giảm.${game === 'chess' ? ' Cờ vua chỉ tính ván trong phòng online.' : ''}`}</p>
+      : `Mỗi ván thắng được ${XP.win} kinh nghiệm, hòa ${XP.draw}, thua ${XP.loss}. Cấp độ không bị giảm.${['chess', 'mandarin'].includes(game) ? ` ${games[game].name} chỉ tính ván trong phòng online.` : ''}`}</p>
   </>
 }
 

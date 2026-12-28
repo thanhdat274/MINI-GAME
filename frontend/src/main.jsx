@@ -21,6 +21,7 @@ import './site/site.css'
 
 const Daily = React.lazy(()=>import('./site/Daily'))
 const Guess = React.lazy(()=>import('./games/guess/Guess'))
+const Mandarin = React.lazy(()=>import('./games/mandarin/Mandarin'))
 const Chain = React.lazy(()=>import('./games/chain/Chain'))
 const Ship = React.lazy(()=>import('./games/ship/Ship'))
 const Ludo = React.lazy(()=>import('./games/ludo/Ludo'))
@@ -33,6 +34,7 @@ const games = new Map([
   ['#/lat-anh', [Memory,'Lật ảnh']],
   ['#/doan-tu', [Guess,'Đoán từ']],
   ['#/co-caro', [Caro,'Cờ caro']],
+  ['#/o-an-quan', [Mandarin,'Ô ăn quan']],
   ['#/noi-tu',[Chain,'Nối từ']],
   ['#/noi-tu-viet',[Chain,'Nối từ tiếng Việt']],
   ['#/ban-tau',[Ship,'Bắn tàu']],
@@ -43,7 +45,7 @@ const games = new Map([
 ])
 
 // Nối từ và Bắn tàu có thanh đầu trang riêng nên tự đặt nút Cách chơi.
-const guideOf = path => ({'#/lat-anh':'lat-anh','#/co-caro':'co-caro','#/doan-tu':'doan-tu'})[path] || (path.startsWith('#/co-vua') ? 'co-vua' : 'ca-ngua')
+const guideOf = path => ({'#/lat-anh':'lat-anh','#/co-caro':'co-caro','#/doan-tu':'doan-tu','#/o-an-quan':'o-an-quan'})[path] || (path.startsWith('#/co-vua') ? 'co-vua' : 'ca-ngua')
 
 const pages = new Map([
   ['huong-dan',[Guide,'Hướng dẫn chơi']],

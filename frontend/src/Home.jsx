@@ -136,10 +136,23 @@ function GuessCover() {
   </svg>
 }
 
+function MandarinCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#e9a071'}}>
+    <g stroke="#201d35" strokeWidth="4" strokeLinejoin="round">
+      <path d="M62 34h136a44 44 0 0 1 0 88H62a44 44 0 0 1 0-88z" fill="#7d3822" transform="translate(0 6)"/>
+      <path d="M62 34h136a44 44 0 0 1 0 88H62a44 44 0 0 1 0-88z" fill="#c56c48"/>
+      <path d="M62 34v88M198 34v88M62 78h136M96 34v88M130 34v88M164 34v88" stroke="#fff3df" strokeWidth="3"/>
+      <ellipse cx="41" cy="78" rx="12" ry="16" fill="#7444eb"/><ellipse cx="219" cy="78" rx="12" ry="16" fill="#ffda50"/>
+      <g fill="#fffdf6" strokeWidth="2.5">{[[72,50],[85,62],[107,56],[119,50],[113,66],[147,57],[174,51],[187,63],[79,100],[106,94],[119,106],[141,93],[153,105],[141,110],[181,100]].map(([x,y])=><circle key={x+'-'+y} cx={x} cy={y} r="5.5"/>)}</g>
+    </g>
+  </svg>
+}
+
 export const catalog = [
   {id:'memory',path:'lat-anh',name:'Lật ảnh',detail:'1 người · Trí nhớ',Cover:Cards},
   {id:'guess',path:'doan-tu',name:'Đoán từ',detail:'1 người · Từ lớp 1 đến người lớn',Cover:GuessCover},
   {id:'caro',path:'co-caro',name:'Cờ caro',detail:'1–2 người · Chiến thuật',Cover:CaroCover},
+  {id:'mandarin',path:'o-an-quan',name:'Ô ăn quan',detail:'1–2 người · Dân gian',Cover:MandarinCover},
   {id:'words',path:'noi-tu',name:'Nối từ',detail:'1–12 người · Anh / Việt',Cover:WordsCover},
   {id:'ship',path:'ban-tau',name:'Bắn tàu',detail:'1–2 người · Chiến thuật',Cover:ShipCover},
   {id:'ludo2d',path:'ca-ngua-2d',name:'Cờ cá ngựa 2D',detail:'2–4 người · Bàn cờ 2D',Cover:Ludo2DCover},

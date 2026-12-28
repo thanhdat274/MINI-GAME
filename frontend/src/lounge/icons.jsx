@@ -6,6 +6,10 @@ const art = {
   caro: ['#79ddc5', <>
     <path d="M10 12 22 24M22 12 10 24" stroke="#201d35" strokeWidth="7.5" strokeLinecap="round"/><path d="M10 12 22 24M22 12 10 24" stroke="#ff5c7a" strokeWidth="3.6" strokeLinecap="round"/>
     <circle cx="32" cy="31" r="7.5" fill="none" stroke="#201d35" strokeWidth="7.500"/><circle cx="32" cy="31" r="7.5" fill="none" stroke="#fffdf6" strokeWidth="3.6"/></>],
+  mandarin: ['#dd8a5c', <g {...line}>
+    <path d="M6 24a18 13 0 0 1 36 0 18 13 0 0 1-36 0z" fill="#fff3df"/><path d="M24 11v26M12 24h24" fill="none"/>
+    <ellipse cx="11.500" cy="24" rx="4" ry="5.500" fill="#7444eb"/><ellipse cx="36.500" cy="24" rx="4" ry="5.500" fill="#7444eb"/>
+    <g fill="#ffda50"><circle cx="20" cy="18.500" r="2"/><circle cx="29" cy="18.500" r="2"/><circle cx="19" cy="30" r="2"/><circle cx="29.500" cy="30" r="2"/></g></g>],
   chess: ['#ff9db0', <g {...line} fill="#fffdf6">
     <path d="M15 35c0-7 7-9 8-14-3 3-6 2.500-8 5.500-1.500 1.500-5-.5-5-3.500 2-4 4-6 5.500-9.500L15 8l5 3.500c10-.5 15 9 13 23.500z"/><rect x="11" y="34" width="26" height="7" rx="3"/><circle cx="20" cy="17.500" r="1.300" fill="#201d35" stroke="none"/></g>],
   ship: ['#6fc3f2', <g {...line}>
