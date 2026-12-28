@@ -153,7 +153,10 @@ class Remote {
   }
 
   withViews(sql) {
-    const used = [...this.views].filter(([name]) => new RegExp(`\\b${name}\\b`).test(sql)).map(([, body]) => body)
+    // Bảng nhìn có thể dùng bảng nhìn tạo trước nó, nên xét từ cuối lên và tìm cả trong những bảng đã chọn.
+    const used = []
+    for (const [name, body] of [...this.views].reverse())
+      if (new RegExp(`\\b${name}\\b`).test([sql, ...used].join(' '))) used.unshift(body)
     if (!used.length) return sql
     const list = used.join(', ')
     return /^\s*WITH\s/i.test(sql) ? sql.replace(/^\s*WITH\s+/i, () => `WITH ${list}, `) : `WITH ${list} ${sql}`

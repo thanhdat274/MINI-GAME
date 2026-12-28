@@ -26,8 +26,12 @@ export default function Live({ player }) {
   const [open] = useState(() => unfinished(player))
   useEffect(() => {
     let active = true, timer
-    const load = () => post('hub/home').then(next => { if (active) { setData(next); setError('') } }, err => { if (active) setError(errorText(err)) })
-      .finally(() => { if (active) timer = setTimeout(load, 20000) })
+    const load = () => {
+      // Tab bị ẩn thì không hỏi máy chủ, vì mỗi lần tốn khoảng 20 câu SQL.
+      if (document.hidden) { timer = setTimeout(load, 5000); return }
+      post('hub/home').then(next => { if (active) { setData(next); setError('') } }, err => { if (active) setError(errorText(err)) })
+        .finally(() => { if (active) timer = setTimeout(load, 20000) })
+    }
     load()
     return () => { active = false; clearTimeout(timer) }
   }, [])
