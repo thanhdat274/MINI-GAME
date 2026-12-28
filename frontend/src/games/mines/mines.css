@@ -58,9 +58,24 @@ main.xpMine.cols9 {--tile:clamp(44px,(100dvh - 320px)/9,66px)}
   .xpMenu {justify-content:space-between}
   .xpMenu button:last-child {margin-left:0}
 }
-@media(min-width:920px) and (max-height:810px) {
-  main.xpMine:not(.cols9) {--tile:clamp(28px,(100dvh - 280px)/16,34px)}
+@media(min-width:920px) and (pointer:fine) {
+  /* Reserve space for site navigation, window controls and the status bar. */
+  main.xpMine {--tile:clamp(21px,(100dvh - 420px)/16,38px)}
+  main.xpMine.cols9 {--tile:clamp(34px,(100dvh - 420px)/9,50px)}
+  .xpTitle {height:34px;font-size:16px}
+  .xpMine .xpMenu button,.xpMine .xpMenu button:enabled:is(:hover,:active) {min-height:33px;font-size:15px}
   .xpPanel {padding-block:5px}
   .xpScore {margin-bottom:5px;padding:3px}
+  .xpScore button {width:42px;height:42px}
+  .xpScore button svg {width:31px}
+  .xpScore > svg {width:72px}
   .xpFoot {font-size:14px;line-height:1.35;padding:5px}
+  .xpHint,.cols16 .xpHint,.cols30 .xpHint {display:none}
+  .xpMine .xpGrid,.xpMine .xpGrid.zoom {min-width:0}
+}
+@media(min-width:920px) and (pointer:fine) and (max-height:740px) {
+  .xpFoot div {display:inline}
+  .xpFoot div::before {content:" · "}
+  .xpFoot div::after {content:"\A";white-space:pre}
+  .xpFoot {font-size:13px}
 }
