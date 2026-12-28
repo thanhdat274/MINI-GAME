@@ -5,6 +5,7 @@ const { createGame, current, legalMoves, play, result } = require('../frontend/s
 const { check, dictionary, options, starters, tail } = require('../frontend/src/games/words/rules.mjs')
 const { DAILY, WORD_SECONDS, dayOf } = require('../frontend/src/progress.mjs')
 const guess = require('../frontend/src/games/guess/rules.mjs')
+const rebus = require('../frontend/src/games/rebus/rules.mjs')
 const plays = require('./plays')
 const who = require('./who')
 const mates = require('./daily-mates.json')
@@ -115,6 +116,31 @@ module.exports = function daily(db, clock = Date.now) {
         return reply?.[0] ? {} : { score: count(state) }
       },
       star: score => score >= STAR_WORDS
+    },
+    rebus: {
+      // Đi hết mỗi bậc rồi mới lặp lại câu cũ.
+      begin: day => ({ tries: 0, log: [], queue: rebus.DAILY_REBUS.picks.flatMap(([level, n]) => {
+        const pack = rebus.packOf(level).map(p => p.id), cycle = Math.floor(pack.length / n), from = day % cycle * n
+        return shuffled(pack, rolls('rebus-' + level + Math.floor(day / cycle))).slice(from, from + n)
+      }) }),
+      view(day, { queue, log, tries }, over) {
+        const show = p => ({ scene: p.scene, icons: p.parts.map(x => x.icon) })
+        const all = queue.map(id => rebus.byId.get(id)), at = log.length
+        if (over) return { log, at, tries, review: all.map(p => ({ ...show(p), words: p.parts.map(x => x.word), answer: p.answer, hint: p.hint })) }
+        const roll = rolls('rebus-board' + day + ':' + at), { byLetter, sizes, tiles } = rebus.board(all[at], () => roll(2 ** 32) / 2 ** 32)
+        return { log, at, tries, picture: show(all[at]), board: { byLetter, sizes, tiles }, hint: tries ? all[at].hint : null,
+          last: at ? { answer: all[at - 1].answer, points: log[at - 1] } : null }
+      },
+      act(day, state, { value, skip, at }) {
+        if (at !== state.log.length) return {} // Gửi trùng cho câu đã xong.
+        if (!skip && (typeof value !== 'string' || !value.trim() || value.length > 80)) return { error: 'Đáp án không hợp lệ.' }
+        const right = !skip && rebus.isRight(rebus.byId.get(state.queue[at]), value), { points } = rebus.DAILY_REBUS
+        if (!right && !skip && ++state.tries < points.length) return {}
+        state.log.push(right ? points[state.tries] : 0)
+        state.tries = 0
+        return state.log.length === state.queue.length ? { score: state.log.reduce((a, b) => a + b, 0) } : {}
+      },
+      star: score => score > 0
     }
   }
   // Đoán từ: mỗi cấp một từ chung trong ngày. Đi hết danh sách mới lặp lại từ cũ.

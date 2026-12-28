@@ -20,19 +20,19 @@ function draw({ day, name, streak, items }) {
   text(name, 540, 215, 84, ink, 'center')
   if (streak > 1) text(`🔥 ${streak} ngày liên tiếp`, 540, 285, 38, ink, 'center')
   items.forEach((item, i) => {
-    const top = 340 + i * 200
+    const top = 340 + i * 158
     pen.beginPath()
-    pen.roundRect(60, top, 960, 170, 34)
+    pen.roundRect(60, top, 960, 142, 34)
     pen.fillStyle = item.over ? 'white' : '#fff0b3'
     pen.fill()
     pen.strokeStyle = ink
     pen.lineWidth = 6
     pen.stroke()
-    text(DAILY[item.kind].icon, 100, top + 112, 76)
-    text(DAILY[item.kind].name, 220, top + 72, 40, ink, 'left', 560)
-    text(item.over ? scoreText(item.kind, item) : 'Chưa chơi', 220, top + 128, 38, '#6636cd', 'left', 560)
+    text(DAILY[item.kind].icon, 100, top + 96, 68)
+    text(DAILY[item.kind].name, 220, top + 62, 40, ink, 'left', 560)
+    text(item.over ? scoreText(item.kind, item) : 'Chưa chơi', 220, top + 114, 36, '#6636cd', 'left', 560)
     const mine = item.ranking.find(row => row.mine)
-    if (mine) text('Hạng ' + mine.position, 980, top + 100, 44, ink, 'right', 200)
+    if (mine) text('Hạng ' + mine.position, 980, top + 86, 44, ink, 'right', 200)
   })
   text('Chơi Vui · Cùng một đề, bạn làm được không?', 540, 1020, 36, ink, 'center')
   return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('no image')), 'image/png'))

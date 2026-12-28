@@ -42,6 +42,26 @@ Mở ra cho gió vào phòng / 🚪 cửa|📓 sổ
 Đồ trang trí kêu leng keng trước hiên / 🔔 chuông|💨 gió
 Xịt lên người cho thơm / 💧 nước|🌸 hoa
 Bỏ vào cốc cho mát / 💧 nước|🪨 đá
+Phương tiện đi trên trời / 💻 máy|🕊️ bay
+Hành tinh màu đỏ, hàng xóm của ta / ⭐ sao|🔥 hỏa
+Dùng để chụp hình / 💻 máy|🖼️ ảnh
+Món ăn sáng quen thuộc, vỏ giòn, kẹp thịt / 🍰 bánh|🍜 mì
+Đeo vào để thưởng thức nhạc một mình / 👂 tai|🎧 nghe
+Người cận thị luôn mang theo / 👁️ mắt|🪟 kính
+Trang phục truyền thống của Việt Nam / 👕 áo|📏 dài
+Loài hoa có gai, hay tặng người yêu / 🌸 hoa|🩷 hồng
+Nở rộ dịp Tết ở miền Bắc / 🌸 hoa|🍑 đào
+Bơm hơi vào, buông tay là mất / ⚽ bóng|🕊️ bay
+Môn thể thao vua / ⚽ bóng|🪨 đá
+Đổ xúc xắc được sáu thì xuất quân / 🚩 cờ|🐟 cá|🐴 ngựa
+Nơi ở của Tổng thống Mỹ / 🏠 nhà|⚪ trắng
+Đập suốt đời trong lồng ngực / 🍎 trái|❤️ tim
+Món trang sức đeo ở cổ tay / ⭕ vòng|✋ tay
+Món lên men, mát và tốt cho bụng / 🥛 sữa|🍋 chua
+Phương tiện hai bánh, không cần xăng / 🚗 xe|🦶 đạp
+Giữ cho đồ ăn tươi lâu / 🗄️ tủ|🥶 lạnh
+Thức uống giải khát có vị chua / 💧 nước|🍋 chanh
+Thú biển to, hay nằm phơi nắng trên đá / 🦁 sư tử|🌊 biển
 `
 const medium = `
 Nhiều vệt sáng rơi cùng lúc trên trời đêm / 🌧️ mưa|⭐ sao|🧊 băng
@@ -84,6 +104,26 @@ Có lúc không nên nói gì cả / 🤫 im lặng|= là|🥇 vàng
 Khóc mà không thật lòng / 💧 nước|👁️ mắt|🐊 cá sấu
 Nhiều màu vắt ngang trời sau cơn mưa / 7️⃣ bảy|🎨 sắc|🌈 cầu vồng
 Trò chơi dân gian nối đuôi nhau / 🐉 rồng|🐍 rắn|⬆️ lên|☁️ mây
+Loài chim không biết bay, sống ở Nam Cực / 🐦 chim|🪽 cánh|✂️ cụt
+Thức ăn quý trong tổ, dùng để dưỡng da / 🥛 sữa|🐝 ong|👑 chúa
+Loại quả đầy gai, người mê người sợ / 😢 sầu|🔐 riêng
+Cỗ máy có hình dáng giống ta / 🧍 người|💻 máy
+Diễn viên nổi tiếng / ⭐ ngôi sao|⚡ điện|🖼️ ảnh
+Tối om hoặc đậm màu hết mức / ⚫ đen|≈ như|🦑 mực
+Nói về làn da của nàng Bạch Tuyết / ⚪ trắng|≈ như|❄️ tuyết
+Khen nhan sắc của một cô gái / 💃 đẹp|≈ như|🧚 tiên
+Lời nói êm tai hoặc món ăn nhiều đường / 🍬 ngọt|≈ như|🍯 mật
+Đánh một giấc say, gọi mãi không dậy / 😴 ngủ|≈ như|🐷 heo / ngủ như lợn
+Người chen chúc khắp nơi / 👥 đông|≈ như|🐜 kiến
+Rất hay sợ hãi / 😨 nhát|≈ như|🐰 thỏ|👑 đế
+Hung hăng, ai cũng sợ / 😡 dữ|≈ như|🐯 cọp / dữ như hổ
+Trời hè oi bức hoặc tính khí dễ bốc / 🥵 nóng|≈ như|🔥 lửa
+Đồ chơi năm cánh dịp rằm tháng Tám / 💡 đèn|👴 ông|⭐ sao
+Thức uống vỉa hè nổi tiếng của Sài Gòn / ☕ cà phê|🥛 sữa|🪨 đá
+Doraemon là nhân vật như thế nào / 🐱 mèo|💻 máy
+Cuộc thi nấu ăn trên truyền hình / 👑 vua|🗣️ đầu|🍳 bếp
+Râu trắng, áo đỏ, chuyên tặng quà / 👴 ông già|🎄 noel
+Ngày mọi người được phép nói dối cho vui / 🐟 cá|📅 tháng|4️⃣ tư
 `
 const hard = `
 Hiểu biết hạn hẹp mà tưởng mình tài giỏi / 🐸 ếch|🪑 ngồi|⬇️ đáy|🕳️ giếng
@@ -117,7 +157,7 @@ Mơ tưởng chuyện viển vông / 😴 nằm|💭 mơ|➡️ giữa|☀️ ba
 Trẻ con mà đòi dạy người lớn / 🥚 trứng|🎓 khôn|> hơn|🦆 vịt
 Yếu mà chống lại kẻ quá mạnh / ✋ lấy|🥚 trứng|💥 chọi|🪨 đá / trứng chọi đá
 Tham lam muốn được cả hai bên / 🎣 bắt|🐟 cá|2️⃣ hai|✋ tay
-Không hài lòng với thứ mình đang có / 🧍 đứng|⛰️ núi|👇 này|👀 trông|🏔️ núi|👉 nọ
+Không hài lòng với thứ mình đang có / 🧍 đứng|⛰️ núi|👇 này|👀 trông|🏔️ núi|👈 nọ
 Hết giá trị lợi dụng thì vứt bỏ / ✊ vắt|🍋 chanh|🗑️ bỏ|🍌 vỏ
 Mang thứ thừa đến nơi vốn có nhiều / 🚚 chở|🪵 củi|➡️ về|🌳 rừng
 Vừa hao của vừa khổ thân / 💵 tiền|💸 mất|🤒 tật|🎒 mang
@@ -126,21 +166,68 @@ Mở đầu rầm rộ, kết thúc chẳng ra gì / 🗣️ đầu|🐘 voi|�
 Vất vả ngoài đồng từ sáng tới khuya / 1️⃣ một|☀️ nắng|2️⃣ hai|🌫️ sương
 Long đong, lận đận nhiều phen / 3️⃣ ba|⬇️ chìm|7️⃣ bảy|⬆️ nổi
 Môi trường xung quanh ảnh hưởng đến ta / ➡️ gần|🦑 mực|= thì|⚫ đen|➡️ gần|💡 đèn|= thì|✨ rạng / gần mực thì đen gần đèn thì sáng
+Quảng cáo một đằng, giao hàng một nẻo / 📌 treo|🗣️ đầu|🐐 dê|💰 bán|🥩 thịt|🐶 chó
+Kém cỏi mà gặp may bất ngờ / 🐱 mèo|🙈 mù|✋ vớ|🐟 cá|🍳 rán
+Đã nghèo khó còn gặp thêm rủi ro / 🐶 chó|🦷 cắn|👕 áo|✂️ rách
+Rước kẻ xấu về hại người thân / 🎒 cõng|🐍 rắn|🦷 cắn|🐔 gà|🏠 nhà
+Bày thêm chuyện thừa thãi / 🖌️ vẽ|🐍 rắn|➕ thêm|🦶 chân
+Hỏng việc rồi mới nghĩ tới đề phòng / 💸 mất|🐄 bò|🆕 mới|😟 lo|🔨 làm|🛖 chuồng
+Ganh tị với người sướng hơn mình / 🐃 trâu|🪢 buộc|😡 ghét|🐃 trâu|😋 ăn
+Đồng loại hoạn nạn thì ai cũng xót xa / 1️⃣ một|🐴 con ngựa|🤕 đau|👥 cả|🚢 tàu|🗑️ bỏ|🌿 cỏ
+Một người xấu làm hỏng cả tập thể / 🐛 con sâu|🔨 làm|😢 rầu|🍲 nồi canh
+Hại người rồi làm như mình vô can / 🤾 ném|🪨 đá|🫣 giấu|✋ tay
+Có cái tốt rồi còn muốn cái tốt hơn / 🎁 được|🐘 voi|🤲 đòi|🧚 tiên
+Biết một phần mà tưởng hiểu toàn bộ / 🔮 thầy bói|👀 xem|🐘 voi
+Vẻ đẹp tuyệt trần của người con gái / 🐦 chim|⬇️ sa|🐟 cá|🤿 lặn
+Lời nịnh nọt dễ hại người nghe / 🍯 mật|🍬 ngọt|💀 chết|🪰 ruồi
+Rơi vào thế nguy, không thể chống đỡ / 🐟 cá|🛌 nằm|⬆️ trên|🔪 thớt
+Khen nét chữ đẹp và mềm mại / 🐉 rồng|🕊️ bay|🦚 phượng|💃 múa
+Vô ơn với người từng giúp mình / 😋 ăn|🥣 cháo|⚽ đá|🍚 bát
+Chúc người đi xa mạnh khỏe, vượt gian khó / 🦶 chân|💪 cứng|🪨 đá|🧸 mềm
+Lớp trước lui về, lớp trẻ nối tiếp / 🎋 tre|👴 già|🎍 măng|🌱 mọc
+Đã ký tên thì phải chịu trách nhiệm / 🖊️ bút|⬇️ sa|🐔 gà|💀 chết
 `
 
 // Cảnh vẽ thay cho hàng hình rời. Khung 320 × 180, mỗi hình: [ký hiệu, x, y, cỡ, xoay].
-// Kẻ nền: nước (y bắt đầu), đất, giếng, dây.
+// Kẻ nền: nước, đất, bàn (y bắt đầu), giếng, tờ giấy.
 const scenes = {
   'ếch ngồi đáy giếng': { ground: 60, well: true, items: [['☁️', 60, 32, 34], ['🌳', 45, 62, 40], ['🐸', 160, 146, 40], ['🌤️', 262, 30, 36]] },
   'nước đổ đầu vịt': { water: 140, items: [['🚿', 150, 34, 56], ['💧', 142, 72, 20], ['💧', 166, 84, 20], ['🦆', 160, 122, 66]] },
-  'mò kim đáy bể': { water: 34, items: [['🚤', 70, 28, 34], ['🤿', 160, 86, 42], ['🐠', 260, 82, 28], ['🐙', 48, 118, 30], ['🪡', 232, 158, 22]] },
+  'mò kim đáy bể': { water: 34, items: [['🚤', 70, 28, 34], ['🤿', 160, 86, 42], ['🐠', 260, 82, 28], ['🐙', 48, 118, 30], ['🪡', 226, 152, 38]] },
   'cá lớn nuốt cá bé': { water: 0, items: [['🐋', 220, 92, 120], ['🐟', 112, 96, 40], ['🐟', 46, 92, 18]] },
   'ba chìm bảy nổi': { water: 90, text: true, items: [['7', 160, 68, 60], ['3', 160, 146, 60], ['🌤️', 280, 30, 32]] },
   'đứng núi này trông núi nọ': { ground: 150, items: [['⛰️', 74, 110, 110], ['🏔️', 250, 106, 120], ['🧍', 74, 38, 40], ['👀', 108, 24, 24]] },
   'bắt cá hai tay': { water: 128, items: [['🧍', 160, 92, 110], ['🐟', 92, 88, 44], ['🐟', 228, 88, 44], ['✋', 122, 88, 26], ['✋', 198, 88, 26]] },
   'lấy trứng chọi đá': { ground: 146, items: [['🪨', 230, 116, 90], ['🥚', 120, 92, 40, -20], ['💥', 172, 94, 46], ['🤾', 48, 116, 60]] },
   'chuột sa chĩnh gạo': { ground: 150, items: [['🐀', 160, 34, 46, 90], ['⬇️', 204, 40, 24], ['🏺', 160, 122, 88], ['🍚', 160, 84, 34]] },
-  'thả hổ về rừng': { ground: 130, items: [['👐', 38, 104, 44], ['🐅', 118, 116, 64], ['➡️', 186, 106, 30], ['🌳', 236, 92, 80], ['🌲', 286, 98, 76]] }
+  'thả hổ về rừng': { ground: 130, items: [['👐', 38, 104, 44], ['🐅', 118, 116, 64], ['➡️', 186, 106, 30], ['🌳', 236, 92, 80], ['🌲', 286, 98, 76]] },
+  'đàn gảy tai trâu': { ground: 130, items: [['🐃', 92, 104, 110], ['🧍', 268, 104, 86], ['🎸', 238, 104, 52], ['🎵', 196, 58, 26], ['🎶', 160, 36, 28], ['🌤️', 292, 26, 32]] },
+  'cưỡi ngựa xem hoa': { ground: 120, items: [['🏇', 210, 92, 100], ['💨', 284, 112, 34], ['👀', 142, 52, 26], ['🌷', 34, 128, 40], ['🌻', 74, 144, 44], ['🌷', 112, 134, 36], ['🌸', 150, 160, 26]] },
+  'rồng đến nhà tôm': { water: 128, items: [['🐉', 236, 74, 110], ['🏠', 80, 88, 84], ['🦐', 80, 146, 44], ['➡️', 158, 96, 28, 180]] },
+  'đổ dầu vào lửa': { ground: 148, items: [['🔥', 124, 112, 92], ['🛢️', 208, 46, 60, -60], ['💧', 168, 60, 20], ['💧', 154, 80, 20]] },
+  'một mũi tên trúng hai đích': { ground: 150, items: [['🎯', 170, 90, 74], ['🎯', 262, 90, 74], ['🏹', 42, 92, 60, 45], ['➡️', 108, 90, 34], ['💥', 216, 90, 30]] },
+  'gà trống nuôi con': { ground: 122, items: [['🐓', 104, 92, 110], ['🐥', 186, 134, 40], ['🐥', 230, 144, 40], ['🐥', 272, 132, 40], ['🍼', 170, 92, 28], ['🌤️', 284, 28, 34]] },
+  'trèo cao ngã đau': { ground: 152, items: [['🏔️', 92, 90, 150], ['🧗', 72, 44, 44], ['⬇️', 196, 72, 40], ['🤕', 232, 138, 50], ['💥', 270, 150, 28]] },
+  'nằm mơ giữa ban ngày': { ground: 120, items: [['☀️', 48, 36, 54], ['🛌', 150, 126, 90], ['💭', 236, 58, 90], ['💰', 236, 52, 34], ['💤', 180, 74, 28]] },
+  'trứng khôn hơn vịt': { ground: 130, items: [['🥚', 90, 104, 80], ['🎓', 90, 56, 60], ['🦆', 228, 106, 90], ['❓', 268, 44, 30], ['💡', 140, 46, 32]] },
+  'chở củi về rừng': { ground: 130, items: [['🛻', 226, 114, 84], ['🪵', 246, 84, 38], ['⬅️', 156, 110, 30], ['🌳', 42, 88, 84], ['🌲', 96, 92, 78]] },
+  'lên voi xuống chó': { ground: 146, items: [['🐘', 84, 100, 110], ['⬆️', 84, 24, 32], ['🐕', 240, 124, 60], ['⬇️', 240, 70, 32], ['🧍', 160, 118, 54]] },
+  'cháy nhà ra mặt chuột': { ground: 140, items: [['🏠', 128, 96, 110], ['🔥', 90, 58, 56], ['🔥', 164, 50, 64], ['🐭', 232, 138, 48], ['💨', 272, 150, 24]] },
+  'kiến tha lâu cũng đầy tổ': { ground: 116, items: [['🐜', 40, 136, 30], ['🌾', 40, 114, 22], ['🐜', 96, 142, 30], ['🌾', 96, 120, 22], ['🐜', 152, 136, 30], ['🌾', 152, 114, 22], ['➡️', 200, 134, 24], ['🕳️', 262, 146, 80], ['🌾', 250, 128, 34], ['🌾', 274, 126, 38]] },
+  'mèo mù vớ cá rán': { ground: 134, items: [['🐱', 90, 92, 92], ['🕶️', 90, 88, 60], ['🍳', 216, 122, 96], ['🐟', 206, 114, 46], ['✋', 154, 118, 30]] },
+  'chó cắn áo rách': { ground: 134, items: [['🐕', 222, 108, 96], ['👕', 118, 92, 80], ['✂️', 118, 48, 30], ['💢', 172, 52, 28]] },
+  'cõng rắn cắn gà nhà': { ground: 134, items: [['🧍', 56, 92, 90], ['🐍', 86, 70, 50], ['➡️', 134, 90, 28], ['🐔', 186, 126, 48], ['🏠', 262, 88, 92]] },
+  'vẽ rắn thêm chân': { paper: true, items: [['🐍', 142, 84, 110], ['🦶', 112, 148, 28], ['🦶', 150, 148, 28], ['🦶', 188, 148, 28], ['🖌️', 244, 98, 60]] },
+  'mất bò mới lo làm chuồng': { ground: 134, items: [['🐄', 54, 104, 64], ['💨', 100, 112, 26], ['🛖', 246, 88, 104], ['🔨', 186, 74, 34], ['😟', 164, 118, 44]] },
+  'trâu buộc ghét trâu ăn': { ground: 128, items: [['🪵', 34, 116, 50, 90], ['🪢', 66, 112, 30], ['🐃', 112, 106, 76], ['😡', 124, 48, 32], ['🐃', 250, 106, 76], ['🌿', 194, 138, 34], ['😋', 262, 48, 32]] },
+  'con sâu làm rầu nồi canh': { table: 132, items: [['🍲', 150, 100, 124], ['🐛', 146, 66, 40], ['😢', 268, 72, 54]] },
+  'được voi đòi tiên': { ground: 138, items: [['🐘', 82, 104, 100], ['🧍', 168, 112, 64], ['💭', 246, 62, 110], ['🧚', 246, 54, 48]] },
+  'thầy bói xem voi': { ground: 140, items: [['🐘', 160, 92, 130], ['🧍', 52, 118, 70], ['🕶️', 52, 91, 20], ['🧍', 274, 118, 70], ['🕶️', 274, 91, 20], ['❓', 52, 52, 24], ['❓', 274, 52, 24]] },
+  'chim sa cá lặn': { water: 92, items: [['🐦', 108, 38, 48], ['⬇️', 156, 44, 28], ['🐟', 196, 134, 48], ['⬇️', 246, 134, 28], ['👸', 284, 44, 48]] },
+  'mật ngọt chết ruồi': { table: 136, items: [['🍯', 138, 92, 110], ['🪰', 206, 66, 30], ['🪰', 226, 146, 34, 180], ['🪰', 262, 142, 34, 170], ['💀', 266, 96, 32]] },
+  'cá nằm trên thớt': { table: 116, items: [['🐟', 142, 112, 84], ['🔪', 232, 62, 84], ['😨', 92, 48, 34]] },
+  'tre già măng mọc': { ground: 136, items: [['🎋', 74, 82, 120], ['👴', 126, 40, 40], ['🎍', 196, 132, 46], ['🎍', 246, 138, 40], ['🌱', 288, 146, 30], ['☀️', 284, 30, 38]] },
+  'bút sa gà chết': { paper: true, items: [['🖊️', 104, 74, 80], ['⬇️', 154, 60, 28], ['🐔', 226, 104, 70, 90], ['💀', 266, 48, 34]] }
 }
 
 // Máy chủ gửi cảnh bằng số, không gửi tên vì tên chính là đáp án.
@@ -158,3 +245,8 @@ export const puzzles = packs.flatMap(([level, , text]) => text.trim().split('\n'
   return { id: level + '-' + (i + 1), level, hint, parts, answer, also, scene: scenes[answer] ? sceneNames.indexOf(answer) + 1 : null }
 }))
 export const byId = new Map(puzzles.map(p => [p.id, p]))
+
+// Ký hiệu chữ, không phải hình.
+export const isSign = icon => /^[…≈=≠>]$/.test(icon)
+export const iconsUsed = () => [...new Set([...puzzles.flatMap(p => p.parts.map(x => x.icon)), ...Object.values(scenes).flatMap(s => s.items.map(x => x[0]))])]
+  .filter(icon => !isSign(icon) && !/^\d$/.test(icon))

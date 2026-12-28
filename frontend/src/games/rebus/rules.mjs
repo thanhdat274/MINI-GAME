@@ -69,6 +69,10 @@ export function blitzQueue(random = Math.random) {
   return [...easy.splice(0, 5), ...shuffle([...easy.splice(0, 10), ...medium.splice(0, 10)], random), ...shuffle([...easy, ...medium, ...hard], random)]
 }
 
+// ——— Mỗi ngày ———
+// Mỗi câu được đoán ba lần, đúng càng sớm càng nhiều điểm.
+export const DAILY_REBUS = { picks: [['de', 2], ['vua', 2], ['kho', 1]], points: [10, 7, 4], total: 5 }
+
 // ——— Phòng online ———
 export const ROOM = { capacity: 8, rounds: [5, 10, 15], seconds: [20, 30, 45], reveal: 5 }
 export const DEFAULT_ROOM = { rounds: 10, seconds: 30, level: 'mix', open: false }

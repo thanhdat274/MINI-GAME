@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { read, save } from '../../storage'
-import { Board, Picture, Stars, upper } from './Play'
+import { Answer, Board, Confetti, Picture, Stars, useStage } from './Play'
 import { byId, board as makeBoard, cleanProgress, extraTiles, isRight, levels, openIds, openOrder, packOf, starsFor, totalStars, unitAt } from './rules.mjs'
 
 const NONE = { clue: false, trim: false, open: 0 }
@@ -16,12 +16,14 @@ export default function Climb({ player, sound }) {
   const nextIn = (level, from = done) => packOf(level).find(p => !(p.id in from))?.id || packOf(level)[0].id
   const [id, setId] = useState(() => nextIn((levels.find(l => packOf(l.id).some(p => !(p.id in done))) || levels[0]).id))
   const [misses, setMisses] = useState(0)
+  const [fresh, setFresh] = useState('') // Câu vừa giải xong, để chỉ ăn mừng một lần.
+  const stage = useStage(id)
   const puzzle = byId.get(id), pack = packOf(puzzle.level), opened = openIds(puzzle.level, done)
   const board = useMemo(() => makeBoard(puzzle), [id])
   const help = { ...NONE, ...helps[id] }, solved = id in done
   const cells = board.sizes.reduce((a, b) => a + b, 0)
 
-  function go(next) { setId(next); setMisses(0) }
+  function go(next) { setId(next); setMisses(0); setFresh('') }
   function finish(stars) {
     const next = { ...done, [id]: stars }
     setDone(next)
@@ -37,6 +39,7 @@ export default function Climb({ player, sound }) {
     if (solved) return
     if (!isRight(puzzle, text)) { setMisses(n => n + 1); return sound.play('miss') }
     finish(starsFor(spent(help)))
+    setFresh(id)
     sound.play(pack.every(p => p.id === id || p.id in done) ? 'win' : 'match')
   }
   function giveUp() {
@@ -54,22 +57,23 @@ export default function Climb({ player, sound }) {
   const stars = Math.max(1, starsFor(spent(help)))
 
   return <div className="rebus-climb">
-    <section className="rebus-stage">
+    <section className="rebus-stage" ref={stage}>
       <div className="rebus-top"><b>Câu {pack.indexOf(puzzle) + 1}</b><Stars n={solved ? done[id] : stars}/></div>
-      <Picture scene={puzzle.scene} icons={puzzle.parts.map(p => p.icon)} words={solved ? puzzle.parts.map(p => p.word) : null}/>
+      <Picture key={id} scene={puzzle.scene} icons={puzzle.parts.map(p => p.icon)} words={solved ? puzzle.parts.map(p => p.word) : null}/>
       {solved ? <div className="rebus-answer" role="status">
-        <small>{done[id] ? 'Chính xác!' : 'Đáp án là'}</small><h2>{upper(puzzle.answer)}</h2><p>{puzzle.hint}.</p>
+        {fresh === id && <Confetti many={!left}/>}
+        <small>{done[id] ? 'Chính xác!' : 'Đáp án là'}</small><Answer text={puzzle.answer}/><p>{puzzle.hint}.</p>
         {left ? <button className="primary" onClick={() => go((pack.slice(pack.indexOf(puzzle)).find(p => !(p.id in done)) || byId.get(nextIn(puzzle.level))).id)}>Câu tiếp theo →</button>
           : <p><b>Bạn đã đi hết bậc này. Hãy chọn bậc khác hoặc thử chế độ Tính giờ!</b></p>}
       </div> : <>
         <p className="rebus-clue" role="status">{help.clue ? '💡 ' + puzzle.hint + '.' : `Nhìn hình, đoán ${puzzle.level === 'kho' ? 'thành ngữ, tục ngữ' : 'từ hoặc cụm từ'} gồm ${puzzle.answer.split(' ').length} tiếng.`}</p>
-        <Board key={id} board={board} misses={misses} onAnswer={answer} gone={help.trim ? extraTiles(puzzle, board.tiles) : []}
+        <Board key={id} id={id} board={board} misses={misses} onAnswer={answer} gone={help.trim ? extraTiles(puzzle, board.tiles) : []}
           open={openOrder(puzzle).slice(0, help.open).map(i => [i, unitAt(puzzle, i)])}/>
         <div className="rebus-helps" role="group" aria-label="Gợi ý">
-          <button disabled={help.clue} onClick={() => ask({ clue: true })}>💡 Gợi ý nghĩa</button>
-          <button disabled={help.open >= cells - 1} onClick={() => ask({ open: help.open + 1 })}>🔓 Mở một ô</button>
-          <button disabled={help.trim} onClick={() => ask({ trim: true })}>🧹 Bỏ mảnh thừa</button>
-          <button onClick={giveUp}>🏳️ Xem đáp án</button>
+          <button disabled={help.clue} onClick={() => ask({ clue: true })}>💡 Nghĩa</button>
+          <button disabled={help.open >= cells - 1} onClick={() => ask({ open: help.open + 1 })}>🔓 Mở ô</button>
+          <button disabled={help.trim} onClick={() => ask({ trim: true })}>🧹 Bớt mảnh</button>
+          <button onClick={giveUp}>🏳️ Đáp án</button>
         </div>
         <small className="rebus-note">Mỗi gợi ý mất 1 sao. Giải được thì luôn có ít nhất 1 sao.</small>
       </>}

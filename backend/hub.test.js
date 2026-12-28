@@ -86,7 +86,7 @@ test('đoán từ: cùng từ cho mọi người, giấu đáp án, mỗi ngày 
   }
   const list = call('daily', 'list', 'An', { game: 'guess' })
   assert.deepEqual([list.items.length, list.stars], [4, 1])
-  assert.equal(call('daily', 'list', 'An').items.length, 3)
+  assert.equal(call('daily', 'list', 'An').items.length, 4)
   // Từ lạ báo nhẹ, không mất lượt; hết 6 lượt thì thua và mới thấy đáp án.
   const kind = 'guess-coThu', { day, shape } = call('daily', 'start', 'Bo', { kind })
   assert.ok(call('daily', 'act', 'Bo', { kind, day, word: shape.map(n => 'b'.repeat(n)).join(' ') }).notice)
@@ -167,4 +167,31 @@ test('Đêm hội: xếp bàn, tự lấy kết quả, sang vòng và chọn vô
   assert.ok(!JSON.stringify(room).includes('cookie'))
   time.now += 7 * HOUR
   assert.equal(call('party', 'state', 'An', { code }).status, 404)
+})
+
+test('đuổi hình mỗi ngày: cùng đề, máy chủ chấm, không lộ đáp án trước', () => {
+  const { call, db, time } = setup()
+  const { byId } = require('../frontend/src/games/rebus/rules.mjs')
+  const open = call('daily', 'start', 'An', { kind: 'rebus' }), { day } = open
+  const { queue } = JSON.parse(db.prepare("SELECT state FROM daily_runs WHERE kind='rebus' AND name='An'").get().state)
+  const act = (who, body) => call('daily', 'act', who, { kind: 'rebus', day, ...body })
+  assert.equal(new Set(queue).size, 5)
+  assert.ok(!JSON.stringify(open).includes(byId.get(queue[0]).answer) && !open.hint && !open.last)
+  const wrong = act('An', { at: 0, value: 'sai bét' })
+  assert.deepEqual([wrong.tries, wrong.at, wrong.hint, wrong.board], [1, 0, byId.get(queue[0]).hint, open.board])
+  assert.deepEqual(act('An', { at: 0, value: byId.get(queue[0]).answer }).last, { answer: byId.get(queue[0]).answer, points: 7 })
+  assert.equal(act('An', { at: 0, skip: true }).at, 1) // Gửi trùng không mất câu sau.
+  assert.equal(act('An', { at: 1, value: '' }).status, 400)
+  for (let i = 0; i < 3; i++) act('An', { at: 1, value: 'sai' })
+  act('An', { at: 2, skip: true })
+  act('An', { at: 3, value: byId.get(queue[3]).answer })
+  const end = act('An', { at: 4, value: byId.get(queue[4]).answer })
+  assert.deepEqual([end.over, end.score, end.log], [true, 27, [7, 0, 0, 10, 10]])
+  assert.equal(end.review.length, 5)
+  assert.equal(call('daily', 'list', 'An').stars, 1)
+  assert.deepEqual(call('daily', 'start', 'Bo', { kind: 'rebus' }).board, open.board)
+  time.now += 86400000
+  call('daily', 'start', 'An', { kind: 'rebus' })
+  const next = JSON.parse(db.prepare("SELECT state FROM daily_runs WHERE kind='rebus' AND name='An' ORDER BY day DESC LIMIT 1").get().state).queue
+  if (Math.floor((day + 1) / 30) === Math.floor(day / 30)) assert.ok(!next.some(id => queue.includes(id)))
 })

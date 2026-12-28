@@ -130,16 +130,17 @@ export const guides = [
     </svg>,
     caption: 'Cá + heo = cá heo, loài vật thông minh ở biển.',
     extras: [
-      { title: 'Ba chế độ', items: [
-        ['Vượt ải', 'Có 120 câu chia ba bậc Dễ, Vừa, Khó. Luôn có 3 câu chưa giải được mở sẵn, nên bí câu này thì làm câu khác.'],
+      { title: 'Bốn cách chơi', items: [
+        ['Vượt ải', 'Có 180 câu chia ba bậc Dễ, Vừa, Khó. Luôn có 3 câu chưa giải được mở sẵn, nên bí câu này thì làm câu khác.'],
         ['Tính giờ', 'Bắt đầu với 90 giây. Đúng cộng 6 giây, bỏ qua mất 5 giây. Đúng liên tiếp được cộng thêm điểm.'],
-        ['Phòng online', 'Từ 2 đến 8 người cùng nhìn một hình. Chủ phòng chọn số câu, thời gian, độ khó, rồi gửi link hoặc mã 6 số.']
+        ['Phòng online', 'Từ 2 đến 8 người cùng nhìn một hình. Chủ phòng chọn số câu, thời gian, độ khó, rồi gửi link hoặc mã 6 số.'],
+        ['Mỗi ngày', 'Năm câu giống nhau cho mọi người, mỗi người một lượt. Mỗi câu đoán được 3 lần, đúng ngay được 10 điểm, sau đó 7 rồi 4 điểm. Có xếp hạng riêng từng ngày.']
       ] },
       { title: 'Gợi ý khi Vượt ải', items: [
-        ['💡 Gợi ý nghĩa', 'Cho biết ý nghĩa của đáp án.'],
-        ['🔓 Mở một ô', 'Điền sẵn một ô đúng.'],
-        ['🧹 Bỏ mảnh thừa', 'Bỏ những mảnh không có trong đáp án.'],
-        ['🏳️ Xem đáp án', 'Hiện đáp án, nhưng câu đó được 0 sao.']
+        ['💡 Nghĩa', 'Cho biết ý nghĩa của đáp án.'],
+        ['🔓 Mở ô', 'Điền sẵn một ô đúng.'],
+        ['🧹 Bớt mảnh', 'Bỏ những mảnh không có trong đáp án.'],
+        ['🏳️ Đáp án', 'Hiện đáp án, nhưng câu đó được 0 sao.']
       ] },
       { title: 'Ký hiệu trong hình', items: [
         ['≈ và =', 'Dấu ≈ thường đọc là “như”, dấu = đọc là “là” hoặc “thì”.'],

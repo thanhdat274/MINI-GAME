@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { Suspense, useEffect, useRef, useState } from 'react'
 import { DAILY, WORD_SECONDS, scoreText } from '../progress.mjs'
 import { createGame, current, legalMoves, play, inCheck, P, Q, WHITE } from '../games/chess/rules.mjs'
 import Board2D from '../games/chess/Board2D'
@@ -11,6 +11,8 @@ import loss from '../games/caro/audio/loss.mp3'
 import { errorText, getPlayer, post } from '../site'
 import { dateText, sharePoster } from './poster'
 
+// Bộ hình khá nặng nên chỉ tải khi mở thử thách này.
+const Rebus = React.lazy(() => import('../games/rebus/DailyRebus'))
 const files = { move: X, match: X, victory, loss }
 const pictures = [...'🐶🐱🐭🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐥🐧🦉🐝🦋🐢🐳🐙🐬🦀']
 
@@ -73,21 +75,21 @@ function Play({ kind }) {
     try {
       const next = await post('daily/act', { kind, day: run.day, ...move })
       if (next.notice) setError(next.notice)
-      if (next.over && !run.over) sound.play(kind === 'mate' && !next.score ? 'loss' : 'victory', 0.2)
+      if (next.over && !run.over) sound.play(['mate', 'rebus'].includes(kind) && !next.score ? 'loss' : 'victory', 0.2)
       else if (!next.notice) sound.play('move')
       receive(next)
       return next
     } catch (err) { setError(errorText(err)); return null }
     finally { setBusy(false) }
   }
-  const View = { mate: Mate, memory: Pairs, words: Words }[kind]
+  const View = { mate: Mate, memory: Pairs, words: Words, rebus: Rebus }[kind]
   return <main className="site site-play" onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="site-bar"><a className="library-link" href="#/thu-thach">← Thử thách</a><SoundButton sound={sound}/></div>
     <h1>{DAILY[kind].name}</h1>
     {!run && !error && <p role="status">Đang tải…</p>}
     {run && <>
       {run.over && <p className="site-score" role="status">{scoreText(kind, run)}</p>}
-      <View run={run} act={act} busy={busy}/>
+      <Suspense fallback={<p role="status">Đang tải…</p>}><View run={run} act={act} busy={busy}/></Suspense>
       {run.over && <a className="site-button" href="#/thu-thach">Xem xếp hạng hôm nay</a>}
     </>}
     {error && <p role="alert">{error} {!run && <button onClick={start}>Thử lại</button>}</p>}

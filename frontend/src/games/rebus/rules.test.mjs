@@ -1,11 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { sceneNames, sceneOf } from './puzzles.mjs'
+import { art } from './art.mjs'
+import { iconsUsed, sceneNames, sceneOf } from './puzzles.mjs'
 import { AHEAD, DEFAULT_ROOM, ROOM, autoOpen, blitzPoints, blitzQueue, board, byId, cleanProgress, cleanSettings, extraTiles, fold, isRight, levels, openIds, openOrder,
   packOf, puzzles, roomPoints, roomQueue, starsFor, totalStars, unitAt, unitsOf } from './rules.mjs'
 
-test('Kho câu đố đủ 40 câu mỗi bậc, không trùng đáp án và không thiếu mảnh', () => {
-  for (const l of levels) assert.equal(packOf(l.id).length, 40)
+test('Kho câu đố đủ 60 câu mỗi bậc, không trùng đáp án và không thiếu mảnh', () => {
+  for (const l of levels) assert.equal(packOf(l.id).length, 60)
   assert.equal(new Set(puzzles.map(p => fold(p.answer))).size, puzzles.length)
   assert.equal(byId.size, puzzles.length)
   for (const p of puzzles) {
@@ -17,6 +18,9 @@ test('Kho câu đố đủ 40 câu mỗi bậc, không trùng đáp án và khô
 test('Mỗi cảnh vẽ thuộc về một câu', () => {
   assert.equal(puzzles.filter(p => p.scene).length, sceneNames.length)
   for (const p of puzzles.filter(p => p.scene)) { assert.equal(sceneNames[p.scene - 1], p.answer); assert.ok(sceneOf(p.scene).items.length) }
+})
+test('Hình nào dùng trong câu đố cũng có trong bộ hình', () => {
+  assert.deepEqual(iconsUsed().filter(icon => !art[icon]), [])
 })
 test('Chấm không phân biệt hoa thường, dấu, khoảng trắng và nhận cách nói khác', () => {
   const find = answer => puzzles.find(p => p.answer === answer)

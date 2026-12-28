@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
 import Invite from '../ship/Invite'
-import { Board, Picture, upper } from './Play'
+import { Answer, Board, Confetti, Picture, useStage } from './Play'
 import { DEFAULT_ROOM, ROOM, levels } from './rules.mjs'
 
 export const inviteCode = () => location.hash.match(/^#\/duoi-hinh-bat-chu\?phong=(\d{6})$/)?.[1]
@@ -80,6 +80,7 @@ export default function Room({ sound }) {
     else if (seat.code !== invited) setError('Bạn đang ở phòng ' + seat.code + '. Hãy rời phòng này rồi mở lại link mời.')
   }, [])
   const question = room && room.match + ':' + room.round
+  const stage = useStage(room?.phase === 'play' ? question : null)
   useEffect(() => { setMisses(0) }, [question])
   useEffect(() => {
     if (room?.phase === 'over') sound.play(room.players.find(p => p.me)?.points === Math.max(...room.players.map(p => p.points)) ? 'win' : 'miss')
@@ -146,20 +147,20 @@ export default function Room({ sound }) {
   const winners = room.players.filter(p => !p.left && top && p.points === top)
 
   return <div className="rebus-climb">
-    <section className="rebus-stage">
+    <section className="rebus-stage" ref={stage}>
       {phase === 'lobby' && <div className="rebus-card"><h2>Mời bạn vào phòng</h2><Invite code={room.code} path="duoi-hinh-bat-chu"/>
         <Settings value={room.settings} disabled={busy || !host} onChange={next => act('settings', { settings: next })}/>{begin('▶ Bắt đầu')}</div>}
-      {phase === 'over' && <div className="rebus-card"><h2>{!winners.length ? 'Chưa ai ghi điểm' : winners.length > 1 ? 'Hòa nhau!' : winners[0].me ? '🏆 Bạn thắng!' : `🏆 ${winners[0].name} thắng!`}</h2>
+      {phase === 'over' && <div className="rebus-card">{winners.some(p => p.me) && <Confetti many/>}<h2>{!winners.length ? 'Chưa ai ghi điểm' : winners.length > 1 ? 'Hòa nhau!' : winners[0].me ? '🏆 Bạn thắng!' : `🏆 ${winners[0].name} thắng!`}</h2>
         <p>{winners.map(p => p.name).join(', ')}{winners.length > 0 && ` · ${top} điểm`}</p>{begin('Chơi lại')}
         {host && <button disabled={busy} onClick={() => act('lobby')}>Về phòng chờ</button>}</div>}
       {(phase === 'play' || phase === 'show') && <>
         <div className="rebus-top"><b>Câu {room.round + 1}/{room.settings.rounds}</b><b className={phase === 'play' && seconds <= 5 ? 'low' : ''}>{phase === 'show' ? 'Tiếp theo sau ' : '⏱ '}{seconds}</b></div>
         <progress max={total} value={Math.max(0, (endAt - now) / 1000)} aria-label="Thời gian còn lại"/>
-        <Picture {...room.picture} words={room.words}/>
-        {room.answer ? <div className="rebus-answer" role="status"><small>{room.solved ? 'Chính xác!' : 'Hết giờ! Đáp án là'}</small><h2>{upper(room.answer)}</h2><p>{room.hint}.</p>
-          {phase === 'play' && <p>Đang chờ những người còn lại…</p>}</div> : <>
-          <p className="rebus-clue" role="status">{room.hint ? '💡 ' + room.hint + '.' : `Đáp án gồm ${room.board.sizes.length} tiếng. Gợi ý sẽ tự hiện dần.`}</p>
-          <Board key={question} board={room.board} open={room.open} misses={misses} disabled={busy || offline} onAnswer={value => act('answer', { value, match: room.match, round: room.round })}/></>}
+        <Picture key={question} {...room.picture} words={room.words}/>
+        {room.answer ? <div className="rebus-answer" role="status">{room.solved && <Confetti/>}<small>{room.solved ? 'Chính xác!' : 'Hết giờ! Đáp án là'}</small><Answer text={room.answer}/><p>{room.hint}.</p>
+          {phase === 'play' && <p>Đang chờ những người còn lại…</p>}</div>
+          : <p className="rebus-clue" role="status">{room.hint ? '💡 ' + room.hint + '.' : `Đáp án gồm ${room.board.sizes.length} tiếng. Gợi ý sẽ tự hiện dần.`}</p>}
+        <Board id={question} board={room.board} open={room.open} waiting={Boolean(room.answer)} misses={misses} disabled={busy || offline} onAnswer={value => act('answer', { value, match: room.match, round: room.round })}/>
       </>}
       {error && <p role="alert">{error}</p>}
       {offline && <p role="status">Đang kết nối lại…</p>}

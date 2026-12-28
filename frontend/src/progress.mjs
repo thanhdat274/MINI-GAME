@@ -47,7 +47,8 @@ export const missionsOf = day => [daily, ...[0, 1].map(n => missions[(day * 2 + 
 export const DAILY = {
   mate: { name: 'Chiếu hết sau 2 nước', icon: '♛', about: 'Tìm đúng nước đầu tiên. Đi sai là hết lượt.' },
   memory: { name: 'Lật ảnh 8 cặp', icon: '🃏', about: 'Cùng một bàn cho mọi người. Càng ít lượt càng cao hạng.' },
-  words: { name: 'Nối từ 90 giây', icon: '💬', about: 'Cùng một từ mở đầu. Nối được càng nhiều càng tốt.' }
+  words: { name: 'Nối từ 90 giây', icon: '💬', about: 'Cùng một từ mở đầu. Nối được càng nhiều càng tốt.' },
+  rebus: { name: 'Đuổi hình 5 câu', icon: '🖼️', about: 'Cùng năm hình cho mọi người. Đoán đúng ngay lần đầu được nhiều điểm nhất.' }
 }
 export const WORD_SECONDS = 90
 export const PARTY_GAMES = ['caro', 'mandarin', 'chess', 'ship', 'ludo', 'chain']
@@ -57,5 +58,6 @@ export function scoreText(kind, { score, seconds }) {
   const time = seconds >= 60 ? `${Math.floor(seconds / 60)} phút ${seconds % 60} giây` : `${seconds} giây`
   if (kind === 'mate') return score ? 'Giải đúng · ' + time : 'Chưa giải được'
   if (kind === 'memory') return `${-score} lượt · ${time}`
+  if (kind === 'rebus') return `${score}/50 điểm · ${time}`
   return score + ' từ'
 }
