@@ -8,6 +8,9 @@ module.exports = function createRooms(db) {
   const expire = db.prepare('DELETE FROM caro_rooms WHERE updated<=?')
   const count = db.prepare('SELECT count(*) AS n FROM caro_rooms')
   const remove = db.prepare('DELETE FROM caro_rooms WHERE code=?')
+  // Tìm trận: chỉ ghép với phòng công khai mà người chờ vẫn đang mở trang.
+  const waiting = db.prepare("SELECT code,state FROM caro_rooms WHERE updated>? AND json_extract(state,'$.open')=1 ORDER BY json_extract(state,'$.updated')")
+  const touch = db.prepare('UPDATE caro_rooms SET updated=? WHERE code=? AND updated<?')
   const rooms = {
     record: scores.record,
     get(code) {
@@ -23,7 +26,7 @@ module.exports = function createRooms(db) {
   return (action, body, member, send, guest) => {
     const id = member ? 'user:'+member : 'guest:'+guest
     if (action === 'ranking') return scores.list(body.mode,id,send)
-    if (['finish','create','join'].includes(action)) {
+    if (['finish','create','join','quick'].includes(action)) {
       if (body.type && body.type !== (member ? 'user' : 'guest'))
         return send({error:'Phiên đã thay đổi. Hãy tải lại trang.'},409)
       const name = member || (typeof body.name==='string' && body.name.trim())
@@ -31,10 +34,20 @@ module.exports = function createRooms(db) {
       body.player = {id,name}
       if (action === 'finish') return scores.finish(body,body.player,send)
     }
-    if (action === 'state') return caro(rooms,action,body,member,send)
+    if (action === 'state') return caro(rooms,action,body,member,(data,status)=>{
+      const now = Date.now()
+      if (!status && data.names.length < 2) touch.run(now,data.code,now-3000)
+      return send(data,status)
+    })
+    body.open = action === 'quick' // Người gọi không tự đặt được.
     db.exec('BEGIN IMMEDIATE')
     let result
     try {
+      if (action === 'quick') {
+        const found = waiting.all(Date.now()-20000).find(row=>JSON.parse(row.state).players[0].id !== id)
+        action = found ? 'join' : 'create'
+        if (found) body.code = found.code
+      }
       result = caro(rooms,action,body,member,(...args)=>args)
       db.exec('COMMIT')
     } catch (err) {
@@ -55,7 +68,7 @@ function caro(rooms,action, body, member, send) {
     if (action === 'create') {
       if (rooms.size >= 1000) return fail('Máy chủ đang đầy phòng.')
       do { code = String(randomInt(100000,1000000)) } while (rooms.has(code))
-      room = {game:emptyGame(), names:[], tokens:[], version:0, again:[], players:[], round:randomUUID()}
+      room = {game:emptyGame(), names:[], tokens:[], version:0, again:[], players:[], round:randomUUID(), open:body.open, lobby:body.open}
     }
     if (!room) return fail('Không tìm thấy phòng. Kiểm tra lại mã.',404)
     if (room.names.length >= 2) return fail('Phòng đã đủ hai người.')
@@ -63,6 +76,7 @@ function caro(rooms,action, body, member, send) {
     room.names.push(name)
     room.players?.push(body.player)
     room.tokens.push(token)
+    if (action === 'join') room.open = false
   }
   if (!room) return fail('Phòng đã đóng hoặc hết hạn.',404)
   const seat = room.tokens.indexOf(token)

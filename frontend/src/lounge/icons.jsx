@@ -1,0 +1,23 @@
+import React from 'react'
+
+// Hình 2D nét mềm cho từng trò, khung 48×48.
+const line = { stroke: '#201d35', strokeWidth: 2.4, strokeLinejoin: 'round', strokeLinecap: 'round' }
+const art = {
+  caro: ['#79ddc5', <>
+    <path d="M10 12 22 24M22 12 10 24" stroke="#201d35" strokeWidth="7.5" strokeLinecap="round"/><path d="M10 12 22 24M22 12 10 24" stroke="#ff5c7a" strokeWidth="3.6" strokeLinecap="round"/>
+    <circle cx="32" cy="31" r="7.5" fill="none" stroke="#201d35" strokeWidth="7.500"/><circle cx="32" cy="31" r="7.5" fill="none" stroke="#fffdf6" strokeWidth="3.6"/></>],
+  chess: ['#ff9db0', <g {...line} fill="#fffdf6">
+    <path d="M15 35c0-7 7-9 8-14-3 3-6 2.500-8 5.500-1.500 1.500-5-.5-5-3.500 2-4 4-6 5.500-9.500L15 8l5 3.500c10-.5 15 9 13 23.500z"/><rect x="11" y="34" width="26" height="7" rx="3"/><circle cx="20" cy="17.500" r="1.300" fill="#201d35" stroke="none"/></g>],
+  ship: ['#6fc3f2', <g {...line}>
+    <path d="M24 9v10M24 10l9 3-9 3z" fill="#ff5c7a"/><path d="M14 27v-8h18v8z" fill="#fffdf6"/><circle cx="19.500" cy="23" r="1.600" fill="#201d35" stroke="none"/><circle cx="26.500" cy="23" r="1.600" fill="#201d35" stroke="none"/>
+    <path d="M6 27h36l-5 11H12z" fill="#ffda50"/><path d="M5 40q4.750-4 9.500 0t9.500 0 9.500 0 9.500 0" fill="none" stroke="#fffdf6" strokeWidth="3"/></g>],
+  ludo: ['#ffe082', <g {...line}>
+    <path d="M13 40c0-9 5-10 6-16h10c1 6 6 7 6 16z" fill="#ff5c7a"/><circle cx="24" cy="16" r="8" fill="#ff5c7a"/><path d="M20 13q2-2.500 5-2" fill="none" stroke="#fffdf6"/></g>],
+  chain: ['#ffab87', <g {...line}>
+    <path d="M8 9h22a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4H18l-6 5v-5H8a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4z" fill="#fffdf6"/><path d="M22 22h18a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4v5l-6-5H22a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4z" fill="#8750ec"/>
+    <path d="M25 29.500h12" stroke="#fffdf6"/><path d="M11 16h13" stroke="#7444eb"/></g>]
+}
+export default function GameIcon({ game }) {
+  const [color, shape] = art[game]
+  return <svg className="lounge-icon" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill={color}/>{shape}</svg>
+}

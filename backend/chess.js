@@ -108,7 +108,7 @@ module.exports = function createChess(db) {
       do { code = String(randomInt(100000, 1000000)) } while (load(code))
       seat = 0
       room = { code, version: 0, minutes: Number(body.minutes), white: randomInt(2),
-        players: [player], tokens: [randomUUID()], left: false, open: quick }
+        players: [player], tokens: [randomUUID()], left: false, open: quick, lobby: quick }
       deal(room, now)
       rank(room)
     } else {
