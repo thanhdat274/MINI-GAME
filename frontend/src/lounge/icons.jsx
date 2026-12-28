@@ -32,7 +32,10 @@ const art = {
     <circle cx="15" cy="14" r="3" fill="#ffda50" stroke="none"/><circle cx="32" cy="36" r="2.5" fill="#ff5c8a" stroke="none"/></g>],
   rebus: ['#ffc4e1', <g {...line}>
     <rect x="6" y="9" width="24" height="21" rx="4" fill="#fffdf6"/><circle cx="13" cy="16" r="2.6" fill="#ffda50"/><path d="M7 27l7-7 5 5 4-4 6 6" fill="#79ddc5"/>
-    <rect x="24" y="23" width="18" height="17" rx="4" fill="#8750ec"/><path d="M29 36l4-9 4 9M30.500 33.500h5" fill="none" stroke="#fffdf6"/></g>]
+    <rect x="24" y="23" width="18" height="17" rx="4" fill="#8750ec"/><path d="M29 36l4-9 4 9M30.500 33.500h5" fill="none" stroke="#fffdf6"/></g>],
+  tug: ['#a9dcf7', <g {...line}>
+    <path d="M3 22H45" strokeWidth="7"/><path d="M3 22H45" stroke="#c98d4b" strokeWidth="3"/>
+    <path d="M20 17h8v11l3 12-7-5-7 5 3-12z" fill="#ff5c7a"/><path d="M9 14v17" stroke="#c92549" strokeWidth="4"/><path d="M39 14v17" stroke="#2367d1" strokeWidth="4"/></g>]
 }
 export default function GameIcon({ game }) {
   const [color, shape] = art[game]

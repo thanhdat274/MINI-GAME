@@ -85,6 +85,34 @@ const MarblesRing = () => <svg viewBox="0 0 220 110" role="img" aria-label="Bi c
 
 export const guides = [
   {
+    id: 'keo-co', name: 'Kéo co', cover: 'tug', people: '1–8 người',
+    goal: 'Bấm KÉO đúng nhịp trống để kéo chiếc khăn qua vạch đội mình.',
+    steps: [
+      'Vòng vàng thu nhỏ dần theo nhịp. Bấm KÉO đúng lúc vòng chạm mép nút.',
+      'Bấm Chuẩn kéo mạnh gấp ba bấm Được. Lỡ nhịp thì không có lực.',
+      'Bấm lệch quá xa hoặc bấm loạn sẽ trượt chân và mất luôn nhịp đang tới.',
+      'Khăn dịch về phía đội có lực kéo trung bình lớn hơn. Nhịp nhanh dần về cuối hiệp.',
+      'Kéo khăn qua vạch là thắng hiệp. Hết 60 giây thì đội đang lợi hơn thắng. Thắng trước 2 hiệp là thắng trận.'
+    ],
+    figure: <svg viewBox="0 0 220 76" role="img" aria-label="Vòng vàng thu nhỏ dần đến khi chạm nút Kéo" style={{ maxWidth: 360 }}>
+      {[34, 27, 20].map((r, i) => <g key={r}>
+        <circle cx={38 + i * 72} cy="38" r="18" fill="#c92549" stroke={ink} strokeWidth="2"/>
+        <text x={38 + i * 72} y="42" fontSize="10" fontWeight="700" textAnchor="middle" fill="white">KÉO</text>
+        <circle cx={38 + i * 72} cy="38" r={r} fill="none" stroke="#f5b800" strokeWidth="4"/>
+      </g>)}
+    </svg>,
+    caption: 'Chờ đến hình thứ ba, khi vòng chạm nút, rồi mới bấm.',
+    extras: [{ title: 'Chế độ chơi', items: [
+      ['🤖 Đấu máy', 'bạn và 2 đồng đội máy đấu với 3 máy, có ba độ khó. Bạn bấm Chuẩn liên tiếp thì đồng đội kéo đều hơn. Cả đội cùng Chuẩn thì có “Hò dô!”, lực nhân 1,5. Máy tính bấm phím cách.'],
+      ['👥 Cùng máy', 'hai người đấu 1 với 1, mỗi người một nút. Máy tính dùng phím A và L.'],
+      ['🌐 Chơi online', '2–8 người, mỗi người một máy, chia hai đội tối đa 4 người. Tìm trận nhanh, hoặc tạo phòng rồi gửi mã, link. Đội ít người hơn được máy vào kéo cho bằng. Khăn dịch chậm hơn tay bấm một chút vì phải chờ kết quả của mọi người. Rớt mạng thì máy kéo thay tới hết hiệp, cả đội rời trận thì đội kia thắng.'],
+      ['⏱ Hiệp phụ', 'hết giờ mà khăn ở đúng giữa thì kéo thêm tối đa 15 giây, vẫn bằng thì hiệp hòa. Phòng online dừng ở hiệp 5.']
+    ] }],
+    tips: ['Nghe tiếng trống và giữ nhịp đều, đừng bấm nhanh.', 'Lỡ một nhịp thì bỏ qua và chờ nhịp sau, bấm vội dễ trượt chân.'],
+    score: 'Số trận thắng máy được lưu trên thiết bị theo từng độ khó. Trận online có người thật ở cả hai đội mới tính bảng xếp hạng: thắng 3 điểm, hòa 1 điểm, rời trận giữa chừng tính thua.',
+    play: [['keo-co', 'Chơi ngay']]
+  },
+  {
     id: 'ban-bi', name: 'Bắn bi', cover: 'marbles', people: '1–2 người',
     goal: 'Canh góc và lực để bắn bi mục tiêu văng ra khỏi vòng phấn trắng.',
     steps: [

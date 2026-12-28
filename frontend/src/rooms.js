@@ -14,7 +14,8 @@ const rooms = {
   chain: ['chain-room', { capacity: 8, limit: 20, language: 'vi', mode: 'classic', lives: 2, privateRoom: true, membersOnly: false, speedUp: true }],
   snake: ['snake-room', { mode: 'endless' }],
   bomb: ['bomb-room', {}],
-  rebus: ['rebus-room', { settings: {} }]
+  rebus: ['rebus-room', { settings: {} }],
+  tug: ['tug-room', {}]
 }
 export const ROOM_GAMES = Object.keys(rooms)
 export const keyOf = game => { const { type, name } = getPlayer(); return JSON.stringify([rooms[game][0], type, name]) }

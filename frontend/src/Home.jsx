@@ -328,6 +328,25 @@ function MarblesCover() {
 }
 
 // Danh mục dùng chung cho kho game, menu và trang Hướng dẫn. `group` trong catalog là một `id` ở đây.
+function TugCover() {
+  const man = (x,flip,color) => <g transform={`translate(${x} 128) scale(${flip ? -1 : 1} 1) rotate(10)`}>
+    <path d="M7 -22L-6 0M10 -21L9 0" fill="none" strokeWidth="8"/>
+    <path d="M2 -48Q15 -52 18 -41L16 -20Q9 -15 2 -20Z" fill={color}/>
+    <path d="M7 -40L-15 -33" fill="none" strokeWidth="6"/>
+    <circle cx="15" cy="-62" r="13" fill="#ffd9b8"/>
+    <path d="M3 -66Q15 -74 28 -64" fill="none" stroke={color} strokeWidth="6"/>
+  </g>
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#a9dcf7'}}>
+    <path d="M0 98Q60 72 130 94T260 90V156H0Z" fill="#8fd19a"/>
+    <path d="M0 124H260V156H0Z" fill="#e8c58c"/>
+    <g stroke="#201d35" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8 92H252" strokeWidth="10"/><path d="M8 92H252" stroke="#c98d4b" strokeWidth="5" strokeDasharray="8 7"/>
+      {man(86,true,'#f0476a')}{man(42,true,'#f0476a')}{man(174,false,'#3f8cff')}{man(218,false,'#3f8cff')}
+      <path d="M122 86h16v12l5 24-13-8-13 8 5-24z" fill="#ffda50"/>
+    </g>
+  </svg>
+}
+
 export const categories = [
   {id:'hanh-dong',name:'Hành động',icon:'⚡'},
   {id:'co',name:'Cờ & chiến thuật',icon:'♟️'},
@@ -337,6 +356,7 @@ export const categories = [
 ]
 
 export const catalog = [
+  {id:'tug',group:'dan-gian',path:'keo-co',name:'Kéo co',detail:'1–8 người · Bấm theo nhịp · Đấu máy & Online',Cover:TugCover},
   {id:'marbles',group:'dan-gian',path:'ban-bi',name:'Bắn bi',detail:'1–2 người · Tuổi thơ · Đấu máy & Online',Cover:MarblesCover},
   {id:'rebus',group:'chu',path:'duoi-hinh-bat-chu',name:'Đuổi hình bắt chữ',detail:'1–8 người · Đố vui · 180 câu',Cover:RebusCover},
   {id:'bomb',group:'hanh-dong',path:'dat-bom',name:'Đặt bom mê cung',detail:'1–4 người · Online hoặc đấu máy · 2D và 3D',Cover:BombCover},

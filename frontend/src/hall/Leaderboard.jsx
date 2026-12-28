@@ -3,6 +3,7 @@ import { Cover } from './Guide'
 import { levelOf, XP } from './levels.mjs'
 
 const games = {
+  tug: { name: 'Kéo co', cover: 'tug', path: 'keo-co' },
   rebus: { name: 'Đuổi hình bắt chữ', cover: 'rebus', path: 'duoi-hinh-bat-chu' },
   snake: { name: 'Rắn săn mồi', cover: 'snake', path: 'ran-san-moi' },
   sudoku: { name: 'Sudoku', cover: 'sudoku', path: 'sudoku' },
@@ -129,7 +130,7 @@ function Levels() {
       </section>
     </div>
     <p className="hall-note">{game === 'memory' ? `Xong một bàn Lật ảnh được ${XP.pair} kinh nghiệm cho mỗi cặp hình.`
-      : `Mỗi ván thắng được ${XP.win} kinh nghiệm, hòa ${XP.draw}, thua ${XP.loss}. Cấp độ không bị giảm.${['chess', 'mandarin', 'marbles', 'rebus'].includes(game) ? ` ${games[game].name} chỉ tính ván trong phòng online.` : ''}`}</p>
+      : `Mỗi ván thắng được ${XP.win} kinh nghiệm, hòa ${XP.draw}, thua ${XP.loss}. Cấp độ không bị giảm.${['chess', 'mandarin', 'marbles', 'rebus', 'tug'].includes(game) ? ` ${games[game].name} chỉ tính ván trong phòng online.` : ''}`}</p>
   </>
 }
 
