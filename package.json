@@ -1,9 +1,13 @@
 {
   "name": "choi-vui",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "node dev.mjs",
     "lan": "yarn build && node lan.mjs",
+    "start": "node serve.mjs",
     "build": "npm --prefix frontend run build"
   }
 }

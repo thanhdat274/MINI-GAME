@@ -1,12 +1,14 @@
 import React, {useState,useEffect} from 'react'
 import {emptyGame, place, computerMove} from './rules.mjs'
-import Room, {hasSeat} from './Room'
+import Room, {hasSeat,inviteCode} from './Room'
 import {Board,Players,Result} from './Table'
 import Ranking from './Ranking'
 import {read,save} from '../../storage'
 import './caro.css'
 import useGameSounds from '../../useGameSounds'
 import SoundButton from '../../SoundButton'
+import BotSay from '../../site/BotSay'
+import {CAST,byLevel} from '../../bots.mjs'
 import X from './audio/cross.mp3'
 import O from './audio/ring.mp3'
 import victory from './audio/victory.mp3'
@@ -51,7 +53,12 @@ function Local({cpu,player,sound}) {
   },[game,history,mode,seed,retry,player.name,player.type,opponent])
   const notice = saved==='ok' ? 'Đã lưu kết quả' : saved==='failed' ?
     <button onClick={()=>setRetry(retry+1)}>Chưa lưu được · Thử lại</button> : 'Đang lưu kết quả…'
-  const name = piece => names[piece === 'X' ? 0 : 1]
+  // Máy chủ lưu đối thủ là "Máy"; trên màn hình thì hiện tên nhân vật.
+  const bot = cpu ? byLevel[level] : null
+  const shownNames = bot ? [player.name,CAST[bot].name] : names
+  const name = piece => shownNames[piece === 'X' ? 0 : 1]
+  const turns = history.length-1
+  const mood = game.done ? (!game.line.length ? 'draw' : game.cells[game.last]==='O' ? 'win' : 'lose') : turns<4 ? 'start' : 'play'
   useEffect(()=>{
     if (!thinking) return
     const timer = setTimeout(()=>{
@@ -61,7 +68,7 @@ function Local({cpu,player,sound}) {
     return ()=>clearTimeout(timer)
   },[game,thinking,level,seed])
   const status = game.done ? (game.line.length ? name(game.cells[game.last])+' thắng!' : 'Hòa cờ!') :
-    thinking ? 'Máy đang nghĩ…' : 'Lượt của '+name(game.turn)+' · '+game.turn
+    thinking ? name('O')+' đang nghĩ…' : 'Lượt của '+name(game.turn)+' · '+game.turn
   return <>
     <aside>
       {cpu && <div className="cpu-levels" role="group" aria-label="Độ khó của máy">
@@ -79,7 +86,8 @@ function Local({cpu,player,sound}) {
           setOpponent(e.target.value); save(opponentKey,e.target.value)
         }}/>
       </label>}
-      <Players game={game} names={names}/>
+      <Players game={game} names={shownNames}/>
+      <BotSay bot={bot} mood={mood} beat={game.done ? 0 : Math.floor(turns/8)}/>
       <p className="turn" role="status">{status}</p>
       <div className="row">
         <button disabled={history.length===1 || game.done} onClick={()=>setHistory(history.slice(0,cpu && !thinking ? -2 : -1))}>↶ Đi lại</button>
@@ -102,7 +110,7 @@ function Local({cpu,player,sound}) {
 }
 
 export default function Caro({player}) {
-  const [mode,setMode] = useState(()=>hasSeat(player)?2:0)
+  const [mode,setMode] = useState(()=>inviteCode() || hasSeat(player)?2:0)
   const sound = useGameSounds('caro:sound', files)
   return <main className="caro" onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="caro-heading">

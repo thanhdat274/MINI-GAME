@@ -8,6 +8,7 @@ module.exports = function memory(db) {
       size INTEGER NOT NULL, turns INTEGER NOT NULL, seconds INTEGER NOT NULL,
       finished INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS memory_games (id TEXT PRIMARY KEY, state TEXT NOT NULL, start INTEGER NOT NULL);
     CREATE INDEX IF NOT EXISTS memory_best ON memory_results(size,player,turns,seconds);
   `)
   const insert = db.prepare('INSERT INTO memory_results VALUES (?,?,?,?,?,?,?)')
@@ -23,11 +24,12 @@ module.exports = function memory(db) {
     SELECT name,turns,seconds,mine,guest,position FROM standings
     WHERE position<=10 OR mine ORDER BY position,finished,name
   `)
-  const games = new Map()
+  // Ván đang chơi nằm trong cơ sở dữ liệu vì lượt bắt đầu và kết thúc có thể tới hai máy khác nhau.
   const lifetime = 24 * 3600000
-  setInterval(() => {
-    for (const [id, game] of games) if (Date.now() - game.start > lifetime) games.delete(id)
-  }, 60000).unref()
+  const deal = db.prepare('INSERT INTO memory_games VALUES (?,?,?)')
+  const find = db.prepare('SELECT state FROM memory_games WHERE id=? AND start>=?')
+  const remove = db.prepare('DELETE FROM memory_games WHERE id=?')
+  const expire = db.prepare('DELETE FROM memory_games WHERE start<?')
 
   return function handle(req, res, send, member, body) {
     const guest = req.headers.cookie?.match(/(?:^|; *)cvGuest=([a-f0-9-]{36})(?:;|$)/)?.[1] || randomUUID()
@@ -49,14 +51,17 @@ module.exports = function memory(db) {
         ;[deck[i],deck[j]] = [deck[j],deck[i]]
       }
       const id = randomUUID()
-      games.set(id,{player, name:member || name.trim(), size, deck, start:Date.now()})
+      const start = Date.now()
+      expire.run(start-lifetime)
+      deal.run(id,JSON.stringify({player, name:member || name.trim(), size, deck, start}),start)
       return send({id,deck})
     }
     if (req.url !== '/memory/finish') return send({},404)
     const {id,moves} = body
-    const game = games.get(id)
-    if (!game || game.player !== player || Date.now()-game.start > lifetime)
-      return send({error:'Ván chơi hoặc phiên đăng nhập đã hết hạn.'},409)
+    const expired = () => send({error:'Ván chơi hoặc phiên đăng nhập đã hết hạn.'},409)
+    const saved = typeof id === 'string' && find.get(id,Date.now()-lifetime)
+    const game = saved && JSON.parse(saved.state)
+    if (!game || game.player !== player) return expired()
     const {deck,size,name,start} = game
     const invalid = () => send({error:'Lượt lật không hợp lệ.'},400)
     if (!Array.isArray(moves) || moves.length % 2) return invalid()
@@ -69,8 +74,9 @@ module.exports = function memory(db) {
     if (matched.size !== size) return invalid()
     const now = Date.now()
     const seconds = Math.floor((now-start)/1000)
+    // Gửi trùng thì chỉ lần xóa được ván mới ghi điểm.
+    if (!remove.run(id).changes) return expired()
     insert.run(id,player,name,size,moves.length/2,seconds,now)
-    games.delete(id)
     return send({seconds, position:leaderboard.all(size,player).find(row=>row.mine).position})
   }
 }

@@ -1,0 +1,138 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const { DatabaseSync } = require('node:sqlite')
+const { createGame, current, legalMoves, play, result } = require('../frontend/src/games/chess/rules.mjs')
+const mates = require('./daily-mates.json')
+
+const HOUR = 3600000
+const setup = () => {
+  const db = new DatabaseSync(':memory:'), time = { now: Date.UTC(2026, 11, 28, 3) }, clock = () => time.now
+  for (const name of ['caro', 'ludo', 'ship', 'chain', 'chess']) require('./' + name)(db)
+  const mods = { daily: require('./daily')(db, clock), hub: require('./hub')(db, clock), party: require('./party')(db, clock) }
+  const call = (mod, action, who, body = {}) => {
+    let out
+    mods[mod](action, { type: 'guest', name: who, ...body }, null, (data, status = 200) => { out = { ...data, status } }, 'cookie-' + who)
+    return out
+  }
+  const caro = (game, player, res) => db.prepare('INSERT INTO caro_scores(' + cols(db) + ') VALUES(' + cols(db).split(',').map(() => '?').join() + ')')
+    .run(...cols(db).split(',').map(c => ({ game, player: 'guest:cookie-' + player, name: player, outcome: res, mode: 'room', finished: time.now })[c] ?? 0))
+  return { db, time, call, caro }
+}
+const cols = db => db.prepare('PRAGMA table_info(caro_scores)').all().map(c => c.name).join()
+
+test('chiếu hết mỗi ngày: đúng thì có sao, sai là hết lượt, không lộ đáp án', () => {
+  const { call, time } = setup()
+  const open = call('daily', 'start', 'An', { kind: 'mate' }), [, from, to] = mates[open.day % 366]
+  assert.equal(open.answer, null)
+  let now = call('daily', 'act', 'An', { kind: 'mate', day: open.day, from, to })
+  assert.equal(now.moves.length, 2)
+  const game = now.moves.reduce((g, [a, b, promo]) => play(g, { from: a, to: b, promo }), createGame(open.fen))
+  const last = legalMoves(current(game)).find(m => result(play(game, m))?.reason === 'mate')
+  time.now += 30000
+  now = call('daily', 'act', 'An', { kind: 'mate', day: open.day, from: last.from, to: last.to, promo: last.promo })
+  assert.deepEqual([now.over, now.score, now.seconds], [true, 1, 30])
+  assert.equal(call('daily', 'list', 'An').stars, 1)
+  call('daily', 'start', 'Bo', { kind: 'mate' })
+  const wrong = legalMoves(current(createGame(open.fen))).find(m => m.from !== from || m.to !== to)
+  const lost = call('daily', 'act', 'Bo', { kind: 'mate', day: open.day, from: wrong.from, to: wrong.to, promo: wrong.promo })
+  assert.deepEqual([lost.over, lost.score, lost.answer], [true, 0, [from, to]])
+  assert.equal(call('daily', 'act', 'Bo', { kind: 'mate', day: open.day, from, to }).score, 0)
+  const board = call('daily', 'list', 'Bo').items.find(i => i.kind === 'mate').ranking
+  assert.deepEqual(board.map(r => [r.name, r.position, r.mine]), [['An', 1, 0], ['Bo', 2, 1]])
+  assert.ok(!JSON.stringify(board).includes('cookie'))
+})
+
+test('lật ảnh: cùng bàn cho mọi người và chỉ gửi lá đã lật', () => {
+  const { call } = setup()
+  const { day, size, shown } = call('daily', 'start', 'An', { kind: 'memory' })
+  assert.deepEqual([size, shown], [16, {}])
+  const at = [...Array(16).keys()], deck = []
+  // Lật từng đôi để xem hết bàn; đôi trùng thì được giữ.
+  let last
+  for (const i of at) { last = call('daily', 'act', 'An', { kind: 'memory', day, index: i }); deck[i] = last.flipped.picture }
+  for (const p of new Set(deck)) for (const i of at.filter(i => deck[i] === p && !last.found.includes(i))) last = call('daily', 'act', 'An', { kind: 'memory', day, index: i })
+  assert.equal(last.over, true)
+  assert.equal(last.score, -last.turns)
+  call('daily', 'start', 'Bo', { kind: 'memory' })
+  assert.equal(call('daily', 'act', 'Bo', { kind: 'memory', day, index: 3 }).flipped.picture, deck[3])
+  assert.equal(call('daily', 'act', 'Bo', { kind: 'memory', day, index: 3 }).status, 400)
+})
+
+test('nối từ: từ sai không mất lượt, hết 90 giây tự chốt', () => {
+  const { call, time } = setup()
+  const { check, dictionary, options } = require('../frontend/src/games/words/rules.mjs')
+  const dict = dictionary(require('node:fs').readFileSync(__dirname + '/../frontend/src/games/words/words.txt', 'utf8'))
+  const open = call('daily', 'start', 'An', { kind: 'words' })
+  assert.ok(call('daily', 'act', 'An', { kind: 'words', day: open.day, word: 'xxxx' }).notice)
+  const word = options(dict, open.chain)[0]
+  assert.ok(check(dict, open.chain, word).word)
+  assert.equal(call('daily', 'act', 'An', { kind: 'words', day: open.day, word }).chain[1], word)
+  time.now += 91000
+  const end = call('daily', 'act', 'An', { kind: 'words', day: open.day, word: 'gì đó' })
+  assert.deepEqual([end.over, end.score, end.seconds], [true, 1, 90])
+})
+
+test('bạn bè: kết bạn, tỉ số đối đầu, mời phòng và không lộ id', () => {
+  const { call, caro, time } = setup()
+  const an = call('hub', 'friends', 'An').code, bo = call('hub', 'friends', 'Bo').code
+  assert.equal(call('hub', 'invite', 'An', { friend: bo, game: 'caro', room: 'ABC123' }).status, 403)
+  assert.match(call('hub', 'add', 'An', { friend: bo }).notice, /Đã gửi/)
+  assert.equal(call('hub', 'accept', 'An', { friend: bo }).status, 404)
+  assert.deepEqual(call('hub', 'pulse', 'Bo', { place: 'caro' }).asks, [{ name: 'An', code: an }])
+  call('hub', 'accept', 'Bo', { friend: an })
+  caro('g1', 'An', 1); caro('g1', 'Bo', -1); caro('g2', 'An', 0); caro('g2', 'Bo', 0)
+  const [friend] = call('hub', 'friends', 'An').friends
+  assert.deepEqual([friend.online, friend.place, { ...friend.versus }], [true, 'caro', { won: 1, lost: 0, even: 1 }])
+  assert.equal(call('hub', 'invite', 'An', { friend: bo, game: 'caro', room: '"><x' }).status, 400)
+  call('hub', 'invite', 'An', { friend: bo, game: 'caro', room: 'ABC123' })
+  const pulse = call('hub', 'pulse', 'Bo')
+  assert.deepEqual([pulse.invites[0].path, pulse.invites[0].name], ['#/co-caro?phong=ABC123', 'An'])
+  const home = call('hub', 'home', 'Bo')
+  assert.ok(![friend, pulse, home].some(x => JSON.stringify(x).includes('cookie')))
+  assert.deepEqual(home.top.map(t => [t.name, t.mine]), [['An', false], ['Bo', true]])
+  assert.equal(home.profile.xp, 30)
+  time.now += 6 * 60000
+  assert.equal(call('hub', 'friends', 'An').friends[0].online, false)
+  assert.equal(call('hub', 'pulse', 'Bo').invites.length, 0)
+  assert.equal(call('hub', 'remove', 'An', { friend: bo }).friends.length, 0)
+})
+
+test('nhiệm vụ xong thì được sao đúng một lần', () => {
+  const { call, db } = setup()
+  const { day } = call('daily', 'start', 'An', { kind: 'words' })
+  db.prepare('UPDATE daily_runs SET finished=started,score=0,seconds=1').run()
+  const first = call('hub', 'home', 'An').profile, again = call('hub', 'home', 'An').profile
+  assert.ok(day && first.missions.find(m => m.key === 'daily').done)
+  assert.equal(first.stars, again.stars)
+})
+
+test('Đêm hội: xếp bàn, tự lấy kết quả, sang vòng và chọn vô địch', () => {
+  const { call, caro, time } = setup()
+  const { code } = call('party', 'create', 'An')
+  for (const who of ['Bo', 'Cu']) assert.equal(call('party', 'join', who, { code }).status, 200)
+  assert.equal(call('party', 'start', 'Bo', { code }).status, 403)
+  call('party', 'plan', 'An', { code, plan: ['caro', 'caro', 'caro'] })
+  let room = call('party', 'start', 'An', { code })
+  assert.equal(room.rounds[0].tables.flatMap(t => t.seats).length, 3)
+  const names = ['An', 'Bo', 'Cu'], met = new Set()
+  for (let n = 0; n < 3; n++) {
+    const [a, b] = room.rounds[n].tables.find(t => t.seats.length === 2).seats.toSorted()
+    met.add(a + '' + b)
+    assert.equal(call('party', 'open', names[a], { code, round: n, room: 'ABC12' + n }).rounds[n].tables.find(t => t.path).path, '#/co-caro?phong=ABC12' + n)
+    call('party', 'open', names[b], { code, round: n, room: 'ZZZZZZ' })
+    time.now += 1000
+    caro('g' + n, names[a], 1); caro('g' + n, names[b], -1)
+    room = call('party', 'state', 'Cu', { code })
+    assert.ok(room.rounds[n].tables.every(t => t.points))
+    assert.match(room.rounds[n].tables.find(t => t.path).path, /ABC12/)
+    room = call('party', 'next', 'An', { code, round: n })
+    time.now += 1000
+  }
+  assert.equal(met.size, 3)
+  assert.equal(room.phase, 'done')
+  assert.deepEqual(room.champions, [0])
+  assert.equal(room.members[0].points, 7)
+  assert.ok(!JSON.stringify(room).includes('cookie'))
+  time.now += 7 * HOUR
+  assert.equal(call('party', 'state', 'An', { code }).status, 404)
+})

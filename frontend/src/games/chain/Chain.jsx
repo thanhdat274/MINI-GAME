@@ -1,4 +1,6 @@
 import React, {useState,useRef,useEffect,useEffectEvent} from 'react'
+import BotSay from '../../site/BotSay'
+import { CAST, botNamed } from '../../bots.mjs'
 import {makeLexicon,createMatch,advance,validate,botWord,pick,turnLimit,reroll,canChop,englishRules,NOT_FOUND} from './game.mjs'
 import {dictionary as makeViDict, tail as viTail, check as viCheck, choose as viChoose, matchRules, starters as openingVi} from '../words/rules.mjs'
 import viText from '../words/words.txt?raw'
@@ -18,7 +20,14 @@ import {Avatar,tint,Tiles,Message,ReportWord} from './Widgets'
 import Online, {storedSeat} from './Online'
 import Ranking,{roundId,SaveResult} from './Ranking'
 
-const bots = ['Mít','Bắp','Kem','Sữa','Xoài','Đậu','Khoai']
+const bots = Object.values(CAST).map(bot=>bot.name)
+
+// Máy lên tiếng lúc vào ván và khi ai đó mất lượt.
+function speech(game) {
+  const last = game.events.at(-1), spoke = game.events.length<4 ? 1 : !last.word && last.seat>=0 ? last.seat : -1
+  const bot = botNamed(game.players[spoke]?.name)
+  return bot && {bot,mood:game.events.length<4 ? 'start' : 'bad',beat:game.events.length<4 ? 0 : game.events.length}
+}
 const sampleEn = [{seat:-1,word:'now',number:1},{seat:0,word:'women',number:2},{seat:1,word:'nebula',number:3}]
 const sampleVi = [{seat:-1,word:'học sinh',number:1},{seat:0,word:'sinh nhật',number:2},{seat:1,word:'nhật ký',number:3}]
 const openingEn = ['now','river','school','water','moon','green','apple','sun','hello','book','star','heart']
@@ -315,6 +324,7 @@ export default function Chain({player}) {
     <div ref={feed} className="word-feed" role="log" aria-label="Lịch sử nối từ">
       {!game && <p className="chain-example">{vi ? 'VÍ DỤ · NỐI TIẾNG CUỐI' : 'VÍ DỤ · NỐI CHỮ CÁI CUỐI'}</p>}
       {events.map((event,i)=><Message event={event} players={players} lexicon={lexicon} vi={vi} key={i} latest={i===events.length-1}/>)}
+      {active && !local && speech(game) && <BotSay {...speech(game)}/>}
       {active && <div className={'word-message live'+(seat===0?' own':'')} style={tint(seat)}>
         <Avatar seat={seat}/>
         <div className="word-bubble">

@@ -1,16 +1,17 @@
 const http = require('node:http')
-const { DatabaseSync } = require('node:sqlite')
 const { randomBytes, randomUUID, scrypt, timingSafeEqual } = require('node:crypto')
 const derive = require('node:util').promisify(scrypt)
-const db = new DatabaseSync(process.env.DB_PATH || __dirname + '/../players.sqlite')
+const db = require('./db').open()
 db.exec('CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT,salt TEXT,hash BLOB)')
-const sessions = new Map()
+const sessions = require('./sessions')(db)
 const memory = require('./memory')(db)
 const caro = require('./caro')(db)
 const ship = require('./ship')(db)
 const chain = require('./chain')(db)
 const chess = require('./chess')(db)
 const ludo = require('./ludo')(db)
+// Phần chung đọc bảng của mọi trò nên nạp sau cùng.
+const site = { daily: require('./daily')(db), hub: require('./hub')(db), party: require('./party')(db), lounge: require('./lounge')(db) }
 const hall = require('./hall')(db) // Đọc bảng của các trò ở trên.
 const port = Number(process.env.PORT || 3001)
 const server = http.createServer(async (req, res) => {
@@ -22,7 +23,7 @@ const server = http.createServer(async (req, res) => {
     const sid = req.headers.cookie?.match(/(?:^|; *)cv=([a-f0-9]+)/)?.[1]
     const member = sessions.get(sid)
     let guest = req.headers.cookie?.match(/(?:^|; *)cvGuest=([a-f0-9-]{36})(?:;|$)/)?.[1]
-    if (!guest && !member && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/'))) {
+    if (!guest && !member && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(hub|daily|party|lounge)\//.test(req.url))) {
       guest = randomUUID()
       res.setHeader('Set-Cookie','cvGuest='+guest+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
     }
@@ -46,7 +47,8 @@ const server = http.createServer(async (req, res) => {
     const isChess = req.url.startsWith('/chess/')
     if (isChess && req.method === 'GET' && req.url === '/chess/ranking') return chess('ranking',{},member,send,guest)
     if (isMemory && req.method === 'GET') return memory(req,res,send,sessions.get(sid))
-    if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isShip || isChain || isChess || ['/login', '/register', '/logout'].includes(req.url))) return send({}, 404)
+    const [, shared, sharedAction] = req.url.match(/^\/(hub|daily|party|lounge)\/([a-z]+)$/) || []
+    if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isShip || isChain || isChess || shared || ['/login', '/register', '/logout'].includes(req.url))) return send({}, 404)
     if (req.url === '/logout') {
       sessions.delete(sid)
       res.setHeader('Set-Cookie', 'cv=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0')
@@ -59,6 +61,7 @@ const server = http.createServer(async (req, res) => {
       if (body.length > (isMemory || req.url==='/chain/finish' || req.url==='/chess/bot' ? 65536 : 2048)) return send({}, 413)
     }
     const data = JSON.parse(body)
+    if (shared) return site[shared](sharedAction,data,member,send,guest)
     if (isChain) return chain(req.url.slice(7),data,member,send,guest)
     if (isCaro) return caro(req.url.slice(6),data,member,send,guest)
     if (isChess) return chess(req.url.slice(7),data,member,send,guest)
@@ -80,13 +83,13 @@ const server = http.createServer(async (req, res) => {
     const token = randomBytes(32).toString('hex')
     const display = user?.name || name.trim()
     sessions.set(token, display)
-    setTimeout(() => sessions.delete(token), 86400000).unref()
     res.setHeader('Set-Cookie', 'cv=' + token + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=86400')
     send({ name: display })
   } catch { send({ error: 'Không xử lý được yêu cầu.' }, 400) }
 })
 
 module.exports = server
+server.db = db
 if (require.main === module) {
   server.listen(port, '127.0.0.1', () => console.log('http://127.0.0.1:' + server.address().port))
 }

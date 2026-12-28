@@ -1,4 +1,5 @@
-const { dayOf, dayStart, gradeOf, HATS, missionsOf, streakOf, streakStars, weekStart } = require('../frontend/src/games/ludo/progress.mjs')
+const { dayOf, dayStart, gradeOf, HATS, missionsOf, weekStart } = require('../frontend/src/games/ludo/progress.mjs')
+const allPlays = require('./plays')
 
 module.exports = function createScores(db) {
   db.exec(`
@@ -38,9 +39,8 @@ module.exports = function createScores(db) {
   const award = db.prepare('INSERT OR IGNORE INTO ludo_stars VALUES(?,?,?)')
   const worn = db.prepare('SELECT hat FROM ludo_hats WHERE player=?')
   const wear = db.prepare('INSERT INTO ludo_hats VALUES(?,?) ON CONFLICT(player) DO UPDATE SET hat=excluded.hat')
-  const played = db.prepare('SELECT DISTINCT (finished+25200000)/86400000 AS day FROM ludo_scores WHERE player=? ORDER BY day DESC') // Vietnam days.
 
-  const streak = (player,now) => streakOf(played.all(player).map(row=>row.day),dayOf(now))
+  const streak = (player,now) => allPlays(db).streak(player,now) // Chuỗi ngày tính chung mọi trò.
   const look = player => ({points:career.get(player).n,hat:worn.get(player)?.hat || 'none'})
   const progress = (player,now) => {
     const rows = today.all(player,dayStart(now))
@@ -55,15 +55,12 @@ module.exports = function createScores(db) {
       if (!add.run(game,id,name,mode,Number(won),points,kicks,kicked,sixes,homes,time).changes) return null
       const day = dayOf(time)
       const missions = progress(id,time).filter(m=>m.value>=m.goal && award.run(id,day,m.key).changes).map(m=>m.key)
-      const days = streak(id,time)
-      let extra = 0
-      for (let n=1;n<=streakStars(days);n++) extra += award.run(id,day,'streak'+n).changes
-      return {points,missions,streak:extra ? {days,stars:extra} : null,promoted:gradeOf(before+points)>gradeOf(before)}
+      return {points,missions,streak:allPlays(db).rewardStreak(id,time),promoted:gradeOf(before+points)>gradeOf(before)}
     },
     list(mode,player,now,weekly) { return ranking.all(mode,weekly ? weekStart(now) : 0,player) },
     profile(player,now) {
       const done = earned.all(player,dayOf(now)).map(row=>row.mission)
-      return {...look(player),stars:stars(player),streak:streak(player,now),playedToday:played.get(player)?.day===dayOf(now),
+      return {...look(player),stars:stars(player),streak:streak(player,now),playedToday:allPlays(db).playedToday(player,now),
         missions:progress(player,now).map(m=>({...m,done:done.includes(m.key)}))}
     },
     wear(player,key) {

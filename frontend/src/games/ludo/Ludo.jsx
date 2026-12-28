@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { read, save } from '../../storage'
 import useGameSounds from '../../useGameSounds'
+import { CAST, botNamed } from '../../bots.mjs'
+import BotSay from '../../site/BotSay'
+import { moment } from '../../feel'
 import { COLORS } from './board.mjs'
 import { DEFAULT_OPTIONS, createGame, getLegalMoves, chooseBotMove } from './rules.mjs'
 import { isForced } from './online.mjs'
@@ -22,6 +25,7 @@ const files = {
 }
 
 const NO_MOVES = []
+const BOTS = ['meo', 'tho', 'gau', 'cao']
 
 function readJson(key, fallback) {
   try { return JSON.parse(read(key)) || fallback } catch { return fallback }
@@ -30,7 +34,7 @@ function readJson(key, fallback) {
 function defaultSlots(playerName) {
   return COLORS.map((color, i) => ({
     colorIdx: i,
-    name: i === 0 && playerName ? playerName.slice(0, 18) : `Máy ${color.name}`,
+    name: i === 0 && playerName ? playerName.slice(0, 18) : CAST[BOTS[i]].name,
     isBot: i > 0,
     active: true
   }))
@@ -46,16 +50,29 @@ export default function Ludo({ player, initialMode = '2d' }) {
   const [invite, setInvite] = useState(inviteCode)
   const [online, setOnline] = useState(() => Boolean(invite || storedSeat(player)))
   const [prefs] = useState(() => readJson(keys.setup, {}))
-  const [slots, setSlots] = useState(prefs.slots || defaultSlots(player.name))
+  const [slots, setSlots] = useState(() => prefs.slots?.map((slot, i) => ( // các ô đã lưu với tên cũ
+    slot.isBot && slot.name === `Máy ${COLORS[i].name}` ? { ...slot, name: CAST[BOTS[i]].name } : slot)) || defaultSlots(player.name))
   const [options, setOptions] = useState({ ...DEFAULT_OPTIONS, ...prefs.options })
   const [fast, setFast] = useState(Boolean(prefs.fast))
   const [record, setRecord] = useState(() => readJson(keys.record, { played: 0, won: 0, streak: 0 }))
   const [saved, setSaved] = useState(() => readJson(keys.match, null))
   const [state, setState] = useState(null)
+  const [say, setSay] = useState(null) // { bot, mood, beat }
   const sound = useGameSounds('ludo:sound', files)
   const speed = fast ? 0.5 : 1
 
+  const speak = (next, before) => {
+    const bot = i => i >= 0 && next.players[i].isBot && botNamed(next.players[i].name)
+    const grew = stat => next.players.findIndex((p, i) => p.stats[stat] > before.players[i].stats[stat])
+    const kicker = bot(grew('kicks')), victim = bot(grew('kicked'))
+    if (next.phase === 'over') {
+      const first = next.players.findIndex(p => p.id === next.winner)
+      if (bot(first)) setSay({ bot: bot(first), mood: 'win', beat: 0 })
+      else moment({ burst: '🎉' })
+    } else if (kicker || victim) setSay(old => ({ bot: kicker || victim, mood: kicker ? 'good' : 'bad', beat: (old?.beat || 0) + 1 }))
+  }
   const play = usePlay(state, sound, speed, next => {
+    speak(next, state)
     setState(next)
     const humans = next.players.filter(p => !p.isBot)
     if (next.phase !== 'over' || humans.length !== 1) return // hot-seat games have no single owner to credit
@@ -81,6 +98,8 @@ export default function Ludo({ player, initialMode = '2d' }) {
     if (players.length < 2) return
     sound.prepare()
     play.stop()
+    const bot = players.filter(p => p.isBot).map(p => botNamed(p.name)).find(Boolean)
+    setSay(bot ? { bot, mood: 'start', beat: 0 } : null)
     setState(createGame(players, options))
   }
 
@@ -148,6 +167,7 @@ export default function Ludo({ player, initialMode = '2d' }) {
   return (
     <Table
       {...{ state, play, choices, canRoll, viewMode, setViewMode, sound }}
+      notice={say && <BotSay {...say} />}
       onRoll={roll}
       onSelectPawn={selectPawn}
       actions={<>

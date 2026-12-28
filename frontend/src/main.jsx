@@ -11,7 +11,14 @@ import Guide from './hall/Guide'
 import Leaderboard from './hall/Leaderboard'
 import './styles.css'
 import './hall/hall.css'
+import Friends from './site/Friends'
+import Party from './site/Party'
+import Pulse from './site/Pulse'
+import Moment from './site/Moment'
+import { setPlayer } from './site'
+import './site/site.css'
 
+const Daily = React.lazy(()=>import('./site/Daily'))
 const Chain = React.lazy(()=>import('./games/chain/Chain'))
 const Ship = React.lazy(()=>import('./games/ship/Ship'))
 const Ludo = React.lazy(()=>import('./games/ludo/Ludo'))
@@ -34,7 +41,10 @@ const games = new Map([
 
 const pages = new Map([
   ['huong-dan',[Guide,'Hướng dẫn chơi']],
-  ['bang-xep-hang',[Leaderboard,'Bảng xếp hạng']]
+  ['bang-xep-hang',[Leaderboard,'Bảng xếp hạng']],
+  ['thu-thach',[Daily,'Thử thách']],
+  ['ban-be',[Friends,'Bạn bè']],
+  ['dem-hoi',[Party,'Đêm hội']]
 ])
 
 function App() {
@@ -60,6 +70,7 @@ function App() {
   }, [])
   if (member === undefined) return <p>Đang tải…</p>
   const player = { name: member || guestName, type: member ? 'user' : 'guest' }
+  setPlayer(player) // Trước khi các trang con gọi máy chủ.
   return <>
     <header><nav>
       <a href="#/" id="logo"><img width="51" height="46" alt="" src={padImage}/> Chơi<span>Vui</span></a>
@@ -74,7 +85,9 @@ function App() {
       <React.Suspense fallback={<main>Đang tải trò chơi…</main>}>
         <Game key={route+player.type + player.name} player={player}/>
       </React.Suspense>
-    </> : Page ? <Page key={section+player.type+player.name} page={page}/> : <Home key={player.type + player.name} player={player}/>}
+    </> : Page ? <React.Suspense fallback={<main>Đang tải…</main>}><Page key={section+player.type+player.name} page={page}/></React.Suspense> : <Home key={player.type + player.name} player={player}/>}
+    <Pulse key={player.type + player.name + 'pulse'} section={section}/>
+    <Moment/>
     {open && <Account member={member} onChange={setMember} close={() => setOpen(false)}/>}
   </>
 }

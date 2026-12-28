@@ -1,4 +1,5 @@
-const { dayOf, dayStart, gradeOf, missionsOf, skins, streakOf, streakStars, weekStart } = require('../frontend/src/games/ship/progress.mjs')
+const { dayOf, dayStart, gradeOf, missionsOf, skins, weekStart } = require('../frontend/src/games/ship/progress.mjs')
+const allPlays = require('./plays')
 
 module.exports = function createScores(db) {
   db.exec(`
@@ -46,11 +47,10 @@ module.exports = function createScores(db) {
   const worn = db.prepare('SELECT skin FROM ship_skins WHERE player=?')
   const wear = db.prepare('INSERT INTO ship_skins VALUES(?,?) ON CONFLICT(player) DO UPDATE SET skin=excluded.skin')
 
-  const played = db.prepare('SELECT DISTINCT (finished+25200000)/86400000 AS day FROM ship_scores WHERE player=? ORDER BY day DESC') // Vietnam days.
   const stagesWon = db.prepare('SELECT stage,stars FROM ship_campaign WHERE player=? ORDER BY stage')
   const conquer = db.prepare('INSERT INTO ship_campaign VALUES(?,?,?) ON CONFLICT(player,stage) DO UPDATE SET stars=max(stars,excluded.stars)')
 
-  const streak = (player,now) => streakOf(played.all(player).map(row=>row.day),dayOf(now))
+  const streak = (player,now) => allPlays(db).streak(player,now) // Chuỗi ngày tính chung mọi trò.
   const campaign = player => stagesWon.all(player).map(({stage,stars})=>({stage,stars}))
   const look = player => ({points:career.get(player).n,skin:worn.get(player)?.skin || 'classic'})
   const progress = (player,now) => {
@@ -68,17 +68,14 @@ module.exports = function createScores(db) {
         const won = seat===winner, s = stats[seat], before = career.get(id).n
         if (!add.run(game,id,name,mode,Number(won),time,won ? points : 0,s.shots,s.hits,s.sunk,s.combo,s.remaining).changes) return null
         const missions = progress(id,time).filter(m=>m.value>=m.goal && award.run(id,dayOf(time),m.key).changes).map(m=>m.key)
-        const days = streak(id,time), bonus = streakStars(days)
-        let extra = 0
-        for (let n=1;n<=bonus;n++) extra += award.run(id,dayOf(time),'streak'+n).changes
         const after = career.get(id).n
-        return {points:after-before,missions,streak:extra ? {days,stars:extra} : null,promoted:gradeOf(after)>gradeOf(before)}
+        return {points:after-before,missions,streak:allPlays(db).rewardStreak(id,time),promoted:gradeOf(after)>gradeOf(before)}
       })
     },
     list(mode,player,now,weekly) { return ranking.all(mode,weekly ? weekStart(now) : 0,player) },
     profile(player,now) {
       const done = earned.all(player,dayOf(now)).map(row=>row.mission)
-      return {...look(player),stars:stars(player),streak:streak(player,now),playedToday:played.get(player)?.day===dayOf(now),campaign:campaign(player),
+      return {...look(player),stars:stars(player),streak:streak(player,now),playedToday:allPlays(db).playedToday(player,now),campaign:campaign(player),
         missions:progress(player,now).map(m=>({...m,done:done.includes(m.key)}))}
     },
     wear(player,key) {

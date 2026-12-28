@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Board, Players, Result } from './Table'
 import Ranking from './Ranking'
+import Invite from '../ship/Invite'
 
 async function request(action, body) {
   const res = await fetch('/api/caro/' + action, {
@@ -17,6 +18,8 @@ function readSeat(key) {
   try { return JSON.parse(sessionStorage.getItem(key)) } catch { return null }
 }
 
+export const inviteCode = () => location.hash.match(/^#\/co-caro\?phong=(\d{6})$/)?.[1]
+
 export function seatKey(player) {
   return JSON.stringify(['caro',player.type,player.name])
 }
@@ -29,12 +32,11 @@ export default function Room({player, exit, sound}) {
   const key = seatKey(player)
   const [seat,setSeat] = useState(() => readSeat(key))
   const [room,setRoom] = useState(null)
-  const [code,setCode] = useState('')
+  const [code,setCode] = useState(() => inviteCode() || '')
   const [error,setError] = useState('')
   const [busy,setBusy] = useState(false)
   const [offline,setOffline] = useState(false)
   const inFlight = useRef(false)
-  const [copied,setCopied] = useState(false)
 
   function forget() {
     try { sessionStorage.removeItem(key) } catch {}
@@ -68,6 +70,15 @@ export default function Room({player, exit, sound}) {
     refresh()
     return () => { active = false; clearTimeout(timer) }
   }, [seat])
+
+  // Link mời: vào thẳng phòng, trừ khi đang ngồi ở phòng khác.
+  useEffect(() => {
+    const invited = inviteCode()
+    if (!invited) return
+    history.replaceState(null,'','#/co-caro')
+    if (!seat) act('join')
+    else if (seat.code !== invited) setError('Bạn đang ở phòng '+seat.code+'. Hãy rời phòng này rồi mở lại link mời.')
+  }, [])
 
   async function act(action, index) {
     if (inFlight.current) return
@@ -127,12 +138,7 @@ export default function Room({player, exit, sound}) {
   </button>
   return <>
     <aside>
-      <div className="room-id">Mã phòng <strong>{room.code}</strong>
-        <button onClick={async()=>{
-          try { await navigator.clipboard.writeText(room.code); setCopied(true) }
-          catch { setError('Hãy chọn và sao chép mã phòng phía trên.') }
-        }}>{copied ? 'Đã chép' : 'Sao chép'}</button>
-      </div>
+      {waiting ? <Invite code={room.code} path="co-caro"/> : <div className="room-id">Mã phòng <strong>{room.code}</strong></div>}
       <Players game={game} names={[names[0],names[1] || 'Chờ đối thủ']} mark={mark}/>
       <p className="turn" role="status">{message}</p>
       {error && <p role="alert">{error}</p>}

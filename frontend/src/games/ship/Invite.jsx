@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { qr } from './qr.mjs'
+import AskFriends from '../../site/AskFriends'
 
 export const inviteCode = () => location.hash.match(/^#\/ban-tau\?phong=(\d{6})$/)?.[1]
 const linkTo = (path,code) => location.origin+location.pathname+'#/'+path+'?phong='+code
@@ -15,6 +16,8 @@ async function copy(text) {
   field.remove()
   if (!done) throw new Error('copy failed')
 }
+
+const gameOf = path => path==='dem-hoi' ? 'party' : path==='ban-tau' ? 'ship' : path==='co-caro' ? 'caro' : path.startsWith('co-vua') ? 'chess' : 'ludo'
 
 export default function Invite({code,path='ban-tau'}) {
   const [copied,setCopied] = useState('')
@@ -32,5 +35,6 @@ export default function Invite({code,path='ban-tau'}) {
     <p role="status">{copied==='failed' ? 'Không sao chép được. Hãy đọc mã 6 số cho bạn bè.' :
       local ? 'Trang đang mở bằng địa chỉ của riêng máy này nên thiết bị khác không mở được link. Hãy mở trang bằng địa chỉ mạng, rồi gửi lại.' :
       'Bạn bè quét mã hoặc bấm link là vào thẳng phòng.'}</p>
+    <AskFriends game={gameOf(path)} code={code}/>
   </div>
 }

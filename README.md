@@ -12,7 +12,7 @@ Trang chủ hiển thị kho trò chơi. Chọn Lật ảnh để vào `#/lat-an
 
 Để chạy riêng API, dùng `npm --prefix backend start`. API lắng nghe tại http://127.0.0.1:3001. Backend dùng thư viện tích hợp của Node.js, không cần cài thêm gói.
 
-Tài khoản nằm trong `players.sqlite` ở thư mục gốc. Biến môi trường `DB_PATH` cho phép chọn tệp khác. Phiên đăng nhập lưu trong bộ nhớ và hết hạn sau 24 giờ hoặc khi khởi động lại backend.
+Tài khoản nằm trong `players.sqlite` ở thư mục gốc. Biến môi trường `DB_PATH` cho phép chọn tệp khác. Phiên đăng nhập lưu trong cùng tệp và hết hạn sau 24 giờ.
 
 ## Frontend
 
@@ -20,13 +20,57 @@ Tài khoản nằm trong `players.sqlite` ở thư mục gốc. Biến môi trư
 
 Mở http://127.0.0.1:3319. Vite chuyển tiếp các yêu cầu `/api/*` tới backend và bỏ tiền tố `/api`. Nếu đổi cổng backend bằng `PORT`, đặt `API_TARGET` tương ứng cho Vite.
 
-Chạy `npm --prefix frontend run build` để tạo `frontend/dist`. Khi triển khai cần cấu hình reverse proxy tương tự Vite và HTTPS. Máy chủ hiện dành cho phát triển cục bộ.
+Chạy `npm --prefix frontend run build` để tạo `frontend/dist`. Để đưa lên Internet, xem mục bên dưới.
+
+## Đưa lên Internet
+
+### Vercel (trang và API trong một dự án)
+
+`vercel.json` build `frontend` và chạy `api/index.js` cho mọi địa chỉ `/api/...`. Vercel không có ổ đĩa bền, nên dữ liệu nằm ở [Turso](https://turso.tech), một SQLite qua mạng. `backend/db.js` tự chọn: có `TURSO_DATABASE_URL` thì dùng Turso, không có thì dùng tệp như khi chạy ở nhà.
+
+1. Tạo cơ sở dữ liệu ở Turso, vùng Singapore (`aws-ap-southeast-1`), rồi lấy URL và tạo token.
+2. Ở Vercel, nhập repo này, để Root Directory là thư mục gốc.
+3. Thêm hai biến môi trường `TURSO_DATABASE_URL` và `TURSO_AUTH_TOKEN`, rồi Deploy. Thiếu biến thì API báo lỗi 503 thay vì ghi vào chỗ tạm.
+
+Các bảng được tạo tự động. Dữ liệu trong `players.sqlite` ở máy không tự chuyển lên. Kiểm thử bằng `node --test backend/db.test.js` (dùng Turso giả, không cần mạng).
+
+Khi viết thêm mã backend: không giữ trạng thái người chơi trong biến hay `setInterval`, vì mỗi yêu cầu có thể vào một máy khác; hạn chế số câu SQL mỗi yêu cầu, vì mỗi câu là một lần gọi mạng.
+
+### Máy chủ riêng
+
+`serve.mjs` chạy cả trang và API trên một cổng. Phải đặt nó sau một proxy có HTTPS, vì mật khẩu và cookie không được đi qua HTTP trần.
+
+- Có `Dockerfile` dựng sẵn. Cần gắn ổ đĩa lâu dài vào `/data`, nếu không tài khoản và xếp hạng sẽ mất mỗi lần triển khai lại.
+- Chỉ chạy một máy duy nhất: dữ liệu nằm trong một tệp SQLite.
+- Không dùng Docker: `yarn build` rồi `yarn start`. Biến môi trường: `PORT` (8080), `HOST` (127.0.0.1), `DB_PATH`, `TRUST_PROXY`.
+- Chỉ đặt `TRUST_PROXY=1` khi có proxy phía trước; `Dockerfile` đã đặt sẵn. Khi đó cookie có cờ `Secure` và giới hạn thử mật khẩu (20 lần mỗi 10 phút) tính theo địa chỉ người dùng.
+- Kiểm tra sức khỏe tại `/healthz`. Kiểm thử bằng `node --test serve.test.mjs` sau khi build.
+- Sao lưu bằng `sqlite3 players.sqlite ".backup ban-sao.sqlite"`.
 
 ## Thêm trò chơi
 
 Tạo thư mục riêng trong `frontend/src/games/` theo mẫu `memory/`. Component game nhận `player` gồm `name` và `type` (guest hoặc user) từ `main.jsx`. Khi có game thứ hai, thêm lựa chọn game tại đây. Giữ logic tài khoản trong `Account.jsx` và các lệnh gọi API trong `api.js`.
 
 Tên khách và kỷ lục lưu trên trình duyệt. Mỗi game nên dùng khóa riêng gồm tên game, loại người chơi, tên người chơi và mức độ.
+
+## Hồ sơ, thử thách, bạn bè và Đêm hội
+
+- Trang chủ có cấp độ, ví sao, chuỗi ngày chơi, ba nhiệm vụ hôm nay, ván dở, phòng đang chờ và top tuần. Mỗi ván xong được ghi qua `backend/plays.js`; cách tính nằm trong `frontend/src/progress.mjs`.
+- `#/thu-thach`: mỗi ngày một thế cờ chiếu hết sau 2 nước, một bàn Lật ảnh và một lượt Nối từ 90 giây. Ai cũng cùng đề, mỗi người một lượt, đổi đề lúc 0 giờ giờ Việt Nam. Máy chủ giữ đáp án và chấm. Thế cờ nằm trong `backend/daily-mates.json`.
+- `#/ban-be`: kết bạn bằng mã 6 số hoặc tên tài khoản, xem ai đang online, tỉ số đối đầu và rủ vào phòng bằng một nút. Mã người chơi thật không bao giờ được gửi ra trình duyệt, vì mã của khách chứa khóa đăng nhập.
+- `#/dem-hoi`: chủ hội chọn 3 đến 5 trò. Ván đầu tiên của mỗi bàn được cộng điểm, hết các vòng thì trao giải.
+- `frontend/src/bots.mjs` khai báo nhân vật máy và lời thoại; `frontend/src/feel.js` lo rung và hiệu ứng lớn.
+
+Kiểm thử bằng `node --test backend/hub.test.js backend/mates.test.js` và `node --test frontend/src/site.test.mjs`.
+
+## Sảnh chơi chung
+
+Trang chủ có khung "Chơi cùng mọi người", mã nằm trong `frontend/src/lounge/` và `backend/lounge.js`.
+
+- **Tìm trận** ghép với phòng công khai đang chờ của trò đã chọn. Chưa có phòng nào thì mở phòng công khai mới.
+- **Phòng chờ** và **Đang diễn ra** liệt kê phòng của cả 5 trò. Phòng riêng chỉ hiện trò và số người, không gửi mã hay tên chủ phòng ra ngoài.
+- Nút **Xem** chỉ có ở Nối từ và Cờ cá ngựa vì các trò khác chưa có chế độ khán giả.
+- Trang Bạn bè tìm người theo tên hoặc mã 6 số, và gợi ý người đã chơi cùng.
 
 ## Hướng dẫn chơi và bảng xếp hạng chung
 

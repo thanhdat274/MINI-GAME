@@ -2,6 +2,8 @@ import React, { useState } from 'react'
 import { read, save } from './storage'
 import logo from './logo'
 import './home.css'
+import Live from './site/Live'
+import Lounge from './lounge/Lounge'
 
 export const padImage = 'data:image/svg+xml,' + encodeURIComponent(
   logo.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
@@ -152,6 +154,8 @@ export default function Home({ player }) {
         <i>✦</i><i>★</i><i>✦</i><i>●</i><img src={padImage} alt=""/>
       </div>
     </div>
+    <Lounge player={player}/>
+    <Live player={player}/>
     <div id="library">
       <h2>Kho trò chơi</h2>
       <input type="search" value={query} aria-label="Tìm trò chơi" placeholder="Tìm trò chơi..." onChange={e=>setQuery(e.target.value)}/>

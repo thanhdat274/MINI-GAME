@@ -2,9 +2,10 @@
 const {existsSync,readFileSync} = require('node:fs')
 const {DatabaseSync} = require('node:sqlite')
 const file = process.env.DB_PATH || __dirname+'/../players.sqlite'
-if (!existsSync(file)) return console.log('Chưa có dữ liệu.')
+const remote = process.env.TURSO_DATABASE_URL
+if (!remote && !existsSync(file)) return console.log('Chưa có dữ liệu.')
 const {dictionary} = require('../frontend/src/games/words/rules.mjs')
-const db = new DatabaseSync(file,{readOnly:true})
+const db = remote ? require('./db').open() : new DatabaseSync(file,{readOnly:true})
 const table = db.prepare("SELECT 1 FROM sqlite_master WHERE name='chain_reports'").get()
 const known = dictionary(readFileSync(__dirname+'/../frontend/src/games/words/words.txt','utf8')).words
 const rows = !table ? [] : db.prepare('SELECT language,word,count(*) AS votes FROM chain_reports GROUP BY language,word ORDER BY votes DESC,word').all()

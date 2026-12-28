@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { read, save } from './storage'
+import { feel } from './feel'
 let context
 const buffers = new Map()
 
@@ -37,6 +38,7 @@ export default function useGameSounds(key, files) {
   }
 
   async function play(name, delay = 0) {
+    feel(name, delay, key)
     if (!enabled) return
     const token = generation.current
     try {

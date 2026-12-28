@@ -1,4 +1,5 @@
 import React, { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { moment } from '../../feel'
 import SoundButton from '../../SoundButton'
 import { getLegalMoves } from './rules.mjs'
 import { applyEvent, EMOTES, isForced } from './online.mjs'
@@ -69,6 +70,12 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
   const play = usePlay(view?.game, sound, pending.length > 3 ? 0.35 : pending.length > 2 ? 0.6 : 1,
     game => setView({ ...view, n: view.n + 1, game }))
   const { task } = play
+  const winner = view?.game.phase === 'over' ? view.game.players.findIndex(p => p.id === view.game.winner) : null
+  const lastWinner = useRef(winner)
+  useEffect(() => {
+    if (winner !== null && lastWinner.current === null && winner === room?.seat) moment({ burst: '🎉' })
+    lastWinner.current = winner
+  }, [winner])
 
   function remember(seat) {
     storeSeat(player, seat)

@@ -1,6 +1,7 @@
 import React,{useState} from 'react'
 import {Avatar,tint} from './Widgets'
 import Ranking from './Ranking'
+import AskFriends from '../../site/AskFriends'
 
 const choices={
   language:['Ngôn ngữ',[['vi','Tiếng Việt'],['en','English']]],
@@ -106,6 +107,7 @@ function Invite({code}) {
     {status && <div role="status">{status}</div>}
     {status.startsWith('Chọn') && <input aria-label="Link mời" value={link} readOnly onFocus={e=>e.target.select()}/>}
     {['localhost','127.0.0.1'].includes(location.hostname) && <p>Link này chỉ mở trên máy hiện tại. Để mời thiết bị khác, mở game bằng địa chỉ Wi-Fi từ yarn lan.</p>}
+    <AskFriends game="chain" code={code}/>
   </div>
 }
 

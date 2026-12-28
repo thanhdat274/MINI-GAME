@@ -11,6 +11,8 @@ import { Energy } from './SkillBar'
 import { gradeOf, grades } from './progress.mjs'
 import Invite, { inviteCode } from './Invite'
 import { stages } from './campaign.mjs'
+import BotSay from '../../site/BotSay'
+import { CAST, byLevel } from '../../bots.mjs'
 import BackToLibrary from '../../BackToLibrary'
 import SoundButton from '../../SoundButton'
 import useGameSounds from '../../useGameSounds'
@@ -83,7 +85,7 @@ function status(room,offline) {
   if (room.mine && foeHit) return 'Đến lượt bạn · Đối thủ trúng thủy lôi, mất lượt kế'
   if (!room.mine && mineHit) return 'Bạn trúng thủy lôi: đối thủ được đi thêm một lượt'
   if (room.mine) return room.missed ? 'Đến lượt bạn · Đã hết giờ '+room.missed+'/3 lần' : 'Đến lượt bạn: chọn ô, nhấn lại để bắn'
-  return room.bot ? 'Máy đang ngắm…' : 'Chờ đối thủ bắn…'
+  return room.bot ? room.names[1]+' đang ngắm…' : 'Chờ đối thủ bắn…'
 }
 
 export default function ShipGame({player}) {
@@ -101,9 +103,14 @@ export default function ShipGame({player}) {
   const room = view?.room, deadline = view?.deadline ?? null
   const over = room?.phase==='done' ? room.round : null
   const seenOver = useRef(over)
+  const [mood,setMood] = useState(['start',0])
 
   useEffect(()=>{if (shell) sound.play('fire')},[shell])
   useEffect(()=>{if (impact) sound.play(impact.kind)},[impact])
+  useEffect(()=>{
+    if (impact) setMood(([,beat])=>[['hit','sunk'].includes(impact.kind) ? impact.own ? 'good' : 'bad' : 'play',beat+1])
+  },[impact])
+  useEffect(()=>setMood(['start',0]),[room?.code,room?.round])
   useEffect(()=>{
     // Reloading a finished match stays silent.
     if (over && playedRound.current===over && seenOver.current!==over && room.won!==null) sound.play(room.won ? 'victory' : 'loss')
@@ -111,7 +118,9 @@ export default function ShipGame({player}) {
     if (room?.phase==='battle') playedRound.current = room.round
   },[over,room])
 
-  function receive(next) {
+  function receive(data) {
+    // Máy chủ gọi đối thủ là "Máy …"; trên màn hình là tên nhân vật.
+    const next = data.bot && data.names ? {...data,names:[data.names[0],CAST[byLevel[data.level || 'normal']].name]} : data
     const received = performance.now()
     setMatch(previous=>{
       if (previous?.room.code===next.code) {
@@ -245,6 +254,8 @@ export default function ShipGame({player}) {
         {room.rules.series>1 && phase!=='done' && <b className="ship-tally" aria-label={'Tỉ số loạt '+room.score.join(' – ')}>{room.score[0]} – {room.score[1]}</b>}
         {!room.bot && !room.left && <EmotePicker send={react}/>}
       </div>
+      {room.bot && <BotSay bot={byLevel[room.level || 'normal']} beat={phase==='done' ? 0 : mood[1]}
+        mood={phase==='done' ? room.won===null ? 'draw' : room.won ? 'lose' : 'win' : mood[0]}/>}
       {room.campaign>0 && phase!=='done' && <p className="ship-stage"><b>Màn {room.campaign}: {stages[room.campaign-1].name}.</b> {stages[room.campaign-1].text}</p>}
       {error && <p role="alert">{error}</p>}
       {phase==='placing' ? <Placement key={room.round} room={room} deadline={deadline} busy={busy} submit={ships=>act('ready',{ships})}/> :
