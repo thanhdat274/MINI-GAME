@@ -3,7 +3,7 @@ import { accountRequest, googleInfo, googleLink, googleLogin, googleUnlink } fro
 import GoogleButton from './GoogleButton'
 import { guestName } from './storage'
 
-export default function Account({ member, onChange, close }) {
+export default function Account({ member, nick, onChange, close }) {
   const dialog = useRef(null)
   const [register, setRegister] = useState(false)
   const [error, setError] = useState('')
@@ -56,8 +56,10 @@ export default function Account({ member, onChange, close }) {
 
   return <dialog id="account" ref={dialog} aria-labelledby="title" onCancel={e => busy ? e.preventDefault() : close()}>
     <button id="close" disabled={busy} aria-label="Đóng" onClick={close}>×</button>
-    <h2 id="title">{member || 'Tài khoản'}</h2>
+    <h2 id="title">{member ? nick : 'Tài khoản'}</h2>
     {member ? <>
+      {nick !== member && <p>Tên đăng nhập: <b>{member}</b></p>}
+      <a className="account-profile" href="#/ho-so" onClick={close}>Trang cá nhân</a>
       {info?.linked ? <>
         <p role="status">✓ Đã liên kết Google. {info.password ? 'Bạn đăng nhập được bằng Google hoặc mật khẩu.' : 'Tài khoản này chỉ đăng nhập bằng Google.'}</p>
         {info.password && <button className="google-unlink" disabled={busy} onClick={unlinkGoogle}>Hủy liên kết Google</button>}
@@ -67,7 +69,7 @@ export default function Account({ member, onChange, close }) {
       </>}
       <button id="logout" disabled={busy} onClick={submit}>Đăng xuất</button>
     </> : google ? <form onSubmit={submitName}>
-      <p>Chọn tên hiển thị trong game. Người chơi khác sẽ thấy tên này và bạn không đổi lại được.</p>
+      <p>Chọn tên hiển thị trong game. Người chơi khác sẽ thấy tên này. Bạn đổi được sau trong Trang cá nhân.</p>
       <label>Tên người chơi<input name="name" required minLength={3} maxLength={20} autoComplete="nickname" autoFocus defaultValue={google.suggest} placeholder="3–20 ký tự"/></label>
       <button disabled={busy} className="primary">Vào chơi</button>
       <button type="button" className="google-back" disabled={busy} onClick={() => { setGoogle(null); setError('') }}>Quay lại</button>
@@ -84,6 +86,7 @@ export default function Account({ member, onChange, close }) {
         <button id="submit" disabled={busy} className="primary">{register ? 'Đăng ký' : 'Đăng nhập'}</button>
       </form>
       <GoogleButton clientId={info?.clientId} onCredential={enterGoogle} onError={setError}/>
+      {import.meta.env.DEV && info && !info.clientId && <p>Nút Google đang ẩn vì <code>GOOGLE_CLIENT_ID</code> trong <code>.env</code> còn trống. Xem mục Đăng nhập bằng Google trong README.</p>}
       <p>Bạn có thể chơi ngay mà không cần tài khoản.</p>
       <button id="guest" disabled={busy} onClick={close}>Chơi với tên {guestName}</button>
     </>}

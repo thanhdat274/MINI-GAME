@@ -10,6 +10,8 @@ async function request(action, credentials) {
 }
 export const accountRequest = async (action, credentials = {}) =>
   (await request(action, action === 'me' ? null : credentials)).name || null
+// { name, nick, avatar }. nick chỉ có khi tên hiển thị khác tên đăng nhập.
+export const accountInfo = () => request('me')
 // { clientId }, thêm { linked, password } khi đã đăng nhập.
 export const googleInfo = () => request('google')
 export const googleLink = (credential, name) => request('google/link', { credential, name })

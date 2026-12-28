@@ -111,7 +111,7 @@ export default function Marbles({ player }) {
         const who = mode === 'solo'
           ? 'Bạn'
           : mode === 'bot'
-            ? (game.turn === 0 ? player.name : bot.name)
+            ? (game.turn === 0 ? player.nick : bot.name)
             : (game.turn === 0 ? 'Người 1' : 'Người 2')
 
         if (res.eaten > 0 && res.foul) setNews(`${who} ăn ${res.eaten} bi nhưng chết vòng — đổi lượt!`)
@@ -237,7 +237,7 @@ export default function Marbles({ player }) {
       ) : (
         <div className="mb-scoreboard">
           <div className={`mb-player ${game.turn === 0 && !game.done ? 'active' : ''}`}>
-            <strong>{mode === 'bot' ? player.name : 'Người 1'}</strong>
+            <strong>{mode === 'bot' ? player.nick : 'Người 1'}</strong>
             <span>{game.scores[0]} / {game.goal}</span>
             <div className="mb-pouch" aria-hidden="true">
               {Array.from({ length: game.scores[0] }, (_, i) => <i key={i}/>)}

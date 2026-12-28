@@ -3,6 +3,7 @@ import { catalog, categories, padImage } from './Home'
 import ThemeToggle from './ThemeToggle'
 
 const icons = {
+  'ho-so': <path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 3-7 8-7s8 2 8 7"/>,
   '': <path d="M7 7h10a5 5 0 0 1 5 5v2a4 4 0 0 1-7 2.500H9A4 4 0 0 1 2 14v-2a5 5 0 0 1 5-5zM8 10v4M6 12h4M16 11h.01M18 13h.01"/>,
   'huong-dan': <path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>,
   'bang-xep-hang': <path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v5M8 20h8"/>,

@@ -140,8 +140,8 @@ export default function Chain({player}) {
   const vi = lang === 'vi'
   const startLives = survival ? 1 : 2
   const players=game?.players || Array.from({length:count},(_,i)=>({
-    label:i===0?(local?player.name:'Bạn'):local?guests[i-1].trim() || 'Người '+(i+1):bots[i-1],
-    name:i===0?player.name:local?guests[i-1].trim() || 'Người '+(i+1):bots[i-1],bot:i>0&&!local,lives:startLives,maxLives:startLives,score:0
+    label:i===0?(local?player.nick:'Bạn'):local?guests[i-1].trim() || 'Người '+(i+1):bots[i-1],
+    name:i===0?player.nick:local?guests[i-1].trim() || 'Người '+(i+1):bots[i-1],bot:i>0&&!local,lives:startLives,maxLives:startLives,score:0
   }))
   const active=game && game.winner===null
   const seat=game?.turn ?? 0

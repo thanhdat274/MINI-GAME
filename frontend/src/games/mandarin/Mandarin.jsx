@@ -134,7 +134,7 @@ function Local({ cpu, level, protect, player, sound, speed, setSpeed, playing, e
 
   const game = history.at(-1)
   const bot = cpu ? byLevel[level] : null
-  const names = [player.name, bot ? CAST[bot].name : 'Người chơi 2']
+  const names = [player.nick, bot ? CAST[bot].name : 'Người chơi 2']
   const film = useFilm(sound, speed, (next, frames) => {
     setNews(tell(names, game.turn, next, frames))
     const from = frames[0].at

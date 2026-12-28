@@ -81,6 +81,7 @@ p,.row{margin:10px 0}
 #account #guest{background:white;color:#201d35}
 #account p{color:#c1bfd5}
 #account #error{color:#ffa5bb}
+#account .account-profile{display:block;padding:12px;border:1px solid #444452;border-radius:7px;background:#7054d1;color:white;text-align:center;font-weight:700}
 #account .google-back{width:100%;margin-top:10px}
 #account .google-unlink,#account #logout{display:block;width:100%;margin-top:10px}
 .google-login{margin:14px 0;min-height:44px;color-scheme:light}

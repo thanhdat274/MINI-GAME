@@ -49,7 +49,7 @@ export default function Words({player}) {
   const [result,setResult] = useState(null)
   const field = useRef(null)
   const sound = useGameSounds('words:sound',{match,miss,victory,loss})
-  const names = [player.name,cpu ? 'Máy' : second.trim() || 'Người chơi 2']
+  const names = [player.nick,cpu ? 'Máy' : second.trim() || 'Người chơi 2']
   const turn = (chain.length-1)%2
   const machine = cpu && turn===1
   const running = chain.length>0 && !result

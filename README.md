@@ -28,6 +28,12 @@ Thử ở máy bằng http://localhost:3319, không dùng địa chỉ 127.0.0.1
 
 Máy chủ tự kiểm tra ID token trong `backend/google.js` và chỉ lưu mã `sub` của Google, không lưu email. Lần đầu người chơi tự chọn tên. Tên đã có chủ thì phải chọn tên khác; tài khoản mật khẩu cũ không tự gộp với Google, mà chủ tài khoản đăng nhập rồi bấm nút Google trong hộp Tài khoản để liên kết. Mỗi Google gắn với một tài khoản. Hủy liên kết được khi tài khoản có mật khẩu. Kiểm thử bằng `node --test backend/google.test.js`.
 
+### Trang cá nhân
+
+`#/ho-so` là trang của mình, `#/ho-so/<mã bạn bè>` là trang người khác: thống kê từng trò, 20 ván gần nhất mỗi trò, bạn bè và lượt thích. Tài khoản đổi được tên hiển thị, ảnh đại diện và lời giới thiệu; khách chỉ xem.
+
+Tên hiển thị (`profiles.nick`) tách khỏi tên đăng nhập. Điểm, phiên và khóa lưu trên trình duyệt vẫn gắn với tên đăng nhập, nên trong mã dùng `player.name` để làm khóa và `player.nick` để hiện lên màn hình. Kiểm thử bằng `node --test backend/profile.test.js`.
+
 ## Frontend
 
 Để chạy riêng frontend, dùng `npm --prefix frontend run dev`.

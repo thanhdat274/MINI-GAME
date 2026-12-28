@@ -35,7 +35,7 @@ function Local({cpu,player,sound,level,opponent,playing}) {
   const game = history.at(-1)
   playing.current = history.length>1 && !game.done
   const thinking = cpu && !game.done && game.turn === 'O'
-  const names = [player.name, cpu ? 'Máy' : opponent.trim() || 'Người chơi 2']
+  const names = [player.nick, cpu ? 'Máy' : opponent.trim() || 'Người chơi 2']
   const mode = cpu ? level : 'local'
   useEffect(()=>{
     if (!game.done) return
@@ -55,7 +55,7 @@ function Local({cpu,player,sound,level,opponent,playing}) {
     <button onClick={()=>setRetry(retry+1)}>Chưa lưu được · Thử lại</button> : 'Đang lưu kết quả…'
   // Máy chủ lưu đối thủ là "Máy"; trên màn hình thì hiện tên nhân vật.
   const bot = cpu ? byLevel[level] : null
-  const shownNames = bot ? [player.name,CAST[bot].name] : names
+  const shownNames = bot ? [player.nick,CAST[bot].name] : names
   const name = piece => shownNames[piece === 'X' ? 0 : 1]
   const turns = history.length-1
   const mood = game.done ? (!game.line.length ? 'draw' : game.cells[game.last]==='O' ? 'win' : 'lose') : turns<4 ? 'start' : 'play'

@@ -60,7 +60,7 @@ export default function Bomb({ player }) {
 }
 
 function Match({ setup, player, mode, setMode, sound, again, quit }) {
-  const names = [player.name, ...(setup.humans === 2 ? ['Người chơi 2'] : [])]
+  const names = [player.nick, ...(setup.humans === 2 ? ['Người chơi 2'] : [])]
   const newRound = () => createRound([
     ...names.map(name => ({ name, bot: null })),
     ...Array.from({ length: setup.bots }, (_, i) => ({ name: 'Máy ' + HEROES[i + names.length].name, bot: setup.level }))

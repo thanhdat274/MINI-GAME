@@ -162,7 +162,7 @@ function Game({ player, size, restart, leave, theme }) {
       {status && <p role="status">{status}</p>}
     </aside>
     <section aria-label="Bàn lật ảnh">
-      <div id="score"><b>{player.name}</b>
+      <div id="score"><b>{player.nick}</b>
         <div className="pair-meter" aria-hidden="true">{Array.from({length:size}, (_,i) =>
           <i key={i} className={i < matched.length ? 'filled' : ''}/>)}</div>
         <SoundButton sound={sound}/>

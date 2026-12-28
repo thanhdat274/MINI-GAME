@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
-import { accountRequest } from './api'
+import { accountInfo } from './api'
 import { guestName } from './storage'
 import Account from './Account'
 import ThemeToggle from './ThemeToggle'
@@ -15,6 +15,7 @@ import Leaderboard from './hall/Leaderboard'
 import './styles.css'
 import './hall/hall.css'
 import Friends from './site/Friends'
+import Profile from './site/Profile'
 import Party from './site/Party'
 import Pulse from './site/Pulse'
 import Moment from './site/Moment'
@@ -69,6 +70,7 @@ const guideOf = route => {
 }
 
 const pages = new Map([
+  ['ho-so',[Profile,'Trang cá nhân']],
   ['huong-dan',[Guide,'Hướng dẫn chơi']],
   ['bang-xep-hang',[Leaderboard,'Bảng xếp hạng']],
   ['thu-thach',[Daily,'Thử thách']],
@@ -77,7 +79,8 @@ const pages = new Map([
 ])
 
 function App() {
-  const [member, setMember] = useState()
+  const [me, setMe] = useState()
+  const member = me && me.name
   const [open, setOpen] = useState(false)
   const [menu, setMenu] = useState(false)
   const [route, setRoute] = useState(location.hash)
@@ -97,12 +100,14 @@ function App() {
     document.title = title + ' • Chơi Vui'
   }, [title])
   useEffect(() => {
-    accountRequest('me').then(setMember).catch(() => setMember(null))
+    accountInfo().then(setMe).catch(() => setMe({}))
   }, [])
-  if (member === undefined) return <p>Đang tải…</p>
-  const player = { name: member || guestName, type: member ? 'user' : 'guest' }
+  // Đăng nhập xong thì đọc thêm tên hiển thị.
+  const change = name => name ? accountInfo().then(setMe, () => setMe({ name })) : setMe({})
+  if (!me) return <p>Đang tải…</p>
+  const player = { name: member || guestName, type: member ? 'user' : 'guest', nick: me.nick || member || guestName }
   setPlayer(player) // Trước khi các trang con gọi máy chủ.
-  const side = { links: [...pages].map(([path,[,label]]) => [path,label]), section, page, name: player.name, member,
+  const side = { links: [...pages].map(([path,[,label]]) => [path,label]), section, page, name: player.nick, member,
     onAccount: () => { setMenu(false); setOpen(true) } }
   return <>
     <DesktopSidebar {...side}/>
@@ -114,7 +119,7 @@ function App() {
       <div className="nav-actions">
         <ThemeToggle/>
         <button id="profile" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-          {member || guestName + ' · Đăng nhập'}
+          {member ? player.nick : guestName + ' · Đăng nhập'}
         </button>
       </div>
     </nav></header>
@@ -123,11 +128,11 @@ function App() {
       <React.Suspense fallback={<main>Đang tải trò chơi…</main>}>
         <Game key={(Game===Chain ? 'chain' : route)+player.type + player.name} player={player}/>
       </React.Suspense>
-    </> : Page ? <React.Suspense fallback={<main>Đang tải…</main>}><Page key={section+player.type+player.name} page={page}/></React.Suspense> : <Home key={player.type + player.name} player={player} section={section} page={page}/>}
+    </> : Page ? <React.Suspense fallback={<main>Đang tải…</main>}><Page key={section+player.type+player.name+(section === 'ho-so' ? page : '')} page={page} player={player} onAccount={side.onAccount} onProfile={({ name, avatar }) => setMe(old => ({ ...old, nick: name, avatar }))}/></React.Suspense> : <Home key={player.type + player.name} player={player} section={section} page={page}/>}
     <Pulse key={player.type + player.name + 'pulse'} section={section}/>
     <Moment/>
     {menu && <Sidebar {...side} close={() => setMenu(false)}/>}
-    {open && <Account member={member} onChange={setMember} close={() => setOpen(false)}/>}
+    {open && <Account member={member} nick={player.nick} onChange={change} close={() => setOpen(false)}/>}
   </>
 }
 
