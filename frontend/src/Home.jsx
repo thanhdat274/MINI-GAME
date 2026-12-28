@@ -186,6 +186,23 @@ function StarsCover(){
   </svg>
 }
 
+function LinkCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#ff9f7a'}}>
+    <g stroke="#201d35" strokeWidth="4" strokeLinejoin="round">
+      {['🍎','🦊','🍎','🌻','🚀','⭐'].map((icon,i)=>
+        <g key={i} transform={`translate(${46+i%3*60} ${40+Math.floor(i/3)*56})`}>
+          <rect y="5" width="48" height="48" rx="11" fill="#201d35"/>
+          <rect width="48" height="48" rx="11" fill={i===0||i===2?'#ffda50':'#fffdf6'}/>
+          <text x="24" y="34" textAnchor="middle" fontSize="28" stroke="none">{icon}</text>
+        </g>)}
+    </g>
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M70 40V18H190V40" stroke="#201d35" strokeWidth="13"/>
+      <path d="M70 40V18H190V40" stroke="#6ff0c4" strokeWidth="6"/>
+    </g>
+  </svg>
+}
+
 function MinesCover() {
   return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#80caff'}}>
     <path fill="#80ce47" d="M0 119Q90 66 260 123V156H0Z"/>
@@ -208,6 +225,7 @@ function MinesCover() {
 }
 
 export const catalog = [
+  {id:'link',path:'noi-hinh',name:'Nối hình',detail:'1 người · Tinh mắt · 3 độ khó',Cover:LinkCover},
   {id:'mines',path:'do-min',name:'Dò mìn',detail:'1 người · Suy luận · 3 độ khó',Cover:MinesCover},
   {id:'stars',path:'2048',name:'Gộp sao 2048',detail:'1 người · Vuốt để gộp số',Cover:StarsCover},
   {id:'memory',path:'lat-anh',name:'Lật ảnh',detail:'1 người · Trí nhớ',Cover:Cards},

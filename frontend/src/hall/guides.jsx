@@ -83,6 +83,25 @@ export const guides = [
     play: [['2048','Chơi ngay']]
   },
   {
+    id: 'noi-hinh', name: 'Nối hình', cover: 'link', group: 'Board game', people: '1 người',
+    goal: 'Nối hết các cặp hình giống nhau trước khi hết giờ.',
+    steps: [
+      'Chọn độ khó, bấm một hình rồi bấm hình thứ hai giống nó. Đồng hồ chạy từ lần chọn đầu tiên.',
+      'Đường nối chỉ đi ngang hoặc dọc qua ô trống và rẽ tối đa hai lần. Đường nối được vòng ra ngoài mép bàn.',
+      'Mỗi ván có 3 lần Gợi ý và 3 lần Đảo hình.',
+      'Nếu không còn cặp nào nối được, bàn tự xếp lại miễn phí. Xóa hết hình là thắng.'
+    ],
+    figure: <Grid rows={['....','ABA.','CBC.']} label="Hai hình A nối vòng qua phía trên hình B" draw={(c,x,y) => <>
+      {square(c==='A'?'#ffda50':c==='.'?'#eee6ff':'#fffcf3')}
+      {c!=='.' && <text x="12" y="18" fontSize="16" fontWeight="700" textAnchor="middle" fill={ink}>{c}</text>}
+      {y===0 && x<3 && <path d={['M12 24V12H24','M0 12H24','M0 12H12V24'][x]} fill="none" stroke="#e63e64" strokeWidth="3"/>}
+    </>}/>,
+    caption: 'B chặn ở giữa, nhưng hai hình A vẫn nối được bằng đường vòng rẽ hai lần.',
+    tips: ['Xóa các cặp nằm cạnh nhau và ở mép bàn trước để mở đường.', 'Tìm sẵn cặp tiếp theo để giữ chuỗi điểm.'],
+    score: 'Mỗi cặp được 10 điểm. Nối tiếp trong 5 giây để nhân điểm, tối đa ×5. Khi thắng, mỗi giây còn lại cộng 5 điểm. Kỷ lục được lưu trên thiết bị theo từng độ khó.',
+    play: [['noi-hinh', 'Chơi ngay']]
+  },
+  {
     id: 'do-min', name: 'Dò mìn', cover: 'mines', group: 'Board game', people: '1 người',
     goal: 'Mở hết các ô không có mìn.',
     steps: [
