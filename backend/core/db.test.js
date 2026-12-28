@@ -84,6 +84,10 @@ test('hàm Vercel: tài khoản còn sau khi đổi máy, cookie Secure, chặn 
   assert.equal((await (await call('me', null, { cookie })).json()).name, 'Đạt thử')
   assert.equal((await call('login', { name: 'đạt thử', password })).status, 200)
   assert.equal((await (await call('chess/state', { code: room.code, token: room.token }, { cookie })).json()).code, room.code)
+  // Trang cá nhân dùng bảng nhìn tạm lồng nhau.
+  const profile = await call('profile/view', { name: 'Đạt thử', type: 'user' }, { cookie })
+  assert.equal(profile.status, 200)
+  assert.deepEqual((await profile.json()).games, [])
   const moves = [0, 1, 2, 3].flatMap(i => [deck.indexOf(i), deck.lastIndexOf(i)])
   assert.equal((await call('memory/finish', { id, moves }, { cookie })).status, 200)
   assert.equal((await call('memory/finish', { id, moves }, { cookie })).status, 409)
