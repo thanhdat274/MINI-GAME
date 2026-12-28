@@ -49,6 +49,15 @@ Mở http://127.0.0.1:3319. Vite chuyển tiếp các yêu cầu `/api/*` tới 
 
 Chạy `npm --prefix frontend run build` để tạo `frontend/dist`. Để đưa lên Internet, xem mục bên dưới.
 
+## UNO
+
+Luật nằm trong `frontend/src/games/prismRules.mjs`, máy chủ và chế độ đấu máy dùng chung tệp này. Có hai chế độ luật:
+
+- **Luật chuẩn** theo [tờ luật Mattel W2085](https://service.mattel.com/instruction_sheets/W2085-Eng.pdf): 108 lá, chia 7 lá, lá mở đầu có hiệu lực, thách đấu +4 (đúng thì người đánh rút 4, sai thì người thách rút 6), hô UNO phạt 2 lá, chơi nhiều ván tới 500 điểm. Chỉ đổi được số ghế, thời gian và một trong hai cách tính điểm của Mattel.
+- **Chơi với bạn bè**: chủ phòng bật tắt từng luật nhà. Thêm luật thì khai báo ở `standard` trong `prismRules.mjs` và `toggles` trong `Prism.jsx`.
+
+Tờ luật không nói về ván hai người và hơn 10 người. Hai người thì lá đảo chiều tính như cấm lượt, theo tờ luật Mattel 42001. Trên 10 người (tối đa 20) thì trộn thêm bộ bài. Kiểm thử bằng `node --test backend/games/prism/*.test.js frontend/src/games/prism*.test.mjs`.
+
 ## Đưa lên Internet
 
 ### Vercel (trang và API trong một dự án)

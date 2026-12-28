@@ -357,14 +357,14 @@ export const categories = [
 
 function PrismCover(){
   return <svg viewBox="0 0 260 156" style={{background:'#181637'}} aria-hidden="true">
-    {['#da476d','#098675','#6346dc'].map((fill,i)=><g key={i} transform={'translate('+(76+i*54)+' '+(i===1?68:86)+') rotate('+(i-1)*18+')'}>
+    {['#c82348','#047857','#1d5fd6'].map((fill,i)=><g key={i} transform={'translate('+(76+i*54)+' '+(i===1?68:86)+') rotate('+(i-1)*18+')'}>
       <rect x="-34" y="-49" width="68" height="98" rx="11" fill={fill} stroke="#fff" strokeWidth="4"/>
       <text textAnchor="middle" y="15" fontSize="44" fill="white" fontWeight="900">{'5★8'[i]}</text>
     </g>)}
   </svg>
 }
 export const catalog = [
-  {id:'prism',group:'co',path:'UNO',name:'UNO',detail:'2–20 người · Bài đổi màu · Online',Cover:PrismCover},
+  {id:'prism',group:'co',path:'UNO',name:'UNO',detail:'1–20 người · Đấu máy & Online',Cover:PrismCover},
   {id:'tug',group:'dan-gian',path:'keo-co',name:'Kéo co',detail:'1–8 người · Bấm theo nhịp · Đấu máy & Online',Cover:TugCover},
   {id:'marbles',group:'dan-gian',path:'ban-bi',name:'Bắn bi',detail:'1–2 người · Tuổi thơ · Đấu máy & Online',Cover:MarblesCover},
   {id:'rebus',group:'chu',path:'duoi-hinh-bat-chu',name:'Đuổi hình bắt chữ',detail:'1–8 người · Đố vui · 180 câu',Cover:RebusCover},

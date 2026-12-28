@@ -85,22 +85,34 @@ const MarblesRing = () => <svg viewBox="0 0 220 110" role="img" aria-label="Bi c
 
 export const guides = [
   {
-    id:'UNO', name:'UNO', cover:'prism', people:'2–20 người · Online',
-    goal:'Đánh hết bài trước những người còn lại.',
+    id:'UNO', name:'UNO', cover:'prism', people:'1–20 người · Đấu máy & Online',
+    goal:'Đánh hết bài trước để ăn điểm bài còn lại của cả bàn. Ai chạm 500 điểm trước thì thắng trận.',
     steps:[
-      'Tạo bàn công khai hoặc gửi mã phòng riêng cho bạn bè. Chủ phòng chọn số ghế, số bài, thời gian và luật trước mỗi ván.',
-      'Đánh một lá cùng màu hoặc cùng ký hiệu ở giữa với lá trên bàn. Rút một lá để kết thúc lượt. Hết giờ cũng tự rút.',
-      'Nếu bật luật thêm lượt, ghép cùng ký hiệu nhưng khác màu để đánh tiếp, trừ lá phạt và cấm lượt.',
-      '⊘ bỏ qua người kế tiếp. +2 và +4 buộc người kế tiếp rút bài và mất lượt. Nếu bật cộng dồn, bạn có thể chồng bất kỳ lá +2 hoặc +4 nào để chuyển tổng phạt cho người sau.',
-      'Nếu bật luật hô, bấm Hô UNO trong 5 giây khi còn một lá, kể cả ngoài lượt. Quên hô phải rút 2 lá.',
-      'Chủ phòng có thể bật lá ↶ đảo chiều và lá ★ đánh tự do để chuyển sang màu in trên lá.'
+      'Mỗi người rút một lá, số lớn nhất được chia bài. Mỗi người nhận 7 lá, lật một lá mở đầu. Người bên trái người chia đi trước.',
+      'Tới lượt, đánh một lá cùng màu, cùng số hoặc cùng ký hiệu với lá trên bàn, hoặc đánh lá đổi màu ★.',
+      'Không có hoặc không muốn đánh thì rút một lá. Lá vừa rút hợp lệ thì được đánh ngay lá đó, không thì bấm Giữ lá.',
+      '+2: người kế tiếp rút 2 lá và mất lượt. ⊘: người kế tiếp mất lượt. ↶: đảo chiều, còn hai người thì tính như ⊘.',
+      '★: đánh lúc nào cũng được và chọn màu tiếp theo. +4: chọn màu, người kế tiếp rút 4 lá và mất lượt, nhưng chỉ đúng luật khi bạn không còn lá cùng màu đang chơi.',
+      'Bị +4 thì có thể thách đấu và được xem bài người đánh. Họ đánh sai luật thì họ rút 4 lá, bạn đi tiếp. Họ đánh đúng thì bạn rút 6 lá và mất lượt.',
+      'Còn hai lá, bấm Hô UNO rồi mới đánh. Quên hô mà bị bắt trước khi người kế tiếp bắt đầu lượt thì rút 2 lá.',
+      'Lá cuối là +2 hoặc +4 thì người kế tiếp vẫn phải rút trước khi tính điểm. Hết chồng rút thì trộn lại chồng đã đánh.'
     ],
-    figure:<svg viewBox="0 0 210 90">{['#be315a','#2266c7','#047866'].map((fill,i)=><g key={i} transform={'translate('+(i*72+3)+' 4)'}>
-      <rect width="60" height="82" rx="9" fill={fill}/><text x="30" y="54" textAnchor="middle" fontSize="34" fill="white">{'55★'[i]}</text>
+    figure:<svg viewBox="0 0 210 90">{['#c82348','#1d5fd6','#1d5fd6'].map((fill,i)=><g key={i} transform={'translate('+(i*72+3)+' 4)'}>
+      <rect width="60" height="82" rx="9" fill={fill}/><text x="30" y="54" textAnchor="middle" fontSize="34" fill="white">{'55⊘'[i]}</text>
     </g>)}</svg>,
-    caption:'Từ 5 đỏ sang 5 xanh, bạn được đi tiếp nếu bật luật thêm lượt.',
-    tips:['Giữ lá sao cho lúc không thể ghép màu hoặc số.'],
-    score:'Mỗi ván có một người thắng. Trò này chưa tính điểm xếp hạng.',
+    caption:'5 đỏ, rồi 5 xanh vì cùng số, rồi ⊘ xanh vì cùng màu.',
+    extras:[{title:'Lá mở đầu',items:[
+      ['+2','người đi đầu rút 2 lá và mất lượt.'],
+      ['⊘','người đi đầu mất lượt.'],
+      ['↶','người chia đi trước, rồi chơi theo chiều ngược lại.'],
+      ['★','người đi đầu chọn màu rồi đánh.'],
+      ['+4','trả lại bộ bài và lật lá khác.']
+    ]},{title:'Chơi với bạn bè',items:[
+      ['Luật nhà','chủ phòng bật tắt từng luật trước trận: cộng dồn, chồng lẫn +2 và +4, 7 đổi bài, 0 chuyền bài, chen ngang, rút tới khi đánh được, bắt buộc đánh, không về bằng lá chức năng.'],
+      ['Người và máy','chung tối đa 20 ghế. Một bộ 108 lá đủ cho 10 người, đông hơn thì trộn thêm bộ.']
+    ]}],
+    tips:['Giữ ★ cho lúc không ghép được màu hoặc số, nhưng đừng để dồn cuối ván vì mỗi lá tính 50 điểm.'],
+    score:'Lá số tính theo số trên lá. +2, ↶, ⊘ là 20 điểm. ★ và +4 là 50 điểm. Người hết bài nhận tổng điểm bài còn lại của cả bàn. Có thể chọn cách tính thứ hai của Mattel: ai còn bài thì tự cộng điểm, có người chạm 500 thì ít điểm nhất thắng. Trò này chưa tính vào bảng xếp hạng.',
     play:[['UNO','Mở UNO']]
   },
   {

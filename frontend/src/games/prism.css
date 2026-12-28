@@ -605,7 +605,7 @@ main.ps{
   }
   .ps-live>.ps-row{
     margin:0;
-    padding:0 0 0 86px;
+    padding:0 0 0 152px;
     border-bottom:none;
     flex-wrap:nowrap;
     gap:6px;
@@ -738,3 +738,51 @@ main.ps{
 .ps-invite a{display:inline-block;padding:10px;color:#ffdc86;font-weight:700;text-decoration:underline}
 .ps-invite .ps-hint{grid-column:1/-1;margin:0}
 .ps .ps-invite input.ps-code:not([type=checkbox]){padding-inline:2px;font-size:clamp(18px,4vw,23px);letter-spacing:.09em}
+.ps .ps-practice{width:100%;margin:10px 0;padding:14px}
+.ps-bots{margin:14px 0;padding:12px 0;border-block:1px solid #ffffff24}
+.ps-bots>b{display:block;color:#ffdc86;text-align:center;margin-bottom:8px}
+.ps-bots .ps-opts{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0 0}
+.ps .ps-decision{background:#7840bf;padding:7px;font-weight:700;max-width:105px;font-size:14px}
+.ps .ps-picker{position:fixed;inset:0;background:#070820b8;display:grid;place-items:center;z-index:30;text-align:center}
+.ps-picker>div{padding:16px;border:1px solid #ffffff40;background:#181630;border-radius:18px}
+.ps-picker>div>div{display:flex;gap:6px;margin:14px 0}
+.ps .ps-picker div div button{padding:0;width:clamp(40px,12vw,56px);aspect-ratio:1;border:2px solid white;color:white;font-size:24px}
+
+/* Bốn màu thật, lá đổi màu, chọn người và bảng điểm */
+.ps .ps-card.ps-yellow{color:#2a1c00}
+.ps-card.ps-yellow .ps-pip{color:#2a1c00;text-shadow:none}
+.ps-yellow .ps-val{text-shadow:none}
+.ps-card.ps-wild::before{background:conic-gradient(#1d5fd6 0 25%,#f2b90c 0 50%,#047857 0 75%,#c82348 0);border-color:#fff}
+.ps .ps-card.ps-wild .ps-val{color:#fff;text-shadow:0 0 4px #000,0 0 2px #000,0 2px 4px #000}
+.ps-color{font-size:14px;color:#d6d1f2}
+.ps-turn .ps-color b{font-size:inherit}
+.ps-picker p{max-width:300px;font-size:14px}
+.ps-picker>div>div{justify-content:center}
+.ps .ps-picker .ps-targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:56dvh;overflow-y:auto;width:min(340px,76vw)}
+.ps .ps-picker div .ps-targets button{width:auto;min-height:44px;aspect-ratio:auto;padding:6px 10px;border-width:1px;font-size:14px}
+.ps .ps-table .ps-decision{max-width:none;min-height:44px;grid-column:1/-1}
+.ps-reveal{grid-column:1/-1;min-width:0}
+.ps-reveal>div{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
+.ps .ps-table .ps-reveal .ps-card{flex:none;width:46px;height:auto;font-size:18px;border-width:2px;border-radius:9px}
+.ps-scores{overflow:auto;max-height:340px}
+.ps-scores table{width:100%;border-collapse:collapse;font-size:14px}
+.ps-scores th,.ps-scores td{padding:7px 8px;text-align:right;border-bottom:1px solid #ffffff1c;color:#ebe7ff}
+.ps-scores th:first-child,.ps-scores td:first-child{text-align:left}
+.ps-scores .me td{color:#ffdc7a;font-weight:700}
+.ps-setup{display:flex;flex-direction:column;gap:12px;margin:0 0 16px;padding:14px;border-radius:18px;background:#1a1738;color:#f5f3ff;text-align:left}
+.ps-setup .ps-opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ps.ps-setup p{margin:0}
+.ps-panel .ps-opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Bàn đông trên điện thoại dọc: thu gọn ghế để bàn bài không bị đẩy khỏi màn hình */
+@media (max-width:640px) and (orientation:portrait){
+  .ps-live .ps-many{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .ps-live .ps-many span{padding:3px 5px;font-size:11px;gap:3px}
+  .ps-live .ps-many small{display:none}
+  .ps-live .ps-many b{min-width:20px;padding:1px 4px;font-size:12px}
+}
+.ps .ps-leave{min-height:44px}
+@media (orientation:landscape) and (max-height:600px){
+  .ps .ps-table .ps-decision{max-width:120px;padding:4px 8px;font-size:12px}
+  .ps-live .ps-color{font-size:12px}
+  .ps-live .ps-reveal{position:fixed;top:72px;left:16px;max-width:40vw;z-index:4;padding:6px 10px;border-radius:12px;background:#211d44;border:1px solid #958ae3}
+}
