@@ -218,7 +218,7 @@ export default function Chess({ player, initialMode = '2d' }) {
   }
 
   const foe = rival(match.level)
-  const nameOf = side => bot ? (side === match.side ? player.name : BOTS[match.level] ? `${foe.icon} ${foe.name}` : `Máy (${foe.name})`) : sideName(side)
+  const nameOf = side => bot ? (side === match.side ? player.nick : BOTS[match.level] ? `${foe.icon} ${foe.name}` : `Máy (${foe.name})`) : sideName(side)
   const status = over
     ? (over.winner ? `${nameOf(over.winner)} thắng` : 'Hòa cờ')
     : botTurn ? `${foe.says ? foe.name : 'Máy'} đang nghĩ…` : bot ? 'Đến lượt bạn' : `Đến lượt ${sideName(pos.turn)}`

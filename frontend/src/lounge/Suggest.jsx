@@ -27,7 +27,7 @@ export default function Suggest({ add, busy, stamp }) {
     {people?.length === 0 && <p>{searching ? 'Không tìm thấy ai. Thử tên khác hoặc nhập mã bạn bè 6 số.' : 'Chưa có gợi ý. Chơi vài ván online, người bạn gặp sẽ hiện ở đây.'}</p>}
     <ul>{people?.map(p => <li key={p.code}>
       <span className="suggest-face" style={{ background: colorOf(p.code) }} aria-hidden="true">{[...p.name][0].toUpperCase()}{p.online && <i/>}</span>
-      <div><strong>{p.name}</strong><small>{p.reason || (p.guest ? 'Khách' : 'Tài khoản')}{p.online && p.reason !== 'Đang online' && ' · Đang online'}</small></div>
+      <div><strong><a href={'#/ho-so/' + p.code}>{p.name}</a></strong><small>{p.reason || (p.guest ? 'Khách' : 'Tài khoản')}{p.online && p.reason !== 'Đang online' && ' · Đang online'}</small></div>
       {told[p.status] ? <span className="lounge-note">{told[p.status]}</span>
         : <button className="primary" disabled={busy} aria-label={(p.status === 'asked' ? 'Đồng ý kết bạn với ' : 'Kết bạn với ') + p.name} onClick={() => add(p.code)}>{p.status === 'asked' ? 'Đồng ý' : 'Kết bạn'}</button>}
     </li>)}</ul>

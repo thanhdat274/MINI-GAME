@@ -8,11 +8,31 @@ Tại thư mục gốc, chạy `yarn dev` rồi mở http://127.0.0.1:3319. Nh�
 
 Trang chủ hiển thị kho trò chơi. Chọn Lật ảnh để vào `#/lat-anh`, bấm logo hoặc liên kết Kho trò chơi để quay lại.
 
+Game được xếp theo danh mục khai báo ở `categories` trong `frontend/src/Home.jsx`. `#/the-loai` hiện toàn bộ kho, `#/the-loai/<id>` (ví dụ `#/the-loai/giai-do`) hiện một danh mục. Các trang và danh mục nằm trong thanh bên trái (`Sidebar.jsx`): cố định trên máy tính, thu vào nút ☰ khi màn hình rộng từ 1150px trở xuống.
+
 ## Backend
 
 Để chạy riêng API, dùng `npm --prefix backend start`. API lắng nghe tại http://127.0.0.1:3001. Backend dùng thư viện tích hợp của Node.js, không cần cài thêm gói.
 
 Tài khoản nằm trong `players.sqlite` ở thư mục gốc. Biến môi trường `DB_PATH` cho phép chọn tệp khác. Phiên đăng nhập lưu trong cùng tệp và hết hạn sau 24 giờ.
+
+### Đăng nhập bằng Google
+
+Tùy chọn. Chưa đặt `GOOGLE_CLIENT_ID` thì nút Google tự ẩn, đăng nhập bằng mật khẩu vẫn như cũ.
+
+1. Vào [Google Cloud Console](https://console.cloud.google.com/apis/credentials), tạo OAuth client ID loại Web application.
+2. Ở Authorized JavaScript origins, thêm `http://localhost`, `http://localhost:3319` và tên miền thật (ví dụ `https://ten-mien.vercel.app`). Không cần redirect URI hay client secret.
+3. Đặt `GOOGLE_CLIENT_ID` trong `.env` ở máy và trong Environment Variables của Vercel, rồi khởi động lại hoặc Deploy lại.
+
+Thử ở máy bằng http://localhost:3319, không dùng địa chỉ 127.0.0.1. Chơi qua Wi-Fi bằng `lan.mjs` không có nút này vì Google không nhận địa chỉ IP trong mạng nhà.
+
+Máy chủ tự kiểm tra ID token trong `backend/google.js` và chỉ lưu mã `sub` của Google, không lưu email. Lần đầu người chơi tự chọn tên. Tên đã có chủ thì phải chọn tên khác; tài khoản mật khẩu cũ không tự gộp với Google, mà chủ tài khoản đăng nhập rồi bấm nút Google trong hộp Tài khoản để liên kết. Mỗi Google gắn với một tài khoản. Hủy liên kết được khi tài khoản có mật khẩu. Kiểm thử bằng `node --test backend/google.test.js`.
+
+### Trang cá nhân
+
+`#/ho-so` là trang của mình, `#/ho-so/<mã bạn bè>` là trang người khác: thống kê từng trò, 20 ván gần nhất mỗi trò, bạn bè và lượt thích. Tài khoản đổi được tên hiển thị, ảnh đại diện và lời giới thiệu; khách chỉ xem.
+
+Tên hiển thị (`profiles.nick`) tách khỏi tên đăng nhập. Điểm, phiên và khóa lưu trên trình duyệt vẫn gắn với tên đăng nhập, nên trong mã dùng `player.name` để làm khóa và `player.nick` để hiện lên màn hình. Kiểm thử bằng `node --test backend/profile.test.js`.
 
 ## Frontend
 
@@ -30,7 +50,7 @@ Chạy `npm --prefix frontend run build` để tạo `frontend/dist`. Để đư
 
 1. Tạo cơ sở dữ liệu ở Turso, vùng Singapore (`aws-ap-southeast-1`), rồi lấy URL và tạo token.
 2. Ở Vercel, nhập repo này, để Root Directory là thư mục gốc.
-3. Thêm hai biến môi trường `TURSO_DATABASE_URL` và `TURSO_AUTH_TOKEN`, rồi Deploy. Thiếu biến thì API báo lỗi 503 thay vì ghi vào chỗ tạm.
+3. Thêm hai biến môi trường `TURSO_DATABASE_URL` và `TURSO_AUTH_TOKEN`, rồi Deploy. Muốn có đăng nhập Google thì thêm `GOOGLE_CLIENT_ID`. Thiếu hai biến Turso thì API báo lỗi 503 thay vì ghi vào chỗ tạm.
 
 Các bảng được tạo tự động. Dữ liệu trong `players.sqlite` ở máy không tự chuyển lên. Kiểm thử bằng `node --test backend/db.test.js` (dùng Turso giả, không cần mạng).
 
@@ -49,7 +69,7 @@ Khi viết thêm mã backend: không giữ trạng thái người chơi trong bi
 
 ## Thêm trò chơi
 
-Tạo thư mục riêng trong `frontend/src/games/` theo mẫu `memory/`. Component game nhận `player` gồm `name` và `type` (guest hoặc user) từ `main.jsx`. Khi có game thứ hai, thêm lựa chọn game tại đây. Giữ logic tài khoản trong `Account.jsx` và các lệnh gọi API trong `api.js`.
+Tạo thư mục riêng trong `frontend/src/games/` theo mẫu `memory/`. Component game nhận `player` gồm `name` và `type` (guest hoặc user) từ `main.jsx`. Quy tắc chung, gồm màn hình bắt đầu và các chỗ phải đăng ký game, nằm trong `CLAUDE.md`. Giữ logic tài khoản trong `Account.jsx` và các lệnh gọi API trong `api.js`.
 
 Tên khách và kỷ lục lưu trên trình duyệt. Mỗi game nên dùng khóa riêng gồm tên game, loại người chơi, tên người chơi và mức độ.
 
@@ -57,6 +77,10 @@ Tên khách và kỷ lục lưu trên trình duyệt. Mỗi game nên dùng khó
 
 - Trang chủ có cấp độ, ví sao, chuỗi ngày chơi, ba nhiệm vụ hôm nay, ván dở, phòng đang chờ và top tuần. Mỗi ván xong được ghi qua `backend/plays.js`; cách tính nằm trong `frontend/src/progress.mjs`.
 - `#/thu-thach`: mỗi ngày một thế cờ chiếu hết sau 2 nước, một bàn Lật ảnh và một lượt Nối từ 90 giây. Ai cũng cùng đề, mỗi người một lượt, đổi đề lúc 0 giờ giờ Việt Nam. Máy chủ giữ đáp án và chấm. Thế cờ nằm trong `backend/daily-mates.json`.
+- `#/duoi-hinh-bat-chu`: Đuổi hình bắt chữ với Vượt ải, Tính giờ và phòng online 2–8 người, thêm 5 câu chung mỗi ngày ở `#/thu-thach/rebus` (`backend/daily.js`). Câu đố ở `frontend/src/games/rebus/puzzles.mjs`, chỉ thêm câu mới vào cuối mỗi bậc để không lệch tiến trình đã lưu. Hình nằm sẵn trong `art.mjs` (Fluent Emoji Flat của Microsoft, giấy phép MIT); dùng hình mới thì chạy lại `frontend/scripts/rebus-art.mjs`. Luật ở `rules.mjs` cùng thư mục, phòng ở `backend/rebus.js`: máy chủ giữ đáp án và chấm điểm. Kiểm thử bằng `node --test frontend/src/games/rebus/rules.test.mjs backend/rebus.test.js`.
+- `#/doan-tu`: Đoán từ với bốn cấp Mầm, Chồi, Lá, Cổ thụ. Luật ở `frontend/src/games/guess/rules.mjs`, danh sách từ và gợi ý ở `words.mjs` cùng thư mục. Từ hôm nay do `backend/daily.js` chọn và chấm; Chơi tự do chạy hẳn trên trình duyệt. Kiểm thử bằng `node --test frontend/src/games/guess/rules.test.mjs`.
+- `#/keo-co`: Kéo co, bấm theo nhịp, đấu máy ba mức, hai người cùng máy hoặc phòng online 2–8 người (`?phong=<mã>`), thắng trước 2 hiệp. Máy chủ (`backend/tug.js`) chỉ giữ giờ bắt đầu hiệp và kết quả từng nhịp, khăn và người thắng được tính lại bằng `online.mjs`. Từng nhịp do trình duyệt tự chấm nên không chặn được hết gian lận. Luật và độ khó ở `frontend/src/games/tug/rules.mjs`. Kiểm thử bằng `node --test frontend/src/games/tug/*.test.mjs backend/tug.test.js`.
+- `#/o-an-quan`: Ô ăn quan, đấu máy ba mức, hai người cùng máy, hoặc phòng online (mã 6 số, link mời, tìm trận). Chỉ ván online giữa hai người chơi khác nhau mới vào bảng xếp hạng; rời giữa ván hoặc để đối thủ chờ quá 2 phút rồi bị nhận thắng thì tính thua. Phòng ở `backend/mandarin.js`, máy chủ tự kiểm từng nước. Luật và máy ở `frontend/src/games/mandarin/rules.mjs`; `play` ghi từng bước để `Board.jsx` diễn lại. Kiểm thử bằng `node --test frontend/src/games/mandarin/rules.test.mjs backend/mandarin.test.js`.
 - `#/ban-be`: kết bạn bằng mã 6 số hoặc tên tài khoản, xem ai đang online, tỉ số đối đầu và rủ vào phòng bằng một nút. Mã người chơi thật không bao giờ được gửi ra trình duyệt, vì mã của khách chứa khóa đăng nhập.
 - `#/dem-hoi`: chủ hội chọn 3 đến 5 trò. Ván đầu tiên của mỗi bàn được cộng điểm, hết các vòng thì trao giải.
 - `frontend/src/bots.mjs` khai báo nhân vật máy và lời thoại; `frontend/src/feel.js` lo rung và hiệu ứng lớn.
@@ -68,13 +92,14 @@ Kiểm thử bằng `node --test backend/hub.test.js backend/mates.test.js` và 
 Trang chủ có khung "Chơi cùng mọi người", mã nằm trong `frontend/src/lounge/` và `backend/lounge.js`.
 
 - **Tìm trận** ghép với phòng công khai đang chờ của trò đã chọn. Chưa có phòng nào thì mở phòng công khai mới.
-- **Phòng chờ** và **Đang diễn ra** liệt kê phòng của cả 5 trò. Phòng riêng chỉ hiện trò và số người, không gửi mã hay tên chủ phòng ra ngoài.
+- **Phòng chờ** và **Đang diễn ra** liệt kê phòng của cả 6 trò. Phòng riêng chỉ hiện trò và số người, không gửi mã hay tên chủ phòng ra ngoài.
 - Nút **Xem** chỉ có ở Nối từ và Cờ cá ngựa vì các trò khác chưa có chế độ khán giả.
 - Trang Bạn bè tìm người theo tên hoặc mã 6 số, và gợi ý người đã chơi cùng.
 
 ## Hướng dẫn chơi và bảng xếp hạng chung
 
 - `#/huong-dan` liệt kê các trò theo nhóm, `#/huong-dan/<trò>` là trang luật của từng trò. Nội dung nằm trong `frontend/src/hall/guides.jsx`; đổi luật một trò thì sửa cả ở đây.
+- Nút Cách chơi trong từng trò mở cùng nội dung đó ngay trong ván (`frontend/src/hall/HowToPlay.jsx`).
 - `#/bang-xep-hang` có ba mục: Điểm (tuần này hoặc tất cả, Cờ vua dùng Elo ở mục tất cả), Cấp độ từng trò và Kỷ lục. Tuần mới bắt đầu lúc 0 giờ thứ Hai, giờ Việt Nam.
 - `backend/hall.js` chỉ đọc bảng kết quả của các trò, không lưu gì thêm. Ván hai người cùng máy không được tính. Mức kinh nghiệm nằm trong `frontend/src/hall/levels.mjs`.
 
@@ -85,6 +110,8 @@ Kiểm thử bằng `node --test backend/hall.test.js`.
 Mở `#/co-caro`. X đi trước trên bàn 15 × 15, bên nào có ít nhất 5 quân liên tiếp theo hàng ngang, dọc hoặc chéo sẽ thắng, kể cả khi bị chặn hai đầu.
 
 - Đấu máy có ba mức Dễ, Trung bình và Khó. Độ khó được lưu trên trình duyệt. Cùng máy cho phép hai người chơi luân phiên.
+- Mức Khó nằm trong `frontend/src/games/caro/hard.mjs`. Máy chủ đi lại ván để kiểm tra kết quả, nên máy phải ra cùng một nước với cùng seed: giới hạn bằng số nút, không bằng thời gian.
+- Trên màn hình cảm ứng, chạm lần đầu để ngắm, chạm lại hoặc bấm Đặt quân ở đây để đi. Tắt được bằng ô Ngắm trước khi đặt.
 - Phòng chơi dùng mã 6 chữ số. Chọn Tạo phòng mới, gửi mã cho người thứ hai. Hai bên cần dùng cùng máy chủ. Tải lại trong cùng tab để nối lại. Bấm Rời và đóng phòng để kết thúc cho cả hai.
 - Phòng lưu trong SQLite, hết hạn sau 60 phút không có nước đi hoặc thao tác tạo, tham gia hay mời chơi lại. Các phiên máy chủ cùng dùng một tệp SQLite có thể truy cập cùng phòng.
 

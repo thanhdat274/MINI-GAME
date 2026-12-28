@@ -53,7 +53,7 @@ module.exports = function memory(db) {
       const id = randomUUID()
       const start = Date.now()
       expire.run(start-lifetime)
-      deal.run(id,JSON.stringify({player, name:member || name.trim(), size, deck, start}),start)
+      deal.run(id,JSON.stringify({player, name:body.nick || member || name.trim(), size, deck, start}),start)
       return send({id,deck})
     }
     if (req.url !== '/memory/finish') return send({},404)

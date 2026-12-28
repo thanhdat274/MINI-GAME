@@ -16,10 +16,17 @@ export const titleOf = level => {
 export const GAMES = {
   memory: { name: 'Lật ảnh', icon: '🃏', path: 'lat-anh' },
   caro: { name: 'Cờ caro', icon: '❌', path: 'co-caro' },
+  mandarin: { name: 'Ô ăn quan', icon: '🪨', path: 'o-an-quan' },
+  marbles: { name: 'Bắn bi', icon: '🔮', path: 'ban-bi' },
   chain: { name: 'Nối từ', icon: '💬', path: 'noi-tu' },
   ship: { name: 'Bắn tàu', icon: '🚢', path: 'ban-tau' },
   ludo: { name: 'Cờ cá ngựa', icon: '🐴', path: 'ca-ngua-2d' },
   chess: { name: 'Cờ vua', icon: '♞', path: 'co-vua-2d' },
+  sudoku: { name: 'Sudoku', icon: '🔢', path: 'sudoku' },
+  snake: { name: 'Rắn săn mồi', icon: '🐍', path: 'ran-san-moi' },
+  bomb: { name: 'Đặt bom mê cung', icon: '💣', path: 'dat-bom' },
+  rebus: { name: 'Đuổi hình bắt chữ', icon: '🖼️', path: 'duoi-hinh-bat-chu' },
+  tug: { name: 'Kéo co', icon: '🪢', path: 'keo-co' },
   daily: { name: 'Thử thách ngày', icon: '📅', path: 'thu-thach' }
 }
 export const roomLink = (game, code) => `#/${GAMES[game].path}?${game === 'chain' ? 'room' : 'phong'}=${code}`
@@ -41,15 +48,17 @@ export const missionsOf = day => [daily, ...[0, 1].map(n => missions[(day * 2 + 
 export const DAILY = {
   mate: { name: 'Chiếu hết sau 2 nước', icon: '♛', about: 'Tìm đúng nước đầu tiên. Đi sai là hết lượt.' },
   memory: { name: 'Lật ảnh 8 cặp', icon: '🃏', about: 'Cùng một bàn cho mọi người. Càng ít lượt càng cao hạng.' },
-  words: { name: 'Nối từ 90 giây', icon: '💬', about: 'Cùng một từ mở đầu. Nối được càng nhiều càng tốt.' }
+  words: { name: 'Nối từ 90 giây', icon: '💬', about: 'Cùng một từ mở đầu. Nối được càng nhiều càng tốt.' },
+  rebus: { name: 'Đuổi hình 5 câu', icon: '🖼️', about: 'Cùng năm hình cho mọi người. Đoán đúng ngay lần đầu được nhiều điểm nhất.' }
 }
 export const WORD_SECONDS = 90
-export const PARTY_GAMES = ['caro', 'chess', 'ship', 'ludo', 'chain']
+export const PARTY_GAMES = ['caro', 'mandarin', 'chess', 'ship', 'ludo', 'chain']
 export const PARTY_POINTS = { win: 3, draw: 1, bye: 1 }
 
 export function scoreText(kind, { score, seconds }) {
   const time = seconds >= 60 ? `${Math.floor(seconds / 60)} phút ${seconds % 60} giây` : `${seconds} giây`
   if (kind === 'mate') return score ? 'Giải đúng · ' + time : 'Chưa giải được'
   if (kind === 'memory') return `${-score} lượt · ${time}`
+  if (kind === 'rebus') return `${score}/50 điểm · ${time}`
   return score + ' từ'
 }

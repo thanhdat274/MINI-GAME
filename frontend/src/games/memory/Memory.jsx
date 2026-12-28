@@ -8,6 +8,7 @@ import BackToLibrary from '../../BackToLibrary'
 import { levels, themes, pickPictures, shuffle } from './pictures'
 
 import SoundButton from '../../SoundButton'
+import StartScreen, { Choices } from '../../StartScreen'
 
 function CardBack() {
   return <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -55,12 +56,17 @@ export default function Memory({ player }) {
     return themes.includes(saved) ? saved : themes[0]
   })
   const [round, setRound] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  if (!playing) return <StartScreen path="lat-anh" start={() => setPlaying(true)}>
+    <Choices title="Số cặp hình" options={levels.map(n => [n, n + ' cặp'])} value={size} onChange={setSize} columns={3}/>
+    <Choices title="Bộ hình" options={themes.map(name => [name, name])} value={theme} columns={3}
+      onChange={name => { save('memory:theme', name); setTheme(name) }}/>
+  </StartScreen>
   return <Game key={round} player={player} size={size} theme={theme}
-    changeTheme={value => { save('memory:theme', value); setTheme(value); setRound(round + 1) }}
-    restart={(next = size) => { setSize(next); setRound(round + 1) }}/>
+    leave={() => { setPlaying(false); window.scrollTo(0, 0) }} restart={() => setRound(round + 1)}/>
 }
 
-function Game({ player, size, restart, theme, changeTheme }) {
+function Game({ player, size, restart, leave, theme }) {
   const sound = useSounds()
   const key = JSON.stringify(['memory', player.type, player.name, size])
   const [pictures] = useState(() => pickPictures(theme, size))
@@ -144,15 +150,9 @@ function Game({ player, size, restart, theme, changeTheme }) {
       <small>✦ TRÍ NHỚ · 1 NGƯỜI</small>
       <h1>Lật ảnh</h1>
       <p>Lật hai thẻ mỗi lượt. Tìm đủ các cặp hình giống nhau với ít lượt nhất!</p>
-      <div id="levels" role="group" aria-label="Số cặp hình">
-        {levels.map(n => <button key={n} aria-pressed={n === size}
-          onClick={() => n !== size && restart(n)}>{n} cặp</button>)}
-      </div>
-      <label className="picture-theme">Bộ hình
-        <select value={theme} onChange={e => changeTheme(e.target.value)}>
-          {themes.map(name => <option key={name}>{name}</option>)}
-        </select>
-      </label>
+      <button className="mode-switch" onClick={() => {
+        if (start === null || won || window.confirm('Bỏ ván đang chơi để chọn lại?')) leave()
+      }}>⚙ Đổi độ khó · {size} cặp · {theme}</button>
       <Stats {...stats}/>
       <div className="memory-actions">
         <button id="restart" onClick={() => restart()}>↻ Chơi lại</button>
@@ -162,7 +162,7 @@ function Game({ player, size, restart, theme, changeTheme }) {
       {status && <p role="status">{status}</p>}
     </aside>
     <section aria-label="Bàn lật ảnh">
-      <div id="score"><b>{player.name}</b>
+      <div id="score"><b>{player.nick}</b>
         <div className="pair-meter" aria-hidden="true">{Array.from({length:size}, (_,i) =>
           <i key={i} className={i < matched.length ? 'filled' : ''}/>)}</div>
         <SoundButton sound={sound}/>

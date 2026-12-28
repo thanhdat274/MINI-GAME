@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { read, save } from './storage'
 import logo from './logo'
 import './home.css'
@@ -125,18 +125,259 @@ function Chess3DCover() {
   </svg>
 }
 
-export const catalog = [
-  {id:'memory',path:'lat-anh',name:'Lật ảnh',detail:'1 người · Trí nhớ',Cover:Cards},
-  {id:'caro',path:'co-caro',name:'Cờ caro',detail:'1–2 người · Chiến thuật',Cover:CaroCover},
-  {id:'words',path:'noi-tu',name:'Nối từ',detail:'1–12 người · Anh / Việt',Cover:WordsCover},
-  {id:'ship',path:'ban-tau',name:'Bắn tàu',detail:'1–2 người · Chiến thuật',Cover:ShipCover},
-  {id:'ludo2d',path:'ca-ngua-2d',name:'Cờ cá ngựa 2D',detail:'2–4 người · Bàn cờ 2D',Cover:Ludo2DCover},
-  {id:'ludo3d',path:'ca-ngua-3d',name:'Cờ cá ngựa 3D',detail:'2–4 người · Bàn cờ 3D',Cover:Ludo3DCover},
-  {id:'chess2d',path:'co-vua-2d',name:'Cờ vua 2D',detail:'1–2 người · Bàn cờ 2D',Cover:Chess2DCover},
-  {id:'chess3d',path:'co-vua-3d',name:'Cờ vua 3D',detail:'1–2 người · Bàn cờ 3D',Cover:Chess3DCover}
+function GuessCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#a8e6a1'}}>
+    <g stroke="#201d35" strokeWidth="4" strokeLinejoin="round" fontWeight="700" fontSize="34" textAnchor="middle">
+      {[['S','#5fd6a4'],['Ạ','#8ccdf7'],['C','#ffda50'],['H','#fffdf6']].map(([c,fill],i)=><g key={c} transform={`translate(${14+i*50} ${i%2 ? 26 : 34})`}>
+        <rect width="46" height="46" rx="10" fill={fill}/><text x="23" y="35" fill="#201d35" stroke="none">{c}</text></g>)}
+      {[0,1,2,3].map(i=><rect key={i} x={14+i*50} y={i%2 ? 82 : 90} width="46" height="46" rx="10" fill={i ? '#fffdf6' : '#c9baff'}/>)}
+      <text x="37" y="125" fill="#201d35" stroke="none">?</text>
+    </g>
+  </svg>
+}
+
+function MandarinCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#e9a071'}}>
+    <g stroke="#201d35" strokeWidth="4" strokeLinejoin="round">
+      <path d="M62 34h136a44 44 0 0 1 0 88H62a44 44 0 0 1 0-88z" fill="#7d3822" transform="translate(0 6)"/>
+      <path d="M62 34h136a44 44 0 0 1 0 88H62a44 44 0 0 1 0-88z" fill="#c56c48"/>
+      <path d="M62 34v88M198 34v88M62 78h136M96 34v88M130 34v88M164 34v88" stroke="#fff3df" strokeWidth="3"/>
+      <ellipse cx="41" cy="78" rx="12" ry="16" fill="#7444eb"/><ellipse cx="219" cy="78" rx="12" ry="16" fill="#ffda50"/>
+      <g fill="#fffdf6" strokeWidth="2.5">{[[72,50],[85,62],[107,56],[119,50],[113,66],[147,57],[174,51],[187,63],[79,100],[106,94],[119,106],[141,93],[153,105],[141,110],[181,100]].map(([x,y])=><circle key={x+'-'+y} cx={x} cy={y} r="5.5"/>)}</g>
+    </g>
+  </svg>
+}
+
+function SudokuCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#8fd3ff'}}>
+    <g transform="rotate(-6 130 78)" stroke="#201d35" strokeWidth="4" strokeLinejoin="round">
+      <rect x="68" y="20" width="124" height="124" rx="14" fill="#3a6ea5"/>
+      <rect x="68" y="14" width="124" height="124" rx="14" fill="#fffdf6"/>
+      <rect x="110" y="56" width="40" height="40" fill="#ffda50" stroke="none"/>
+      <path d="M110 16v120m40-120v120M70 56h120M70 96h120" strokeWidth="3.5"/>
+      <g stroke="none" fontWeight="900" fontSize="28" textAnchor="middle">
+        <text x="90" y="46" fill="#201d35">5</text>
+        <text x="170" y="46" fill="#7444de">9</text>
+        <text x="130" y="86" fill="#201d35">7</text>
+        <text x="90" y="126" fill="#e63e64">3</text>
+        <text x="130" y="126" fill="#201d35">1</text>
+        <text x="170" y="126" fill="#22b573">8</text>
+      </g>
+      <g stroke="none" fontWeight="700" fontSize="11" fill="#7444de" textAnchor="middle">
+        <text x="122" y="32">2</text>
+        <text x="138" y="32">4</text>
+        <text x="130" y="46">6</text>
+      </g>
+    </g>
+  </svg>
+}
+
+function StarsCover(){
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{background:'#49359c'}}>
+    <path fill="#ffe368" d="M46 30l5 14 14 5-14 5-5 14-5-14-14-5 14-5zm169 60 5 14 14 5-14 5-5 14-5-14-14-5 14-5z"/>
+    <g transform="rotate(-8 130 78)">
+      {['#92efd7','#ffda50','#ffa4ca','#85d6ff'].map((fill,i)=>
+        <g key={i} transform={`translate(${70+i%2*62} ${17+Math.floor(i/2)*62})`}>
+          <rect width="57" height="58" y="4" rx="12" fill="#201d35"/>
+          <rect width="57" height="57" rx="12" fill={fill} stroke="#201d35" strokeWidth="3"/>
+          <text x="28" y="41" textAnchor="middle" fill="#201d35" fontSize="36" fontWeight="900">{'2048'[i]}</text>
+        </g>)}
+    </g>
+  </svg>
+}
+
+function LinkCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#ff9f7a'}}>
+    <g stroke="#201d35" strokeWidth="4" strokeLinejoin="round">
+      {['🍎','🦊','🍎','🌻','🚀','⭐'].map((icon,i)=>
+        <g key={i} transform={`translate(${46+i%3*60} ${40+Math.floor(i/3)*56})`}>
+          <rect y="5" width="48" height="48" rx="11" fill="#201d35"/>
+          <rect width="48" height="48" rx="11" fill={i===0||i===2?'#ffda50':'#fffdf6'}/>
+          <text x="24" y="34" textAnchor="middle" fontSize="28" stroke="none">{icon}</text>
+        </g>)}
+    </g>
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M70 40V18H190V40" stroke="#201d35" strokeWidth="13"/>
+      <path d="M70 40V18H190V40" stroke="#6ff0c4" strokeWidth="6"/>
+    </g>
+  </svg>
+}
+
+function MinesCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#80caff'}}>
+    <path fill="#80ce47" d="M0 119Q90 66 260 123V156H0Z"/>
+    <g transform="translate(59 18) rotate(-6 71 60)">
+      <rect width="142" height="124" rx="7" fill="#145be6" stroke="#201d35" strokeWidth="4"/>
+      <rect x="5" y="21" width="132" height="98" fill="silver"/>
+      <rect x="122" y="4" width="13" height="13" rx="2" fill="tomato" stroke="white"/>
+      {['1','2','','','1','⚑','','','1','1','1',''].map((v,i)=>
+        <g key={i} transform={`translate(${7+i%4*32} ${22+Math.floor(i/4)*32})`}>
+          <rect width="32" height="32" fill="silver" stroke="gray"/>
+          {(!v||v==='⚑')&&<path fill="white" d="M0 32V0H32L28 4H4V28Z"/>}
+          <text x="16" y="25" textAnchor="middle" fontSize="25" fontWeight="bold" fill={v==='1'?'blue':v==='2'?'green':'red'}>{v}</text>
+        </g>)}
+    </g>
+    <g transform="translate(191 90)" stroke="#18182b" strokeWidth="5">
+      <path d="M-39 0H39M0-39V39M-28-28L28 28M28-28L-28 28"/>
+      <circle r="28" fill="#30304a"/><circle cx="-10" cy="-10" r="6" fill="white" stroke="none"/>
+    </g>
+  </svg>
+}
+
+function SnakeCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#14112c'}}>
+    <defs>
+      <radialGradient id="snk-bg" cx="50%" cy="50%" r="70%">
+        <stop offset="0%" stopColor="#261f54"/>
+        <stop offset="100%" stopColor="#120e29"/>
+      </radialGradient>
+      <linearGradient id="snk-body" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#3bf5b5"/>
+        <stop offset="55%" stopColor="#1bd1ff"/>
+        <stop offset="100%" stopColor="#8d5bff"/>
+      </linearGradient>
+    </defs>
+    <rect width="260" height="156" fill="url(#snk-bg)"/>
+    <g stroke="#ffffff" strokeOpacity=".08" strokeWidth="1">
+      <path d="M0 39h260M0 78h260M0 117h260M52 0v156M104 0v156M156 0v156M208 0v156"/>
+    </g>
+    <g>
+      <circle cx="48" cy="40" r="10" fill="#ffda50" fillOpacity=".28"/>
+      <circle cx="48" cy="40" r="5" fill="#ffda50"/>
+      <circle cx="212" cy="42" r="13" fill="#ff5c8a" fillOpacity=".28"/>
+      <circle cx="212" cy="42" r="6.5" fill="#ff5c8a"/>
+      <circle cx="222" cy="112" r="9" fill="#3bf5b5" fillOpacity=".28"/>
+      <circle cx="222" cy="112" r="4.5" fill="#3bf5b5"/>
+      <circle cx="136" cy="28" r="8" fill="#7fd3ff" fillOpacity=".28"/>
+      <circle cx="136" cy="28" r="4" fill="#7fd3ff"/>
+      <circle cx="72" cy="126" r="10" fill="#c98bff" fillOpacity=".28"/>
+      <circle cx="72" cy="126" r="5" fill="#c98bff"/>
+    </g>
+    <path d="M32 114 C56 122, 62 72, 96 68 C130 64, 128 112, 162 104 C186 98, 178 62, 198 54" fill="none" stroke="#3bf5b5" strokeOpacity=".26" strokeWidth="30" strokeLinecap="round"/>
+    <path d="M32 114 C56 122, 62 72, 96 68 C130 64, 128 112, 162 104 C186 98, 178 62, 198 54" fill="none" stroke="#110d24" strokeWidth="24" strokeLinecap="round"/>
+    <path d="M32 114 C56 122, 62 72, 96 68 C130 64, 128 112, 162 104 C186 98, 178 62, 198 54" fill="none" stroke="url(#snk-body)" strokeWidth="18" strokeLinecap="round"/>
+    <path d="M40 112 C60 115, 68 74, 96 70 C125 66, 130 105, 160 100" fill="none" stroke="#ffffff" strokeOpacity=".35" strokeWidth="4" strokeLinecap="round" strokeDasharray="10 14"/>
+    <g transform="translate(198 54) rotate(-24)">
+      <path d="M12 -1 L22 -4 M12 1 L22 4" stroke="#ff5c8a" strokeWidth="2.5" strokeLinecap="round"/>
+      <circle r="13" fill="#110d24"/>
+      <circle r="10.5" fill="#3bf5b5"/>
+      <circle cx="3" cy="-4.5" r="3.4" fill="#fffdf6"/>
+      <circle cx="3" cy="4.5" r="3.4" fill="#fffdf6"/>
+      <circle cx="4.3" cy="-4.5" r="1.7" fill="#14112c"/>
+      <circle cx="4.3" cy="4.5" r="1.7" fill="#14112c"/>
+    </g>
+    <path d="M187 30 l4 6 5-4 2 8 h-14 l2-8 5 4z" fill="#ffda50" stroke="#14112c" strokeWidth="2" strokeLinejoin="round"/>
+  </svg>
+}
+
+function BombCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#93d267'}}>
+    <g fill="#a5e07a"><path d="M0 0h52v52H0zM104 0h52v52h-52zM208 0h52v52h-52zM52 52h52v52H52zM156 52h52v52h-52zM0 104h52v52H0zM104 104h52v52h-52zM208 104h52v52h-52z"/></g>
+    <g strokeLinejoin="round">
+      <path d="M130 8V148M18 80H242" stroke="#ff5a36" strokeWidth="46" strokeLinecap="round"/>
+      <path d="M130 12V144M22 80H238" stroke="#ffb52e" strokeWidth="30" strokeLinecap="round"/>
+      <path d="M130 20V136M32 80H228" stroke="#fff6b0" strokeWidth="13" strokeLinecap="round"/>
+    </g>
+    <g stroke="#201d35" strokeWidth="4" strokeLinejoin="round">
+      {[[20,8],[196,106]].map(([x,y])=><g key={x}><rect x={x} y={y} width="44" height="42" rx="6" fill="#e5a35a"/><path d={`M${x+9} ${y+9}l26 24m0-24l-26 24`}/></g>)}
+      <circle cx="130" cy="82" r="34" fill="#30304a"/>
+      <path d="M150 54q8-20 24-13" fill="none" stroke="#c79a5b" strokeWidth="7"/>
+      <path d="M176 26l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#ffda50"/>
+    </g>
+    <circle cx="118" cy="68" r="8" fill="#fff"/>
+    <g fontSize="40" textAnchor="middle"><text x="218" y="42">🐱</text><text x="42" y="146">🐰</text></g>
+  </svg>
+}
+
+function RebusCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#ffc4e1'}}>
+    <g stroke="#201d35" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
+      <g transform="rotate(-7 80 66)">
+        <rect x="28" y="24" width="96" height="84" rx="13" fill="#d9f1ff"/>
+        <circle cx="52" cy="46" r="9" fill="#ffda50"/>
+        <path d="M30 98l28-32 18 18 14-14 32 30q-3 8-11 8H41q-10 0-11-10Z" fill="#79ddc5"/>
+      </g>
+      <path d="M137 66h20m-10-10v20" strokeWidth="7"/>
+      <g transform="rotate(7 200 66)">
+        <rect x="168" y="28" width="66" height="76" rx="13" fill="#fffdf6"/>
+        <path d="M190 54q2-13 13-12 12 2 10 13-2 7-11 12v7m0 13v1" fill="none" stroke="#7444de" strokeWidth="8"/>
+      </g>
+      {['C','H','Ữ'].map((c,i)=><g key={c}><rect x={76+i*38} y="112" width="33" height="33" rx="8" fill={i===2?'#8750ec':'#ffda50'}/>
+        <text x={92.5+i*38} y="136" textAnchor="middle" fontWeight="700" fontSize="21" stroke="none" fill={i===2?'#fffdf6':'#201d35'}>{c}</text></g>)}
+    </g>
+  </svg>
+}
+
+function MarblesCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#dfae74'}}>
+    <g stroke="#201d35" strokeWidth="3.5" strokeLinejoin="round">
+      <circle cx="136" cy="78" r="54" fill="rgba(122,76,36,.12)" stroke="#fffdf6" strokeWidth="5"/>
+      <circle cx="136" cy="78" r="14" fill="#f5a623"/>
+      <circle cx="116" cy="60" r="13" fill="#2e86de"/>
+      <circle cx="158" cy="64" r="13" fill="#e63e64"/>
+      <circle cx="152" cy="98" r="13" fill="#8750ec"/>
+      <circle cx="114" cy="96" r="13" fill="#12a4b0"/>
+      <path d="M56 124 L94 98" stroke="#fffdf6" strokeWidth="4" strokeDasharray="6 6" strokeLinecap="round"/>
+      <circle cx="48" cy="128" r="17" fill="#19a974"/>
+      <ellipse cx="42" cy="122" rx="5" ry="3" transform="rotate(-35 42 122)" fill="#fffdf6" stroke="none"/>
+      <ellipse cx="132" cy="73" rx="4" ry="2.4" transform="rotate(-35 132 73)" fill="#fffdf6" stroke="none"/>
+      <ellipse cx="112" cy="55" rx="3.8" ry="2.2" transform="rotate(-35 112 55)" fill="#fffdf6" stroke="none"/>
+      <ellipse cx="154" cy="59" rx="3.8" ry="2.2" transform="rotate(-35 154 59)" fill="#fffdf6" stroke="none"/>
+    </g>
+  </svg>
+}
+
+// Danh mục dùng chung cho kho game, menu và trang Hướng dẫn. `group` trong catalog là một `id` ở đây.
+function TugCover() {
+  const man = (x,flip,color) => <g transform={`translate(${x} 128) scale(${flip ? -1 : 1} 1) rotate(10)`}>
+    <path d="M7 -22L-6 0M10 -21L9 0" fill="none" strokeWidth="8"/>
+    <path d="M2 -48Q15 -52 18 -41L16 -20Q9 -15 2 -20Z" fill={color}/>
+    <path d="M7 -40L-15 -33" fill="none" strokeWidth="6"/>
+    <circle cx="15" cy="-62" r="13" fill="#ffd9b8"/>
+    <path d="M3 -66Q15 -74 28 -64" fill="none" stroke={color} strokeWidth="6"/>
+  </g>
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#a9dcf7'}}>
+    <path d="M0 98Q60 72 130 94T260 90V156H0Z" fill="#8fd19a"/>
+    <path d="M0 124H260V156H0Z" fill="#e8c58c"/>
+    <g stroke="#201d35" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8 92H252" strokeWidth="10"/><path d="M8 92H252" stroke="#c98d4b" strokeWidth="5" strokeDasharray="8 7"/>
+      {man(86,true,'#f0476a')}{man(42,true,'#f0476a')}{man(174,false,'#3f8cff')}{man(218,false,'#3f8cff')}
+      <path d="M122 86h16v12l5 24-13-8-13 8 5-24z" fill="#ffda50"/>
+    </g>
+  </svg>
+}
+
+export const categories = [
+  {id:'hanh-dong',name:'Hành động',icon:'⚡'},
+  {id:'co',name:'Cờ & chiến thuật',icon:'♟️'},
+  {id:'giai-do',name:'Giải đố',icon:'🧩'},
+  {id:'chu',name:'Chữ & đố vui',icon:'🔤'},
+  {id:'dan-gian',name:'Dân gian',icon:'🪁'}
 ]
 
-export default function Home({ player }) {
+export const catalog = [
+  {id:'tug',group:'dan-gian',path:'keo-co',name:'Kéo co',detail:'1–8 người · Bấm theo nhịp · Đấu máy & Online',Cover:TugCover},
+  {id:'marbles',group:'dan-gian',path:'ban-bi',name:'Bắn bi',detail:'1–2 người · Tuổi thơ · Đấu máy & Online',Cover:MarblesCover},
+  {id:'rebus',group:'chu',path:'duoi-hinh-bat-chu',name:'Đuổi hình bắt chữ',detail:'1–8 người · Đố vui · 180 câu',Cover:RebusCover},
+  {id:'bomb',group:'hanh-dong',path:'dat-bom',name:'Đặt bom mê cung',detail:'1–4 người · Online hoặc đấu máy · 2D và 3D',Cover:BombCover},
+  {id:'snake',group:'hanh-dong',path:'ran-san-moi',name:'Rắn săn mồi online',detail:'1–16 người · Đấu trường · Sinh tồn',Cover:SnakeCover},
+  {id:'link',group:'giai-do',path:'noi-hinh',name:'Nối hình',detail:'1 người · Tinh mắt · 3 độ khó',Cover:LinkCover},
+  {id:'mines',group:'giai-do',path:'do-min',name:'Dò mìn',detail:'1 người · Suy luận · 3 độ khó',Cover:MinesCover},
+  {id:'stars',group:'giai-do',path:'2048',name:'Gộp sao 2048',detail:'1 người · Vuốt để gộp số',Cover:StarsCover},
+  {id:'memory',group:'giai-do',path:'lat-anh',name:'Lật ảnh',detail:'1 người · Trí nhớ',Cover:Cards},
+  {id:'guess',group:'chu',path:'doan-tu',name:'Đoán từ',detail:'1 người · Từ lớp 1 đến người lớn',Cover:GuessCover},
+  {id:'caro',group:'co',path:'co-caro',name:'Cờ caro',detail:'1–2 người · Chiến thuật',Cover:CaroCover},
+  {id:'mandarin',group:'dan-gian',path:'o-an-quan',name:'Ô ăn quan',detail:'1–2 người · Dân gian',Cover:MandarinCover},
+  {id:'words',group:'chu',path:'noi-tu',name:'Nối từ',detail:'1–12 người · Anh / Việt',Cover:WordsCover},
+  {id:'ship',group:'co',path:'ban-tau',name:'Bắn tàu',detail:'1–2 người · Chiến thuật',Cover:ShipCover},
+  {id:'ludo2d',group:'co',path:'ca-ngua-2d',name:'Cờ cá ngựa 2D',detail:'2–4 người · Bàn cờ 2D',Cover:Ludo2DCover},
+  {id:'ludo3d',group:'co',path:'ca-ngua-3d',name:'Cờ cá ngựa 3D',detail:'2–4 người · Bàn cờ 3D',Cover:Ludo3DCover},
+  {id:'chess2d',group:'co',path:'co-vua-2d',name:'Cờ vua 2D',detail:'1–2 người · Bàn cờ 2D',Cover:Chess2DCover},
+  {id:'chess3d',group:'co',path:'co-vua-3d',name:'Cờ vua 3D',detail:'1–2 người · Bàn cờ 3D',Cover:Chess3DCover},
+  {id:'sudoku',group:'giai-do',path:'sudoku',name:'Sudoku',detail:'1 người · Nhiều mức, ghi chú & gợi ý',Cover:SudokuCover}
+]
+
+export default function Home({ player, section, page }) {
   const key = id => JSON.stringify(['favorite',id,player.type,player.name])
   const [liked,setLiked] = useState(() => Object.fromEntries(catalog.map(g=>[g.id,read(key(g.id))==='1'])))
   const [favorites,setFavorites] = useState(false)
@@ -144,8 +385,28 @@ export default function Home({ player }) {
   const fold = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s-]/g,'')
   const search = fold(query)
   const visible = catalog.filter(g=>(!favorites || liked[g.id]) && (fold(g.path)+' '+fold(g.name)).includes(search))
+  const browsing = section === 'the-loai' // Trang danh mục chỉ hiện kho game.
+  const chosen = browsing && categories.find(c=>c.id===page)
+  const shelves = (chosen ? [chosen] : categories)
+    .map(c=>({...c,games:visible.filter(g=>g.group===c.id)})).filter(c=>c.games.length)
+  const chips = useRef(null)
+  useEffect(() => { // Trên điện thoại, đưa danh mục đang chọn vào giữa hàng cuộn ngang.
+    const row = chips.current, on = row.querySelector('[aria-current]')
+    row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2
+  }, [chosen])
+  const card = ({id,path,name,detail,Cover}) => <article key={id} className="gameCard">
+    <a href={'#/'+path}>
+      <Cover/>
+      <strong>{name}</strong>
+      <footer>{detail}</footer>
+    </a>
+    <button aria-label={'Yêu thích '+name} aria-pressed={liked[id]} onClick={()=>{
+      save(key(id),liked[id] ? '0' : '1')
+      setLiked({...liked,[id]:!liked[id]})
+    }}>{liked[id] ? '♥' : '♡'}</button>
+  </article>
   return <main className="home">
-    <div className="hero">
+    {!browsing && <><div className="hero">
       <small>✦ KHO MINI GAME</small>
       <h1>Chơi là vui!</h1>
       <p>Khám phá và lưu trò chơi bạn thích.</p>
@@ -155,7 +416,7 @@ export default function Home({ player }) {
       </div>
     </div>
     <Lounge player={player}/>
-    <Live player={player}/>
+    <Live player={player}/></>}
     <div id="library">
       <h2>Kho trò chơi</h2>
       <input type="search" value={query} aria-label="Tìm trò chơi" placeholder="Tìm trò chơi..." onChange={e=>setQuery(e.target.value)}/>
@@ -163,17 +424,14 @@ export default function Home({ player }) {
         {favorites ? '♥' : '♡'} Yêu thích
       </button>
     </div>
-    <div className="catalog">{visible.map(({id,path,name,detail,Cover}) => <article key={id} className="gameCard">
-      <a href={'#/'+path}>
-        <Cover/>
-        <strong>{name}</strong>
-        <footer>{detail}</footer>
-      </a>
-      <button aria-label={'Yêu thích '+name} aria-pressed={liked[id]} onClick={()=>{
-        save(key(id),liked[id] ? '0' : '1')
-        setLiked({...liked,[id]:!liked[id]})
-      }}>{liked[id] ? '♥' : '♡'}</button>
-    </article>)}</div>
-    {!visible.length && <p>{favorites && !Object.values(liked).some(Boolean) ? 'Chưa có trò yêu thích. Bấm ♡ trên thẻ trò chơi để lưu.' : 'Không tìm thấy trò chơi phù hợp.'}</p>}
+    <nav className="chips" ref={chips} aria-label="Danh mục game">
+      <a href="#/the-loai" aria-current={chosen ? undefined : 'page'}>Tất cả</a>
+      {categories.map(c=><a key={c.id} href={'#/the-loai/'+c.id} aria-current={chosen===c ? 'page' : undefined}><i aria-hidden="true">{c.icon}</i>{c.name}</a>)}
+    </nav>
+    {shelves.map(({id,name,icon,games})=><section key={id} className="shelf">
+      <h3><i aria-hidden="true">{icon}</i>{name} <small>{games.length} trò</small></h3>
+      <div className="catalog">{games.map(card)}</div>
+    </section>)}
+    {!shelves.length && <p>{favorites && !Object.values(liked).some(Boolean) ? 'Chưa có trò yêu thích. Bấm ♡ trên thẻ trò chơi để lưu.' : 'Không tìm thấy trò chơi phù hợp.'}</p>}
   </main>
 }

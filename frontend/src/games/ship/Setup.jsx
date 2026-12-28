@@ -52,9 +52,11 @@ export function RuleFields({rules,onChange,disabled}) {
 }
 
 export function BotLevels({busy,start}) {
+  const [selected, choose] = useState('easy')
   return <div className="ship-bots"><h2>Đấu với máy</h2>
     <div className="ship-actions">{Object.entries(levels).map(([level,name])=>
-      <button key={level} disabled={busy} onClick={()=>start(level)}>{name}</button>)}</div>
+      <button key={level} disabled={busy} aria-pressed={level===selected} onClick={()=>choose(level)}>{name}</button>)}</div>
+    <button className="main" disabled={busy} onClick={()=>start(selected)}>▶ Bắt đầu chơi</button>
   </div>
 }
 
@@ -69,27 +71,33 @@ export default function Setup({player,busy,error,act}) {
   const [code,setCode] = useState('')
   const guest = player.type==='guest'
   const options = {rules,members,private:hidden}
-  return <section className="ship-panel" aria-labelledby="ship-title">
+  return <section className="ship-panel ship-setup" aria-labelledby="ship-title">
     <div className="ship-panel-title"><div><Ship kind={2}/></div><h1 id="ship-title">Bắn tàu</h1></div>
-    <Profile/>
-    <Campaign busy={busy} start={stage=>act('campaign',{stage})}/>
-    <Toggle label="Phòng riêng tư" value={hidden} onChange={setHidden}/>
-    <Toggle label="Chặn vãng lai" value={members} onChange={setMembers} disabled={guest}/>
-    <p>{guest ? 'Đăng nhập ở góc trên để dùng Chặn vãng lai.' : 'Chặn vãng lai: chỉ người có tài khoản vào được.'}</p>
-    <div className="ship-rules-title"><h2>Luật</h2><span>Vẫn đổi được sau khi tạo phòng</span></div>
-    <RuleFields rules={rules} onChange={next=>{setRules(next);save('ship:rules',JSON.stringify(next))}}/>
-    <div className="ship-actions">
-      <button disabled={busy} onClick={()=>act('quick',options)}>Chơi nhanh</button>
-      <button disabled={busy} className="main" onClick={()=>act('create',options)}>Tạo phòng</button>
+    <div className="ship-setup-grid">
+      <div className="ship-setup-col">
+        <div className="ship-rules-title"><h2>Luật</h2><span>Vẫn đổi được sau khi tạo phòng</span></div>
+        <RuleFields rules={rules} onChange={next=>{setRules(next);save('ship:rules',JSON.stringify(next))}}/>
+        <Toggle label="Phòng riêng tư" value={hidden} onChange={setHidden}/>
+        <Toggle label="Chặn vãng lai" value={members} onChange={setMembers} disabled={guest}/>
+        <p>{guest ? 'Đăng nhập ở góc trên để dùng Chặn vãng lai.' : 'Chặn vãng lai: chỉ người có tài khoản vào được.'}</p>
+        <div className="ship-actions">
+          <button disabled={busy} onClick={()=>act('quick',options)}>Chơi nhanh</button>
+          <button disabled={busy} className="main" onClick={()=>act('create',options)}>Tạo phòng</button>
+        </div>
+        <p>Chơi nhanh tìm phòng cùng chế độ, ưu tiên phòng cùng luật.</p>
+      </div>
+      <div className="ship-setup-col">
+        <Profile/>
+        <Campaign busy={busy} start={stage=>act('campaign',{stage})}/>
+        <BotLevels busy={busy} start={level=>act('computer',{...options,level})}/>
+        <form onSubmit={e=>{e.preventDefault();act('join',{code})}}>
+          <input aria-label="Mã phòng" inputMode="numeric" required pattern="[0-9]{6}" placeholder="Mã phòng 6 số" value={code}
+            onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))}/>
+          <button disabled={busy || code.length!==6}>Vào phòng</button>
+        </form>
+        <Ranking/>
+      </div>
     </div>
-    <p>Chơi nhanh tìm phòng cùng chế độ, ưu tiên phòng cùng luật.</p>
-    <BotLevels busy={busy} start={level=>act('computer',{...options,level})}/>
-    <form onSubmit={e=>{e.preventDefault();act('join',{code})}}>
-      <input aria-label="Mã phòng" inputMode="numeric" required pattern="[0-9]{6}" placeholder="Mã phòng 6 số" value={code}
-        onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))}/>
-      <button disabled={busy || code.length!==6}>Vào phòng</button>
-    </form>
     {error && <p role="alert">{error}</p>}
-    <Ranking/>
   </section>
 }

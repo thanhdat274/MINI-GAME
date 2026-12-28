@@ -1,0 +1,143 @@
+.rebus{display:block;width:min(1080px,94%);margin:10px auto 40px}
+.rebus header{display:flex;align-items:center;justify-content:space-between;gap:12px;position:static;height:auto;padding:0;margin:0 0 10px;background:none;border:0}
+.rebus h1{font-size:clamp(26px,4vw,40px);letter-spacing:-1.2px;margin:0}
+.rebus h2{margin:0 0 6px;overflow-wrap:anywhere}
+.rebus p{margin:6px 0}
+.rebus button:disabled{opacity:.55;cursor:default;box-shadow:none}
+.rebus .sound-toggle{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center}
+.rebus-chips{display:flex;flex-wrap:wrap;gap:7px}
+.rebus-chips button{padding:8px 13px;font-size:14px;border-radius:20px;box-shadow:none}
+.rebus-chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rebus .rebus-chips [aria-pressed=true]:disabled{opacity:.85}
+.rebus-climb{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;align-items:start}
+.rebus-stage{min-width:0;width:100%;max-width:720px;margin:0 auto}
+.rebus-top{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:8px}
+.rebus .low,.rebus .low b{color:var(--error)}
+.rebus-stage progress{width:100%;height:8px;margin:0 0 8px;accent-color:var(--brand)}
+.rebus-stars{color:#e8a800;font-size:22px;letter-spacing:1px}
+.rebus-stars i{color:var(--ink-muted);opacity:.35;font-style:normal}
+
+/* Khung hình đố luôn nền sáng để emoji tối màu vẫn rõ ở giao diện tối. */
+.rebus-picture{display:grid;place-items:center;min-height:170px;padding:12px;border:3px solid var(--border);border-radius:20px;background:#fff6d6;color:#201d35;box-shadow:0 5px var(--shadow);overflow:hidden}
+.rebus-scene{display:block;width:min(100%,400px);height:auto;border-radius:12px}
+.rebus-picture ol{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0;padding:0}
+.rebus-picture li{display:grid;justify-items:center;gap:4px;min-width:0}
+.rebus-picture li span{display:grid;place-items:center;min-width:88px;height:88px;font-size:64px;line-height:1}
+.rebus-icon{display:block;width:1em;height:1em}
+.rebus-picture li .sign,.rebus-picture li .unknown{min-width:46px;font:900 44px/1 inherit;font-family:inherit}
+.rebus-picture li .unknown{min-width:70px;height:70px;margin:9px 0;border:3px dashed #8750ec;border-radius:14px;color:#7444de}
+.rebus-picture .small{margin-top:8px}
+.rebus-picture .small span{min-width:40px;height:34px;font-size:26px;margin:0}
+.rebus-picture li:nth-last-child(n+5) span,.rebus-picture li:nth-last-child(n+5)~li span{min-width:64px;height:66px;font-size:50px}
+.rebus-picture .small li span,.rebus-picture .small li:nth-last-child(n+5) span,.rebus-picture .small li:nth-last-child(n+5)~li span{min-width:40px;height:34px;font-size:26px}
+
+.rebus-clue{min-height:1.5em;text-align:center;font-weight:700}
+.rebus-cells,.rebus-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.rebus-cells{gap:8px 16px;margin:10px 0}
+.rebus-cells span{display:flex;gap:4px}
+.rebus-board button{touch-action:manipulation}
+.rebus-cells button,.rebus-tiles button{min-width:42px;height:46px;padding:0 8px;font-size:20px;font-weight:700;border-radius:11px}
+.rebus-cells button{background:var(--surface-subtle);box-shadow:none;border:2px dashed var(--border)}
+.rebus .rebus-cells button:disabled{opacity:1}
+.rebus-cells button:enabled{background:var(--surface);border-style:solid}
+.rebus .rebus-cells .fixed{background:var(--mint);color:var(--ink);border-style:solid}
+.rebus-tiles button{background:var(--accent);color:var(--accent-ink)}
+.rebus .rebus-tiles button:disabled{opacity:.2}
+.rebus-board.by-word button{font-size:17px}
+.rebus-board.by-word .rebus-cells{gap:8px}
+.rebus-board.by-word .rebus-cells button{min-width:62px}
+.rebus-type{display:flex;gap:8px;margin:14px 0 10px}
+.rebus-type input{flex:1;min-width:0;margin:0}
+.rebus-type button{flex:none;padding:9px 12px;font-size:14px}
+.rebus-helps{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.rebus-helps button{padding:9px 12px;font-size:14px}
+.rebus-note{display:block;text-align:center;margin-top:10px;color:var(--ink-muted);min-height:1.4em}
+.rebus-answer{text-align:center;padding:14px 0}
+.rebus-answer h2{font-size:clamp(24px,4vw,34px)}
+.rebus-answer .primary,.rebus-card .primary{min-height:48px;padding:10px 22px}
+
+.rebus-map,.rebus-card{border:2.5px solid var(--border);border-radius:19px;background:var(--surface);box-shadow:0 4px var(--shadow);padding:16px}
+.rebus-card{width:100%;max-width:640px;margin:0 auto;text-align:center;box-sizing:border-box}
+.rebus-card h3{margin:20px 0 8px}
+.rebus-map ol{list-style:none;padding:0;margin:10px 0}
+.rebus-map>ol:not(.rebus-players){display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.rebus-map>ol:not(.rebus-players) button{width:100%;height:46px;padding:0;display:grid;place-content:center;justify-items:center;line-height:1.1;font-size:15px;border-radius:10px;box-shadow:none}
+.rebus-map li small{font-size:10px;letter-spacing:0;color:inherit}
+.rebus-map .done{background:var(--mint);color:var(--ink)}
+.rebus-map [aria-current]{outline:3px solid var(--brand)}
+.rebus-reset{width:100%;padding:9px;font-size:14px}
+.rebus-players li{display:flex;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:11px;background:var(--surface-soft);margin-bottom:6px}
+.rebus-players span{color:inherit;overflow-wrap:anywhere;min-width:0}
+.rebus-players .me{outline:2px solid var(--brand)}
+.rebus-players .away{opacity:.55}
+.rebus-players em{font-style:normal;margin-right:8px;padding:1px 6px;border-radius:7px;background:var(--mint);color:var(--ink)}
+.rebus-stats{display:flex;gap:8px;margin-bottom:10px}
+.rebus-stats div{flex:1;text-align:center;background:var(--surface-soft);padding:6px 2px;border-radius:14px;font-size:13px;font-weight:700}
+.rebus-stats b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.rebus-big{font-size:34px;font-weight:900}
+.rebus-log{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:6px;text-align:left}
+.rebus-log li{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:8px 12px;border-radius:11px;background:var(--surface-soft)}
+.rebus-log span{display:flex;align-items:center;gap:3px;font-size:22px}
+.rebus-log .right{background:var(--mint);color:var(--ink)}
+.rebus .ship-invite{max-width:380px;margin:12px auto}
+.rebus .ship-invite p{grid-column:1/-1}
+.rebus-join{margin:16px 0}
+.rebus-join input{width:160px;margin:6px auto 10px;text-align:center}
+.rebus-settings{display:grid;gap:10px;margin:12px 0 16px;text-align:left}
+.rebus-settings>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.rebus-settings>div>b{min-width:70px;font-size:14px}
+.rebus-stats .hot{background:var(--accent);color:var(--accent-ink)}
+.rebus-stage{position:relative}
+.rebus .rebus-gain{position:absolute;z-index:2;top:78px;right:12px;margin:0;padding:6px 14px;border-radius:20px;background:#7444de;color:#fff;font-size:20px;font-weight:700;pointer-events:none;opacity:0}
+.rebus-pop span{display:inline-block}
+.rebus-confetti{display:none}
+.rebus-daily{width:100%;margin:0}
+.rebus-dots{list-style:none;display:flex;gap:8px;padding:0;margin:0 0 12px}
+.rebus-dots li{flex:1;padding:7px 0;text-align:center;font-weight:700;border-radius:11px;background:var(--surface-soft)}
+.rebus-dots .now{outline:2px solid var(--brand)}
+.rebus-dots .right,.rebus .rebus-last.right{background:var(--mint);color:var(--ink)}
+.rebus-dots .wrong{color:var(--error)}
+.rebus .rebus-last{padding:7px 12px;border-radius:11px;background:var(--surface-soft);text-align:center}
+.rebus-review{list-style:none;padding:0;display:grid;gap:22px;text-align:center}
+.rebus-review h2{margin-top:12px}
+@media(prefers-reduced-motion:no-preference){
+.rebus-picture{animation:rebus-in .3s ease-out}
+.rebus-pop span{animation:rebus-pop .5s cubic-bezier(.3,1.6,.5,1) calc(var(--i)*90ms) backwards}
+.rebus-gain{animation:rebus-gain 1.1s ease-out}
+.rebus-stats .hot b{animation:rebus-pop .4s}
+.rebus-confetti{display:block;position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none}
+.rebus-confetti i{position:absolute;top:-20px;left:var(--x);width:10px;height:14px;border-radius:3px;animation:rebus-fall 1.7s ease-in var(--d) both}
+@keyframes rebus-in{from{transform:scale(.95);opacity:.3}}
+@keyframes rebus-pop{0%{transform:translateY(18px) scale(.5);opacity:0}60%{transform:translateY(-7px) scale(1.12);opacity:1}}
+@keyframes rebus-gain{0%{transform:translateY(16px) scale(.6);opacity:0}20%,65%{transform:none;opacity:1}100%{transform:translateY(-26px);opacity:0}}
+@keyframes rebus-fall{to{transform:translate(var(--s),105vh) rotate(600deg);opacity:.4}}
+.rebus-cells.shake{animation:rebus-shake .35s}
+@keyframes rebus-shake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+}
+@media(max-width:740px){
+.rebus-climb{grid-template-columns:minmax(0,1fr)}
+.rebus-picture{min-height:120px;padding:8px}
+.rebus-scene{width:min(100%,260px)}
+.rebus-picture li span{min-width:70px;height:70px;font-size:56px}
+.rebus-picture li:nth-last-child(n+5) span,.rebus-picture li:nth-last-child(n+5)~li span{min-width:48px;height:52px;font-size:42px}
+.rebus-picture li .sign{min-width:32px;font-size:32px}
+.rebus header{margin:0 0 6px}
+.rebus h1{font-size:24px}
+.rebus-top{margin-bottom:4px}
+.rebus-picture li{gap:2px}
+.rebus-tiles{gap:5px}
+/* Luôn vừa 7 mảnh một hàng, kể cả màn hình 320px. */
+.rebus-tiles button{min-width:min(48px,calc((100% - 30px)/7));height:48px;padding:0 4px;font-size:20px}
+.rebus-cells{gap:6px 12px;margin:8px 0 10px}
+.rebus-cells button{min-width:min(42px,calc((94vw - 24px)/7));height:44px;padding:0 4px;font-size:19px}
+.rebus-type{gap:6px;margin:10px 0 8px}
+.rebus-type input{padding:10px;font-size:16px}
+.rebus-type button{padding:9px 8px;font-size:13px}
+.rebus-helps{gap:6px;flex-wrap:nowrap}
+.rebus-helps button{flex:1 1 auto;padding:11px 4px;font-size:clamp(11.5px,3.4vw,13px);white-space:nowrap}
+.rebus .rebus-note{margin-top:6px;font-size:13px}
+/* Đang gõ bằng bàn phím ảo thì cất các mảnh đi để hình và ô gõ cùng nằm trên màn hình. */
+@media(pointer:coarse){.rebus-board:has(.rebus-type input:focus) .rebus-tiles{display:none}}
+.rebus-map>ol:not(.rebus-players){grid-template-columns:repeat(8,1fr)}
+}
+.rebus small{letter-spacing:0}

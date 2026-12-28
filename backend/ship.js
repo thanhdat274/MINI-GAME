@@ -358,7 +358,7 @@ module.exports = function createShips(db, clock = Date.now) {
     let player
     if (['create','quick','join','campaign'].includes(action)) {
       if (body.type!==(member ? 'user' : 'guest')) return send({error:'Phiên đã thay đổi. Hãy tải lại trang.'},409)
-      const name = member || (typeof body.name==='string' && body.name.trim())
+      const name = body.nick || member || (typeof body.name==='string' && body.name.trim())
       if (!name || name.length>20) return send({error:'Tên người chơi không hợp lệ.'},400)
       player = {id,name}
     }

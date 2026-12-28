@@ -12,6 +12,10 @@ const stay = room => room.slots.filter(p => p && !p.left)
 const readers = {
   caro: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.game.done && { host: r.names[0], count: r.names.length, capacity: 2,
     playing: r.names.length > 1, locked: !r.lobby, people: r.players || [] } },
+  mandarin: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.game.done && r.left === null && { host: r.players[0].name, count: r.players.length, capacity: 2,
+    playing: r.players.length > 1, locked: !r.lobby, people: r.players } },
+  marbles: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.game.done && r.left === null && { host: r.players[0].name, count: r.players.length, capacity: 2,
+    playing: r.players.length > 1, locked: !r.lobby, people: r.players } },
   chess: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.over && r.left === false && { host: r.players[0].name, count: r.players.length, capacity: 2,
     playing: r.players.length > 1, locked: !r.open && !r.lobby, people: r.players } },
   ship: { fresh: [MINUTE, MINUTE], read: r => !r.bot && r.phase !== 'done' && { host: r.names[0], count: r.names.length, capacity: 2,
@@ -19,7 +23,15 @@ const readers = {
   ludo: { fresh: [90 * SECOND, 90 * SECOND], read: r => { const host = stay(r).find(p => !p.bot); return host && r.phase !== 'over' && { host: host.name, count: stay(r).length,
     capacity: r.settings.capacity, playing: r.phase === 'play', locked: r.settings.privateRoom, membersOnly: r.settings.membersOnly, people: r.slots, watchers: r.watchers } } },
   chain: { fresh: [10 * MINUTE, 2 * MINUTE], read: r => { const host = r.slots[r.host]; return host && !(r.game && r.game.winner !== null) && { host: host.name, count: stay(r).length,
-    capacity: r.capacity, playing: Boolean(r.game), locked: r.privateRoom, membersOnly: r.membersOnly, people: r.slots, watchers: r.watchers } } }
+    capacity: r.capacity, playing: Boolean(r.game), locked: r.privateRoom, membersOnly: r.membersOnly, people: r.slots, watchers: r.watchers } } },
+  snake: { fresh: [30 * SECOND, 30 * SECOND], read: r => { const active = (r.players || []).filter(p => p && !p.left); const host = active.find(p => p.seat === r.hostSeat) || active[0]; return host && r.status !== 'ended' && { host: host.name, count: active.length,
+    capacity: 8, playing: r.status === 'playing', locked: !r.public, people: active } } },
+  rebus: { fresh: [30 * SECOND, 30 * SECOND], read: r => { const host = r.players.find(p => p.id === r.host && !p.left); return host && r.phase !== 'over' && { host: host.name,
+    count: r.players.filter(p => !p.left).length, capacity: 8, playing: r.phase !== 'lobby', locked: !r.settings.open, people: r.players } } },
+  bomb: { fresh: [20 * SECOND, 20 * SECOND], read: r => { const host = r.slots.find(p => p.pid === r.host); return host && { host: host.name, count: r.slots.length,
+    capacity: 4, playing: r.phase === 'play', locked: !r.public, people: r.slots } } },
+  tug: { fresh: [20 * SECOND, 20 * SECOND], read: r => { const host = r.slots.find(p => p.pid === r.host); return host && { host: host.name, count: r.slots.length,
+    capacity: 8, playing: r.phase === 'play', locked: !r.public, people: r.slots } } }
 }
 const WATCHABLE = ['ludo', 'chain']
 

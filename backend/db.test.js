@@ -1,5 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
+const password = require('node:crypto').randomUUID() // Mật khẩu thử, sinh mới mỗi lần chạy.
 const http = require('node:http')
 const { DatabaseSync } = require('node:sqlite')
 const { Remote } = require('./db')
@@ -62,7 +63,7 @@ test('hàm Vercel: tài khoản còn sau khi đổi máy, cookie Secure, chặn 
   const call = (path, body, headers) => fetch(`http://127.0.0.1:${server.address().port}/api/${path}`, {
     method: body ? 'POST' : 'GET', headers: { ...body && { 'Content-Type': 'application/json' }, ...headers }, body: body && JSON.stringify(body)
   })
-  const made = await call('register', { name: 'Đạt thử', password: 'mat-khau-thu' })
+  const made = await call('register', { name: 'Đạt thử', password })
   assert.equal(made.status, 200)
   assert.match(made.headers.get('set-cookie'), /; Secure$/)
   const cookie = made.headers.get('set-cookie').split(';')[0]
@@ -72,7 +73,7 @@ test('hàm Vercel: tài khoản còn sau khi đổi máy, cookie Secure, chặn 
 
   handler = boot()
   assert.equal((await (await call('me', null, { cookie })).json()).name, 'Đạt thử')
-  assert.equal((await call('login', { name: 'đạt thử', password: 'mat-khau-thu' })).status, 200)
+  assert.equal((await call('login', { name: 'đạt thử', password })).status, 200)
   assert.equal((await (await call('chess/state', { code: room.code, token: room.token }, { cookie })).json()).code, room.code)
   const moves = [0, 1, 2, 3].flatMap(i => [deck.indexOf(i), deck.lastIndexOf(i)])
   assert.equal((await call('memory/finish', { id, moves }, { cookie })).status, 200)

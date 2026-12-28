@@ -302,7 +302,14 @@ export default function Board3D(props) {
       scene.add(mesh)
       return mesh
     })
-    const world = { scene, view, diceMesh, targets, pawnGeometry, labels, pawns: new Map(), roll: null }
+    // Chỉ vẽ khi có thứ thay đổi; đứng yên thì không tốn pin.
+    let frameId = 0, last = 0, disposed = false
+    function wake() {
+      if (frameId || disposed) return
+      last = 0
+      frameId = requestAnimationFrame(tick)
+    }
+    const world = { scene, view, diceMesh, targets, pawnGeometry, labels, pawns: new Map(), roll: null, wake }
     worldRef.current = world
 
     // Drag to orbit, tap a pawn or its destination to move, tap the dice to roll
@@ -337,6 +344,7 @@ export default function Board3D(props) {
         view.goal = null
         view.yaw -= (e.clientX - drag.x) * 0.008
         view.pitch = Math.max(0.35, Math.min(TOP, view.pitch + (e.clientY - drag.y) * 0.008))
+        wake()
       }
       drag.x = e.clientX
       drag.y = e.clientY
@@ -362,21 +370,27 @@ export default function Board3D(props) {
       camera.aspect = w / h
       camera.updateProjectionMatrix()
       renderer.setSize(w, h)
+      wake()
     }
     const observer = new ResizeObserver(resize)
     observer.observe(container)
-    resize()
+    canvas.addEventListener('webglcontextrestored', wake)
 
     const spin = new THREE.Quaternion()
     const axis = new THREE.Vector3(0.7, 0.35, 0.6).normalize()
-    let last = 0
-    renderer.setAnimationLoop(now => {
-      const dt = Math.min((now - last) / 1000, 0.05)
+    function tick(now) {
+      const dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016
       last = now
+      let busy = false
       if (view.goal !== null) {
         const ease = 1 - Math.exp(-dt * 7)
         view.pitch += (view.goal - view.pitch) * ease
         view.yaw -= view.yaw * ease
+        if (Math.abs(view.goal - view.pitch) + Math.abs(view.yaw) < 0.001) {
+          view.pitch = view.goal
+          view.yaw = 0
+          view.goal = null
+        } else busy = true
       }
       const distance = 25
       const flat = Math.cos(view.pitch) * distance
@@ -390,15 +404,22 @@ export default function Board3D(props) {
           tween.t = Math.min(1, tween.t + (dt * 1000) / tween.ms)
           group.position.lerpVectors(tween.from, tween.to, tween.t)
           group.position.y += Math.sin(tween.t * Math.PI) * tween.arc
+          busy = true
         }
         // Turn the short way round
         const turn = Math.atan2(Math.sin(heading - group.rotation.y), Math.cos(heading - group.rotation.y))
-        group.rotation.y += turn * (1 - Math.exp(-dt * 16))
+        if (Math.abs(turn) < 0.002) group.rotation.y = heading
+        else {
+          group.rotation.y += turn * (1 - Math.exp(-dt * 16))
+          busy = true
+        }
         group.userData.marks[0].scale.setScalar(pulse)
+        if (group.userData.marks[0].visible) busy = true
       }
       for (const target of targets) target.scale.setScalar(pulse)
 
       if (world.roll) {
+        busy = true
         const { start, ms, value } = world.roll
         world.roll.start ??= now
         const p = Math.min(1, (now - (start ?? now)) / ms)
@@ -409,10 +430,15 @@ export default function Board3D(props) {
         if (p === 1) world.roll = null
       }
       renderer.render(scene, camera)
-    })
+      frameId = busy ? requestAnimationFrame(tick) : 0
+    }
+    resize()
+    wake()
 
     return () => {
-      renderer.setAnimationLoop(null)
+      disposed = true
+      cancelAnimationFrame(frameId)
+      canvas.removeEventListener('webglcontextrestored', wake)
       observer.disconnect()
       canvas.removeEventListener('pointerdown', onDown)
       window.removeEventListener('pointermove', onMove)
@@ -481,6 +507,7 @@ export default function Board3D(props) {
       mesh.material.color.set(move.kick ? '#ff1744' : COLORS[colorIdx].dark)
       mesh.userData.pawnIdx = move.pawnIdx
     })
+    world.wake()
   }, [state, legalMoves, stepMs, special])
 
   useEffect(() => {
@@ -492,6 +519,7 @@ export default function Board3D(props) {
       world.diceMesh.quaternion.copy(FACE_UP[dice])
       world.diceMesh.position.y = DICE_REST
     }
+    world.wake()
   }, [roll, dice, rollMs, special])
 
   if (failed) {
@@ -501,6 +529,7 @@ export default function Board3D(props) {
   const toggleCamera = () => {
     const next = camView === 'tilt' ? 'top' : 'tilt'
     worldRef.current.view.goal = next === 'top' ? TOP : TILT
+    worldRef.current.wake()
     setCamView(next)
   }
 

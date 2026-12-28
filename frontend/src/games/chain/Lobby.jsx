@@ -77,7 +77,6 @@ export function Entry({value,change,busy,guest,act,api,initialCode}) {
         {choices.mode[1].find(([key])=>key===r.mode)?.[1]} · 
         {r.language==='vi'?'Tiếng Việt':'English'} · {r.limit}s {r.membersOnly?'· Cần đăng nhập':''}
       </button>))}
-    <a className="return-library" href="#/">← Về kho trò chơi</a>
   </div>
   return <div className="room-columns">
     {initialCode && access}

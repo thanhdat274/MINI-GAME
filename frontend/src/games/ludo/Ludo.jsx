@@ -51,7 +51,7 @@ export default function Ludo({ player, initialMode = '2d' }) {
   const [online, setOnline] = useState(() => Boolean(invite || storedSeat(player)))
   const [prefs] = useState(() => readJson(keys.setup, {}))
   const [slots, setSlots] = useState(() => prefs.slots?.map((slot, i) => ( // các ô đã lưu với tên cũ
-    slot.isBot && slot.name === `Máy ${COLORS[i].name}` ? { ...slot, name: CAST[BOTS[i]].name } : slot)) || defaultSlots(player.name))
+    slot.isBot && slot.name === `Máy ${COLORS[i].name}` ? { ...slot, name: CAST[BOTS[i]].name } : slot)) || defaultSlots(player.nick))
   const [options, setOptions] = useState({ ...DEFAULT_OPTIONS, ...prefs.options })
   const [fast, setFast] = useState(Boolean(prefs.fast))
   const [record, setRecord] = useState(() => readJson(keys.record, { played: 0, won: 0, streak: 0 }))

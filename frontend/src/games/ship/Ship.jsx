@@ -15,6 +15,7 @@ import BotSay from '../../site/BotSay'
 import { CAST, byLevel } from '../../bots.mjs'
 import BackToLibrary from '../../BackToLibrary'
 import SoundButton from '../../SoundButton'
+import HowToPlay from '../../hall/HowToPlay'
 import useGameSounds from '../../useGameSounds'
 import fire from './audio/fire.wav'
 import miss from './audio/miss.wav'
@@ -227,6 +228,7 @@ export default function ShipGame({player}) {
   return <main className="ship" onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="ship-bar">
       <BackToLibrary/>
+      <HowToPlay small id="ban-tau"/>
       <SoundButton sound={sound}/>
       {['countdown','placing','battle'].includes(phase) && <button disabled={busy} onClick={()=>act('leave')}>Rời trận</button>}
     </div>

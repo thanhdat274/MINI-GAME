@@ -1,0 +1,908 @@
+import React, { useEffect, useRef } from 'react'
+import { getSkin, getSegmentColor } from './skins.mjs'
+
+const POWERUP_META = {
+  magnet: { color: '#c084fc', glow: 'rgba(192, 132, 252, 0.55)', label: '🧲' },
+  shield: { color: '#38bdf8', glow: 'rgba(56, 189, 248, 0.55)', label: '🛡️' },
+  double: { color: '#facc15', glow: 'rgba(250, 204, 21, 0.55)', label: '2×' },
+  turbo:  { color: '#fb7185', glow: 'rgba(251, 113, 133, 0.55)', label: '⚡' },
+}
+
+const HEX_SIZE = 74
+const MAGNET_BEAM_DIST_SQ = 265 * 265
+const FOOD_PALETTE = [
+  '#38bdf8',
+  '#4ade80',
+  '#facc15',
+  '#fb7185',
+  '#c084fc',
+  '#fb923c',
+  '#2dd4bf',
+  '#f472b6',
+]
+
+function resolveFoodColor(raw) {
+  if (typeof raw === 'string' && raw.length > 0) return raw
+  if (typeof raw === 'number' && Number.isFinite(raw)) {
+    return FOOD_PALETTE[Math.abs(Math.floor(raw)) % FOOD_PALETTE.length]
+  }
+  return '#38bdf8'
+}
+
+// Offscreen pre-rendered radial glow sprites (zero ctx.shadowBlur overhead)
+const glowSpriteCache = new Map()
+
+function getGlowSprite(color) {
+  let sprite = glowSpriteCache.get(color)
+  if (sprite) return sprite
+  if (typeof document === 'undefined') return null
+  const size = 64
+  const c = document.createElement('canvas')
+  c.width = size
+  c.height = size
+  const gctx = c.getContext('2d')
+  if (!gctx) return null
+  const half = size / 2
+  const grad = gctx.createRadialGradient(half, half, 2, half, half, half)
+  grad.addColorStop(0, '#ffffff')
+  grad.addColorStop(0.28, color)
+  grad.addColorStop(0.6, color + '55')
+  grad.addColorStop(1, color + '00')
+  gctx.fillStyle = grad
+  gctx.fillRect(0, 0, size, size)
+  if (glowSpriteCache.size > 48) {
+    glowSpriteCache.clear()
+  }
+  glowSpriteCache.set(color, c)
+  return c
+}
+
+function clamp(v, lo, hi) {
+  return Math.max(lo, Math.min(hi, v))
+}
+
+function isTouchDevice() {
+  if (typeof window === 'undefined') return false
+  return Boolean(
+    window.matchMedia?.('(pointer: coarse)')?.matches ||
+    (navigator.maxTouchPoints && navigator.maxTouchPoints > 0)
+  )
+}
+
+function drawHexGrid(ctx, camX, camY, viewW, viewH, zoom) {
+  const halfW = viewW / (2 * zoom) + HEX_SIZE * 2
+  const halfH = viewH / (2 * zoom) + HEX_SIZE * 2
+  const minX = camX - halfW
+  const maxX = camX + halfW
+  const minY = camY - halfH
+  const maxY = camY + halfH
+
+  const dx = HEX_SIZE * 1.5
+  const dy = HEX_SIZE * Math.sqrt(3)
+  const startCol = Math.floor(minX / dx) - 1
+  const endCol = Math.ceil(maxX / dx) + 1
+  const startRow = Math.floor(minY / dy) - 1
+  const endRow = Math.ceil(maxY / dy) + 1
+
+  ctx.strokeStyle = 'rgba(92, 114, 195, 0.12)'
+  ctx.lineWidth = 1.2
+  ctx.beginPath()
+
+  for (let col = startCol; col <= endCol; col++) {
+    const cx = col * dx
+    const yOffset = (col & 1) ? dy * 0.5 : 0
+    for (let row = startRow; row <= endRow; row++) {
+      const cy = row * dy + yOffset
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i
+        const px = cx + Math.cos(a) * HEX_SIZE
+        const py = cy + Math.sin(a) * HEX_SIZE
+        if (i === 0) ctx.moveTo(px, py)
+        else ctx.lineTo(px, py)
+      }
+      ctx.closePath()
+    }
+  }
+  ctx.stroke()
+}
+
+function drawArenaBoundary(ctx, state, time) {
+  const R = state.arenaRadius || 1800
+
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(0, 0, R + 1600, 0, Math.PI * 2)
+  ctx.arc(0, 0, R, 0, Math.PI * 2, true)
+  ctx.fillStyle = 'rgba(3, 5, 14, 0.82)'
+  ctx.fill('evenodd')
+
+  const pulse = 0.78 + Math.sin(time * 2.5) * 0.22
+  ctx.beginPath()
+  ctx.arc(0, 0, R, 0, Math.PI * 2)
+  ctx.strokeStyle = `rgba(99, 179, 255, ${0.42 * pulse})`
+  ctx.lineWidth = 18
+  ctx.stroke()
+
+  ctx.beginPath()
+  ctx.arc(0, 0, R, 0, Math.PI * 2)
+  ctx.strokeStyle = '#7dd3fc'
+  ctx.lineWidth = 4
+  ctx.stroke()
+
+  if (state.mode === 'royale' && state.zoneRadius < R) {
+    const zr = Math.max(40, state.zoneRadius)
+    const dangerPulse = 0.2 + Math.sin(time * 5.2) * 0.08
+    ctx.beginPath()
+    ctx.arc(0, 0, R + 60, 0, Math.PI * 2)
+    ctx.arc(0, 0, zr, 0, Math.PI * 2, true)
+    ctx.fillStyle = `rgba(239, 68, 68, ${dangerPulse})`
+    ctx.fill('evenodd')
+
+    ctx.beginPath()
+    ctx.arc(0, 0, zr, 0, Math.PI * 2)
+    ctx.strokeStyle = `rgba(248, 113, 113, ${0.7 + Math.sin(time * 6) * 0.25})`
+    ctx.lineWidth = 8
+    ctx.stroke()
+
+    if (state.targetZoneRadius && state.targetZoneRadius < zr - 15) {
+      ctx.save()
+      ctx.setLineDash([16, 12])
+      ctx.beginPath()
+      ctx.arc(0, 0, state.targetZoneRadius, 0, Math.PI * 2)
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'
+      ctx.lineWidth = 2.5
+      ctx.stroke()
+      ctx.restore()
+    }
+  }
+  ctx.restore()
+}
+
+function drawFood(ctx, food, minX, maxX, minY, maxY, time) {
+  for (let i = 0; i < food.length; i++) {
+    const orb = food[i]
+    if (orb.x < minX || orb.x > maxX || orb.y < minY || orb.y > maxY) continue
+
+    const isBig = Boolean(orb.big || orb.isLoot)
+    const phase = (orb.pulse || 0) + time * (isBig ? 5.2 : 3.4)
+    const scale = 1 + Math.sin(phase) * (isBig ? 0.17 : 0.1)
+    const r = (orb.radius || 7) * scale
+    const color = resolveFoodColor(orb.color)
+
+    const sprite = typeof color === 'string' && color.startsWith('#') && color.length === 7
+      ? getGlowSprite(color)
+      : null
+    if (sprite) {
+      const drawR = r * (isBig ? 2.8 : 2.3)
+      ctx.drawImage(sprite, orb.x - drawR, orb.y - drawR, drawR * 2, drawR * 2)
+    } else {
+      ctx.beginPath()
+      ctx.arc(orb.x, orb.y, r, 0, Math.PI * 2)
+      ctx.fillStyle = color
+      ctx.fill()
+    }
+  }
+}
+
+function drawMagnetBeams(ctx, snakes, food, minX, maxX, minY, maxY, time) {
+  ctx.save()
+  ctx.lineWidth = 1.6
+  for (let i = 0; i < snakes.length; i++) {
+    const s = snakes[i]
+    if (!s.alive || !s.powerups || s.powerups.magnet <= 0) continue
+    if (s.x < minX - 280 || s.x > maxX + 280 || s.y < minY - 280 || s.y > maxY + 280) continue
+
+    let drawn = 0
+    ctx.strokeStyle = `rgba(192, 132, 252, ${0.42 + Math.sin(time * 12) * 0.16})`
+    ctx.beginPath()
+    for (let j = 0; j < food.length && drawn < 18; j++) {
+      const f = food[j]
+      const dx = f.x - s.x
+      const dy = f.y - s.y
+      const d2 = dx * dx + dy * dy
+      if (d2 < MAGNET_BEAM_DIST_SQ && d2 > 144) {
+        ctx.moveTo(s.x, s.y)
+        ctx.lineTo(f.x, f.y)
+        drawn++
+      }
+    }
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
+function drawPowerups(ctx, powerups, minX, maxX, minY, maxY, time) {
+  for (let i = 0; i < powerups.length; i++) {
+    const pu = powerups[i]
+    if (pu.x < minX || pu.x > maxX || pu.y < minY || pu.y > maxY) continue
+    const meta = POWERUP_META[pu.type] || POWERUP_META.magnet
+    const r = (pu.radius || 22) * (1 + Math.sin(time * 4.5 + i) * 0.08)
+
+    ctx.save()
+    ctx.translate(pu.x, pu.y)
+
+    const sprite = getGlowSprite(meta.color)
+    if (sprite) {
+      const gr = r * 2.1
+      ctx.globalAlpha = 0.65 + Math.sin(time * 5) * 0.18
+      ctx.drawImage(sprite, -gr, -gr, gr * 2, gr * 2)
+      ctx.globalAlpha = 1
+    }
+
+    ctx.save()
+    ctx.rotate(time * 1.8)
+    ctx.setLineDash([8, 6])
+    ctx.beginPath()
+    ctx.arc(0, 0, r * 1.22, 0, Math.PI * 2)
+    ctx.strokeStyle = meta.color
+    ctx.lineWidth = 2.5
+    ctx.stroke()
+    ctx.restore()
+
+    ctx.beginPath()
+    ctx.arc(0, 0, r, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(12, 16, 34, 0.92)'
+    ctx.fill()
+    ctx.lineWidth = 3
+    ctx.strokeStyle = meta.color
+    ctx.stroke()
+
+    ctx.fillStyle = '#ffffff'
+    ctx.font = `900 ${Math.round(r * 0.92)}px Arial, sans-serif`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(meta.label, 0, 1)
+
+    ctx.restore()
+  }
+}
+
+function drawEyes(ctx, head, angle, baseRadius, skin) {
+  const eyeDist = baseRadius * 0.48
+  const eyeForward = baseRadius * 0.36
+  const eyeR = baseRadius * (skin.eyeStyle === 'cute' ? 0.34 : 0.28)
+  const cos = Math.cos(angle)
+  const sin = Math.sin(angle)
+  const perpX = -sin
+  const perpY = cos
+
+  for (const side of [-1, 1]) {
+    const ex = head.x + cos * eyeForward + perpX * eyeDist * side
+    const ey = head.y + sin * eyeForward + perpY * eyeDist * side
+
+    ctx.beginPath()
+    ctx.arc(ex, ey, eyeR, 0, Math.PI * 2)
+    ctx.fillStyle = skin.eyeColor || '#ffffff'
+    ctx.fill()
+
+    const px = ex + cos * (eyeR * 0.34)
+    const py = ey + sin * (eyeR * 0.34)
+    ctx.fillStyle = skin.pupilColor || '#0f172a'
+
+    if (skin.eyeStyle === 'slit') {
+      ctx.save()
+      ctx.translate(px, py)
+      ctx.rotate(angle)
+      ctx.beginPath()
+      ctx.ellipse(0, 0, eyeR * 0.55, eyeR * 0.22, 0, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.restore()
+    } else {
+      ctx.beginPath()
+      ctx.arc(px, py, eyeR * 0.52, 0, Math.PI * 2)
+      ctx.fill()
+    }
+
+    if (skin.eyeStyle === 'fierce') {
+      ctx.save()
+      ctx.translate(ex, ey)
+      ctx.rotate(angle + side * 0.38)
+      ctx.strokeStyle = skin.headColor || '#111'
+      ctx.lineWidth = Math.max(2, baseRadius * 0.14)
+      ctx.beginPath()
+      ctx.moveTo(-eyeR * 0.9, -eyeR * 0.8 * side)
+      ctx.lineTo(eyeR * 0.9, -eyeR * 0.4 * side)
+      ctx.stroke()
+      ctx.restore()
+    }
+
+    if (skin.eyeStyle !== 'slit') {
+      ctx.beginPath()
+      ctx.arc(px - eyeR * 0.18, py - eyeR * 0.18, eyeR * 0.18, 0, Math.PI * 2)
+      ctx.fillStyle = '#ffffff'
+      ctx.fill()
+    }
+  }
+}
+
+function drawSnake(ctx, snake, isLeader, time, minX, maxX, minY, maxY, lowQuality, activeEmote) {
+  if (!snake.alive || !snake.segments || snake.segments.length === 0) return
+
+  const skin = getSkin(snake.skin)
+  const segs = snake.segments
+  const n = segs.length
+  const baseR = snake.radius || 14
+  const boosting = Boolean(snake.boosting || (snake.powerups && snake.powerups.turbo > 0))
+
+  let visible = false
+  const stepCheck = Math.max(1, Math.floor(n / 12))
+  for (let i = 0; i < n; i += stepCheck) {
+    const s = segs[i]
+    if (s.x >= minX - 120 && s.x <= maxX + 120 && s.y >= minY - 120 && s.y <= maxY + 120) {
+      visible = true
+      break
+    }
+  }
+  if (!visible) return
+
+  ctx.save()
+
+  const baseAlpha = snake.invulnerableTimer > 0 ? (0.55 + Math.sin(time * 28) * 0.35) : 1
+  ctx.globalAlpha = baseAlpha
+
+  const head = segs[0]
+
+  // King Snake (#1) golden halo
+  if (isLeader) {
+    const kingSprite = getGlowSprite('#facc15')
+    if (kingSprite) {
+      const kr = baseR * (3.2 + Math.sin(time * 4.5) * 0.35)
+      ctx.globalAlpha = baseAlpha * 0.55
+      ctx.drawImage(kingSprite, head.x - kr, head.y - kr, kr * 2, kr * 2)
+      ctx.globalAlpha = baseAlpha
+    }
+  }
+
+  // Magnet attraction ring around head
+  if (snake.powerups && snake.powerups.magnet > 0) {
+    const magR = 145 + Math.sin(time * 8) * 14
+    ctx.beginPath()
+    ctx.arc(head.x, head.y, magR, 0, Math.PI * 2)
+    ctx.strokeStyle = 'rgba(192, 132, 252, 0.36)'
+    ctx.lineWidth = 2.5
+    ctx.stroke()
+  }
+
+  // Glowing boost aura under body
+  if (boosting) {
+    ctx.save()
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.beginPath()
+    for (let i = 0; i < n; i += 2) {
+      const s = segs[i]
+      if (i === 0) ctx.moveTo(s.x, s.y)
+      else ctx.lineTo(s.x, s.y)
+    }
+    ctx.strokeStyle = skin.glowColor || 'rgba(255, 215, 80, 0.55)'
+    ctx.lineWidth = baseR * 2.7
+    ctx.globalAlpha = baseAlpha * 0.42
+    ctx.stroke()
+    ctx.restore()
+  }
+
+  // Draw segments tail -> head
+  for (let i = n - 1; i >= 0; i--) {
+    const s = segs[i]
+    if (s.x < minX - 60 || s.x > maxX + 60 || s.y < minY - 60 || s.y > maxY + 60) continue
+
+    const tailRatio = n > 6 ? i / (n - 1) : 0
+    const taper = tailRatio > 0.72 ? 1 - ((tailRatio - 0.72) / 0.28) * 0.42 : 1
+    const segR = Math.max(5, baseR * taper * (i === 0 ? 1.08 : 1))
+    const fill = i === 0 ? (skin.headColor || getSegmentColor(skin, 0, time)) : getSegmentColor(skin, i, time)
+
+    ctx.beginPath()
+    ctx.arc(s.x, s.y, segR, 0, Math.PI * 2)
+    ctx.fillStyle = fill
+    ctx.fill()
+
+    if (!lowQuality && (i % 2 === 0 || i === 0)) {
+      ctx.strokeStyle = 'rgba(8, 12, 26, 0.26)'
+      ctx.lineWidth = 1.4
+      ctx.stroke()
+    }
+
+    if (!lowQuality && i > 0 && skin.pattern === 'dots' && i % 3 === 0) {
+      ctx.beginPath()
+      ctx.arc(s.x, s.y, segR * 0.34, 0, Math.PI * 2)
+      ctx.fillStyle = skin.accentColor || '#ffffff'
+      ctx.globalAlpha = baseAlpha * 0.7
+      ctx.fill()
+      ctx.globalAlpha = baseAlpha
+    }
+  }
+
+  drawEyes(ctx, head, snake.angle || 0, baseR * 1.08, skin)
+
+  if (snake.powerups && snake.powerups.shield > 0) {
+    const shieldR = baseR * 2.15 + Math.sin(time * 7) * 2.5
+    ctx.beginPath()
+    ctx.arc(head.x, head.y, shieldR, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.16)'
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)'
+    ctx.lineWidth = 3
+    ctx.stroke()
+  }
+
+  // Nameplate + #1 Crown
+  ctx.globalAlpha = 1
+  const labelY = head.y - baseR - 14
+  const displayName = (isLeader ? '👑 ' : '') + (snake.name || 'Rắn')
+  ctx.font = snake.isPlayer ? '800 14px Arial, sans-serif' : '700 13px Arial, sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'bottom'
+  ctx.lineWidth = 3.5
+  ctx.strokeStyle = 'rgba(6, 9, 20, 0.85)'
+  ctx.strokeText(displayName, head.x, labelY)
+  ctx.fillStyle = snake.isPlayer ? '#ffea85' : isLeader ? '#fde047' : '#e8ecff'
+  ctx.fillText(displayName, head.x, labelY)
+
+  // Quick Emote Speech Bubble above nameplate
+  if (activeEmote) {
+    const progress = 1 - activeEmote.life / activeEmote.maxLife
+    const popScale = progress < 0.12 ? 0.5 + (progress / 0.12) * 0.6 : progress > 0.8 ? (1 - progress) / 0.2 : 1
+    const bubbleY = labelY - 34 - Math.sin(progress * Math.PI) * 6
+    ctx.save()
+    ctx.translate(head.x, bubbleY)
+    ctx.scale(Math.max(0.01, popScale), Math.max(0.01, popScale))
+    ctx.globalAlpha = clamp(popScale, 0, 1)
+    ctx.beginPath()
+    ctx.arc(0, 0, 19, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(16, 22, 46, 0.92)'
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(255, 218, 80, 0.85)'
+    ctx.lineWidth = 2
+    ctx.stroke()
+    ctx.font = '20px Arial, sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(activeEmote.emoji, 0, 1)
+    ctx.restore()
+  }
+
+  ctx.restore()
+}
+
+function drawSpeedLines(ctx, width, height, time) {
+  ctx.save()
+  const cx = width / 2
+  const cy = height / 2
+  const outerR = Math.hypot(cx, cy)
+  const innerR = outerR * 0.62
+  ctx.strokeStyle = 'rgba(165, 210, 255, 0.16)'
+  ctx.lineWidth = 1.8
+  ctx.beginPath()
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2 + Math.sin(time * 9 + i) * 0.08
+    const lenShift = ((time * 420 + i * 73) % 120)
+    const r0 = innerR + lenShift * 0.5
+    const r1 = outerR
+    ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0)
+    ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1)
+  }
+  ctx.stroke()
+  ctx.restore()
+}
+
+function drawMinimap(miniCanvas, state, focusSnake, leaderId) {
+  if (!miniCanvas) return
+  const ctx = miniCanvas.getContext('2d')
+  if (!ctx) return
+
+  const size = miniCanvas.width
+  const half = size / 2
+  const R = state.arenaRadius || 1800
+  const scale = (half - 6) / R
+
+  ctx.clearRect(0, 0, size, size)
+
+  ctx.beginPath()
+  ctx.arc(half, half, half - 2, 0, Math.PI * 2)
+  ctx.fillStyle = 'rgba(8, 12, 26, 0.85)'
+  ctx.fill()
+
+  ctx.strokeStyle = 'rgba(140, 165, 255, 0.14)'
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.moveTo(half, 4)
+  ctx.lineTo(half, size - 4)
+  ctx.moveTo(4, half)
+  ctx.lineTo(size - 4, half)
+  ctx.stroke()
+
+  if (state.mode === 'royale' && state.zoneRadius < R) {
+    ctx.beginPath()
+    ctx.arc(half, half, Math.max(4, state.zoneRadius * scale), 0, Math.PI * 2)
+    ctx.strokeStyle = 'rgba(248, 113, 113, 0.85)'
+    ctx.lineWidth = 2
+    ctx.stroke()
+  }
+
+  ctx.fillStyle = 'rgba(250, 204, 21, 0.55)'
+  for (let i = 0; i < state.food.length; i++) {
+    const f = state.food[i]
+    if (!f.big && !f.isLoot) continue
+    ctx.fillRect(half + f.x * scale - 1, half + f.y * scale - 1, 2.2, 2.2)
+  }
+
+  ctx.fillStyle = '#c084fc'
+  for (let i = 0; i < state.powerups.length; i++) {
+    const p = state.powerups[i]
+    ctx.beginPath()
+    ctx.arc(half + p.x * scale, half + p.y * scale, 2.4, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  for (let i = 0; i < state.snakes.length; i++) {
+    const s = state.snakes[i]
+    if (!s.alive) continue
+    const sx = half + s.x * scale
+    const sy = half + s.y * scale
+    const isFocus = focusSnake && s.id === focusSnake.id
+    const isLead = s.id === leaderId
+
+    ctx.beginPath()
+    ctx.arc(sx, sy, isFocus ? 4.2 : isLead ? 3.5 : 2.3, 0, Math.PI * 2)
+    ctx.fillStyle = isFocus ? '#38bdf8' : isLead ? '#facc15' : '#f472b6'
+    ctx.fill()
+    if (isFocus) {
+      ctx.strokeStyle = '#ffffff'
+      ctx.lineWidth = 1.5
+      ctx.stroke()
+    }
+  }
+}
+
+export default function Canvas({
+  engineRef,
+  inputRef,
+  spectateIdRef,
+  effectsRef,
+  minimapRef,
+  onTickHud,
+  onFirstMove,
+}) {
+  const canvasRef = useRef(null)
+  const camRef = useRef({ x: 0, y: 0, zoom: 0.95, initialized: false })
+  const keysRef = useRef(new Set())
+  const movedRef = useRef(false)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d', { alpha: false })
+
+    let width = 800
+    let height = 600
+    let dpr = 1
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect()
+      width = Math.max(1, rect.width)
+      height = Math.max(1, rect.height)
+      const maxDpr = isTouchDevice() ? 1.5 : 2
+      dpr = Math.min(window.devicePixelRatio || 1, maxDpr)
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+    }
+
+    resize()
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null
+    if (ro) ro.observe(canvas)
+    window.addEventListener('resize', resize)
+
+    function notifyMoved() {
+      if (!movedRef.current) {
+        movedRef.current = true
+        onFirstMove?.()
+      }
+    }
+
+    function onMouseMove(e) {
+      const rect = canvas.getBoundingClientRect()
+      const dx = e.clientX - (rect.left + rect.width / 2)
+      const dy = e.clientY - (rect.top + rect.height / 2)
+      if (dx * dx + dy * dy > 36) {
+        inputRef.current.targetAngle = Math.atan2(dy, dx)
+        inputRef.current.usingKeys = false
+        notifyMoved()
+      }
+    }
+
+    function onMouseDown(e) {
+      if (e.button === 0) {
+        inputRef.current.mouseBoost = true
+      }
+    }
+
+    function onMouseUp(e) {
+      if (e.button === 0) {
+        inputRef.current.mouseBoost = false
+      }
+    }
+
+    function onKeyDown(e) {
+      if (e.target && e.target.closest('input,textarea,select,[contenteditable]')) return
+      const k = e.key.toLowerCase()
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', ' '].includes(k)) {
+        e.preventDefault()
+        notifyMoved()
+      }
+      keysRef.current.add(k)
+      if (k === ' ') inputRef.current.keyBoost = true
+    }
+
+    function onKeyUp(e) {
+      const k = e.key.toLowerCase()
+      keysRef.current.delete(k)
+      if (k === ' ') inputRef.current.keyBoost = false
+    }
+
+    canvas.addEventListener('mousemove', onMouseMove)
+    canvas.addEventListener('mousedown', onMouseDown)
+    window.addEventListener('mouseup', onMouseUp)
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('keyup', onKeyUp)
+
+    let rafId = 0
+    let lastTs = performance.now()
+    let hudAccum = 0
+    let miniFrame = 0
+    let avgFrameMs = 16.6
+    let lowQuality = false
+
+    function frame(now) {
+      rafId = requestAnimationFrame(frame)
+      const rawMs = now - lastTs
+      lastTs = now
+      const dt = Math.min(0.05, Math.max(0.001, rawMs / 1000))
+      const time = now / 1000
+
+      // Adaptive performance scaling for lower-end mobile devices
+      avgFrameMs = avgFrameMs * 0.92 + Math.min(50, rawMs) * 0.08
+      if (!lowQuality && avgFrameMs > 23) lowQuality = true
+      else if (lowQuality && avgFrameMs < 18) lowQuality = false
+
+      const engine = engineRef.current
+      if (!engine) return
+
+      const ks = keysRef.current
+      let kx = 0
+      let ky = 0
+      if (ks.has('arrowleft') || ks.has('a')) kx -= 1
+      if (ks.has('arrowright') || ks.has('d')) kx += 1
+      if (ks.has('arrowup') || ks.has('w')) ky -= 1
+      if (ks.has('arrowdown') || ks.has('s')) ky += 1
+      if (kx !== 0 || ky !== 0) {
+        inputRef.current.targetAngle = Math.atan2(ky, kx)
+        inputRef.current.usingKeys = true
+      }
+
+      const boostActive = Boolean(
+        inputRef.current.mouseBoost ||
+        inputRef.current.keyBoost ||
+        inputRef.current.touchBoost
+      )
+
+      engine.setPlayerInput({
+        targetAngle: inputRef.current.targetAngle,
+        boost: boostActive,
+      })
+
+      engine.step(dt)
+
+      const state = engine.state
+      const localPlayer = engine.getPlayer()
+      let focusSnake = localPlayer && localPlayer.alive ? localPlayer : null
+      if (!focusSnake) {
+        const specId = spectateIdRef?.current
+        if (specId) {
+          focusSnake = state.snakes.find((s) => s.id === specId && s.alive) || null
+        }
+        if (!focusSnake) {
+          focusSnake = engine.getSpectateTarget() || localPlayer
+        }
+      }
+
+      const focusBoosting = Boolean(
+        focusSnake && focusSnake.alive && (focusSnake.boosting || (focusSnake.powerups?.turbo || 0) > 0)
+      )
+
+      // Smooth camera tracking + dynamic length & boost zoom
+      const cam = camRef.current
+      if (focusSnake) {
+        const baseZoom = clamp(1.1 - Math.log10(Math.max(10, focusSnake.length || 12)) * 0.24, 0.56, 1.02)
+        const targetZoom = clamp(baseZoom - (focusBoosting ? 0.045 : 0), 0.52, 1.02)
+        if (!cam.initialized) {
+          cam.x = focusSnake.x
+          cam.y = focusSnake.y
+          cam.zoom = targetZoom
+          cam.initialized = true
+        } else {
+          const followRate = 1 - Math.exp(-8.5 * dt)
+          cam.x += (focusSnake.x - cam.x) * followRate
+          cam.y += (focusSnake.y - cam.y) * followRate
+          cam.zoom += (targetZoom - cam.zoom) * (1 - Math.exp(-3.4 * dt))
+        }
+      }
+
+      // Screen shake decay
+      const fx = effectsRef.current
+      let shakeX = 0
+      let shakeY = 0
+      if (fx && fx.shake && fx.shake.life > 0) {
+        fx.shake.life -= dt
+        const ratio = clamp(fx.shake.life / fx.shake.maxLife, 0, 1)
+        const mag = fx.shake.intensity * ratio
+        shakeX = (Math.random() - 0.5) * 2 * mag
+        shakeY = (Math.random() - 0.5) * 2 * mag
+      }
+
+      // Tick emotes
+      const emoteBySnake = new Map()
+      if (fx && fx.emotes && fx.emotes.length > 0) {
+        for (let i = fx.emotes.length - 1; i >= 0; i--) {
+          const em = fx.emotes[i]
+          em.life -= dt
+          if (em.life <= 0) {
+            fx.emotes.splice(i, 1)
+          } else {
+            emoteBySnake.set(em.snakeId, em)
+          }
+        }
+      }
+
+      // Emit boost trail particles (scaled down in lowQuality mode)
+      if (fx) {
+        const spawnChance = lowQuality ? 0.16 : 0.42
+        const maxParticles = lowQuality ? 100 : 240
+        for (let i = 0; i < state.snakes.length; i++) {
+          const s = state.snakes[i]
+          if (!s.alive || !s.boosting || s.segments.length < 3) continue
+          if (Math.random() < spawnChance) {
+            const tail = s.segments[s.segments.length - 1]
+            const skin = getSkin(s.skin)
+            fx.particles.push({
+              x: tail.x + (Math.random() - 0.5) * 10,
+              y: tail.y + (Math.random() - 0.5) * 10,
+              vx: (Math.random() - 0.5) * 45,
+              vy: (Math.random() - 0.5) * 45,
+              r: 3 + Math.random() * 3.5,
+              color: skin.trailColor || '#facc15',
+              life: 0.35 + Math.random() * 0.25,
+              maxLife: 0.6,
+            })
+          }
+        }
+        if (fx.particles.length > maxParticles) {
+          fx.particles.splice(0, fx.particles.length - maxParticles)
+        }
+      }
+
+      // ── Render World ──
+      ctx.save()
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+
+      ctx.fillStyle = '#070a16'
+      ctx.fillRect(0, 0, width, height)
+
+      ctx.translate(width / 2 + shakeX, height / 2 + shakeY)
+      ctx.scale(cam.zoom, cam.zoom)
+      ctx.translate(-cam.x, -cam.y)
+
+      const halfW = width / (2 * cam.zoom) + 120
+      const halfH = height / (2 * cam.zoom) + 120
+      const minX = cam.x - halfW
+      const maxX = cam.x + halfW
+      const minY = cam.y - halfH
+      const maxY = cam.y + halfH
+
+      drawHexGrid(ctx, cam.x, cam.y, width, height, cam.zoom)
+      drawArenaBoundary(ctx, state, time)
+      drawFood(ctx, state.food, minX, maxX, minY, maxY, time)
+      drawMagnetBeams(ctx, state.snakes, state.food, minX, maxX, minY, maxY, time)
+      drawPowerups(ctx, state.powerups, minX, maxX, minY, maxY, time)
+
+      if (fx && fx.particles.length > 0) {
+        for (let i = fx.particles.length - 1; i >= 0; i--) {
+          const p = fx.particles[i]
+          p.life -= dt
+          if (p.life <= 0) {
+            fx.particles.splice(i, 1)
+            continue
+          }
+          p.x += p.vx * dt
+          p.y += p.vy * dt
+          p.vx *= 0.94
+          p.vy *= 0.94
+          if (p.x < minX || p.x > maxX || p.y < minY || p.y > maxY) continue
+          const alpha = clamp(p.life / p.maxLife, 0, 1)
+          ctx.globalAlpha = alpha
+          ctx.beginPath()
+          ctx.arc(p.x, p.y, p.r * (0.5 + alpha * 0.5), 0, Math.PI * 2)
+          ctx.fillStyle = p.color
+          ctx.fill()
+        }
+        ctx.globalAlpha = 1
+      }
+
+      const leaderId = state.leaderboard && state.leaderboard[0] ? state.leaderboard[0].id : null
+      for (let i = 0; i < state.snakes.length; i++) {
+        const s = state.snakes[i]
+        if (s.isPlayer) continue
+        drawSnake(ctx, s, s.id === leaderId, time, minX, maxX, minY, maxY, lowQuality, emoteBySnake.get(s.id))
+      }
+      if (localPlayer && localPlayer.alive) {
+        drawSnake(ctx, localPlayer, localPlayer.id === leaderId, time, minX, maxX, minY, maxY, lowQuality, emoteBySnake.get(localPlayer.id))
+      }
+
+      if (fx && fx.popups.length > 0) {
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        for (let i = fx.popups.length - 1; i >= 0; i--) {
+          const pop = fx.popups[i]
+          pop.life -= dt
+          if (pop.life <= 0) {
+            fx.popups.splice(i, 1)
+            continue
+          }
+          pop.y -= 36 * dt
+          const alpha = clamp(pop.life / pop.maxLife, 0, 1)
+          ctx.globalAlpha = alpha
+          ctx.font = `900 ${pop.size || 16}px Arial, sans-serif`
+          ctx.lineWidth = 3.5
+          ctx.strokeStyle = 'rgba(5, 8, 20, 0.85)'
+          ctx.strokeText(pop.text, pop.x, pop.y)
+          ctx.fillStyle = pop.color || '#fde047'
+          ctx.fillText(pop.text, pop.x, pop.y)
+        }
+        ctx.globalAlpha = 1
+      }
+
+      ctx.restore()
+
+      // Subtle screen-space wind streaks while boosting
+      if (focusBoosting && !lowQuality) {
+        ctx.save()
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+        drawSpeedLines(ctx, width, height, time)
+        ctx.restore()
+      }
+
+      // Minimap throttled (every 3 frames normal, every 6 frames lowQuality)
+      miniFrame++
+      const miniMod = lowQuality ? 6 : 3
+      if (minimapRef?.current && miniFrame % miniMod === 0) {
+        drawMinimap(minimapRef.current, state, focusSnake, leaderId)
+      }
+
+      hudAccum += dt
+      if (hudAccum >= 0.08 && onTickHud) {
+        hudAccum = 0
+        onTickHud(engine)
+      }
+    }
+
+    rafId = requestAnimationFrame(frame)
+
+    return () => {
+      cancelAnimationFrame(rafId)
+      if (ro) ro.disconnect()
+      window.removeEventListener('resize', resize)
+      canvas.removeEventListener('mousemove', onMouseMove)
+      canvas.removeEventListener('mousedown', onMouseDown)
+      window.removeEventListener('mouseup', onMouseUp)
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keyup', onKeyUp)
+    }
+  }, [engineRef, inputRef, spectateIdRef, effectsRef, minimapRef, onTickHud, onFirstMove])
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="snake-canvas"
+      aria-label="Đấu trường Rắn săn mồi"
+    />
+  )
+}

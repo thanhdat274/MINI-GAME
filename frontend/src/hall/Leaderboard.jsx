@@ -3,8 +3,15 @@ import { Cover } from './Guide'
 import { levelOf, XP } from './levels.mjs'
 
 const games = {
+  tug: { name: 'Kéo co', cover: 'tug', path: 'keo-co' },
+  rebus: { name: 'Đuổi hình bắt chữ', cover: 'rebus', path: 'duoi-hinh-bat-chu' },
+  snake: { name: 'Rắn săn mồi', cover: 'snake', path: 'ran-san-moi' },
+  sudoku: { name: 'Sudoku', cover: 'sudoku', path: 'sudoku' },
+  guess: { name: 'Đoán từ', cover: 'guess', path: 'doan-tu' },
   chess: { name: 'Cờ vua', cover: 'chess2d', path: 'co-vua-2d' },
   caro: { name: 'Cờ caro', cover: 'caro', path: 'co-caro' },
+  mandarin: { name: 'Ô ăn quan', cover: 'mandarin', path: 'o-an-quan' },
+  marbles: { name: 'Bắn bi', cover: 'marbles', path: 'ban-bi' },
   ludo: { name: 'Cờ cá ngựa', cover: 'ludo2d', path: 'ca-ngua-2d' },
   ship: { name: 'Bắn tàu', cover: 'ship', path: 'ban-tau' },
   'chain-vi': { name: 'Nối từ tiếng Việt', cover: 'words', path: 'noi-tu-viet' },
@@ -83,7 +90,7 @@ function Points() {
       <Chips label="Thời gian" value={period} onChange={setPeriod} options={[['week', 'Tuần này'], ['all', 'Tất cả']]}/>
       {period === 'week' && data && <p>⏳ Còn {left(data.resetAt)}</p>}
     </div>
-    {notice || <div className="hall-boards">{Object.keys(games).filter(key => key !== 'memory').map(key => {
+    {notice || <div className="hall-boards">{Object.keys(games).map(key => {
       const { unit, rows } = data.boards.find(b => b.board === key), { name, cover, path } = games[key]
       const value = row => <data value={row.value} title={`${row.wins} thắng, ${row.losses} thua`}>{row.value}</data>
       return <section key={key} className="hall-board">
@@ -92,7 +99,7 @@ function Points() {
           : <Empty path={path}>{period === 'week' ? 'Tuần này chưa ai có điểm.' : 'Chưa ai có điểm.'}</Empty>}
       </section>
     })}</div>}
-    <p className="hall-note">Thắng máy cũng có điểm ở các trò có tính. Ván hai người trên cùng máy không tính vào đây. Cờ vua xếp theo Elo ở mục Tất cả và theo điểm phòng online trong tuần.</p>
+    <p className="hall-note">Lật ảnh cộng 1 điểm mỗi cặp khi hoàn thành. Sudoku cộng 1–4 điểm theo độ khó. Đoán từ cộng điểm Từ hôm nay và 1 điểm mỗi lần thắng Gameshow online. Đuổi hình bắt chữ cộng điểm ghi được trong phòng online. Ván hai người trên cùng máy không tính vào đây. Cờ vua xếp theo Elo ở mục Tất cả và theo điểm phòng online trong tuần.</p>
   </>
 }
 
@@ -123,14 +130,14 @@ function Levels() {
       </section>
     </div>
     <p className="hall-note">{game === 'memory' ? `Xong một bàn Lật ảnh được ${XP.pair} kinh nghiệm cho mỗi cặp hình.`
-      : `Mỗi ván thắng được ${XP.win} kinh nghiệm, hòa ${XP.draw}, thua ${XP.loss}. Cấp độ không bị giảm.${game === 'chess' ? ' Cờ vua chỉ tính ván trong phòng online.' : ''}`}</p>
+      : `Mỗi ván thắng được ${XP.win} kinh nghiệm, hòa ${XP.draw}, thua ${XP.loss}. Cấp độ không bị giảm.${['chess', 'mandarin', 'marbles', 'rebus', 'tug'].includes(game) ? ` ${games[game].name} chỉ tính ván trong phòng online.` : ''}`}</p>
   </>
 }
 
 const clock = seconds => Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
 const records = [
   { key: 'streak', title: 'Chuỗi thắng dài nhất', unit: row => row.value + ' ván',
-    options: Object.entries(games).filter(([key]) => key !== 'memory').map(([key, { name }]) => [key, name.replace('Nối từ tiếng', 'Nối từ')]) },
+    options: Object.entries(games).filter(([key]) => !['guess','sudoku','memory'].includes(key)).map(([key, { name }]) => [key, name.replace('Nối từ tiếng', 'Nối từ')]) },
   { key: 'memory', title: 'Lật ảnh ít lượt nhất', cover: 'memory', path: 'lat-anh', unit: row => `${row.value} lượt, ${clock(row.detail)}`,
     options: [4, 6, 8, 10, 12, 15, 18].map(n => [String(n), n + ' cặp']) },
   { key: 'words', title: 'Nối nhiều từ nhất một ván', cover: 'words', path: 'noi-tu-viet', unit: row => row.value + ' từ', options: [['vi', 'Tiếng Việt'], ['en', 'Tiếng Anh']] },

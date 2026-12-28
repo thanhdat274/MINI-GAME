@@ -1,0 +1,81 @@
+main.xpMine {
+  display:block; container-type:inline-size;
+  --tile:clamp(32px, (100dvh - 320px) / var(--rows), 48px);
+  width:calc(var(--cols)*var(--tile) + 38px); max-width:96%;
+  margin:12px auto; color:#111; color-scheme:light; font:14px Tahoma,Arial,sans-serif;
+  background:#ece9d8; border:3px solid #0757eb; border-radius:9px 9px 3px 3px;
+  box-shadow:0 10px 25px #13245440; user-select:none; text-align:left
+}
+.xpMine button,.xpMine button:enabled:is(:active,:hover) {
+  display:grid;place-items:center;padding:0;transform:none;border-radius:0;box-shadow:none;
+  background:#c0c0c0;border:3px solid;border-color:white #808080 #808080 white
+}
+.xpTitle,.xpMenu,.xpScore {display:flex;align-items:center}
+.xpTitle {background:linear-gradient(#4596ff,#0460ef 18%,#0050df 85%,#0038ad);height:40px;color:white;font:bold 18px Tahoma,sans-serif;text-shadow:1px 1px #123}
+.xpTitle svg,.xpMenu svg {width:19px;margin:0 5px}
+.xpTitle a {margin:0 3px 0 auto;background:linear-gradient(135deg,#ffaf91,#e63710 70%);color:white;border:1px solid white;border-radius:4px;text-align:center;width:30px;font:bold 28px/28px Arial;text-decoration:none}
+.xpMenu {padding:3px;flex-wrap:wrap}
+.xpMine .xpMenu button,.xpMine .xpMenu button:enabled:is(:hover,:active) {display:flex;background:transparent;border:1px solid transparent;padding:6px clamp(4px,2cqw,14px);min-height:40px;font:clamp(14px,4cqw,17px) Tahoma,sans-serif}
+.xpMine .xpMenu button[aria-pressed=true],.xpMine .xpMenu button:enabled:hover {background:#c1d9fa;border-color:#316ac5}
+.xpMenu button:last-child {margin-left:auto}
+.xpPanel {background:silver;border:3px outset white;padding:9px}
+.xpScore,.xpScroll {border:4px solid;border-color:#808080 white white #808080}
+.xpScore {justify-content:space-between;padding:5px;margin-bottom:9px}
+.xpScore button {width:48px;height:48px}
+.xpScroll {overflow:auto}
+.xpGrid {display:grid;grid-template-columns:repeat(var(--cols),1fr);container-type:inline-size;-webkit-touch-callout:none;touch-action:manipulation}
+.xpGrid button {aspect-ratio:1;position:relative;font:1000 clamp(13px,66cqw / var(--cols),42px)/1 Arial,sans-serif}
+.xpMine .xpGrid button:is(.opened,.hit),.xpMine .xpGrid button:enabled:active {border:0;border-top:1px solid gray;border-left:1px solid gray}
+.xpMine .xpGrid button.hit {background:red}
+.xpGrid span {position:absolute;color:red;font-size:1.2em}
+.xpFoot {padding:7px;text-align:center;font-size:clamp(13px,3.6cqw,16px);line-height:1.55}
+.xpFoot strong {color:#00348b}
+.xpGrid button svg {position:absolute;inset:11%;height:78%}
+.xpMine .xpGrid button:is(.opened,.hit):hover {border:0;border-top:1px solid gray;border-left:1px solid gray}
+.xpMine .xpGrid button.hit:hover {background:red}
+main.xpMine.cols9 {--tile:clamp(44px,(100dvh - 320px)/9,66px)}
+.xpScore > svg {width:clamp(66px,20cqw,88px);height:auto}
+.xpScore button svg {width:36px}
+.xpHint {display:none}
+.cols30 .xpGrid {min-width:840px}
+@container (width < 872px) {
+  .cols30 .xpHint {display:flex}
+  .cols30 .xpGrid.zoom {min-width:1200px}
+}
+@container (width < 480px) {
+  .cols16 .xpHint {display:flex}
+  .cols16 .xpGrid.zoom {min-width:608px}
+  .cols16 .xpGrid:not(.zoom) button:not(.opened,.hit,:active) {border-width:2px}
+}
+.xpHint {align-items:center;justify-content:space-between;gap:4px;margin-bottom:7px;font-size:13px}
+.xpHint span {color:#222}
+.xpMine .xpHint button,.xpMine .xpHint button:enabled:is(:hover,:active) {
+  margin-left:auto;min-height:36px;padding:4px 9px;white-space:nowrap;background:#ece9d8
+}
+@media(max-width:600px) {
+  main.xpMine {max-width:calc(100% - 12px)}
+  .xpPanel {padding:5px}
+  .xpMenu {justify-content:space-between}
+  .xpMenu button:last-child {margin-left:0}
+}
+@media(min-width:920px) and (pointer:fine) {
+  /* Reserve space for site navigation, window controls and the status bar. */
+  main.xpMine {--tile:clamp(21px,(100dvh - 420px)/16,38px)}
+  main.xpMine.cols9 {--tile:clamp(34px,(100dvh - 420px)/9,50px)}
+  .xpTitle {height:34px;font-size:16px}
+  .xpMine .xpMenu button,.xpMine .xpMenu button:enabled:is(:hover,:active) {min-height:33px;font-size:15px}
+  .xpPanel {padding-block:5px}
+  .xpScore {margin-bottom:5px;padding:3px}
+  .xpScore button {width:42px;height:42px}
+  .xpScore button svg {width:31px}
+  .xpScore > svg {width:72px}
+  .xpFoot {font-size:14px;line-height:1.35;padding:5px}
+  .xpHint,.cols16 .xpHint,.cols30 .xpHint {display:none}
+  .xpMine .xpGrid,.xpMine .xpGrid.zoom {min-width:0}
+}
+@media(min-width:920px) and (pointer:fine) and (max-height:740px) {
+  .xpFoot div {display:inline}
+  .xpFoot div::before {content:" · "}
+  .xpFoot div::after {content:"\A";white-space:pre}
+  .xpFoot {font-size:13px}
+}

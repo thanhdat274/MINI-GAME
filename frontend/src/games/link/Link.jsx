@@ -1,0 +1,118 @@
+import React,{useEffect,useRef,useState} from 'react'
+import {read,save} from '../../storage'
+import SoundButton from '../../SoundButton'
+import StartScreen,{Choices} from '../../StartScreen'
+import useSounds from '../memory/useSounds'
+import {choose,fresh,icons,levels,pause,takeHint,takeShuffle,tick} from './rules.mjs'
+import './link.css'
+
+// Phần lề quanh bàn, tính theo ô, để thấy đường nối đi vòng ra ngoài.
+const EDGE = .4
+const tall = ()=>matchMedia('(max-width:740px) and (orientation:portrait)').matches
+const clock = ms=>{
+  const s = Math.ceil(ms/1000)
+  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
+}
+const messages = {
+  match:'Đã nối!',blocked:'Đường bị chặn hoặc phải rẽ quá hai lần.',hint:'Hai hình đang nhấp nháy nối được với nhau.',
+  shuffle:'Đã đảo các hình còn lại.',stuck:'Hết đường nối nên bàn vừa được xếp lại miễn phí.'
+}
+
+export default function Link({player}){
+  const [playing,setPlaying] = useState(false)
+  const [game,setGame] = useState(()=>fresh(levels[0],tall()))
+  const sound = useSounds()
+  const {level,cols,rows,cells,status,left,score,combo,comboLeft,hints,shuffles,selected,hint,trail,event,turn} = game
+  const keyOf = l=>JSON.stringify(['link-v1',player.type,player.name,l.id])
+  const bestOf = l=>Number(read(keyOf(l))) || 0
+  const best = bestOf(level)
+  // Kỷ lục trước ván này, để biết ván vừa xong có vượt qua không.
+  const before = useRef(best)
+  const ended = status==='won' || status==='lost'
+  const paused = status==='paused'
+
+  useEffect(()=>{
+    if(status!=='playing') return
+    let last = performance.now()
+    const timer = setInterval(()=>{
+      const now = performance.now()
+      const passed = now-last
+      last = now
+      setGame(g=>tick(g,passed))
+    },200)
+    const hide = ()=>{if(document.hidden) setGame(g=>g.status==='playing'?pause(g):g)}
+    document.addEventListener('visibilitychange',hide)
+    return ()=>{
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange',hide)
+    }
+  },[status])
+  useEffect(()=>{
+    const name = {select:'flip',match:'match',stuck:'match',blocked:'miss',lost:'miss',won:'win'}[event]
+    if(turn && name) sound.play(name)
+    if(ended && score>best) save(keyOf(level),String(score))
+  },[turn])
+
+  function restart(next,question='Bỏ ván đang chơi và bắt đầu ván mới?'){
+    if((status==='playing' || paused) && !window.confirm(question)) return false
+    before.current = bestOf(next)
+    setGame(fresh(next,tall()))
+    return true
+  }
+  function leave(){
+    if(!restart(level,'Bỏ ván đang chơi để chọn độ khó khác?')) return
+    setPlaying(false)
+    window.scrollTo(0,0)
+  }
+  // Tọa độ 0 và cuối là viền ngoài, kéo sát vào mép bàn.
+  const spot = (n,size)=>n===0?-EDGE/2:n>size?size+EDGE/2:n-.5
+  const box = {'--cols':cols,'--rows':rows,'--edge':EDGE}
+
+  if(!playing) return <StartScreen path="noi-hinh" start={()=>setPlaying(true)}>
+    <Choices title="Độ khó" value={level.id} onChange={id=>restart(levels.find(l=>l.id===id))}
+      options={levels.map(l=>[l.id,l.name,l.long+'×'+l.short+' · '+l.seconds/60+' phút'])}/>
+    <p className="entry-note">🏆 {best?'Kỷ lục mức '+level.name+': '+best+' điểm':'Chưa có kỷ lục ở mức '+level.name}</p>
+  </StartScreen>
+
+  return <main className="link-game" style={box}>
+    <section>
+      <h1>Nối hình</h1>
+      <p>Nối hai hình giống nhau bằng đường rẽ tối đa hai lần.</p>
+      <div className="link-row"><button onClick={leave}>⚙ Đổi độ khó · {level.name}</button></div>
+      <div className="link-stats">
+        <div className={left<=20000?'link-low':''}>Thời gian<b>{clock(left)}</b></div>
+        <div>Điểm<b>{score}</b></div>
+        <div>Kỷ lục<b>{Math.max(best,ended?score:0)}</b></div>
+      </div>
+      <div className="link-row">
+        <button disabled={ended || paused || !hints || Boolean(hint)} onClick={()=>setGame(takeHint(game))}>💡 Gợi ý ({hints})</button>
+        <button disabled={ended || paused || !shuffles} onClick={()=>setGame(takeShuffle(game))}>🔀 Đảo ({shuffles})</button>
+      </div>
+      <div className="link-row">
+        <button disabled={ended || status==='ready'} onClick={()=>setGame(pause(game))}>{paused?'▶ Tiếp tục':'⏸ Tạm dừng'}</button>
+        <button onClick={()=>restart(level)}>Ván mới</button>
+        <SoundButton sound={sound}/>
+      </div>
+      <p className="link-note" role="status">{status==='ready'?'Đồng hồ chạy khi bạn chọn hình đầu tiên.':
+        event==='match' && combo>1 && comboLeft>0?'Liên tiếp ×'+Math.min(5,combo)+'!':messages[event] || 'Còn '+cells.filter(v=>v!==null).length+' hình.'}</p>
+    </section>
+    <div className="link-board">
+      <div className="link-grid" inert={paused || ended}>{cells.map((kind,i)=>kind===null?<span key={i}/>:
+        <button key={i} aria-pressed={selected===i}
+          aria-label={icons[kind][1]+', hàng '+(Math.floor(i/cols)+1)+', cột '+(i%cols+1)}
+          className={(selected===i?'link-on':'')+(hint?.includes(i)?' link-hint':'')}
+          style={{'--hue':kind*137%360}} onClick={()=>setGame(choose(game,i))}>{paused?'':icons[kind][0]}</button>)}</div>
+      {trail && <svg key={trail.id} className="link-trail" aria-hidden="true" viewBox={[-EDGE,-EDGE,cols+2*EDGE,rows+2*EDGE].join(' ')}>
+        {trail.ends.map(i=><text key={i} x={i%cols+.5} y={Math.floor(i/cols)+.5} fontSize=".58" textAnchor="middle" dominantBaseline="central">{icons[trail.kind][0]}</text>)}
+        {['link-line-edge','link-line'].map(name=><polyline key={name} className={name}
+          points={trail.path.map(([x,y])=>spot(x,cols)+','+spot(y,rows)).join(' ')}/>)}
+      </svg>}
+      {(paused || ended) && <div className="link-end" role="alert">
+        <h2>{paused?'Đang tạm dừng':status==='won'?'★ Sạch bàn!':'Hết giờ!'}</h2>
+        {ended && <p>{score} điểm{score>before.current?' · Kỷ lục mới!':''}</p>}
+        {paused?<button onClick={()=>setGame(pause(game))}>▶ Tiếp tục</button>:<button onClick={()=>restart(level)}>Chơi lại</button>}
+        {status==='won' && level!==levels.at(-1) && <button onClick={()=>restart(levels[levels.indexOf(level)+1])}>Mức khó hơn →</button>}
+      </div>}
+    </div>
+  </main>
+}

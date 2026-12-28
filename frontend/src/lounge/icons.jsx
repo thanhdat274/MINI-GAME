@@ -6,6 +6,14 @@ const art = {
   caro: ['#79ddc5', <>
     <path d="M10 12 22 24M22 12 10 24" stroke="#201d35" strokeWidth="7.5" strokeLinecap="round"/><path d="M10 12 22 24M22 12 10 24" stroke="#ff5c7a" strokeWidth="3.6" strokeLinecap="round"/>
     <circle cx="32" cy="31" r="7.5" fill="none" stroke="#201d35" strokeWidth="7.500"/><circle cx="32" cy="31" r="7.5" fill="none" stroke="#fffdf6" strokeWidth="3.6"/></>],
+  mandarin: ['#dd8a5c', <g {...line}>
+    <path d="M6 24a18 13 0 0 1 36 0 18 13 0 0 1-36 0z" fill="#fff3df"/><path d="M24 11v26M12 24h24" fill="none"/>
+    <ellipse cx="11.500" cy="24" rx="4" ry="5.500" fill="#7444eb"/><ellipse cx="36.500" cy="24" rx="4" ry="5.500" fill="#7444eb"/>
+    <g fill="#ffda50"><circle cx="20" cy="18.500" r="2"/><circle cx="29" cy="18.500" r="2"/><circle cx="19" cy="30" r="2"/><circle cx="29.500" cy="30" r="2"/></g></g>],
+  marbles: ['#dfae74', <g {...line}>
+    <circle cx="26" cy="22" r="14" fill="none" stroke="#fffdf6" strokeWidth="2.8"/>
+    <circle cx="26" cy="22" r="5" fill="#f5a623"/><circle cx="33" cy="17" r="4" fill="#e63e64"/>
+    <circle cx="14" cy="35" r="7" fill="#19a974"/><circle cx="12" cy="33" r="1.8" fill="#fffdf6" stroke="none"/></g>],
   chess: ['#ff9db0', <g {...line} fill="#fffdf6">
     <path d="M15 35c0-7 7-9 8-14-3 3-6 2.500-8 5.500-1.500 1.500-5-.5-5-3.500 2-4 4-6 5.500-9.500L15 8l5 3.500c10-.5 15 9 13 23.500z"/><rect x="11" y="34" width="26" height="7" rx="3"/><circle cx="20" cy="17.500" r="1.300" fill="#201d35" stroke="none"/></g>],
   ship: ['#6fc3f2', <g {...line}>
@@ -15,7 +23,19 @@ const art = {
     <path d="M13 40c0-9 5-10 6-16h10c1 6 6 7 6 16z" fill="#ff5c7a"/><circle cx="24" cy="16" r="8" fill="#ff5c7a"/><path d="M20 13q2-2.500 5-2" fill="none" stroke="#fffdf6"/></g>],
   chain: ['#ffab87', <g {...line}>
     <path d="M8 9h22a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4H18l-6 5v-5H8a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4z" fill="#fffdf6"/><path d="M22 22h18a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4v5l-6-5H22a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4z" fill="#8750ec"/>
-    <path d="M25 29.500h12" stroke="#fffdf6"/><path d="M11 16h13" stroke="#7444eb"/></g>]
+    <path d="M25 29.500h12" stroke="#fffdf6"/><path d="M11 16h13" stroke="#7444eb"/></g>],
+  bomb: ['#a5e07a', <g {...line}><path d="M28 17q3-8 9-6" fill="none"/><circle cx="21" cy="27" r="13" fill="#201d35"/><circle cx="16" cy="22" r="3" fill="#fffdf6" stroke="none"/><circle cx="38" cy="11" r="4" fill="#ffda50"/></g>],
+  snake: ['#1d1842', <g {...line}>
+    <path d="M10 34 C16 36, 17 22, 24 21 C31 20, 30 31, 37 22" fill="none" stroke="#3bf5b5" strokeWidth="7"/>
+    <circle cx="37" cy="20" r="4.5" fill="#3bf5b5" stroke="#1d1842" strokeWidth="1.8"/>
+    <circle cx="38.5" cy="18.8" r="1.1" fill="#fff" stroke="none"/><circle cx="38.5" cy="21.2" r="1.1" fill="#fff" stroke="none"/>
+    <circle cx="15" cy="14" r="3" fill="#ffda50" stroke="none"/><circle cx="32" cy="36" r="2.5" fill="#ff5c8a" stroke="none"/></g>],
+  rebus: ['#ffc4e1', <g {...line}>
+    <rect x="6" y="9" width="24" height="21" rx="4" fill="#fffdf6"/><circle cx="13" cy="16" r="2.6" fill="#ffda50"/><path d="M7 27l7-7 5 5 4-4 6 6" fill="#79ddc5"/>
+    <rect x="24" y="23" width="18" height="17" rx="4" fill="#8750ec"/><path d="M29 36l4-9 4 9M30.500 33.500h5" fill="none" stroke="#fffdf6"/></g>],
+  tug: ['#a9dcf7', <g {...line}>
+    <path d="M3 22H45" strokeWidth="7"/><path d="M3 22H45" stroke="#c98d4b" strokeWidth="3"/>
+    <path d="M20 17h8v11l3 12-7-5-7 5 3-12z" fill="#ff5c7a"/><path d="M9 14v17" stroke="#c92549" strokeWidth="4"/><path d="M39 14v17" stroke="#2367d1" strokeWidth="4"/></g>]
 }
 export default function GameIcon({ game }) {
   const [color, shape] = art[game]

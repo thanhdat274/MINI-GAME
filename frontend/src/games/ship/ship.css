@@ -1,17 +1,17 @@
 body:has(.ship-players) header{display:none}
-.ship{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;width:min(1080px,100%);margin:0 auto;padding:16px 14px 36px;--ink:#201d35;--violet:#7444eb;--lilac:#eee6ff;--yellow:#ffda50}
+.ship{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;width:min(1080px,100%);margin:0 auto;padding:16px 14px 36px;--ship-border:var(--border);--violet:#7444eb;--lilac:var(--surface-soft);--yellow:var(--accent)}
 .ship p{margin:0;font-size:14px;overflow-wrap:anywhere}
 .ship :is(.ship-me,.ship-players,.ship-skins,.ship-grade) small{letter-spacing:0;color:inherit}
 .ship :is(.ship-missions,.ship-me,.ship-skins) span{color:inherit}
-.ship [role=alert]{color:#a31c43;font-weight:bold}
+.ship [role=alert]{color:var(--error);font-weight:bold}
 .ship h1,.ship h2{margin:0;letter-spacing:-.5px;font-size:24px}
-.ship button{border-color:var(--ink)}
-.ship button:enabled:hover{background:#ddceff}
+.ship button{border-color:var(--ship-border)}
+.ship button:enabled:hover{background:var(--surface-soft)}
 .ship button.main{background:var(--violet);color:white}
 .ship button.main:enabled:hover{background:#6636cd}
 .ship button:disabled{opacity:.55;cursor:default}
 .ship button.wide{width:100%}
-.ship :focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+.ship :focus-visible{outline:3px solid var(--brand);outline-offset:3px}
 .ship-bar{display:flex;align-items:center;gap:8px;width:100%}
 .ship-bar .library-link{margin-right:auto}
 .ship-bar button{min-height:46px;font-size:14px}
@@ -19,28 +19,33 @@ body:has(.ship-players) header{display:none}
 .ship-actions{display:flex;gap:10px;width:100%}
 .ship-actions button{flex:1}
 
-.ship-panel,.ship-result{background:white;border:3px solid;border-radius:24px;box-shadow:0 5px}
+.ship-panel,.ship-result{background:var(--surface);border:3px solid var(--ship-border);border-radius:24px;box-shadow:0 5px var(--shadow)}
 .ship-panel{display:grid;gap:14px;width:min(430px,100%);padding:22px}
-.ship-panel-title{display:flex;align-items:center;gap:14px;margin:-22px -22px 0;padding:16px 22px;border-bottom:3px solid;border-radius:20px 20px 0 0;background:radial-gradient(#eaa82a99 1px,transparent 1.5px) 0 0/11px 11px,var(--yellow)}
+.ship-setup{width:min(900px,100%)}
+.ship-setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.ship-setup-col{display:grid;gap:14px;align-content:start;min-width:0}
+.ship-setup-col:last-child{padding-left:24px;border-left:2px solid var(--divider)}
+.ship-setup-col>.ship-rules-title:first-child{padding-top:0;border-top:0}
+.ship-panel-title{display:flex;align-items:center;gap:14px;margin:-22px -22px 0;padding:16px 22px;border-bottom:3px solid var(--ship-border);border-radius:20px 20px 0 0;background:radial-gradient(#eaa82a99 1px,transparent 1.5px) 0 0/11px 11px,var(--yellow);color:var(--accent-ink)}
 .ship-panel-title div{width:76px}
 .ship .ship-panel-title h1{font-size:30px}
 .ship-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px;font-size:16px;font-weight:bold}
 .ship fieldset{display:grid;gap:10px;border:0;margin:0;padding:0;min-width:0}
-.ship-rules-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-top:14px;border-top:2px solid #ddd3f3}
+.ship-rules-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-top:14px;border-top:2px solid var(--divider)}
 .ship-rules-title h2{font-size:18px}
-.ship-rules-title span{font-size:13px;color:#656077}
-.ship [role=switch]{appearance:none;flex:none;width:54px;height:30px;margin:0;padding:0;background:#e5e0ee;border:2px solid var(--ink);border-radius:20px;cursor:pointer}
+.ship-rules-title span{font-size:13px;color:var(--ink-soft)}
+.ship [role=switch]{appearance:none;flex:none;width:54px;height:30px;margin:0;padding:0;background:var(--surface-soft);border:2px solid var(--ship-border);border-radius:20px;cursor:pointer}
 .ship [role=switch]:before{content:'';display:block;width:18px;height:18px;margin:4px;border-radius:50%;background:var(--ink);transition:transform .12s}
 .ship [role=switch]:checked{background:var(--violet)}
 .ship [role=switch]:checked:before{background:white;transform:translateX(24px)}
 .ship [role=switch]:disabled{opacity:.45;cursor:default}
-.ship select{width:156px;padding:9px 14px;background:var(--lilac);color:inherit;border:2px solid var(--ink);border-radius:14px;font:inherit;cursor:pointer}
+.ship select{width:156px;padding:9px 14px;background:var(--lilac);color:var(--ink);border:2px solid var(--ship-border);border-radius:14px;font:inherit;cursor:pointer}
 @supports (appearance:base-select){
   .ship select,.ship select::picker(select){appearance:base-select}
-  .ship select::picker(select){margin-top:4px;padding:5px;background:white;border:2px solid var(--ink);border-radius:14px;box-shadow:0 4px var(--ink)}
+  .ship select::picker(select){margin-top:4px;padding:5px;background:var(--surface);color:var(--ink);border:2px solid var(--ship-border);border-radius:14px;box-shadow:0 4px var(--shadow)}
   .ship option{padding:9px 10px;border-radius:9px}
   .ship option:is(:hover,:focus-visible){background:var(--lilac);outline:0}
-  .ship option:checked{background:var(--yellow)}
+  .ship option:checked{background:var(--yellow);color:var(--accent-ink)}
   .ship option::checkmark{display:none}
 }
 .ship-panel form{display:flex;gap:10px}
@@ -51,7 +56,7 @@ body:has(.ship-players) header{display:none}
 .ship-invite strong{font-size:29px;letter-spacing:3px;line-height:1;text-align:center;user-select:all}
 .ship-invite button{padding-inline:6px;font-size:14px}
 .ship-invite p{grid-column:1/-1}
-.ship .ship-campaign{background:var(--yellow)}
+.ship .ship-campaign{background:var(--yellow);color:var(--accent-ink)}
 .ship .ship-campaign:enabled:hover{background:#ffe27a}
 .ship-stages{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .ship-stages button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;text-align:left}
@@ -61,20 +66,20 @@ body:has(.ship-players) header{display:none}
 .ship .ship-stages small{display:block;font-weight:normal;font-size:13px;letter-spacing:0;color:inherit}
 .ship .ship-stars{flex:none;white-space:nowrap;color:inherit}
 .ship-stars i{font-style:normal;font-size:19px;color:#c9bfe0}
-.ship-stars .full{color:var(--yellow);-webkit-text-stroke:1.5px var(--ink)}
+.ship-stars .full{color:var(--yellow);-webkit-text-stroke:1.5px #201d35}
 .ship-result .ship-stars i{font-size:44px;line-height:1}
 .ship-result .ship-stars .full{color:var(--violet)}
 .ship-streak{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:0;padding:0;list-style:none}
-.ship-streak li{display:grid;align-content:center;min-height:46px;border:2px solid var(--ink);border-radius:12px;text-align:center;font-weight:bold}
+.ship-streak li{display:grid;align-content:center;min-height:46px;border:2px solid var(--ship-border);border-radius:12px;text-align:center;font-weight:bold}
 .ship .ship-streak small{letter-spacing:0;color:inherit;font-size:11px}
-.ship-streak .done{background:var(--yellow)}
+.ship-streak .done{background:var(--yellow);color:var(--accent-ink)}
 .ship .ship-stage{max-width:620px;text-align:center}
-.ship-tally{padding:6px 12px;background:var(--ink);color:white;border-radius:12px;font-size:18px;white-space:nowrap}
+.ship-tally{padding:6px 12px;background:#201d35;color:white;border-radius:12px;font-size:18px;white-space:nowrap}
 .ship-score b{display:block;font-size:34px;line-height:1.1}
-.ship .ship-storm{padding:9px 16px;background:var(--ink);color:white;border-radius:14px;font-weight:bold;text-align:center}
+.ship .ship-storm{padding:9px 16px;background:#201d35;color:white;border-radius:14px;font-weight:bold;text-align:center}
 .ship .ship-fog{min-height:13px;margin-bottom:8px;font-size:13px;line-height:1;text-align:center}
 .ship-item svg{display:block;width:86%;height:86%;margin:7%}
-.ship-replay{flex:0 0 100%;display:grid;gap:8px;max-width:620px;margin:0 auto;padding:12px;background:white;border:3px solid;border-radius:20px}
+.ship-replay{flex:0 0 100%;display:grid;gap:8px;max-width:620px;margin:0 auto;padding:12px;background:var(--surface);border:3px solid var(--ship-border);border-radius:20px}
 .ship-replay span{color:inherit}
 .ship-replay input{width:100%;margin:0;padding:0;border:0;accent-color:var(--violet)}
 .ship-versus{text-align:center;margin-top:10vh}
@@ -88,28 +93,29 @@ body:has(.ship-players) header{display:none}
 .ship-avatar{width:36px;height:36px;border:2px solid var(--ink);border-radius:10px;flex:none}
 
 .ship-players{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(620px,100%)}
-.ship-players>div{position:relative;display:flex;align-items:center;gap:10px;min-width:0;min-height:52px;padding:6px 10px;background:white;border:2px solid;border-radius:15px}
+.ship-players>div{position:relative;display:flex;align-items:center;gap:10px;min-width:0;min-height:52px;padding:6px 10px;background:var(--surface);border:2px solid var(--ship-border);border-radius:15px}
 .ship-players>div:last-child{flex-direction:row-reverse;text-align:right}
 .ship-players .ship-name{flex:1;min-width:0}
-.ship-players small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#554e69}
+.ship-players small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--ink-muted)}
 .ship-players strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ship-players .current{background:#ffeb9b}
-.ship-clock{padding:6px 9px;background:var(--ink);color:white;border-radius:9px;font-size:15px;font-variant-numeric:tabular-nums}
+.ship-players .current{background:var(--yellow);color:var(--accent-ink)}
+.ship-players .current small{color:var(--accent-ink)}
+.ship-clock{padding:6px 9px;background:#201d35;color:white;border-radius:9px;font-size:15px;font-variant-numeric:tabular-nums}
 .ship-clock.urgent{background:#d72c65}
-.ship .ship-status{padding:7px 16px;background:var(--lilac);border:2px solid var(--ink);border-radius:20px;color:var(--ink);font-weight:bold}
+.ship .ship-status{padding:7px 16px;background:var(--lilac);border:2px solid var(--ship-border);border-radius:20px;color:var(--ink);font-weight:bold}
 
 
 .ship-talk{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px}
 .ship-emotes{position:relative}
 .ship-emotes button{width:46px;height:42px;padding:0;font-size:21px;line-height:1}
-.ship-emotes div{position:absolute;z-index:8;top:50px;right:0;display:grid;grid-template-columns:repeat(3,46px);gap:8px;padding:10px;background:white;border:2px solid var(--ink);border-radius:16px;box-shadow:0 4px var(--ink)}
-.ship-reaction{position:absolute;z-index:7;left:2px;top:calc(100% - 8px);padding:4px 9px;background:white;border:2px solid var(--ink);border-radius:4px 18px 18px 18px;font-size:32px;line-height:1.2;pointer-events:none}
+.ship-emotes div{position:absolute;z-index:8;top:50px;right:0;display:grid;grid-template-columns:repeat(3,46px);gap:8px;padding:10px;background:var(--surface);border:2px solid var(--ship-border);border-radius:16px;box-shadow:0 4px var(--shadow)}
+.ship-reaction{position:absolute;z-index:7;left:2px;top:calc(100% - 8px);padding:4px 9px;background:var(--surface);border:2px solid var(--ship-border);border-radius:4px 18px 18px 18px;font-size:32px;line-height:1.2;pointer-events:none}
 .ship-players>div:last-child .ship-reaction{left:auto;right:2px;border-radius:18px 4px 18px 18px}
 .ship-badge{width:18px;height:21px;flex:none;vertical-align:-5px}
 .ship-energy{display:inline-flex;gap:3px;vertical-align:middle}
-.ship-energy i{width:9px;height:12px;background:white;border:2px solid var(--ink);border-radius:4px}
+.ship-energy i{width:9px;height:12px;background:var(--surface);border:2px solid var(--ship-border);border-radius:4px}
 .ship-energy .full{background:#57caff}
-.ship-skills{display:grid;gap:10px;width:min(620px,100%);padding:12px;background:white;border:2px solid var(--ink);border-radius:18px;text-align:center}
+.ship-skills{display:grid;gap:10px;width:min(620px,100%);padding:12px;background:var(--surface);border:2px solid var(--ship-border);border-radius:18px;text-align:center}
 .ship-skills-energy{display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px}
 .ship-skills .ship-energy i{width:18px;height:16px}
 .ship-skills-list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -130,7 +136,7 @@ body:has(.ship-players) header{display:none}
 .ship-fleet li{position:relative;width:calc(var(--length)*13px);height:13px}
 .ship-fleet .down{opacity:.6}
 .ship-fleet .down:after{content:'';position:absolute;inset:5px -3px auto;height:3px;background:#c4164b}
-.ship-boards .turn{background:radial-gradient(#eaa82a99 1px,transparent 1.5px) 0 0/11px 11px,var(--yellow)}
+.ship-boards .turn{background:radial-gradient(#eaa82a99 1px,transparent 1.5px) 0 0/11px 11px,var(--yellow);color:var(--accent-ink)}
 .ship-board{position:relative;aspect-ratio:1;background:var(--water) 0 0/100% 100%;border:2px solid var(--ink);user-select:none}
 .ship-board:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#201d3524 1px,transparent 1px) 0 0/calc(100%/var(--size)) 100%,linear-gradient(#201d3524 1px,transparent 1px) 0 0/100% calc(100%/var(--size))}
 .ship-spot{position:absolute;pointer-events:none}
@@ -173,28 +179,28 @@ body:has(.ship-players) header{display:none}
 .ship-boom svg{display:block;width:170%;height:170%;margin:-35%}
 .ship-combo,.ship-sunk{position:absolute;z-index:5;transform:translate(-50%,-50%);border:2px solid var(--ink);white-space:nowrap;pointer-events:none}
 .ship-combo{padding:4px 10px;background:var(--violet);color:white;border-radius:12px;font-size:16px}
-.ship-sunk{left:50%;padding:9px 16px;background:var(--yellow);border-width:3px;border-radius:16px;box-shadow:0 4px var(--ink);font-size:clamp(15px,4.4vw,21px)}
+.ship-sunk{left:50%;padding:9px 16px;background:var(--yellow);color:var(--accent-ink);border-width:3px;border-radius:16px;box-shadow:0 4px var(--shadow);font-size:clamp(15px,4.4vw,21px)}
 .ship-result{display:grid;gap:12px;width:min(462px,100%);padding:18px;text-align:center}
 .ship .ship-result h2{font-size:32px}
-.ship .ship-result.won{background:radial-gradient(#eaa82a99 1px,transparent 1.5px) 0 0/11px 11px,var(--yellow)}
+.ship .ship-result.won{background:radial-gradient(#eaa82a99 1px,transparent 1.5px) 0 0/11px 11px,var(--yellow);color:var(--accent-ink)}
 .ship .ship-result.won p{color:inherit}
 .ship-gain{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0;padding:0;list-style:none}
-.ship-gain li{padding:5px 12px;background:var(--violet);color:white;border:2px solid var(--ink);border-radius:14px;font-size:14px;font-weight:bold}
-.ship-stats{width:100%;table-layout:fixed;border-collapse:collapse;background:white;border:2px solid var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
-.ship-stats :is(th,td){padding:7px 6px;border-bottom:1px solid #ddd3f3;overflow-wrap:anywhere}
+.ship-gain li{padding:5px 12px;background:var(--violet);color:white;border:2px solid var(--ship-border);border-radius:14px;font-size:14px;font-weight:bold}
+.ship-stats{width:100%;table-layout:fixed;border-collapse:collapse;background:var(--surface);color:var(--ink);border:2px solid var(--ship-border);font-size:14px;font-variant-numeric:tabular-nums}
+.ship-stats :is(th,td){padding:7px 6px;border-bottom:1px solid var(--divider);overflow-wrap:anywhere}
 .ship-stats th[scope=row]{text-align:left;font-weight:normal}
 .ship-stats td{font-weight:bold}
 .ship-grade{display:flex;align-items:center;gap:14px}
 .ship-grade div{flex:1}
-.ship progress{appearance:none;display:block;width:100%;height:12px;margin:6px 0;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:white}
-.ship progress::-webkit-progress-bar{background:white}
+.ship progress{appearance:none;display:block;width:100%;height:12px;margin:6px 0;border:2px solid var(--ship-border);border-radius:8px;overflow:hidden;background:var(--surface)}
+.ship progress::-webkit-progress-bar{background:var(--surface)}
 .ship progress::-webkit-progress-value{background:var(--violet)}
 .ship progress::-moz-progress-bar{background:var(--violet)}
 .ship-ranks h3{margin:0;font-size:17px}
 .ship-missions{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.ship-missions li{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:8px 12px;border:2px solid var(--ink);border-radius:14px;font-size:14px}
+.ship-missions li{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:8px 12px;border:2px solid var(--ship-border);border-radius:14px;font-size:14px}
 .ship-missions progress{grid-column:1/-1}
-.ship-missions .done{background:#ffeb9b}
+.ship-missions .done{background:var(--yellow);color:var(--accent-ink)}
 .ship-skins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .ship-skins button{display:grid;gap:5px;justify-items:center;padding:10px 4px;font-size:13px}
 .ship-skins span{display:grid;justify-items:center;gap:4px;width:100%;padding:0 4px}
@@ -205,9 +211,9 @@ body:has(.ship-players) header{display:none}
 .ship-ranks[open]{display:grid;gap:14px}
 .ship .ship-close{position:absolute;right:14px;top:14px;padding:4px 11px}
 .ship-ranks table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-.ship-ranks :is(th,td){padding:9px 4px;border-bottom:1px solid #ddd3f3}
+.ship-ranks :is(th,td){padding:9px 4px;border-bottom:1px solid var(--divider)}
 .ship-ranks :is(th,td):nth-child(2){text-align:left;overflow-wrap:anywhere}
-.ship-ranks .mine{background:#ffeb9b}
+.ship-ranks .mine{background:var(--yellow);color:var(--accent-ink)}
 @media(prefers-reduced-motion:no-preference){
   .mark>svg{animation:ship-mark .25s ease-out}
   .smoke{animation:ship-smoke 1.6s steps(4) infinite alternate}
@@ -231,6 +237,9 @@ body:has(.ship-players) header{display:none}
   @keyframes ship-drop{from{transform:translateY(calc(var(--along)*100%))}}
 }
 @media(max-width:740px){
+  .ship-setup{width:min(430px,100%)}
+  .ship-setup-grid{grid-template-columns:1fr;gap:14px}
+  .ship-setup-col:last-child{padding-left:0;padding-top:14px;border-left:0;border-top:2px solid var(--divider)}
   .ship-boards figure:last-child .ship-fleet{display:none}
   .ship-fleet{margin-bottom:6px}
   .ship{gap:10px;padding:10px 10px 26px;max-width:none}

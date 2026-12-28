@@ -1,4 +1,4 @@
-import React, {useState,useEffect} from 'react'
+import React, {useState,useEffect,useRef} from 'react'
 import {emptyGame, place, computerMove} from './rules.mjs'
 import Room, {hasSeat,inviteCode} from './Room'
 import {Board,Players,Result} from './Table'
@@ -7,6 +7,7 @@ import {read,save} from '../../storage'
 import './caro.css'
 import useGameSounds from '../../useGameSounds'
 import SoundButton from '../../SoundButton'
+import StartScreen, {Choices} from '../../StartScreen'
 import BotSay from '../../site/BotSay'
 import {CAST,byLevel} from '../../bots.mjs'
 import X from './audio/cross.mp3'
@@ -17,16 +18,14 @@ import draw from './audio/draw.mp3'
 
 const files = { X, O, victory, loss, draw }
 
+const modes = [[0,'Đấu máy'],[1,'Cùng máy'],[2,'Phòng online']]
 const levels = {easy:'Dễ',medium:'Trung bình',hard:'Khó'}
 const newSeed = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
 
-function Local({cpu,player,sound}) {
-  const [level,setLevel] = useState(()=>Object.hasOwn(levels,read('caro:level')) ? read('caro:level') : 'medium')
+function Local({cpu,player,sound,level,opponent,playing}) {
   const [seed,setSeed] = useState(newSeed)
   const [saved,setSaved] = useState('')
   const [retry,setRetry] = useState(0)
-  const opponentKey = 'caro:opponent:'+player.type+':'+player.name
-  const [opponent,setOpponent] = useState(()=>read(opponentKey) || '')
   const restart = ()=>{
     setHistory([emptyGame()])
     setSeed(newSeed())
@@ -34,8 +33,9 @@ function Local({cpu,player,sound}) {
   }
   const [history,setHistory] = useState(()=>[emptyGame()])
   const game = history.at(-1)
+  playing.current = history.length>1 && !game.done
   const thinking = cpu && !game.done && game.turn === 'O'
-  const names = [player.name, cpu ? 'Máy' : opponent.trim() || 'Người chơi 2']
+  const names = [player.nick, cpu ? 'Máy' : opponent.trim() || 'Người chơi 2']
   const mode = cpu ? level : 'local'
   useEffect(()=>{
     if (!game.done) return
@@ -55,7 +55,7 @@ function Local({cpu,player,sound}) {
     <button onClick={()=>setRetry(retry+1)}>Chưa lưu được · Thử lại</button> : 'Đang lưu kết quả…'
   // Máy chủ lưu đối thủ là "Máy"; trên màn hình thì hiện tên nhân vật.
   const bot = cpu ? byLevel[level] : null
-  const shownNames = bot ? [player.name,CAST[bot].name] : names
+  const shownNames = bot ? [player.nick,CAST[bot].name] : names
   const name = piece => shownNames[piece === 'X' ? 0 : 1]
   const turns = history.length-1
   const mood = game.done ? (!game.line.length ? 'draw' : game.cells[game.last]==='O' ? 'win' : 'lose') : turns<4 ? 'start' : 'play'
@@ -71,21 +71,6 @@ function Local({cpu,player,sound}) {
     thinking ? name('O')+' đang nghĩ…' : 'Lượt của '+name(game.turn)+' · '+game.turn
   return <>
     <aside>
-      {cpu && <div className="cpu-levels" role="group" aria-label="Độ khó của máy">
-        {Object.entries(levels).map(([id,label],i)=><button key={id} aria-pressed={id===level}
-          onClick={()=>{
-            if (level===id) return
-            if (history.length>1 && !game.done && !window.confirm('Đổi độ khó và bắt đầu ván mới?')) return
-            restart(); setLevel(id); save('caro:level',id)
-          }}>
-          <i aria-hidden="true">{'▮'.repeat(i+1)}</i>{label}
-        </button>)}
-      </div>}
-      {!cpu && history.length===1 && <label className="opponent">Tên khách chơi quân O
-        <input maxLength={20} value={opponent} placeholder="Người chơi 2" onChange={e=>{
-          setOpponent(e.target.value); save(opponentKey,e.target.value)
-        }}/>
-      </label>}
       <Players game={game} names={shownNames}/>
       <BotSay bot={bot} mood={mood} beat={game.done ? 0 : Math.floor(turns/8)}/>
       <p className="turn" role="status">{status}</p>
@@ -111,17 +96,42 @@ function Local({cpu,player,sound}) {
 
 export default function Caro({player}) {
   const [mode,setMode] = useState(()=>inviteCode() || hasSeat(player)?2:0)
+  // Có link mời hoặc đang giữ ghế thì vào thẳng phòng.
+  const [started,setStarted] = useState(mode===2)
+  const [level,setLevel] = useState(()=>Object.hasOwn(levels,read('caro:level')) ? read('caro:level') : 'medium')
+  const opponentKey = 'caro:opponent:'+player.type+':'+player.name
+  const [opponent,setOpponent] = useState(()=>read(opponentKey) || '')
+  const playing = useRef(false) // Ván trên máy đang dở thì hỏi trước khi bỏ.
   const sound = useGameSounds('caro:sound', files)
+  const exit = ()=>{
+    playing.current = false
+    setStarted(false)
+    window.scrollTo(0,0)
+  }
+  function leave() {
+    const question = mode===2
+      ? hasSeat(player) && 'Bạn vẫn giữ chỗ trong phòng và đối thủ sẽ phải chờ. Ra ngoài chọn chế độ khác?'
+      : playing.current && 'Bỏ ván đang chơi để chọn chế độ khác?'
+    if (!question || window.confirm(question)) exit()
+  }
+  if (!started) return <StartScreen path="co-caro" start={()=>setStarted(true)} label={mode===2 ? '🌐 Vào sảnh online' : undefined}>
+    <Choices title="Chế độ chơi" options={modes} value={mode} onChange={setMode}/>
+    {mode===0 && <Choices title="Độ khó" options={Object.entries(levels)} value={level}
+      onChange={id=>{setLevel(id); save('caro:level',id)}}/>}
+    {mode===1 && <div className="entry-choices">
+      <h2>Tên khách chơi quân O</h2>
+      <input type="text" className="entry-name" aria-label="Tên khách chơi quân O" maxLength={20} value={opponent} placeholder="Người chơi 2"
+        onChange={e=>{setOpponent(e.target.value); save(opponentKey,e.target.value)}}/>
+    </div>}
+  </StartScreen>
   return <main className="caro" onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="caro-heading">
       <small>✦ CHIẾN THUẬT · 15 × 15</small>
       <div className="caro-title"><h1>Cờ caro</h1><SoundButton sound={sound}/></div>
       <p>X đi trước. Nối ít nhất 5 quân theo hàng ngang, dọc hoặc chéo để thắng.</p>
-      <div className="modes" role="group" aria-label="Chế độ chơi">
-        {['Đấu máy','Cùng máy','Phòng chơi'].map((label,i)=>
-          <button key={i} aria-pressed={mode===i} onClick={()=>setMode(i)}>{label}</button>)}
-      </div>
+      <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {modes[mode][1]}{mode===0 && ' · '+levels[level]}</button>
     </div>
-    {mode===2 ? <Room sound={sound} player={player} exit={()=>setMode(0)}/> : <Local sound={sound} key={mode} cpu={mode===0} player={player}/>}
+    {mode===2 ? <Room sound={sound} player={player} exit={exit}/> : <Local sound={sound} cpu={mode===0} player={player}
+      level={level} opponent={opponent} playing={playing}/>}
   </main>
 }

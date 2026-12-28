@@ -38,10 +38,11 @@ export default function Live({ player }) {
   const { profile, daily, top, friends } = data, title = titleOf(profile.level)
   return <div className="site-live">
     <section className="site-card site-profile">
-      <h2><i aria-hidden="true">{title.icon}</i>{player.name}</h2>
+      <h2><i aria-hidden="true">{title.icon}</i>{player.nick}</h2>
       <p><b>Cấp {profile.level}</b> · {title.name}</p>
       <progress max={profile.need} value={profile.done} aria-label="Tiến độ lên cấp"/>
       <small>{profile.done}/{profile.need} kinh nghiệm</small>
+      <p><a href="#/ho-so">Xem trang cá nhân</a></p>
       <p>⭐ <b>{profile.stars}</b> sao · 🔥 <b>{profile.streak}</b> ngày liên tiếp{profile.streak > 0 && !profile.playedToday && '. Chơi hôm nay để giữ chuỗi!'}</p>
       {canBuzz && <label><input type="checkbox" checked={buzz} onChange={e => { setBuzz(e.target.checked); toggle(e.target.checked) }}/> Rung khi chơi</label>}
     </section>

@@ -2,21 +2,34 @@ const { XP } = require('../frontend/src/hall/levels.mjs')
 const { weekStart } = require('../frontend/src/games/ship/progress.mjs')
 
 // Bảng xếp hạng chung. Chỉ đọc kết quả các trò đã lưu, nên phải tạo sau các mô-đun trò chơi.
-const boards = ['chess','caro','ludo','ship','chain-en','chain-vi']
+const boards = ['chess','caro','mandarin','marbles','ludo','ship','chain-en','chain-vi','snake','rebus','tug']
+const pointBoards = [...boards, 'memory', 'guess', 'sudoku']
 const sizes = [4,6,8,10,12,15,18]
 const TOP = 10, RECORD_TOP = 5
 
 module.exports = function createHall(db,clock=Date.now) {
-  // Ván cùng máy do một người điều khiển cả hai bên nên không được tính. Chiến dịch Bắn tàu và Lật ảnh chỉ cho kinh nghiệm.
+  // Ván cùng máy không tính điểm. Chiến dịch Bắn tàu chỉ cho kinh nghiệm.
   const xp = won => `CASE ${won} WHEN 1 THEN ${XP.win} WHEN 0 THEN ${XP.draw} ELSE ${XP.loss} END`
+  const hasSnake = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='snake_scores'").get())
+  const hasRebus = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='rebus_scores'").get())
+  const hasMarbles = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='marbles_scores'").get())
+  const hasTug = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tug_scores'").get())
   db.exec(`
     CREATE TEMP VIEW IF NOT EXISTS hall_plays AS
       SELECT 'chess' AS board, game, player, name, finished, outcome, max(0,outcome*2+1) AS points, outcome=1 AS tie, 1 AS ranked, ${xp('outcome')} AS xp FROM chess_scores
       UNION ALL SELECT 'caro', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM caro_scores WHERE mode<>'local'
+      UNION ALL SELECT 'mandarin', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM mandarin_scores
       UNION ALL SELECT 'ludo', game, player, name, finished, won*2-1, points, 0, 1, ${xp('won*2-1')} FROM ludo_scores
       UNION ALL SELECT 'ship', game, player, name, finished, won*2-1, points, 0, mode<>'campaign', ${xp('won*2-1')} FROM ship_scores
       UNION ALL SELECT 'chain-'||language, game, player, name, finished, won*2-1, won, words, 1, ${xp('won*2-1')} FROM chain_scores WHERE mode<>'local'
-      UNION ALL SELECT 'memory', game, player, name, finished, 1, 0, 0, 0, size*${XP.pair} FROM memory_results
+      UNION ALL SELECT 'memory', game, player, name, finished, 1, size, 0, 1, size*${XP.pair} FROM memory_results
+      UNION ALL SELECT 'sudoku',game,player,name,finished,1,points,0,1,${XP.win} FROM sudoku_games WHERE finished IS NOT NULL
+      UNION ALL SELECT 'guess',kind||day,player,name,finished,CASE WHEN score>0 THEN 1 ELSE -1 END,score,score>0,1,${xp('CASE WHEN score>0 THEN 1 ELSE -1 END')} FROM daily_runs WHERE kind LIKE 'guess-%' AND finished IS NOT NULL
+      UNION ALL SELECT 'guess',w.code,w.player,w.name,coalesce(t.played,0),1,1,1,1,${XP.win} FROM wordwins w LEFT JOIN wordtime t USING(code)${hasSnake ? `
+      UNION ALL SELECT 'snake', id, player_id, player_name, played_at, CASE WHEN won=1 THEN 1 ELSE -1 END, score, kills, 1, ${xp('CASE WHEN won=1 THEN 1 ELSE -1 END')} FROM snake_scores` : ''}${hasRebus ? `
+      UNION ALL SELECT 'rebus', game, player, name, finished, outcome, points, outcome=1, 1, ${xp('outcome')} FROM rebus_scores` : ''}${hasMarbles ? `
+      UNION ALL SELECT 'marbles', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM marbles_scores` : ''}${hasTug ? `
+      UNION ALL SELECT 'tug', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM tug_scores` : ''}
   `)
   const guest = "player NOT LIKE 'user:%' AS guest"
 
@@ -92,13 +105,13 @@ module.exports = function createHall(db,clock=Date.now) {
       const week = weekStart(clock())
       return send({
         resetAt:week+7*86400000,
-        boards:boards.map(board=>ratings && board==='chess' && choice==='all'
+        boards:pointBoards.map(board=>ratings && board==='chess' && choice==='all'
           ? {board,unit:'Elo',rows:ratings.all({$player:player})}
           : {board,unit:board.startsWith('chain') ? 'thắng' : 'điểm',
             rows:points.all({$board:board,$since:choice==='week' ? week : 0,$player:player})})
       })
     }
-    if (kind==='levels' && [...boards,'memory'].includes(choice)) return send(levels.all({$board:choice,$player:player}))
+    if (kind==='levels' && pointBoards.includes(choice)) return send(levels.all({$board:choice,$player:player}))
     if (kind==='records' && choice===undefined) return send(Object.fromEntries(Object.entries(records).map(([key,group])=>
       [key,Object.fromEntries(Object.entries(group).map(([name,query])=>[name,query.all({$player:player})]))])))
     return send({},404)

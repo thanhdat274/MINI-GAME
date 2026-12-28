@@ -170,13 +170,22 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
 
   const notice=offline?'Mất kết nối · Đang thử lại…':error
   const labels=game?.players.map((p,i)=>({...p,label:i===room.seat?'Bạn':p.name}))
-  return <main className={'chain online-chain'+(!active?' room-menu':'')}>
-    <div className="chain-bar">
-      {auth ? <button disabled={busy} onClick={()=>{if (!active || watching || window.confirm('Rời phòng sẽ bỏ cuộc trong ván này.')) act('leave')}}>{watching?'Thôi xem':'Rời phòng'}</button> :
-        <button disabled={busy} onClick={exit}>← Nối từ</button>}
-      <h1>{auth ? 'Phòng '+auth.code : 'Nối từ online'}</h1>
-      <SoundButton sound={sound}/>
+  return <main className={'chain online-chain'+(!active?' room-menu':'')} onClickCapture={sound.enabled ? sound.prepare : undefined}>
+    <div className="chain-head">
+      <div className="chain-title-block">
+        <small>✦ TỪ VỰNG · PHÒNG CHƠI ONLINE</small>
+        <h1>{auth ? 'Phòng '+auth.code : 'Nối từ'}</h1>
+      </div>
+      <div className="chain-head-actions">
+        <SoundButton sound={sound}/>
+        {auth ? <button type="button" disabled={busy} onClick={()=>{if (!active || watching || window.confirm('Rời phòng sẽ bỏ cuộc trong ván này.')) act('leave')}}>{watching?'Thôi xem':'Rời phòng'}</button> :
+          <button type="button" disabled={busy} onClick={exit}>← Chơi trên máy</button>}
+      </div>
     </div>
+    {!auth && !active && <div className="chain-modes" role="group" aria-label="Chế độ chơi">
+      <button type="button" aria-pressed={false} disabled={busy} onClick={exit}>Đấu máy / Cùng máy</button>
+      <button type="button" aria-pressed={true}>Phòng online</button>
+    </div>}
     {!active ? <div className="online-scroll">
       {notice && <p role="alert">{notice}</p>}
       {!room ? auth ? <div className="chain-card"><p>Đang kết nối lại…</p>
@@ -194,7 +203,8 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
           {host ? <button className="gold-button" disabled={busy || offline} onClick={()=>act('lobby')}>↻ Mở lại phòng chờ</button> :
             <p role="status">Đang chờ chủ phòng mở lại phòng chờ…</p>}
         </div>}
-    </div> : <>      {race && <div className="race-round">⚡ Vòng {game.round}/{game.rounds} · Ai nhanh hơn được nhiều điểm hơn</div>}
+    </div> : <section className="chain-panel" aria-label="Phòng nối từ online">
+      {race && <div className="race-round">⚡ Vòng {game.round}/{game.rounds} · Ai nhanh hơn được nhiều điểm hơn</div>}
       <div className="word-seats" style={{'--count':labels.length}}>
         {labels.map((p,i)=><div key={i} style={tint(i)} className={'word-seat'+(!p.lives?' out':'')+((race?game.answers.some(a=>a.seat===i):game.turn===i)?' playing':'')}>
           <Avatar seat={i}/><div><strong>{team && (i%2?'🔵 ':'🔴 ')}{p.label}{p.streak>=2 && <span className="streak-pill">🔥x{p.streak}</span>}</strong>
@@ -208,7 +218,7 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
           <div className="word-bubble">
             <div className="word-by"><strong>{race?watching?'Cả phòng':'Bạn':labels[game.turn].label}</strong><b>⌛ {Math.ceil(ms/1000)}s</b></div>
             {vi?<strong className="vi-phrase">{answer?.word || mine && draft || prompt+' …'}</strong>:<Tiles word={answer?.word || mine && draft || prompt} highlight={!mine || !draft}/>}
-            <div className="chain-time"><i style={{width:ms/((room.turnLimit || room.limit)*10)+'%',background:ms<5000?'#ff646e':'var(--accent)'}}/></div>
+            <div className="chain-time"><i style={{width:ms/((room.turnLimit || room.limit)*10)+'%',background:ms<5000?'#ff646e':'#7444eb'}}/></div>
           </div>
         </div>
       </div>
@@ -222,7 +232,7 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
           (watching?'👀 Bạn đang xem · ':alive?'':'Bạn đã hết tim · ')+(race?answer?answer.word?'✓ Đã trả lời, chờ mọi người…':'Đã bỏ vòng này, chờ mọi người…':'Chờ mọi người trả lời…':'Đang chờ '+labels[game.turn].name))}
           {mine && error && missing && <ReportWord key={missing} language={room.language} word={missing}/>}</div>
         {mine && <div className="entry-row">
-          <input ref={field} aria-label={vi?'Từ tiếng Việt':'Từ tiếng Anh'} value={draft} placeholder={prompt.toUpperCase()+'…'}
+          <input ref={field} className={vi ? 'vi-input' : ''} aria-label={vi?'Từ tiếng Việt':'Từ tiếng Anh'} value={draft} placeholder={vi ? prompt+' …' : prompt.toUpperCase()+'…'}
             autoComplete="off" spellCheck={false} maxLength={vi?45:16} readOnly={busy} onChange={e=>{setDraft(e.target.value);setError('');setMissing('')}}/>
           <button className="gold-button" disabled={busy || !draft || !ms}>Gửi ↑</button>
           <button type="button" className="power-btn" title="Gợi ý (1 lần/ván)" disabled={busy || !ms || !game.players[room.seat].hints || !!room.hint} onClick={()=>act('hint')}>💡 {game.players[room.seat].hints}</button>
@@ -231,7 +241,7 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
           <button type="button" disabled={busy || !ms} onClick={()=>act('skip')}>{race?'Bỏ vòng':'Bỏ lượt'}</button>
         </div>}
       </form>
-    </>}
+    </section>}
   </main>
 }
 

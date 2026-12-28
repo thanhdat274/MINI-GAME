@@ -13,11 +13,11 @@
 .ludo-setup-card {
   max-width: 560px;
   margin: 18px auto;
-  background: #fffdf6;
-  border: 3px solid #201d35;
+  background: var(--surface);
+  border: 3px solid var(--border);
   border-radius: 20px;
   padding: 24px;
-  box-shadow: 0 6px 0 #201d35;
+  box-shadow: 0 6px 0 var(--shadow);
   text-align: center;
 }
 
@@ -29,7 +29,7 @@
 
 .ludo-sub {
   margin: 0 0 18px;
-  color: #555;
+  color: var(--ink-muted);
 }
 
 .ludo-mode-switch {
@@ -42,16 +42,17 @@
 .ludo-mode-switch button {
   padding: 12px;
   border-radius: 14px;
-  border: 2.5px solid #201d35;
-  background: #ffffff;
+  border: 2.5px solid var(--border);
+  background: var(--surface);
   font-weight: 800;
   cursor: pointer;
   transition: transform 0.12s, background 0.12s;
 }
 
 .ludo-mode-switch button.active {
-  background: #ffda50;
-  box-shadow: 0 3px 0 #201d35;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 3px 0 var(--shadow);
   transform: translateY(-2px);
 }
 
@@ -68,8 +69,8 @@
   gap: 8px;
   padding: 8px 10px;
   border-radius: 12px;
-  border: 2px solid #201d35;
-  background: #fff;
+  border: 2px solid var(--border);
+  background: var(--surface-subtle);
 }
 
 .ludo-slot.off {
@@ -79,7 +80,7 @@
 .ludo-slot input {
   flex: 1;
   min-width: 0;
-  border: 1.5px solid #ddd;
+  border: 1.5px solid var(--border);
   border-radius: 8px;
   margin: 0;
   padding: 6px 8px;
@@ -90,15 +91,15 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 2px solid #201d35;
+  border: 2px solid var(--border);
   flex-shrink: 0;
 }
 
 .ludo-chip {
   padding: 6px 10px;
   border-radius: 8px;
-  border: 2px solid #201d35;
-  background: #f5f2ff;
+  border: 2px solid var(--border);
+  background: var(--surface-soft);
   font-weight: 700;
   cursor: pointer;
 }
@@ -107,13 +108,13 @@
   width: 100%;
   padding: 13px 18px;
   border-radius: 14px;
-  border: 3px solid #201d35;
+  border: 3px solid var(--border);
   background: #7444de;
   color: #fff;
   font-size: 1.05rem;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 4px 0 #201d35;
+  box-shadow: 0 4px 0 var(--shadow);
 }
 
 .ludo-start-btn:disabled {
@@ -142,8 +143,8 @@
   gap: 8px;
   padding: 8px 14px;
   border-radius: 999px;
-  background: #fffdf6;
-  border: 3px solid #201d35;
+  background: var(--surface);
+  border: 3px solid var(--border);
   font-size: 1rem;
 }
 
@@ -157,14 +158,15 @@
 .ludo-cam-btn {
   padding: 8px 14px;
   border-radius: 12px;
-  border: 2.5px solid #201d35;
-  background: #fffdf6;
+  border: 2.5px solid var(--border);
+  background: var(--surface);
   font-weight: 800;
   cursor: pointer;
 }
 
 .ludo-switch-btn {
-  background: #ffda50;
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .ludo-layout {
@@ -242,7 +244,7 @@
   justify-content: space-between;
   align-items: center;
   font-size: 0.9rem;
-  color: #555;
+  color: var(--ink-muted);
 }
 
 .ludo-panel {
@@ -252,8 +254,8 @@
 }
 
 .ludo-message {
-  background: #fffdf6;
-  border: 2.5px solid #201d35;
+  background: var(--surface);
+  border: 2.5px solid var(--border);
   border-radius: 14px;
   padding: 12px 14px;
   font-weight: 700;
@@ -261,8 +263,8 @@
 }
 
 .ludo-dice-box {
-  background: #fffdf6;
-  border: 2.5px solid #201d35;
+  background: var(--surface);
+  border: 2.5px solid var(--border);
   border-radius: 16px;
   padding: 16px;
   text-align: center;
@@ -304,8 +306,8 @@
 }
 
 .ludo-scoreboard {
-  background: #fffdf6;
-  border: 2.5px solid #201d35;
+  background: var(--surface);
+  border: 2.5px solid var(--border);
   border-radius: 16px;
   padding: 14px;
 }
@@ -325,7 +327,8 @@
 }
 
 .ludo-score-row.active {
-  background: #fff2bf;
+  background: var(--accent);
+  color: var(--accent-ink);
   font-weight: 800;
 }
 
@@ -339,8 +342,9 @@
 
 .ludo-win-box {
   position: relative;
-  background: #ffda50;
-  border: 3px solid #201d35;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 3px solid var(--border);
   border-radius: 16px;
   padding: 16px;
   text-align: center;
@@ -409,7 +413,8 @@
   margin: 0 0 14px;
   padding: 9px 12px;
   border-radius: 10px;
-  background: #fff2bf;
+  background: var(--surface-soft);
+  color: var(--ink);
   font-size: 0.88rem;
   text-align: left;
 }
@@ -584,9 +589,9 @@
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  border: 2px solid #201d35;
+  border: 2px solid var(--border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface-subtle);
   text-align: left;
 }
 
@@ -644,16 +649,16 @@
 
 .ludo-clock {
   padding: 9px 12px;
-  border: 2.5px solid #201d35;
+  border: 2.5px solid var(--border);
   border-radius: 12px;
-  background: #fffdf6;
+  background: var(--surface);
   font-weight: 700;
 }
 
 .ludo-clock .ludo-progress { margin-top: 6px; }
 .ludo-clock i { background: #22b573; }
 .ludo-clock.low i { background: #e63e64; }
-.ludo-away { background: #fff2bf; }
+.ludo-away { background: var(--accent); color: var(--accent-ink); }
 .ludo-away button { margin-top: 10px; }
 
 .ludo-social { margin-top: 4px; }
@@ -663,9 +668,9 @@
   width: 38px;
   height: 38px;
   padding: 0;
-  border: 2px solid #201d35;
+  border: 2px solid var(--border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
   font-size: 1.25rem;
   box-shadow: none;
 }
@@ -674,9 +679,9 @@
 
 .ludo-emote-feed span {
   padding: 3px 10px;
-  border: 2px solid #201d35;
+  border: 2px solid var(--border);
   border-radius: 99px;
-  background: #fff;
+  background: var(--surface);
 }
 
 .ludo-emote-feed b { font-size: 1.2rem; }
@@ -687,21 +692,21 @@
   margin: auto;
   padding: 20px;
   overflow-y: auto;
-  border: 3px solid #201d35;
+  border: 3px solid var(--border);
   border-radius: 20px;
-  background: #fffdf6;
-  color: #201d35;
+  background: var(--bg);
+  color: var(--ink);
   text-align: center;
 }
 
 .ludo-dialog h2 { margin: 0 36px 12px; }
 .ludo-dialog h3 { margin: 20px 0 10px; }
 .ludo-dialog table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-.ludo-dialog th, .ludo-dialog td { padding: 7px 4px; border-bottom: 1.5px solid #201d3533; }
+.ludo-dialog th, .ludo-dialog td { padding: 7px 4px; border-bottom: 1.5px solid var(--divider); }
 .ludo-dialog td:nth-child(2) { text-align: left; overflow-wrap: anywhere; }
-.ludo-dialog tr.mine { background: #fff2bf; font-weight: 800; }
-.ludo-dialog progress { width: 100%; height: 10px; appearance: none; border: 0; border-radius: 99px; background: #e8e4f2; overflow: hidden; }
-.ludo-dialog progress::-webkit-progress-bar { background: #e8e4f2; }
+.ludo-dialog tr.mine { background: var(--accent); color: var(--accent-ink); font-weight: 800; }
+.ludo-dialog progress { width: 100%; height: 10px; appearance: none; border: 0; border-radius: 99px; background: var(--surface-soft); overflow: hidden; }
+.ludo-dialog progress::-webkit-progress-bar { background: var(--surface-soft); }
 .ludo-dialog progress::-webkit-progress-value { background: #22b573; }
 .ludo-dialog progress::-moz-progress-bar { background: #22b573; }
 
@@ -712,9 +717,9 @@
   width: 38px;
   height: 38px;
   padding: 0;
-  border: 2px solid #201d35;
+  border: 2px solid var(--border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   font-size: 1.3rem;
 }
 
@@ -727,15 +732,15 @@
   list-style: none;
 }
 
-.ludo-streak li { padding: 6px 0; border: 2px solid #201d35; border-radius: 9px; background: #fff; font-weight: 800; }
-.ludo-streak li.done { background: #ffda50; }
+.ludo-streak li { padding: 6px 0; border: 2px solid var(--border); border-radius: 9px; background: var(--surface); font-weight: 800; }
+.ludo-streak li.done { background: var(--accent); color: var(--accent-ink); }
 .ludo-streak small { display: block; font-size: 0.7rem; }
 
 .ludo-missions li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
 
 .ludo-hats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.ludo-hats button { padding: 9px 4px; border: 2px solid #201d35; border-radius: 12px; background: #fff; font-size: 0.85rem; }
-.ludo-hats button.active { background: #ffda50; }
+.ludo-hats button { padding: 9px 4px; border: 2px solid var(--border); border-radius: 12px; background: var(--surface); font-size: 0.85rem; }
+.ludo-hats button.active { background: var(--accent); color: var(--accent-ink); }
 .ludo-hats button:disabled { opacity: 0.55; }
 .ludo-hats b, .ludo-hats small { display: block; }
 .ludo-hats b { font-size: 1.7rem; }
