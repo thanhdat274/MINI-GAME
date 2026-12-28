@@ -214,7 +214,7 @@ export const guides = [
     play: [['noi-tu', 'Chơi ngay']]
   },
   {
-    id: 'doan-tu', name: 'Đoán từ', cover: 'guess', group: 'Từ vựng', people: '1 người',
+    id: 'doan-tu', name: 'Đoán từ', cover: 'guess', group: 'Từ vựng', people: '1–10 người',
     goal: 'Tìm ra từ bí mật với ít lần đoán nhất.',
     steps: [
       'Chọn cấp vừa sức, rồi chọn Chơi tự do hoặc Từ hôm nay.',
@@ -224,7 +224,14 @@ export const guides = [
     ],
     figure: <Marks/>,
     caption: 'Từ cần tìm là SÁCH. Lần đầu chỉ sai dấu chữ A.',
-    extras: [{ title: 'Bốn cấp độ', items: [
+      extras: [{title:'Gameshow',items:[
+        ['🌐 Phòng online','Tạo phòng, gửi mã 8 số cho bạn bè rồi bắt đầu. Chơi Bom chữ, Vẽ và đoán, Từ cấm, Cướp đáp án, Đua đoán từ, Gián điệp hoặc Tâm đầu ý hợp.'],
+        ['💣 Bom chữ','2–8 người, mỗi người 3 tim. Nhập từ hai tiếng có chứa tiếng yêu cầu, đúng dấu và chưa dùng để chuyền bom. Bom nổ sau 20–45 giây. Người cuối còn tim thắng.'],
+        ['🎧 Chơi đơn','Đảo chữ trong 30 giây, nghe tiếng động, khám phá 8 chủ đề hoặc mở 16 ô hình. Mỗi ô mở trừ 5 điểm.'],
+        ['🎁 Quà mỗi ngày','Mở Điểm danh để nhận xu. Vào Túi đồ để mua vật phẩm, thay avatar và xem các từ đã giải.'],
+        ['🗺️ Vượt ải','Giải 4 câu mỗi chặng, giữ tim để đạt 3 sao. Sinh tồn có 15 câu và phần thưởng sau mỗi 5 câu.'],
+        ['🎒 Túi đồ','Đổi xu lấy khiên và gợi ý. Tiến trình cá nhân lưu trên trình duyệt.']
+      ]},{ title: 'Bốn cấp độ', items: [
       ['🐣 Mầm (lớp 1)', 'nhìn hình, chạm chữ để ghép từ. Sai thì thử lại, không bị thua.'],
       ['🌱 Chồi (lớp 2–3)', 'có câu gợi ý, chọn trong 8 chữ, 8 lượt.'],
       ['🌿 Lá (lớp 4 trở lên)', 'bàn phím đầy đủ, 6 lượt. Được xem một câu gợi ý, bớt 1 điểm.'],

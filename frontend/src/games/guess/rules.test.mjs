@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { normalize } from '../words/rules.mjs'
-import { LEVELS, act, alphabet, bare, begin, complete, ended, judge, keyMarks, lettersOf, press, scoreOf, setTone, shapeOf, syllables, telex, toneOf, view } from './rules.mjs'
+import { LEVELS, TOPICS, act, alphabet, bare, begin, complete, decodeCustom, encodeCustom, ended, judge, keyMarks, lettersOf, press, scoreOf, setTone, shapeOf, shareText, syllables, telex, toneOf, view, wordsByTopic } from './rules.mjs'
 
 const text = readFileSync(new URL('../words/words.txt', import.meta.url), 'utf8'), known = syllables(text)
 const roll = n => Math.floor(Math.random() * n)
@@ -79,4 +79,28 @@ test('ván: từ lạ không mất lượt, gợi ý bớt điểm, hết lượ
   const kid = begin('mam', 'gà', roll)
   for (let i = 0; i < 30; i++) act('mam', kid, { word: 'àg' }, known)
   assert.equal(act('mam', kid, { word: 'gà' }, known).score, 1)
+})
+
+test('trợ giúp mở chữ, bỏ chữ sai, chế độ Khó, chia sẻ và tạo link đố bạn', () => {
+  const s = begin('la', 'sách', roll)
+  assert.deepEqual(act('la', s, { reveal: true }, known), {})
+  assert.ok(view('la', s).revealed)
+  assert.deepEqual(act('la', s, { prune: true }, known), {})
+  assert.equal(view('la', s).pruned.length, 4)
+  assert.equal(act('la', s, { word: 'sách' }, known).score, 7) // 10 - 2(reveal) - 1(prune)
+
+  const h = begin('la', 'sách', roll)
+  act('la', h, { word: 'sạch', hard: true }, known)
+  assert.equal(act('la', h, { word: 'bánh', hard: true }, known).soft, true)
+  assert.equal(act('la', h, { word: 'sách', hard: true }, known).score, 9)
+
+  const grid = shareText({ level: 'la', rows: view('la', h).rows, won: true, score: 9, streak: 3 })
+  assert.ok(grid.includes('🟩🟦🟩🟩') && grid.includes('🟩🟩🟩🟩') && grid.includes('🔥3'))
+
+  const code = encodeCustom('trà sữa', 'Món uống hot')
+  assert.ok(code)
+  assert.deepEqual(decodeCustom(code), { word: 'trà sữa', clue: 'Món uống hot', level: 'coThu' })
+  assert.equal(encodeCustom('123'), null)
+
+  for (const t of TOPICS) assert.ok(wordsByTopic('mam', t.id).length > 0)
 })
