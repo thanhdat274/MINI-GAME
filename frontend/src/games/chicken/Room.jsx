@@ -9,13 +9,13 @@ import { emotes } from '../ship/rules.mjs'
 import { connect, ticker } from '../bomb/net.js'
 import { DT, LEVELS, MODES, isOver, outcomeOf } from './rules.mjs'
 import { createGuest, createHost } from './online.mjs'
-import { Banner, DrumButton, Facts, Hud, Stage, levelOptions, modeOptions, useControls, useFit, useSound, useTicking } from './parts'
+import { Banner, RocketButton, Facts, Hud, Stage, levelOptions, modeOptions, useControls, useFit, useSound, useTicking } from './parts'
 
 export const inviteCode = () => (location.pathname + location.search).match(/^\/ban-ga\?phong=(\d{6})$/)?.[1]
 export const hasSeat = () => Boolean(seatOf('chicken'))
 // Không tạo sự kiện popstate, nếu không cả trang trò chơi sẽ dựng lại.
 const clearLink = () => history.replaceState(null, '', '/ban-ga')
-const SAVE = 'ga-host'
+const SAVE = 'ga-host-v2'
 
 export default function Online({ sound, setup, back }) {
   const [seat, setSeat] = useState(() => seatOf('chicken'))
@@ -49,8 +49,8 @@ export default function Online({ sound, setup, back }) {
   return <main className="ga">
     <div className="ga-bar"><button className="mode-switch" onClick={back}>⚙ Đổi chế độ</button></div>
     <section className="ga-card ga-lobby">
-      <h1>Gà Quậy Đêm Rằm online</h1>
-      <p>Hai người, mỗi người một máy, cùng nhau đuổi gà.</p>
+      <h1>Bắn gà vũ trụ online</h1>
+      <p>Hai người, mỗi người một máy, cùng lái tàu bắn gà.</p>
       {error && <p role="alert">{error}</p>}
       <button className="primary" disabled={busy} onClick={() => enter('quick', { settings: setup })}>⚡ Tìm trận nhanh</button>
       <button disabled={busy} onClick={() => enter('create', { settings: setup })}>Tạo phòng rủ bạn bè</button>
@@ -173,14 +173,14 @@ function Duel({ duel: { match, room, game }, net, enabled, notice }) {
     {s ? <Hud s={s} names={names} seat={game.seat} faces={faces}/> : <p role="status">Đang nối với chủ phòng…</p>}
     <Stage frame={frame} controls={controls} sound={sound}>
       {s && !over && <Banner s={s} count={holder ? 0 : game.count}/>}
-      {s && !over && !holder && <DrumButton id={0} p={s.ships[game.seat]} controls={controls} side="right"/>}
-      {over ? <div className="ga-end" role="alert"><h2>{s.phase === 'won' ? '🏆 Đêm rằm bình yên rồi!' : 'Đàn gà thắng rồi!'}</h2><p>Đang chốt kết quả…</p></div>
+      {s && !over && !holder && <RocketButton id={0} p={s.ships[game.seat]} controls={controls} side="right"/>}
+      {over ? <div className="ga-end" role="alert"><h2>{s.phase === 'won' ? '🏆 Vũ trụ bình yên rồi!' : 'Đàn gà thắng rồi!'}</h2><p>Đang chốt kết quả…</p></div>
         : lost ? <div className="ga-end" role="alert"><h2>Mất tín hiệu của bạn chơi</h2><p>Đang chờ nối lại…</p></div>
         : holder && <div className="ga-end" role="alert"><h2>Đang tạm dừng</h2>{game.paused ? <button onClick={() => { game.paused = false }}>▶ Tiếp tục</button>
           : <p>{room.roster.find(p => p.pid === holder)?.name} đang tạm dừng.</p>}</div>}
     </Stage>
     {notice}
-    <p className="ga-keys"><kbd>W A S D</kbd> hoặc mũi tên để bay, giữ <kbd>Space</kbd> để bắn, <kbd>E</kbd> đánh trống. Dùng chuột: giữ chuột trái để bắn, chuột phải đánh trống. <kbd>P</kbd> tạm dừng cả hai.</p>
+    <p className="ga-keys"><kbd>W A S D</kbd> hoặc mũi tên để bay, giữ <kbd>Space</kbd> để bắn, <kbd>E</kbd> phóng tên lửa. Dùng chuột: giữ chuột trái để bắn, chuột phải phóng tên lửa. <kbd>P</kbd> tạm dừng cả hai.</p>
   </>
 }
 

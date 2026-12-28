@@ -1,4 +1,4 @@
-// Phòng và điểm của Gà Quậy Đêm Rằm. Ván chạy trên máy của chủ phòng; ở đây chỉ giữ phòng, danh sách người chơi
+// Phòng và điểm của Bắn gà vũ trụ. Ván chạy trên máy của chủ phòng; ở đây chỉ giữ phòng, danh sách người chơi
 // và hộp thư để các máy bắt tay nối thẳng với nhau (hoặc đi vòng khi mạng chặn nối thẳng).
 const { randomInt, randomUUID } = require('node:crypto')
 const who = require('../../core/who')

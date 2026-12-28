@@ -4,7 +4,7 @@ import { read, save } from '../../storage'
 import SoundButton from '../../SoundButton'
 import StartScreen, { Choices } from '../../StartScreen'
 import { DT, LEVELS, MODES, createGame, isOver, step } from './rules.mjs'
-import { Banner, DrumButton, Facts, Hud, Stage, levelOptions, modeOptions, number, useControls, useFit, useSound, useTicking } from './parts'
+import { Banner, RocketButton, Facts, Hud, Stage, levelOptions, modeOptions, number, useControls, useFit, useSound, useTicking } from './parts'
 import Online, { hasSeat, inviteCode } from './Room'
 import './chicken.css'
 
@@ -25,8 +25,8 @@ export default function Chicken({ player }) {
   const { who, mode, level } = setup
   const change = patch => { const next = { ...setup, ...patch }; setSetup(next); save('gaSetup', JSON.stringify(next)) }
   const button = { enabled, toggle: () => { setEnabled(!enabled); save('gaSound', enabled ? '0' : '1') } }
-  const saveKey = JSON.stringify(['ga-save-v1', player.type, player.name, who])
-  const bestKey = (s, side = who) => JSON.stringify(['ga-v1', player.type, player.name, side, s.mode, s.level])
+  const saveKey = JSON.stringify(['ga-save-v2', player.type, player.name, who])
+  const bestKey = (s, side = who) => JSON.stringify(['ga-v2', player.type, player.name, side, s.mode, s.level])
 
   if (online) return <Online sound={button} setup={{ mode, level }} back={() => { change({ who: 'online' }); setOnline(false); window.scrollTo(0, 0) }}/>
   const fresh = (from = setup) => ({ id: Date.now(), who, s: createGame({ players: who === 'local' ? 2 : 1, mode: from.mode, level: from.level, seed: Math.floor(Math.random() * 2 ** 31) }), run: null })
@@ -41,7 +41,7 @@ export default function Chicken({ player }) {
   }
   return <StartScreen path="ban-ga" start={start}>
     <Choices title="Chế độ" value={who} onChange={value => { change({ who: value }); setResume(true) }} options={[
-      ['solo', '🐔 Một mình', 'Tính bảng xếp hạng'], ['local', '👥 Cùng máy', 'Hai người, chung sức'], ['online', '🌐 Chơi online', 'Hai người, hai máy']]}/>
+      ['solo', '🚀 Một mình', 'Tính bảng xếp hạng'], ['local', '👥 Cùng máy', 'Hai người, chung sức'], ['online', '🌐 Chơi online', 'Hai người, hai máy']]}/>
     {going && <Choices title="Ván chơi" value={resume} onChange={setResume} options={[
       [true, 'Chơi tiếp', `${MODES[going.s.mode]} · ${LEVELS[going.s.level].name} · đợt ${going.s.wave + 1}`], [false, 'Ván mới', 'Bỏ ván cũ, giữ kỷ lục']]}/>}
     {who !== 'online' && !(going && resume) && <>
@@ -49,7 +49,7 @@ export default function Chicken({ player }) {
       <Choices title="Độ khó" value={level} onChange={value => change({ level: value })} options={levelOptions}/>
       <p className="entry-note">🏆 {best ? `Kỷ lục: ${number(best.score)} điểm, qua ${best.cleared} đợt` : 'Chưa có kỷ lục'}</p>
     </>}
-    {who === 'local' && <p className="entry-note">Người 1: W A S D, Space bắn, E đánh trống. Người 2: phím mũi tên, Enter bắn, / đánh trống. Màn hình cảm ứng thì mỗi người kéo một nón.</p>}
+    {who === 'local' && <p className="entry-note">Người 1: W A S D, Space bắn, E phóng tên lửa. Người 2: phím mũi tên, Enter bắn, / phóng tên lửa. Màn hình cảm ứng thì mỗi người kéo một tàu.</p>}
     {who === 'online' && <p className="entry-note">Chọn hành trình và độ khó trong phòng.</p>}
   </StartScreen>
 }
@@ -130,10 +130,10 @@ function Match({ match, sound: button, enabled, saveKey, bestKey, again, quit })
     <Hud s={s} names={solo ? null : NAMES}/>
     <Stage frame={frame} controls={controls} sound={sound}>
       {!done && <Banner s={s} count={paused ? 0 : live.count}/>}
-      {!done && !paused && s.ships.map((p, id) => <DrumButton key={id} id={id} p={p} controls={controls} side={!solo && !id ? 'left' : 'right'}/>)}
+      {!done && !paused && s.ships.map((p, id) => <RocketButton key={id} id={id} p={p} controls={controls} side={!solo && !id ? 'left' : 'right'}/>)}
       {paused && !done && <div className="ga-end" role="alert"><h2>Đang tạm dừng</h2><p>Ván đã được lưu trên thiết bị này.</p><button onClick={unpause}>▶ Tiếp tục</button></div>}
       {done && <div className="ga-end" role="alert">
-        <h2>{done.won ? '🏆 Đêm rằm bình yên rồi!' : 'Đàn gà thắng rồi!'}</h2>
+        <h2>{done.won ? '🏆 Vũ trụ bình yên rồi!' : 'Đàn gà thắng rồi!'}</h2>
         <Facts {...s}/>
         <p>{done.record ? '🎉 Kỷ lục mới!' : done.old ? `Kỷ lục của bạn: ${number(done.old)}` : ''}</p>
         {rank && <p role="status">{rank}</p>}
@@ -141,7 +141,7 @@ function Match({ match, sound: button, enabled, saveKey, bestKey, again, quit })
         <a href="/bang-xep-hang">Xem bảng xếp hạng</a>
       </div>}
     </Stage>
-    <p className="ga-keys">{solo ? <><kbd>W A S D</kbd> hoặc mũi tên để bay, giữ <kbd>Space</kbd> để bắn, <kbd>E</kbd> đánh trống. Dùng chuột: giữ chuột trái để bắn, chuột phải đánh trống. <kbd>P</kbd> tạm dừng.</>
+    <p className="ga-keys">{solo ? <><kbd>W A S D</kbd> hoặc mũi tên để bay, giữ <kbd>Space</kbd> để bắn, <kbd>E</kbd> phóng tên lửa. Dùng chuột: giữ chuột trái để bắn, chuột phải phóng tên lửa. <kbd>P</kbd> tạm dừng.</>
       : <>Người 1: <kbd>W A S D</kbd> <kbd>Space</kbd> <kbd>E</kbd>. Người 2: <kbd>← ↑ ↓ →</kbd> <kbd>Enter</kbd> <kbd>/</kbd>. <kbd>P</kbd> tạm dừng.</>}</p>
   </main>
 }

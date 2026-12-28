@@ -231,27 +231,28 @@ export const guides = [
     play: [['dat-bom', 'Chơi ngay']]
   },
   {
-    id: 'ban-ga', name: 'Gà Quậy Đêm Rằm', cover: 'chicken', people: '1–2 người, cùng máy hoặc online',
-    goal: 'Lái nón bay bắn tan đàn gà quậy trước khi hết mạng.',
+    id: 'ban-ga', name: 'Bắn gà vũ trụ', cover: 'chicken', people: '1–2 người, cùng máy hoặc online',
+    goal: 'Lái tàu bắn tan đàn gà vũ trụ trước khi hết mạng.',
     steps: [
-      'Máy tính: bay bằng W A S D hoặc phím mũi tên, giữ Space để bắn, E để đánh trống hội. Dùng chuột thì nón đi theo con trỏ, giữ chuột trái để bắn, chuột phải đánh trống.',
-      'Điện thoại: kéo ngón tay ở bất cứ đâu trên bàn chơi, nón đi theo và tự bắn. Bấm nút 🥁 để đánh trống.',
-      'Tránh bắp gà ném xuống và đừng đâm vào gà. Mỗi lần trúng mất một mạng và giảm một nấc sức mạnh.',
-      'Nhặt sao gà đánh rơi để nạp trống. Trống đầy thì đánh một hồi, xóa hết bắp quanh màn hình và làm đau cả đàn gà.',
+      'Máy tính: bay bằng W A S D hoặc phím mũi tên, giữ Space để bắn, E để phóng tên lửa. Dùng chuột thì tàu đi theo con trỏ, giữ chuột trái để bắn, chuột phải phóng tên lửa.',
+      'Điện thoại: kéo ngón tay ở bất cứ đâu trên bàn chơi, tàu đi theo và tự bắn. Bấm nút 🚀 để phóng tên lửa.',
+      'Tránh trứng gà thả xuống và đừng đâm vào gà hay thiên thạch. Mỗi lần trúng mất một mạng và giảm một nấc sức mạnh.',
+      'Nhặt đùi gà rơi ra. Cứ 25 đùi gà được một tên lửa: nổ giữa màn hình, xóa hết trứng và làm đau cả đàn gà.',
+      'Hộp quà cho loại súng khác. Trúng loại đang dùng hoặc hộp mũi tên vàng thì súng mạnh thêm một nấc.',
       'Cứ năm đợt gặp một trùm. Chiến dịch có 20 đợt qua bốn vùng, Vô tận thì khó dần cho đến khi hết mạng.',
       'Hai người thì chung điểm. Ai hết mạng được cứu khi đồng đội qua đợt.',
       'Chơi online: tìm trận nhanh, hoặc tạo phòng rồi gửi link, mã 6 số. Chủ phòng nên giữ trang mở vì trận chạy trên máy chủ phòng.'
     ],
-    figure: <Grid rows={['g.g.g','.g.g.','b...b','..n..']} label="Nón bay ở dưới bắn lên đàn gà" draw={c => <>
-      {square('#c9d6ff')}
+    figure: <Grid rows={['g.g.g','.g.g.','e...e','..s..']} label="Tàu ở dưới bắn lên đàn gà" draw={c => <>
+      {square('#232a6b')}
       {c==='g' && <text x="12" y="18" textAnchor="middle" fontSize="16">🐔</text>}
-      {c==='b' && <circle cx="12" cy="12" r="5" fill="#ffda50" stroke={ink} strokeWidth="1.5"/>}
-      {c==='n' && <path d="M3 17Q12 3 21 17Z" fill="#f2d08a" stroke={ink} strokeWidth="1.5"/>}
+      {c==='e' && <ellipse cx="12" cy="12" rx="4.5" ry="6" fill="#fff" stroke={ink} strokeWidth="1.5"/>}
+      {c==='s' && <path d="M12 3l4 9 5 6v3l-9-2-9 2v-3l5-6z" fill="#7fc0ff" stroke={ink} strokeWidth="1.5"/>}
     </>}/>,
-    caption: 'Nón bay ở dưới, đàn gà ở trên ném bắp xuống. Len vào khoảng trống giữa các hạt bắp.',
-    extras: [{ title: 'Ba loại đạn', items: [
-      ['🌾 Gạo nếp', 'Bắn thẳng và nhanh.'], ['🎵 Sáo trúc', 'Nốt nhạc tự tìm gà.'], ['🎆 Pháo hoa', 'Bắn chậm nhưng nổ lan ra xung quanh.']] }],
-    tips: ['Hạ gà liên tiếp để nhân điểm, trúng đòn là mất chuỗi.', 'Để dành trống cho trùm hoặc lúc bắp phủ kín màn hình.', 'Nhặt đúng loại đạn đang dùng thì mạnh thêm một nấc.'],
+    caption: 'Tàu ở dưới, đàn gà ở trên thả trứng xuống. Len vào khoảng trống giữa các quả trứng.',
+    extras: [{ title: 'Ba loại súng', items: [
+      ['🔹 Súng ion', 'Bắn thẳng và nhanh.'], ['✳️ Súng chùm', 'Tỏa rộng, hợp khi gà bay khắp nơi.'], ['⚡ Tia xuyên', 'Bắn chậm nhưng xuyên qua cả hàng gà.']] }],
+    tips: ['Hạ gà liên tiếp để nhân điểm, trúng đòn là mất chuỗi.', 'Để dành tên lửa cho trùm hoặc lúc trứng phủ kín màn hình.', 'Gà đeo khăn xanh, khăn đỏ thì trâu hơn. Gà đội mũ kính thả trứng nổ.', 'Có đợt gà lao thẳng vào chỗ bạn đứng, thấy gà tách đàn là né ngay.'],
     score: 'Ván một mình và ván online được ghi vào bảng xếp hạng khi qua ít nhất một đợt. Phá đảo Chiến dịch hoặc qua 10 đợt Vô tận tính là thắng. Ván cùng máy chỉ lưu kỷ lục trên thiết bị.',
     play: [['ban-ga', 'Chơi ngay']]
   },

@@ -290,21 +290,22 @@ function BombCover() {
 }
 
 function ChickenCover() {
-  const bird=(x,y,fill,size=1)=><g key={x} transform={`translate(${x} ${y}) scale(${size})`}>
-    <path d="M-6-20q-6-11 2-9 2-6 6 0 8-2 4 9z" fill="#ff5c7a"/>
-    <path d="M-20 0q-15-6-17 6 9 9 19 4M20 0q15-6 17 6-9 9-19 4" fill="#ffda50"/>
-    <path d="M-20 3c0-15 8-24 20-24s20 9 20 24-8 20-20 20-20-5-20-20z" fill={fill}/>
-    <path d="M-6 1H6L0 10z" fill="#ffb020"/><circle cx="-8" cy="-6" r="2" fill="#201d35"/><circle cx="8" cy="-6" r="2" fill="#201d35"/>
+  const bird=(x,y,tip,size=1)=><g key={x} transform={`translate(${x} ${y}) scale(${size})`}>
+    <path d="M-15 0Q-28-18-38-10-32 0-34 8-26 12-15 10zM15 0Q28-18 38-10 32 0 34 8 26 12 15 10z" fill="#fff"/>
+    {tip && <path d="M-29-13Q-34-15-38-10-32 0-34 8-28 0-29-13zM29-13Q34-15 38-10 32 0 34 8 28 0 29-13z" fill={tip}/>}
+    <path d="M-8-19q-5-10 3-8 5-9 10 0 8-2 3 8z" fill="#f0364b"/>
+    <path d="M-19 2c0-14 8-22 19-22s19 8 19 22-8 18-19 18-19-4-19-18z" fill="#fff"/>
+    <path d="M-6 1H6L0 10z" fill="#ffb020"/><circle cx="-7" cy="-6" r="2.5" fill="#201d35" stroke="none"/><circle cx="7" cy="-6" r="2.5" fill="#201d35" stroke="none"/>
   </g>
-  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#25245f'}}>
-    <circle cx="206" cy="42" r="50" fill="#ffe9a8" opacity=".25"/><circle cx="206" cy="42" r="32" fill="#ffe9a8"/>
-    <g fill="#fff6d0"><circle cx="22" cy="20" r="2"/><circle cx="98" cy="14" r="2"/><circle cx="246" cy="98" r="2"/><circle cx="14" cy="88" r="2"/></g>
-    <path d="M0 134Q60 116 130 132T260 126V156H0Z" fill="#3f7d4e"/>
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#12163f'}}>
+    <circle cx="216" cy="118" r="60" fill="#8a4fd0" opacity=".3"/><circle cx="40" cy="40" r="56" fill="#3f6fe0" opacity=".25"/>
+    <g fill="#fff"><circle cx="22" cy="20" r="2"/><circle cx="92" cy="12" r="1.5"/><circle cx="246" cy="78" r="2"/><circle cx="14" cy="92" r="1.5"/><circle cx="84" cy="96" r="2"/><circle cx="186" cy="142" r="1.5"/><circle cx="60" cy="140" r="1.5"/></g>
     <g stroke="#201d35" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
-      {bird(54,46,'#fffdf6')}{bird(130,38,'#ffb3c4',1.1)}{bird(206,50,'#fffdf6')}
-      <path d="M130 100V84M112 104V92M148 104V92" stroke="#ffda50" strokeWidth="5"/>
-      <path d="M92 134Q130 88 168 134Q130 146 92 134Z" fill="#f2d08a"/><path d="M112 128q18-24 36 0" fill="none" stroke="#c98d4b" strokeWidth="3"/>
-      <path d="M104 138q26 8 52 0" fill="none" stroke="#ff5c7a" strokeWidth="6"/>
+      <circle cx="214" cy="112" r="20" fill="#f7cf8d"/><path d="M184 122q-10 10 8 6 34-8 52-28 6-10-9-4" fill="none" stroke="#e8cda3" strokeWidth="6"/>
+      {bird(54,42)}{bird(130,36,'#3f9bff',1.1)}{bird(206,42,'#ff5464')}
+      <ellipse cx="54" cy="84" rx="6" ry="8" fill="#fff"/><ellipse cx="178" cy="78" rx="6" ry="8" fill="#fff"/>
+      <path d="M130 92V72M112 104V90M148 104V90" stroke="#4fe6ff" strokeWidth="5"/>
+      <path d="M124 122L98 142V150L122 146zM136 122L162 142V150L138 146z" fill="#3f9bff"/><path d="M130 98q13 16 11 50h-22q-2-34 11-50z" fill="#fff"/><ellipse cx="130" cy="126" rx="5" ry="8" fill="#7fdcff"/>
     </g>
   </svg>
 }
@@ -389,7 +390,7 @@ export const catalog = [
   {id:'marbles',group:'dan-gian',path:'ban-bi',name:'Bắn bi',detail:'1–2 người · Tuổi thơ · Đấu máy & Online',Cover:MarblesCover},
   {id:'rebus',group:'chu',path:'duoi-hinh-bat-chu',name:'Đuổi hình bắt chữ',detail:'1–8 người · Đố vui · 180 câu',Cover:RebusCover},
   {id:'bomb',group:'hanh-dong',path:'dat-bom',name:'Đặt bom mê cung',detail:'1–4 người · Online hoặc đấu máy · 2D và 3D',Cover:BombCover},
-  {id:'chicken',group:'hanh-dong',path:'ban-ga',name:'Gà Quậy Đêm Rằm',detail:'1–2 người · Bắn gà · Cùng máy & Online',Cover:ChickenCover},
+  {id:'chicken',group:'hanh-dong',path:'ban-ga',name:'Bắn gà vũ trụ',detail:'1–2 người · Bắn gà · Cùng máy & Online',Cover:ChickenCover},
   {id:'snake',group:'hanh-dong',path:'ran-san-moi',name:'Rắn săn mồi online',detail:'1–16 người · Đấu trường · Sinh tồn',Cover:SnakeCover},
   {id:'link',group:'giai-do',path:'noi-hinh',name:'Nối hình',detail:'1 người · Tinh mắt · 3 độ khó',Cover:LinkCover},
   {id:'mines',group:'giai-do',path:'do-min',name:'Dò mìn',detail:'1 người · Suy luận · 3 độ khó',Cover:MinesCover},

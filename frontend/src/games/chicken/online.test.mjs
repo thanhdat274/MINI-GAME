@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { DRUM, LEVELS, isOver } from './rules.mjs'
+import { LEVELS, isOver } from './rules.mjs'
 import { createGuest, createHost, unpack, pack } from './online.mjs'
 import { pilot } from './pilot.mjs'
 
@@ -33,7 +33,7 @@ test('chơi hết ván qua mạng trễ và rớt gói, hai máy cùng kết qu�
   console.log('gói lớn nhất', big, 'ký tự, kết thúc', host.s.phase, 'đợt', host.s.cleared)
 })
 
-test('nón của khách theo tay khách, chủ phòng thấy đúng chỗ', () => {
+test('tàu của khách theo tay khách, chủ phòng thấy đúng chỗ', () => {
   const [host, guest] = pair()
   link(host, guest, 5, { keyB: { to: { x: 100, y: 400 } } })
   assert.ok(Math.abs(host.s.ships[1].x - 100) < 2 && Math.abs(host.s.ships[1].y - 400) < 2)
@@ -41,19 +41,19 @@ test('nón của khách theo tay khách, chủ phòng thấy đúng chỗ', () =
 
 test('khách trúng một lần chỉ mất một mạng dù gói gửi lặp', () => {
   const [host, guest] = pair()
-  link(host, guest, 7.5); host.s.ships.forEach(p => { p.safe = 0 }); host.s.foes = [{ id: 9999, type: 'cock', x: 60, y: 100, r: 22, hp: 99, max: 99, look: 0, move: 'fall', a: 0, spin: 0, vx: 0, vy: 0, flash: 0 }]; host.s.cornClock = 99
+  link(host, guest, 7.5); host.s.ships.forEach(p => { p.safe = 0 }); host.s.foes = [{ id: 9999, type: 'cock', x: 60, y: 100, r: 22, hp: 99, max: 99, look: 0, move: 'fall', a: 0, spin: 0, vx: 0, vy: 0, flash: 0 }]; host.s.eggsClock = 99
   const p = host.s.ships[1], before = p.lives
-  host.s.corn = [{ id: 9998, kind: 'corn', x: p.x, y: p.y, vx: 0, vy: 0, r: 7, fuse: 0 }]
+  host.s.eggs = [{ id: 9998, kind: 'egg', x: p.x, y: p.y, vx: 0, vy: 0, r: 7, fuse: 0 }]
   link(host, guest, 1.5)
   assert.equal(p.lives, before - 1)
 })
 
-test('trống hội của khách đánh đúng một lần', () => {
+test('tên lửa của khách phóng đúng một lần', () => {
   const [host, guest] = pair()
-  link(host, guest, 7); host.s.ships[1].drum = DRUM
+  link(host, guest, 7); host.s.ships[1].rockets = 1
   link(host, guest, .5)
   let beats = 0
-  for (let i = 0; i < 8; i++) { link(host, guest, .1, { keyB: { drum: true } }); beats += host.events().filter(e => e.type === 'drum').length }
+  for (let i = 0; i < 8; i++) { link(host, guest, .1, { keyB: { rocket: true } }); beats += host.events().filter(e => e.type === 'rocket').length }
   assert.equal(beats, 1)
 })
 
@@ -67,7 +67,7 @@ test('một người tạm dừng thì cả hai dừng, bỏ tạm dừng thì c
   link(host, guest, 2); assert.ok(host.s.t > t); assert.equal(guest.pausedBy(), null)
 })
 
-test('khách mất mạng thì nón đứng ngoài, vào lại từ trang mới thì chơi tiếp', () => {
+test('khách mất mạng thì tàu đứng ngoài, vào lại từ trang mới thì chơi tiếp', () => {
   const [host, guest] = pair()
   link(host, guest, 5)
   for (let i = 0; i < 300; i++) host.tick({})
@@ -95,5 +95,5 @@ test('biểu cảm tới được máy kia, đóng gói rồi mở ra giữ đ�
   host.emote(2); guest.emote(4); link(host, guest, .5)
   assert.deepEqual(guest.events().filter(e => e.type === 'emote').map(e => [e.id, e.face]), [[0, 2], [1, 4]])
   const s = unpack(JSON.parse(JSON.stringify(pack(host.s))), settings)
-  for (const list of ['foes', 'corn', 'shots', 'drops', 'ships']) assert.equal(s[list].length, host.s[list].length)
+  for (const list of ['foes', 'eggs', 'shots', 'drops', 'ships']) assert.equal(s[list].length, host.s[list].length)
 })

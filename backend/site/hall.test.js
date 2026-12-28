@@ -119,7 +119,7 @@ test('Rắn săn mồi hiện trên bảng điểm, cấp độ và chuỗi th�
   assert.deepEqual(get('records').data.streak.snake.map(r => [r.name, r.value]), [['An', 2]])
 })
 
-test('Gà Quậy Đêm Rằm có điểm, cấp độ và kỷ lục theo độ khó',()=>{
+test('Bắn gà vũ trụ có điểm, cấp độ và kỷ lục theo độ khó',()=>{
   const db = new DatabaseSync(':memory:')
   for (const path of ['games/memory/memory','games/caro/caro','games/ship/ship','games/chain/chain','games/chess/chess','games/ludo/ludo','games/mandarin/mandarin','games/chicken/chicken','games/sudoku/sudoku','games/wordshow/wordshow','site/daily']) require('../'+path)(db)
   const add = db.prepare('INSERT INTO chicken_scores VALUES(?,?,?,?,?,?,?,?,?,?,?)')

@@ -1,15 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { feel } from '../../feel'
-import { ALL_WAVES, DRUM, H, LEVELS, MAX_POWER, MODES, W, WEAPONS, bossesOf, isOver, timesOf, waveTitle } from './rules.mjs'
+import { ALL_WAVES, H, LEGS, LEVELS, MAX_POWER, MODES, W, WEAPONS, bossesOf, isOver, timesOf, waveTitle } from './rules.mjs'
 import { PILOTS, createView } from './view.mjs'
 import { createSound } from './sound.mjs'
 
 export const levelOptions = Object.entries(LEVELS).map(([id, l]) => [id, l.name, `${l.lives} mạng · điểm ×${l.worth.toLocaleString('vi-VN')}`])
 export const modeOptions = [['campaign', MODES.campaign, `${ALL_WAVES} đợt, 4 trùm`], ['endless', MODES.endless, 'Càng lâu càng khó']]
-export const GUNS = { rice: '🌾', note: '🎵', spark: '🎆' }
+export const GUNS = { ion: '🔹', fan: '✳️', beam: '⚡' }
 const KEYS = {
-  KeyW: [0, 'up'], KeyS: [0, 'down'], KeyA: [0, 'left'], KeyD: [0, 'right'], Space: [0, 'fire'], KeyE: [0, 'drum'],
-  ArrowUp: [1, 'up'], ArrowDown: [1, 'down'], ArrowLeft: [1, 'left'], ArrowRight: [1, 'right'], Enter: [1, 'fire'], NumpadEnter: [1, 'fire'], Slash: [1, 'drum'], Numpad0: [1, 'drum']
+  KeyW: [0, 'up'], KeyS: [0, 'down'], KeyA: [0, 'left'], KeyD: [0, 'right'], Space: [0, 'fire'], KeyE: [0, 'rocket'],
+  ArrowUp: [1, 'up'], ArrowDown: [1, 'down'], ArrowLeft: [1, 'left'], ArrowRight: [1, 'right'], Enter: [1, 'fire'], NumpadEnter: [1, 'fire'], Slash: [1, 'rocket'], Numpad0: [1, 'rocket']
 }
 
 export function useSound(enabled) {
@@ -22,10 +22,10 @@ export function useSound(enabled) {
   }).current
 }
 
-// solo: cả hai bộ phím và chuột điều khiển một nón. ship(id): nón đang vẽ. idle(): đang không nhận phím.
+// solo: cả hai bộ phím và chuột điều khiển một tàu. ship(id): tàu đang vẽ. idle(): đang không nhận phím.
 // pause: bấm P hoặc Esc. away: rời cửa sổ.
 export function useControls({ solo, ship, idle, pause, away }) {
-  const make = () => [0, 1].map(() => ({ held: new Set(), to: null, press: false, drum: false }))
+  const make = () => [0, 1].map(() => ({ held: new Set(), to: null, press: false, rocket: false }))
   const seats = useRef(null), fingers = useRef(new Map()), now = useRef()
   seats.current ||= make()
   now.current = { solo, ship, idle, pause, away }
@@ -40,7 +40,7 @@ export function useControls({ solo, ship, idle, pause, away }) {
       if (key[1] === 'fire' && e.target.matches?.('button:focus-visible,a:focus-visible')) return
       e.preventDefault()
       const seat = seats.current[now.current.solo ? 0 : key[0]]
-      if (key[1] === 'drum') { if (!e.repeat) seat.drum = true; return }
+      if (key[1] === 'rocket') { if (!e.repeat) seat.rocket = true; return }
       seat.held.add(e.code)
       if (key[1] !== 'fire') seat.to = null // Đang dùng phím thì bỏ chỗ chuột vừa trỏ.
     }
@@ -60,25 +60,25 @@ export function useControls({ solo, ship, idle, pause, away }) {
   }
   return useRef({
     release,
-    drum(id) { seats.current[id].drum = true },
-    // Mỗi lần bấm trống chỉ dùng cho một nhịp.
+    rocket(id) { seats.current[id].rocket = true },
+    // Mỗi lần bấm tên lửa chỉ dùng cho một nhịp.
     read() {
       return seats.current.map(seat => {
         const on = name => [...seat.held].some(code => KEYS[code][1] === name)
-        const key = { x: on('right') - on('left'), y: on('down') - on('up'), to: seat.to, fire: on('fire') || seat.press, drum: seat.drum }
-        seat.drum = false
+        const key = { x: on('right') - on('left'), y: on('down') - on('up'), to: seat.to, fire: on('fire') || seat.press, rocket: seat.rocket }
+        seat.rocket = false
         return key
       })
     },
-    // Chuột: nón đi theo con trỏ, giữ chuột trái để bắn, chuột phải đánh trống.
-    // Ngón tay: kéo ở đâu cũng được, nón đi theo quãng kéo và tự bắn.
+    // Chuột: tàu đi theo con trỏ, giữ chuột trái để bắn, chuột phải phóng tên lửa.
+    // Ngón tay: kéo ở đâu cũng được, tàu đi theo quãng kéo và tự bắn.
     pointer: {
       onPointerDown(e) {
         if (now.current.idle()) return
         e.preventDefault()
         const at = spot(e)
         if (e.pointerType === 'mouse' && now.current.solo) {
-          if (e.button === 2) { seats.current[0].drum = true; return }
+          if (e.button === 2) { seats.current[0].rocket = true; return }
           if (e.button) return
           e.currentTarget.setPointerCapture(e.pointerId)
           Object.assign(seats.current[0], { to: at, press: true })
@@ -97,7 +97,7 @@ export function useControls({ solo, ship, idle, pause, away }) {
       onPointerMove(e) {
         const at = spot(e), finger = fingers.current.get(e.pointerId)
         if (finger) {
-          // Kéo quá mép thì kéo ngược lại là nón đi ngay.
+          // Kéo quá mép thì kéo ngược lại là tàu đi ngay.
           const to = { x: Math.min(W - 26, Math.max(26, at.x + finger.dx)), y: Math.min(H - 34, Math.max(H * .3, at.y + finger.dy)) }
           finger.dx = to.x - at.x; finger.dy = to.y - at.y
           seats.current[finger.id].to = to
@@ -139,13 +139,13 @@ export function Stage({ frame, controls, sound, children }) {
       if (events.some(e => e.type === 'won')) feel('win')
       sound.music(!still && !isOver(s), bossesOf(s).length > 0)
       view.react(events)
-      view.draw(s, still ? 0 : dt, names)
+      if (view.draw(s, still ? 0 : dt, names)) sound.play('splat')
     }
     id = requestAnimationFrame(tick)
     return () => { cancelAnimationFrame(id); observer.disconnect(); sound.music(false) }
   }, [])
   return <div className="ga-stage" ref={stage}>
-    <canvas ref={canvas} role="img" aria-label="Bàn chơi Gà Quậy Đêm Rằm" {...controls.pointer}/>
+    <canvas ref={canvas} role="img" aria-label="Bàn chơi Bắn gà vũ trụ" {...controls.pointer}/>
     {children}
   </div>
 }
@@ -175,22 +175,22 @@ export function Hud({ s, names, seat, faces }) {
   const times = timesOf(s)
   return <div className={'ga-hud' + (s.ships.length > 1 ? ' two' : '')}>
     <div className="ga-score"><small>Điểm</small><b>{number(s.score)}</b><span>Đợt {s.wave + 1}{times > 1 && <em>×{times}</em>}</span></div>
-    {s.ships.map((p, id) => <div key={id} className={'ga-pilot' + (p.alive ? '' : ' out')} style={{ '--scarf': PILOTS[id] }}>
+    {s.ships.map((p, id) => <div key={id} className={'ga-pilot' + (p.alive ? '' : ' out')} style={{ '--ship': PILOTS[id] }}>
       {names && <strong>{names[id]}{seat === id && ' (bạn)'}</strong>}
       <span aria-label={p.lives + ' mạng'}>❤️ {Math.max(0, p.lives)}</span>
       <span aria-label={`${WEAPONS[p.weapon].name}, sức mạnh ${p.power} trên ${MAX_POWER}`}>{GUNS[p.weapon]} <i className="ga-pips">{'●'.repeat(p.power)}<u>{'●'.repeat(MAX_POWER - p.power)}</u></i></span>
-      <span className="ga-meter">🥁 <progress max={DRUM} value={p.drum} aria-label="Trống hội"/></span>
+      <span className="ga-meter"><span aria-label={p.rockets + ' tên lửa'}>🚀 {p.rockets}</span> 🍗 <progress max={LEGS} value={p.legs} aria-label={`${p.legs} trên ${LEGS} đùi gà`}/></span>
       {faces?.[id]}
     </div>)}
   </div>
 }
 
-export function DrumButton({ p, controls, id, side }) {
-  const ready = p.alive && p.drum >= DRUM
-  // Nón bay vào góc này thì nút mờ đi để vẫn thấy nón.
+export function RocketButton({ p, controls, id, side }) {
+  const ready = p.alive && p.rockets > 0
+  // Tàu bay vào góc này thì nút mờ đi để vẫn thấy tàu.
   const near = p.y > H - 140 && (side === 'left' ? p.x < 130 : p.x > W - 130)
-  return <button type="button" className={'ga-drum ' + side + (ready ? ' ready' : '') + (near ? ' near' : '')} aria-label={ready ? 'Đánh trống hội' : `Trống hội, đã nạp ${p.drum} phần trăm`} aria-disabled={!ready}
-    style={{ '--fill': p.drum + '%' }} onPointerDown={e => { e.preventDefault(); controls.drum(id) }} onClick={e => { if (!e.detail) controls.drum(id) }}>🥁</button>
+  return <button type="button" className={'ga-rocket ' + side + (ready ? ' ready' : '') + (near ? ' near' : '')} aria-label={ready ? `Phóng tên lửa, còn ${p.rockets}` : `Hết tên lửa, đã nhặt ${p.legs} trên ${LEGS} đùi gà`} aria-disabled={!ready}
+    style={{ '--fill': p.legs / LEGS * 100 + '%' }} onPointerDown={e => { e.preventDefault(); controls.rocket(id) }} onClick={e => { if (!e.detail) controls.rocket(id) }}>🚀{ready && <b>{p.rockets}</b>}</button>
 }
 
 // Tên đợt, máu trùm và số đếm, nằm trên bàn chơi.

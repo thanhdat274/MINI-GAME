@@ -1,32 +1,32 @@
-// Luật Gà Quậy Đêm Rằm. Hàm thuần, không đụng React hay DOM. Đơn vị: điểm trên bàn chơi 540×720, giây.
+// Luật Bắn gà vũ trụ. Hàm thuần, không đụng React hay DOM. Đơn vị: điểm trên bàn chơi 540×720, giây.
 export const W = 540, H = 720, DT = 1 / 60
 export const LEVELS = {
-  easy: { name: 'Dễ', lives: 5, corn: .65, speed: .85, hp: .75, worth: 1 },
-  medium: { name: 'Vừa', lives: 4, corn: 1, speed: 1, hp: 1, worth: 1.5 },
-  hard: { name: 'Khó', lives: 3, corn: 1.4, speed: 1.15, hp: 1.3, worth: 2 }
+  easy: { name: 'Dễ', lives: 5, eggs: .65, speed: .85, hp: .75, worth: 1 },
+  medium: { name: 'Vừa', lives: 4, eggs: 1, speed: 1, hp: 1, worth: 1.5 },
+  hard: { name: 'Khó', lives: 3, eggs: 1.4, speed: 1.15, hp: 1.3, worth: 2 }
 }
 export const MODES = { campaign: 'Chiến dịch', endless: 'Vô tận' }
 export const WEAPONS = {
-  rice: { name: 'Gạo nếp', every: .16 },   // Bắn thẳng, nhanh.
-  note: { name: 'Sáo trúc', every: .27 },  // Nốt nhạc tự tìm gà.
-  spark: { name: 'Pháo hoa', every: .42 }  // Nổ lan ra xung quanh.
+  ion: { name: 'Súng ion', every: .16 },    // Bắn thẳng, nhanh.
+  fan: { name: 'Súng chùm', every: .22 },   // Tỏa rộng ra hai bên.
+  beam: { name: 'Tia xuyên', every: .42 }   // Xuyên qua cả hàng gà.
 }
-export const REGIONS = ['Đồng lúa chín', 'Bến sông trăng', 'Rừng tre đom đóm', 'Cung trăng']
-export const BOSSES = ['Gà Trống Đồng', 'Cặp Gà Chọi', 'Gà Đèn Kéo Quân', 'Phượng Tò He']
+export const REGIONS = ['Hành tinh vành đai', 'Tinh vân xanh', 'Bãi đá đỏ', 'Lõi thiên hà']
+export const BOSSES = ['Gà Vệ Tinh', 'Song Kê Sao Chổi', 'Gà Mẹ Trạm Ấp', 'Nữ Hoàng Lông Vũ']
 export const WAVE_NAMES = {
-  arc: 'Đàn gà cánh cung', train: 'Rồng rắn lên mây', dance: 'Múa vòng quanh trăng',
-  kite: 'Gà cưỡi diều', swing: 'Gà đánh đu', pomelo: 'Mưa bưởi'
+  arc: 'Đội hình cánh cung', train: 'Đoàn gà nối đuôi', orbit: 'Vòng quay quỹ đạo',
+  saucer: 'Gà lái đĩa bay', swing: 'Đàn gà lắc lư', rocks: 'Mưa thiên thạch', dive: 'Gà lao cảm tử'
 }
 const PLAN = [
-  ['arc', 'train', 'pomelo', 'dance'],
-  ['swing', 'kite', 'arc', 'train'],
-  ['dance', 'pomelo', 'swing', 'kite'],
-  ['train', 'swing', 'dance', 'arc']
+  ['arc', 'train', 'rocks', 'dive'],
+  ['swing', 'saucer', 'dive', 'train'],
+  ['orbit', 'rocks', 'dive', 'saucer'],
+  ['train', 'swing', 'orbit', 'dive']
 ]
 export const WAVES = 5                                // Bốn đợt gà rồi tới trùm.
 export const ALL_WAVES = REGIONS.length * WAVES
-export const MAX_POWER = 5, MAX_LIVES = 7, DRUM = 100
-const MAX_TIMES = 5, CHAIN = 12, KEY_SPEED = 370, POINTER_SPEED = 1500, TOP = H * .3
+export const MAX_POWER = 5, MAX_LIVES = 7, LEGS = 25, MAX_ROCKETS = 5 // Đủ 25 đùi gà được một tên lửa.
+const MAX_TIMES = 5, FUSE = .4, FLOOR = H - 14, CHAIN = 12, KEY_SPEED = 370, POINTER_SPEED = 1500, TOP = H * .3
 const clamp = (n, low, high) => Math.min(high, Math.max(low, n))
 const near = (a, b, r) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 < r * r
 
@@ -40,9 +40,9 @@ export function random(s) {
 const homeOf = (id, count) => ({ x: W * (id + 1) / (count + 1), y: H - 80 })
 export function createGame({ players = 1, mode = 'campaign', level = 'medium', seed = 1 } = {}) {
   const s = {
-    mode, level, seed, t: 0, wave: 0, cleared: 0, phase: 'intro', clock: 0, waveTime: 0, id: 0, score: 0, kills: 0, chain: 0, best: 0, gifted: false, cornClock: 0,
-    foes: [], queue: [], shots: [], corn: [], drops: [], rings: [], events: [],
-    ships: Array.from({ length: players }, (_, id) => ({ id, ...homeOf(id, players), lean: 0, lives: LEVELS[level].lives, weapon: 'rice', power: 1, drum: 50, wait: 0, down: 0, safe: 3, alive: true, away: false, kills: 0 }))
+    mode, level, seed, t: 0, wave: 0, cleared: 0, phase: 'intro', clock: 0, waveTime: 0, id: 0, score: 0, kills: 0, chain: 0, best: 0, gifted: false, eggClock: 0,
+    foes: [], queue: [], shots: [], eggs: [], drops: [], rings: [], events: [],
+    ships: Array.from({ length: players }, (_, id) => ({ id, ...homeOf(id, players), lean: 0, lives: LEVELS[level].lives, weapon: 'ion', power: 1, legs: 0, rockets: 1, wait: 0, down: 0, safe: 3, alive: true, away: false, kills: 0 }))
   }
   openWave(s)
   return s
@@ -85,7 +85,7 @@ function openWave(s) {
   s.clock = s.wave % WAVES === 0 ? 3 : 2
   // Người đã hết mạng được đồng đội cứu khi qua đợt.
   for (const p of s.ships) if (!p.alive && s.wave) {
-    Object.assign(p, homeOf(p.id, s.ships.length), { alive: true, lives: 1, down: 0, safe: 4, power: 1, weapon: 'rice' })
+    Object.assign(p, homeOf(p.id, s.ships.length), { alive: true, lives: 1, down: 0, safe: 4, power: 1, weapon: 'ion' })
     s.events.push({ type: 'back', x: p.x, y: p.y, id: p.id })
   }
   s.events.push({ type: isBoss(s) ? 'warn' : 'wave' })
@@ -96,31 +96,34 @@ const foe = (s, item) => add(s, s.foes, { r: 22, delay: 0, flash: 0, x: W / 2, y
 
 function spawnWave(s) {
   const kind = kindOf(s), region = regionOf(s), n = strengthOf(region), hard = LEVELS[s.level]
-  Object.assign(s, { phase: 'fight', waveTime: 0, gifted: false, cornClock: 1.6 })
+  Object.assign(s, { phase: 'fight', waveTime: 0, gifted: false, eggClock: 1.6, diveClock: 2.6 })
   const life = (base = 1) => Math.max(1, Math.round((base + (n - 1) * .8) * hard.hp))
-  // Gà mái ném bắp nổ, chỉ có từ chặng 2.
-  const bird = i => n > 1 && i % 4 === 1 ? { type: 'hen', hp: life(1.6), look: i % 3 } : { type: 'cock', hp: life(), look: i % 3 }
+  // Gà đội mũ kính thả trứng nổ, chỉ có từ chặng 2. Khăn càng đậm màu thì gà càng trâu.
+  const bird = i => {
+    const type = n > 1 && i % 4 === 1 ? 'hen' : 'cock', hp = life(type === 'hen' ? 1.6 : 1)
+    return { type, hp, look: hp < 2 ? 0 : hp < 4 ? 1 : 2 }
+  }
   const put = item => foe(s, { ...item, max: item.hp })
-  if (kind === 'arc' || kind === 'swing') {
+  if (kind === 'arc' || kind === 'swing' || kind === 'dive') {
     const cols = 7, rows = n > 2 ? 4 : 3
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
       put({ ...bird(r + c), move: kind, r0: r, c0: c - (cols - 1) / 2, delay: r * .22 + c * .06, sx: c < cols / 2 ? -50 : W + 50, sy: 60 })
   } else if (kind === 'train') {
     for (let i = 0; i < Math.min(28, 15 + n * 2); i++) put({ ...bird(i), move: 'train', delay: i * .3, sx: W / 2, sy: -60 })
-  } else if (kind === 'dance') {
+  } else if (kind === 'orbit') {
     for (let i = 0; i < 20; i++) {
       const out = i < 13
-      put({ ...bird(i), move: 'dance', out, a: (out ? i / 13 : (i - 13) / 7) * Math.PI * 2, delay: i * .07, sx: i % 2 ? -50 : W + 50, sy: H * .25 })
+      put({ ...bird(i), move: 'orbit', out, a: (out ? i / 13 : (i - 13) / 7) * Math.PI * 2, delay: i * .07, sx: i % 2 ? -50 : W + 50, sy: H * .25 })
     }
-  } else if (kind === 'kite') {
+  } else if (kind === 'saucer') {
     for (let i = 0; i < Math.min(30, 16 + n * 2); i++) {
       const x = 70 + random(s) * (W - 140)
-      s.queue.push({ at: i * .55, ...bird(i), kite: true, move: 'kite', x, x0: x, y: -40, swing: 40 + random(s) * 60, a: random(s) * 6, vy: (62 + random(s) * 45) * hard.speed })
+      s.queue.push({ at: i * .55, ...bird(i), disc: true, move: 'drift', x, x0: x, y: -40, swing: 40 + random(s) * 60, a: random(s) * 6, vy: (62 + random(s) * 45) * hard.speed })
     }
-  } else if (kind === 'pomelo') {
+  } else if (kind === 'rocks') {
     for (let i = 0; i < 20 + Math.min(16, n * 3); i++) {
       const big = random(s) < .5, x = 30 + random(s) * (W - 60)
-      s.queue.push({ at: i * .5, type: 'pomelo', big, r: big ? 27 : 16, hp: life(big ? 3 : 1), move: 'fall', x, y: -40, a: random(s) * 6, spin: (random(s) - .5) * 3, vx: (W / 2 - x) * random(s) * .25, vy: (115 + random(s) * 90) * hard.speed })
+      s.queue.push({ at: i * .5, type: 'rock', big, r: big ? 27 : 16, hp: life(big ? 3 : 1), move: 'fall', x, y: -40, a: random(s) * 6, spin: (random(s) - .5) * 3, vx: (W / 2 - x) * random(s) * .25, vy: (115 + random(s) * 90) * hard.speed })
     }
   } else {
     const look = lookOf(s), twins = look === 1 ? 2 : 1
@@ -133,13 +136,14 @@ function spawnWave(s) {
 function place(f, t) {
   const mid = W / 2
   switch (f.move) {
+    case 'dive':
     case 'arc': return [mid + f.c0 * 62 + Math.sin(t * .8) * 44, 84 + f.r0 * 50 + Math.abs(f.c0) * 13 + Math.sin(t * 2.2 + f.c0) * 6]
     case 'swing': {
       const a = Math.sin(t * 1.15 - f.r0 * .25) * .42 + f.c0 * .155, r = 330 + f.r0 * 50
       return [mid + Math.sin(a) * r, Math.cos(a) * r - 235]
     }
     case 'train': { const u = (t - f.delay) * .62; return [mid + Math.sin(u) * (mid - 42), 190 + Math.sin(u * 2 + .6) * 110] }
-    case 'dance': {
+    case 'orbit': {
       const a = f.a + t * (f.out ? .65 : -1), r = f.out ? 140 : 72
       return [mid + Math.sin(t * .5) * 85 + Math.cos(a) * r, 205 + Math.sin(a) * r * .9]
     }
@@ -151,45 +155,45 @@ function place(f, t) {
 }
 
 const target = (s, x) => s.ships.filter(p => p.alive && !p.down && !p.away).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]
-function toss(s, x, y, angle = Math.PI / 2, speed = 170, pop = false) {
-  if (s.corn.length > 90) return
+function lay(s, x, y, angle = Math.PI / 2, speed = 170, pop = false) {
+  if (s.eggs.length > 90) return
   const v = speed * LEVELS[s.level].speed
-  add(s, s.corn, { x, y, vx: Math.cos(angle) * v, vy: Math.sin(angle) * v, r: pop ? 10 : 7, kind: pop ? 'pop' : 'corn', fuse: pop ? 1.1 + random(s) * .5 : 0 })
+  add(s, s.eggs, { x, y, vx: Math.cos(angle) * v, vy: Math.sin(angle) * v, r: pop ? 10 : 7, kind: pop ? 'bomb' : 'egg', fuse: pop ? 1.1 + random(s) * .5 : 0 })
 }
 
 function bossTurn(s, f, dt) {
   f.wait -= dt
   if (f.look === 2 && (f.extra -= dt) <= 0) {
-    // Đèn kéo quân luôn có gà con chạy vòng quanh che đạn.
+    // Trạm ấp luôn có gà con bay vòng quanh che đạn.
     f.extra = 11
     const hp = Math.max(1, Math.round((2 + strengthOf(regionOf(s)) * .6) * LEVELS[s.level].hp))
     for (let i = s.foes.filter(o => o.boss === f.id && !o.gone).length; i < 6; i++) foe(s, { type: 'chick', r: 15, hp, max: hp, look: 0, move: 'guard', boss: f.id, a: i / 6 * Math.PI * 2, x: f.x, y: f.y })
   }
   if (f.wait > 0 || f.dash) return
   const y = f.y + f.r * .5, aim = target(s, f.x), at = aim ? Math.atan2(aim.y - y, aim.x - f.x) : Math.PI / 2
-  const rush = (.6 + f.hp / f.max * .4) / Math.sqrt(LEVELS[s.level].corn)
-  const fan = (count, gap, speed, pop) => { for (let i = 0; i < count; i++) toss(s, f.x, y, at + (i - (count - 1) / 2) * gap, speed, pop) }
+  const rush = (.6 + f.hp / f.max * .4) / Math.sqrt(LEVELS[s.level].eggs)
+  const fan = (count, gap, speed, pop) => { for (let i = 0; i < count; i++) lay(s, f.x, y, at + (i - (count - 1) / 2) * gap, speed, pop) }
   const turn = ++f.turn
-  if (f.look === 0) { // Đánh trống: vòng bắp có hai khe hở, xen với loạt ngắm thẳng.
-    if (turn % 3) { const gap = turn % 8; for (let i = 0; i < 16; i++) if (i % 8 !== gap) toss(s, f.x, y, i / 16 * Math.PI * 2, 135) } else fan(3, .2, 220)
+  if (f.look === 0) { // Phát sóng: vòng trứng có hai khe hở, xen với loạt ngắm thẳng.
+    if (turn % 3) { const gap = turn % 8; for (let i = 0; i < 16; i++) if (i % 8 !== gap) lay(s, f.x, y, i / 16 * Math.PI * 2, 135) } else fan(3, .2, 220)
     f.wait = 1.35 * rush
-  } else if (f.look === 1) { // Lao xuống mổ rồi bay về chỗ cũ.
+  } else if (f.look === 1) { // Lao xuống như sao chổi rồi bay về chỗ cũ.
     if (turn % 3 === 0 && aim) { f.dash = 1; f.vx = clamp((aim.x - f.x) * .9, -190, 190); f.vy = 330 * LEVELS[s.level].speed; s.events.push({ type: 'dive', x: f.x, y: f.y }) }
     else fan(3, .28, 185)
     f.wait = 1.5 * rush
-  } else if (f.look === 2) { // Đèn quay: ba tia xoắn ốc.
-    for (let i = 0; i < 3; i++) toss(s, f.x, y, turn * .3 + i / 3 * Math.PI * 2, 145)
+  } else if (f.look === 2) { // Trạm quay: ba tia xoắn ốc.
+    for (let i = 0; i < 3; i++) lay(s, f.x, y, turn * .3 + i / 3 * Math.PI * 2, 145)
     f.wait = .32 * rush
-  } else { // Phượng xòe đuôi quét qua lại, thỉnh thoảng ném bắp nổ và gọi gà con.
+  } else { // Nữ hoàng xòe đuôi quét qua lại, thỉnh thoảng thả trứng nổ và gọi gà con.
     if (turn % 5 === 0) fan(3, .5, 150, true)
-    else for (let i = -2; i <= 2; i++) toss(s, f.x, y, Math.PI / 2 + i * .34 + Math.sin(turn * .5) * .3, 165)
+    else for (let i = -2; i <= 2; i++) lay(s, f.x, y, Math.PI / 2 + i * .34 + Math.sin(turn * .5) * .3, 165)
     if (turn % 12 === 0 && s.foes.length < 8) for (let i = 0; i < 4; i++) {
       const hp = Math.max(1, Math.round(2 * LEVELS[s.level].hp)), x = W * (i + 1) / 5
-      foe(s, { type: 'chick', r: 15, hp, max: hp, look: 0, move: 'kite', leave: true, x, x0: x, y: -40 - i * 18, swing: 40, a: i, vy: 120 })
+      foe(s, { type: 'chick', r: 15, hp, max: hp, look: 0, move: 'drift', leave: true, x, x0: x, y: -40 - i * 18, swing: 40, a: i, vy: 120 })
     }
     f.wait = .85 * rush
   }
-  s.events.push({ type: 'toss', x: f.x, y })
+  s.events.push({ type: 'lay', x: f.x, y })
 }
 
 function moveFoes(s, dt) {
@@ -203,7 +207,7 @@ function moveFoes(s, dt) {
       if (f.y > H + 50) f.gone = true
       continue
     }
-    if (f.move === 'kite') {
+    if (f.move === 'drift') {
       f.a += dt * 1.7
       f.y += f.vy * dt
       f.x = clamp(f.x0 + Math.sin(f.a) * f.swing, 26, W - 26)
@@ -219,7 +223,8 @@ function moveFoes(s, dt) {
       f.x = boss.x + Math.cos(f.a) * 100; f.y = boss.y + Math.sin(f.a) * 88
     } else if (f.dash) {
       f.x = clamp(f.x + f.vx * dt, 40, W - 40); f.y += f.vy * dt
-      if (f.y > H * .72) { f.dash = 0; f.delay = t; f.sx = f.x; f.sy = f.y }
+      // Trùm lao tới gần đáy rồi quay lên. Gà thường lao qua đáy rồi vòng lại từ trên.
+      if (f.y > (f.type === 'boss' ? H * .72 : H + 40)) { f.dash = 0; f.delay = t; f.sx = f.x; f.sy = f.type === 'boss' ? f.y : -60 }
       continue
     } else {
       const [x, y] = place(f, t), e = clamp((t - f.delay) / 1.4, 0, 1), k = 1 - (1 - e) ** 3
@@ -232,26 +237,38 @@ function moveFoes(s, dt) {
   s.foes = s.foes.filter(f => !f.gone)
 }
 
-function tossCorn(s, dt) {
-  s.cornClock -= dt
-  if (s.cornClock > 0 || isBoss(s)) return
+// Đợt lao cảm tử: từng con tách đàn lao vào chỗ người chơi đang đứng.
+function plunge(s, dt) {
+  if (kindOf(s) !== 'dive' || (s.diveClock -= dt) > 0) return
+  s.diveClock = 1.5 / Math.sqrt(LEVELS[s.level].eggs * (.8 + strengthOf(regionOf(s)) * .2))
+  const birds = s.foes.filter(f => f.move === 'dive' && !f.dash && s.waveTime - f.delay > 1.6)
+  if (!birds.length) return
+  const f = birds[Math.floor(random(s) * birds.length)], aim = target(s, f.x), vy = 300 * LEVELS[s.level].speed
+  f.dash = 1; f.vy = vy
+  f.vx = aim ? clamp((aim.x - f.x) / Math.max(.6, (aim.y - f.y) / vy), -200, 200) : 0
+  s.events.push({ type: 'dive', x: f.x, y: f.y })
+}
+
+function layEggs(s, dt) {
+  s.eggClock -= dt
+  if (s.eggClock > 0 || isBoss(s)) return
   const birds = s.foes.filter(f => (f.type === 'cock' || f.type === 'hen') && f.y > 15 && f.y < H * .55 && f.x > 15 && f.x < W - 15)
   // Đàn càng ít con thì ném càng thưa.
-  s.cornClock = (.55 + random(s) * .65) / (LEVELS[s.level].corn * (.8 + strengthOf(regionOf(s)) * .17)) * (birds.length < 6 ? 1.6 : 1)
+  s.eggClock = (.55 + random(s) * .65) / (LEVELS[s.level].eggs * (.8 + strengthOf(regionOf(s)) * .17)) * (birds.length < 6 ? 1.6 : 1)
   if (!birds.length) return
   const f = birds[Math.floor(random(s) * birds.length)]
-  toss(s, f.x, f.y + 18, Math.PI / 2, f.type === 'hen' ? 150 : 160 + strengthOf(regionOf(s)) * 11, f.type === 'hen')
-  s.events.push({ type: 'toss', x: f.x, y: f.y })
+  lay(s, f.x, f.y + 18, Math.PI / 2, f.type === 'hen' ? 150 : 160 + strengthOf(regionOf(s)) * 11, f.type === 'hen')
+  s.events.push({ type: 'lay', x: f.x, y: f.y })
 }
 
 export function shotsFor({ weapon, power }) {
   const row = (count, make) => Array.from({ length: count }, (_, i) => make(i - (count - 1) / 2))
-  if (weapon === 'note') return row([1, 2, 2, 3, 3][power - 1], i => ({ dx: i * 16, a: i * .3, v: 430, dmg: 1.2 + power * .22, r: 8 }))
-  if (weapon === 'spark') return row(power > 3 ? 2 : 1, i => ({ dx: i * 26, a: i * .08, v: 520, dmg: 1.8 + power * .4, r: 8, area: 46 + power * 6 }))
+  if (weapon === 'fan') return row([2, 3, 3, 4, 5][power - 1], i => ({ dx: i * 7, a: i * .15, v: 640, dmg: .6 + power * .1, r: 6 }))
+  if (weapon === 'beam') return row(power > 3 ? 2 : 1, i => ({ dx: i * 22, a: 0, v: 1100, dmg: 1.6 + power * .4, r: 8, hit: [] }))
   return row([1, 2, 2, 3, 4][power - 1], i => ({ dx: i * 12, a: i * .025, v: 760, dmg: power < 3 ? 1 : 1.3, r: 5 }))
 }
 
-// Di chuyển nón theo phím hoặc theo ngón tay. Khách trong phòng online dùng lại hàm này trên máy mình.
+// Di chuyển tàu theo phím hoặc theo ngón tay. Khách trong phòng online dùng lại hàm này trên máy mình.
 export function steer(p, key, dt) {
   const old = p.x
   let dx = key.x || 0, dy = key.y || 0
@@ -282,10 +299,11 @@ function moveShips(s, inputs, dt) {
       for (const { dx, a, v, ...shot } of shotsFor(p)) add(s, s.shots, { ...shot, kind: p.weapon, owner: p.id, x: p.x + dx, y: p.y - 24, vx: Math.sin(a) * v, vy: -Math.cos(a) * v })
       s.events.push({ type: 'shot', kind: p.weapon, id: p.id })
     }
-    if (key.drum && p.drum >= DRUM && s.phase === 'fight') {
-      p.drum = 0
-      add(s, s.rings, { x: p.x, y: p.y, r: 20, owner: p.id, hit: [] })
-      s.events.push({ type: 'drum', x: p.x, y: p.y })
+    if (key.rocket && p.rockets > 0 && s.phase === 'fight') {
+      p.rockets--
+      // Tên lửa bay tới giữa màn hình rồi nổ. r = 0 nghĩa là còn đang bay.
+      add(s, s.rings, { x: p.x, y: p.y, vx: (W / 2 - p.x) / FUSE, vy: (H * .4 - p.y) / FUSE, r: 0, fuse: FUSE, owner: p.id, hit: [] })
+      s.events.push({ type: 'rocket', x: p.x, y: p.y })
     }
   }
 }
@@ -293,10 +311,10 @@ function moveShips(s, inputs, dt) {
 const earn = (s, n) => { s.score += Math.round(n * timesOf(s) * LEVELS[s.level].worth) }
 function gift(s, x, y, kind) {
   s.gifted = true
-  kind ||= ['power', 'power', 'rice', 'note', 'spark'][Math.floor(random(s) * 5)]
+  kind ||= ['power', 'power', 'ion', 'fan', 'beam'][Math.floor(random(s) * 5)]
   add(s, s.drops, { kind, x: clamp(x, 30, W - 30), y, vy: 95, r: 17 })
 }
-const star = (s, x, y) => add(s, s.drops, { kind: 'star', x, y, vx: (random(s) - .5) * 120, vy: -70, r: 11 })
+const leg = (s, x, y) => add(s, s.drops, { kind: 'leg', x, y, vx: (random(s) - .5) * 120, vy: -90, r: 12, hops: 0 })
 
 function hurt(s, f, dmg, owner) {
   if (f.gone) return
@@ -306,19 +324,19 @@ function hurt(s, f, dmg, owner) {
   s.kills++; s.chain++; s.ships[owner].kills++
   s.best = Math.max(s.best, s.chain)
   const region = regionOf(s), before = s.score
-  earn(s, f.type === 'boss' ? bossPoints(region) / f.twins : f.type === 'pomelo' ? 30 : f.type === 'chick' ? 40 : foePoints(region))
-  s.events.push({ type: f.type === 'boss' ? 'boss' : f.type === 'pomelo' ? 'pomelo' : 'foe', x: f.x, y: f.y, look: f.look, points: s.score - before })
+  earn(s, f.type === 'boss' ? bossPoints(region) / f.twins : f.type === 'rock' ? 30 : f.type === 'chick' ? 40 : foePoints(region))
+  s.events.push({ type: f.type === 'boss' ? 'boss' : f.type === 'rock' ? 'rock' : 'foe', x: f.x, y: f.y, look: f.look, points: s.score - before })
   if (f.type === 'boss') {
-    for (let i = 0; i < 12; i++) star(s, f.x + (random(s) - .5) * 80, f.y + (random(s) - .5) * 60)
+    for (let i = 0; i < 12; i++) leg(s, f.x + (random(s) - .5) * 80, f.y + (random(s) - .5) * 60)
     gift(s, f.x, f.y, 'power')
     if (!s.foes.some(o => o.type === 'boss' && !o.gone)) gift(s, W - f.x, f.y, 'heart')
-  } else if (f.type === 'pomelo') {
-    // Bưởi to vỡ thành hai quả nhỏ.
-    if (f.big) for (const side of [-1, 1]) s.queue.unshift({ at: 0, type: 'pomelo', big: false, r: 16, hp: Math.max(1, Math.round(f.max / 3)), move: 'fall', x: f.x + side * 12, y: f.y, a: f.a, spin: side * 3, vx: side * 70, vy: f.vy * .9 })
-    else if (random(s) < .35) star(s, f.x, f.y)
+  } else if (f.type === 'rock') {
+    // Thiên thạch to vỡ thành hai viên nhỏ.
+    if (f.big) for (const side of [-1, 1]) s.queue.unshift({ at: 0, type: 'rock', big: false, r: 16, hp: Math.max(1, Math.round(f.max / 3)), move: 'fall', x: f.x + side * 12, y: f.y, a: f.a, spin: side * 3, vx: side * 70, vy: f.vy * .9 })
+    else if (random(s) < .35) leg(s, f.x, f.y)
     if (random(s) < .05) gift(s, f.x, f.y)
   } else {
-    star(s, f.x, f.y)
+    leg(s, f.x, f.y)
     // Mỗi đợt chắc chắn có ít nhất một món quà.
     const last = !s.gifted && !s.queue.length && !s.foes.some(o => !o.gone)
     if (last || f.type !== 'chick' && random(s) < .05) gift(s, f.x, f.y)
@@ -337,56 +355,63 @@ export function strike(s, p) {
 
 function fly(s, dt) {
   for (const shot of s.shots) {
-    if (shot.kind === 'note') {
-      const goal = s.foes.filter(f => f.y > 0).sort((a, b) => Math.hypot(a.x - shot.x, a.y - shot.y) - Math.hypot(b.x - shot.x, b.y - shot.y))[0]
-      if (goal) {
-        const v = Math.hypot(shot.vx, shot.vy), now = Math.atan2(shot.vy, shot.vx), want = Math.atan2(goal.y - shot.y, goal.x - shot.x)
-        const a = now + clamp(Math.atan2(Math.sin(want - now), Math.cos(want - now)), -5 * dt, 5 * dt)
-        shot.vx = Math.cos(a) * v; shot.vy = Math.sin(a) * v
-      }
-      if ((shot.age = (shot.age || 0) + dt) > 2.2) shot.gone = true
-    }
     shot.x += shot.vx * dt; shot.y += shot.vy * dt
     if (shot.y < -20 || shot.y > H + 20 || shot.x < -20 || shot.x > W + 20) { shot.gone = true; continue }
+    if (shot.hit) { // Tia xuyên đi tiếp, mỗi con chỉ trúng một lần.
+      for (const o of [...s.foes]) if (!o.gone && o.y > -o.r && !shot.hit.includes(o.id) && near(o, shot, o.r + shot.r)) {
+        shot.hit.push(o.id)
+        s.events.push({ type: 'burst', x: shot.x, y: shot.y, kind: shot.kind })
+        hurt(s, o, shot.dmg, shot.owner)
+      }
+      continue
+    }
     const f = s.foes.find(o => !o.gone && o.y > -o.r && near(o, shot, o.r + shot.r))
     if (!f) continue
     shot.gone = true
-    s.events.push({ type: 'burst', x: shot.x, y: shot.y, kind: shot.kind, r: shot.area })
-    if (shot.area) { for (const o of [...s.foes]) if (o.y > -o.r && near(o, shot, o.r + shot.area)) hurt(s, o, o === f ? shot.dmg : shot.dmg * .6, shot.owner) }
-    else hurt(s, f, shot.dmg, shot.owner)
+    s.events.push({ type: 'burst', x: shot.x, y: shot.y, kind: shot.kind })
+    hurt(s, f, shot.dmg, shot.owner)
   }
   s.shots = s.shots.filter(shot => !shot.gone)
 
-  for (const c of [...s.corn]) {
+  for (const c of [...s.eggs]) {
     c.x += c.vx * dt; c.y += c.vy * dt
     if (c.fuse && (c.fuse -= dt) <= 0) {
       c.gone = true
-      for (let i = 0; i < 5; i++) add(s, s.corn, { kind: 'puff', r: 7, x: c.x, y: c.y, vx: Math.cos(i * 1.2566 + 1.57) * 130, vy: Math.sin(i * 1.2566 + 1.57) * 130 + 40, fuse: 0 })
+      for (let i = 0; i < 5; i++) add(s, s.eggs, { kind: 'bit', r: 7, x: c.x, y: c.y, vx: Math.cos(i * 1.2566 + 1.57) * 130, vy: Math.sin(i * 1.2566 + 1.57) * 130 + 40, fuse: 0 })
       s.events.push({ type: 'pop', x: c.x, y: c.y })
     }
-    if (c.y > H + 15 || c.y < -30 || c.x < -20 || c.x > W + 20) c.gone = true
+    if (c.y > H - 6 || c.y < -30 || c.x < -20 || c.x > W + 20) c.gone = true
   }
   for (const ring of s.rings) {
+    if (ring.fuse > 0) {
+      ring.x += ring.vx * dt; ring.y += ring.vy * dt
+      if ((ring.fuse -= dt) > 0) continue
+      ring.r = 20
+      s.events.push({ type: 'blast', x: ring.x, y: ring.y })
+    }
     ring.r += 760 * dt
-    for (const c of s.corn) if (near(c, ring, ring.r)) c.gone = true
+    for (const c of s.eggs) if (near(c, ring, ring.r)) c.gone = true
     for (const f of [...s.foes]) if (f.y > -f.r && !ring.hit.includes(f.id) && near(f, ring, ring.r + f.r)) { ring.hit.push(f.id); hurt(s, f, 14 + 4 * strengthOf(regionOf(s)), ring.owner) }
     if (ring.r > 760) ring.gone = true
   }
   s.rings = s.rings.filter(ring => !ring.gone)
   for (const d of s.drops) {
-    if (d.kind === 'star') {
-      // Sao giấy bay về phía nón ở gần.
-      const p = s.ships.find(p => p.alive && !p.down && !p.away && near(p, d, 95))
+    if (d.kind === 'leg') {
+      // Đùi gà rơi xuống đáy, nảy vài lần rồi mất. Tàu ở gần thì hút về.
+      const p = s.ships.find(p => p.alive && !p.down && !p.away && near(p, d, 80))
       if (p) { const a = Math.atan2(p.y - d.y, p.x - d.x); d.vx = Math.cos(a) * 380; d.vy = Math.sin(a) * 380 }
-      else { d.vx *= 1 - dt; d.vy += (115 - d.vy) * 2 * dt }
+      else {
+        d.vy = Math.min(300, d.vy + 330 * dt)
+        if (d.y > FLOOR && d.vy > 0 && d.hops < 4) { d.hops++; d.y = FLOOR; d.vy *= -.62 }
+      }
     }
     d.x = clamp(d.x + d.vx * dt, 10, W - 10); d.y += d.vy * dt
     if (d.y > H + 25) d.gone = true
   }
 }
 
-// Bắp hoặc gà chạm vào nón. Trả về vật va phải.
-export const bumped = (s, p) => s.corn.find(c => !c.gone && near(p, c, c.r + 9)) || s.foes.find(f => !f.gone && near(p, f, f.r * .8 + 11))
+// Trứng hoặc gà chạm vào tàu. Trả về vật va phải.
+export const bumped = (s, p) => s.eggs.find(c => !c.gone && near(p, c, c.r + 9)) || s.foes.find(f => !f.gone && near(p, f, f.r * .8 + 11))
 
 function meet(s) {
   for (const p of s.ships) {
@@ -394,11 +419,11 @@ function meet(s) {
     for (const d of s.drops) {
       if (d.gone || !near(p, d, d.r + 24)) continue
       d.gone = true
-      if (d.kind === 'star') {
+      if (d.kind === 'leg') {
         earn(s, 10)
-        const ready = p.drum < DRUM && p.drum + 5 >= DRUM
-        p.drum = Math.min(DRUM, p.drum + 5)
-        s.events.push({ type: ready ? 'ready' : 'star', x: d.x, y: d.y })
+        const full = p.legs + 1 >= LEGS && p.rockets < MAX_ROCKETS
+        if (full) { p.legs = 0; p.rockets++ } else p.legs = Math.min(LEGS - 1, p.legs + 1)
+        s.events.push({ type: full ? 'ready' : 'leg', x: d.x, y: d.y })
         continue
       }
       let text = 'Thêm mạng!'
@@ -417,7 +442,7 @@ function meet(s) {
     else if (thing.type !== 'boss') hurt(s, thing, 4, p.id)
     strike(s, p)
   }
-  for (const list of ['corn', 'drops', 'foes']) s[list] = s[list].filter(o => !o.gone)
+  for (const list of ['eggs', 'drops', 'foes']) s[list] = s[list].filter(o => !o.gone)
 }
 
 export function step(s, inputs, dt = DT) {
@@ -425,7 +450,7 @@ export function step(s, inputs, dt = DT) {
   s.t += dt
   moveShips(s, inputs, dt)
   if (s.phase === 'intro' && (s.clock -= dt) <= 0) spawnWave(s)
-  if (s.phase === 'fight') { s.waveTime += dt; moveFoes(s, dt); tossCorn(s, dt) }
+  if (s.phase === 'fight') { s.waveTime += dt; moveFoes(s, dt); plunge(s, dt); layEggs(s, dt) }
   fly(s, dt)
   meet(s)
   if (s.ships.every(p => !p.alive || p.away)) { s.phase = 'over'; s.events.push({ type: 'over' }); return }
@@ -433,7 +458,7 @@ export function step(s, inputs, dt = DT) {
     s.phase = 'clear'
     s.cleared = s.wave + 1
     s.clock = isBoss(s) ? 3.5 : 1.4
-    s.corn = []
+    s.eggs = []
   } else if (s.phase === 'clear' && (s.clock -= dt) <= 0) {
     if (s.mode === 'campaign' && s.cleared === ALL_WAVES) { s.phase = 'won'; s.events.push({ type: 'won' }); return }
     s.wave++

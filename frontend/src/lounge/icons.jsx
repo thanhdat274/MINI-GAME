@@ -36,10 +36,10 @@ const art = {
   tug: ['#a9dcf7', <g {...line}>
     <path d="M3 22H45" strokeWidth="7"/><path d="M3 22H45" stroke="#c98d4b" strokeWidth="3"/>
     <path d="M20 17h8v11l3 12-7-5-7 5 3-12z" fill="#ff5c7a"/><path d="M9 14v17" stroke="#c92549" strokeWidth="4"/><path d="M39 14v17" stroke="#2367d1" strokeWidth="4"/></g>],
-  chicken: ['#2b2a6b', <g {...line}>
-    <circle cx="37" cy="11" r="6" fill="#ffe9a8"/><path d="M20 12q-4-7 1-6 1-4 4 0 5-2 3 5z" fill="#ff5c7a"/>
-    <path d="M12 26c0-10 5-15 12-15s12 5 12 15-5 14-12 14-12-4-12-14z" fill="#fffdf6"/><path d="M12 25q-7 0-7 7 6 2 9 0M36 25q7 0 7 7-6 2-9 0" fill="#ffda50"/>
-    <path d="M20 24h8l-4 6z" fill="#ffb020"/><circle cx="19" cy="20" r="1.800" fill="#201d35" stroke="none"/><circle cx="29" cy="20" r="1.800" fill="#201d35" stroke="none"/></g>]
+  chicken: ['#1b2160', <g {...line}>
+    <path d="M12 14q-4-8 2-7 3-6 7 0 6-1 3 7z" fill="#f0364b" transform="translate(6 -1)"/>
+    <path d="M12 22c0-7 5-11 12-11s12 4 12 11-5 10-12 10-12-3-12-10z" fill="#fff"/><path d="M12 20q-8-8-9 1 4 5 9 4M36 20q8-8 9 1-4 5-9 4" fill="#fff"/>
+    <path d="M20 23h8l-4 6z" fill="#ffb020"/><circle cx="19" cy="19" r="1.800" fill="#201d35" stroke="none"/><circle cx="29" cy="19" r="1.800" fill="#201d35" stroke="none"/><path d="M24 44v-6M14 43v-5M34 43v-5" stroke="#4fe6ff"/></g>]
 }
 export default function GameIcon({ game }) {
   const [color, shape] = art[game]
