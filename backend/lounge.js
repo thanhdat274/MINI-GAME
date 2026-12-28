@@ -29,7 +29,9 @@ const readers = {
   rebus: { fresh: [30 * SECOND, 30 * SECOND], read: r => { const host = r.players.find(p => p.id === r.host && !p.left); return host && r.phase !== 'over' && { host: host.name,
     count: r.players.filter(p => !p.left).length, capacity: 8, playing: r.phase !== 'lobby', locked: !r.settings.open, people: r.players } } },
   bomb: { fresh: [20 * SECOND, 20 * SECOND], read: r => { const host = r.slots.find(p => p.pid === r.host); return host && { host: host.name, count: r.slots.length,
-    capacity: 4, playing: r.phase === 'play', locked: !r.public, people: r.slots } } }
+    capacity: 4, playing: r.phase === 'play', locked: !r.public, people: r.slots } } },
+  tug: { fresh: [20 * SECOND, 20 * SECOND], read: r => { const host = r.slots.find(p => p.pid === r.host); return host && { host: host.name, count: r.slots.length,
+    capacity: 8, playing: r.phase === 'play', locked: !r.public, people: r.slots } } }
 }
 const WATCHABLE = ['ludo', 'chain']
 

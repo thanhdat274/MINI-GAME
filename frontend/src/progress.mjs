@@ -26,6 +26,7 @@ export const GAMES = {
   snake: { name: 'Rắn săn mồi', icon: '🐍', path: 'ran-san-moi' },
   bomb: { name: 'Đặt bom mê cung', icon: '💣', path: 'dat-bom' },
   rebus: { name: 'Đuổi hình bắt chữ', icon: '🖼️', path: 'duoi-hinh-bat-chu' },
+  tug: { name: 'Kéo co', icon: '🪢', path: 'keo-co' },
   daily: { name: 'Thử thách ngày', icon: '📅', path: 'thu-thach' }
 }
 export const roomLink = (game, code) => `#/${GAMES[game].path}?${game === 'chain' ? 'room' : 'phong'}=${code}`
