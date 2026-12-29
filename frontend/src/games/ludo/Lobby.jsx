@@ -54,7 +54,7 @@ export function Entry({ act, busy, invite = '', options }) {
             {rooms.map(room => (
               <li key={room.code}>
                 <span>
-                  <strong>{room.membersOnly && '🔒 '}{room.name}</strong>
+                  <strong>{room.name}</strong>
                   <small>{room.playing ? 'Đang chơi' : `${room.count}/${room.capacity} người`} · {rulesText(room.options)}</small>
                 </span>
                 {!room.playing && room.count < room.capacity && (
@@ -121,7 +121,6 @@ export function Lobby({ room, act, busy }) {
       <Choice label="Thời gian mỗi lượt" value={settings.limit} disabled={locked} onChange={limit => set({ limit })} options={LIMITS.map(n => [n, `${n} giây`])} />
       <Rules options={settings.options} setOptions={options => set({ options })} bots={slots.some(p => p.bot)} disabled={locked} />
       <Choice label="Ai thấy phòng" value={settings.privateRoom} disabled={locked} onChange={privateRoom => set({ privateRoom })} options={[[true, 'Chỉ người có mã'], [false, 'Công khai']]} />
-      <Choice label="Ai được vào" value={settings.membersOnly} disabled={locked} onChange={membersOnly => set({ membersOnly })} options={[[false, 'Mọi người'], [true, 'Có tài khoản']]} />
 
       {isHost ? (
         <button type="button" className="ludo-start-btn" disabled={busy || slots.length < 2} onClick={() => act('start')}>

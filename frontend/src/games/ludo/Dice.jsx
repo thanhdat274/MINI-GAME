@@ -1,3 +1,4 @@
+import {calmMode} from '../../feedback.mjs'
 import React, { useEffect, useState } from 'react'
 
 // Pip positions on a 3x3 grid, indexed by face value
@@ -15,7 +16,7 @@ export default function Dice({ value, rolling }) {
   const [face, setFace] = useState(value)
 
   useEffect(() => {
-    if (!rolling || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!rolling || calmMode()) return
     const timer = setInterval(() => setFace(f => (f % 6) + 1), 70)
     return () => clearInterval(timer)
   }, [rolling])

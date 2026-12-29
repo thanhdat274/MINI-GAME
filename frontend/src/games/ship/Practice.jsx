@@ -1,4 +1,5 @@
 import React,{useEffect,useState} from 'react'
+import { askUser } from '../../ask'
 import {randomFleet,defaults,report,computerShot,fleets,cellsOf} from './rules.mjs'
 import {read,save} from '../../storage'
 import BackToLibrary from '../../BackToLibrary'
@@ -45,6 +46,6 @@ export default function Practice({player}){
         })}</div>
       </section>
     })}</div>
-    <button onClick={()=>{if(game.winner!=null||confirm('Bắt đầu lại với hạm đội mới?'))set(fresh())}}>Ván mới</button>
+    <button onClick={async ()=>{if(game.winner!=null||await askUser('Bắt đầu lại với hạm đội mới?'))set(fresh())}}>Ván mới</button>
   </main>
 }

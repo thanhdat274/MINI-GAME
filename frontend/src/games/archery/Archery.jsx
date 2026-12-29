@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { CAST, byLevel } from '../../bots.mjs'
 import { finishGame } from '../../results'
 import { read, save } from '../../storage'
@@ -84,14 +85,14 @@ export default function Archery({ player }) {
     if (round.current === run) setShared(next)
   }
   const busy = !match.done && (match.n > 0 || flight)
-  function leave() {
-    if (busy && !window.confirm('Bỏ trận đang chơi để đổi chế độ?')) return
+  async function leave() {
+    if (busy && !await askUser('Bỏ trận đang chơi để đổi chế độ?')) return
     sound.stop()
     setFlight(null)
     setPlaying(false)
     window.scrollTo(0, 0)
   }
-  function again() { if (!busy || window.confirm('Bỏ trận đang chơi và bắt đầu trận mới?')) begin() }
+  async function again() { if (!busy || await askUser('Bỏ trận đang chơi và bắt đầu trận mới?')) begin() }
 
   function fire(shot, mine = true) {
     if (flight) return
@@ -100,11 +101,17 @@ export default function Archery({ player }) {
     if (mode === 'solo') round.current.shots[match.n] = shot
     setFlight({ ...next, shot, by: match.turn, mine })
   }
+  function correction(hit) {
+    if (hit.x === null || hit.score >= 10) return ''
+    const horizontal = Math.abs(hit.x) >= Math.abs(hit.y)
+    const direction = horizontal ? (hit.x > 0 ? 'trái' : 'phải') : (hit.y > 0 ? 'xuống' : 'lên')
+    return ' Chỉnh ' + direction + (hit.score >= 8 ? ' một chút.' : '.')
+  }
   function landed() {
     const { match: next, hit, by, ended } = flight
     setFlight(null)
     setMatch(next)
-    setNews(ended ? endNews(next, ended, names) : hit.x === null ? names[by] + ' hết giờ, mất một mũi.' : `${names[by]}: ${hit.score ? hit.score + ' điểm' : 'trượt bia'}.`)
+    setNews((ended ? endNews(next, ended, names) : hit.x === null ? names[by] + ' hết giờ, mất một mũi.' : `${names[by]}: ${hit.score ? hit.score + ' điểm' : 'trượt bia'}.`) + (by === 0 && !next.done && mode !== 'local' && match.range !== 'move' ? correction(hit) : ''))
     if (mode === 'bot') {
       if (next.done) setSay({ mood: next.winner ? 'win' : 'lose', beat: next.n })
       else if (hit.score >= 10 || hit.score < 5) setSay({ mood: (hit.score >= 10) === Boolean(by) ? 'good' : 'bad', beat: next.n })

@@ -42,7 +42,7 @@ export default function Ranking({mode='room'}) {
           <table>
             <thead><tr><th>Hạng</th><th>Người chơi</th><th>Thắng</th><th>Thua</th><th>Điểm</th></tr></thead>
             <tbody>{rows.map((row,i)=><tr key={i} className={row.mine ? 'mine' : ''}>
-              <td>{row.position}</td><td><Badge points={row.career}/> {row.name}{!!row.guest && ' (khách)'}</td><td>{row.wins}</td><td>{row.losses}</td><td>{row.points}</td>
+              <td>{row.position}</td><td><Badge points={row.career}/> {row.name}</td><td>{row.wins}</td><td>{row.losses}</td><td>{row.points}</td>
             </tr>)}</tbody>
           </table>
         </>}

@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
 import SoundButton from '../../SoundButton'
 import Invite from '../ship/Invite'
 import Field, { Score, Sheet, endNews } from './Field'
 import { RULES, rangeOf, shoot, shooterOf, totalOf } from './rules.mjs'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 
 export const inviteCode = () => (location.pathname + location.search).match(/^\/ban-cung\?phong=(\d{6})$/)?.[1]
 export const hasSeat = () => Boolean(seatOf('archery'))
@@ -35,20 +36,23 @@ export default function Room({ sound, choice, back }) {
   const receive = state => setRoom(old => !old || old.version <= state.version ? state : old)
 
   useEffect(() => {
+    let failures = 0
     if (!seat) return
     let active = true, timer
     async function refresh() {
       if (!sending.current) try {
         const state = await post('archery/state', seat)
+        failures = 0
         if (!active) return
         setOffline(false)
         if (!sending.current) receive(state)
       } catch (err) {
         if (!active) return
         if ([403, 404].includes(err.status)) { forget(); return setError(err.status === 403 ? 'Bạn không còn trong phòng này (bỏ lỡ 3 mũi liền thì mất ghế).' : 'Phòng đã đóng. Bạn có thể tạo hoặc vào phòng khác.') }
+        failures++
         setOffline(true)
       }
-      if (active) timer = later(refresh, POLL)
+      if (active) timer = later(refresh, retryDelay(POLL, failures))
     }
     refresh()
     return () => { active = false; timer?.() }
@@ -122,7 +126,7 @@ export default function Room({ sound, choice, back }) {
 
   async function exit() {
     if (seat) {
-      if (!window.confirm(room && !waiting && !over ? 'Rời phòng giữa trận sẽ bị tính thua. Vẫn rời?' : 'Rời phòng này?')) return
+      if (!await askUser(room && !waiting && !over ? 'Rời phòng giữa trận sẽ bị tính thua. Vẫn rời?' : 'Rời phòng này?')) return
       await act('leave')
       if (hasSeat()) return
     }

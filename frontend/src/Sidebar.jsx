@@ -3,7 +3,6 @@ import { catalog, categories, padImage } from './Home'
 import ThemeToggle from './ThemeToggle'
 
 const icons = {
-  'quan-tri': <path d="M3 3v18h18M7 16v-4m5 4V5m5 11V9"/>,
   'dau-truong': <path d="M4 4l4 1 12 14-2 2L5 8zM20 4l-4 1-4 5M9 13l-6 6 2 2 6-6M14 20l6-6M4 14l6 6"/>,
   'cua-hang': <path d="M4 8h16l1 13H3zM8 10V6a4 4 0 0 1 8 0v4"/>,
   'su-kien': <path d="M4 10h16v11H4zM2 6h20v4H2zM12 6v15M12 6C4 6 6-2 12 6C18-2 20 6 12 6"/>,
@@ -16,7 +15,7 @@ const icons = {
   'dem-hoi': <path d="M3 21 8 8l8 8zM14 7c0-2 1-3 3-3M17 11c2-1 3 0 4 1M12 3v1M20 7h.01"/>
 }
 
-function Body({ links, section = '', page, name, member, onAccount, close }) {
+function Body({ links, section = '', page, name, onSettings, close }) {
   return <div className="side-body">
     <div className="side-head">
       <a href="/" className="side-logo"><img width="40" height="36" alt="" src={padImage}/> Chơi<span>Vui</span></a>
@@ -36,8 +35,8 @@ function Body({ links, section = '', page, name, member, onAccount, close }) {
         </a>)}</nav>
     </div>
     <div className="side-foot">
-      <button type="button" className="side-account" aria-haspopup="dialog" onClick={onAccount}>
-        <b>{name}</b><small>{member ? 'Tài khoản' : 'Đăng nhập'}</small>
+      <button type="button" className="side-account" aria-haspopup="dialog" onClick={onSettings}>
+        <b>{name}</b><small>Cài đặt</small>
       </button>
       <ThemeToggle/>
     </div>

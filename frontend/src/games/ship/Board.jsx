@@ -1,3 +1,4 @@
+import {calmMode} from '../../feedback.mjs'
 import React, { useEffect, useRef, useState } from 'react'
 import { bombArea, cellsOf, crateEnergy, fleets, radarArea } from './rules.mjs'
 import { Boom, Crate, Fire, Guard, Mine, Ship, Splash, kindOf, shipName } from './sprites'
@@ -59,7 +60,7 @@ export default function Board({size,label,report,ships=[],last,shell,impact,onSh
     onShot(cell)
   }
   useEffect(()=>{
-    if (!impact || ['miss','shield'].includes(impact.kind) || matchMedia('(prefers-reduced-motion:reduce)').matches) return
+    if (!impact || ['miss','shield'].includes(impact.kind) || calmMode()) return
     const far = impact.kind==='sunk' ? 7 : 3
     board.current.animate([0,-1,.8,-.6,.4,0].map((x,i)=>({transform:`translate(${x*far}px,${(i%2 ? .5 : -.4)*x*far}px)`})),
       {duration:impact.kind==='sunk' ? 480 : 240})

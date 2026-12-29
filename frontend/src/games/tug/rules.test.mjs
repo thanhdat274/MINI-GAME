@@ -117,3 +117,12 @@ test('Giải làng: đội sau mạnh hơn, người chơi đều tay thắng đ
   assert.deepEqual(cupNext({ step: 1, lost: 0 }, false), { step: 1, lost: 1 })
   assert.ok(foes.every((f, i) => !i || f.perfect > foes[i - 1].perfect))
 })
+
+test('đếm nhịp chuẩn từng bên và đặt lại khi sang hiệp', () => {
+  let game = fresh('local')
+  game = advance(press(game, 0, beatTime(0)), after(0))
+  assert.deepEqual(game.perfects, [1,0])
+  game = advance(press(game, 1, beatTime(1)), after(1))
+  assert.deepEqual(game.perfects, [1,1])
+  assert.deepEqual(nextRound(game).perfects, [0,0])
+})

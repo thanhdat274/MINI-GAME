@@ -1,0 +1,5 @@
+.cv-ask{text-align:center}
+.cv-ask p{margin:4px 0 20px;color:var(--ink);font:700 18px/1.45 Arial,sans-serif;overflow-wrap:anywhere}
+.cv-ask input{text-align:center;font-size:20px;font-weight:700}
+.cv-ask-row{display:flex;gap:10px}
+.cv-ask-row button{flex:1;min-height:48px}

@@ -1,7 +1,7 @@
 // Sảnh chung: phòng đang chờ, trận đang diễn ra, tìm phòng theo mã và gợi ý kết bạn. Chỉ đọc, không lưu gì.
 const plays = require('./plays')
 const who = require('../core/who')
-const { GAMES, RANKED_GAMES, RANK_POINTS, rankOf, seasonOf } = require('../../frontend/src/progress.mjs')
+const { GAMES, RANKED_GAMES, rankOf, seasonOf } = require('../../frontend/src/progress.mjs')
 const SECOND = 1000, MINUTE = 60000, HOUR = 60 * MINUTE, DAY = 24 * HOUR
 const ONLINE = 50 * SECOND, WATCHING = 90 * SECOND, SHOWN = 60, SUGGESTED = 10, SEARCHED = 20
 
@@ -10,6 +10,9 @@ const stay = room => room.slots.filter(p => p && !p.left)
 // Mỗi trò: đọc trạng thái phòng thành cùng một dạng, trả về null khi phòng không nên hiện.
 // `fresh`: phòng im lặng lâu hơn mức này coi như không còn ai, [đang chờ, đang chơi].
 const readers = {
+  typhu: { fresh: [30 * SECOND, 10 * MINUTE], read: r => r.game?.phase !== 'end' && {
+    host:r.players[r.host].name, hostId:r.players[r.host].id, count:r.players.filter(p=>!p.left).length,
+    capacity:r.capacity, playing:!!r.game, locked:!r.public, people:r.players.filter(p=>!p.left&&!p.bot) } },
   prism: { fresh: [30 * SECOND, 60 * SECOND], read: r => r.format === 2 && r.players.length && {
     host: r.players[0].name, count: r.players.length, capacity: r.rules.limit,
     playing: r.phase !== 'lobby', locked: !r.public, people: r.players } },
@@ -29,11 +32,11 @@ const readers = {
   xiangqi: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.over && r.left === false && { host: r.players[0].name, count: r.players.length, capacity: 2,
     playing: r.players.length > 1, locked: !r.open && !r.lobby, people: r.players } },
   ship: { fresh: [MINUTE, MINUTE], read: r => !r.bot && r.phase !== 'done' && { host: r.names[0], count: r.names.length, capacity: 2,
-    playing: r.phase !== 'lobby', locked: r.private, membersOnly: r.members, people: r.players } },
+    playing: r.phase !== 'lobby', locked: r.private, people: r.players } },
   ludo: { fresh: [90 * SECOND, 90 * SECOND], read: r => { const host = stay(r).find(p => !p.bot); return host && r.phase !== 'over' && { host: host.name, hostId: host.id, count: stay(r).length,
-    capacity: r.settings.capacity, playing: r.phase === 'play', locked: r.settings.privateRoom, membersOnly: r.settings.membersOnly, people: r.slots, watchers: r.watchers } } },
+    capacity: r.settings.capacity, playing: r.phase === 'play', locked: r.settings.privateRoom, people: r.slots, watchers: r.watchers } } },
   chain: { fresh: [10 * MINUTE, 2 * MINUTE], read: r => { const host = r.slots[r.host]; return host && !(r.game && r.game.winner !== null) && { host: host.name, hostId: host.id, count: stay(r).length,
-    capacity: r.capacity, playing: Boolean(r.game), locked: r.privateRoom, membersOnly: r.membersOnly, people: r.slots, watchers: r.watchers } } },
+    capacity: r.capacity, playing: Boolean(r.game), locked: r.privateRoom, people: r.slots, watchers: r.watchers } } },
   snake: { fresh: [30 * SECOND, 30 * SECOND], read: r => { const active = (r.players || []).filter(p => p && !p.left); const host = active.find(p => p.seat === r.hostSeat) || active[0]; return host && r.status !== 'ended' && { host: host.name, hostId: host.id, count: active.length,
     capacity: 8, playing: r.status === 'playing', locked: !r.public, people: active } } },
   rebus: { fresh: [30 * SECOND, 30 * SECOND], read: r => { const host = r.players.find(p => p.id === r.host && !p.left); return host && r.phase !== 'over' && { host: host.name, hostId: host.id,
@@ -57,13 +60,15 @@ module.exports = function lounge(db, clock = Date.now) {
   // Trang chủ hỏi liên tục và mỗi câu SQL là một lần gọi mạng khi dùng Turso, nên gộp mọi trò và RP mùa vào một câu.
   // ?1 là giờ hiện tại, ?2 là mốc còn online, ?3 là đầu mùa hiện tại, ?4 là cuối mùa hiện tại.
   const rankedIn = RANKED_GAMES.map(g => `'${g}'`).join(',')
-  const rpExpr = `CASE WHEN res=1 THEN ${RANK_POINTS.win} WHEN res=0 THEN ${RANK_POINTS.draw} ELSE ${RANK_POINTS.loss} END`
-  const live = db.prepare([
+  const { rpExpr } = plays
+  const liveFor = selected => db.prepare([
     `SELECT 'online' AS game,NULL AS code,NULL AS state,count(*) AS updated FROM people WHERE seen>?2`,
     `SELECT 'rp',player,NULL,max(0,sum(${rpExpr})) FROM plays WHERE online AND src IN (${rankedIn}) AND finished>=?3 AND finished<?4 GROUP BY player`,
-    ...lists.map(({ game, fresh, table, field }) =>
+    ...selected.map(({ game, fresh, table, field }) =>
       `SELECT * FROM (SELECT '${game}',code,${field} AS state,updated FROM ${table} WHERE updated>?1-${Math.max(...fresh)} ORDER BY updated DESC LIMIT 100)`)
   ].join(' UNION ALL '))
+  const live=liveFor(lists)
+  const byGame=new Map()
   const place = db.prepare([...lists.map(({ game, table }) => `SELECT '${game}' AS game FROM ${table} WHERE code=?1 AND updated>?2-${HOUR}`),
     ...(tables.has('parties') ? [`SELECT 'party' AS game FROM parties WHERE code=?1 AND updated>?2-${6 * HOUR}`] : [])].join(' UNION ALL '))
   const known = `(SELECT CASE WHEN sender=?1 THEN target ELSE sender END FROM friends WHERE sender=?1 OR target=?1)`
@@ -79,7 +84,9 @@ module.exports = function lounge(db, clock = Date.now) {
 
   function rooms(id, now, match) {
     const s = seasonOf(now)
-    const rows = live.all(now, now - ONLINE, s.start, s.end), online = rows.find(r => r.game === 'online').updated
+    if (match && !byGame.has(match.game)) byGame.set(match.game,liveFor(lists.filter(r=>r.game===match.game)))
+    const query=match ? byGame.get(match.game) : live
+    const rows = query.all(now, now - ONLINE, s.start, s.end), online = rows.find(r => r.game === 'online').updated
     const rpMap = new Map(rows.filter(r => r.game === 'rp').map(r => [r.code, Number(r.updated) || 0]))
     const myRp = rpMap.get(id) || 0
     const found = rows.filter(r => r.game !== 'online' && r.game !== 'rp').flatMap(({ game, code, state, updated }) => {
@@ -90,11 +97,11 @@ module.exports = function lounge(db, clock = Date.now) {
       const hostId = room.hostId || people.find(p => p?.id && !p.left && !p.bot)?.id, hostRp = hostId ? (rpMap.get(hostId) || 0) : 0
       const rpDiff = Math.abs(hostRp - myRp)
       // Phòng riêng chỉ cho biết là có, không lộ mã và tên người chơi.
-      return [{ game, count, capacity, playing, locked, mine, updated, rpDiff, ...(!locked && { code, host, hostTier: rankOf(hostRp), membersOnly: Boolean(room.membersOnly),
+      return [{ game, count, capacity, playing, locked, mine, updated, rpDiff, ...(!locked && { code, host, hostTier: rankOf(hostRp),
         watch: playing && !mine && WATCHABLE.includes(game), viewers: (room.watchers || []).filter(w => now - w.seen < WATCHING).length }) }]
     })
     if(match){
-      const best=found.filter(r=>r.game===match.game && !r.locked && !r.mine && !r.playing && (!r.membersOnly || match.member) && (!match.strict || r.rpDiff<=60))
+      const best=found.filter(r=>r.game===match.game && !r.locked && !r.mine && !r.playing && (!match.strict || r.rpDiff<=60))
         .sort((a,b)=>a.rpDiff-b.rpDiff || a.updated-b.updated)[0]
       return {code:best?.code, rp:myRp, gap:best?.rpDiff}
     }
@@ -123,7 +130,7 @@ module.exports = function lounge(db, clock = Date.now) {
   return (action, body, member, send, guest) => {
     const me = who(body, member, guest), now = clock()
     if (me.error) return send({ error: me.error }, me.status)
-    if (action === 'match' && Object.hasOwn(readers,body.game)) return send(rooms(me.id,now,{game:body.game,strict:body.strict===true,member:!!member}))
+    if (action === 'match' && Object.hasOwn(readers,body.game)) return send(rooms(me.id,now,{game:body.game,strict:body.strict===true}))
     if (action === 'rooms') return send(rooms(me.id, now))
     if (action === 'suggest') return send({ people: suggest(me.id, now) })
     if (action === 'search') {
@@ -133,7 +140,7 @@ module.exports = function lounge(db, clock = Date.now) {
     }
     if (action === 'code') {
       const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : ''
-      const matches = /^(?:[0-9A-Z]{6}|\d{8})$/.test(code) ? place.all(code, now) : []
+      const matches = /^(?:[0-9A-Z]{6}|\d{8})$/.test(code) ? place.all(code, now).filter(r=>!body.game || r.game===body.game) : []
       if (matches.length > 1) return send({ error: 'Mã trùng giữa nhiều trò. Hãy vào từ trang của trò hoặc dùng liên kết mời.' }, 409)
       const game = matches[0]?.game
       return game ? send({ game, code }) : send({ error: 'Không tìm thấy phòng. Kiểm tra lại mã.' }, 404)

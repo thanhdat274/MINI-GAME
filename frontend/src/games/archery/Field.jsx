@@ -1,3 +1,4 @@
+import {calmMode} from '../../feedback.mjs'
 // Sân bắn: cảnh 3D, kéo cung, đồng hồ và chỉ số gió. Dùng chung cho chơi tại chỗ và phòng online.
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { DRAW, MIN_POWER, SECONDS, formOf, label, powerAt, rangeOf, shooterOf, startAim, swayAt, targetAt, windOf } from './rules.mjs'
@@ -55,7 +56,7 @@ export default function Field({ match, flight, can, timed, gears = [], sound, on
 
   useEffect(() => {
     let scene
-    try { scene = createScene(box.current, match.range, { calm: matchMedia('(prefers-reduced-motion: reduce)').matches }) } catch { setBroken(true); return }
+    try { scene = createScene(box.current, match.range, { calm: calmMode() }) } catch { setBroken(true); return }
     world.current = scene
     scene.onFrame = (now, gap) => {
       const { match, can, sound, wind, looks } = live.current, h = hand.current, s = scene.state

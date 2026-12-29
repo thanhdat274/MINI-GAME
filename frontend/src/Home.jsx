@@ -6,7 +6,7 @@ import { read, save } from './storage'
 import logo from './logo'
 import './home.css'
 import Install from './Install'
-import Live, { MissionLink, useHomeProgress } from './site/Live'
+import Live, { MissionLink, NextReward, useHomeProgress } from './site/Live'
 import Lounge from './lounge/Lounge'
 
 export const padImage = 'data:image/svg+xml,' + encodeURIComponent(
@@ -200,6 +200,23 @@ function StarsCover(){
           <rect width="57" height="57" rx="12" fill={fill} stroke="#201d35" strokeWidth="3"/>
           <text x="28" y="41" textAnchor="middle" fill="#201d35" fontSize="36" fontWeight="900">{'2048'[i]}</text>
         </g>)}
+    </g>
+  </svg>
+}
+
+export function TyCover(){
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{background:'#18335c'}}>
+    <circle cx="134" cy="79" r="68" fill="#ffce53"/>
+    <g stroke="#171932" strokeWidth="4" strokeLinejoin="round">
+      {[0,1,2,3,4].map(i=><g key={i} transform={`translate(${i*54-6} ${[87,63,39,58,91][i]})`}>
+        <rect width="54" height="130" fill={['#56cfa3','#ff886f','#fff6cd','#65caff','#bc99ff'][i]}/>
+        <path d="M-5 0L27 -24L59 0Z" fill="#ff6856"/>
+        <path d="M12 17h10m10 0h10M12 32h10m10 0h10M12 47h10m10 0h10"/>
+      </g>)}
+      <g transform="translate(68 86) rotate(-15)"><rect width="64" height="64" rx="13" fill="white"/>
+      {[[16,16],[48,16],[32,32],[16,48],[48,48]].map(([x,y])=><circle key={x+'-'+y} cx={x} cy={y} r="4" fill="#171932"/>)}</g>
+      {[132,123,114].map(y=><rect key={y} x="151" y={y} width="52" height="11" rx="5" fill="#ffca36"/>)}
+      <circle cx="177" cy="96" r="22" fill="#ffdf53"/><path d="M177 82l12 14-12 14-12-14Z" fill="#ff962e"/>
     </g>
   </svg>
 }
@@ -530,6 +547,7 @@ export const catalog = [
   {id:'stars',group:'giai-do',path:'2048',name:'2048',detail:'1 người · Vuốt để gộp số',Cover:StarsCover},
   {id:'memory',group:'giai-do',path:'lat-anh',name:'Lật ảnh',detail:'1–2 người · Trí nhớ · Đấu máy',Cover:Cards},
   {id:'guess',group:'chu',path:'doan-tu',name:'Đoán từ',detail:'1–10 người · Gameshow, đấu máy & Online',Cover:GuessCover},
+  {id:'typhu',group:'co',path:'co-ty-phu',name:'Cờ tỷ phú',detail:'1–10 người · Online · Dọc miền Việt',Cover:TyCover},
   {id:'caro',group:'co',path:'co-caro',name:'Cờ caro',detail:'1–2 người · Chiến thuật',Cover:CaroCover},
   {id:'mandarin',group:'dan-gian',path:'o-an-quan',name:'Ô ăn quan',detail:'1–2 người · Dân gian',Cover:MandarinCover},
   {id:'words',group:'chu',path:'noi-tu',name:'Nối từ',detail:'1–12 người · Anh / Việt',Cover:WordsCover},
@@ -538,7 +556,7 @@ export const catalog = [
   {id:'chess',group:'co',path:'co-vua',name:'Cờ vua',detail:'1–2 người · Bàn 2D và 3D · Đấu máy & Online',Cover:Chess3DCover},
   {id:'xiangqi',group:'co',path:'co-tuong',name:'Cờ tướng',detail:'1–2 người · Đấu máy, đấu online',Cover:XiangqiCover},
   {id:'sudoku',group:'giai-do',path:'sudoku',name:'Sudoku',detail:'1 người · Nhiều mức, ghi chú & gợi ý',Cover:SudokuCover}
-]
+].map(game=>({...game,Cover:React.memo(game.Cover)}))
 
 function Launchpad({player}) {
   const [saved] = useState(() => unfinished(player))
@@ -636,6 +654,7 @@ export default function Home({ player, section, page }) {
       <MissionLink profile={progress.data?.profile}/>
       <a className="event-link" href="/su-kien"><span className="mission-medal">🎁</span>
         <span><b>Sự kiện & điểm danh</b><small>Quà 7 ngày · Cúp cuối tuần</small></span><strong>→</strong></a>
+      <NextReward profile={progress.data?.profile}/>
     </div><Lounge player={player}/></>}
     <div id="library">
       <h2>Kho trò chơi</h2>

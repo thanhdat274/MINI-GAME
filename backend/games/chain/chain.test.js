@@ -2,9 +2,9 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const {DatabaseSync}=require('node:sqlite')
 const chain=require('./chain')
-const {makeLexicon}=require('../../../frontend/src/games/chain/game.mjs')
+const {LETTERS,makeLexicon}=require('../../../frontend/src/games/chain/game.mjs')
 const common=require('../../../frontend/src/games/chain/common.json')
-const dict=makeLexicon(require('node:fs').readFileSync(__dirname+'/../../../frontend/src/games/chain/dictionary.txt','utf8'),common)
+const dict=makeLexicon([...LETTERS].map(letter=>require('node:fs').readFileSync(__dirname+'/../../../frontend/src/games/chain/letters/dictionary-'+letter+'.txt','utf8')).join('\n'),common)
 
 function fixture(capacity) {
   let now=100000
@@ -126,11 +126,10 @@ test('private codes, public discovery, guest restrictions and host settings',()=
   const call=(action,body={},name='Host',expected=200)=>api(action,body,name,(data,status=200)=>{
     assert.equal(status,expected,data.error);return data
   },'visitor')
-  const settings={language:'vi',capacity:12,lives:3,limit:20,privateRoom:true,membersOnly:true}
+  const settings={language:'vi',capacity:12,lives:3,limit:20,privateRoom:true}
   const host=call('create',settings)
   assert.match(host.code,/^[A-Z0-9]{6}$/)
   assert.deepEqual(call('list'),[])
-  call('join',{code:host.code,name:'Guest'},null,403)
   const changed=call('settings',{...host,...settings,privateRoom:false})
   assert.equal(call('list')[0].code,host.code)
   const guest=call('join',{code:host.code.toLowerCase()},'Other')

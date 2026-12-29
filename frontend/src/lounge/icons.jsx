@@ -3,6 +3,7 @@ import React from 'react'
 // Hình 2D nét mềm cho từng trò, khung 48×48.
 const line = { stroke: '#201d35', strokeWidth: 2.4, strokeLinejoin: 'round', strokeLinecap: 'round' }
 const art = {
+  typhu: ['#6bdac2',<g {...line}><path d="M10 22h28v18H10z" fill="#fff4c3"/><path d="M5 22L24 6l19 16z" fill="#ff875f"/><path d="M20 40V28h8v12" fill="#ffc146"/></g>],
   caro: ['#79ddc5', <>
     <path d="M10 12 22 24M22 12 10 24" stroke="#201d35" strokeWidth="7.5" strokeLinecap="round"/><path d="M10 12 22 24M22 12 10 24" stroke="#ff5c7a" strokeWidth="3.6" strokeLinecap="round"/>
     <circle cx="32" cy="31" r="7.5" fill="none" stroke="#201d35" strokeWidth="7.500"/><circle cx="32" cy="31" r="7.5" fill="none" stroke="#fffdf6" strokeWidth="3.6"/></>],

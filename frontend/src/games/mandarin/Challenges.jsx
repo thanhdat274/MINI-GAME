@@ -53,7 +53,7 @@ function Weekly() {
   </>
 }
 
-export function Rewards({ state, equip, status, sync }) {
+export function Rewards({ state, equip }) {
   const [panel, set] = useState('')
   const title = styles.findLast(s => state.stars >= s[2])[3]
   return <section className="oaq-rewards">
@@ -62,7 +62,6 @@ export function Rewards({ state, equip, status, sync }) {
         ['skins', title + ' · Đổi bàn'], ['week', '🏆 Hạng tuần']].map(([id, label]) =>
         <button key={id} aria-expanded={panel === id} onClick={() => set(panel === id ? '' : id)}>{label}</button>)}
     </div>
-    {status && (panel || !status.startsWith("✓")) && <div className="oaq-sync" role="status">{status} <button onClick={sync}>Đồng bộ lại</button></div>}
     {panel && <div className="oaq-panel">
       {panel === 'week' ? <Weekly/> : <>
         <strong>{title} · {state.stars} sao</strong>
@@ -73,7 +72,7 @@ export function Rewards({ state, equip, status, sync }) {
             <span>{label} · {rank}</span>
             <button disabled={cost > state.stars || state.style === id} onClick={() => equip(id)}>
               {cost > state.stars ? cost + ' ★' : state.style === id ? 'Đang dùng' : 'Chọn'}</button></div>)}
-        <small>Nhiệm vụ đổi lúc 0 giờ Việt Nam. {status ? 'Sao, danh hiệu và chuỗi thắng theo tài khoản.' : 'Khách chỉ lưu tiến độ trên trình duyệt này.'}</small>
+        <small>Nhiệm vụ đổi lúc 0 giờ Việt Nam. Tiến độ lưu trên trình duyệt này.</small>
       </>}
     </div>}
   </section>

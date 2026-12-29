@@ -95,13 +95,11 @@ function useRules() {
 }
 
 // Sảnh online: tìm trận, tạo phòng hoặc nhập mã.
-export function OnlineSetup({player,busy,error,act,back}) {
+export function OnlineSetup({busy,error,act,back}) {
   const [rules,setRules] = useRules()
   const [hidden,setHidden] = useState(false)
-  const [members,setMembers] = useState(false)
   const [code,setCode] = useState('')
-  const guest = player.type==='guest'
-  const options = {rules,members,private:hidden}
+  const options = {rules,private:hidden}
   return <section className="ship-panel ship-setup" aria-labelledby="ship-title">
     <div className="ship-panel-title"><div><Ship kind={2}/></div><h1 id="ship-title">Bắn tàu online</h1></div>
     <div className="ship-setup-grid">
@@ -122,8 +120,6 @@ export function OnlineSetup({player,busy,error,act,back}) {
         <div className="ship-rules-title"><h2>Luật khi bạn tạo phòng</h2><span>Vẫn đổi được sau khi tạo phòng</span></div>
         <RuleFields rules={rules} onChange={setRules}/>
         <Toggle label="Phòng riêng tư" value={hidden} onChange={setHidden}/>
-        <Toggle label="Chặn vãng lai" value={members} onChange={setMembers} disabled={guest}/>
-        <p>{guest ? 'Đăng nhập ở góc trên để dùng Chặn vãng lai.' : 'Chặn vãng lai: chỉ người có tài khoản vào được.'}</p>
       </div>
     </div>
     {error && <p role="alert">{error}</p>}

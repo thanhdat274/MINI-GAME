@@ -44,7 +44,7 @@ export default function Ranking({ initial = 'room' }) {
                 {rows.map((row, i) => (
                   <tr key={i} className={row.mine ? 'mine' : ''}>
                     <td>{row.position}</td>
-                    <td><Grade points={row.career} /> {row.name}{!!row.guest && ' (khách)'}</td>
+                    <td><Grade points={row.career} /> {row.name}</td>
                     <td>{row.wins}</td><td>{row.losses}</td><td>{row.kicks}</td><td>{row.points}</td>
                   </tr>
                 ))}

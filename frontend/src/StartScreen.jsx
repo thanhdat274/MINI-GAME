@@ -8,10 +8,12 @@ export default function StartScreen({ path, guide = path, start, label = 'â–¶ Bá
   return <main className={'game-entry' + (children ? ' with-choices' : '')}>
     <div className="entry-cover"><Cover/></div>
     <div className="entry-info">
-      <small>{detail}</small>
-      <h1>{name}</h1>
-      <p>{guides.find(item => item.id === guide).goal}</p>
-      {children}
+      <div className="entry-settings">
+        <small>{detail}</small>
+        <h1>{name}</h1>
+        <p>{guides.find(item => item.id === guide).goal}</p>
+        {children}
+      </div>
       <button className="primary" disabled={disabled} onClick={() => { window.scrollTo(0, 0); start() }}>{label}</button>
     </div>
   </main>

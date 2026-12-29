@@ -1,4 +1,5 @@
 import { goTo } from './navigation.js'
+import { askUser } from './ask'
 // Mở hoặc vào phòng của bất kỳ trò nào từ trang chung. Trang của trò đọc ghế trong sessionStorage rồi tự vào phòng.
 import { GAMES, roomLink } from './progress.mjs'
 import { defaults } from './games/ship/rules.mjs'
@@ -6,6 +7,7 @@ import { DEFAULT_ROOM } from './games/ludo/online.mjs'
 import { getPlayer, post } from './site'
 
 const rooms = {
+  typhu: ['typhu', {}],
   prism: ['prism', {}],
   guess: ['wordshow', { mode: 'bomb' }],
   caro: ['caro', {}],
@@ -14,9 +16,9 @@ const rooms = {
   archery: ['archery', { range: 'r70', rule: 'set' }],
   chess: ['chessRoom', { minutes: 10 }],
   xiangqi: ['xiangqi-room', { minutes: 10 }],
-  ship: ['ship', { rules: defaults, members: false, private: true }],
+  ship: ['ship', { rules: defaults, private: true }],
   ludo: ['ludo-room', { settings: DEFAULT_ROOM }],
-  chain: ['chain-room', { capacity: 8, limit: 20, language: 'vi', mode: 'classic', lives: 2, privateRoom: true, membersOnly: false, speedUp: true }],
+  chain: ['chain-room', { capacity: 8, limit: 20, language: 'vi', mode: 'classic', lives: 2, privateRoom: true, speedUp: true }],
   snake: ['snake-room', { mode: 'endless' }],
   bomb: ['bomb-room', {}],
   rebus: ['rebus-room', { settings: {} }],
@@ -38,9 +40,9 @@ export function seatOf(game) {
 async function free(game, code, quiet) {
   const seat = seatOf(game)
   if (!seat || seat.code === code) return true
-  const state = await post(apiOf(game) + '/state', seat).catch(err => { if (err.status) return null; throw err })
-  if (state && state.phase !== 'end' && !quiet && !window.confirm(`Bạn đang ở một phòng ${GAMES[game].name} khác. Rời phòng đó?`)) return false
-  if (state) await post(apiOf(game) + '/leave', { ...seat, version: state.version }).catch(() => {})
+  const state = await post(apiOf(game) + '/state', seat).catch(err => { if ([403,404,410].includes(err.status)) return null; throw err })
+  if (state && state.phase !== 'end' && !quiet && !await askUser(`Bạn đang ở một phòng ${GAMES[game].name} khác. Rời phòng đó?`)) return false
+  if (state) await post(apiOf(game) + '/leave', { ...seat, version: state.version }).catch(err => { if (![403,404,410].includes(err.status)) throw err })
   sessionStorage.removeItem(keyOf(game))
   return true
 }
@@ -57,8 +59,9 @@ export async function closeRoom(game) {
   await post(apiOf(game) + '/leave', seat).catch(() => {})
 }
 // Người đang giữ ghế trong phòng thì về thẳng trang trò, người mới thì đi qua link mời.
-export async function enterRoom(game, code, quiet) {
+export async function enterRoom(game, code, quiet, inviteId) {
   if (!await free(game, code, quiet)) return
+  if (game==='typhu' && inviteId) return goTo(roomLink(game,code)+'&id='+encodeURIComponent(inviteId))
   if (game === 'guess') return goTo(roomLink(game, code))
   // Link Nối từ chỉ điền sẵn mã, nên ở đây ngồi vào ghế luôn.
   if (game === 'chain' || game === 'prism') {
@@ -73,30 +76,25 @@ export async function enterRoom(game, code, quiet) {
 }
 // Tìm trận: ghép với người đang chờ, chưa có ai thì mở phòng công khai.
 export async function quickRoom(game) {
-  if (game === 'prism' || game === 'guess') {
-    const { waiting } = await post('lounge/rooms')
-    const found = waiting.find(r => r.game === game && !r.locked && !r.mine)
-    if (found) return enterRoom(game, found.code)
+  if (game === 'typhu' || game === 'prism' || game === 'guess') {
     if (!await free(game, null)) return
     const room = await post(apiOf(game) + '/create', { ...rooms[game][1], public: true })
     if (game === 'guess') return enterRoom(game, room.code)
     return sit(game, room)
   }
   if (game === 'snake') {
-    const { waiting } = await post('lounge/rooms')
-    const found = waiting.find(r => r.game === 'snake' && !r.locked && !r.mine)
-    goTo(found ? roomLink('snake', found.code) : '/ran-san-moi')
+    if (!sessionStorage.getItem('snake:seat')) {
+      const {code,seat}=await post('snake/quick',rooms.snake[1])
+      sessionStorage.setItem('snake:seat',JSON.stringify({code,seat}))
+    }
+    goTo('/ran-san-moi')
     return
   }
   if (!await free(game, null)) return
   let room
   if (game === 'chain') {
-    const { waiting } = await post('lounge/rooms')
-    const found = waiting.find(r => r.game === 'chain' && !r.locked && !r.mine && (!r.membersOnly || getPlayer().type === 'user'))
-    // Phòng có thể vừa đầy hoặc vừa bắt đầu, khi đó mở phòng mới.
-    room = found && await post('chain/join', { code: found.code }).catch(err => { if (err.status) return null; throw err })
-    room ||= await post('chain/create', { ...rooms.chain[1], privateRoom: false })
-  } else room = await post(game + '/quick', game === 'ship' ? { rules: defaults, members: false } : rooms[game][1])
+    room = await post('chain/create', { ...rooms.chain[1], privateRoom: false })
+  } else room = await post(game + '/quick', game === 'ship' ? { rules: defaults } : rooms[game][1])
   sit(game, room)
 }
 export async function watchRoom(game, code) {

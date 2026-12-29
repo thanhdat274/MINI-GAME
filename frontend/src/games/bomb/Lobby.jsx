@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
 import Invite from '../ship/Invite'
@@ -112,9 +113,9 @@ function Room({ seat, leave, mode, setMode, sound }) {
 
   const act = (action, body) => { setError(''); return net.current.call(action, body).catch(err => { clock.current.starting = false; setError(errorText(err)) }) }
   function start() { clock.current.starting = true; act('start') }
-  function quit(ask) {
+  async function quit(ask) {
     const g = game.current
-    if (ask && !window.confirm(g?.seat >= 0 ? 'Rời phòng lúc này sẽ tính là thua trận. Vẫn rời?' : 'Rời phòng khi trận đang diễn ra?')) return
+    if (ask && !await askUser(g?.seat >= 0 ? 'Rời phòng lúc này sẽ tính là thua trận. Vẫn rời?' : 'Rời phòng khi trận đang diễn ra?')) return
     post('bomb/leave', seat).catch(() => {})
     leave()
   }

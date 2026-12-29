@@ -1,3 +1,4 @@
+import {calmMode} from '../../feedback.mjs'
 import {pixelRatio} from '../../pixels.mjs'
 import {lightMode} from '../../quality'
 import React, { useEffect, useRef, useState } from 'react'
@@ -12,7 +13,7 @@ const TILE_TOP = 0.1
 const DICE_REST = 0.62
 const TILT = 0.84
 const TOP = 1.5
-const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+const isCalm = () => calmMode()
 
 function gridToWorld(col, row) {
   return { x: col - 7, z: row - 7 }

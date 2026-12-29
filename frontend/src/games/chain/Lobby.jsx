@@ -19,11 +19,11 @@ export const modeInfo={
 }
 
 export function rulesOf(value) {
-  const {language,mode='classic',capacity,limit,lives,privateRoom,membersOnly,speedUp=true}=value
-  return {language,mode,capacity,limit,lives,privateRoom,membersOnly,speedUp}
+  const {language,mode='classic',capacity,limit,lives,privateRoom,speedUp=true}=value
+  return {language,mode,capacity,limit,lives,privateRoom,speedUp}
 }
 
-function Rules({value,change,disabled,guest,min=2}) {
+function Rules({value,change,disabled,min=2}) {
   const mode=value.mode || 'classic'
   const update=(key,v)=>{
     const next={...rulesOf(value),[key]:v}
@@ -41,14 +41,11 @@ function Rules({value,change,disabled,guest,min=2}) {
       onChange={e=>update('speedUp',e.target.checked)}/></label>
     <label>Phòng riêng tư<input type="checkbox" role="switch" checked={value.privateRoom} disabled={disabled}
       onChange={e=>update('privateRoom',e.target.checked)}/></label>
-    <label>Chặn khách vãng lai<input type="checkbox" role="switch" checked={value.membersOnly} disabled={disabled || guest}
-      onChange={e=>update('membersOnly',e.target.checked)}/></label>
-    <p>{value.privateRoom?'Chỉ vào bằng mã hoặc link mời.':'Hiển thị trong danh sách phòng công khai.'}
-      {guest && !disabled && ' Đăng nhập để bật chặn khách.'}</p>
+    <p>{value.privateRoom?'Chỉ vào bằng mã hoặc link mời.':'Hiển thị trong danh sách phòng công khai.'}</p>
   </div>
 }
 
-export function Entry({value,change,busy,guest,act,api,initialCode}) {
+export function Entry({value,change,busy,act,api,initialCode}) {
   const [code,setCode]=useState(initialCode)
   const [list,setList]=useState(null)
   const [searching,setSearching]=useState(false)
@@ -72,11 +69,11 @@ export function Entry({value,change,busy,guest,act,api,initialCode}) {
     </form>
     <button className="find-room" onClick={search} disabled={searching}>{searching?'Đang tìm…':'Tìm phòng công khai'}</button>
     {list!==null && (typeof list==='string'?<p>{list}</p>:list.length===0?<p>Chưa có phòng công khai nào.</p>:
-      list.map(r=><button key={r.code} className="public-room" disabled={busy || guest && r.membersOnly}
+      list.map(r=><button key={r.code} className="public-room" disabled={busy}
         onClick={()=>act(r.playing?'watch':'join',{code:r.code})}>
         <strong>{r.name} · {r.playing?'Đang chơi · 👀 Xem':r.count+'/'+r.capacity}</strong>
         {choices.mode[1].find(([key])=>key===r.mode)?.[1]} · 
-        {r.language==='vi'?'Tiếng Việt':'English'} · {r.limit}s {r.membersOnly?'· Cần đăng nhập':''}
+        {r.language==='vi'?'Tiếng Việt':'English'} · {r.limit}s
       </button>))}
   </div>
   return <div className="room-columns">
@@ -84,7 +81,7 @@ export function Entry({value,change,busy,guest,act,api,initialCode}) {
     <div className="chain-card">
       <small>✦ NỐI TỪ · 2–12 NGƯỜI</small>
       <h2>Tạo phòng</h2>
-      <Rules value={value} change={change} disabled={busy} guest={guest}/>
+      <Rules value={value} change={change} disabled={busy}/>
       <button className="gold-button" disabled={busy} onClick={()=>act('create',value)}>＋ Tạo phòng mới</button>
     </div>
     {!initialCode && access}
@@ -111,7 +108,7 @@ function Invite({code}) {
   </div>
 }
 
-export function Lobby({room,act,busy,guest}) {
+export function Lobby({room,act,busy}) {
   const host=room.host===room.seat
   const count=room.names.length
   const team=room.mode==='team'
@@ -137,7 +134,7 @@ export function Lobby({room,act,busy,guest}) {
     <div className="chain-card">
       <small>{host?'BẠN LÀ CHỦ PHÒNG':'CHỦ PHÒNG CHỌN LUẬT'}</small>
       <h2>Luật phòng</h2>
-      <Rules value={room} min={count} change={settings=>act('settings',settings)} disabled={!host || busy} guest={guest}/>
+      <Rules value={room} min={count} change={settings=>act('settings',settings)} disabled={!host || busy}/>
       {room.seat<0 && <button className="gold-button" disabled={busy || count>=room.capacity} onClick={()=>act('sit')}>{count<room.capacity?'🪑 Vào ghế chơi':'Đang xem · Phòng đủ người'}</button>}
       <p>{room.language==='vi'?'Nối tiếng cuối. Ví dụ học sinh → sinh nhật.':'Nối chữ cái cuối. Ví dụ NOW → WOMEN.'} {room.mode!=='race' && 'Hết giờ hoặc bỏ lượt mất 1 tim.'}
         {room.language==='vi' && room.mode!=='race' && ' ⚔️ Chặt đẹp: sau vòng đầu, ra từ không ai nối được thì người sau mất 1 tim (1 lần/ván).'}</p>

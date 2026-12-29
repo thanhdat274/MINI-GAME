@@ -1,9 +1,7 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { createHash, randomUUID } from 'node:crypto'
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-
-const password = randomUUID() // Mật khẩu thử, sinh mới mỗi lần chạy.
 
 process.env.DB_PATH = ':memory:'
 process.env.TRUST_PROXY = '1'
@@ -24,7 +22,7 @@ test('trang, tệp tĩnh và đường dẫn lạ', async () => {
   assert.match(html, /<div id="root">/)
   assert.equal(page.headers.get('cache-control'), 'no-cache')
   const csp = page.headers.get('content-security-policy')
-  assert.match(csp, /default-src 'self'; script-src 'self' 'sha256-[^']+' https:\/\/accounts\.google\.com\/gsi\/client;/)
+  assert.match(csp, /default-src 'self'; script-src 'self' 'sha256-[^']+'; frame-src 'none';/)
   // Script viết thẳng trong trang chỉ chạy khi CSP có đúng mã của nó, ở cả hai cách triển khai.
   const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
   assert.equal(inline.length, 1)
@@ -38,18 +36,16 @@ test('trang, tệp tĩnh và đường dẫn lạ', async () => {
     assert.equal((await fetch(base + path)).status, 404)
 })
 
-test('cookie có Secure qua HTTPS, phiên còn sau khi đọc lại, chặn thử mật khẩu dồn dập', async () => {
+test('cookie có Secure qua HTTPS, tên đã đổi còn sau khi mở lại trang', async () => {
   const https = { 'X-Forwarded-Proto': 'https', 'X-Forwarded-For': '1.1.1.1, 9.9.9.9' }
   const guest = await fetch(base + '/api/me', { headers: https })
   assert.match(guest.headers.get('set-cookie'), /; Secure$/)
   assert.doesNotMatch((await fetch(base + '/api/me')).headers.get('set-cookie'), /Secure/)
-  const made = await post('register', { name: 'Thử nghiệm', password }, https)
-  assert.equal(made.status, 200)
-  const cookie = made.headers.get('set-cookie').split(';')[0]
-  assert.equal((await (await fetch(base + '/api/me', { headers: { cookie } })).json()).name, 'Thử nghiệm')
-  await post('logout', {}, { cookie })
-  assert.equal((await (await fetch(base + '/api/me', { headers: { cookie } })).json()).name, undefined)
-  for (let i = 0; i < 19; i++) await post('login', { name: 'x' }, { ...https, 'X-Forwarded-For': `${i}.1.1.1, 9.9.9.9` })
-  assert.equal((await post('login', { name: 'x' }, https)).status, 429)
-  assert.equal((await post('login', { name: 'x' }, { ...https, 'X-Forwarded-For': '8.8.8.8' })).status, 400)
+  const cookie = guest.headers.get('set-cookie').split(';')[0]
+  const saved = await post('profile/save', { name: 'Gấu Mây 123', type: 'guest', newName: 'Thử nghiệm', avatar: '3-1', bio: '' }, { ...https, cookie })
+  assert.equal(saved.status, 200)
+  const again = await fetch(base + '/api/me', { headers: { ...https, cookie } })
+  assert.equal((await again.json()).nick, 'Thử nghiệm')
+  assert.equal(again.headers.get('set-cookie').split(';')[0], cookie)
+  for (const path of ['register', 'login', 'google', 'logout', 'password']) assert.equal((await post(path, {}, { cookie })).status, 404)
 })

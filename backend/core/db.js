@@ -172,6 +172,9 @@ module.exports = {
     if (url) return new Remote(url, token)
     // Tệp trên Vercel mất sau mỗi lần nghỉ, thà báo lỗi còn hơn làm mất tài khoản của người chơi.
     if (process.env.VERCEL) throw new Error('Thiếu TURSO_DATABASE_URL và TURSO_AUTH_TOKEN trong phần cài đặt của Vercel.')
-    return new DatabaseSync(process.env.DB_PATH || __dirname + '/../../players.sqlite')
+    const db = new DatabaseSync(process.env.DB_PATH || __dirname + '/../../players.sqlite')
+    // WAL: đọc không phải chờ ghi và mỗi lần ghi nhẹ hơn. Chờ tối đa 3 giây khi tệp đang bận.
+    db.exec('PRAGMA busy_timeout=3000; PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL')
+    return db
   }
 }

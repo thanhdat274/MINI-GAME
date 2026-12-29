@@ -1,4 +1,5 @@
 import { finishGame } from '../../results'
+import { askUser } from '../../ask'
 import React, { useMemo, useState } from 'react'
 import { read, save } from '../../storage'
 import { Answer, Board, Confetti, Picture, Stars, useStage } from './Play'
@@ -46,11 +47,11 @@ export default function Climb({ player, sound, level }) {
     setFresh(id)
     sound.play(pack.every(p => p.id === id || p.id in done) ? 'win' : 'match')
   }
-  function giveUp() {
-    if (window.confirm('Xem đáp án thì câu này được 0 sao. Bạn chắc chứ?')) { finish(0); sound.play('miss') }
+  async function giveUp() {
+    if (await askUser('Xem đáp án thì câu này được 0 sao. Bạn chắc chứ?')) { finish(0); sound.play('miss') }
   }
-  function reset() {
-    if (!window.confirm(`Xóa toàn bộ sao bậc ${levels.find(l => l.id === puzzle.level).name} để chơi lại từ đầu?`)) return
+  async function reset() {
+    if (!await askUser(`Xóa toàn bộ sao bậc ${levels.find(l => l.id === puzzle.level).name} để chơi lại từ đầu?`)) return
     const without = all => Object.fromEntries(Object.entries(all).filter(([key]) => byId.get(key)?.level !== puzzle.level))
     const [d, h] = [without(done), without(helps)]
     setDone(d); setHelps(h)

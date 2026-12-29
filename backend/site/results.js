@@ -8,12 +8,21 @@ function recorder(db) {
     src TEXT NOT NULL, game TEXT NOT NULL, player TEXT NOT NULL, name TEXT NOT NULL,
     res INTEGER NOT NULL CHECK(res IN (-1,0,1)), online INTEGER NOT NULL, finished INTEGER NOT NULL,
     PRIMARY KEY(src,game,player));
-    CREATE INDEX IF NOT EXISTS results_player ON game_results(player,finished)`)
+    CREATE INDEX IF NOT EXISTS results_player ON game_results(player,finished);
+    CREATE TABLE IF NOT EXISTS game_ranks(src TEXT NOT NULL, game TEXT NOT NULL, player TEXT NOT NULL, rp INTEGER NOT NULL, PRIMARY KEY(src,game,player))`)
   const add = db.prepare('INSERT OR IGNORE INTO game_results VALUES(?,?,?,?,?,?,?)')
-  return (src, game, player, res, online, now) => {
+  const addAll = db.prepare(`INSERT OR IGNORE INTO game_results
+    SELECT ?1,?2,json_extract(value,'$[0]'),json_extract(value,'$[1]'),json_extract(value,'$[2]'),?3,?4 FROM json_each(?5)`)
+  const record = (src, game, player, res, online, now) => {
     if (add.run(src, game, player.id, player.name, res, Number(online), now).changes)
       plays(db).rewardStreak(player.id, now)
   }
+  // rows: [mã người chơi, tên, kết quả]. Phòng đông ghi cả bàn trong ba câu.
+  record.all = (src, game, rows, online, now) => {
+    if (addAll.run(src, game, Number(online), now, JSON.stringify(rows)).changes)
+      plays(db).rewardStreaks(rows.map(r => r[0]), now)
+  }
+  return record
 }
 
 module.exports = db => {

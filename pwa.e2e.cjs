@@ -52,7 +52,7 @@ async function until(check, label) {
     assert.deepEqual((await cdp.send('Page.getInstallabilityErrors')).installabilityErrors.filter(e => e.errorId !== 'in-incognito'), [])
 
     const name = 'Thử PWA'
-    assert.equal(await p.evaluate(async body => (await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).status, { name, password: require('node:crypto').randomUUID() }), 200)
+    assert.equal(await p.evaluate(async newName => (await fetch('/api/profile/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Gấu Mây 123', type: 'guest', newName, avatar: '3-1', bio: '' }) })).status, name), 200)
     await p.reload()
     await p.locator('#profile', { hasText: name }).waitFor()
     await p.waitForFunction(() => !!navigator.serviceWorker.controller)
@@ -66,7 +66,7 @@ async function until(check, label) {
       for (const key of await caches.keys()) for (const r of await (await caches.open(key)).keys()) if (r.url.includes('/api/')) return r.url
     }), undefined)
 
-    // Mất mạng: mở những trò chưa từng mở, vẫn đúng tài khoản.
+    // Mất mạng: mở những trò chưa từng mở, vẫn đúng tên.
     await context.setOffline(true)
     await p.goto(base+'/UNO')
     await p.getByRole('button',{name:/Bắt đầu chơi/}).click()
@@ -127,6 +127,6 @@ async function until(check, label) {
     await ios.reload()
     await ios.locator('.home').waitFor()
     assert.equal(await ios.getByText('Thêm vào MH chính').count(), 0)
-    console.log('PWA: cài đặt, ngoại tuyến, tài khoản, bản mới và iPhone đều đạt')
+    console.log('PWA: cài đặt, ngoại tuyến, tên người chơi, bản mới và iPhone đều đạt')
   } finally { await browser.close(); front.close(); front.closeAllConnections(); server.close(); server.closeAllConnections() }
 })().catch(error => { console.error(error); process.exit(1) })

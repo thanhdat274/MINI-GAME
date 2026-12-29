@@ -9,16 +9,6 @@
   width:min(980px,92%);
   max-width:980px;
 }
-.chain-loading{
-  padding:44px 24px;
-  text-align:center;
-  color:var(--ink-muted);
-  font-size:16px;
-  border:2.5px solid var(--border);
-  border-radius:22px;
-  background:var(--surface);
-  box-shadow:0 5px var(--shadow);
-}
 .chain-head{
   display:flex;
   align-items:flex-end;
@@ -343,7 +333,7 @@
 .chain-time i{
   display:block;
   height:100%;
-  transition:width .1s linear,background-color .35s ease;
+  transition:background-color .35s ease;
 }
 
 /* Setup & Active Entry Footer inside Card */

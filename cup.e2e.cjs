@@ -29,8 +29,8 @@ delete process.env.VERCEL
     await p.getByText('Cập nhật',{exact:true}).click()
     await p.getByText('Trao quyền',{exact:true}).waitFor()
     if(process.env.SCREENSHOT) await p.screenshot({fullPage:true,path:process.env.TEMP+'/choivuiQA11101.jpg'})
-    p.once('dialog',d=>d.accept())
     await p.getByText('Trao quyền',{exact:true}).click()
+    await p.locator('.cv-ask .primary').click()
     await p.getByText('Trao quyền',{exact:true}).waitFor({state:'hidden'})
     for(const [index,title] of ['Cờ vua','Cờ tướng','UNO'].entries()){
       await p.goto(base+'/dau-truong')

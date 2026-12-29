@@ -1,6 +1,6 @@
 const {randomInt,randomUUID} = require('node:crypto')
 const {readFileSync} = require('node:fs')
-const {makeLexicon,createMatch,advance,validate,pick,botWord,turnLimit,reroll,nextSeat,passTurn,survivor,englishRules,NOT_FOUND} = require('../../../frontend/src/games/chain/game.mjs')
+const {LETTERS,makeLexicon,createMatch,advance,validate,pick,botWord,turnLimit,reroll,nextSeat,passTurn,survivor,englishRules,NOT_FOUND} = require('../../../frontend/src/games/chain/game.mjs')
 const {createRace,answerRace,answered,roundDone,endRound} = require('../../../frontend/src/games/chain/race.mjs')
 const {dictionary,check,choose,normalize,matchRules}=require('../../../frontend/src/games/words/rules.mjs')
 const common = require('../../../frontend/src/games/chain/common.json')
@@ -9,12 +9,12 @@ let vi
 let vietnamese
 let english
 const emotes = ['😂','😱','🔥','👏','😭','🤔']
-const defaults={language:'en',mode:'classic',lives:2,privateRoom:true,membersOnly:false,speedUp:true}
+const defaults={language:'en',mode:'classic',lives:2,privateRoom:true,speedUp:true}
 function validSettings(s) {
   return [2,3,4,6,8,12].includes(s.capacity) && ['classic','team','race','coop'].includes(s.mode) &&
     (s.mode!=='team' || (s.capacity>=4 && s.capacity%2===0)) && [10,15,20,30,60].includes(s.limit) &&
     [1,2,3].includes(s.lives) && ['vi','en'].includes(s.language) &&
-    typeof s.privateRoom==='boolean' && typeof s.membersOnly==='boolean' &&
+    typeof s.privateRoom==='boolean' &&
     typeof s.speedUp==='boolean'
 }
 const botNames=['Mít','Bắp','Kem','Cốm','Mây','Bơ','Dâu','Cam','Nấm','Đậu','Mơ']
@@ -120,7 +120,7 @@ function snapshot(room,seat,now,token=room.slots[seat].token) {
   const {code,host,capacity,limit,version,deadline,game,slots} = room
   const effectiveLimit = room.speedUp ? turnLimit(limit, game?.chainStreak || 0) : limit
   return {code,host,capacity,limit,turnLimit:effectiveLimit,version,seat,turnId:room.turnId,token,mode:room.mode,hint:room.hints?.[seat] || '',...social(room,now),ranked:!!room.round,
-    language:room.language,lives:room.lives,privateRoom:room.privateRoom,membersOnly:room.membersOnly,speedUp:room.speedUp,
+    language:room.language,lives:room.lives,privateRoom:room.privateRoom,speedUp:room.speedUp,
     bots:slots.map(p=>!!p?.bot),
     names:slots.map(p=>p?.name || null),remaining:Math.max(0,deadline-now),
     game:publicGame(game,seat)}
@@ -149,7 +149,7 @@ module.exports = function chainRooms(db,clock=Date.now) {
     const now=clock(), cutoff=now-3600000
     const error = (message,status=409)=>[{error:message},status]
     if (['create','join','watch','finish','report'].includes(action) && body.type && body.type!==(member?'user':'guest'))
-      return error('Phiên đã thay đổi. Hãy đăng nhập lại.')
+      return error('Phiên đã thay đổi. Hãy tải lại trang.')
     if (action==='finish') {
       const name=body.nick || member || (typeof body.name==='string' && body.name.trim())
       if (!name || name.length>20) return error('Tên không hợp lệ.',400)
@@ -168,12 +168,12 @@ module.exports = function chainRooms(db,clock=Date.now) {
     if (action==='list') return [discover.all(cutoff).map(row=>{
       const r=JSON.parse(row.state)
       return {code:r.code,name:r.slots[r.host].name,capacity:r.capacity,limit:r.limit,
-        language:r.language,mode:r.mode || 'classic',count:r.slots.filter(Boolean).length,membersOnly:r.membersOnly,playing:!!r.game}
+        language:r.language,mode:r.mode || 'classic',count:r.slots.filter(Boolean).length,playing:!!r.game}
     })]
     let {code,token,capacity,limit}=body
     if(typeof code==='string') code=code.trim().toUpperCase()
-    const {language,mode,lives,privateRoom,membersOnly,speedUp}={...defaults,...body}
-    const settings={capacity,limit,language,mode,lives,privateRoom,membersOnly,speedUp}
+    const {language,mode,lives,privateRoom,speedUp}={...defaults,...body}
+    const settings={capacity,limit,language,mode,lives,privateRoom,speedUp}
     let room, updated=now
     if (action==='create') {
       if (!validSettings(settings)) return error('Luật phòng không hợp lệ.',400)
@@ -194,7 +194,6 @@ module.exports = function chainRooms(db,clock=Date.now) {
       put.run(code,JSON.stringify(room,(key,value)=>value instanceof Set?[...value]:value),time)
     }
     if (action==='watch') {
-      if (room.membersOnly && !member) return error('Phòng này chỉ dành cho tài khoản đã đăng nhập.',403)
       const name=body.nick || member || (typeof body.name==='string' && body.name.trim())
       if (!name || name.length>20) return error('Tên người chơi không hợp lệ.',400)
       room.watchers=room.watchers.filter(w=>now-w.seen<30000)
@@ -206,7 +205,6 @@ module.exports = function chainRooms(db,clock=Date.now) {
       return [snapshot(room,-1,now,token)]
     }
     if (action==='create' || action==='join') {
-      if (room.membersOnly && !member) return error('Phòng này chỉ dành cho tài khoản đã đăng nhập.',403)
       const name=body.nick || member || (typeof body.name==='string' && body.name.trim())
       if (!name || name.length>20) return error('Tên người chơi không hợp lệ.',400)
       if (room.game) return error('Phòng đang chơi. Bấm “Xem” để vào xem trước.')
@@ -270,8 +268,6 @@ module.exports = function chainRooms(db,clock=Date.now) {
         if (seat!==room.host || room.game) return error('Chỉ chủ phòng được sửa trong phòng chờ.',403)
         if (action==='settings') {
           if (!validSettings(settings) || capacity<room.slots.length) return error('Số ghế không thể ít hơn số người trong phòng.',400)
-          if (membersOnly && room.slots.some(p=>!p.bot && !p.id?.startsWith('user:')))
-            return error('Phòng còn khách chưa đăng nhập.')
           Object.assign(room,settings)
         } else if (action==='shuffle') {
           const owner=room.slots[room.host]
@@ -352,7 +348,7 @@ module.exports = function chainRooms(db,clock=Date.now) {
   return (action,body,member,send,guest)=>{
     const id=member?'user:'+member:'guest:'+guest
     if (action==='ranking') return scores.ranking(body.language,body.mode,id,send)
-    lexicon ||= makeLexicon(readFileSync(__dirname+'/../../../frontend/src/games/chain/dictionary.txt','utf8'),common)
+    lexicon ||= makeLexicon([...LETTERS].map(letter=>readFileSync(__dirname+'/../../../frontend/src/games/chain/letters/dictionary-'+letter+'.txt','utf8')).join('\n'),common)
     vi ||= dictionary(readFileSync(__dirname+'/../../../frontend/src/games/words/words.txt','utf8'))
     vietnamese ||= matchRules(vi)
     english ||= englishRules(lexicon)

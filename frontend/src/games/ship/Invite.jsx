@@ -17,11 +17,11 @@ async function copy(text) {
   if (!done) throw new Error('copy failed')
 }
 
-const gameOf = path => path==='dem-hoi' ? 'party' : path==='ban-tau' ? 'ship' : path==='co-caro' ? 'caro' : path==='dat-bom' ? 'bomb' : path==='o-an-quan' ? 'mandarin' : path==='ban-bi' ? 'marbles' : path==='ban-cung' ? 'archery' : path==='co-tuong' ? 'xiangqi' : path==='keo-co' ? 'tug' : path==='ban-ga' ? 'chicken' : path==='duoi-hinh-bat-chu' ? 'rebus' : path.startsWith('co-vua') ? 'chess' : 'ludo'
+const gameOf = path => path==='co-ty-phu' ? 'typhu' : path==='dem-hoi' ? 'party' : path==='ban-tau' ? 'ship' : path==='co-caro' ? 'caro' : path==='dat-bom' ? 'bomb' : path==='o-an-quan' ? 'mandarin' : path==='ban-bi' ? 'marbles' : path==='ban-cung' ? 'archery' : path==='co-tuong' ? 'xiangqi' : path==='keo-co' ? 'tug' : path==='ban-ga' ? 'chicken' : path==='duoi-hinh-bat-chu' ? 'rebus' : path.startsWith('co-vua') ? 'chess' : 'ludo'
 
-export default function Invite({code,path='ban-tau'}) {
+export default function Invite({code,path='ban-tau',invite}) {
   const [copied,setCopied] = useState('')
-  const link = linkTo(path,code), grid = qr(link)
+  const link = linkTo(path,code)+(invite?'&id='+encodeURIComponent(invite):''), grid = qr(link)
   const local = ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
   const button = (key,text,label) => <button onClick={()=>copy(text).then(()=>setCopied(key),()=>setCopied('failed'))}>
     {copied===key ? 'Đã chép' : label}</button>

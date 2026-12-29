@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 import Invite from '../ship/Invite'
 import Board from './Board'
 import { simulateShot, winner } from './rules.mjs'
@@ -67,12 +67,14 @@ export default function Room({ sound, skin, quick }) {
 
   // Đồng bộ trạng thái phòng
   useEffect(() => {
+    let failures = 0
     if (!seat) return
     let active = true, timer
     async function refresh() {
       if (!sending.current) {
         try {
           const state = await post('marbles/state', seat)
+          failures = 0
           if (!active) return
           setOffline(false)
           if (!sending.current) receive(state)
@@ -82,11 +84,12 @@ export default function Room({ sound, skin, quick }) {
             forget()
             return setError('Phòng đã đóng. Bạn có thể tạo hoặc vào phòng khác.')
           }
+          failures++
           setOffline(true)
         }
         setNow(Date.now())
       }
-      if (active) timer = later(refresh, POLL)
+      if (active) timer = later(refresh, retryDelay(POLL, failures))
     }
     refresh()
     return () => { active = false; timer?.() }

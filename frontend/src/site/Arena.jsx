@@ -1,4 +1,5 @@
 import React,{useEffect,useState,useRef} from 'react'
+import { askUser } from '../ask'
 import {post,errorText,getPlayer} from '../site'
 import {titles,Cards,Pieces} from './CupBoards'
 import './arena.css'
@@ -112,12 +113,12 @@ export default function Arena(){
           {guild.players.map(p=><div className="arena-row" key={p.slot}>
             <b>{!!p.leader&&'👑 '}{p.name}{p.mine?' (bạn)':''} · {p.games} lượt</b>
             {admin&&!p.mine&&<>
-              <button disabled={busy} onClick={()=>confirm('Chuyển quyền bang chủ cho '+p.name+'?')&&run('transfer',{slot:p.slot})}>Trao quyền</button>
-              <button disabled={busy} onClick={()=>confirm('Loại '+p.name+' và chặn gia nhập lại?')&&run('kick',{slot:p.slot})}>Loại</button>
+              <button disabled={busy} onClick={async ()=>await askUser('Chuyển quyền bang chủ cho '+p.name+'?')&&run('transfer',{slot:p.slot})}>Trao quyền</button>
+              <button disabled={busy} onClick={async ()=>await askUser('Loại '+p.name+' và chặn gia nhập lại?')&&run('kick',{slot:p.slot})}>Loại</button>
             </>}
           </div>)}
           <div className="arena-row"><button disabled={busy} onClick={()=>run('guild')}>Cập nhật</button>
-          <button disabled={busy} onClick={()=>confirm('Rời bang và ngừng đóng góp lượt cho bang này?')&&run('quit')}>Rời bang</button></div></>}
+          <button disabled={busy} onClick={async ()=>await askUser('Rời bang và ngừng đóng góp lượt cho bang này?')&&run('quit')}>Rời bang</button></div></>}
       </section>
       <section className="site-card club-top"><h2>🏅 Bảng xếp hạng bang tuần này</h2>
         <p>Xếp theo lượt đóng góp, sau đó theo số người góp lượt. Tuần mới bắt đầu lúc 0 giờ thứ Hai, giờ Việt Nam.</p>

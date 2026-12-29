@@ -27,7 +27,7 @@ export default function Blitz({ player, sound, playing }) {
     const timer = setInterval(() => {
       const now = performance.now(), passed = now - last
       last = now
-      setRun(r => r.status !== 'play' ? r : { ...r, left: Math.max(0, r.left - passed), status: r.left > passed ? 'play' : 'over' })
+      if (!document.querySelector('.cv-ask')) setRun(r => r.status !== 'play' ? r : { ...r, left: Math.max(0, r.left - passed), status: r.left > passed ? 'play' : 'over' })
     }, 200)
     const hide = () => { if (document.hidden) setRun(r => r.status === 'play' ? { ...r, status: 'pause' } : r) }
     document.addEventListener('visibilitychange', hide)

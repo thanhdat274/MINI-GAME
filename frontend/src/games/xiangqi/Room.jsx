@@ -7,7 +7,7 @@ import { xiangqiRequest as request } from './api'
 import Table, { REASONS, moveSounds } from './Table'
 import Ranking from './Ranking'
 import { RED, BLACK, createGame, current, play } from './rules.mjs'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 
 const MINUTES = [[5, '5 phút', '+3 giây mỗi nước'], [10, '10 phút', '+5 giây mỗi nước'], [20, '20 phút', '+10 giây mỗi nước']]
 const seatKey = player => JSON.stringify(['xiangqi-room', player.type, player.name])
@@ -64,12 +64,14 @@ export default function Room({ player, sound, face, faceButton }) {
   }
 
   useEffect(() => {
+    let failures = 0
     if (!seat) return
     let active = true, timer
     async function refresh() {
       if (!inFlight.current) {
         try {
           const state = await request('state', seat)
+          failures = 0
           if (!active) return
           setOffline(false)
           receive(state)
@@ -80,10 +82,11 @@ export default function Room({ player, sound, face, faceButton }) {
             setError('Phòng đã đóng. Bạn có thể tạo hoặc vào phòng khác.')
             return
           }
+          failures++
           setOffline(true)
         }
       }
-      if (active) timer = later(refresh, 850)
+      if (active) timer = later(refresh, retryDelay(850, failures))
     }
     refresh()
     return () => { active = false; timer?.() }

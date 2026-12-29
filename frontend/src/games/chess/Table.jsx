@@ -114,6 +114,7 @@ export default function Table({ game, over, view, setView, flipped, active, hint
       <aside className="chess-panel">
         <div className={'chess-status' + (over ? ' over' : checked ? ' danger' : '')} role="status">
           <strong>{checked && !over && 'Chiếu! '}{status}</strong>
+          {active && selected>=0 && <small>{targets.length ? targets.length+' ô có thể đi · '+targets.filter(to=>pos.board[to] || (to===pos.ep && Math.abs(pos.board[selected])===P)).length+' ô bắt quân' : 'Quân này chưa có nước hợp lệ'}</small>}
           {detail && <p>{detail}</p>}
         </div>
         {lead}

@@ -191,9 +191,9 @@ module.exports = function createShips(db, clock = Date.now) {
   }
 
   function view(room,seat,now) {
-    const {code,rules,private:hidden,members,names,phase,version,round,turn,missed,winner,reason,again,left,bot} = room
+    const {code,rules,private:hidden,names,phase,version,round,turn,missed,winner,reason,again,left,bot} = room
     const looks = [0,1].map(s=>room.looks?.[s] || null)
-    const result = {code,seat,rules,private:hidden,members,names,looks,phase,version,round,bot,level:room.level,campaign:room.campaign || 0,
+    const result = {code,seat,rules,private:hidden,names,looks,phase,version,round,bot,level:room.level,campaign:room.campaign || 0,
       remaining:room.until ? Math.max(0,room.until-now) : null}
     if (phase==='lobby') return result
     const foe = room.boards[1-seat], score = room.score || [0,0], best = champion(room), skill = rules.mode==='skill'
@@ -222,7 +222,7 @@ module.exports = function createShips(db, clock = Date.now) {
       gain:room.gains?.[seat] || null,left:left!==null,ranked:!!ranked(room),away:!bot && now-room.seen[1-seat]>awayAfter}
   }
 
-  function run(action,body,player,isMember,now) {
+  function run(action,body,player,now) {
     const fail = (error,status=409) => [{error},status]
     const enter = room => {
       const token = randomUUID()
@@ -245,18 +245,16 @@ module.exports = function createShips(db, clock = Date.now) {
         const room = read(body.code,now)
         if (!room) return fail('Không tìm thấy phòng. Kiểm tra lại mã.',404)
         if (room.phase!=='lobby') return fail('Phòng đã đủ hai người.')
-        if (room.members && !isMember) return fail('Phòng này chỉ nhận người chơi có tài khoản.')
         return enter(room)
       }
       const {stage} = body, solo = action==='campaign'
       if (solo && (!Number.isInteger(stage) || !stages[stage-1] || (stage>1 && !scores.campaign(player.id).some(s=>s.stage===stage-1))))
         return fail('Bạn chưa mở màn này.')
-      const rules = solo ? stageRules(stage) : cleanRules(body.rules), members = !solo && body.members===true
+      const rules = solo ? stageRules(stage) : cleanRules(body.rules)
       if (!rules) return fail('Luật chơi không hợp lệ.',400)
-      if (members && !isMember) return fail('Hãy đăng nhập để tạo phòng chặn vãng lai.')
       if (action==='quick') {
         const open = waiting.all(now-awayAfter).map(row=>JSON.parse(row.state)).filter(room=>
-          room.players[0].id!==player.id && (room.rules.mode || 'classic')===rules.mode && (!room.members || isMember) && (!members || room.players[0].id.startsWith('user:')))
+          room.players[0].id!==player.id && (room.rules.mode || 'classic')===rules.mode)
         const same = open.find(room=>JSON.stringify(room.rules)===JSON.stringify(rules))
         if (open.length) return enter(same || open[0])
       }
@@ -264,7 +262,7 @@ module.exports = function createShips(db, clock = Date.now) {
       if (count.get().n>=1000) return fail('Máy chủ đang đầy phòng.')
       let code
       do { code = String(randomInt(100000,1000000)) } while (read(code,now))
-      return enter({code,rules,members,private:action==='create' && body.private===true,phase:'lobby',until:0,version:0,
+      return enter({code,rules,private:action==='create' && body.private===true,phase:'lobby',until:0,version:0,
         players:[],names:[],tokens:[],seen:[],left:null,bot:solo,botAt:0,again:[],
         score:[0,0],...(solo && {campaign:stage,level:stages[stage-1].level})})
     }
@@ -365,7 +363,7 @@ module.exports = function createShips(db, clock = Date.now) {
     db.exec('BEGIN IMMEDIATE')
     let result
     try {
-      result = run(action,body,player,!!member,clock())
+      result = run(action,body,player,clock())
       db.exec('COMMIT')
     } catch (error) {
       db.exec('ROLLBACK')

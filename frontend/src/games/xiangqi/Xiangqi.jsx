@@ -1,4 +1,5 @@
 import {botTurn} from '../botTurn.mjs'
+import { askUser } from '../../ask'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { launch } from '../../returnPlay'
 import { finishGame, gameId } from '../../results'
@@ -85,8 +86,8 @@ function Local({ match, first, storeKey, player, sound, face, faceButton, playin
     setHinting(true)
     cancelHint.current = think(game, 'hard', move => { setHint(move); setHinting(false) })
   }
-  function askDraw() {
-    if (!bot) { if (window.confirm('Cả hai bên cùng đồng ý hòa?')) update({ ...game, agreed: true }); return }
+  async function askDraw() {
+    if (!bot) { if (await askUser('Cả hai bên cùng đồng ý hòa?')) update({ ...game, agreed: true }); return }
     if (acceptsDraw(game, -match.side)) return update({ ...game, agreed: true })
     clear()
     setNote(game.moves.length < 40 ? `${foe.name} chưa muốn hòa sớm vậy. Hãy đi thêm vài nước.` : `${foe.name} đang có lợi nên không nhận hòa.`)
@@ -118,7 +119,7 @@ function Local({ match, first, storeKey, player, sound, face, faceButton, playin
     <button type="button" onClick={() => setFlipped(!flipped)}>Xoay bàn</button>
     {faceButton}
     <SoundButton sound={sound}/>
-    {!over && <button type="button" disabled={!game.moves.length} onClick={() => { if (window.confirm('Bỏ ván đang chơi để bắt đầu ván mới?')) restart() }}>↻ Ván mới</button>}
+    {!over && <button type="button" disabled={!game.moves.length} onClick={async () => { if (await askUser('Bỏ ván đang chơi để bắt đầu ván mới?')) restart() }}>↻ Ván mới</button>}
   </Table>
 }
 
@@ -170,11 +171,11 @@ export default function Xiangqi({ player }) {
     setPuzzle(index)
     setReady({ match: { mode: 'puzzle' }, key: setup.length + '-' + index + '-' + Date.now() })
   }
-  function leave() {
+  async function leave() {
     const question = online ? hasSeat(player) && 'Bạn vẫn giữ chỗ trong phòng và đối thủ sẽ phải chờ. Ra ngoài chọn chế độ khác?'
       : playing.current && ready.match.mode === 'puzzle' ? 'Bỏ thế đang giải để ra ngoài chọn lại?'
       : playing.current && 'Dừng ván đang chơi để chọn chế độ khác? Ván được lưu để chơi tiếp.'
-    if (question && !window.confirm(question)) return
+    if (question && !await askUser(question)) return
     playing.current = false
     setOnline(false)
     setReady(null)

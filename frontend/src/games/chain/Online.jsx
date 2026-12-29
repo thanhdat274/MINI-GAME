@@ -1,11 +1,16 @@
+import {useLexicon} from './useLexicon'
+import {lettersFor} from './game.mjs'
+import { askUser } from '../../ask'
 import React,{useState,useEffect,useEffectEvent,useRef} from 'react'
 import {isWinner,canChop} from './game.mjs'
+import TimeBar from '../../TimeBar'
+import { useCountdown } from '../../useCountdown'
 import {Avatar,tint,Tiles,Message,ReportWord} from './Widgets'
 import SoundButton from '../../SoundButton'
 import './online.css'
 import Ranking from './Ranking'
 import {Entry,Lobby} from './Lobby'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 import './room-theme.css'
 
 const seatKey = player=>JSON.stringify(['chain-room',player.type,player.name])
@@ -30,23 +35,23 @@ function standings(game,labels) {
   return rows.sort((a,b)=>b.won-a.won || (game.mode==='race' ? b.points-a.points : 0))
 }
 
-export default function Online({player,sound,lexicon,exit,initialCount,initialLimit,invite='',language='en'}) {
+export default function Online({player,sound,exit,initialCount,initialLimit,invite='',language='en'}) {
   const [auth,setAuth]=useState(()=>storedSeat(player))
   const [room,setRoom]=useState(null)
-  const [settings,setSettings]=useState({capacity:initialCount,limit:initialLimit,lives:2,language,mode:'classic',privateRoom:true,membersOnly:false,speedUp:true})
+  const [settings,setSettings]=useState({capacity:initialCount,limit:initialLimit,lives:2,language,mode:'classic',privateRoom:true,speedUp:true})
   const [busy,setBusy]=useState(false)
   const [offline,setOffline]=useState(false)
   const [error,setError]=useState('')
   const [missing,setMissing]=useState('')
   const [draft,setDraft]=useState('')
-  const [ms,setMs]=useState(0)
+  const [clock,setClock]=useState({ms:0,end:0})
   const latest=useRef(null)
   const sending=useRef(false)
-  const deadline=useRef(0)
   const feed=useRef(null)
   const field=useRef(null)
   const game=room?.game
   const vi=room?.language==='vi'
+  const {lexicon}=useLexicon(vi ? '' : lettersFor(game))
   const prompt=game && (vi?game.word.split(' ')[1]:game.word.at(-1))
   const active=game?.winner===null
   const race=game?.mode==='race'
@@ -82,13 +87,17 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
     }
     if (data.game?.turn!==previous?.game?.turn || data.game?.number!==previous?.game?.number) setDraft('')
     latest.current=data
-    deadline.current=performance.now()+data.remaining
-    setMs(data.remaining)
+    tick(data.remaining)
     setRoom(data)
     if (data.turnId!==previous?.turnId) {
       setError('')
       setMissing('')
     }
+  }
+  // Lệch ít do mạng thì giữ đồng hồ đang chạy, khỏi vẽ lại cả phòng mỗi lần hỏi máy chủ.
+  function tick(remaining) {
+    const end=performance.now()+remaining
+    setClock(old=>Math.abs(end-old.end)<250?old:{ms:remaining,end})
   }
   const receive=useEffectEvent(data=>apply(data))
   const refresh=useEffectEvent(({emotes,watchers})=>setRoom(old=>{
@@ -98,21 +107,23 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
 
   useEffect(()=>{
     if (!auth) return
-    let running=true,timer
+    let running=true,timer,failures=0
     async function poll() {
       const version=latest.current?.version
       if (!sending.current) {
         try {
           const data=await api('state',{...auth,version})
           if (!running) return
+          failures=0
           setOffline(false)
           if (!data.unchanged) receive(data)
           else if (version===latest.current?.version) {
-            deadline.current=performance.now()+data.remaining
+            tick(data.remaining)
             refresh(data)
           }
         } catch(err) {
           if (!running) return
+          failures++
           if ([403,404].includes(err.status)) {
             remember(null)
             setError(err.message)
@@ -121,17 +132,13 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
           setOffline(true)
         }
       }
-      if (running) timer=later(poll,550)
+      if (running) timer=later(poll,retryDelay(550,failures))
     }
     poll()
     return ()=>{running=false;timer?.()}
   },[auth])
 
-  useEffect(()=>{
-    if (!active) return
-    const timer=setInterval(()=>setMs(Math.max(0,deadline.current-performance.now())),100)
-    return ()=>clearInterval(timer)
-  },[active])
+  const seconds=useCountdown(active?clock.ms:null,clock) ?? 0
 
   useEffect(()=>{
     if (mine) field.current?.focus({preventScroll:true})
@@ -180,7 +187,7 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
       </div>
       <div className="chain-head-actions">
         <SoundButton sound={sound}/>
-        {auth ? <button type="button" disabled={busy} onClick={()=>{if (!active || watching || window.confirm('Rời phòng sẽ bỏ cuộc trong ván này.')) act('leave')}}>{watching?'Thôi xem':'Rời phòng'}</button> :
+        {auth ? <button type="button" disabled={busy} onClick={async ()=>{if (!active || watching || await askUser('Rời phòng sẽ bỏ cuộc trong ván này.')) act('leave')}}>{watching?'Thôi xem':'Rời phòng'}</button> :
           <button type="button" disabled={busy} className="mode-switch" onClick={exit}>⚙ Đổi chế độ</button>}
       </div>
     </div>
@@ -188,8 +195,8 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
       {notice && <p role="alert">{notice}</p>}
       {!room ? auth ? <div className="chain-card"><p>Đang kết nối lại…</p>
         <button onClick={()=>remember(null)}>Quay lại chọn phòng</button></div> :
-        <Entry value={settings} change={setSettings} act={act} api={api} initialCode={invite} guest={player.type==='guest'} busy={busy}/> :
-        !game ? <Lobby room={room} act={act} busy={busy || offline} guest={player.type==='guest'}/> :
+        <Entry value={settings} change={setSettings} act={act} api={api} initialCode={invite} busy={busy}/> :
+        !game ? <Lobby room={room} act={act} busy={busy || offline}/> :
         <div className="chain-card chain-finish">
           <small>★ KẾT QUẢ · {vi?'TIẾNG VIỆT':'ENGLISH'}</small>
           <h2>{coop?(game.winner==='coop'?`🎉 Cả nhóm thắng (${game.coopWords}/${game.coopGoal} từ)!`:`💔 Hết tim chung (${game.coopWords}/${game.coopGoal} từ)`):(team?(game.winner%2?'🔵 Đội Xanh':'🔴 Đội Đỏ'):labels[game.winner].label)+' thắng!'}</h2>
@@ -215,13 +222,13 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
         <div className={'word-message live'+(mine || answer?' own':'')} style={tint(race?Math.max(0,room.seat):game.turn)}>
           <Avatar seat={race?room.seat:game.turn}/>
           <div className="word-bubble">
-            <div className="word-by"><strong>{race?watching?'Cả phòng':'Bạn':labels[game.turn].label}</strong><b>⌛ {Math.ceil(ms/1000)}s</b></div>
+            <div className="word-by"><strong>{race?watching?'Cả phòng':'Bạn':labels[game.turn].label}</strong><b>⌛ {seconds}s</b></div>
             {vi?<strong className="vi-phrase">{answer?.word || mine && draft || prompt+' …'}</strong>:<Tiles word={answer?.word || mine && draft || prompt} highlight={!mine || !draft}/>}
-            <div className="chain-time"><i style={{width:ms/((room.turnLimit || room.limit)*10)+'%',background:ms<5000?'#ff646e':'#7444eb'}}/></div>
+            <div className="chain-time"><TimeBar end={clock.end} total={(room.turnLimit || room.limit)*1000} color={seconds<=5?'#ff646e':'#7444eb'}/></div>
           </div>
         </div>
       </div>
-      <form className="chain-entry" onSubmit={e=>{e.preventDefault();if(mine && ms>0 && draft)act('answer')}}>
+      <form className="chain-entry" onSubmit={e=>{e.preventDefault();if(mine && seconds>0 && draft)act('answer')}}>
         <div className="emote-bar">
           {emotes.map(emote=><button key={emote} type="button" aria-label={'Gửi '+emote} onClick={()=>act('emote',{emote})}>{emote}</button>)}
           {room.watchers.length>0 && <small title={room.watchers.join(', ')}>👀 {room.watchers.length}</small>}
@@ -233,11 +240,11 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
         {mine && <div className="entry-row">
           <input ref={field} className={vi ? 'vi-input' : ''} aria-label={vi?'Từ tiếng Việt':'Từ tiếng Anh'} value={draft} placeholder={vi ? prompt+' …' : prompt.toUpperCase()+'…'}
             autoComplete="off" spellCheck={false} maxLength={vi?45:16} readOnly={busy} onChange={e=>{setDraft(e.target.value);setError('');setMissing('')}}/>
-          <button className="gold-button" disabled={busy || !draft || !ms}>Gửi ↑</button>
-          <button type="button" className="power-btn" title="Gợi ý (1 lần/ván)" disabled={busy || !ms || !game.players[room.seat].hints || !!room.hint} onClick={()=>act('hint')}>💡 {game.players[room.seat].hints}</button>
-          {!race && <button type="button" className="power-btn" title="Đổi từ không mất tim (1 lần/ván)" disabled={busy || !ms || !game.players[room.seat].rerolls} onClick={()=>act('reroll')}>🎲 {game.players[room.seat].rerolls}</button>}
+          <button className="gold-button" disabled={busy || !draft || !seconds}>Gửi ↑</button>
+          <button type="button" className="power-btn" title="Gợi ý (1 lần/ván)" disabled={busy || !seconds || !game.players[room.seat].hints || !!room.hint} onClick={()=>act('hint')}>💡 {game.players[room.seat].hints}</button>
+          {!race && <button type="button" className="power-btn" title="Đổi từ không mất tim (1 lần/ván)" disabled={busy || !seconds || !game.players[room.seat].rerolls} onClick={()=>act('reroll')}>🎲 {game.players[room.seat].rerolls}</button>}
           {vi && !race && <span className={'chop-chip'+(canChop(game)?'':' off')} title="Chặt đẹp: ra từ không thể nối tiếp (mở sau vòng đầu)">⚔️ {game.players[room.seat].chops}</span>}
-          <button type="button" disabled={busy || !ms} onClick={()=>act('skip')}>{race?'Bỏ vòng':'Bỏ lượt'}</button>
+          <button type="button" disabled={busy || !seconds} onClick={()=>act('skip')}>{race?'Bỏ vòng':'Bỏ lượt'}</button>
         </div>}
       </form>
     </section>}

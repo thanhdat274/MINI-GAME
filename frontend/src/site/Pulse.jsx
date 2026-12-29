@@ -1,4 +1,5 @@
 import { goTo } from '../navigation.js'
+import { pollVisible } from '../later.js'
 import React, { useEffect, useState } from 'react'
 import { GAMES } from '../progress.mjs'
 import { enterRoom, readLink } from '../rooms'
@@ -21,10 +22,7 @@ export default function Pulse({ section }) {
   },[arrivals])
   const place = placeOf(section)
   useEffect(() => {
-    let active = true, timer
-    const beat = () => {
-      if (document.hidden) { timer = setTimeout(beat, 5000); return }
-      post('hub/pulse', { place }).then(data => { if (!active) return
+    return pollVisible(()=>post('hub/pulse',{place}),data=>{
         setNews(data)
         try {
           const {type,name}=getPlayer()
@@ -36,11 +34,8 @@ export default function Pulse({ section }) {
             const joined=online.filter(f=>!old.includes(f.code))
             if(joined.length) setArrivals(joined)
           }
-        } catch { /* Trình duyệt chặn lưu phiên. */ } }, () => {})
-        .finally(() => { if (active) timer = setTimeout(beat, 15000) })
-    }
-    beat()
-    return () => { active = false; clearTimeout(timer) }
+        } catch { /* Trình duyệt chặn lưu phiên. */ }
+    },15000)
   }, [place])
   const drop = id => {
     setNews(old => ({ ...old, invites: old.invites.filter(i => i.id !== id) }))

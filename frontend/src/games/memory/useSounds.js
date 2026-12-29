@@ -6,4 +6,4 @@ import win from './audio/win.mp3'
 
 const key = 'memory:sound'
 const files = { flip, match, miss, win }
-export default function useSounds() { return useGameSounds(key, files) }
+export default function useSounds(game='memory') { return useGameSounds(game+':sound', files, key) }

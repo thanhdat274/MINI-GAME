@@ -7,7 +7,7 @@ import Table, { REASONS } from './Table'
 import Review from './Review.jsx'
 import Ranking from './Ranking'
 import { createGame, current, play, WHITE, BLACK } from './rules.mjs'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 
 const MINUTES = { 5: 3, 10: 5, 30: 10 }
 const seatKey = player => JSON.stringify(['chessRoom', player.type, player.name])
@@ -67,12 +67,14 @@ export default function Room({ player, sound, view, setView, look, looks, onFini
   }
 
   useEffect(() => {
+    let failures = 0
     if (!seat) return
     let active = true, timer
     async function refresh() {
       if (!inFlight.current) {
         try {
           const state = await request('state', seat)
+          failures = 0
           if (!active) return
           setOffline(false)
           receive(state)
@@ -83,10 +85,11 @@ export default function Room({ player, sound, view, setView, look, looks, onFini
             setError('Phòng đã đóng. Bạn có thể tạo hoặc vào phòng khác.')
             return
           }
+          failures++
           setOffline(true)
         }
       }
-      if (active) timer = later(refresh, 850)
+      if (active) timer = later(refresh, retryDelay(850, failures))
     }
     refresh()
     return () => { active = false; timer?.() }

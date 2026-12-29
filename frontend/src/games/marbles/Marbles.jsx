@@ -1,4 +1,5 @@
 import { finishGame } from '../../results'
+import { askUser } from '../../ask'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import SoundButton from '../../SoundButton'
 import StartScreen, { Choices } from '../../StartScreen'
@@ -64,6 +65,7 @@ export default function Marbles({ player }) {
 
   const [game, setGame] = useState(() => newGame({ count: 9, ringFoul: true }))
   const [playback, setPlayback] = useState(null)
+  const [lastShot, setLastShot] = useState(null)
   const [news, setNews] = useState('Kéo ngược từ bi cái để canh góc và lực bắn!')
   const [botMood, setBotMood] = useState({ mood: 'start', beat: 0 })
   const botTimer = useRef(null)
@@ -72,6 +74,7 @@ export default function Marbles({ player }) {
   const bot = CAST[botId]
 
   function startMatch(nextMode = mode, opts = {}) {
+    setLastShot(null)
     clearTimeout(botTimer.current)
     setPlayback(null)
     const rf = opts.ringFoul ?? ringFoul
@@ -99,11 +102,11 @@ export default function Marbles({ player }) {
     setPlaying(true)
   }
 
-  function leave() {
+  async function leave() {
     const question = mode === 'online'
       ? hasSeat() && 'Bạn vẫn giữ chỗ trong phòng và đối thủ sẽ phải chờ. Ra ngoài chọn chế độ khác?'
       : !game.done && (game.turns > 0 || playback) && 'Bỏ ván đang chơi để chọn chế độ khác?'
-    if (question && !window.confirm(question)) return
+    if (question && !await askUser(question)) return
     clearTimeout(botTimer.current)
     setPlayback(null)
     setPlaying(false)
@@ -115,6 +118,8 @@ export default function Marbles({ player }) {
     if (!res) return
     if (isBot) sound.play('shoot', shot.power)
 
+    // Phát lại chỉ đọc khung hình, không gọi nhánh tính điểm của cú bắn.
+    setLastShot({frames:res.frames,events:res.events,foul:res.foul})
     setPlayback({
       frames: res.frames,
       events: res.events,
@@ -244,6 +249,8 @@ export default function Marbles({ player }) {
         <strong>{mode === 'solo' ? `⭐ Vượt màn · Màn ${lv.id}` : mode === 'daily' ? '📅 Màn mỗi ngày' : [
           mode === 'bot' ? '🤖 Đấu máy · ' + LEVELS_DIFF.find(([id]) => id === difficulty)?.[1] : '👥 Cùng máy',
           ringFoul && 'Chết vòng', obstacles && 'Gạch chắn'].filter(Boolean).join(' · ')}</strong>
+        {lastShot && <button disabled={!!playback || (!canShoot && !game.done)}
+          onClick={()=>setPlayback({...lastShot,onDone:()=>setPlayback(null)})}>Xem lại cú bắn</button>}
         <button onClick={() => startMatch(mode)}>🔄 Chơi lại</button>
       </div>
 
@@ -255,7 +262,7 @@ export default function Marbles({ player }) {
           </div>
           <div className="mb-mid">
             <small>Số lượt bắn</small>
-            <span>{game.turns} / {game.maxShots} (Chuẩn 3★: ≤ {game.par})</span>
+            <span>Còn {game.maxShots-game.turns} lượt · {game.turns<game.par ? '3★ trong '+(game.par-game.turns)+' lượt' : 'Mốc 3★: '+game.par+' lượt'}</span>
           </div>
         </div>
       ) : (
@@ -269,7 +276,7 @@ export default function Marbles({ player }) {
           </div>
           <div className="mb-mid">
             <small>Còn trong vòng: {remainingCount(game)} bi</small>
-            <span>{game.done ? 'Kết thúc' : game.turn === 0 ? (mode === 'bot' ? 'Lượt của bạn' : 'Lượt Người 1') : (mode === 'bot' ? `${bot.name} đang ngắm…` : 'Lượt Người 2')}</span>
+            <span>{game.done ? 'Kết thúc' : game.goal-game.scores[game.turn]===1 ? 'Lượt '+(game.turn===0 ? (mode==='bot' ? 'bạn' : 'Người 1') : (mode==='bot' ? bot.name : 'Người 2'))+' · Còn 1 bi để thắng!' : game.turn === 0 ? (mode === 'bot' ? 'Lượt của bạn' : 'Lượt Người 1') : (mode === 'bot' ? `${bot.name} đang ngắm…` : 'Lượt Người 2')}</span>
           </div>
           <div className={`mb-player ${game.turn === 1 && !game.done ? 'active' : ''}`}>
             <strong>{mode === 'bot' ? `${bot.icon} ${bot.name}` : 'Người 2'}</strong>

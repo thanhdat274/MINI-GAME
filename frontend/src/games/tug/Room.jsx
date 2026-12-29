@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
 import SoundButton from '../../SoundButton'
 import { Choices } from '../../StartScreen'
 import Invite from '../ship/Invite'
-import { Arena, PullButton, teams, tones, track, useFit, words } from './parts'
+import { Arena, PullButton, shrink, teams, tones, track, useFit, words } from './parts'
 import { beatAt, levels } from './rules.mjs'
 import { TEAM, WAIT, fill, hitName, replay, streakOf, tap } from './online.mjs'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 
 export const inviteCode = () => (location.pathname+location.search).match(/^\/keo-co\?phong=(\d{6})$/)?.[1]
 export const hasSeat = () => Boolean(seatOf('tug'))
@@ -118,20 +119,23 @@ function Room({ seat, sound, gone, leave }) {
 
   // Hỏi máy chủ đều đặn, xong lần này mới tới lần sau.
   useEffect(() => {
+    let failures = 0
     let timer, stopped = false
     async function loop() {
       const r = live.current
       if (r?.phase === 'play' && playing(r)) mine.current.hits = fill(mine.current.hits, performance.now() - origin.current)
       try {
         await call('sync', mine.current)
+        failures = 0
         if (stopped) return
         setTrouble(false)
       } catch (err) {
         if (stopped) return
         if ([403, 404].includes(err.status)) return gone(err.message)
+        failures++
         setTrouble(true)
       }
-      timer = later(loop, live.current?.phase === 'play' ? 700 : 1500)
+      timer = later(loop, retryDelay(live.current?.phase === 'play' ? 700 : 1500, failures))
     }
     loop()
     return () => { stopped = true; timer?.() }
@@ -147,7 +151,7 @@ function Room({ seat, sound, gone, leave }) {
       if (turn !== mine.current.turn) { turn = mine.current.turn; drummed = -1 }
       const time = performance.now() - origin.current
       if (time >= 0) ({ drummed, ...pace.current } = track(area.current, time, drummed, sound))
-      else { pace.current = { ready: true, left: 60 }; area.current?.style.setProperty('--ring', 1) }
+      else { pace.current = { ready: true, left: 60 }; shrink(area.current, 1) }
       if (now - drawn > 100) { drawn = now; redraw(n => n + 1) }
       frame = requestAnimationFrame(loop)
     }
@@ -175,7 +179,7 @@ function Room({ seat, sound, gone, leave }) {
     return () => window.removeEventListener('keydown', down)
   }, [fighting, sound.enabled])
 
-  const quit = () => { if (window.confirm(fighting && playing(room) ? 'Rời trận đang đấu? Bạn sẽ bị tính thua nếu trận có tính điểm.' : 'Rời phòng để chọn chế độ khác?')) leave() }
+  const quit = async () => { if (await askUser(fighting && playing(room) ? 'Rời trận đang đấu? Bạn sẽ bị tính thua nếu trận có tính điểm.' : 'Rời phòng để chọn chế độ khác?')) leave() }
   const bar = <div className="tug-bar">
     <button className="mode-switch" onClick={quit}>⚙ Đổi chế độ</button>
     <SoundButton sound={sound}/>

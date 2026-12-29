@@ -14,9 +14,11 @@ function pending(key) {
   try { return JSON.parse(read(key)) || [] } catch { return [] }
 }
 const sending = new Set()
+let retry
 export async function syncResults() {
   const key = queueKey()
   if (sending.has(key)) return
+  clearTimeout(retry)
   sending.add(key)
   try {
     while (key === queueKey()) {
@@ -26,11 +28,12 @@ export async function syncResults() {
         await post('results/finish', item)
       } catch (err) {
         if (err.status !== 400) {
-          setTimeout(syncResults, 15000)
+          if (key===queueKey()) retry=setTimeout(syncResults, 15000)
           return
         }
       }
-      save(key, JSON.stringify(pending(key).filter(r => r.game !== item.game)))
+      save(key, JSON.stringify(pending(key).filter(r => r.game !== item.game || r.src !== item.src)))
+      if (pending(key).some(r=>r.game===item.game && r.src===item.src)) return
     }
   } finally { sending.delete(key) }
 }
@@ -38,9 +41,9 @@ export async function syncResults() {
 export function finishGame(src, res, game = gameId()) {
   const key = queueKey(), item = { src, game, res }
   const rows = pending(key)
-  if (rows.some(r => r.game === game)) return
+  if (rows.some(r => r.game === game && r.src === src)) return
   save(key, JSON.stringify([...rows, item]))
-  if (!pending(key).some(r => r.game === game)) {
+  if (!pending(key).some(r => r.game === game && r.src === src)) {
     post('results/finish', item).catch(() => {})
     return
   }

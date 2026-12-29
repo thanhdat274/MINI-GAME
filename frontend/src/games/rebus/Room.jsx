@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
 import Invite from '../ship/Invite'
 import { Answer, Board, Confetti, Picture, useStage } from './Play'
 import { DEFAULT_ROOM, ROOM, levels } from './rules.mjs'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 
 export const inviteCode = () => (location.pathname+location.search).match(/^\/duoi-hinh-bat-chu\?phong=(\d{6})$/)?.[1]
 const POLL = 1000
@@ -55,19 +56,22 @@ export default function Room({ sound }) {
     setOffline(false)
   }
   useEffect(() => {
+    let failures = 0
     if (!seat) return
     let active = true, timer
     async function refresh() {
       const mine = turn.current
       if (!sending.current) try {
         const state = await post('rebus/state', { code: seat.code })
+        failures = 0
         if (active && mine === turn.current) receive(state)
       } catch (err) {
         if (!active) return
         if ([403, 404].includes(err.status)) { forget(); return setError('Phòng đã đóng hoặc bạn đã rời phòng.') }
+        failures++
         setOffline(true)
       }
-      if (active) timer = later(refresh, POLL)
+      if (active) timer = later(refresh, retryDelay(POLL, failures))
     }
     refresh()
     const clock = setInterval(() => setNow(Date.now()), 250)
@@ -139,8 +143,8 @@ export default function Room({ sound }) {
   const { phase, host } = room, seconds = Math.max(0, Math.ceil((endAt - now) / 1000))
   const total = phase === 'show' ? ROOM.reveal : room.settings.seconds
   const others = room.players.filter(p => !p.left && !p.away).length
-  const leave = () => {
-    if (!['play', 'show'].includes(phase) || window.confirm('Rời phòng giữa ván sẽ tính là thua. Bạn vẫn muốn rời?')) act('leave')
+  const leave = async () => {
+    if (!['play', 'show'].includes(phase) || await askUser('Rời phòng giữa ván sẽ tính là thua. Bạn vẫn muốn rời?')) act('leave')
   }
   const begin = label => host ? <button className="primary" disabled={busy || others < 2} onClick={() => act('start')}>{others < 2 ? 'Chờ thêm người…' : label}</button>
     : <p role="status">Chờ chủ phòng bắt đầu…</p>

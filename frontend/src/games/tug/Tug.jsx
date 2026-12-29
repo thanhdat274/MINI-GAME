@@ -1,4 +1,5 @@
 import { finishGame } from '../../results'
+import { askUser } from '../../ask'
 import React, { useEffect, useRef, useState } from 'react'
 import { read, save } from '../../storage'
 import SoundButton from '../../SoundButton'
@@ -88,19 +89,19 @@ export default function Tug({ player }) {
     origin.current = performance.now() - frozen.current + 1500
     setPaused(false)
   }
-  function leave() {
+  async function leave() {
     if (game.status !== 'over') {
       pause()
-      if (!window.confirm('Bỏ trận đang chơi để đổi chế độ?')) return
+      if (!await askUser('Bỏ trận đang chơi để đổi chế độ?')) return
     }
     sound.stop()
     setPlaying(false)
     setPaused(false)
     window.scrollTo(0, 0)
   }
-  function restart() {
+  async function restart() {
     pause()
-    if (window.confirm('Bỏ trận đang chơi và bắt đầu trận mới?')) begin(again())
+    if (await askUser('Bỏ trận đang chơi và bắt đầu trận mới?')) begin(again())
   }
   function pull(team, at) {
     if (!running) return
@@ -129,7 +130,7 @@ export default function Tug({ player }) {
     if (!running) return
     let frame, drummed = -1
     function loop() {
-      if (document.querySelector('dialog[open]')) return pause() // Đang mở Cách chơi hoặc tài khoản.
+      if (document.querySelector('dialog[open]')) return pause() // Đang mở Cách chơi hoặc Cài đặt.
       const time = performance.now() - origin.current
       update(advance(live.current, time))
       if (live.current.status !== 'play') return
@@ -221,7 +222,7 @@ export default function Tug({ player }) {
       <Arena game={game} shown={shown} you={bot ? [0, 0] : null} side={sideName}/>
       {(paused || status !== 'play') && <div className="tug-end" role="alert">
         <h2>{paused ? 'Đang tạm dừng' : title}</h2>
-        {!paused && <p>Tỉ số {wins[0]} – {wins[1]}</p>}
+        {!paused && <p>Tỉ số {wins[0]} – {wins[1]} · {bot ? "Bạn" : "Đỏ"} chuẩn {game.perfects[0]}/{game.beat} nhịp{!bot && " · Xanh chuẩn "+game.perfects[1]+"/"+game.beat}</p>}
         {!paused && inCup && status === 'over' && <p>{cup.step >= foes.length ? '🏆 Vô địch giải làng!' : cup.lost >= LIVES ? 'Bạn dừng bước ở giải này.' : 'Trận tới: ' + foes[cup.step].name}</p>}
         <button onClick={paused ? resume : () => begin(status === 'over' ? again() : nextRound(game))}>
           {paused ? '▶ Tiếp tục' : status === 'over' ? inCup ? cup.step >= foes.length || cup.lost >= LIVES ? 'Giải mới' : 'Vào trận' : 'Chơi lại' : 'Hiệp ' + (game.round + 1) + ' →'}</button>

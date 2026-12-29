@@ -1,3 +1,6 @@
+import {pixelRatio} from '../../pixels.mjs'
+import {lightMode} from '../../quality'
+import {calmMode} from '../../feedback.mjs'
 import React, { useEffect, useRef, useState } from 'react'
 import {
   CX, CY, H, LAUNCH_R, PAD, RING_R, SHOOTER_R, SKINS, TARGET_R, W,
@@ -368,12 +371,13 @@ export default function Board({
     const ctx = canvas.getContext('2d')
     if (playRef.current.playback !== playback) playRef.current = { playback, frame: 0, cursor: 0, done: false, acc: 0 }
     const play = playRef.current
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const calm = calmMode()
     let cancelled = false
     let lastTime = performance.now()
     let arena // Sân đứng yên nên chỉ vẽ một lần cho mỗi lượt.
 
     const spawnParticles = (x, y, color, count = 8) => {
+      if (calm) return
       for (let i = 0; i < count; i++) {
         const a = (Math.PI * 2 * i) / count + Math.random() * 0.5
         const sp = 1.4 + Math.random() * 2.8
@@ -385,15 +389,16 @@ export default function Board({
       popupsRef.current.push({ x, y, text, color, life: 1 })
     }
 
+    const saving=lightMode()
     const render = now => {
       if (cancelled) return
       const dt = Math.min(250, now - lastTime) // Máy yếu bỏ bớt khung hình chứ không chiếu chậm lại.
       lastTime = now
 
-      const dpr = Math.min(2, window.devicePixelRatio || 1)
-      if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
-        canvas.width = W * dpr
-        canvas.height = H * dpr
+      const dpr = pixelRatio(W,H,window.devicePixelRatio || 1,saving)
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr)
+        canvas.height = Math.round(H * dpr)
       }
 
       // Tiến hành bước mô phỏng playback theo nhịp 60Hz cố định
@@ -422,7 +427,7 @@ export default function Board({
           const curFrame = playback.frames[Math.min(play.frame, playback.frames.length - 1)]
           if (curFrame && play.frame % 2 === 0) {
             const activeS = curFrame.shooters.find(s => s.seat === game.turn && s.active)
-            if (activeS) trailsRef.current.push({ x: activeS.x, y: activeS.y, life: 0.55 })
+            if (activeS && !calm) trailsRef.current.push({ x: activeS.x, y: activeS.y, life: 0.55 })
           }
           play.frame++
           if (play.frame >= playback.frames.length) {

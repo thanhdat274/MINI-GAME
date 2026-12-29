@@ -1,3 +1,4 @@
+import {calmMode} from '../../feedback.mjs'
 import {pixelRatio} from '../../pixels.mjs'
 import {lightMode} from '../../quality'
 import React, { useEffect, useRef, useState } from 'react'
@@ -159,7 +160,7 @@ function createWorld(container, onPick) {
       sparks.push({ mesh, t: -wait, speed: new THREE.Vector3(Math.cos(angle) * speed * 0.5, speed * 1.5, Math.sin(angle) * speed * 0.5) })
     }
   }
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const calm = calmMode()
   let frameId = 0, previous = 0, swing = null, facing = 0, interactive = () => false, disposed = false
 
   function makePiece(code) {

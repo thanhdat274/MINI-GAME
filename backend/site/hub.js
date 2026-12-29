@@ -42,16 +42,16 @@ module.exports = function hub(db, clock = Date.now) {
 
   const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(t => t.name))
   const lists = Object.entries({
-    ship: ['ship_rooms', 'open=1', r => [r.names[0], 1, 2, r.members, r.players]],
-    chess: ['chess_rooms', "json_extract(state,'$.open')=1", r => [r.players[0].name, 1, 2, false, r.players]],
-    xiangqi: ['xiangqi_rooms', "json_extract(state,'$.open')=1", r => [r.players[0].name, 1, 2, false, r.players]],
-    ludo: ['ludo_rooms', "public=1 AND json_extract(state,'$.phase')='lobby'", r => [r.slots.find(p => !p.bot && !p.left)?.name, r.slots.length, r.settings.capacity, r.settings.membersOnly, r.slots]],
-    chain: ['chain_rooms', "json_extract(state,'$.privateRoom')=0 AND json_extract(state,'$.game') IS NULL", r => [r.slots[r.host]?.name, r.slots.length, r.capacity, r.membersOnly, r.slots]]
+    ship: ['ship_rooms', 'open=1', r => [r.names[0], 1, 2, r.players]],
+    chess: ['chess_rooms', "json_extract(state,'$.open')=1", r => [r.players[0].name, 1, 2, r.players]],
+    xiangqi: ['xiangqi_rooms', "json_extract(state,'$.open')=1", r => [r.players[0].name, 1, 2, r.players]],
+    ludo: ['ludo_rooms', "public=1 AND json_extract(state,'$.phase')='lobby'", r => [r.slots.find(p => !p.bot && !p.left)?.name, r.slots.length, r.settings.capacity, r.slots]],
+    chain: ['chain_rooms', "json_extract(state,'$.privateRoom')=0 AND json_extract(state,'$.game') IS NULL", r => [r.slots[r.host]?.name, r.slots.length, r.capacity, r.slots]]
   }).filter(([, [table]]) => tables.has(table)).map(([game, [table, test, read]]) => ({ game, read,
     find: db.prepare(`SELECT code,state FROM ${table} WHERE ${test} AND updated>? ORDER BY updated DESC LIMIT 12`) }))
   const waiting = (id, now) => lists.flatMap(({ game, read, find }) => find.all(now - (game === 'chain' ? 600000 : WAITING)).flatMap(({ code, state }) => {
-    const [name, count, capacity, membersOnly, people] = read(JSON.parse(state))
-    return name && count < capacity && !people.some(p => p?.id === id) ? [{ game, code, name, count, capacity, membersOnly: Boolean(membersOnly), path: roomLink(game, code) }] : []
+    const [name, count, capacity, people] = read(JSON.parse(state))
+    return name && count < capacity && !people.some(p => p?.id === id) ? [{ game, code, name, count, capacity, path: roomLink(game, code) }] : []
   })).slice(0, 8)
 
   function visit({ id, name }, now, place) {
@@ -71,12 +71,14 @@ module.exports = function hub(db, clock = Date.now) {
     all.rewardStreak(id, now)
     const friendCount = circle.all(id).filter(r => r.ok).length
     const badges = all.achievements(id, now, friendCount)
+    const next = badges.filter(b=>b.game && b.kind!=='days' && !b.done && b.value>0)
+      .sort((a,b)=>(a.goal-a.value)-(b.goal-b.value))[0]
     const season = all.seasonRank(id, now)
     const xp = all.xp(id)
     return { xp, ...levelOf(xp), stars: stars(id), streak: all.streak(id, now), playedToday: all.playedToday(id, now),
       achievements: { done: badges.filter(b => b.done).length, total: badges.length },
       season: { label: season.current.label, rp: season.current.rp, tier: season.current.tier },
-      missions: goals.daily.tasks, goals }
+      missions: goals.daily.tasks, goals, next }
   }
   const friendsOf = (id, now) => circle.all(id).map(row => ({
     code: row.code, name: row.name, guest: !row.player.startsWith('user:'), ok: Boolean(row.ok), sent: Boolean(row.sent),
@@ -108,7 +110,7 @@ module.exports = function hub(db, clock = Date.now) {
     if (action === 'add') {
       const text = typeof body.friend === 'string' ? body.friend.trim() : ''
       const other = /^\d{6}$/.test(text) ? byCode.get(text) : member.get(text, fold(text))
-      if (!other) return fail('Không tìm thấy người này. Hãy nhập mã bạn bè 6 số hoặc đúng tên tài khoản.', 404)
+      if (!other) return fail('Không tìm thấy người này. Hãy nhập mã bạn bè 6 số hoặc đúng tên hiển thị.', 404)
       if (other.player === id) return fail('Đây là mã của chính bạn.')
       const old = link.get(id, other.player)
       if (old?.ok) return fail(other.name + ' đã là bạn của bạn.')

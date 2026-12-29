@@ -1,6 +1,5 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const password = require('node:crypto').randomUUID() // Mật khẩu thử, sinh mới mỗi lần chạy.
 const http = require('node:http')
 const { DatabaseSync } = require('node:sqlite')
 const { execFileSync } = require('node:child_process')
@@ -57,7 +56,7 @@ test('bản gộp cho Vercel chạy được khi require() tệp .mjs bị cấm
     { cwd: root, env: { ...process.env, TURSO_DATABASE_URL: '', VERCEL: '', DB_PATH: ':memory:' }, stdio: 'pipe' })
 })
 
-test('hàm Vercel: tài khoản còn sau khi đổi máy, cookie Secure, chặn thử mật khẩu', async t => {
+test('hàm Vercel: người chơi còn sau khi đổi máy, cookie Secure', async t => {
   process.env.TURSO_DATABASE_URL = turso.url + '/site'
   process.env.VERCEL = '1'
   // Nạp lại mã từ đầu giống như Vercel vừa mở một máy mới.
@@ -72,29 +71,25 @@ test('hàm Vercel: tài khoản còn sau khi đổi máy, cookie Secure, chặn 
   const call = (path, body, headers) => fetch(`http://127.0.0.1:${server.address().port}/api/${path}`, {
     method: body ? 'POST' : 'GET', headers: { ...body && { 'Content-Type': 'application/json' }, ...headers }, body: body && JSON.stringify(body)
   })
-  const made = await call('register', { name: 'Đạt thử', password })
+  const made = await call('me')
   assert.equal(made.status, 200)
   assert.match(made.headers.get('set-cookie'), /; Secure$/)
   const cookie = made.headers.get('set-cookie').split(';')[0]
-  const { id, deck } = await (await call('memory/start', { size: 4, name: 'Đạt thử', type: 'user' }, { cookie })).json()
-  const room = await (await call('chess/create', { minutes: 10, type: 'user' }, { cookie })).json()
+  const { id, deck } = await (await call('memory/start', { size: 4, name: 'Đạt thử', type: 'guest' }, { cookie })).json()
+  const room = await (await call('chess/create', { minutes: 10, name: 'Đạt thử', type: 'guest' }, { cookie })).json()
   assert.ok(room.code, JSON.stringify(room))
+  assert.equal((await call('profile/save', { name: 'Đạt thử', type: 'guest', newName: 'Tên Mới', avatar: '3-1', bio: '' }, { cookie })).status, 200)
 
   handler = boot()
-  assert.equal((await (await call('me', null, { cookie })).json()).name, 'Đạt thử')
-  assert.equal((await call('login', { name: 'đạt thử', password })).status, 200)
+  assert.equal((await (await call('me', null, { cookie })).json()).nick, 'Tên Mới')
   assert.equal((await (await call('chess/state', { code: room.code, token: room.token }, { cookie })).json()).code, room.code)
   // Trang cá nhân dùng bảng nhìn tạm lồng nhau.
-  const profile = await call('profile/view', { name: 'Đạt thử', type: 'user' }, { cookie })
+  const profile = await call('profile/view', { name: 'Đạt thử', type: 'guest' }, { cookie })
   assert.equal(profile.status, 200)
   assert.deepEqual((await profile.json()).games, [])
   const moves = [0, 1, 2, 3].flatMap(i => [deck.indexOf(i), deck.lastIndexOf(i)])
   assert.equal((await call('memory/finish', { id, moves }, { cookie })).status, 200)
   assert.equal((await call('memory/finish', { id, moves }, { cookie })).status, 409)
-  let status
-  for (let i = 0; i < 21; i++) status = (await call('login', { name: 'x' }, { 'x-forwarded-for': '9.9.9.9' })).status
-  assert.equal(status, 429)
-  assert.equal((await call('login', { name: 'x' }, { 'x-forwarded-for': '8.8.8.8' })).status, 400)
 
   // Quên cài biến môi trường thì báo lỗi, không lén ghi vào tệp tạm.
   delete process.env.TURSO_DATABASE_URL

@@ -45,7 +45,7 @@ export const beatTime = n => times[n]
 export const END = times[0] - gap(0) + LIMIT
 
 const round = () => ({
-  status: 'play', beat: 0, rope: 0, streak: [0, 0], cheer: [false, false], winner: null, half: [null, null], charge: [0, 0], burst: [0, 0]
+  status: 'play', beat: 0, perfects: [0, 0], rope: 0, streak: [0, 0], cheer: [false, false], winner: null, half: [null, null], charge: [0, 0], burst: [0, 0]
 })
 // special: số bất kỳ khác 0 để có nhịp đặc biệt và Bung sức, 0 là chỉ có nhịp thường.
 export function fresh(mode, level, special = 0) {
@@ -128,7 +128,8 @@ export function resolve(game, last, boost = [1, 1]) {
     list.reduce((sum, hit) => sum + (force[hit] || 0), 0) / list.length * (cheer[t] ? 1.5 : 1) * boost[t])
   const rope = Math.max(-EDGE, Math.min(EDGE, Math.round((game.rope + (blue - red) * PULL) * 100) / 100))
   const beat = game.beat + 1
-  const next = { ...game, beat, rope, last, cheer, hits: last.map(list => list.map(() => null)) }
+  const perfects = last.map((team, i) => (game.perfects?.[i] || 0) + Number(team[0] === 'perfect'))
+  const next = { ...game, beat, rope, last, cheer, perfects, hits: last.map(list => list.map(() => null)) }
   const late = beatTime(beat) > END
   if (Math.abs(rope) < EDGE && !(late && (rope || beatTime(beat) > END + EXTRA))) return next
   const winner = rope < 0 ? 0 : rope > 0 ? 1 : null

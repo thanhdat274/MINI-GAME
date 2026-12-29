@@ -1,4 +1,5 @@
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import Practice from './Practice'
 import { isOffline } from '../../pwa'
 import { shipRequest } from './api'
@@ -28,7 +29,7 @@ import radar from './audio/radar.wav'
 import shield from './audio/shield.wav'
 import victory from '../caro/audio/victory.mp3'
 import loss from '../caro/audio/loss.mp3'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 import './ship.css'
 
 const files = {fire,miss,hit,sunk,radar,shield,victory,loss}
@@ -57,8 +58,7 @@ function Lobby({room,busy,error,act}) {
   return <section className="ship-panel">
     <h1>Chờ đối thủ</h1>
     <Invite code={room.code}/>
-    <p>{room.private ? 'Phòng riêng tư, chỉ vào được bằng link hoặc mã.' : 'Gửi lời mời cho bạn bè, hoặc chờ người bấm Chơi nhanh.'}
-      {room.members && ' Chỉ nhận người có tài khoản.'}</p>
+    <p>{room.private ? 'Phòng riêng tư, chỉ vào được bằng link hoặc mã.' : 'Gửi lời mời cho bạn bè, hoặc chờ người bấm Chơi nhanh.'}</p>
     <div className="ship-rules-title"><h2>Luật</h2><span>Đổi được đến khi có đối thủ</span></div>
     <RuleFields rules={room.rules} disabled={busy} onChange={rules=>act('rules',{rules})}/>
     <BotLevels busy={busy} start={level=>act('bot',{level})}/>
@@ -161,12 +161,14 @@ function ConnectedShip({player}) {
   }
 
   useEffect(()=>{
+    let failures = 0
     if (!seat) return
     let active = true, timer
     async function refresh() {
       if (!inFlight.current) {
         try {
           const state = await shipRequest('state',seat)
+          failures = 0
           if (!active) return
           setOffline(false)
           receive(state)
@@ -177,10 +179,11 @@ function ConnectedShip({player}) {
             setError('Phòng đã đóng. Bạn có thể tạo hoặc vào phòng khác.')
             return
           }
+          failures++
           setOffline(true)
         }
       }
-      if (active) timer = later(refresh,850)
+      if (active) timer = later(refresh, retryDelay(850, failures))
     }
     refresh()
     return ()=>{active=false;timer?.()}
@@ -188,8 +191,7 @@ function ConnectedShip({player}) {
 
   useEffect(()=>{current.current = seat},[seat])
 
-  // An invitation link goes straight into the room. It stays in the address until a room is entered,
-  // so a guest who has to sign in first is taken there afterwards.
+  // An invitation link goes straight into the room. It stays in the address until a room is entered.
   const accept = useEffectEvent(()=>{
     const code = inviteCode()
     if (!code) return
@@ -207,7 +209,7 @@ function ConnectedShip({player}) {
 
   async function act(action,body) {
     if (inFlight.current) return
-    if (action==='leave' && match?.room.phase==='battle' && !window.confirm('Rời trận sẽ bị tính là thua. Bạn vẫn muốn rời?')) return
+    if (action==='leave' && match?.room.phase==='battle' && !await askUser('Rời trận sẽ bị tính là thua. Bạn vẫn muốn rời?')) return
     inFlight.current = true
     setBusy(true)
     setError('')
@@ -221,7 +223,7 @@ function ConnectedShip({player}) {
         receive(state)
       } else {
         const computer = action==='computer'
-        let state = await shipRequest(computer ? 'create' : action,{...player,...body,...(computer && {private:true,members:false})})
+        let state = await shipRequest(computer ? 'create' : action,{...player,...body,...(computer && {private:true})})
         const auth = {code:state.code,token:state.token}
         if (computer) state = await shipRequest('bot',{...auth,level:body.level})
         try { sessionStorage.setItem(key,JSON.stringify(auth)) } catch {}
@@ -255,7 +257,7 @@ function ConnectedShip({player}) {
       {['countdown','placing','battle'].includes(phase) && <button disabled={busy} className={room.bot ? 'mode-switch' : undefined} onClick={()=>act('leave')}>{room.bot ? '⚙ Đổi chế độ' : 'Rời trận'}</button>}
     </div>
     {!room ? seat ? <section className="ship-panel"><h1>Đang kết nối lại…</h1><button className="wide" onClick={forget}>Bỏ phòng này</button></section> :
-      <OnlineSetup player={player} busy={busy} error={error} act={act} back={()=>{setError('');setLobby(false)}}/> :
+      <OnlineSetup busy={busy} error={error} act={act} back={()=>{setError('');setLobby(false)}}/> :
       phase==='lobby' ? <Lobby room={room} busy={busy} error={error || (offline ? 'Mất kết nối, đang thử lại…' : '')} act={act}/> :
       phase==='countdown' ? <Versus room={room} deadline={deadline}/> : null}
     {playing && <>

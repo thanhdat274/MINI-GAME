@@ -1,3 +1,4 @@
+import {calmMode} from '../../feedback.mjs'
 // Trình dựng đồ họa 2D phong cách Chicken Invaders 4 HD cho Bắn gà vũ trụ.
 // Mọi sprite được dựng sẵn ở độ phân giải cao (3×) với đổ bóng 3D, ánh kim, kính phản chiếu và hiệu ứng phát sáng cộng hưởng.
 import { H, W, lookOf } from './rules.mjs'
@@ -590,7 +591,7 @@ function makeGift(kind) {
 }
 
 // ── Tạo trình dựng khung hình ─────────────────────────────────────────────────
-export function createView(canvas, calm = matchMedia('(prefers-reduced-motion:reduce)').matches) {
+export function createView(canvas, calm = calmMode()) {
   const g = canvas.getContext('2d')
 
   // 6 khung hình đập cánh mượt cho mỗi hạng gà

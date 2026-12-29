@@ -1,4 +1,5 @@
 import {botTurn} from '../botTurn.mjs'
+import { askUser } from '../../ask'
 import { launch, saveView, viewOf } from '../../returnPlay'
 import { finishGame } from '../../results'
 import React, { useState, useEffect, useMemo, useRef } from 'react'
@@ -148,10 +149,12 @@ export default function Chess({ player }) {
     setChoice(match.side)
     setPlaying(true)
   }
-  function change() {
-    if (!over && game.moves.length && !window.confirm('Dừng ván này để đổi chế độ? Ván được lưu, bạn chơi tiếp lúc nào cũng được.')) return
+  const ended = useRef(false) // Máy có thể chiếu hết trong lúc hộp hỏi đang mở.
+  ended.current = Boolean(over)
+  async function change() {
+    if (!over && game.moves.length && !await askUser('Dừng ván này để đổi chế độ? Ván được lưu, bạn chơi tiếp lúc nào cũng được.')) return
     clear()
-    setMode(!over && game.moves.length ? 'resume' : match.mode)
+    setMode(!ended.current && game.moves.length ? 'resume' : match.mode)
     setPlaying(false)
   }
   function takeBack() {

@@ -1,111 +1,122 @@
 import {quality,setQuality} from './quality'
+import {volumeOf,setVolume,motionSetting,setReduced} from './feedback.mjs'
+import {canBuzz,buzzOn,setBuzz} from './feel'
 import React, { useEffect, useRef, useState } from 'react'
-import { accountRequest, googleInfo, googleLink, googleLogin, googleUnlink } from './api'
-import GoogleButton from './GoogleButton'
-import { guestName } from './storage'
 
-export default function Account({ member, nick, onChange, close }) {
+// Hộp Cài đặt: tên đang dùng, đường vào hồ sơ để đổi tên và các thiết lập của thiết bị.
+export default function Account({ nick, close }) {
   const dialog = useRef(null)
-  const [register, setRegister] = useState(false)
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [google, setGoogle] = useState(null) // Tài khoản Google mới, đang chờ chọn tên.
-  const [info, setInfo] = useState(null)
-  useEffect(() => { dialog.current.showModal() }, [])
+  const [volume,showVolume]=useState(volumeOf)
   useEffect(() => {
-    let live = true
-    googleInfo().then(data => live && setInfo(data)).catch(() => {})
-    return () => { live = false }
-  }, [])
-
-  function submit(event) {
-    event.preventDefault()
-    const credentials = member ? {} : Object.fromEntries(new FormData(event.currentTarget))
-    run(() => accountRequest(member ? 'logout' : register ? 'register' : 'login', credentials))
-  }
-
-  const enterGoogle = (credential, name) => run(async () => {
-    const result = await googleLogin(credential, name)
-    if (result.name) return result.name
-    setGoogle({ credential, suggest: result.suggest })
-  })
-
-  const linkGoogle = credential => run(async () => setInfo(await googleLink(credential, member)))
-  function unlinkGoogle() {
-    if (confirm('Hủy liên kết Google? Lần sau bạn phải đăng nhập bằng mật khẩu.')) run(async () => setInfo(await googleUnlink(member)))
-  }
-
-  function submitName(event) {
-    event.preventDefault()
-    enterGoogle(google.credential, new FormData(event.currentTarget).get('name'))
-  }
-
-  // action trả tên người chơi, null khi đã đăng xuất, undefined khi còn bước tiếp theo.
-  async function run(action) {
-    setBusy(true)
-    setError('')
-    try {
-      const name = await action()
-      if (name === undefined) return setBusy(false)
-      onChange(name)
-      close()
-    } catch (err) {
-      setError(err instanceof SyntaxError || err instanceof TypeError ? 'Không kết nối được máy chủ.' : err.message)
-      setBusy(false)
+    const el = dialog.current
+    if (!el) return
+    el.showModal()
+    if ('closedBy' in HTMLDialogElement.prototype) return
+    const outside = e => {
+      const r = el.getBoundingClientRect()
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom
     }
-  }
+    let pressedOutside = false
+    const onDown = e => { pressedOutside = outside(e) }
+    const onUp = e => { if (pressedOutside && outside(e)) close() }
+    el.addEventListener('pointerdown', onDown)
+    el.addEventListener('pointerup', onUp)
+    return () => {
+      el.removeEventListener('pointerdown', onDown)
+      el.removeEventListener('pointerup', onUp)
+    }
+  }, [close])
 
-  return <dialog id="account" ref={dialog} aria-labelledby="title" onCancel={e => busy ? e.preventDefault() : close()}>
-    <button id="close" disabled={busy} aria-label="Đóng" onClick={close}>×</button>
-    <h2 id="title">{member ? nick : 'Tài khoản'}</h2>
-    <label className="quality-setting">Đồ họa
-      <select defaultValue={quality()} onChange={e=>setQuality(e.target.value)}>
-        <option value="auto">Tự động</option><option value="light">Tiết kiệm</option><option value="full">Đầy đủ</option>
-      </select>
-      <small>Mở lại trò 3D để áp dụng.</small>
-    </label>
-    {member ? <>
-      {nick !== member && <p>Tên đăng nhập: <b>{member}</b></p>}
-      <a className="account-profile" href="/ho-so" onClick={close}>Trang cá nhân</a>
-      {info?.linked ? <>
-        <p role="status">✓ Đã liên kết Google. {info.password ? 'Bạn đăng nhập được bằng Google hoặc mật khẩu.' : 'Tài khoản này chỉ đăng nhập bằng Google.'}</p>
-        {info.password && <button className="google-unlink" disabled={busy} onClick={unlinkGoogle}>Hủy liên kết Google</button>}
-      </> : info?.clientId && window.isSecureContext && <>
-        <p>Liên kết Google để lần sau vào nhanh hơn, vẫn giữ tên và thành tích của bạn.</p>
-        <GoogleButton clientId={info.clientId} onCredential={linkGoogle} onError={setError}/>
-      </>}
-      {info?.password!==false&&<details><summary>Đổi mật khẩu</summary>
-        <form onSubmit={e=>{e.preventDefault();const fields=Object.fromEntries(new FormData(e.currentTarget));run(()=>accountRequest('password',fields))}}>
-          <label>Mật khẩu hiện tại<input type="password" name="current" autoComplete="current-password" required/></label>
-          <label>Mật khẩu mới<input type="password" name="next" autoComplete="new-password" minLength={10} maxLength={128} required/></label>
-          <p>Đổi mật khẩu sẽ đăng xuất các thiết bị khác.</p>
-          <button disabled={busy}>Lưu mật khẩu</button>
-        </form>
-      </details>}
-      <button disabled={busy} onClick={()=>{if(confirm('Đăng xuất tất cả thiết bị, kể cả thiết bị này?'))run(()=>accountRequest('logoutall'))}}>Đăng xuất mọi thiết bị</button>
-      <button id="logout" disabled={busy} onClick={submit}>Đăng xuất</button>
-    </> : google ? <form onSubmit={submitName}>
-      <p>Chọn tên hiển thị trong game. Người chơi khác sẽ thấy tên này. Bạn đổi được sau trong Trang cá nhân.</p>
-      <label>Tên người chơi<input name="name" required minLength={3} maxLength={20} autoComplete="nickname" autoFocus defaultValue={google.suggest} placeholder="3–20 ký tự"/></label>
-      <button disabled={busy} className="primary">Vào chơi</button>
-      <button type="button" className="google-back" disabled={busy} onClick={() => { setGoogle(null); setError('') }}>Quay lại</button>
-    </form> : <>
-      <div className="row">
-        {['Đăng nhập','Đăng ký'].map((label,i) =>
-          <button key={label} id={i ? 'register' : 'login'} disabled={busy}
-            className={register === Boolean(i) ? 'active' : ''}
-            onClick={() => { setRegister(Boolean(i)); setError('') }}>{label}</button>)}
+  const initial = (nick || '?').trim().charAt(0).toUpperCase() || '?'
+
+  return <dialog id="account" ref={dialog} aria-labelledby="title" closedby="any" onCancel={close} onClose={close}>
+    <div className="account-head">
+      <div className="account-title-wrap">
+        <i className="account-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </i>
+        <h2 id="title">Cài đặt</h2>
       </div>
-      <form onSubmit={submit}>
-        <label>Tên đăng nhập<input id="nickname" name="name" required minLength={3} maxLength={20} autoComplete="username" placeholder="3–20 ký tự"/></label>
-        <label>Mật khẩu<input key={String(register)} id="password" name="password" required minLength={8} maxLength={128} type="password" autoComplete={register ? 'new-password' : 'current-password'} placeholder="Ít nhất 8 ký tự"/></label>
-        <button id="submit" disabled={busy} className="primary">{register ? 'Đăng ký' : 'Đăng nhập'}</button>
-      </form>
-      <GoogleButton clientId={info?.clientId} onCredential={enterGoogle} onError={setError}/>
-      {import.meta.env.DEV && info && !info.clientId && <p>Nút Google đang ẩn vì <code>GOOGLE_CLIENT_ID</code> trong <code>.env</code> còn trống. Xem mục Đăng nhập bằng Google trong README.</p>}
-      <p>Bạn có thể chơi ngay mà không cần tài khoản.</p>
-      <button id="guest" disabled={busy} onClick={close}>Chơi với tên {guestName}</button>
-    </>}
-    <p role="alert" id="error">{error}</p>
+      <button id="close" type="button" aria-label="Đóng" onClick={close}>×</button>
+    </div>
+
+    <section className="account-card" aria-label="Tài khoản đang chơi">
+      <div className="account-identity">
+        <i className="account-avatar" aria-hidden="true">{initial}</i>
+        <div className="account-meta">
+          <p>Bạn đang chơi với tên</p>
+          <b>{nick}</b>
+        </div>
+      </div>
+      <a className="account-profile" href="/ho-so" onClick={close}>
+        Trang cá nhân và đổi tên
+        <i aria-hidden="true">→</i>
+      </a>
+    </section>
+
+    <div className="account-section">
+      <label className="quality-setting">
+        <div className="setting-label">
+          <i className="setting-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="3"/>
+              <path d="M8 21h8M12 17v4"/>
+            </svg>
+          </i>
+          Đồ họa
+        </div>
+        <select name="quality" defaultValue={quality()} onChange={e=>setQuality(e.target.value)}>
+          <option value="auto">Tự động</option>
+          <option value="light">Tiết kiệm</option>
+          <option value="full">Đầy đủ</option>
+        </select>
+      </label>
+    </div>
+
+    <div className="feedback-settings">
+      <label className="volume-row">
+        <div className="setting-label">
+          <i className="setting-ico" aria-hidden="true">
+            {volume === 0 ? (
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M11 5 6 9H2v6h4l5 4V5z"/>
+                <path d="m22 9-6 6M16 9l6 6"/>
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M11 5 6 9H2v6h4l5 4V5z"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            )}
+          </i>
+          Âm lượng chung
+        </div>
+        <span>{volume}%</span>
+        <input
+          type="range"
+          aria-label="Âm lượng chung"
+          min="0"
+          max="100"
+          value={volume}
+          style={{'--vol': `${volume}%`}}
+          onChange={e=>{setVolume(e.target.valueAsNumber);showVolume(volumeOf())}}
+        />
+      </label>
+
+      <label className="toggle-row">
+        <input type="checkbox" defaultChecked={motionSetting()} onChange={e=>setReduced(e.target.checked)}/>
+        Giảm chuyển động
+      </label>
+
+      {canBuzz && <label className="toggle-row">
+        <input type="checkbox" defaultChecked={buzzOn()} onChange={e=>setBuzz(e.target.checked)}/>
+        Rung khi chơi
+      </label>}
+
+      <small>Áp dụng cho mọi trò trên thiết bị này. Mở lại trò để cập nhật đầy đủ đồ họa và chuyển động.</small>
+    </div>
   </dialog>
 }

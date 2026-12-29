@@ -34,6 +34,17 @@ async function run(){
     }
   }))
   const times=[]
+  const seats=await Promise.all(clients.map(call=>call('caro/quick')))
+  assert.equal(new Set(seats.map(r=>r.code)).size,20)
+  for(let round=0;round<3;round++){
+    await Promise.all(clients.map(async(call,i)=>{
+      const {code,token}=seats[i]
+      const room=await call('caro/state',{code,token})
+      assert.equal(room.names.length,2)
+      assert.ok(room.names.includes('Player '+i))
+    }))
+  }
+  console.log('40 players paired into 20 rooms, 120 state checks passed')
   for(let j=0;j<5;j++)await Promise.all(clients.map((call,i)=>call('results/finish',{src:'stars',game:'local-run-'+i+'-'+j,res:1})))
   const paths=['hub/home','hub/pulse','lounge/rooms','hub/events','profile/view','arena/guild']
   const start=performance.now()

@@ -76,6 +76,7 @@ export default function Battle({room,busy,offline,shell,impact,act}) {
   const replaying = done && step!==null && !!room.history
   const past = useMemo(()=>replaying ? rewind(room,step) : null,[replaying,room,step])
   const shown = past?.room || room
+  const aim = matchStats(shown.foe)
   const hit = replaying ? past.impact && {...past.impact,id:'replay'+step} : impact
   const {series=1} = room.rules, scored = series>1 && room.score[0]+room.score[1]>0
   const title = room.won===null ? scored ? 'Loạt kết thúc' : 'Trận bị hủy' : room.won ? 'Bạn thắng!' : 'Bạn thua!'
@@ -120,7 +121,7 @@ export default function Battle({room,busy,offline,shell,impact,act}) {
     {(!done || room.won!==null) && <div ref={boards} className="ship-boards">
       {replaying && <Replay room={room} step={step} setStep={setStep}/>}
       <figure className={!done && room.mine ? 'turn' : ''}>
-        <figcaption>Vùng biển đối thủ</figcaption>
+        <figcaption>Vùng biển đối thủ{aim.shots > 0 && <small> · Trúng {aim.hits}/{aim.shots} ({aim.accuracy}%)</small>}</figcaption>
         {room.rules.fog && !done ? <p className="ship-fog">Sương mù: không báo tàu chìm</p> : <Fleet size={size} sunk={shown.foe.sunk} skin={skins[1]}/>}
         <Board size={size} label="Vùng biển đối thủ" report={shown.foe} ships={shown.foe.ships || []} last={last(false)} shell={at(false,shell)} impact={at(false,hit)}
           skin={skins[1]} tool={tool} disabled={locked}

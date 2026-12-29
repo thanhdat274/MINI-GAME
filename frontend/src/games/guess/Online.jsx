@@ -1,9 +1,10 @@
 import React,{useEffect,useRef,useState} from 'react'
+import { askUser } from '../../ask'
 import {keyOf} from '../../rooms'
 import {post,errorText} from '../../site'
 import {read,save} from '../../storage'
 import {useCountdown} from '../../useCountdown'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 
 const modes={
   bomb:['💣 Bom chữ','2–8 người · Bom nổ ngẫu nhiên sau 20–45 giây. Nhập từ hai tiếng có chứa tiếng yêu cầu. Không lặp từ. Bom nổ trừ một trong ba tim.'],
@@ -51,19 +52,21 @@ export default function Online({own,sound,invite}){
   const active=!!room
   useEffect(()=>{
     if(!active)return
-    let cancelled=false,timer
+    let cancelled=false,timer,failures=0
     const poll=async()=>{
       if(!pending.current)try{
         const data=await post('wordshow/state',{code})
         if(cancelled)return
+        failures=0
         setConnection('')
         if(!pending.current)setRoom(prev=>prev&&prev.code===code&&prev.version<=data.version?data:prev)
       }catch(e){
         if(cancelled)return
+        failures++
         setConnection(errorText(e))
         if([403,404].includes(e.status)){keep();setRoom(null);setCode('');save(key,'');return}
       }
-      if(!cancelled)timer=later(poll,room.phase==='end'?1900:650)
+      if(!cancelled)timer=later(poll,retryDelay(room.phase==='end'?1900:650,failures))
     }
     timer=later(poll,1200)
     return ()=>{cancelled=true;timer?.()}
@@ -88,7 +91,7 @@ export default function Online({own,sound,invite}){
       <button disabled={busy||code.length!==8}>Vào phòng</button>
     </form>
     {notice}
-    <small>Dùng tài khoản hoặc trình duyệt riêng cho từng người. Mã phòng gần nhất được lưu để vào lại.</small>
+    <small>Mỗi người dùng một trình duyệt riêng. Mã phòng gần nhất được lưu để vào lại.</small>
     {Object.entries(modes).map(([id,[title,desc]])=><div className="gs-line" key={id}>
       <b>{title}</b><p>{desc}</p><button disabled={busy} onClick={()=>request('create',{mode:id})}>Tạo phòng</button>
     </div>)}
@@ -147,7 +150,7 @@ export default function Online({own,sound,invite}){
       const text=names.join(' & ')+' · '+room.note+' 💕 Tâm đầu ý hợp'
       try{await navigator.clipboard.writeText(text);warn('Đã chép kết quả!')}catch{warn(text)}
     }}>Chia sẻ kết quả</button>}
-    <button disabled={busy} onClick={()=>{if(phase==='end'||(phase==='wait'&&(seat!==0||names.length===1))||window.confirm('Rời phòng sẽ kết thúc trận cho mọi người và bạn bị tính thua. Tiếp tục?'))request('leave')}}>Rời phòng</button>
+    <button disabled={busy} onClick={async ()=>{if(phase==='end'||(phase==='wait'&&(seat!==0||names.length===1))||await askUser('Rời phòng sẽ kết thúc trận cho mọi người và bạn bị tính thua. Tiếp tục?'))request('leave')}}>Rời phòng</button>
   </>
 }
 

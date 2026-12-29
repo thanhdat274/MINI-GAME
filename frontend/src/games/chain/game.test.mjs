@@ -4,11 +4,47 @@ import {nextSeat,passTurn,survivor,isWinner} from './game.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {makeLexicon,validate,createMatch,advance,turnLimit,reroll,botWord} from './game.mjs'
+import {LETTERS,WORD_COUNT,addWords,lettersFor,englishRules,makeLexicon,validate,createMatch,advance,turnLimit,reroll,botWord} from './game.mjs'
 
 const load = file => readFileSync(new URL(file,import.meta.url),'utf8')
-const dict = makeLexicon(load('dictionary.txt'),JSON.parse(load('common.json')))
+const dict = makeLexicon([...LETTERS].map(letter=>load('letters/dictionary-'+letter+'.txt')).join('\n'),JSON.parse(load('common.json')))
 const players = [{label:'A'},{label:'B'},{label:'C'}]
+
+test('mỗi tệp chữ cái chỉ chứa từ của chữ đó và tổng số từ khớp',()=>{
+  assert.equal(dict.words.size,WORD_COUNT)
+  assert.equal(dict.pending.size,0)
+  for (const letter of LETTERS) {
+    const part=makeLexicon(load('letters/dictionary-'+letter+'.txt'),[])
+    assert.deepEqual([...part.byLetter.keys()],[letter])
+    assert.ok(part.words.size > dict.common.filter(w=>w[0]===letter).length)
+  }
+})
+
+test('chữ chưa tải không làm ván đổi từ, tải xong thì xét như bình thường',()=>{
+  const lazy=makeLexicon('',['cat'],LETTERS)
+  addWords(lazy,'now bây giờ\nnot không')
+  assert.ok(!lazy.pending.has('n') && lazy.pending.has('w'))
+  const next=advance(createMatch(players,'sun'),lazy,'now')
+  assert.equal(next.word,'now')
+  assert.equal(next.events.length,2)
+  assert.equal(englishRules(lazy).hasNext('now',new Set()),true)
+  addWords(lazy,'wax sáp')
+  assert.equal(validate(next,lazy,'wax'),'')
+  // Đã tải mà hết từ thì mới ra từ mới.
+  addWords(lazy,'xi xi')
+  assert.equal(englishRules(lazy).hasNext('wax',new Set(['xi'])),false)
+  const stuck=advance({...next,used:new Set([...next.used,'xi'])},lazy,'wax')
+  assert.equal(stuck.events.at(-1).seat,-1)
+})
+
+test('chỉ cần chữ đầu các từ đã ra và chữ đang chờ nối',()=>{
+  const game=createMatch(players,'sun')
+  assert.equal(lettersFor(null),'')
+  assert.equal(lettersFor(game),'ns')
+  assert.equal(lettersFor({...game,winner:0}),'s')
+  assert.equal(lettersFor(advance(game,dict,'now')),'nsw')
+  assert.equal(lettersFor({...game,events:[...game.events,{seat:0,reason:'Hết giờ'}]}),'ns')
+})
 
 test('English chain checks letter, duplicate, vocabulary and translations',()=>{
   let game=createMatch(players)

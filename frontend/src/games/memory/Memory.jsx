@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { askUser } from '../../ask'
 import { read, save } from '../../storage'
 import './memory.css'
 import Ranking from './Ranking'
@@ -44,6 +45,7 @@ function Result({ stats, record, restart, close, status, saving, sound }) {
     <h2 id="result-title">{stats.turns === stats.size ? 'Hoàn hảo!' : 'Thắng rồi!'}</h2>
     <p>{record ? 'Kỷ lục mới trên máy này!' : 'Bạn đã tìm đủ tất cả các cặp hình.'}</p>
     <Stats {...stats}/>
+    <p>Chuỗi tốt nhất: {stats.chain} cặp · {Math.round(stats.size/stats.turns*100)}% lượt đúng</p>
     <p role="status">{status}</p>
     {!saving && <Ranking size={stats.size}/>}
     <button className="primary" onClick={() => restart()}>↻ Chơi lại</button>
@@ -89,6 +91,7 @@ function Game({ player, size, restart, leave, theme }) {
   const [status,setStatus] = useState('')
   const [previousBest] = useState(() => Number(read(key)))
   const [matched, setMatched] = useState([])
+  const [run,setRun]=useState({now:0,best:0})
   const [open, setOpen] = useState([])
   const [turns, setTurns] = useState(0)
   const [start, setStart] = useState(null)
@@ -97,7 +100,7 @@ function Game({ player, size, restart, leave, theme }) {
   const won = matched.length === size
   const record = won && (!previousBest || turns < previousBest)
   const best = record ? turns : previousBest
-  const stats = { seconds, turns, pairs: matched.length, size }
+  const stats = { seconds, turns, pairs: matched.length, size, chain:run.best }
 
   useEffect(() => {
     if (start === null || won) return
@@ -131,9 +134,11 @@ function Game({ player, size, restart, leave, theme }) {
     if (!open.length) return setOpen([index])
     setTurns(turns + 1)
     if (deck[open[0]] !== deck[index]) {
+      setRun(prev=>({...prev,now:0}))
       sound.play('miss', 0.23)
       return setOpen([...open, index])
     }
+    setRun(prev=>({now:prev.now+1,best:Math.max(prev.best,prev.now+1)}))
     sound.play('match', 0.23)
     setOpen([])
     setMatched([...matched, deck[index]])
@@ -162,8 +167,8 @@ function Game({ player, size, restart, leave, theme }) {
       <small>✦ TRÍ NHỚ · 1 NGƯỜI</small>
       <h1>Lật ảnh</h1>
       <p>Lật hai thẻ mỗi lượt. Tìm đủ các cặp hình giống nhau với ít lượt nhất!</p>
-      <button className="mode-switch" onClick={() => {
-        if (start === null || won || window.confirm('Bỏ ván đang chơi để chọn lại?')) leave()
+      <button className="mode-switch" onClick={async () => {
+        if (start === null || won || await askUser('Bỏ ván đang chơi để chọn lại?')) leave()
       }}>⚙ Đổi chế độ · {size} cặp · {theme}</button>
       <Stats {...stats}/>
       <div className="memory-actions">
@@ -191,7 +196,7 @@ function Game({ player, size, restart, leave, theme }) {
         </button>
       })}</div>
       <div className="hint" role="status">{won ? 'Đã tìm đủ các cặp hình!' : start === null ?
-        'Lật thẻ đầu tiên để bắt đầu tính giờ' : 'Đã tìm thấy ' + matched.length + ' trong ' + size + ' cặp'}</div>
+        'Lật thẻ đầu tiên để bắt đầu tính giờ' : run.now>1 ? '🔥 '+run.now+' cặp liên tiếp · Còn '+(size-matched.length)+' cặp' : 'Đã tìm thấy ' + matched.length + ' trong ' + size + ' cặp'}</div>
     </section>
     {won && !dismissed && <Result sound={sound} stats={stats} record={record} restart={restart} status={status} saving={busy} close={() => setDismissed(true)}/>}
   </main>

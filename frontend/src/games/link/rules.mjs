@@ -19,7 +19,7 @@ export const icons = [
   ['🐼','gấu trúc'],['🦊','cáo'],['🐙','bạch tuộc'],['🐢','rùa'],['🦋','bướm'],['🐥','gà con'],
   ['🚗','ô tô'],['🚀','tên lửa'],['⚽','bóng đá'],['🎈','bóng bay'],['🌻','hoa hướng dương'],['⭐','ngôi sao']
 ]
-const COMBO = 5000
+export const COMBO = 5000
 
 function mix(items){
   const list = [...items]

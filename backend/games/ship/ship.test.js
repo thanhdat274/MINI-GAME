@@ -133,14 +133,11 @@ test('quick play finds live public rooms, preferring the same rules',()=>{
   assert.equal(t.call('quick',{},'v').phase,'lobby')
 })
 
-test('member rooms refuse guests, full rooms refuse everyone',()=>{
+test('full rooms refuse everyone',()=>{
   const t = setup()
-  assert.equal(t.call('create',{members:true}).status,409)
-  const room = t.call('create',{members:true},'m','An')
-  assert.equal(t.call('join',{code:room.code},'g').status,409)
-  assert.equal(t.call('quick',{},'g').phase,'lobby')
-  assert.equal(t.call('join',{code:room.code},'n','Bình').phase,'countdown')
-  assert.equal(t.call('join',{code:room.code},'o','Chi').status,409)
+  const room = t.call('create',{},'m')
+  assert.equal(t.call('join',{code:room.code},'n').phase,'countdown')
+  assert.equal(t.call('join',{code:room.code},'o').status,409)
   assert.equal(t.call('join',{code:'000000'}).status,404)
 })
 

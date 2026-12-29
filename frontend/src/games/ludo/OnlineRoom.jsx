@@ -1,6 +1,9 @@
 import React, { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { moment } from '../../feel'
 import SoundButton from '../../SoundButton'
+import TimeBar from '../../TimeBar'
+import { useCountdown } from '../../useCountdown'
 import { getLegalMoves } from './rules.mjs'
 import { applyEvent, EMOTES, isForced } from './online.mjs'
 import { missionLabel } from './progress.mjs'
@@ -11,7 +14,7 @@ import Profile from './Profile'
 import Ranking from './Ranking'
 import Result from './Result'
 import Table from './Table'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 
 const POLL_MS = 550
 const MAX_BACKLOG = 12 // beyond this the page jumps to the current position
@@ -63,10 +66,9 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
   const [busy, setBusy] = useState(false)
   const [offline, setOffline] = useState(false)
   const [error, setError] = useState('')
-  const [ms, setMs] = useState(null)
+  const [clock, setClock] = useState(null)
   const latest = useRef(null)
   const sending = useRef(false)
-  const deadline = useRef(null)
 
   const inMatch = room && room.phase !== 'lobby' && view?.round === room.round
   const pending = inMatch ? room.log.filter(e => e.n > view.n) : NO_MOVES
@@ -92,8 +94,10 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
   }
 
   function tick(remaining) {
-    deadline.current = remaining === null ? null : performance.now() + remaining
-    setMs(remaining)
+    if (remaining === null) return setClock(null)
+    // Lệch ít do mạng thì giữ đồng hồ đang chạy, khỏi vẽ lại bàn cờ.
+    const end = performance.now() + remaining
+    setClock(old => old && Math.abs(end - old.end) < 250 ? old : { ms: remaining, end })
   }
 
   function apply(data) {
@@ -115,6 +119,7 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
   const lost = useEffectEvent(message => { remember(null); setError(message) })
 
   useEffect(() => {
+    let failures = 0
     if (!auth) return
     let running = true
     let timer
@@ -123,6 +128,7 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
       if (!sending.current) {
         try {
           const data = await ludoRequest('state', { ...auth, version })
+          failures = 0
           if (!running) return
           setOffline(false)
           // A reply that crossed one of our own actions is out of date
@@ -130,10 +136,11 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
         } catch (err) {
           if (!running) return
           if ([403, 404].includes(err.status)) return lost(err.message)
+          failures++
           setOffline(true)
         }
       }
-      if (running) timer = later(poll, POLL_MS)
+      if (running) timer = later(poll, retryDelay(POLL_MS, failures))
     }
     poll()
     return () => { running = false; timer?.() }
@@ -160,14 +167,8 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
     }
   }, [room, view, task])
 
-  const counting = room?.phase === 'play' && ms !== null
-  useEffect(() => {
-    if (!counting) return
-    const timer = setInterval(() => {
-      if (deadline.current !== null) setMs(Math.max(0, deadline.current - performance.now()))
-    }, 250)
-    return () => clearInterval(timer)
-  }, [counting])
+  const counting = room?.phase === 'play' && clock !== null
+  const seconds = useCountdown(counting ? clock.ms : null, clock) ?? 0
 
   async function act(action, extra = {}) {
     if (sending.current) return
@@ -212,9 +213,9 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
   const where = () => ({ round: room.round, seq: room.seq })
   const roll = () => { if (canRoll) act('roll', where()) }
   const selectPawn = pawn => { if (choices.some(m => m.pawnIdx === pawn)) act('move', { ...where(), pawn }) }
-  const leave = () => {
+  const leave = async () => {
     const playing = room?.phase === 'play' && !watching && !view?.game.finished.includes(room.seat)
-    if (!playing || window.confirm('Rời phòng lúc này sẽ tính là thua. Bạn vẫn muốn rời?')) act('leave')
+    if (!playing || await askUser('Rời phòng lúc này sẽ tính là thua. Bạn vẫn muốn rời?')) act('leave')
   }
 
   const alert = (offline || error) && <p className="ludo-alert" role="alert">{offline ? 'Mất kết nối, đang thử lại…' : error}</p>
@@ -271,9 +272,9 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
           )}
           {watching && <p className="ludo-note">👀 Bạn đang xem trận này.</p>}
           {room.phase === 'play' && ( // keeps its space while hidden, so the roll button never moves
-            <div className={`ludo-clock ${ms < 5000 ? 'low' : ''}`} style={{ visibility: counting && !task && !pending.length ? 'visible' : 'hidden' }}>
-              <span>{myTurn ? 'Lượt của bạn' : `Chờ ${view.game.players[view.game.turn].name}`} · {Math.min(limit, Math.ceil(ms / 1000))} giây</span>
-              <div className="ludo-progress"><i style={{ width: `${Math.min(100, ms / limit / 10)}%` }} /></div>
+            <div className={`ludo-clock ${seconds <= 5 ? 'low' : ''}`} style={{ visibility: counting && !task && !pending.length ? 'visible' : 'hidden' }}>
+              <span>{myTurn ? 'Lượt của bạn' : `Chờ ${view.game.players[view.game.turn].name}`} · {Math.min(limit, seconds)} giây</span>
+              <div className="ludo-progress">{clock && <TimeBar end={clock.end} total={limit * 1000} />}</div>
             </div>
           )}
         </>

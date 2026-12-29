@@ -1,3 +1,4 @@
+import {outputFor} from '../../feedback.mjs'
 // Procedural Web Audio API sound effects for Rắn săn mồi online
 // Zero audio files required; safe in SSR / Node environments.
 
@@ -52,7 +53,7 @@ export function createSoundEngine({ muted: initialMuted = false } = {}) {
     g.gain.linearRampToValueAtTime(gain, now + Math.min(0.015, duration * 0.25))
     g.gain.exponentialRampToValueAtTime(0.0001, now + duration)
     osc.connect(g)
-    g.connect(c.destination)
+    g.connect(outputFor(c))
     osc.start(now)
     osc.stop(now + duration + 0.02)
   }
@@ -151,7 +152,7 @@ export function createSoundEngine({ muted: initialMuted = false } = {}) {
         g.gain.setValueAtTime(0.0001, c.currentTime)
         g.gain.linearRampToValueAtTime(0.032, c.currentTime + 0.1)
         osc.connect(g)
-        g.connect(c.destination)
+        g.connect(outputFor(c))
         osc.start()
         humOsc = osc
         humGain = g

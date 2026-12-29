@@ -1,6 +1,6 @@
 // Kết nối phòng online: hỏi máy chủ đều đặn, bắt tay WebRTC để các máy nói chuyện thẳng với nhau.
 // Mạng nào chặn nối thẳng thì gói tin đi vòng qua máy chủ, chậm hơn nhưng vẫn chơi được.
-import { post } from '../../site'
+import { post } from '../../site.js'
 
 // Máy chủ STUN chỉ giúp mỗi máy biết địa chỉ của mình; dữ liệu ván không đi qua đó.
 const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }
@@ -39,7 +39,12 @@ export function connect({ game = 'bomb', seat, onRoom, onPacket, onGone, onTroub
     const peer = { pc, ch, id, open: false, at: performance.now(), tries: (old?.tries || 0) + 1, theirs: old?.theirs }
     peers.set(pid, peer)
     ch.onopen = () => { peer.open = true; peer.tries = 0 }
-    ch.onclose = () => { peer.open = false }
+    ch.onclose = () => {
+      if (stopped || peers.get(pid) !== peer) return
+      peer.open = false
+      peer.at = -Infinity
+      urgent = true
+    }
     ch.onmessage = e => { if (peers.get(pid) === peer) receive(pid, e.data) }
     return peer
   }
@@ -99,7 +104,7 @@ export function connect({ game = 'bomb', seat, onRoom, onPacket, onGone, onTroub
       if (stopped) return
       fails = 0
       onTrouble(false)
-      take(next)
+      if (!take(next)) return
       for (const m of next.mail || []) m.kind === 'sig' ? quietly(signal(m.src, m.data)) : receive(m.src, m.data)
     } catch (error) {
       if (stopped) return
@@ -114,16 +119,33 @@ export function connect({ game = 'bomb', seat, onRoom, onPacket, onGone, onTroub
   }
   function take(next) {
     // Trả lời của hai lệnh có thể về ngược thứ tự.
-    if (room && next.version < room.version) return
+    if (room && next.version < room.version) return false
     room = next
     onRoom(room)
     // Lần đầu tạo kết nối trình duyệt có thể khựng một lúc, nên để phòng hiện ra trước.
     setTimeout(() => { if (!stopped) dial() }, 60)
+    return true
   }
+  function wake() {
+    if (stopped || document.hidden) return
+    if (busy) urgent = true
+    else sync()
+  }
+  function reconnect() {
+    for (const peer of peers.values()) if (!peer.open) {
+      peer.tries = 0
+      peer.at = -Infinity
+    }
+    wake()
+  }
+  window.addEventListener('online', reconnect)
+  document.addEventListener('visibilitychange', wake)
   const halt = ticker(() => { if (!busy && (urgent || performance.now() >= nextAt)) sync() }, 50)
   function stop() {
     if (stopped) return
     stopped = true
+    window.removeEventListener('online', reconnect)
+    document.removeEventListener('visibilitychange', wake)
     halt()
     for (const pid of [...peers.keys()]) drop(pid)
   }

@@ -1,8 +1,10 @@
+import { pollVisible } from '../later.js'
 import React, { useEffect, useState } from 'react'
-import { DAILY, titleOf } from '../progress.mjs'
+import { DAILY, GAMES, titleOf } from '../progress.mjs'
 import { buzzOn, canBuzz, setBuzz } from '../feel'
 import { errorText, post } from '../site'
 import BotSay from './BotSay'
+import './track.css'
 
 export function useHomeProgress(enabled) {
   const [data, setData] = useState(null)
@@ -10,17 +12,24 @@ export function useHomeProgress(enabled) {
 
   useEffect(() => {
     if (!enabled) return
-    let active = true, timer
-    const load = () => {
-      // Tab bị ẩn thì không hỏi máy chủ, vì mỗi lần tốn khoảng 20 câu SQL.
-      if (document.hidden) { timer = setTimeout(load, 5000); return }
-      post('hub/home').then(next => { if (active) { setData(next); setError('') } }, err => { if (active) setError(errorText(err)) })
-        .finally(() => { if (active) timer = setTimeout(load, 20000) })
-    }
-    load()
-    return () => { active = false; clearTimeout(timer) }
+    return pollVisible(()=>post('hub/home'), next=>{setData(next);setError('')},20000,err=>setError(errorText(err)))
   }, [enabled])
   return {data,error}
+}
+
+export function NextReward({profile}) {
+  const task=profile?.goals?.comeback
+  const again=task && !task.done && task.value>0 && !task.playedToday
+  const next=again ? task : profile?.next
+  if (!next) return null
+  const game=GAMES[next.game]
+  const left=next.goal-next.value
+  return <a className="next-reward" href={'/'+game.path}>
+    <b>{game.icon} {game.name}</b>
+    <span>{again ? 'Chơi lại hôm nay để hoàn thành nhiệm vụ tuần' :
+      (next.kind==='wins'?'Thắng':'Chơi xong')+' thêm '+left+' ván để mở huy hiệu'}</span>
+    <strong>+{next.stars} ⭐ →</strong>
+  </a>
 }
 
 export function MissionLink({profile}) {
@@ -30,7 +39,7 @@ export function MissionLink({profile}) {
   return <a className="mission-link" href="/ho-so?muc=badges">
     <span className="mission-medal" aria-hidden="true">🏅</span>
     <span><b>Nhiệm vụ & huy hiệu</b>
-      {profile && <small>{ready?'Đã xong hôm nay':count+'/3 nhiệm vụ hôm nay'} · {profile.achievements.done} huy hiệu</small>}
+      {profile && <small>{ready?'Đã xong hôm nay':count+'/'+tasks.length+' nhiệm vụ hôm nay'} · {profile.achievements.done} huy hiệu</small>}
     </span>
     <strong>{profile && '⭐ '+profile.stars} →</strong>
   </a>
@@ -38,6 +47,11 @@ export function MissionLink({profile}) {
 
 export default function Live({ player, data, error }) {
   const [buzz, toggle] = useState(buzzOn)
+  useEffect(()=>{
+    const update=()=>toggle(buzzOn())
+    window.addEventListener('cv-buzz',update)
+    return ()=>window.removeEventListener('cv-buzz',update)
+  },[])
   if (!data) return <div className="site-live">{error && <p role="alert">{error}</p>}</div>
   const { profile, daily, top, friends } = data, title = titleOf(profile.level)
   return <div className="site-live">
@@ -55,7 +69,7 @@ export default function Live({ player, data, error }) {
     </section>
     <section className="site-card"><h2>Nhiệm vụ hôm nay</h2>
       <ul className="site-missions">{profile.missions.map(m => <li key={m.key} className={m.done ? 'done' : ''}>
-        <span>{m.done ? '✅' : '⭐'}</span>{m.label}<b>{m.value}/{m.goal}</b></li>)}</ul>
+        <span>{m.done ? '✅' : '⭐'}</span>{m.done ? m.label : <a href={m.key==='online'?'/UNO?online':'/'+GAMES[m.game].path}>{m.label} →</a>}<b>{m.value}/{m.goal}</b></li>)}</ul>
       <a href="/ho-so?muc=badges">Xem nhiệm vụ tuần và phần thưởng →</a></section>
     <section className="site-card"><h2>Thử thách mỗi ngày</h2>
       <ul className="site-missions">{daily.map(({ kind, done }) => <li key={kind} className={done ? 'done' : ''}><span>{done ? '✅' : DAILY[kind].icon}</span>{DAILY[kind].name}</li>)}</ul>

@@ -12,7 +12,6 @@ module.exports = function mandarin(db, clock = Date.now) {
     CREATE TABLE IF NOT EXISTS mandarin_scores (game TEXT NOT NULL, player TEXT NOT NULL, name TEXT NOT NULL,
       outcome INTEGER NOT NULL CHECK(outcome IN (-1,0,1)), finished INTEGER NOT NULL, PRIMARY KEY(game,player));
     CREATE INDEX IF NOT EXISTS mandarin_player ON mandarin_scores(player)`)
-  const progress = require('./mandarin-progress')(db)
   const get = db.prepare('SELECT state FROM mandarin_rooms WHERE code=? AND updated>?')
   const store = db.prepare('INSERT OR REPLACE INTO mandarin_rooms VALUES(?,?,?)')
   const remove = db.prepare('DELETE FROM mandarin_rooms WHERE code=?')
@@ -99,7 +98,6 @@ module.exports = function mandarin(db, clock = Date.now) {
 
   return (action, body, member, send, guest) => {
     const now = clock()
-    if (action === 'progress') return progress(body, member, now, send)
     // Hỏi trạng thái liên tục nên không mở giao dịch.
     if (action === 'state') {
       const room = load(body.code, now)

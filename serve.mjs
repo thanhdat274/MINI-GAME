@@ -32,16 +32,14 @@ export const server = createServer((req, res) => {
   // Âm thanh ngắn được Vite nhúng thẳng vào mã dưới dạng data:.
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('X-Frame-Options', 'DENY')
-  // Nút Google cần biết tên miền của trang; đường dẫn vẫn không bị gửi ra ngoài.
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
   // Mã sha256 là của đoạn script chọn sáng/tối trong index.html. Sửa script thì đổi mã ở đây và trong vercel.json.
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'sha256-QuILvJ3xNpCOi3prIBCV6izoYpEW58Fb7x1e4mUVBhA=' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; connect-src 'self' data: https://accounts.google.com/gsi/; media-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'sha256-QuILvJ3xNpCOi3prIBCV6izoYpEW58Fb7x1e4mUVBhA='; frame-src 'none'; connect-src 'self' data:; media-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
   if (secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000')
   const path = req.url.split('?')[0]
   if (path === '/healthz') return res.end('ok')
   if (path.startsWith('/api/')) {
-    const ip = trusted && req.headers['x-forwarded-for']?.split(',').at(-1).trim() || req.socket.remoteAddress
-    return gate(req, res, { ip, secure })
+    return gate(req, res, { secure })
   }
   const file = req.method === 'GET' || req.method === 'HEAD' ? files.get(isPage(path) ? '/' : path) : null
   if (!file) return res.writeHead(404).end()

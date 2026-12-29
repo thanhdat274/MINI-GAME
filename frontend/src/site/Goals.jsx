@@ -28,6 +28,25 @@ function Period({period,week}) {
   </section>
 }
 
+function ReturnQuest({task}) {
+  if (!task) return null
+  const game=GAMES[task.game]
+  const wait=task.playedToday && !task.done
+  return <section className={'return-quest'+(task.done?' complete':'')}>
+    <i aria-hidden="true">{task.done?'🏅':game.icon}</i>
+    <div>
+      <b>Trò quen trong tuần · +{task.stars} ⭐</b>
+      <p>{task.done ? 'Đã nhận thưởng với '+game.name+'.'
+        : task.lastDay && (wait || !task.value) ? 'Tuần mới bắt đầu vào thứ Hai. Chơi cùng một trò vào hai ngày bất kỳ để nhận thưởng.'
+        : wait ? 'Đã tính '+game.name+' hôm nay. Chơi lại vào một ngày khác trong tuần.'
+        : task.value ? 'Chơi thêm một ván '+game.name+' hôm nay để hoàn thành.'
+        : 'Hoàn thành ván ở cùng một trò vào hai ngày bất kỳ trong tuần.'}</p>
+      <div><progress value={task.value} max={task.goal} aria-label="Số ngày chơi cùng một trò"/> {task.value}/{task.goal} ngày</div>
+    </div>
+    {!task.done && !wait && (!task.lastDay || task.value>0) && <a href={'/'+game.path}>{game.name} →</a>}
+  </section>
+}
+
 export default function Goals({data}) {
   const next = rewards.find(r=>r.stars>data.stars)
   const wins = new Map(data.games.map(g=>[g.game,g.wins]))
@@ -35,7 +54,7 @@ export default function Goals({data}) {
     .filter(t=>t.left>0).sort((a,b)=>a.left-b.left)[0]
   return <>
     <section className="reward-wallet">
-      <div><small>SAO TÍCH LŨY</small><strong>⭐ {data.stars}</strong></div>
+      <div><small>SAO TÍCH LŨY</small><strong>⭐ {data.stars}</strong>{data.balance!=null && <small>Có thể tiêu · {data.balance} ⭐</small>}</div>
       <div>
         <b>{next ? next.icon+' '+next.kind+' '+next.name : 'Đã mở mọi khung ảnh và hiệu ứng'}</b>
         {next && <><progress value={data.stars} max={next.stars} aria-label="Mốc thưởng tiếp theo"/>
@@ -44,6 +63,7 @@ export default function Goals({data}) {
         <a href="/cua-hang" style={{color:"inherit"}}>Mua vật phẩm bằng sao →</a>
       </div>
     </section>
+    <ReturnQuest task={data.goals.comeback}/>
     <div className="quest-pair">
       <Period period={data.goals.daily}/>
       <Period period={data.goals.weekly} week/>

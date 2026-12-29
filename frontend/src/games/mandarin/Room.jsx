@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
 import Invite from '../ship/Invite'
 import { Hint, Speed, Table, Ways, tell, useFilm, wayOf } from './Table'
 import { moves, points, turned, winner } from './rules.mjs'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 
 export const inviteCode = () => (location.pathname+location.search).match(/^\/o-an-quan\?phong=(\d{6})$/)?.[1]
 export const hasSeat = () => Boolean(seatOf('mandarin'))
@@ -48,12 +49,14 @@ export default function Room({ sound, speed, setSpeed, earn }) {
   }
 
   useEffect(() => {
+    let failures = 0
     if (!seat) return
     let active = true, timer
     async function refresh() {
       if (!sending.current) {
         try {
           const state = await post('mandarin/state', seat)
+          failures = 0
           if (!active) return
           setOffline(false)
           if (!sending.current) receive(state)
@@ -63,11 +66,12 @@ export default function Room({ sound, speed, setSpeed, earn }) {
             forget()
             return setError('Phòng đã đóng. Bạn có thể tạo hoặc vào phòng khác.')
           }
+          failures++
           setOffline(true)
         }
         setNow(Date.now())
       }
-      if (active) timer = later(refresh, POLL)
+      if (active) timer = later(refresh, retryDelay(POLL, failures))
     }
     refresh()
     return () => { active = false; timer?.() }
@@ -166,9 +170,9 @@ export default function Room({ sound, speed, setSpeed, earn }) {
     chosen ? 'Chọn hướng rải' : game.turn === 0 ? 'Đến lượt bạn: chọn một ô có dân' : `Đang chờ ${names[1]} đi…`
   const slow = !waiting && !over && settled && game.turn === 1 && now >= slowAt
   const agreed = room.again.includes(me)
-  const leave = () => {
+  const leave = async () => {
     const costly = !over && !waiting && room.game.turns > 1 && room.ranked
-    if (!costly || window.confirm('Rời phòng giữa ván sẽ tính là thua. Bạn vẫn muốn rời?')) act('leave')
+    if (!costly || await askUser('Rời phòng giữa ván sẽ tính là thua. Bạn vẫn muốn rời?')) act('leave')
   }
 
   return <>

@@ -43,8 +43,11 @@ module.exports=db=>{
         row.status==='limit'&&row.until>now:row.status==='open')
       if(valid){
         review.run(decision,name,now,decision==='limit'?now+day:null,id,row.status)
-        if(decision==='limit'&&row.reason==='profile')
+        if(decision==='limit'&&row.reason==='profile'){
           db.prepare("UPDATE profiles SET bio='' WHERE player=? AND bio=?").run(row.target,row.bio)
+          // Tranh tự vẽ có thể là nội dung bị báo cáo, trả về hình mặc định.
+          db.prepare("UPDATE profiles SET avatar=NULL WHERE player=? AND avatar LIKE 'px:%'").run(row.target)
+        }
       }
       db.exec('COMMIT')
       return !!valid

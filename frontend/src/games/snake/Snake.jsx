@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { read, save } from '../../storage'
 import StartScreen, { Choices } from '../../StartScreen'
 import Canvas from './Canvas'
@@ -24,7 +25,7 @@ import {
   finishMatch,
   fetchRanking,
 } from './api'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 import './snake.css'
 
 const RULES = [
@@ -336,7 +337,6 @@ function LeaderboardView() {
                       <td>{r.position === 1 ? '🥇' : r.position === 2 ? '🥈' : r.position === 3 ? '🥉' : r.position}</td>
                       <td>
                         {r.name}
-                        {r.guest ? <span className="snake-rank-tag">Khách</span> : null}
                         {r.mine ? <span className="snake-rank-tag">Bạn</span> : null}
                       </td>
                       <td><b>{r.score}</b></td>
@@ -702,7 +702,8 @@ export default function Snake({ player }) {
       })
       .catch((err) => {
         if (seat) {
-          storeSeat(null)
+          if ([403,404,410].includes(err.status)) storeSeat(null)
+          else setError('Chưa kết nối được. Tải lại trang để về phòng.')
           setScreen('start')
         } else setError(err.message || 'Không thể vào phòng từ link mời.')
       })
@@ -717,6 +718,7 @@ export default function Snake({ player }) {
   // Waiting room polling
   useEffect(() => {
     if (screen !== 'waiting' || !roomInfo) return
+    let failures = 0
     let active = true
     let timer = null
 
@@ -727,6 +729,7 @@ export default function Snake({ player }) {
           seat: roomInfo.seat,
           snake: { skin: skinId },
         })
+        failures = 0
         if (!active) return
         setRoomInfo((prev) => (prev ? { ...prev, room: snap } : prev))
         if (snap.status === 'playing' && !isOut(snap, roomInfo.seat)) {
@@ -749,8 +752,9 @@ export default function Snake({ player }) {
           setScreen('lobby')
           return
         }
+        failures++
       }
-      if (active) timer = later(poll, 900)
+      if (active) timer = later(poll, retryDelay(900, failures))
     }
 
     timer = later(poll, 700)
@@ -783,6 +787,7 @@ export default function Snake({ player }) {
             match: sess.match,
             ...payload,
           })
+          failures = 0
           if (!active) return
           setRoomInfo((prev) => (prev ? { ...prev, room: snap } : prev))
           // Vừa hồi sinh hoặc mở ván mới trong lúc chờ trả lời thì gói này đã cũ.
@@ -805,14 +810,18 @@ export default function Snake({ player }) {
             setError(err.status === 403 ? 'Bạn mất kết nối quá lâu nên đã rời phòng.' : 'Phòng đã đóng.')
             setTab('online')
             setScreen('lobby')
-          } else engine.restoreSync(payload)
+          } else {
+            failures++
+            engine.restoreSync(payload)
+          }
         } finally {
           inFlight = false
         }
       }
-      if (active) timer = later(tickSync, 180)
+      if (active) timer = later(tickSync, Math.min(1500,retryDelay(180, failures)))
     }
 
+    let failures = 0
     timer = later(tickSync, 160)
     return () => {
       active = false
@@ -857,15 +866,14 @@ export default function Snake({ player }) {
   })
 
   // Sync HUD from engine at ~12Hz
+  const hudShown = useRef('')
   const handleTickHud = useCallback((engine) => {
     const st = engine.state
     const p = engine.getPlayer()
     const aliveSnakes = st.snakes.filter((s) => s.alive)
-    const specTarget = spectateIdRef.current
-      ? st.snakes.find((s) => s.id === spectateIdRef.current && s.alive)
-      : engine.getSpectateTarget()
+    const specTarget = (spectateIdRef.current != null && aliveSnakes.find(s => s.id === spectateIdRef.current)) || engine.getSpectateTarget()
 
-    setHud({
+    const next = {
       length: Math.round(p?.length || 0),
       score: Math.round(p?.score || 0),
       kills: p?.kills || 0,
@@ -885,7 +893,12 @@ export default function Snake({ player }) {
       teams: st.mode === 'team' ? { ...st.teams } : null,
       crown: st.crown && { name: st.snakes.find((s) => s.id === st.crown.holder)?.name || '', mine: st.crown.holder === st.playerId, time: Math.floor(p?.crownTime || 0) },
       respawnIn: Math.ceil(st.respawnIn || 0),
-    })
+    }
+    // Số trên màn hình chưa đổi thì khỏi vẽ lại bảng thông tin. Vật phẩm hiện đến 0,1 giây.
+    const shown = JSON.stringify(next, (k, v) => typeof v === 'number' ? Math.ceil(v * (k in POWERUP_META ? 10 : 2)) : v)
+    if (shown === hudShown.current) return
+    hudShown.current = shown
+    setHud(next)
   }, [])
 
   // Lobby actions
@@ -1006,8 +1019,8 @@ export default function Snake({ player }) {
   }
 
   // Đang chơi dở thì hỏi trước khi bỏ ván.
-  function handleChangeMode() {
-    if (!matchResult && !window.confirm(sessionRef.current?.online ? 'Rời phòng và chọn lại chế độ?' : 'Bỏ ván đang chơi để chọn lại chế độ?')) return
+  async function handleChangeMode() {
+    if (!matchResult && !await askUser(sessionRef.current?.online ? 'Rời phòng và chọn lại chế độ?' : 'Bỏ ván đang chơi để chọn lại chế độ?')) return
     handleLeaveToLobby()
   }
 
@@ -1083,13 +1096,14 @@ export default function Snake({ player }) {
     }
   }
 
-  function handleCycleSpectate() {
+  function handleCycleSpectate(step) {
     const st = engineRef.current?.state
     if (!st) return
     const alive = st.snakes.filter((s) => s.alive)
     if (alive.length === 0) return
-    const idx = alive.findIndex((s) => s.id === spectateIdRef.current)
-    const next = alive[(idx + 1) % alive.length]
+    const current = alive.find(s => s.id === spectateIdRef.current) || engineRef.current.getSpectateTarget()
+    const idx = alive.findIndex(s => s.id === current?.id)
+    const next = alive[(idx + step + alive.length) % alive.length]
     spectateIdRef.current = next.id
   }
 
@@ -1192,6 +1206,7 @@ export default function Snake({ player }) {
         >
           <Canvas
             engineRef={engineRef}
+            sessionRef={sessionRef}
             inputRef={inputRef}
             spectateIdRef={spectateIdRef}
             effectsRef={effectsRef}
@@ -1441,7 +1456,8 @@ export default function Snake({ player }) {
             {spectating && (
               <div className="snake-glass snake-spectate-bar">
                 <span>👁️ Đang xem: <b>{hud.spectateName || 'Top 1'}</b></span>
-                <button onClick={handleCycleSpectate}>Chuyển rắn</button>
+                <button aria-label="Rắn trước" onClick={()=>handleCycleSpectate(-1)}>←</button>
+                <button aria-label="Chuyển rắn" onClick={()=>handleCycleSpectate(1)}>→</button>
                 <button className="primary" onClick={handlePlayAgain}>Chơi lại</button>
                 <button onClick={handleLeaveToLobby}>⚙ Đổi chế độ</button>
               </div>

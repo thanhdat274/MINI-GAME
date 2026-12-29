@@ -10,25 +10,18 @@ Trang chủ hiển thị kho trò chơi. Chọn Lật ảnh để vào `/lat-anh
 
 Game được xếp theo danh mục khai báo ở `categories` trong `frontend/src/Home.jsx`. `/the-loai` hiện toàn bộ kho, `/the-loai/<id>` (ví dụ `/the-loai/giai-do`) hiện một danh mục. Các trang và danh mục nằm trong thanh bên trái (`Sidebar.jsx`): cố định trên máy tính, thu vào nút ☰ khi màn hình rộng từ 1150px trở xuống.
 
-## Quản trị và bảo vệ tài khoản
+## Người chơi và quản trị
 
-Trang `/quan-tri` chỉ hiện trong menu của tài khoản được cấp quyền. Máy chủ kiểm tra phiên và quyền ở mỗi yêu cầu. Mặc định không có quản trị viên. Trên máy chủ, chọn đúng cơ sở dữ liệu bằng cấu hình của ứng dụng, xác nhận chủ tài khoản rồi chạy lệnh với tên đăng nhập đã đăng ký. Không dùng biệt danh hiển thị.
+Trang không có đăng nhập hay đăng ký. Mỗi trình duyệt được đặt một tên tự tạo kiểu `@heovui4309` (`frontend/src/storage.js`) và một cookie `cvGuest` (HttpOnly, một năm, gia hạn mỗi lần mở trang). Điểm, bạn bè và hồ sơ gắn với cookie này, nên xóa dữ liệu trang hoặc đổi máy là thành người chơi mới. Đổi tên ở trang cá nhân.
 
-```sh
-node backend/admin.cjs grant "Tên đăng nhập"
-node backend/admin.cjs revoke "Tên đăng nhập"
-```
+Trang `/quan-tri` cần tài khoản nên đã ngừng dùng: không còn đường dẫn và API luôn trả 403. Mã vẫn giữ trong `backend/site/admin.js` và `frontend/src/site/Admin.jsx`. Muốn dùng lại thì phải thêm cách xác nhận người quản trị trước. Báo cáo vi phạm vẫn được lưu nhưng chưa có chỗ xử lý.
 
-Dòng đầu cấp quyền, dòng sau thu hồi. Tải lại trang để cập nhật menu. Trang thống kê đếm người chơi theo mã tài khoản hoặc khách, gồm cả người dùng chung thiết bị. Hồ sơ online là hồ sơ hoạt động trong 50 giây gần nhất. Số lượt gửi bất thường gồm kết quả cục bộ đổi kết quả cho cùng mã ván hoặc vượt giới hạn gửi, không dùng làm bằng chứng tự động khóa tài khoản.
-
-Sự kiện bổ sung dùng giờ Việt Nam, tối đa 31 ngày, 1–100 ván và 1–20 sao. Chỉ chấp nhận ván online có ít nhất hai người khác nhau. Không cho phép hai sự kiện bổ sung của cùng trò trùng thời gian. Người chơi mở trang Sự kiện trong thời hạn để nhận sao một lần. Dừng sự kiện vẫn giữ sao đã trao. Nhật ký hiển thị người tạo và người dừng.
-
-Trong hộp Tài khoản, người chơi có mật khẩu có thể thay mật khẩu và thu hồi phiên khác. Mọi tài khoản đã đăng nhập đều có thể đăng xuất trên tất cả thiết bị. Tùy chọn Đồ họa tiết kiệm giảm độ phân giải 3D, tắt khử răng cưa, bóng động và hiệu ứng ăn mừng. Chế độ tự động chọn tiết kiệm khi trình duyệt báo tối đa 4 GB bộ nhớ hoặc 4 luồng xử lý.
+Hộp Cài đặt có đồ họa, âm lượng, giảm chuyển động và rung. Đồ họa tiết kiệm giảm độ phân giải 3D, tắt khử răng cưa, bóng động và hiệu ứng ăn mừng. Chế độ tự động chọn tiết kiệm khi trình duyệt báo tối đa 4 GB bộ nhớ hoặc 4 luồng xử lý.
 
 ## Kiểm thử cục bộ
 
 - `node load.local.cjs` dùng SQLite trong bộ nhớ, mở máy chủ riêng trên loopback, tạo 40 khách và 200 kết quả mẫu rồi đo 480 yêu cầu trên 6 API. Không dùng dữ liệu thật hoặc địa chỉ máy chủ bên ngoài.
-- Sau khi build, chạy `node display.e2e.cjs` để kiểm tra chiều rộng màn hình mở trò và `node admin.e2e.cjs` để kiểm tra trang quản trị, quyền và phiên đăng nhập bằng Playwright với Chrome.
+- Sau khi build, chạy `node display.e2e.cjs` để kiểm tra chiều rộng màn hình mở trò và `node admin.e2e.cjs` để kiểm tra hộp Cài đặt, trang cá nhân và báo cáo bằng Playwright với Chrome.
 
 ## Backend
 
@@ -36,30 +29,18 @@ Trong hộp Tài khoản, người chơi có mật khẩu có thể thay mật k
 
 - `backend/games/<trò>/`: phòng, điểm và kiểm thử của từng trò. UNO nằm trong `prism`.
 - `backend/site/`: phần chung của trang như sảnh, bảng xếp hạng, thử thách ngày, bạn bè, Đêm hội, trang cá nhân.
-- `backend/core/`: cơ sở dữ liệu, phiên đăng nhập, Google, tên người chơi.
+- `backend/core/`: cơ sở dữ liệu, tên người chơi.
 - `server.js`, `request.js`, `gate.js` ở ngoài cùng là chỗ khởi động và nối đường dẫn API.
 
 Chạy mọi kiểm thử backend bằng `node --test "backend/**/*.test.js"`.
 
-Tài khoản nằm trong `players.sqlite` ở thư mục gốc. Biến môi trường `DB_PATH` cho phép chọn tệp khác. Phiên đăng nhập lưu trong cùng tệp và hết hạn sau 24 giờ.
-
-### Đăng nhập bằng Google
-
-Tùy chọn. Chưa đặt `GOOGLE_CLIENT_ID` thì nút Google tự ẩn, đăng nhập bằng mật khẩu vẫn như cũ.
-
-1. Vào [Google Cloud Console](https://console.cloud.google.com/apis/credentials), tạo OAuth client ID loại Web application.
-2. Ở Authorized JavaScript origins, thêm `http://localhost`, `http://localhost:3319` và tên miền thật (ví dụ `https://ten-mien.vercel.app`). Không cần redirect URI hay client secret.
-3. Đặt `GOOGLE_CLIENT_ID` trong `.env` ở máy và trong Environment Variables của Vercel, rồi khởi động lại hoặc Deploy lại.
-
-Thử ở máy bằng http://localhost:3319, không dùng địa chỉ 127.0.0.1. Chơi qua Wi-Fi bằng `lan.mjs` không có nút này vì Google không nhận địa chỉ IP trong mạng nhà.
-
-Máy chủ tự kiểm tra ID token trong `backend/core/google.js` và chỉ lưu mã `sub` của Google, không lưu email. Lần đầu người chơi tự chọn tên. Tên đã có chủ thì phải chọn tên khác; tài khoản mật khẩu cũ không tự gộp với Google, mà chủ tài khoản đăng nhập rồi bấm nút Google trong hộp Tài khoản để liên kết. Mỗi Google gắn với một tài khoản. Hủy liên kết được khi tài khoản có mật khẩu. Kiểm thử bằng `node --test backend/core/google.test.js`.
+Dữ liệu người chơi nằm trong `players.sqlite` ở thư mục gốc. Biến môi trường `DB_PATH` cho phép chọn tệp khác.
 
 ### Trang cá nhân
 
-`/ho-so` là trang của mình, `/ho-so/<mã bạn bè>` là trang người khác: thống kê từng trò, 20 ván gần nhất mỗi trò, bạn bè và lượt thích. Tài khoản đổi được tên hiển thị, ảnh đại diện và lời giới thiệu; khách chỉ xem.
+`/ho-so` là trang của mình, `/ho-so/<mã bạn bè>` là trang người khác: thống kê từng trò, 20 ván gần nhất mỗi trò, bạn bè và lượt thích. Ai cũng đổi được tên hiển thị, ảnh đại diện và lời giới thiệu của mình. Ảnh đại diện chọn hình có sẵn hoặc tự vẽ trên bảng 16×16 ô; tranh đang dùng lưu ở máy chủ cùng hồ sơ, 3 ô “Avatar đã lưu” chỉ nằm trên trình duyệt. Quy tắc kiểm tra chung ở `frontend/src/site/avatars.mjs`. Hạn chế một người vì hồ sơ vi phạm cũng xóa tranh tự vẽ của họ.
 
-Tên hiển thị (`profiles.nick`) tách khỏi tên đăng nhập. Điểm, phiên và khóa lưu trên trình duyệt vẫn gắn với tên đăng nhập, nên trong mã dùng `player.name` để làm khóa và `player.nick` để hiện lên màn hình. Kiểm thử bằng `node --test backend/site/profile.test.js`.
+Tên hiển thị (`profiles.nick`) tách khỏi tên tự tạo. Khóa lưu trên trình duyệt vẫn gắn với tên tự tạo, nên trong mã dùng `player.name` để làm khóa và `player.nick` để hiện lên màn hình. Kiểm thử bằng `node --test backend/site/profile.test.js`.
 
 ## Frontend
 
@@ -88,7 +69,7 @@ Tờ luật không nói về ván hai người và hơn 10 người. Hai ngườ
 
 1. Tạo cơ sở dữ liệu ở Turso, vùng Singapore (`aws-ap-southeast-1`), rồi lấy URL và tạo token.
 2. Ở Vercel, nhập repo này, để Root Directory là thư mục gốc.
-3. Thêm hai biến môi trường `TURSO_DATABASE_URL` và `TURSO_AUTH_TOKEN`, rồi Deploy. Muốn có đăng nhập Google thì thêm `GOOGLE_CLIENT_ID`. Thiếu hai biến Turso thì API báo lỗi 503 thay vì ghi vào chỗ tạm.
+3. Thêm hai biến môi trường `TURSO_DATABASE_URL` và `TURSO_AUTH_TOKEN`, rồi Deploy. Thiếu hai biến Turso thì API báo lỗi 503 thay vì ghi vào chỗ tạm.
 
 Các bảng được tạo tự động. Dữ liệu trong `players.sqlite` ở máy không tự chuyển lên. Kiểm thử bằng `node --test backend/core/db.test.js` (dùng Turso giả, không cần mạng).
 
@@ -96,12 +77,12 @@ Khi viết thêm mã backend: không giữ trạng thái người chơi trong bi
 
 ### Máy chủ riêng
 
-`serve.mjs` chạy cả trang và API trên một cổng. Phải đặt nó sau một proxy có HTTPS, vì mật khẩu và cookie không được đi qua HTTP trần.
+`serve.mjs` chạy cả trang và API trên một cổng. Phải đặt nó sau một proxy có HTTPS, vì cookie không được đi qua HTTP trần.
 
-- Có `Dockerfile` dựng sẵn. Cần gắn ổ đĩa lâu dài vào `/data`, nếu không tài khoản và xếp hạng sẽ mất mỗi lần triển khai lại.
+- Có `Dockerfile` dựng sẵn. Cần gắn ổ đĩa lâu dài vào `/data`, nếu không hồ sơ và xếp hạng sẽ mất mỗi lần triển khai lại.
 - Chỉ chạy một máy duy nhất: dữ liệu nằm trong một tệp SQLite.
 - Không dùng Docker: `yarn build` rồi `yarn start`. Biến môi trường: `PORT` (8080), `HOST` (127.0.0.1), `DB_PATH`, `TRUST_PROXY`.
-- Chỉ đặt `TRUST_PROXY=1` khi có proxy phía trước; `Dockerfile` đã đặt sẵn. Khi đó cookie có cờ `Secure` và giới hạn thử mật khẩu (20 lần mỗi 10 phút) tính theo địa chỉ người dùng.
+- Chỉ đặt `TRUST_PROXY=1` khi có proxy phía trước; `Dockerfile` đã đặt sẵn. Khi đó cookie có cờ `Secure`.
 - Kiểm tra sức khỏe tại `/healthz`. Kiểm thử bằng `node --test serve.test.mjs` sau khi build.
 - Sao lưu bằng `sqlite3 players.sqlite ".backup ban-sao.sqlite"`.
 
@@ -110,15 +91,15 @@ Khi viết thêm mã backend: không giữ trạng thái người chơi trong bi
 Cần HTTPS hoặc localhost, nên bản chơi qua Wi-Fi bằng `lan.mjs` không cài và không chơi ngoại tuyến được. Android và máy tính có nút **Cài Chơi Vui** ở trang chủ; iPhone, iPad có hướng dẫn thêm vào màn hình chính.
 
 - `frontend/public/sw.js` chỉ lưu giao diện và tệp tĩnh, không lưu `/api`. Lúc build, `vite.config.js` điền mã bản và danh sách tệp vào đó. Vite dev không bật service worker.
-- Vào trang vài giây thì các trò được tải ngầm (khoảng 5 MB, bỏ qua khi máy bật tiết kiệm dữ liệu). Sau đó chơi một mình, đấu máy và cùng máy được khi mất mạng. Phòng online, bảng xếp hạng, nhiệm vụ và đăng nhập vẫn cần mạng.
-- Khi mất mạng, trang nhớ tài khoản lần trước. Trò dùng hàng đợi kết quả sẽ gửi lại khi kết nối được. Bắn tàu có ván tập 8×8 với máy, tự lưu trên thiết bị, không tính hạng. Mở lại bằng `/ban-tau?tap`. Có thể bấm Tải trò chơi ngoại tuyến để tải chủ động khi bật tiết kiệm dữ liệu.
+- Vào trang vài giây thì các trò được tải ngầm (khoảng 5 MB, bỏ qua khi máy bật tiết kiệm dữ liệu). Sau đó chơi một mình, đấu máy và cùng máy được khi mất mạng. Phòng online, bảng xếp hạng, và nhiệm vụ vẫn cần mạng.
+- Khi mất mạng, trang nhớ tên người chơi lần trước. Trò dùng hàng đợi kết quả sẽ gửi lại khi kết nối được. Bắn tàu có ván tập 8×8 với máy, tự lưu trên thiết bị, không tính hạng. Mở lại bằng `/ban-tau?tap`. Có thể bấm Tải trò chơi ngoại tuyến để tải chủ động khi bật tiết kiệm dữ liệu.
 - Có bản mới thì trang hiện nút **Tải lại** ở ngoài ván, không tự tải lại. Bản liền trước vẫn được giữ cho các tab đang mở.
 
 Kiểm thử sau khi build: `node pwa.e2e.cjs` (cần Playwright và Chrome).
 
 ## Thêm trò chơi
 
-Tạo thư mục riêng trong `frontend/src/games/` theo mẫu `memory/`. Component game nhận `player` gồm `name` và `type` (guest hoặc user) từ `main.jsx`. Quy tắc chung, gồm màn hình bắt đầu và các chỗ phải đăng ký game, nằm trong `CLAUDE.md`. Giữ logic tài khoản trong `Account.jsx` và các lệnh gọi API trong `api.js`.
+Tạo thư mục riêng trong `frontend/src/games/` theo mẫu `memory/`. Component game nhận `player` gồm `name` và `type` (luôn là `guest`) từ `main.jsx`. Quy tắc chung, gồm màn hình bắt đầu và các chỗ phải đăng ký game, nằm trong `CLAUDE.md`. Giữ phần cài đặt trong `Account.jsx` và các lệnh gọi API trong `api.js`.
 
 Tên khách và kỷ lục lưu trên trình duyệt. Mỗi game nên dùng khóa riêng gồm tên game, loại người chơi, tên người chơi và mức độ.
 
@@ -146,7 +127,7 @@ Chạy `npm run build`, `node backend/bundle.mjs` và `node --test "backend/**/*
 - `/ban-be` có tùy chọn thông báo bạn bè online trong game trên trình duyệt này. Khi đang mở trang, trạng thái cập nhật theo nhịp hiện diện 15 giây. Kiểm tra bằng `node shop.e2e.cjs`.
 - `/su-kien` có 5 chủ đề luân phiên mỗi tuần. Mở trang trong tuần để nhận 4 sao khi chơi 2 trò thuộc chủ đề và 1 + 3 sao khi hoàn thành 1 rồi 3 ván chung với bạn đã kết bạn. Mỗi ngày bấm điểm danh một lần, quà lần lượt là 1, 1, 2, 1, 2, 2, 5 sao. Nghỉ không mất tiến độ.
 - Cúp cuối tuần tính 10 ván online đầu tiên có chung mã ván và trò giữa ít nhất hai người chơi từ thứ Bảy đến hết Chủ nhật theo giờ Việt Nam. Thắng 3 điểm, hòa 1, thua 0. Đồng điểm cùng hạng, hạng 1–3 có điểm nhận 8, 5, 3 sao khi mở trang Sự kiện trong tuần sau. Xem `backend/site/events.js` và `events.e2e.cjs`.
-- `/ho-so?muc=badges` hiển thị 16 huy hiệu, danh hiệu của 21 trò và mốc mở vật phẩm. Có thể ghim một huy hiệu đã mở lên hồ sơ.
+- `/ho-so?muc=badges` hiển thị 16 huy hiệu, danh hiệu của 22 trò và mốc mở vật phẩm. Có thể ghim một huy hiệu đã mở lên hồ sơ.
 - Mỗi ngày có 3 nhiệm vụ, mỗi nhiệm vụ 1 sao và thưởng trọn bộ 1 sao. Mỗi tuần có 3 nhiệm vụ, mỗi nhiệm vụ 2 sao và thưởng trọn bộ 3 sao. Ngày mới bắt đầu lúc 0 giờ Việt Nam, tuần mới bắt đầu vào thứ Hai. Máy chủ chốt thưởng khi tải trang chủ hoặc hồ sơ của mình (`backend/site/missions.js`).
 - `/thu-thach`: mỗi ngày một thế cờ chiếu hết sau 2 nước, một bàn Lật ảnh, một lượt Nối từ 90 giây, một bàn Dò mìn không cần đoán và một đề Sudoku. Mở thẳng từ link thì trang hỏi lại trước khi tính giờ. Ai cũng cùng đề, mỗi người một lượt, đổi đề lúc 0 giờ giờ Việt Nam. Máy chủ giữ đáp án và chấm. Thế cờ nằm trong `backend/site/daily-mates.json`.
 - `/duoi-hinh-bat-chu`: Đuổi hình bắt chữ 240 câu với Vượt ải, Tính giờ và phòng online 2–8 người, thêm 5 câu chung mỗi ngày ở `/thu-thach/rebus` (`backend/site/daily.js`). Câu đố ở `frontend/src/games/rebus/puzzles.mjs`, chỉ thêm câu mới vào cuối mỗi bậc để không lệch tiến trình đã lưu. Hình nằm sẵn trong `art.mjs` (Fluent Emoji Flat của Microsoft, giấy phép MIT); dùng hình mới thì chạy lại `frontend/scripts/rebus-art.mjs`. Luật ở `rules.mjs` cùng thư mục, phòng ở `backend/games/rebus/rebus.js`: máy chủ giữ đáp án và chấm điểm. Kiểm thử bằng `node --test frontend/src/games/rebus/rules.test.mjs backend/games/rebus/rebus.test.js`.
@@ -161,7 +142,7 @@ Chạy `npm run build`, `node backend/bundle.mjs` và `node --test "backend/**/*
 - `/ban-bi`: thêm Màn mỗi ngày, tạo từ ngày bằng `dailyLevel` trong `levels.mjs`. `/ran-san-moi`: thêm Đấu đội và Giữ vương miện khi đấu máy.
 - Kết quả Dò mìn, 2048 và Nối hình do trình duyệt báo lên, máy chủ không chơi lại được ván nên không chặn được hết gian lận.
 - `/o-an-quan`: Ô ăn quan, đấu máy ba mức, hai người cùng máy, hoặc phòng online (mã 6 số, link mời, tìm trận). Chỉ ván online giữa hai người chơi khác nhau mới vào bảng xếp hạng; rời giữa ván hoặc để đối thủ chờ quá 2 phút rồi bị nhận thắng thì tính thua. Phòng ở `backend/games/mandarin/mandarin.js`, máy chủ tự kiểm từng nước. Luật và máy ở `frontend/src/games/mandarin/rules.mjs`; `play` ghi từng bước để `Board.jsx` diễn lại. Kiểm thử bằng `node --test frontend/src/games/mandarin/rules.test.mjs backend/games/mandarin/mandarin.test.js`.
-- `/ban-be`: kết bạn bằng mã 6 số hoặc tên tài khoản, xem ai đang online, tỉ số đối đầu và rủ vào phòng bằng một nút. Mã người chơi thật không bao giờ được gửi ra trình duyệt, vì mã của khách chứa khóa đăng nhập.
+- `/ban-be`: kết bạn bằng mã 6 số hoặc tên hiển thị, xem ai đang online, tỉ số đối đầu và rủ vào phòng bằng một nút. Mã người chơi thật không bao giờ được gửi ra trình duyệt, vì mã của khách chính là giá trị cookie nhận diện.
 - `/dem-hoi`: chủ hội chọn 3 đến 5 trò. Ván đầu tiên của mỗi bàn được cộng điểm, hết các vòng thì trao giải.
 - `frontend/src/bots.mjs` khai báo nhân vật máy và lời thoại; `frontend/src/feel.js` lo rung và hiệu ứng lớn.
 
@@ -215,7 +196,7 @@ Máy chủ lưu kết quả ván hoàn thành vào bảng SQLite `caro_scores`. 
 Mở `/ban-tau`. Chơi nhanh ghép với phòng công khai cùng chế độ đang chờ, ưu tiên phòng cùng luật. Có thể tạo phòng rồi gửi link, mã QR hoặc mã 6 số, hoặc đấu với máy mức Dễ, Vừa, Khó. Hai người trên hai thiết bị dùng `yarn lan` như Cờ caro.
 
 - Bàn 10 × 10 có 5 tàu dài 5, 4, 3, 3, 2 ô. Bàn 8 × 8 có 4 tàu dài 4, 3, 3, 2 ô. Khi tắt Tàu được chạm nhau, các tàu phải cách nhau một ô, kể cả theo đường chéo.
-- Chủ phòng đổi được luật đến khi có đối thủ. Chặn vãng lai chỉ nhận người có tài khoản và mặc định tắt.
+- Chủ phòng đổi được luật đến khi có đối thủ.
 - Có 60 giây để xếp tàu. Hết giờ, trò chơi dùng cách xếp hiện tại hoặc xếp ngẫu nhiên nếu mất kết nối.
 - Hết giờ ba lượt liên tiếp, rời trận hoặc mất kết nối quá 75 giây thì thua. Trước khi vào trận bắn, rời phòng chỉ hủy trận.
 - Thắng người được 3 điểm; thắng máy Dễ, Vừa, Khó được 1, 3, 5 điểm. Hai bên dùng cùng hồ sơ thì không tính điểm.
@@ -251,7 +232,7 @@ Từ đời thường nằm trong `frontend/src/games/words/everyday.txt`; sửa
 
 Mở `/noi-tu` để chơi với máy hoặc 2–4 người trên cùng thiết bị. Chọn Tiếng Việt để mở bản hai tiếng ở `/noi-tu-viet`. Mỗi lượt nhập một từ tiếng Anh dài 2–16 chữ cái bắt đầu bằng chữ cái cuối của từ trước. Không lặp từ. Khi bỏ lượt hoặc hết giờ, người chơi mất một tim và trò chơi chọn từ mở đầu khác. Người cuối cùng còn tim thắng.
 
-Từ điển Anh–Việt được trích và rút gọn từ tratu-core 2.2.0 (Hieu Dong, ISC), có bổ sung và chỉnh sửa. Để tạo lại dữ liệu, chạy `npm pack tratu-core@2.2.0 --ignore-scripts` rồi `node frontend/src/games/chain/build.mjs`. Kiểm thử bằng `node --test frontend/src/games/chain/game.test.mjs`.
+Từ điển Anh–Việt được trích và rút gọn từ tratu-core 2.2.0 (Hieu Dong, ISC), có bổ sung và chỉnh sửa. Để tạo lại dữ liệu, chạy `npm pack tratu-core@2.2.0 --ignore-scripts` rồi `node frontend/src/games/chain/build.mjs`. Từ điển nằm trong `frontend/src/games/chain/letters/`, mỗi chữ cái một tệp, và trình duyệt chỉ tải chữ đang cần. Nếu số từ thay đổi thì sửa `WORD_COUNT` trong `game.mjs`. Kiểm thử bằng `node --test frontend/src/games/chain/game.test.mjs`.
 
 ### Phòng Nối từ tiếng Anh
 
@@ -279,7 +260,7 @@ Mở `/ca-ngua`, chọn bàn 2D hoặc 3D ở màn hình bắt đầu. Link cũ 
 ### Phòng online
 
 - **Chơi nhanh** vào phòng công khai còn ghế, không có thì mở phòng mới. **Tạo phòng** cho mã 6 số, link mời và mã QR. Phòng có 2–4 ghế, trống ghế nào thì chủ phòng thêm máy vào.
-- Mỗi người tự chọn màu ngựa. Chủ phòng chọn luật, thời gian mỗi lượt (10, 20 hoặc 30 giây), phòng riêng hay công khai, và có nhận khách chưa đăng nhập không.
+- Mỗi người tự chọn màu ngựa. Chủ phòng chọn luật, thời gian mỗi lượt (10, 20 hoặc 30 giây), phòng riêng hay công khai.
 - Máy chủ tung xúc xắc và kiểm tra nước đi. Người chơi bản 2D và 3D vào chung một phòng được.
 - Hết giờ thì máy đi hộ lượt đó. Bỏ hai lượt liền thì máy đi hộ đến khi bấm **Tôi đã quay lại**. Tải lại cùng tab để nối lại ghế.
 - Rời giữa ván thì tính thua và máy đi thay. Nếu chỉ còn một người thì người đó thắng. Rời trong 20 sự kiện đầu (mỗi lần tung hoặc đi là một sự kiện) làm ván bị hủy, không tính hạng.
@@ -328,3 +309,35 @@ Mở `/co-tuong`. Bàn 2D, có đấu máy, hai người cùng máy, cờ thế 
 - Xếp hạng Elo từ 1200, chỉ tính ván trong phòng. Kết quả nằm trong `xiangqi_rooms`, `xiangqi_scores` và `xiangqi_ratings`.
 
 Kiểm thử bằng `node --test backend/games/xiangqi/xiangqi.test.js frontend/src/games/xiangqi/rules.test.mjs frontend/src/games/xiangqi/puzzle.test.mjs`.
+
+### Cờ tỷ phú – Dọc miền Việt (`/co-ty-phu`)
+
+Ba chế độ: Đấu máy (2–10 người tính cả bạn), Cùng máy (2–6 người) và Online (2–10 người, chủ phòng thêm máy vào ghế trống được). Cả ba dùng chung luật trong `city.mjs`, bàn cờ trong `map.mjs`, máy chơi trong `bot.mjs`, thương lượng trong `trade.mjs` và giao diện `Board.jsx`. Ván đấu máy và cùng máy được lưu để chơi tiếp.
+
+**Bàn cờ** — Bàn 2–4 người có 40 ô. Từ 5 đến 10 người, bàn lần lượt có 52, 56, 60, 64, 72 và 80 ô. Đi tiến qua hoặc đến Xuất phát nhận 800 xu, kể cả khi đi bằng thẻ. Ván đã lưu giữ nguyên cỡ bàn cũ. Bàn kinh điển khởi đầu với 2 người thu tiền thuê đất gấp đôi từ vòng 11 và gấp ba từ vòng 21. Bàn 3–10 người tăng tiền thuê đất lên ×2 từ vòng 17. Sau đó tăng thêm một bậc mỗi 9/7/5/4 vòng cho bàn 3–4/5–6/7–8/9–10 người, đến ×4 cho 3–6 người và ×5 cho 8–9 người. Riêng bàn 7 và 10 người hay kéo dài nên từ vòng 32 cứ 3 vòng tăng một bậc đến vòng 44, đạt ×9 và ×10. Xúc xắc tốc độ giảm 50% tiền thuê đất trong 14 vòng đầu. Khi bật, bàn 8 người tăng tiếp ở vòng 36/40/44 và bàn 9 người ở vòng 33/37/41, tới ×8. Khi tắt xúc xắc tốc độ, bàn 3–6 và 8–9 người tăng lên ×10 từ vòng 61, bàn 3–10 người lên ×18 từ vòng 81. Ga và tiện ích giữ nguyên giá.
+
+**Luật** — Vốn đầu theo thứ tự cỡ bàn là 2.500 / 2.700 / 2.800 / 2.900 / 3.000 / 3.100 / 3.200 xu, gieo hai xúc xắc. Ván mặc định 30 vòng, chọn được 16 vòng hoặc đến cùng. Gieo đôi được đi tiếp, ba lần đôi vào tù. Ra tù bằng 50 xu, thẻ hoặc gieo đôi. Đất không mua thì đấu giá công khai, mỗi lần trả thêm ít nhất 10. Cơ hội và Khí vận mỗi bộ 60 thẻ, rút hết mới xáo lại. Dừng ở đất của mình thì được nâng một cấp nhà, không cần đủ nhóm hay xây đều (bước `visit` trong `city.mjs`). Đủ nhóm màu thu thuê gấp đôi và được xây đều đến khách sạn bất cứ lúc nào. Bán nhà nhận nửa giá xây, thế chấp nhận nửa giá đất, chuộc trả thêm 10%. Bán đứt đất cho ngân hàng nhận 70% giá mua, trừ tiền chuộc nếu đang thế chấp, đất thành ô trống; lô còn nhà thì chưa bán được, chủ đủ nhóm thì phải bán hết nhà cả nhóm. Quản lý đất được cả khi chưa đến lượt, trừ lúc đấu giá. Bàn 40 ô có 32 nhà và 12 khách sạn, bàn lớn tăng số nhà và khách sạn theo số lô đất; bán khách sạn lúc ngân hàng thiếu nhà thì phải bán luôn phần thiếu. Phá sản vì nợ người chơi thì tài sản về chủ nợ, chủ nợ trả phí 10% cho đất đang thế chấp (tối đa bằng số xu đang có). Phá sản vì nợ ngân hàng thì đấu giá từng lô. Bỏ cuộc giữa chừng thì đất thành ô trống. Chọn đấu đến cùng hoặc so tài sản sau 16/30 vòng; bàn 9–10 người được gợi ý 16 vòng.
+
+**Báo trên bàn** — Trả thuê thì hiện thông báo ai trả cho ai, bao nhiêu xu (lấy từ `game.rent`). Đất đã mua có màu, số của chủ và cờ cắm trên đất; nhà và khách sạn có mái theo màu chủ. Nút **Nâng cấp nhà** hiện khi có lô xây được, còn thẻ đất nói rõ đang thiếu gì (`buildHint` trong `city.mjs`).
+
+**Luật tùy chọn** (chọn ở màn hình bắt đầu, mặc định tắt) — *Đấu giá kín*: mỗi người trả một lần trong 10 giây, cao nhất được mua đúng giá đã trả, bằng nhau thì người trả trước thắng; giá của người khác không được gửi xuống trình duyệt. *Xúc xắc tốc độ* (từ 7 người, bàn từ 60 ô): thêm một viên, mặt 1–3 cộng vào số bước, ba mặt ⏩ đưa thẳng tới lô trống gần nhất, hết lô trống thì đi như thường; gieo trong tù không có viên này. Từ vòng 46 trên bàn 7–10 người bật xúc xắc tốc độ, ⏩ tìm tài sản chưa thế chấp đầu tiên của đối thủ tính từ ô đích của hai xúc xắc, trong phạm vi dưới một vòng tính từ chỗ đứng. Riêng bàn 7 người bật tốc độ, từ vòng 61 mặt ⏩ chỉ tìm đất của đối thủ có ít nhất 3 nhà hoặc khách sạn. Nếu không tìm thấy thì đi bình thường. Từ vòng 81, tiền thuê đất trên bàn 7 người cũng tăng từ ×9 lên ×18 khi bật tốc độ. Đấu máy chọn được tốc độ máy.
+
+**Thương lượng** — Đổi đất, xu và thẻ ra tù, kể cả đất thế chấp. Bên nhận đất thế chấp trả ngân hàng 10% khoản vay, chuộc sau thì vẫn trả thêm 10%. Nhóm còn nhà phải bán hết nhà trước. Online đề nghị có hiệu lực 2 phút. Máy trả lời ngay và thỉnh thoảng tự hỏi mua; máy trả lô lẻ thấp hơn giá ngân hàng và luôn giữ lại ít nhất 150 xu. Khi đấu giá chưa thể chốt.
+
+**Online** — Gieo và quyết định mua có 30 giây, trả nợ 60 giây, đấu giá 12 giây và mỗi lần trả giá còn ít nhất 8 giây. Từ 6 người là 20 / 45 / 10 / 8 giây, từ 8 người là 15 / 40 / 8 / 5 giây. Khi không còn người thật nào được trả giá thì máy đấu với nhau xong ngay. Người vắng được máy đi thay cho đến khi quay lại. Tạm rời giữ ghế và tài sản, Bỏ cuộc loại bạn khỏi ván. Mở lại link bằng cùng tài khoản hoặc trình duyệt để tiếp tục. Mất mạng hoặc chuyển ứng dụng khoảng 15 giây thì hiện Vắng nhưng vẫn đủ giờ của lượt, quá 70 giây hoặc đóng trang khoảng 4 giây thì máy đi thay ngay. Trong ván, chủ phòng vắng thì quyền chủ chuyển cho người còn online. Ở phòng chờ, chủ phòng được giữ quyền 2 phút và phòng được giữ 10 phút để kịp gửi link mời. Người thật thua hết thì ván kết thúc luôn. Tất cả chủ động rời thì phòng đóng ngay, đang chơi mà không ai kết nối trong 3 phút thì link hết hiệu lực.
+
+**Giữ phòng đông chạy nhẹ** — Trình duyệt gửi `known` là phiên bản đang có; ván chưa đổi thì máy chủ chỉ trả giờ và người online. Yêu cầu `state` không có gì phải ghi chỉ tốn một câu đọc, không mở giao dịch (`glance` trong `typhu.js`). Nhịp hỏi của trình duyệt xem ở mục Tốc độ ở phòng đông. Quân cờ nằm trên lớp riêng (`Pawns.jsx`), mỗi ô chỉ vẽ lại khi chính nó đổi.
+
+**Kết quả** — Ván online có từ hai người thật được ghi vào `game_results`: hết ván thì người dẫn đầu thắng, đồng hạng là hòa. Phá sản hoặc bỏ cuộc tính thua ngay. Kết quả vào bảng xếp hạng, mùa giải, cấp độ và hồ sơ. Thắng 5 ván mở danh hiệu Trùm địa ốc. Ván chỉ có một người với máy, Đấu máy và Cùng máy không ghi.
+
+**Tốc độ ở phòng đông** — Bấm nút (`play`, `trade`, và `state` khi tới giờ máy chủ đi thay) đọc phòng rồi ghi bằng một câu `UPDATE` có so khớp trạng thái cũ. Có người chen giữa hoặc phải ghi kết quả thì chạy lại trong giao dịch. Hết ván ghi cả bàn bằng vài câu gộp (`record.all`, `rewardStreaks`). Nhịp hỏi của trình duyệt nằm trong `pace.mjs`: hỏi dồn 0,4 giây trong 4 giây sau khi bàn đổi, 1 giây khi đứng yên, tự giãn khi máy chủ trả lời chậm. Ô **Tự gieo khi đến lượt** chỉ gieo thay người bật, không tự mua đất, không tự gieo khi ở tù, đang xem đất hoặc có đề nghị thương lượng.
+
+**Điểm hạng** — Tính trong `rank.mjs`, lưu ở bảng `game_ranks`. RP chia đều theo thứ hạng giữa người thật: nhất +25, chót -10 (4 người là 25, 13, 2, -10), đồng hạng thì lấy trung bình. Bỏ cuộc luôn -10. Để chống cày điểm: ván kết thúc trước 10 vòng không cộng RP, và ai đã gặp mọi đối thủ trong bàn đủ 3 ván trong ngày (giờ Việt Nam) thì ván sau được 0 RP. Thắng thua, XP và danh hiệu vẫn ghi như thường. Trò không ghi `game_ranks` vẫn theo thắng +25, hòa +8, thua -10.
+
+**Bàn Nhanh** — 2 người, 20 ô, luật riêng trong `rules.mjs`: 700 xu, 2 vé, một xúc xắc, xây tối đa hai lần, âm tiền là thua.
+
+**Góc nhìn** — `2.5D` (mặc định, nhìn chéo, kéo để xoay) và `2D` (nhìn thẳng từ trên) dùng chung cảnh Three.js trong `Board3D.jsx`, vật thể dựng bằng mã ở `scenery.mjs`, hình học ô ở `grid.mjs`. `Nhẹ` là bàn HTML phẳng, không tải Three.js; máy yếu hoặc trình duyệt không mở được WebGL tự dùng bản này. Phím `V` đổi 2.5D và 2D, `Z` phóng to. Lựa chọn lưu ở `typhu:view`.
+
+Kiểm thử giao diện sau khi build: `node typhu.e2e.cjs`.
+
+**Chia sẻ tạm qua Internet** — Sau khi build, chạy `node typhu-public.mjs` rồi mở đường hầm HTTPS đến `http://127.0.0.1:3359` bằng `cloudflared tunnel --url http://127.0.0.1:3359`. Dùng đường dẫn `/co-ty-phu` trên tên miền được cấp. Bản này chỉ dùng khách và bộ nhớ tạm. Khi dừng dịch vụ, phòng không được lưu. Khởi động lại đường hầm sẽ đổi link.

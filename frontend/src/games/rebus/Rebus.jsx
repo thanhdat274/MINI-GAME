@@ -1,4 +1,5 @@
 import { goTo } from '../../navigation.js'
+import { askUser } from '../../ask'
 import React, { useRef, useState } from 'react'
 import { read } from '../../storage'
 import SoundButton from '../../SoundButton'
@@ -19,17 +20,17 @@ export default function Rebus({ player }) {
   const [started, setStarted] = useState(mode === 'room')
   const [level, setLevel] = useState(null)
   const playing = useRef(false) // Lượt tính giờ đang dở thì hỏi trước khi bỏ.
-  const sound = useSounds()
+  const sound = useSounds('rebus')
 
   function enter() {
     if (mode === 'daily') goTo('/thu-thach/rebus')
     else setStarted(true)
   }
-  function leave() {
+  async function leave() {
     const question = mode === 'room'
       ? seatOf('rebus') && 'Bạn vẫn giữ chỗ trong phòng và đối thủ sẽ phải chờ. Ra ngoài chọn chế độ khác?'
       : playing.current && 'Bỏ lượt đang chơi để chọn chế độ khác?'
-    if (question && !window.confirm(question)) return
+    if (question && !await askUser(question)) return
     playing.current = false
     setLevel(null)
     setStarted(false)

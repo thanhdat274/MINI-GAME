@@ -1,10 +1,12 @@
 import {Report} from './Moderation'
-import React, { useEffect, useRef, useState } from 'react'
+import './track.css'
+import React, { useEffect, useState } from 'react'
 import { GAMES, WIN_EFFECTS, eloTierOf, gameTitlesOf, titleOf } from '../progress.mjs'
 import { CAST, botUnlocked, companionOf, line, setCompanion } from '../bots.mjs'
 import { previewWinEffect, setWinEffect, winEffectOf } from '../feel'
 import { errorText, post } from '../site'
-import { COLORS, FACES, FRAMES, parseAvatar } from './avatars.mjs'
+import { Avatar } from './Avatar'
+import EditProfile from './EditProfile'
 import './profile.css'
 import Goals from './Goals'
 
@@ -17,53 +19,6 @@ const midnight = time => new Date(time).setHours(0, 0, 0, 0)
 function dayText(time) {
   const days = Math.round((midnight(Date.now()) - midnight(time)) / 86400000)
   return days <= 0 ? 'Hôm nay' : days === 1 ? 'Hôm qua' : new Date(time).toLocaleDateString('vi-VN')
-}
-
-function Avatar({ value, code, small }) {
-  const [face, color, frame] = parseAvatar(value, code)
-  return <span className={'pf-face' + (small ? ' small' : '') + (frame ? ' pf-frame-' + frame : '')} style={{ background: COLORS[color] }} aria-hidden="true">{FACES[face]}</span>
-}
-
-function Edit({ data, onSaved, close }) {
-  const dialog = useRef(null)
-  const [[face, color, frame], setAvatar] = useState(() => parseAvatar(data.avatar, data.code))
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  useEffect(() => { dialog.current.showModal() }, [])
-  async function submit(event) {
-    event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    setBusy(true)
-    setError('')
-    try {
-      onSaved(await post('profile/save', { newName: form.get('newName'), bio: form.get('bio'), avatar: `${face}-${color}-${frame}` }))
-      close()
-    } catch (err) {
-      setError(errorText(err))
-      setBusy(false)
-    }
-  }
-  return <dialog ref={dialog} className="pf-edit" aria-labelledby="pf-edit-title" onCancel={e => busy ? e.preventDefault() : close()}>
-    <h2 id="pf-edit-title">Chỉnh sửa hồ sơ</h2>
-    <form onSubmit={submit}>
-      <div className="pf-preview"><Avatar value={`${face}-${color}-${frame}`}/></div>
-      <fieldset><legend>Ảnh đại diện</legend><div className="pf-pick">{FACES.map((icon, i) =>
-        <button type="button" key={icon} aria-label={'Hình ' + (i + 1)} aria-pressed={face === i} onClick={() => setAvatar([i, color, frame])}>{icon}</button>)}</div></fieldset>
-      <fieldset><legend>Màu nền</legend><div className="pf-pick colors">{COLORS.map((hex, i) =>
-        <button type="button" key={hex} aria-label={'Màu ' + (i + 1)} aria-pressed={color === i} style={{ background: hex }} onClick={() => setAvatar([face, i, frame])}/>)}</div></fieldset>
-      <fieldset><legend>Khung ảnh đại diện <small>(Bạn có ⭐ {data.stars} sao)</small></legend><div className="pf-frames">{FRAMES.map(f => {
-        const locked = data.stars < f.stars
-        return <button type="button" key={f.id} disabled={locked} aria-pressed={frame === f.id} onClick={() => setAvatar([face, color, f.id])}>
-          <span>{locked ? '🔒' : f.icon}</span><b>{f.name}</b><small>{f.stars ? (locked ? `Cần ${f.stars}⭐` : `${f.stars}⭐`) : 'Mặc định'}</small>
-        </button>
-      })}</div></fieldset>
-      <label>Tên hiển thị<input name="newName" required minLength={3} maxLength={20} autoComplete="nickname" defaultValue={data.name}/></label>
-      <p>Bạn vẫn đăng nhập bằng <b>{data.login}</b>. Điểm và thành tích giữ nguyên.</p>
-      <label>Giới thiệu<input name="bio" maxLength={120} defaultValue={data.bio} placeholder="Tối đa 120 ký tự"/></label>
-      {error && <p role="alert">{error}</p>}
-      <div className="row"><button type="button" disabled={busy} onClick={close}>Hủy</button><button className="primary" disabled={busy}>Lưu</button></div>
-    </form>
-  </dialog>
 }
 
 function Overview({ data, openGame, openBadges }) {
@@ -104,7 +59,7 @@ function Overview({ data, openGame, openBadges }) {
           : <p>Chơi ván đầu tiên để mở khóa huy hiệu và nhận thêm sao.</p>}
         <button className="site-button" onClick={openBadges}>Xem tất cả thành tích</button></section>
       <section className="site-card"><h2>Hoạt động gần nhất</h2>
-        {data.games.length ? <ul className="pf-recent">{data.games.slice(0, 5).map(g => <li key={g.game}><i aria-hidden="true">{GAMES[g.game].icon}</i><b>{GAMES[g.game].name}</b><small>{dayText(g.last)}</small></li>)}</ul>
+        {data.games.length ? <ul className="pf-recent">{data.games.slice(0, 5).map(g => <li key={g.game}><i aria-hidden="true">{GAMES[g.game].icon}</i><b><a href={'/'+GAMES[g.game].path}>{GAMES[g.game].name} →</a></b><small>{dayText(g.last)}</small></li>)}</ul>
           : <p>Chưa chơi ván nào.</p>}</section>
     </div>
   </div>
@@ -115,8 +70,13 @@ function Badges({ data, pin, busy }) {
   const unlocked = list.filter(b => b.done)
   const starsEarned = unlocked.reduce((sum, b) => sum + b.stars, 0)
   const [filter,setFilter] = useState('all')
-  const sorted = [...unlocked, ...list.filter(b => !b.done).sort((a,b)=>b.value/b.goal-a.value/a.goal)]
-    .filter(b=>filter==='all' || b.done===(filter==='done'))
+  const [scope,setScope] = useState('')
+  const [limit,setLimit] = useState(6)
+  const group = list.filter(b=>!scope || (scope==='common' ? !b.game : b.game===scope))
+  const sorted = group.filter(b=>filter==='all' || b.done===(filter==='done'))
+    .sort((a,b)=>Number(b.id===data.badge)-Number(a.id===data.badge) ||
+      Number(b.done)-Number(a.done) || b.value/b.goal-a.value/a.goal)
+  const game=GAMES[scope]
   const titles = gameTitlesOf(data.games)
   const [effect, setEffect] = useState(() => winEffectOf(data.stars).id)
   function pickEffect(id) {
@@ -143,11 +103,22 @@ function Badges({ data, pin, busy }) {
     <section className="site-card" id="badges-list">
       <h2>🏅 Thành tích xuyên game <small>{unlocked.length}/{list.length} đã mở · +{starsEarned}⭐</small></h2>
       <p>Hoàn thành thành tích để nhận thêm ⭐ sao, mở khóa khung ảnh đại diện, hiệu ứng và nhân vật.</p>
-      <div className="reward-filter" role="group" aria-label="Lọc huy hiệu">
-        {['all','done','pending'].map((id,i)=><button key={id} aria-pressed={filter===id} onClick={()=>setFilter(id)}>{['Tất cả','Đã mở','Đang làm'][i]}</button>)}
+      <div className="badge-scope">
+        <select aria-label="Huy hiệu theo trò" value={scope} onChange={e=>{setScope(e.target.value);setLimit(6);setFilter('all')}}>
+          <option value="">Toàn kho</option>
+          <option value="common">Thành tích chung</option>
+          {PLAYED.map(id=>{
+            const goals=list.filter(b=>b.game===id)
+            return <option value={id} key={id}>{GAMES[id].icon} {GAMES[id].name} · {goals.filter(b=>b.done).length}/{goals.length}</option>
+          })}
+        </select>
+        {game && <a href={'/'+game.path}>Chơi ngay →</a>}
       </div>
-      {!sorted.length && <p>{filter==='done'?'Hoàn thành một nhiệm vụ thành tích để mở huy hiệu đầu tiên.':'Bạn đã mở tất cả huy hiệu!'}</p>}
-      <ul className="pf-badges">{sorted.map(b => <li key={b.id} className={b.done ? 'done' : ''}>
+      <div className="reward-filter" role="group" aria-label="Lọc huy hiệu">
+        {['all','done','pending'].map((id,i)=><button key={id} aria-pressed={filter===id} onClick={()=>{setFilter(id);setLimit(6)}}>{['Tất cả','Đã mở','Đang làm'][i]}</button>)}
+      </div>
+      {!sorted.length && <p>{filter==='done'?'Chưa mở huy hiệu nào trong nhóm này.':'Đã mở tất cả huy hiệu trong nhóm này!'}</p>}
+      <ul className="pf-badges">{sorted.slice(0,limit).map(b => <li key={b.id} className={b.done ? 'done' : ''}>
         <i aria-hidden="true">{b.icon}</i>
         <div>
           <strong>{b.name} <small>+{b.stars}⭐</small></strong>
@@ -156,6 +127,7 @@ function Badges({ data, pin, busy }) {
           {b.done && data.mine && <button className="badge-pin" disabled={busy} aria-pressed={data.badge===b.id} onClick={()=>pin(data.badge===b.id?'':b.id)}>{data.badge===b.id?'Bỏ ghim':'Ghim lên hồ sơ'}</button>}
         </div>
       </li>)}</ul>
+      {limit<sorted.length && <button className="jump-badges" onClick={()=>setLimit(limit+6)}>Xem thêm · còn {sorted.length-limit} huy hiệu</button>}
     </section>
   </>
 }
@@ -202,11 +174,23 @@ function Games({ data, game, setGame }) {
   }, [data.code, now?.game])
   if (!now) return <section className="site-card"><p>Chưa có ván nào được lưu.</p></section>
   const share = n => n / now.games * 100
+  const recent=list?.slice(0,5)
+  const next=data.achievements?.filter(b=>b.game===now.game && !b.done)
+    .sort((a,b)=>b.value/b.goal-a.value/a.goal)[0]
   return <>
     <section className="site-card">
       <div className="pf-tabs icons" role="group" aria-label="Chọn trò">{data.games.map(g =>
         <button key={g.game} aria-label={GAMES[g.game].name} title={GAMES[g.game].name} aria-pressed={g === now} onClick={() => setGame(g.game)}>{GAMES[g.game].icon}</button>)}</div>
       <h2><i aria-hidden="true">{GAMES[now.game].icon}</i>{GAMES[now.game].name} <small>Cấp {now.level}</small></h2>
+      <div className="pf-replay">
+        <div>
+          {recent?.length>0 && <div className="pf-form">{recent.length} ván gần nhất, mới nhất trước
+            <div>{recent.map((r,i)=><b className={RESULT[r.res][1]} key={i}>{RESULT[r.res][0]}</b>)}</div>
+          </div>}
+          {data.mine && next && <div>{next.desc} · <strong>{next.value}/{next.goal}</strong> · +{next.stars} ⭐</div>}
+        </div>
+        <a href={'/'+GAMES[now.game].path}>Chơi ngay →</a>
+      </div>
       <div className="pf-stat">
         <div>
           <p><strong>{Math.round(share(now.wins))}%</strong> tỉ lệ thắng</p>
@@ -242,7 +226,7 @@ function People({ data }) {
   </section>
 }
 
-export default function Profile({ page, player, onAccount, onProfile }) {
+export default function Profile({ page, onSettings, onProfile }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -250,7 +234,7 @@ export default function Profile({ page, player, onAccount, onProfile }) {
   const [tab, setTab] = useState(()=>new URLSearchParams(location.search).get('muc')==='badges'?'badges':'home')
   const [game, setGame] = useState('')
   const [edit, setEdit] = useState(false)
-  const code = page || undefined, member = player.type === 'user'
+  const code = page || undefined
   useEffect(() => {
     let active = true
     post('profile/view', { code }).then(next => active && setData(next), err => active && setError(errorText(err)))
@@ -267,13 +251,14 @@ export default function Profile({ page, player, onAccount, onProfile }) {
     setData(await post('profile/pin',{badge}))
     setNotice(badge?'Đã ghim huy hiệu lên hồ sơ.':'Đã bỏ ghim huy hiệu.')
   })
-  const like = () => member ? act(async () => setData(await post('profile/like', { code, on: !data.liked }))) : onAccount()
+  const like = () => act(async () => setData(await post('profile/like', { code, on: !data.liked })))
   const befriend = () => act(async () => {
     const { notice } = await post('hub/add', { friend: data.code })
     setNotice(notice || '')
     setData(await post('profile/view', { code }))
   })
   if (!data) return <main className="site pf">{error ? <p role="alert">{error}</p> : <p role="status">Đang tải…</p>}</main>
+  if (edit) return <EditProfile data={data} close={() => setEdit(false)} onSaved={next => { setData(next); onProfile(next) }}/>
   return <main className="site pf">
     <section className="pf-head">
       <div className="pf-top">
@@ -282,7 +267,7 @@ export default function Profile({ page, player, onAccount, onProfile }) {
           <h1>{data.name}</h1>
           {data.wearing && <span className="profile-charm" data-item={data.wearing.id}>{data.wearing.icon} {data.wearing.name}</span>}
           {pinned && <span className="featured-badge">{pinned.icon} {pinned.name}</span>}
-          <p>{data.guest ? 'Khách' : 'Tham gia ' + new Date(data.joined).toLocaleDateString('vi-VN')}{!data.mine && data.online && ' · Đang online'}</p>
+          <p>Tham gia {new Date(data.joined).toLocaleDateString('vi-VN')}{!data.mine && data.online && ' · Đang online'}</p>
           {data.bio && <p className="pf-bio">{data.bio}</p>}
           <div className="pf-chips">
             <button onClick={() => setTab('people')}>👥 {data.friends} bạn bè</button>
@@ -292,8 +277,7 @@ export default function Profile({ page, player, onAccount, onProfile }) {
               : <button className="primary" disabled={busy} onClick={befriend}>{data.tie === 'asked' ? 'Đồng ý kết bạn' : 'Kết bạn'}</button>)}
           </div>
         </div>
-        {data.mine && (member ? <div className="pf-actions"><button onClick={() => setEdit(true)}>✏️ Chỉnh sửa hồ sơ</button><button onClick={onAccount}>Tài khoản</button></div>
-          : <div className="pf-actions"><button className="primary" onClick={onAccount}>Đăng nhập để sửa hồ sơ</button></div>)}
+        {data.mine && <div className="pf-actions"><button onClick={() => setEdit(true)}>✏️ Chỉnh sửa hồ sơ</button><button onClick={onSettings}>Cài đặt</button></div>}
       </div>
       {data.mine?(data.restrictedUntil&&<p role="status">Tạm hạn chế tương tác đến {new Date(data.restrictedUntil).toLocaleString('vi-VN')}.</p>):<Report key={data.code} code={data.code}/>}
       <div className="pf-tabs main" role="group" aria-label="Mục hồ sơ">{TABS.map(([id, label]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
@@ -304,6 +288,5 @@ export default function Profile({ page, player, onAccount, onProfile }) {
       : tab === 'badges' ? <Badges data={data} pin={pin} busy={busy}/>
       : tab === 'bots' ? <Companions data={data}/>
       : tab === 'games' ? <Games data={data} game={game} setGame={setGame}/> : <People data={data}/>}
-    {edit && <Edit data={data} close={() => setEdit(false)} onSaved={next => { setData(next); onProfile(next) }}/>}
   </main>
 }

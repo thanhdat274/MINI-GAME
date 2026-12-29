@@ -12,3 +12,9 @@
 .admin-grid :is(td,th){border-bottom:1px solid var(--divider);padding:10px 3px}
 .admin-grid :is(td,th):first-child{text-align:left;overflow-wrap:anywhere}
 @media(max-width:430px){.admin-grid .site-card{padding:14px}.admin-grid table{font-size:13px}}
+.retention ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;list-style:none;padding:0}
+.retention li{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:8px;background:var(--surface-soft);padding:12px;border-radius:14px}
+.retention li div{width:100%;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:13px;overflow-wrap:anywhere}
+.retention strong,.retention progress{display:block;margin:5px auto;font-size:19px}
+.retention progress{width:85%;height:8px}
+.retention select{min-height:44px;font-size:16px}

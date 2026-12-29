@@ -34,7 +34,7 @@ export default function Ranking() {
             <thead><tr><th>Hạng</th><th>Người chơi</th><th>Thắng</th><th>Thua</th><th>Hòa</th><th>Elo</th></tr></thead>
             <tbody>{rows.map((row, i) => <tr key={i} className={row.mine ? 'mine' : ''}>
               <td>{row.position}</td>
-              <td>{row.name}{!!row.guest && <em>Khách</em>}{!!row.mine && <em>Bạn</em>}</td>
+              <td>{row.name}{!!row.mine && <em>Bạn</em>}</td>
               <td>{row.wins}</td><td>{row.losses}</td><td>{row.draws}</td><td><b>{row.rating}</b></td>
             </tr>)}</tbody>
           </table>

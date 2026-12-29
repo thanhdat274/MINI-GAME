@@ -1,3 +1,4 @@
+import {outputFor,volumeOf} from '../../feedback.mjs'
 import React,{useEffect,useRef,useState} from 'react'
 import {checkIn} from './extra.mjs'
 
@@ -15,6 +16,8 @@ export function Listen({id}){
   const [error,warn]=useState('')
   useEffect(()=>()=>{ctx.current?.close()},[])
   function play(){
+    if(!volumeOf())return warn('Hãy tăng âm lượng chung trong Cài đặt để nghe gợi ý.')
+    warn('')
     try{
       ctx.current?.close()
       const c=ctx.current=new AudioContext()
@@ -26,7 +29,7 @@ export function Listen({id}){
         gain.gain.setValueAtTime(0,t)
         gain.gain.linearRampToValueAtTime(.13,t+.012)
         gain.gain.exponentialRampToValueAtTime(.001,t+duration)
-        osc.connect(gain).connect(c.destination)
+        osc.connect(gain).connect(outputFor(c))
         osc.start(t);osc.stop(t+duration)
       }
     }catch{warn('Trình duyệt không hỗ trợ phát âm thanh.')}

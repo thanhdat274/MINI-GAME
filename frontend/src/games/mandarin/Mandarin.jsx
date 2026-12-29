@@ -1,4 +1,5 @@
 import {botTurn} from '../botTurn.mjs'
+import { askUser } from '../../ask'
 import { finishGame } from '../../results'
 import React, { useEffect, useRef, useState } from 'react'
 import { read, save } from '../../storage'
@@ -35,17 +36,17 @@ export default function Mandarin({ player }) {
   const [speed, setSpeed] = useState(() => pick(speeds, 'oaq:speed', 'normal'))
   const sound = useGameSounds('oaq:sound', files)
   const playing = useRef(false) // Ván trên máy đang dở thì hỏi trước khi bỏ.
-  const { state, earn, equip, status, sync } = useRewards(player)
+  const { state, earn, equip } = useRewards(player)
   const pace = next => { setSpeed(next); save('oaq:speed', next) }
   const choose = next => {
     setMode(next)
     if (next === 'cpu' || next === 'local') save('oaq:mode', next)
   }
-  function leave() {
+  async function leave() {
     const question = mode === 'room'
       ? hasSeat() && 'Bạn vẫn giữ chỗ trong phòng và đối thủ sẽ phải chờ. Ra ngoài chọn chế độ khác?'
       : playing.current && 'Bỏ ván đang chơi để chọn chế độ khác?'
-    if (question && !window.confirm(question)) return
+    if (question && !await askUser(question)) return
     playing.current = false
     setStarted(false)
     window.scrollTo(0, 0)
@@ -66,7 +67,7 @@ export default function Mandarin({ player }) {
   return <main className="oaq" data-style={state.style} onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="oaq-top"><h1>Ô ăn quan</h1><SoundButton sound={sound}/></div>
     <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {modes[mode]}{mode === 'cpu' && ' · ' + levels[level]}</button>
-    <Rewards state={state} equip={equip} status={status} sync={sync}/>
+    <Rewards state={state} equip={equip}/>
     {mode === 'daily' ? <Daily key={state.day} day={state.day} sound={sound} earn={earn} solved={state.done.includes('puzzle')}/> :
       mode === 'learn' ? <Lesson sound={sound} exit={() => { choose('cpu'); leave() }}/> :
       mode === 'room' ? <Room earn={earn} sound={sound} speed={speed} setSpeed={pace}/>
@@ -162,6 +163,11 @@ function Local({ cpu, level, protect, player, sound, speed, setSpeed, playing, e
     setNews('')
   }
   const go = (at, way) => { if (active.includes(at)) begin(at, wayOf(at, way)) }
+  function gainFor(way) {
+    const frames=[]
+    play(game,chosen,wayOf(chosen,way),frames)
+    return frames.reduce((n,f)=>n+(f.gain||0),0)
+  }
   function suggest() {
     const [at, dir] = computerMove(game, 'hard', { budget: 100 })
     const frames = []
@@ -208,14 +214,15 @@ function Local({ cpu, level, protect, player, sound, speed, setSpeed, playing, e
       <p>{game.turns} lượt · {won ? 'Cách biệt ' + Math.abs(points(game.taken[0]) - points(game.taken[1])) + ' điểm' : 'Hai bên bằng điểm'}</p>
       <button className="primary" onClick={() => restart()}>Đấu lại ngay</button>
     </section> : <Ways chosen={chosen} go={go}/>}
-    <p className="oaq-status" role="status">{status}{news && !rolling && <small>{news}</small>}</p>
+    <p className="oaq-status" role="status">{status}{news && !rolling && <small>{news}</small>}
+      {cpu && active.includes(chosen) && <small>Ăn ngay · ← Trái {gainFor('left')} điểm · Phải {gainFor('right')} điểm →</small>}</p>
     {cpu && !game.done && <button className="oaq-suggest" disabled={!active.length} onClick={suggest}>✧ Gợi ý nước đi</button>}
     {!game.done && <Hint/>}
     <BotSay bot={bot} mood={mood} beat={Math.floor(history.length / 6)}/>
 
     <div className="oaq-tools">
       <button disabled={back < 0 || rolling || thinking || game.done} onClick={undo}>↶ Đi lại</button>
-      <button onClick={() => { if (!playing.current || window.confirm('Bỏ ván đang chơi và bắt đầu ván mới?')) restart() }}>↻ Ván mới</button>
+      <button onClick={async () => { if (!playing.current || await askUser('Bỏ ván đang chơi và bắt đầu ván mới?')) restart() }}>↻ Ván mới</button>
       <Speed value={speed} onChange={setSpeed}/>
     </div>
   </>

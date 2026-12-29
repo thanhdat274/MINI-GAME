@@ -1,3 +1,4 @@
+import {outputFor} from '../../feedback.mjs'
 // Âm thanh tạo trực tiếp bằng Web Audio, không cần tệp.
 export function createSound() {
   let ctx
@@ -11,7 +12,7 @@ export function createSound() {
     o.type = type
     o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + time)
     g.gain.setValueAtTime(volume, t); g.gain.exponentialRampToValueAtTime(0.001, t + time)
-    o.connect(g).connect(c.destination); o.start(t); o.stop(t + time)
+    o.connect(g).connect(outputFor(c)); o.start(t); o.stop(t + time)
   }
   let noise
   function boom() {
@@ -24,7 +25,7 @@ export function createSound() {
     const src = c.createBufferSource(), low = c.createBiquadFilter(), g = c.createGain()
     src.buffer = noise; low.type = 'lowpass'; low.frequency.setValueAtTime(1400, t); low.frequency.exponentialRampToValueAtTime(90, t + 0.45)
     g.gain.value = 0.35
-    src.connect(low).connect(g).connect(c.destination); src.start(t)
+    src.connect(low).connect(g).connect(outputFor(c)); src.start(t)
     tone('sine', 120, 35, 0.4, 0.3)
   }
   const sounds = {

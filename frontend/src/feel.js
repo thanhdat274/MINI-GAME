@@ -4,9 +4,19 @@ import { WIN_EFFECTS } from './progress.mjs'
 
 export const canBuzz = 'vibrate' in navigator && matchMedia('(pointer:coarse)').matches
 export const buzzOn = () => read('buzz') !== 'off'
+let lastBuzz=-Infinity
+export function buzz(pattern) {
+  if (!canBuzz || document.hidden || !pattern || !buzzOn()) return
+  const now=performance.now()
+  if (now-lastBuzz<75 && !Array.isArray(pattern) && pattern<80) return
+  lastBuzz=now
+  try { navigator.vibrate(pattern) } catch {}
+}
 export function setBuzz(on) {
   save('buzz', on ? 'on' : 'off')
-  if (on) navigator.vibrate(40)
+  if (on) buzz(40)
+  else if (canBuzz) try { navigator.vibrate(0) } catch {}
+  window.dispatchEvent(new Event('cv-buzz'))
 }
 export function winEffectOf(stars = Infinity) {
   const saved = read('win-effect')
@@ -31,7 +41,8 @@ export const moment = detail => window.dispatchEvent(new CustomEvent('moment', {
 
 export function feel(name, delay = 0, key = '') {
   const act = () => {
-    if (canBuzz && buzzOn() && buzzes[name]) navigator.vibrate(buzzes[name])
+    if (document.hidden) return
+    buzz(buzzes[name])
     // Cá ngựa phát tiếng thắng cả khi máy về nhất, nên trò đó tự gọi pháo giấy.
     if (moments[name] && !(key.startsWith('ludo') && name === 'win')) {
       const detail = (name === 'win' || name === 'victory') ? { burst: winEffectOf().burst } : moments[name]
