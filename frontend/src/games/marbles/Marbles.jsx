@@ -1,3 +1,4 @@
+import { finishGame } from '../../results'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import SoundButton from '../../SoundButton'
 import StartScreen, { Choices } from '../../StartScreen'
@@ -121,6 +122,7 @@ export default function Marbles({ player }) {
 
         if (res.next.done) {
           const w = winner(res.next)
+          finishGame('marbles', Math.sign(w))
           if (mode === 'solo') {
             const s = soloStars(res.next)
             if (s > 0) {

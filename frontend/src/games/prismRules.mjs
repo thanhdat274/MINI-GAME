@@ -171,7 +171,7 @@ export function engine(randomInt,randomUUID){
     const gained=left.reduce((a,b)=>a+b,0)
     if(r.rules.scoring==='low') r.players.forEach((q,i)=>{q.score+=left[i]})
     else p.score+=gained
-    r.result={winner:p.name,gained,left}
+    r.result={winner:p.name,seat:r.players.indexOf(p),gained,left}
     for(const q of r.players){ q.hand=[]; delete q.open; delete q.called }
     r.debt=0
     delete r.dispute
@@ -190,10 +190,12 @@ export function engine(randomInt,randomUUID){
     const seat=r.players.indexOf(p)
     const stacked=r.debt>0
     const before=r.color
+    // Hai lá giống nhau vẫn phải bỏ đúng lá vừa rút, giữ thứ tự tay cũ.
+    const index=r.drawn?p.hand.length-1:p.hand.indexOf(card)
     delete r.drawn
     delete r.dispute
     clearCalls(r)
-    p.hand.splice(p.hand.indexOf(card),1)
+    p.hand.splice(index,1)
     r.pile.push(r.top)
     r.top=card
     r.color=wild(card)?String(body.color):card[0]

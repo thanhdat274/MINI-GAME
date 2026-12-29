@@ -3,6 +3,10 @@ import { catalog, categories, padImage } from './Home'
 import ThemeToggle from './ThemeToggle'
 
 const icons = {
+  'quan-tri': <path d="M3 3v18h18M7 16v-4m5 4V5m5 11V9"/>,
+  'dau-truong': <path d="M4 4l4 1 12 14-2 2L5 8zM20 4l-4 1-4 5M9 13l-6 6 2 2 6-6M14 20l6-6M4 14l6 6"/>,
+  'cua-hang': <path d="M4 8h16l1 13H3zM8 10V6a4 4 0 0 1 8 0v4"/>,
+  'su-kien': <path d="M4 10h16v11H4zM2 6h20v4H2zM12 6v15M12 6C4 6 6-2 12 6C18-2 20 6 12 6"/>,
   'ho-so': <path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 3-7 8-7s8 2 8 7"/>,
   '': <path d="M7 7h10a5 5 0 0 1 5 5v2a4 4 0 0 1-7 2.500H9A4 4 0 0 1 2 14v-2a5 5 0 0 1 5-5zM8 10v4M6 12h4M16 11h.01M18 13h.01"/>,
   'huong-dan': <path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>,

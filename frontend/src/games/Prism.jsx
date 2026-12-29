@@ -1,3 +1,4 @@
+import { finishGame } from '../results'
 import React,{useEffect,useRef,useState} from 'react'
 import {post,errorText} from '../site'
 import qrcode from 'qrcode-generator'
@@ -109,7 +110,7 @@ export default function Prism({player}){
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
   // Có link mời hoặc đang giữ ghế thì vào thẳng phòng, bỏ qua màn hình bắt đầu.
-  const [entered,setEntered]=useState(()=>!!invite||!!seat)
+  const [entered,setEntered]=useState(()=>!!invite||!!seat||new URLSearchParams(location.search).has('online'))
   const [versus,setVersus]=useState('bot')
   const [setup,setSetup]=useState(()=>{
     const first=practice()
@@ -185,6 +186,10 @@ export default function Prism({player}){
     act('join',{code:invite})
   },[invite])
   const r=room,playing=r?.phase==='play',mine=playing&&r.me===r.turn
+  useEffect(()=>{
+    if(r?.local && Number.isInteger(r.result?.seat))
+      finishGame('prism',r.result.seat===r.me?1:-1,r.match.replace(/[^a-zA-Z0-9_-]/g,'_'))
+  },[r?.match,r?.result?.seat])
   const [copied,setCopied]=useState(false)
   useEffect(()=>{
     if(!copied) return
@@ -236,9 +241,12 @@ export default function Prism({player}){
     <Choices title="Chế độ chơi" value={versus} onChange={setVersus} options={[['bot','🤖 Đấu máy','1–19 máy'],['online','🌐 Chơi online','Có thể thêm máy, tối đa 20 ghế']]}/>
     {versus==='bot'?<>
       <Choices title="Độ khó" value={setup.level} onChange={level=>setSetup({...setup,level})} options={levels.map((name,i)=>[i,name])}/>
-      <div className="ps ps-setup"><RulePanel local mode={setup.mode} rules={setup.rules}
-        onMode={mode=>{const next={...setup};switchMode(next,mode);setSetup(next)}}
-        onChange={(k,v)=>setSetup({...setup,rules:{...setup.rules,[k]:v}})}/></div>
+      <details className="ps-more">
+        <summary>⚙ Tùy chỉnh bàn &amp; luật ({setup.rules.limit - 1} máy · {modeNames[setup.mode]})</summary>
+        <div className="ps ps-setup"><RulePanel local mode={setup.mode} rules={setup.rules}
+          onMode={mode=>{const next={...setup};switchMode(next,mode);setSetup(next)}}
+          onChange={(k,v)=>setSetup({...setup,rules:{...setup.rules,[k]:v}})}/></div>
+      </details>
     </>:<p>Chủ phòng chọn luật chuẩn hoặc bật tắt từng luật trong phòng.</p>}
   </StartScreen>
   return <main className={playing?(mine?'ps ps-live ps-mine':'ps ps-live'):'ps'}>
@@ -327,7 +335,7 @@ export default function Prism({player}){
           <div className="ps-piles">
             <button className={r.debt?'ps-draw ps-draw-debt':'ps-draw'} disabled={!r.canDraw||busy} onClick={()=>act('draw')}>
               <span className="ps-draw-mark" aria-hidden="true">✦</span>
-              <span>{r.drawnIndex>=0?'Giữ lá':'Rút '+(r.debt||1)}</span>
+              <span>{r.drawnIndex>=0?(r.canDraw?'Giữ lá':'Đã rút'):r.rules.untilPlayable&&!r.debt?'Rút tiếp':'Rút '+(r.debt||1)}</span>
             </button>
             <div className="ps-discard">
               <Card key={r.match+':'+r.pileLength} x={r.top} color={r.color} disabled/>
@@ -337,7 +345,7 @@ export default function Prism({player}){
             <div className="ps-turn-top">
               <b>{r.dir===1?'↻':'↺'} {mine?'Lượt bạn':'Lượt '+(r.turn+1)+' · '+r.players[r.turn].name} · {secsLeft}s</b>
             </div>
-            <p>{r.drawnIndex>=0?'Đánh lá vừa rút hoặc giữ lại':r.noticeUntil>r.now?r.notice:r.last}</p>
+            <p>{r.drawnIndex>=0?(r.canDraw?'Đánh lá vừa rút hoặc giữ lại':'Phải đánh lá vừa rút'):r.noticeUntil>r.now?r.notice:r.last}</p>
             <div className="ps-color">Màu đang chơi: <b>{r.color===null?'chờ chọn':symbols[r.color]+' '+colorNames[r.color]}</b></div>
             {!!r.debt&&<div className="ps-debt" role="status">{r.rules.stack?'Chồng hoặc rút ':r.canChallenge?'Thách đấu hoặc rút ':'Rút '}{r.debt} lá</div>}
           </div>

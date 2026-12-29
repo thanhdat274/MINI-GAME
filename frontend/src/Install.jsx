@@ -1,3 +1,4 @@
+import {fault} from './monitor'
 import React, { useState } from 'react'
 import { install, installed, isIos, usePwa } from './pwa'
 import { read, save } from './storage'
@@ -37,6 +38,7 @@ export function Update() {
 // Mất mạng khi chưa tải xong một trò thì báo rõ, không để trang trắng.
 export class LoadGuard extends React.Component {
   state = { error: null }
+  componentDidCatch(){fault('render')}
   static getDerivedStateFromError(error) { return { error } }
   componentDidUpdate(old) { if (this.state.error && old.at !== this.props.at) this.setState({ error: null }) }
   render() {

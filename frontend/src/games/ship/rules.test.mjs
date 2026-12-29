@@ -54,3 +54,8 @@ test('computer finishes every fleet, never repeats a shot and follows hits',()=>
   }
   assert.ok([45,54,56,65].includes(computerShot({shots:[55],hits:[55],sunk:[]},defaults,'hard')))
 })
+
+test('Máy khó dò theo tàu ngắn nhất còn lại khi chưa bắn trúng',()=>{
+  const cell=computerShot({shots:[],hits:[],sunk:[]},defaults,'hard')
+  assert.equal((Math.floor(cell/10)+cell%10)%2,0)
+})

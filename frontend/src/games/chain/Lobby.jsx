@@ -5,7 +5,7 @@ import AskFriends from '../../site/AskFriends'
 
 const choices={
   language:['Ngôn ngữ',[['vi','Tiếng Việt'],['en','English']]],
-  mode:['Chế độ',[['classic','Sinh tồn'],['team','Chia 2 đội'],['race','⚡ Đua nhanh']]],
+  mode:['Chế độ',[['classic','Sinh tồn'],['team','Chia 2 đội'],['coop','🤝 Hợp tác'],['race','⚡ Đua nhanh']]],
   capacity:['Số ghế',[2,3,4,6,8,12].map(n=>[n,n+' người'])],
   limit:['Mỗi lượt',[10,15,20,30,60].map(n=>[n,n+' giây'])],
   lives:['Số mạng',[1,2,3].map(n=>[n,'♥ '.repeat(n)])]
@@ -14,6 +14,7 @@ const choices={
 export const modeInfo={
   classic:'Lần lượt nối từ, người cuối cùng còn tim sẽ thắng.',
   team:'Hai đội thay phiên nhau nối. Đội còn người sống sẽ thắng. Cần số người chẵn, từ 4 người.',
+  coop:'Cả phòng hợp tác dùng chung 3 tim để nối đủ 20 từ. Chuỗi 10 từ liên tiếp hồi 1 tim chung!',
   race:'Cả phòng cùng trả lời một lúc trong 10 vòng, khỏi chờ lượt. Nhanh nhất +3, nhì +2, còn lại +1.'
 }
 

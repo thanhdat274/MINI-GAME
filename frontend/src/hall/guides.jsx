@@ -157,6 +157,49 @@ export const guides = [
     play: [['keo-co', 'Chơi ngay']]
   },
   {
+    id: 'ban-cung', name: 'Bắn cung', cover: 'archery', people: '1–4 người',
+    goal: 'Giương cung, canh gió rồi thả tên. Trúng càng gần tâm càng nhiều điểm.',
+    steps: [
+      'Nhấn giữ trên sân để kéo cung, thanh lực xanh là đã kéo hết.',
+      'Vẫn giữ và kéo tay để đưa chấm ngắm tới chỗ muốn bắn. Trên máy tính có thể dùng phím mũi tên và giữ phím Cách.',
+      'Thả tay để bắn. Thả khi chưa đủ lực thì chỉ hạ cung, không mất mũi. Muốn thôi thì kéo vào ô Hạ cung rồi thả.',
+      'Hai người lần lượt bắn từng mũi, mỗi mũi 20 giây. Đủ 3 mũi mỗi người là hết một hiệp.',
+      'Hiệp sau, người đang kém điểm bắn trước.'
+    ],
+    figure: <svg viewBox="0 0 300 150" role="img" aria-label="Bia mười vòng: vàng 10 và 9, đỏ 8 và 7, xanh 6 và 5, đen 4 và 3, trắng 2 và 1">
+      <g stroke="#201d35" strokeWidth="1.500">{['#ffffff','#ffffff','#23212e','#23212e','#39a8ea','#39a8ea','#ee3b42','#ee3b42','#ffd93b','#ffd93b'].map((fill,i) =>
+        <circle key={i} cx="80" cy="75" r={(10-i)*6.8} fill={fill} stroke={i===3 ? '#fff' : '#201d35'}/>)}</g>
+      {[['#ffd93b','10 – 9'],['#ee3b42','8 – 7'],['#39a8ea','6 – 5'],['#23212e','4 – 3'],['#ffffff','2 – 1']].map(([fill,text],i) => <g key={text}>
+        <circle cx="184" cy={19+i*28} r="9" fill={fill} stroke="#8b86a5" strokeWidth="2"/><text x="204" y={25+i*28} fontSize="16" fontWeight="bold" fill="currentColor">{text}</text></g>)}
+    </svg>,
+    caption: 'Tên chạm vạch thì được tính điểm vòng cao hơn. X là vòng nhỏ giữa tâm, cũng 10 điểm. M là trượt.',
+    extras: [{
+      title: 'Hai cách tính thắng',
+      items: [
+        ['Đấu hiệp (Olympic)', 'Ai nhiều điểm hơn trong hiệp được 2 điểm hiệp, hòa mỗi người 1. Chạm 6 điểm trước là thắng.'],
+        ['Cộng điểm', 'Bắn 5 hiệp, 15 mũi mỗi người. Tổng điểm cao hơn là thắng.'],
+        ['Mũi phân định', 'Sau 5 hiệp vẫn bằng nhau thì mỗi người bắn một mũi. Bằng điểm nữa thì ai gần tâm hơn thắng.']
+      ]
+    }, {
+      title: 'Đấu đội 2 – 2 online',
+      items: [
+        ['Lượt bắn', 'Hai đội lần lượt bắn từng mũi, hai đồng đội thay phiên nhau. Mỗi hiệp mỗi đội 4 mũi.'],
+        ['Tính thắng', 'Đấu hiệp chạm 5 điểm là thắng, Cộng điểm bắn đủ 16 mũi mỗi đội. Sau 4 hiệp vẫn hòa thì mỗi người bắn một mũi phân định.'],
+        ['Thiếu người', 'Chủ phòng bấm bắt đầu thì máy ngồi vào chỗ trống. Ai rời giữa trận tính thua và máy bắn thay.']
+      ]
+    }, {
+      title: 'Bốn cự ly',
+      items: [
+        ['18 m', 'Trong nhà, không có gió, hợp để làm quen.'],
+        ['50 m và 70 m', 'Ngoài trời, có gió. Sân 70 m gió mạnh hơn và tay rung hơn.'],
+        ['Bia chạy', 'Bia chạy qua lại, phải ngắm đón trước hướng chạy.']
+      ]
+    }],
+    tips: ['Gió thổi sang phải thì ngắm lệch sang trái, gió càng mạnh lệch càng nhiều.', 'Kéo hết cung rồi chờ khoảng một giây cho tay vững. Giữ quá lâu tay sẽ mỏi và rung mạnh.'],
+    score: 'Tính điểm một mình tối đa 150, thành tích tốt nhất ở mỗi cự ly lên bảng Kỷ lục chung. Trận online thắng được 3 điểm xếp hạng, đấu đội cần có người thật ở cả hai bên. Rời giữa trận hoặc bỏ lỡ 3 mũi liền tính thua. Mẫu cung và tên ở Cửa hàng chỉ để đẹp, không bắn mạnh hơn.',
+    play: [['ban-cung', 'Chơi ngay']]
+  },
+  {
     id: 'ban-bi', name: 'Bắn bi', cover: 'marbles', people: '1–2 người',
     goal: 'Canh góc và lực để bắn bi mục tiêu văng ra khỏi vòng phấn trắng.',
     steps: [

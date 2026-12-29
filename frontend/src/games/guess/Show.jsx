@@ -1,3 +1,4 @@
+import { finishGame } from '../../results'
 import React, { useEffect, useState } from 'react'
 import { read, save } from '../../storage'
 import { alphabet, bare, tidy } from './rules.mjs'
@@ -31,10 +32,10 @@ function load(key) {
   } catch {}
   return {xp:0,coins:0,count:0}
 }
-export default function Show({own,sound,playing}) {
+export default function Show({own,sound,playing,invite}) {
   const key=own('show-v1')
   const [profile,setProfile]=useState(()=>load(key))
-  const [mode,select]=useState('')
+  const [mode,select]=useState(invite?'online':'')
   const [round,restart]=useState(0)
   const [result,end]=useState(null)
   const [deck,setDeck]=useState([])
@@ -50,6 +51,7 @@ export default function Show({own,sound,playing}) {
   function update(p) { save(key,JSON.stringify(p)); setProfile(p) }
   function finish(won,answer,points,words=[],hard) {
     if(result) return
+    finishGame('guess',won?1:-1)
     const next=recordWords(settle(profile,mode,won,points,today(),event,stage),words,today(),won?combo+1:0)
     update(next)
     sound.play(won?'win':'loss',0.3)
@@ -74,7 +76,7 @@ export default function Show({own,sound,playing}) {
       <button key={id} onClick={()=>go(id)}><i>{icon}</i><b>{name}</b><small>{desc}</small></button>)}</div></>:
       <article>
         <header><button onClick={()=>go('')}>‹ Chọn trò</button><b>{games[mode][1]}</b></header>
-        {mode==='online'?<Online own={own} sound={sound}/>:mode==='topic'&&!theme?<div className="gs-menu">{themes.map(t=><button key={t} onClick={()=>{setTheme(t);setDeck(draw(topics[t],topics[t].length))}}>{t}</button>)}</div>:mode==='shop'?<>
+        {mode==='online'?<Online invite={invite} own={own} sound={sound}/>:mode==='topic'&&!theme?<div className="gs-menu">{themes.map(t=><button key={t} onClick={()=>{setTheme(t);setDeck(draw(topics[t],topics[t].length))}}>{t}</button>)}</div>:mode==='shop'?<>
           <h3>Đổi xu lấy vật phẩm</h3>
           <p>Dùng trong các câu đố chơi đơn. Đóng băng dành cho Đảo chữ. Đổi câu và nhân đôi dành cho ván một câu.</p>
           {[['shields','🛡️ Chặn một lần sai',15,shields],['hints','🔍 Mở chữ đầu mỗi tiếng',10,hints],['freeze','❄️ Dừng 5 giây',10,profile.freeze||0],['skip','🎲 Đổi câu',10,profile.skip||0],['double','⚡ Nhân đôi điểm câu',20,profile.double||0],['revive','❤️ Hồi sinh',25,profile.revive||0]].map(([id,label,cost,n])=>

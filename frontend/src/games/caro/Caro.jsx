@@ -1,3 +1,4 @@
+import { launch, localKey, localGame } from '../../returnPlay'
 import React, {useState,useEffect,useRef} from 'react'
 import {emptyGame, place, computerMove} from './rules.mjs'
 import Room, {hasSeat,inviteCode} from './Room'
@@ -22,8 +23,8 @@ const modes = [[0,'Đấu máy'],[1,'Cùng máy'],[2,'Phòng online']]
 const levels = {easy:'Dễ',medium:'Trung bình',hard:'Khó'}
 const newSeed = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
 
-function Local({cpu,player,sound,level,opponent,playing}) {
-  const [seed,setSeed] = useState(newSeed)
+function Local({restored,cpu,player,sound,level,opponent,playing}) {
+  const [seed,setSeed] = useState(()=>restored?.seed || newSeed())
   const [saved,setSaved] = useState('')
   const [retry,setRetry] = useState(0)
   const restart = ()=>{
@@ -31,9 +32,22 @@ function Local({cpu,player,sound,level,opponent,playing}) {
     setSeed(newSeed())
     setSaved('')
   }
-  const [history,setHistory] = useState(()=>[emptyGame()])
+  const [history,setHistory] = useState(()=>{
+    const states = [emptyGame()]
+    for (const index of restored?.moves || []) {
+      const next = place(states.at(-1),index)
+      if (!next || next.done) return [emptyGame()]
+      states.push(next)
+    }
+    return states
+  })
   const game = history.at(-1)
   playing.current = history.length>1 && !game.done
+  useEffect(()=>{
+    save(localKey('caro',player), playing.current ? JSON.stringify({
+      seed,cpu,level,opponent,moves:history.slice(1).map(g=>g.last)
+    }) : '')
+  },[history,seed,cpu,level,opponent,player])
   const thinking = cpu && !game.done && game.turn === 'O'
   const names = [player.nick, cpu ? 'Máy' : opponent.trim() || 'Người chơi 2']
   const mode = cpu ? level : 'local'
@@ -95,16 +109,19 @@ function Local({cpu,player,sound,level,opponent,playing}) {
 }
 
 export default function Caro({player}) {
-  const [mode,setMode] = useState(()=>inviteCode() || hasSeat(player)?2:0)
+  const [restored,setRestored] = useState(()=>launch('tiep') && localGame('caro',player))
+  const [mode,setMode] = useState(()=>restored ? (restored.cpu?0:1) : inviteCode() || hasSeat(player)?2:0)
   // Có link mời hoặc đang giữ ghế thì vào thẳng phòng.
-  const [started,setStarted] = useState(mode===2)
-  const [level,setLevel] = useState(()=>Object.hasOwn(levels,read('caro:level')) ? read('caro:level') : 'medium')
+  const [started,setStarted] = useState(!!restored || mode===2 || launch('nhanh'))
+  const [level,setLevel] = useState(()=>restored ? restored.level : Object.hasOwn(levels,read('caro:level')) ? read('caro:level') : 'medium')
   const opponentKey = 'caro:opponent:'+player.type+':'+player.name
-  const [opponent,setOpponent] = useState(()=>read(opponentKey) || '')
+  const [opponent,setOpponent] = useState(()=>restored?.opponent || read(opponentKey) || '')
   const playing = useRef(false) // Ván trên máy đang dở thì hỏi trước khi bỏ.
   const sound = useGameSounds('caro:sound', files)
   const exit = ()=>{
     playing.current = false
+    if (mode!==2) save(localKey('caro',player),'')
+    setRestored(null)
     setStarted(false)
     window.scrollTo(0,0)
   }
@@ -131,7 +148,7 @@ export default function Caro({player}) {
       <p>X đi trước. Nối ít nhất 5 quân theo hàng ngang, dọc hoặc chéo để thắng.</p>
       <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {modes[mode][1]}{mode===0 && ' · '+levels[level]}</button>
     </div>
-    {mode===2 ? <Room sound={sound} player={player} exit={exit}/> : <Local sound={sound} cpu={mode===0} player={player}
+    {mode===2 ? <Room sound={sound} player={player} exit={exit}/> : <Local restored={restored} sound={sound} cpu={mode===0} player={player}
       level={level} opponent={opponent} playing={playing}/>}
   </main>
 }

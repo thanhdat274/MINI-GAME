@@ -14,6 +14,9 @@ const art = {
     <circle cx="26" cy="22" r="14" fill="none" stroke="#fffdf6" strokeWidth="2.8"/>
     <circle cx="26" cy="22" r="5" fill="#f5a623"/><circle cx="33" cy="17" r="4" fill="#e63e64"/>
     <circle cx="14" cy="35" r="7" fill="#19a974"/><circle cx="12" cy="33" r="1.8" fill="#fffdf6" stroke="none"/></g>],
+  archery: ['#a9dff7', <g {...line}>
+    <circle cx="30" cy="20" r="14" fill="#fffdf6"/><circle cx="30" cy="20" r="9.500" fill="#39a8ea"/><circle cx="30" cy="20" r="5" fill="#ff5c7a"/>
+    <path d="M7 42 29 21" stroke="#201d35" strokeWidth="4"/><path d="M4 39l5-1 2 5-3 3zM29 21l-6 1.500 4.500 4.500z" fill="#ffda50"/></g>],
   chess: ['#ff9db0', <g {...line} fill="#fffdf6">
     <path d="M15 35c0-7 7-9 8-14-3 3-6 2.500-8 5.500-1.500 1.500-5-.5-5-3.500 2-4 4-6 5.500-9.500L15 8l5 3.500c10-.5 15 9 13 23.500z"/><rect x="11" y="34" width="26" height="7" rx="3"/><circle cx="20" cy="17.500" r="1.300" fill="#201d35" stroke="none"/></g>],
   xiangqi: ['#f3b663', <g {...line}>
@@ -36,6 +39,8 @@ const art = {
   rebus: ['#ffc4e1', <g {...line}>
     <rect x="6" y="9" width="24" height="21" rx="4" fill="#fffdf6"/><circle cx="13" cy="16" r="2.6" fill="#ffda50"/><path d="M7 27l7-7 5 5 4-4 6 6" fill="#79ddc5"/>
     <rect x="24" y="23" width="18" height="17" rx="4" fill="#8750ec"/><path d="M29 36l4-9 4 9M30.500 33.500h5" fill="none" stroke="#fffdf6"/></g>],
+  prism: ['#26204c', <g transform="rotate(-15 24 24)"><rect x="11" y="6" width="26" height="36" rx="5" fill="#d83254" stroke="white" strokeWidth="3"/><text x="24" y="31" fontSize="20" fill="white" textAnchor="middle">7</text></g>],
+  guess: ['#bdf6db', <text x="24" y="33" fontWeight="900" fontSize="26" fill="#352566" textAnchor="middle">A?</text>],
   tug: ['#a9dcf7', <g {...line}>
     <path d="M3 22H45" strokeWidth="7"/><path d="M3 22H45" stroke="#c98d4b" strokeWidth="3"/>
     <path d="M20 17h8v11l3 12-7-5-7 5 3-12z" fill="#ff5c7a"/><path d="M9 14v17" stroke="#c92549" strokeWidth="4"/><path d="M39 14v17" stroke="#2367d1" strokeWidth="4"/></g>]

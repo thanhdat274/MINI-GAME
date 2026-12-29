@@ -50,14 +50,18 @@
 .suggest-face i{position:absolute;right:-5px;bottom:-5px;width:14px;height:14px;border:2px solid var(--surface)}
 @media(max-width:740px){
 .lounge-play{grid-template-columns:minmax(0,1fr)}
-.lounge-match{padding:14px}
-.lounge-games{grid-template-columns:repeat(6,minmax(0,1fr))}
-.lounge-games button{grid-column:span 2;font-size:14px}
-.lounge-games button:nth-child(n+4){grid-column:span 3}
-.lounge-games .lounge-icon{width:48px;height:48px}
-.lounge-go{flex-wrap:wrap;gap:12px}
+.lounge-match{padding:10px}
+.lounge-games{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:96px;gap:7px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.lounge-games button{font-size:12px;gap:4px;padding:7px 4px;min-width:0}
+.lounge-games .lounge-icon{width:34px;height:34px}
+.lounge-go{flex-wrap:wrap;gap:10px;margin-top:12px}
 .lounge-go p{flex:1 0 100%}
 .lounge .lounge-find{flex:1}
-.lounge-code{border-left:0;border-top:2.5px solid var(--border)}
+.lounge-code{grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px;border-left:0;border-bottom:2.5px solid var(--border)}
+.lounge-code :is(label,small){grid-column:1/-1}
+.lounge-code small{font-size:12px}
+.lounge-code input{width:100%;min-width:0;padding:9px 4px;font-size:16px}
+.lounge-code input::placeholder{font-size:14px}
+.lounge-code button{font-size:14px;padding:8px 10px}
 .lounge-bar{flex-wrap:wrap}
 }

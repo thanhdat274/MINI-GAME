@@ -7,7 +7,7 @@ const lastWeek = now-7*86400000
 
 function fixture() {
   const db = new DatabaseSync(':memory:')
-  for (const game of ['memory','caro','ship','chain','chess','ludo','mandarin','snake']) require(`../games/${game}/${game}`)(db)
+  for (const game of ['memory','caro','ship','chain','chess','ludo','mandarin','archery','snake']) require(`../games/${game}/${game}`)(db)
   db.exec('CREATE TABLE IF NOT EXISTS chess_ratings(player TEXT PRIMARY KEY,name TEXT,rating INTEGER,wins INTEGER,losses INTEGER,draws INTEGER)')
   for (const path of ['games/sudoku/sudoku','games/wordshow/wordshow','site/daily']) require('../'+path)(db)
   const hall = require('./hall')(db,()=>now)
@@ -117,4 +117,14 @@ test('Rắn săn mồi hiện trên bảng điểm, cấp độ và chuỗi th�
   assert.equal(board('snake', 'week').rows[0].value, 1100)
   assert.equal(get('levels/snake').data[0].value, 60)
   assert.deepEqual(get('records').data.streak.snake.map(r => [r.name, r.value]), [['An', 2]])
+})
+
+test('Kỷ lục Bắn cung xếp theo điểm rồi tới số mũi trúng vòng X', () => {
+  const { db, get } = fixture()
+  for (const [name, range, score, inners] of [['An','r70',120,3],['Binh','r70',120,5],['Chi','r70',131,0],['An','r18',99,1]])
+    db.prepare('INSERT INTO archery_records VALUES(?,?,?,?,?,?)').run('user:'+name,range,name,score,inners,now)
+  const { archery } = get('records').data
+  assert.deepEqual(archery.r70.map(r => [r.name,r.value,Math.abs(r.detail),r.position,r.mine]), [['Chi',131,0,1,0],['Binh',120,5,2,0],['An',120,3,3,1]])
+  assert.equal(archery.r18.length, 1)
+  assert.equal(archery.move.length, 0)
 })

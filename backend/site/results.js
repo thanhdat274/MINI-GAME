@@ -2,7 +2,7 @@ const who = require('../core/who')
 const plays = require('./plays')
 
 // Chỉ các chế độ chạy trên thiết bị mới gửi kết quả. Phòng ghi trực tiếp từ máy chủ.
-const local = new Set(['stars','mines','link','guess','prism','bomb','tug','marbles','mandarin','rebus','chess','xiangqi','ludo'])
+const local = new Set(['stars','mines','link','guess','prism','bomb','tug','marbles','archery','mandarin','rebus','chess','xiangqi','ludo'])
 function recorder(db) {
   db.exec(`CREATE TABLE IF NOT EXISTS game_results(
     src TEXT NOT NULL, game TEXT NOT NULL, player TEXT NOT NULL, name TEXT NOT NULL,
@@ -18,6 +18,12 @@ function recorder(db) {
 
 module.exports = db => {
   const record = recorder(db)
+  const {dayStart}=require('../../frontend/src/progress.mjs')
+  db.exec('CREATE TABLE IF NOT EXISTS rejected_scores(player TEXT,day INTEGER,count INTEGER,PRIMARY KEY(player,day))')
+  const rejected=db.prepare('INSERT INTO rejected_scores VALUES(?,?,1) ON CONFLICT(player,day) DO UPDATE SET count=count+1')
+  const limit=db.prepare(`SELECT count(*) n FROM game_results
+    WHERE player=? AND online=0 AND finished>=?`)
+  const existing=db.prepare('SELECT res FROM game_results WHERE src=? AND game=? AND player=?')
   return (action, body, member, send, guest) => {
     const me = who(body, member, guest)
     if (me.error) return send({error:me.error}, me.status)
@@ -25,7 +31,18 @@ module.exports = db => {
     if (action !== 'finish' || !local.has(src) || ![-1,0,1].includes(res) ||
         typeof game !== 'string' || !/^[a-zA-Z0-9_-]{8,80}$/.test(game))
       return send({error:'Kết quả không hợp lệ.'}, 400)
-    record(src, 'local-' + game, me, res, false, Date.now())
+    // Bỏ qua online, xp và stars do thiết bị khai báo.
+    const now=Date.now()
+    const old=existing.get(src,'local-'+game,me.id)
+    if(old){
+      if(old.res!==res)rejected.run(me.id,dayStart(now))
+      return send({ok:true})
+    }
+    if(limit.get(me.id,now-60000).n>=30){
+      rejected.run(me.id,dayStart(now))
+      return send({error:'Quá nhiều kết quả trong một phút. Hãy thử lại sau.'},429)
+    }
+    record(src, 'local-' + game, me, res, false, now)
     return send({ok:true})
   }
 }

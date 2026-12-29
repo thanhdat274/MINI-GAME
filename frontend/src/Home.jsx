@@ -1,9 +1,12 @@
+import { recent, unfinished } from './returnPlay'
+import { goTo } from './navigation'
+import { seatOf } from './rooms'
 import React, { useEffect, useRef, useState } from 'react'
 import { read, save } from './storage'
 import logo from './logo'
 import './home.css'
 import Install from './Install'
-import Live from './site/Live'
+import Live, { MissionLink, useHomeProgress } from './site/Live'
 import Lounge from './lounge/Lounge'
 
 export const padImage = 'data:image/svg+xml,' + encodeURIComponent(
@@ -370,6 +373,20 @@ export const categories = [
   {id:'dan-gian',name:'Dân gian',icon:'🪁'}
 ]
 
+function ArcheryCover() {
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#8fd4f7'}}>
+    <path d="M0 112Q60 78 130 104T260 96V156H0z" fill="#6cbf5e"/>
+    <g stroke="#201d35" strokeWidth="3.500" strokeLinejoin="round" strokeLinecap="round">
+      <path d="M160 100l-14 42M214 100l14 42" strokeWidth="8"/><path d="M160 100l-14 42M214 100l14 42" stroke="#b9794a" strokeWidth="3"/>
+      <circle cx="187" cy="70" r="50" fill="#fffdf6"/><circle cx="187" cy="70" r="40" fill="#23212e"/><circle cx="187" cy="70" r="30" fill="#39a8ea"/>
+      <circle cx="187" cy="70" r="20" fill="#ee3b42"/><circle cx="187" cy="70" r="10" fill="#ffd93b"/>
+      <path d="M52 24Q112 48 84 132" fill="none" strokeWidth="13"/><path d="M52 24Q112 48 84 132" fill="none" stroke="#7444eb" strokeWidth="6.500"/>
+      <path d="M52 24L26 92L84 132" fill="none" stroke="#fffdf6" strokeWidth="2.500"/>
+      <path d="M26 92L142 78" strokeWidth="7"/><path d="M26 92L142 78" stroke="#ffda50" strokeWidth="2.500"/>
+      <path d="M158 76l-17-7 2 16z" fill="#fffdf6"/><path d="M26 92l-13-7 20-3 11 8zM26 92l-11 9 21 0 9-10z" fill="#ff5c7a" strokeWidth="2.500"/>
+    </g>
+  </svg>
+}
 function PrismCover(){
   return <svg viewBox="0 0 260 156" style={{background:'#181637'}} aria-hidden="true">
     {['#c82348','#047857','#1d5fd6'].map((fill,i)=><g key={i} transform={'translate('+(76+i*54)+' '+(i===1?68:86)+') rotate('+(i-1)*18+')'}>
@@ -384,12 +401,13 @@ export const catalog = [
   {id:'marbles',group:'dan-gian',path:'ban-bi',name:'Bắn bi',detail:'1–2 người · Tuổi thơ · Đấu máy & Online',Cover:MarblesCover},
   {id:'rebus',group:'chu',path:'duoi-hinh-bat-chu',name:'Đuổi hình bắt chữ',detail:'1–8 người · Đố vui · 180 câu',Cover:RebusCover},
   {id:'bomb',group:'hanh-dong',path:'dat-bom',name:'Đặt bom mê cung',detail:'1–4 người · Online hoặc đấu máy · 2D và 3D',Cover:BombCover},
+  {id:'archery',group:'hanh-dong',path:'ban-cung',name:'Bắn cung',detail:'1–4 người · Sân 3D · Đấu máy & Online',Cover:ArcheryCover},
   {id:'snake',group:'hanh-dong',path:'ran-san-moi',name:'Rắn săn mồi online',detail:'1–16 người · Đấu trường · Sinh tồn',Cover:SnakeCover},
   {id:'link',group:'giai-do',path:'noi-hinh',name:'Nối hình',detail:'1 người · Tinh mắt · 3 độ khó',Cover:LinkCover},
   {id:'mines',group:'giai-do',path:'do-min',name:'Dò mìn',detail:'1 người · Suy luận · 3 độ khó',Cover:MinesCover},
   {id:'stars',group:'giai-do',path:'2048',name:'2048',detail:'1 người · Vuốt để gộp số',Cover:StarsCover},
   {id:'memory',group:'giai-do',path:'lat-anh',name:'Lật ảnh',detail:'1 người · Trí nhớ',Cover:Cards},
-  {id:'guess',group:'chu',path:'doan-tu',name:'Đoán từ',detail:'1 người · Từ lớp 1 đến người lớn',Cover:GuessCover},
+  {id:'guess',group:'chu',path:'doan-tu',name:'Đoán từ',detail:'1–10 người · Gameshow, đấu máy & Online',Cover:GuessCover},
   {id:'caro',group:'co',path:'co-caro',name:'Cờ caro',detail:'1–2 người · Chiến thuật',Cover:CaroCover},
   {id:'mandarin',group:'dan-gian',path:'o-an-quan',name:'Ô ăn quan',detail:'1–2 người · Dân gian',Cover:MandarinCover},
   {id:'words',group:'chu',path:'noi-tu',name:'Nối từ',detail:'1–12 người · Anh / Việt',Cover:WordsCover},
@@ -402,6 +420,66 @@ export const catalog = [
   {id:'sudoku',group:'giai-do',path:'sudoku',name:'Sudoku',detail:'1 người · Nhiều mức, ghi chú & gợi ý',Cover:SudokuCover}
 ]
 
+function Launchpad({player}) {
+  const [saved] = useState(() => unfinished(player))
+  const strip = useRef(null)
+  function pageSaved(dir) {
+    const row = strip.current
+    row.scrollBy({left:dir*(row.firstElementChild.offsetWidth+10),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+  }
+  const [last, setLast] = useState(() => recent(player).map(path => catalog.find(g=>g.path===path)).filter(Boolean))
+  function quick() {
+    const pool = ['noi-hinh','do-min']
+    if (!seatOf('caro')) pool.push('co-caro')
+    if (!saved.some(item=>item.game==='stars')) pool.push('2048')
+    const choices = pool.filter(path=>path!==last[0]?.path)
+    const path = choices[Math.floor(Math.random()*choices.length)]
+    goTo(saved.find(item=>item.path===path)?.href || '/'+path+'?nhanh')
+  }
+  function randomAny() {
+    const choices = catalog.filter(g => g.path !== last[0]?.path)
+    const pick = choices[Math.floor(Math.random() * choices.length)] || catalog[0]
+    goTo('/' + pick.path)
+  }
+  function jump(id) {
+    document.getElementById(id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+  }
+  return <>
+    <div className="hero">
+      <small>✦ KHO MINI GAME</small>
+      <h1>Chơi là vui!</h1>
+      <div className="launch-actions">
+        <button onClick={quick}>▶ Chơi nhanh</button>
+        <button onClick={randomAny}>🎲 Ngẫu nhiên</button>
+        <button onClick={()=>jump('lounge-title')}>🔥 Đang đông người</button>
+        <button onClick={()=>jump('library')}>Kho game ↓</button>
+      </div>
+      <div className="illustration" aria-hidden="true">
+        <i>✦</i><i>★</i><i>✦</i><i>●</i><img src={padImage} alt=""/>
+      </div>
+    </div>
+    <div className="personal-games">
+    {saved.length>0 && <section className="return-games">
+      <div className="resume-title"><h2>Tiếp tục ván chơi</h2>
+        {saved.length>1 && <div><button aria-label="Ván trước" onClick={()=>pageSaved(-1)}>←</button>
+          <button aria-label="Ván sau" onClick={()=>pageSaved(1)}>→</button></div>}
+      </div>
+      <div ref={strip} className="play-strip">{saved.map(({path,note,href})=>{
+        const game=catalog.find(g=>g.path===path)
+        return game && <a key={href} href={href}><game.Cover/><span><b>{game.name}</b><small>{note}</small></span><strong>Chơi tiếp →</strong></a>
+      })}</div>
+    </section>}
+    {last.length>0 && <section className="recent-games">
+      <div><h2>Trò chơi gần đây</h2>
+        <button onClick={()=>{save(JSON.stringify(['recent',player.type,player.name]),'[]');setLast([])}}>Xóa danh sách</button>
+      </div>
+      <div className="play-strip">{last.map(({id,path,name,Cover})=>
+        <a key={id} href={saved.find(item=>item.path===path)?.href || '/'+path}><Cover/><b>{name}</b></a>)}</div>
+    </section>}
+    </div>
+  </>
+}
+
 export default function Home({ player, section, page }) {
   const key = id => JSON.stringify(['favorite',id,player.type,player.name])
   const [liked,setLiked] = useState(() => Object.fromEntries(catalog.map(g=>[g.id,read(key(g.id))==='1'])))
@@ -411,6 +489,7 @@ export default function Home({ player, section, page }) {
   const search = fold(query)
   const visible = catalog.filter(g=>(!favorites || liked[g.id]) && (fold(g.path)+' '+fold(g.name)).includes(search))
   const browsing = section === 'the-loai' // Trang danh mục chỉ hiện kho game.
+  const progress = useHomeProgress(!browsing)
   const chosen = browsing && categories.find(c=>c.id===page)
   const shelves = (chosen ? [chosen] : categories)
     .map(c=>({...c,games:visible.filter(g=>g.group===c.id)})).filter(c=>c.games.length)
@@ -431,17 +510,11 @@ export default function Home({ player, section, page }) {
     }}>{liked[id] ? '♥' : '♡'}</button>
   </article>
   return <main className="home">
-    {!browsing && <><Install/><div className="hero">
-      <small>✦ KHO MINI GAME</small>
-      <h1>Chơi là vui!</h1>
-      <p>Khám phá và lưu trò chơi bạn thích.</p>
-      <button onClick={() => document.getElementById('library').scrollIntoView({behavior:'smooth'})}>Khám phá kho game ↓</button>
-      <div className="illustration" aria-hidden="true">
-        <i>✦</i><i>★</i><i>✦</i><i>●</i><img src={padImage} alt=""/>
-      </div>
-    </div>
-    <Lounge player={player}/>
-    <Live player={player}/></>}
+    {!browsing && <><Install/><Launchpad player={player}/><div className="home-rewards">
+      <MissionLink profile={progress.data?.profile}/>
+      <a className="event-link" href="/su-kien"><span className="mission-medal">🎁</span>
+        <span><b>Sự kiện & điểm danh</b><small>Quà 7 ngày · Cúp cuối tuần</small></span><strong>→</strong></a>
+    </div><Lounge player={player}/></>}
     <div id="library">
       <h2>Kho trò chơi</h2>
       <input type="search" value={query} aria-label="Tìm trò chơi" placeholder="Tìm trò chơi..." onChange={e=>setQuery(e.target.value)}/>
@@ -458,5 +531,6 @@ export default function Home({ player, section, page }) {
       <div className="catalog">{games.map(card)}</div>
     </section>)}
     {!shelves.length && <p>{favorites && !Object.values(liked).some(Boolean) ? 'Chưa có trò yêu thích. Bấm ♡ trên thẻ trò chơi để lưu.' : 'Không tìm thấy trò chơi phù hợp.'}</p>}
+    {!browsing && <Live player={player} {...progress}/>}
   </main>
 }

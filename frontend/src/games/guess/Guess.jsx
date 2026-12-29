@@ -1,3 +1,4 @@
+import { finishGame } from '../../results'
 import React, { useEffect, useRef, useState } from 'react'
 import { read, save } from '../../storage'
 import { errorText, post } from '../../site'
@@ -44,9 +45,10 @@ export default function Guess({ player }) {
   const own = name => JSON.stringify(['guess', name, player.type, player.name])
   const [level, setLevel] = useState(() => Object.hasOwn(LEVELS, read(own('level')) || '') ? read(own('level')) : 'mam')
   const [incoming, setIncoming] = useState(parseHashCustom)
-  const [mode, setMode] = useState(() => parseHashCustom() ? 'custom' : (location.pathname+location.search).includes('?hom-nay') ? 'today' : 'free')
+  const invite = new URLSearchParams(location.search).get('phong')?.match(/^\d{8}$/)?.[0]
+  const [mode, setMode] = useState(() => invite ? 'show' : parseHashCustom() ? 'custom' : (location.pathname+location.search).includes('?hom-nay') ? 'today' : 'free')
   // Link đố bạn vào thẳng câu đố.
-  const [started, setStarted] = useState(mode === 'custom')
+  const [started, setStarted] = useState(!!invite || mode === 'custom')
   const [topic, setTopic] = useState('all')
   const [hard, setHard] = useState(() => read(own('hard')) === '1')
   const playing = useRef(false) // Ván đang dở thì hỏi trước khi bỏ.
@@ -89,7 +91,7 @@ export default function Guess({ player }) {
   return <main className="guess" onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="guess-top"><h1>Đoán từ</h1><SoundButton sound={sound}/></div>
     <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {MODES.find(([id]) => id === mode)[1]}{leveled && ' · ' + LEVELS[level].name}</button>
-    {mode === 'show' && <Show sound={sound} own={own} playing={playing}/>}
+    {mode === 'show' && <Show invite={invite} sound={sound} own={own} playing={playing}/>}
     {mode === 'free' && <Free level={level} topic={topic} hard={hard && canHard} sound={sound} own={own} playing={playing}/>}
     {mode === 'today' && <Today level={level} sound={sound}/>}
     {mode === 'blitz' && <Blitz level={level} sound={sound} own={own} playing={playing}/>}
@@ -183,6 +185,7 @@ function Free({ level, topic, hard, sound, own, playing }) {
       if (body.word) cheer(sound, level, seen, isOver)
       else sound.play('match', 0.2)
       if (isOver) {
+        finishGame('guess', seen.won ? 1 : -1)
         const nextStats = { ...stats, dist: [...stats.dist] }
         nextStats.played += 1
         if (seen.won) {
@@ -297,6 +300,9 @@ function Blitz({ level, sound, own, playing }) {
     if (phase === 'play' && left>0 && left<=5) sound.play('flip')
   }, [phase,left])
   useEffect(() => {
+    if (phase === 'done') finishGame('guess', solved > 0 ? 1 : -1)
+  }, [phase])
+  useEffect(() => {
     if (phase === 'done' && points > best) {
       setBest(points)
       save(bestKey, points)
@@ -407,6 +413,7 @@ function Custom({ incoming, onClearIncoming, sound }) {
       if (done.error) { setNotice(done.error); return null }
       setState(next)
       const seen = view(play.level, next)
+      if (ended(play.level, next)) finishGame('guess', seen.won ? 1 : -1)
       if (body.word) cheer(sound, play.level, seen, ended(play.level, next))
       else sound.play('match', 0.2)
       return seen

@@ -83,6 +83,12 @@
 .hall-empty{text-align:center;padding:12px 6px}
 .hall-empty p{margin:0 0 14px}
 .hall-note{font-size:14px;max-width:75ch;margin-top:22px}
+.hall-tiers{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:0 0 18px;padding:0}
+.hall-tiers li{display:grid;justify-items:center;gap:2px;padding:10px 8px;border:2px solid var(--border);border-radius:14px;background:var(--surface);text-align:center}
+.hall-tiers span{font-size:24px;line-height:1}
+.hall-tiers b{font-size:14px}
+.hall-tiers small{font-size:12px}
+.hall-season{width:100%}
 .hall-levels{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;align-items:start}
 .hall-games{display:grid;gap:5px}
 .hall-games button{display:flex;align-items:center;gap:10px;text-align:left;border-color:transparent;background:none;box-shadow:none;padding:7px 9px;font-size:15px}

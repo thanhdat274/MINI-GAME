@@ -1,3 +1,5 @@
+import { launch } from '../../returnPlay'
+import { finishGame } from '../../results'
 import React, { useState, useEffect, useMemo } from 'react'
 import { read, save } from '../../storage'
 import useGameSounds from '../../useGameSounds'
@@ -48,7 +50,7 @@ export default function Ludo({ player, initialMode = '2d' }) {
 
   const [viewMode, setViewMode] = useState(initialMode)
   const [invite, setInvite] = useState(inviteCode)
-  const [online, setOnline] = useState(() => Boolean(invite || storedSeat(player)))
+  const [online, setOnline] = useState(() => Boolean(invite || (!launch('tiep') && storedSeat(player))))
   const [prefs] = useState(() => readJson(keys.setup, {}))
   const [slots, setSlots] = useState(() => prefs.slots?.map((slot, i) => ( // các ô đã lưu với tên cũ
     slot.isBot && slot.name === `Máy ${COLORS[i].name}` ? { ...slot, name: CAST[BOTS[i]].name } : slot)) || defaultSlots(player.nick))
@@ -56,7 +58,7 @@ export default function Ludo({ player, initialMode = '2d' }) {
   const [fast, setFast] = useState(Boolean(prefs.fast))
   const [record, setRecord] = useState(() => readJson(keys.record, { played: 0, won: 0, streak: 0 }))
   const [saved, setSaved] = useState(() => readJson(keys.match, null))
-  const [state, setState] = useState(null)
+  const [state, setState] = useState(() => launch('tiep') && saved?.players?.[saved.turn] && saved.phase!=='over' ? saved : null)
   const [say, setSay] = useState(null) // { bot, mood, beat }
   const sound = useGameSounds('ludo:sound', files)
   const speed = fast ? 0.5 : 1
@@ -75,7 +77,9 @@ export default function Ludo({ player, initialMode = '2d' }) {
     speak(next, state)
     setState(next)
     const humans = next.players.filter(p => !p.isBot)
-    if (next.phase !== 'over' || humans.length !== 1) return // hot-seat games have no single owner to credit
+    if (next.phase !== 'over' || !humans.length) return
+    finishGame('ludo', next.winner === humans[0].id ? 1 : -1)
+    if (humans.length !== 1) return
     const won = next.winner === humans[0].id
     const updated = { played: record.played + 1, won: record.won + won, streak: won ? record.streak + 1 : 0 }
     setRecord(updated)

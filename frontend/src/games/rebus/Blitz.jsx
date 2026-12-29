@@ -1,3 +1,4 @@
+import { finishGame } from '../../results'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { read, save } from '../../storage'
 import { Board, Confetti, Icon, Picture, upper, useStage } from './Play'
@@ -34,6 +35,7 @@ export default function Blitz({ player, sound, playing }) {
   }, [status])
   useEffect(() => {
     if (status !== 'over') return
+    finishGame('rebus', run.score > 0 ? 1 : -1)
     sound.play(run.score > before.current ? 'win' : 'miss')
     if (run.score > best) { setBest(run.score); save(key, String(run.score)) }
   }, [status])

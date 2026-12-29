@@ -6,6 +6,7 @@ const {botMove,botWatch,schedule,publicView,levels}=require('../../../frontend/s
 const FORMAT=2 // Tăng khi đổi cách lưu phòng; phòng kiểu cũ coi như đã hết hạn.
 module.exports=(db,clock=Date.now)=>{
   db.exec('CREATE TABLE IF NOT EXISTS prism_rooms(code TEXT PRIMARY KEY,state TEXT,updated INTEGER)')
+  const result=require('../../site/results').recorder(db)
   const lookup=db.prepare('SELECT state FROM prism_rooms WHERE code=? AND updated>?')
   const save=db.prepare('INSERT OR REPLACE INTO prism_rooms VALUES(?,?,?)')
   const open=db.prepare("SELECT code,json_extract(state,'$.players[0].name') AS host,json_array_length(state,'$.players') AS n,json_extract(state,'$.rules.limit') AS capacity FROM prism_rooms WHERE updated>? AND json_extract(state,'$.format')="+FORMAT+" AND json_extract(state,'$.public')=1 AND json_extract(state,'$.phase')='lobby' AND n<capacity ORDER BY updated DESC LIMIT 40")
@@ -24,6 +25,7 @@ module.exports=(db,clock=Date.now)=>{
       if(r?.format!==FORMAT) return bad('Không tìm thấy phòng.',404)
       r.rules=pickRules(r.rules)
     }
+    const playing=r.phase==='play'
     r.level??=1
     let me=r.players.find(p=>!p.bot&&p.id===user.id)
     let changed=false
@@ -102,6 +104,12 @@ module.exports=(db,clock=Date.now)=>{
       r.version++
       schedule(r,now)
       if(action==='start') r.botAt+=1500 // Kịp đọc ai chia bài và lá mở đầu.
+    }
+    if(playing && r.phase!=='play' && Number.isInteger(r.result?.seat)){
+      const humans=r.players.filter(p=>!p.bot).length
+      r.players.forEach((p,i)=>{
+        if(!p.bot) result('prism',r.match,p,i===r.result.seat?1:-1,humans>1,now)
+      })
     }
     if(changed||touch||called) save.run(code,JSON.stringify(r),now)
     if(action==='leave') return [{}]

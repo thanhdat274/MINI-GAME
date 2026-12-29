@@ -141,7 +141,10 @@
   .caro-heading{padding:0}
   .caro-heading>:is(small,p){display:none}
   .caro h1{font-size:28px;margin:0}
-  .caro-title{margin-bottom:10px}
+  .caro-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .caro-title{margin:0;gap:8px}
+  .caro-heading .mode-switch{margin:0;font-size:12px;padding:7px;min-height:40px}
+  .caro .bot-say{order:3}
   .caro-frame{margin:0 -10px;padding:4px 0;border-width:3px 0;border-radius:0}
   .caro-board{border-width:0;border-radius:0}
 }

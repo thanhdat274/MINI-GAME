@@ -1,8 +1,9 @@
 const { XP } = require('../../frontend/src/hall/levels.mjs')
 const { weekStart } = require('../../frontend/src/games/ship/progress.mjs')
+const plays = require('./plays')
 
 // Bảng xếp hạng chung. Chỉ đọc kết quả các trò đã lưu, nên phải tạo sau các mô-đun trò chơi.
-const boards = ['chess','xiangqi','caro','mandarin','marbles','ludo','ship','chain-en','chain-vi','snake','rebus','tug']
+const boards = ['chess','xiangqi','caro','mandarin','marbles','archery','ludo','ship','chain-en','chain-vi','snake','rebus','tug']
 const pointBoards = [...boards, 'memory', 'guess', 'sudoku']
 const sizes = [4,6,8,10,12,15,18]
 const TOP = 10, RECORD_TOP = 5
@@ -13,6 +14,7 @@ module.exports = function createHall(db,clock=Date.now) {
   const hasSnake = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='snake_scores'").get())
   const hasRebus = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='rebus_scores'").get())
   const hasMarbles = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='marbles_scores'").get())
+  const hasArchery = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='archery_scores'").get())
   const hasTug = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tug_scores'").get())
   const hasXiangqi = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='xiangqi_scores'").get())
   db.exec(`
@@ -29,7 +31,8 @@ module.exports = function createHall(db,clock=Date.now) {
       UNION ALL SELECT 'guess',w.code,w.player,w.name,coalesce(t.played,0),1,1,1,1,${XP.win} FROM wordwins w LEFT JOIN wordtime t USING(code)${hasSnake ? `
       UNION ALL SELECT 'snake', id, player_id, player_name, played_at, CASE WHEN won=1 THEN 1 ELSE -1 END, score, kills, 1, ${xp('CASE WHEN won=1 THEN 1 ELSE -1 END')} FROM snake_scores` : ''}${hasRebus ? `
       UNION ALL SELECT 'rebus', game, player, name, finished, outcome, points, outcome=1, 1, ${xp('outcome')} FROM rebus_scores` : ''}${hasMarbles ? `
-      UNION ALL SELECT 'marbles', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM marbles_scores` : ''}${hasTug ? `
+      UNION ALL SELECT 'marbles', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM marbles_scores` : ''}${hasArchery ? `
+      UNION ALL SELECT 'archery', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM archery_scores` : ''}${hasTug ? `
       UNION ALL SELECT 'tug', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM tug_scores` : ''}${hasXiangqi ? `
       UNION ALL SELECT 'xiangqi', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM xiangqi_scores` : ''}
   `)
@@ -97,6 +100,8 @@ module.exports = function createHall(db,clock=Date.now) {
       accuracy:best(`SELECT player, name, CAST(round(hits*100.0/shots) AS INTEGER) AS value, 0 AS detail, finished
         FROM ship_scores WHERE mode<>'campaign' AND won=1 AND shots>=10`)
     },
+    ...hasArchery && {archery:Object.fromEntries(['r18','r50','r70','move'].map(range=>[range,
+      best(`SELECT player, name, score AS value, -inners AS detail, finished FROM archery_records WHERE range='${range}'`)]))},
     ludo:{kicks:best('SELECT player, name, kicks AS value, 0 AS detail, finished FROM ludo_scores WHERE kicks>0')}
   }
 
@@ -115,6 +120,7 @@ module.exports = function createHall(db,clock=Date.now) {
       })
     }
     if (kind==='levels' && pointBoards.includes(choice)) return send(levels.all({$board:choice,$player:player}))
+    if (kind==='season' && choice===undefined) return send(plays(db).seasonBoard(clock(), player))
     if (kind==='records' && choice===undefined) return send(Object.fromEntries(Object.entries(records).map(([key,group])=>
       [key,Object.fromEntries(Object.entries(group).map(([name,query])=>[name,query.all({$player:player})]))])))
     return send({},404)

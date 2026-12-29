@@ -92,15 +92,17 @@ function playFx(type, enabled) {
 function Summary({game,replay,exit,payload}) {
   const ref=useRef(null)
   useEffect(()=>{ref.current.showModal()},[])
-  const winner=game.players[game.winner]
-  return <dialog ref={ref} className={'chain-end'+(winner.bot?'':' human-win')} onCancel={exit} aria-label="Kết quả Nối từ">
+  const isCoop = game.mode === 'coop'
+  const winner = !isCoop ? game.players[game.winner] : null
+  const humanWin = isCoop ? game.winner === 'coop' : !winner?.bot
+  return <dialog ref={ref} className={'chain-end'+(humanWin?' human-win':'')} onCancel={exit} aria-label="Kết quả Nối từ">
     <small>★ KẾT QUẢ</small>
-    {!winner.bot && <div className="win-sparkles" aria-hidden="true">✨ 🎉 ✨</div>}
-    <h2>{winner.label} thắng!</h2>
+    {humanWin && <div className="win-sparkles" aria-hidden="true">✨ 🎉 ✨</div>}
+    <h2>{isCoop ? (game.winner === 'coop' ? `🤝 Cả nhóm thắng (${game.coopWords}/${game.coopGoal} từ)!` : `💔 Hết tim chung (${game.coopWords}/${game.coopGoal} từ)`) : winner.label + ' thắng!'}</h2>
     {game.players.map((p,i)=><div className="end-row" key={i} style={tint(i)}>
       <Avatar seat={i}/><strong>{p.label}</strong><b>{p.score} từ · {p.points ?? p.score}đ{p.bestStreak >= 3 ? ` · 🔥${p.bestStreak}` : ''}</b>
     </div>)}
-    <SaveResult payload={payload}/>
+    {!isCoop && <SaveResult payload={payload}/>}
     <button className="gold-button" onClick={replay}>↻ Chơi lại</button>
     <button onClick={exit}>Đổi chế độ</button>
     <BackToLibrary/>
@@ -124,6 +126,7 @@ export default function Chain({player}) {
   const [difficulty,setDifficulty] = useState('normal')
   const [speedUp,setSpeedUp] = useState(true)
   const [survival,setSurvival] = useState(false)
+  const [coop,setCoop] = useState(false)
   const [game,setGame] = useState(null)
   const [draft,setDraft] = useState('')
   const [error,setError] = useState('')
@@ -203,13 +206,13 @@ export default function Chain({player}) {
     if (sound.enabled) sound.prepare()
     const pool = vi ? openingVi : openingEn
     const starter = game ? pick(pool.filter(w=>w!==game.events[0].word)) : pick(pool)
-    change(createMatch(players, starter, startLives))
+    change(createMatch(players, starter, coop ? 3 : startLives, coop ? 'coop' : 'classic'))
   }
 
   function move(answer,reason) {
     if (!active) return
     const next=advance(game,lexicon,answer,reason,vi ? viRules : undefined)
-    if (next.winner!==null) sound.play(players[next.winner].bot?'loss':'victory')
+    if (next.winner!==null) sound.play(next.mode==='coop' ? (next.winner==='coop'?'victory':'loss') : (players[next.winner].bot?'loss':'victory'))
     else {
       sound.play(answer?'matchTone':'miss')
       if (answer) {
@@ -338,6 +341,7 @@ export default function Chain({player}) {
       <button type="button" aria-pressed={false} onClick={()=>setOnline(true)}>Phòng online</button>
     </div>}
     <section className="chain-panel" aria-label="Bàn chơi Nối từ">
+      {game?.mode==='coop' && <div className="race-round">🤝 Hợp tác: {game.coopWords}/{game.coopGoal} từ · {'♥'.repeat(game.coopLives)}{'♡'.repeat(Math.max(0,(game.coopMaxLives ?? 3)-game.coopLives))}</div>}
       <div className="word-seats" style={{'--count':count}}>
         {players.map((p,i)=><div key={i} style={tint(i)} className={'word-seat'+(!p.lives?' out':'')+(game && i===seat?' playing':'')}>
           <Avatar seat={i}/>
@@ -376,7 +380,8 @@ export default function Chain({player}) {
         <div className="chain-meta-bar">
           <div className="chain-toggles">
             <label className="chain-toggle"><input type="checkbox" checked={speedUp} onChange={e=>setSpeedUp(e.target.checked)}/><span>⚡ Tăng tốc</span></label>
-            <label className="chain-toggle"><input type="checkbox" checked={survival} onChange={e=>setSurvival(e.target.checked)}/><span>💀 Sinh tồn (1 tim)</span></label>
+            <label className="chain-toggle"><input type="checkbox" checked={coop} onChange={e=>{setCoop(e.target.checked);if(e.target.checked)setSurvival(false)}}/><span>🤝 Hợp tác (20 từ)</span></label>
+            {!coop && <label className="chain-toggle"><input type="checkbox" checked={survival} onChange={e=>setSurvival(e.target.checked)}/><span>💀 Sinh tồn (1 tim)</span></label>}
           </div>
           <Ranking language={lang}/>
         </div>

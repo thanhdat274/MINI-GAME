@@ -1,3 +1,4 @@
+import {lightMode} from '../../quality'
 import React, { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -260,14 +261,14 @@ export default function Board3D(props) {
     const container = mountRef.current
     let renderer
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true })
+      renderer = new THREE.WebGLRenderer({ antialias: !lightMode() })
     } catch {
       setFailed(true)
       return
     }
     const canvas = renderer.domElement
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-    renderer.shadowMap.enabled = true
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,lightMode()?1:2))
+    renderer.shadowMap.enabled = !lightMode()
     renderer.shadowMap.type = THREE.PCFShadowMap
     container.appendChild(canvas)
 

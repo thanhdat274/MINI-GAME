@@ -1,6 +1,9 @@
+import { launch } from '../../returnPlay'
+import { finishGame, gameId } from '../../results'
 import React,{useEffect,useRef,useState} from 'react'
 import {read,save} from '../../storage'
 import StartScreen,{Choices} from '../../StartScreen'
+import BotSay from '../../site/BotSay'
 import {advance,directions,slide,start,validSave} from './rules.mjs'
 import './stars.css'
 
@@ -17,8 +20,8 @@ function restore(key){
 
 export default function Stars({player}){
   const key = JSON.stringify(['stars-v1',player.type,player.name])
-  const [game,setGame] = useState(()=>restore(key))
-  const [playing,setPlaying] = useState(false)
+  const [game,setGame] = useState(()=>({id:gameId(),...restore(key)}))
+  const [playing,setPlaying] = useState(()=>launch('nhanh') || (launch('tiep') && game.moves>0))
   const [resume,setResume] = useState(true)
   const origin = useRef(null)
   const {cells,score,best,moves,stars,previous,flash} = game
@@ -27,6 +30,9 @@ export default function Stars({player}){
   const over = stuck && stars<3
   const locked = won || over
   useEffect(()=>save(key,JSON.stringify(game)),[game,key])
+  useEffect(()=>{
+    if (playing && locked && !game.continued) finishGame('stars',won?1:-1,game.id)
+  },[playing,locked,won,game.continued,game.id])
   useEffect(()=>{
     if(!playing) return
     function handle(e){
@@ -53,10 +59,10 @@ export default function Stars({player}){
     move(Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up'))
   }
   function reset(){
-    if(!moves || locked || window.confirm('Bắt đầu lại và bỏ ván hiện tại? Kỷ lục vẫn được giữ.')) setGame(start(best))
+    if(!moves || locked || window.confirm('Bắt đầu lại và bỏ ván hiện tại? Kỷ lục vẫn được giữ.')) setGame({...start(best),id:gameId()})
   }
   function enter(){
-    if(!resume) setGame(start(best))
+    if(!resume) setGame({...start(best),id:gameId()})
     setResume(true)
     setPlaying(true)
   }
@@ -100,6 +106,7 @@ export default function Stars({player}){
       </div>
       <div className="star-actions">{directions.map((d,i)=><button key={d} disabled={locked}
         aria-label={['Trái','Lên','Xuống','Phải'][i]} onClick={()=>move(d)}>{'←↑↓→'[i]}</button>)}</div>
+      <BotSay companion mood={won ? 'win' : over ? 'lose' : moves === 0 ? 'start' : Math.max(...cells) >= 128 ? 'good' : 'play'} beat={Math.floor(moves / 12)}/>
       <small>Vuốt, kéo chuột hoặc dùng phím mũi tên / WASD</small>
     </div>
   </main>

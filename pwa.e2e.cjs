@@ -82,7 +82,7 @@ async function until(check, label) {
     await p.locator('.practice-sea .latest').first().waitFor()
     await p.reload()
     await p.locator('.practice-sea .latest').first().waitFor()
-    for (const path of ['2048', 'co-caro', 'co-vua-3d', 'do-min', 'sudoku', 'noi-tu', 'co-tuong']) {
+    for (const path of ['2048', 'co-caro', 'co-vua-3d', 'do-min', 'sudoku', 'ban-cung', 'noi-tu', 'co-tuong']) {
       await p.goto(base + '/' + path)
       await p.getByRole('button', { name: /Bắt đầu|Chơi tiếp|Ván mới/ }).first().waitFor({ timeout: 6000 })
         .catch(async () => { throw Error(path + ': ' + (await p.locator('body').innerText()).slice(-500) + errors) })

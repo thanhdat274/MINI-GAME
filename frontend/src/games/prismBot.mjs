@@ -24,6 +24,7 @@ export function choose(r,rules=localEngine){
   if(!r.level) return moves[random(moves.length)]
   const next=r.players[(r.turn+r.dir+r.players.length)%r.players.length]
   const fewest=Math.min(...r.players.filter(p=>p!==me).map(p=>p.hand.length))
+  const after=r.players[(r.turn-r.dir+r.players.length)%r.players.length]
   function score(x){
     const m=x.slice(1)
     const attack=m==='⊘'||m.startsWith('+')||(m==='↶'&&r.players.length===2)
@@ -31,7 +32,17 @@ export function choose(r,rules=localEngine){
     if(r.level===1) return value+(attack?2:0)
     const danger=next.hand.length<=2
     if(attack) value+=danger?20:3
-    if(m==='↶'&&danger) value+=9
+    if(m==='↶'&&r.players.length>2){
+      if(danger) value+=12
+      if(after.hand.length<=2)value-=15
+    }
+    // Khi được đi tiếp, ưu tiên chuỗi hai lá có thể kết thúc ngay.
+    if(hand.length===2&&r.players.length===2&&attack&&!r.rules.stack){
+      const last=hand[1-hand.indexOf(x)]
+      if((!r.rules.numberOut||/^\d$/.test(last.slice(1)))&&
+        (isWild(x)||isWild(last)||last[0]===x[0]||last.slice(1)===m)) value+=35
+    }
+    if(hand.length===2&&r.rules.numberOut&&!/^\d$/.test(m))value+=10
     if(m==='7'&&r.rules.seven&&hand.length>1) value+=(hand.length-1-fewest)*4
     return value
   }
@@ -39,7 +50,7 @@ export function choose(r,rules=localEngine){
 }
 
 function details(r,p,card,rules){
-  const rest={hand:p.hand.filter(x=>x!==card)}
+  const rest={hand:p.hand.filter((_,i)=>i!==p.hand.indexOf(card))}
   const others=r.players.map((_,i)=>i).filter(i=>r.players[i]!==p)
   const target=r.level?others.sort((a,b)=>r.players[a].hand.length-r.players[b].hand.length)[0]:others[random(others.length)]
   return {card,target,color:r.level?rules.favorite(rest):random(4)}

@@ -13,6 +13,8 @@ delete process.env.VERCEL
    p.setDefaultTimeout(6500)
    p.on('pageerror',e=>console.error(e.message))
    await p.goto('http://127.0.0.1:'+server.address().port+'/UNO')
+   await p.getByText(/Chơi online/).first().tap()
+   await p.getByText(/Vào sảnh online/).first().tap()
    return p
  }))
  const [a,b]=pages
@@ -27,13 +29,28 @@ delete process.env.VERCEL
  await a.getByText('Bắt đầu',{exact:true}).tap()
  for(const p of pages) await p.locator('.ps-draw').waitFor()
  console.log('Private room joined and started')
- const first=await a.locator('.ps-draw').isEnabled()?0:1
+ // Cố định hai lá kế tiếp trên DB thử nghiệm. Lá đầu đánh được, lá sau không hợp lệ.
+ const {db}=require('./backend/server')
+ const state=JSON.parse(db.prepare('SELECT state FROM prism_rooms WHERE code=?').get(code).state)
+ Object.assign(state,{top:'05',color:'0',turn:0,dir:1,debt:0,version:state.version+1})
+ state.deck.push('13','08')
+ db.prepare('UPDATE prism_rooms SET state=? WHERE code=?').run(JSON.stringify(state),code)
+ await a.waitForResponse(r=>r.url().endsWith('/prism/state'))
+ await a.locator('.ps-draw:enabled').waitFor()
+ const first=0
  for(let i=0;i<2;i++){
    const player=(first+i)%2
    const p=pages[player],other=pages[1-player]
    const count=await p.locator('.ps-hand button').count()
    assert.ok(count>0)
    await p.locator('.ps-draw:enabled').tap()
+   if(i===0){
+     const keep=p.locator('.ps-draw:enabled').filter({hasText:'Giữ lá'})
+     await keep.waitFor()
+     assert.equal(await p.locator('.ps-hand button:enabled').count(),1)
+     assert.equal(await p.locator('.ps-hand button').last().isEnabled(),true)
+     await keep.tap()
+   }
    await other.locator('.ps-draw:enabled').waitFor()
    assert.equal(await other.locator('.ps-people b').nth(player).textContent(),String(count+1))
    console.log('Seat',player+1,'draw synced',count+1)

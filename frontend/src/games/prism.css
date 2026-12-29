@@ -786,3 +786,8 @@ main.ps{
   .ps-live .ps-color{font-size:12px}
   .ps-live .ps-reveal{position:fixed;top:72px;left:16px;max-width:40vw;z-index:4;padding:6px 10px;border-radius:12px;background:#211d44;border:1px solid #958ae3}
 }
+
+.ps-more{margin:10px 0 4px;text-align:left}
+.ps-more>summary{cursor:pointer;padding:10px 14px;border:2px solid var(--border);border-radius:14px;background:var(--surface-soft);font-weight:700;font-size:14px;list-style:none}
+.ps-more>summary::-webkit-details-marker{display:none}
+.ps-more[open]>summary{margin-bottom:10px}

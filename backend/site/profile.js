@@ -1,6 +1,6 @@
 // Trang cá nhân: thông tin, thống kê từng trò, lịch sử đấu, bạn bè và lượt thích.
 const { GAMES, XP, levelOf, weekStart } = require('../../frontend/src/progress.mjs')
-const { validAvatar } = require('../../frontend/src/site/avatars.mjs')
+const { frameAllowed, validAvatar } = require('../../frontend/src/site/avatars.mjs')
 const nicks = require('../core/nick')
 const plays = require('./plays')
 const who = require('../core/who')
@@ -11,17 +11,19 @@ module.exports = function profile(db, hub, clock = Date.now) {
   db.exec(`CREATE TABLE IF NOT EXISTS likes(sender TEXT NOT NULL,target TEXT NOT NULL,time INTEGER NOT NULL,PRIMARY KEY(sender,target));
     CREATE INDEX IF NOT EXISTS like_target ON likes(target)`)
   const all = plays(db), stars = require('./stars')(db)
+  const safety=require('./safety')(db)
+  const shop = require('./shop')(db)
   const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(t => t.name))
-  // Rắn săn mồi chưa nằm trong view chung vì bảng của nó có tên cột khác.
-  db.exec(`CREATE TEMP VIEW IF NOT EXISTS profile_plays(src,game,player,name,res,online,finished,pairs) AS SELECT * FROM plays${tables.has('snake_scores') ? `
-    UNION ALL SELECT 'snake',id,player_id,player_name,CASE won WHEN 1 THEN 1 ELSE -1 END,0,played_at,0 FROM snake_scores` : ''}`)
   const xp = `CASE WHEN src='memory' THEN pairs*${XP.pair} WHEN res=1 THEN ${XP.win} WHEN res=0 THEN ${XP.draw} ELSE ${XP.loss} END`
   const stats = db.prepare(`SELECT src AS game,count(*) AS games,sum(res=1) AS wins,sum(res=0) AS draws,sum(res=-1) AS losses,sum(online) AS online,
-    max(finished) AS last,min(finished) AS first,sum(${xp}) AS xp FROM profile_plays WHERE player=? GROUP BY src ORDER BY last DESC`)
-  const history = db.prepare('SELECT game,res,online,finished FROM profile_plays WHERE player=? AND src=? ORDER BY finished DESC LIMIT ' + HISTORY)
+    max(finished) AS last,min(finished) AS first,sum(${xp}) AS xp FROM plays WHERE player=? GROUP BY src ORDER BY last DESC`)
+  const history = db.prepare('SELECT game,res,online,finished FROM plays WHERE player=? AND src=? ORDER BY finished DESC LIMIT ' + HISTORY)
   const rivals = db.prepare(`SELECT a.game,group_concat(b.name,', ') AS names FROM plays a JOIN plays b ON b.src=a.src AND b.game=a.game AND b.player<>a.player
     WHERE a.player=? AND a.src=? AND a.online GROUP BY a.game ORDER BY max(a.finished) DESC LIMIT ` + HISTORY)
   const byCode = db.prepare('SELECT * FROM people WHERE code=?')
+  db.exec('CREATE TABLE IF NOT EXISTS featured_badges(player TEXT PRIMARY KEY, badge TEXT NOT NULL)')
+  const featured = db.prepare('SELECT badge FROM featured_badges WHERE player=?')
+  const pin = db.prepare('INSERT OR REPLACE INTO featured_badges VALUES(?,?)')
   const own = db.prepare('SELECT * FROM profiles WHERE player=?')
   const open = db.prepare("INSERT OR IGNORE INTO profiles VALUES(?,NULL,NULL,NULL,'',?)")
   const change = db.prepare('UPDATE profiles SET nick=?,key=?,avatar=?,bio=? WHERE player=?')
@@ -36,8 +38,9 @@ module.exports = function profile(db, hub, clock = Date.now) {
     LEFT JOIN profiles r ON r.player=p.player WHERE f.ok AND (f.sender=?1 OR f.target=?1) ORDER BY p.seen DESC,p.name`)
   const fans = db.prepare(`${look} likes l JOIN people p ON p.player=l.sender LEFT JOIN profiles r ON r.player=p.player WHERE l.target=? ORDER BY l.time DESC LIMIT 100`)
   const elo = tables.has('chess_ratings') && db.prepare('SELECT rating FROM chess_ratings WHERE player=?')
+  const xqElo = tables.has('xiangqi_ratings') && db.prepare('SELECT rating FROM xiangqi_ratings WHERE player=?')
   // Bảng điểm giữ tên lúc chơi. Đổi tên thì sửa luôn để bảng xếp hạng không còn tên cũ.
-  const scores = [...plays.tables.filter(name => name !== 'chess_bots'), 'chess_ratings', 'xiangqi_ratings', 'wordwins'].filter(name => tables.has(name))
+  const scores = [...plays.tables.filter(name => name !== 'chess_bots' && name !== 'snake_scores'), 'chess_ratings', 'xiangqi_ratings', 'wordwins', 'archery_records'].filter(name => tables.has(name))
     .map(name => db.prepare(`UPDATE ${name} SET name=? WHERE player=?`))
   if (tables.has('snake_scores')) scores.push(db.prepare('UPDATE snake_scores SET player_name=? WHERE player_id=?'))
 
@@ -45,14 +48,21 @@ module.exports = function profile(db, hub, clock = Date.now) {
     const games = stats.all(target.player), row = own.get(target.player), total = all.xp(target.player), mine = id === target.player
     const count = counts.get(target.player, id), tie = mine ? null : link.get(id, target.player)
     const rank = all.top(weekStart(now), target.player).find(r => r.player === target.player)
+    const mapped = games.map(({ first, xp, ...game }) => ({ ...game, ...levelOf(xp) }))
+    const achievements = all.achievements(target.player, now, count.friends, mapped)
+    const season = all.seasonRank(target.player, now)
+    const goals = mine ? hub.objectives(id,now) : undefined
+    if (mine) all.rewardStreak(id,now)
+    const badge = featured.get(target.player)?.badge
     return {
-      mine, code: target.code, name: target.name, guest: !target.player.startsWith('user:'), online: now - target.seen < ONLINE,
+      mine, restrictedUntil:mine?safety.limited(id,now):undefined, code: target.code, name: target.name, guest: !target.player.startsWith('user:'), online: now - target.seen < ONLINE,
       ...mine && target.player.startsWith('user:') && { login: target.player.slice(5) },
       avatar: row.avatar, bio: row.bio, joined: Math.min(row.joined, ...games.map(g => g.first)),
       friends: count.friends, likes: count.likes, liked: Boolean(count.liked), tie: !tie ? null : tie.ok ? 'friend' : tie.sender === id ? 'sent' : 'asked',
       xp: total, ...levelOf(total), stars: stars(target.player), streak: all.streak(target.player, now),
       week: rank ? { position: rank.position, xp: rank.xp } : null, elo: elo && elo.get(target.player)?.rating || null,
-      games: games.map(({ first, xp, ...game }) => ({ ...game, ...levelOf(xp) }))
+      xiangqiElo: xqElo && xqElo.get(target.player)?.rating || null,
+      games: mapped, achievements, season, goals, badge: badge || '', wearing:shop.current(target.player)
     }
   }
 
@@ -62,7 +72,21 @@ module.exports = function profile(db, hub, clock = Date.now) {
     const target = body.code === undefined || body.code === self.code ? self : typeof body.code === 'string' && byCode.get(body.code)
     if (!target) return fail('Không tìm thấy người chơi này.', 404)
     open.run(target.player, now)
+    if(action==='report')return safety.report(id,target,own.get(target.player).bio,body,now)
     if (action === 'view') return [view(id, target, now)]
+    if (['shop','buy','equip'].includes(action)) {
+      if(target!==self) return fail('Chỉ được dùng kho của bạn.',403)
+      const profile=view(id,self,now)
+      return shop.visit(id,profile.season,profile.stars,action,body.item,body.slot)
+    }
+    if (action === 'pin') {
+      if (target !== self) return fail('Chỉ được ghim huy hiệu của bạn.',403)
+      const profile = view(id,self,now)
+      if (body.badge !== '' && !profile.achievements.some(a=>a.id===body.badge && a.done))
+        return fail('Bạn chưa mở huy hiệu này.',403)
+      pin.run(id,body.badge)
+      return [{...profile,badge:body.badge}]
+    }
     if (action === 'history') {
       if (!Object.hasOwn(GAMES, body.game)) return fail('Trò chơi không hợp lệ.', 400)
       // Tên đối thủ chỉ hiện cho chính chủ.
@@ -85,6 +109,7 @@ module.exports = function profile(db, hub, clock = Date.now) {
       if (nick.length < 3 || nick.length > 20 || /\p{C}/u.test(nick)) return fail('Tên cần 3–20 ký tự.', 400)
       if (bio.length > 120) return fail('Lời giới thiệu tối đa 120 ký tự.', 400)
       if (!validAvatar(body.avatar)) return fail('Ảnh đại diện không hợp lệ.', 400)
+      if (!frameAllowed(body.avatar, stars(id))) return fail('Bạn chưa đủ sao để dùng khung này.', 403)
       if (taken(nick, member)) return fail('Tên này đã có người dùng.')
       const plain = nick === member
       change.run(plain ? null : nick, plain ? null : nicks.fold(nick), body.avatar, bio, id)

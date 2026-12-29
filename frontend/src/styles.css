@@ -114,3 +114,25 @@ p,.row{margin:10px 0}
 .mode-switch{min-height:44px;margin:0 0 14px;padding:8px 14px;font-size:14px}
 @media(max-width:620px){.game-entry.with-choices{grid-template-columns:1fr;padding:14px;gap:12px}.with-choices .entry-cover{width:150px}}
 .game-entry .primary:enabled:hover{transform:none;filter:brightness(1.04)}
+#account{max-height:92dvh;overflow-y:auto}
+#account .quality-setting{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0;font-weight:600}
+#account .quality-setting select{flex:1;min-height:44px}
+#account .quality-setting small{width:100%;font-weight:400}
+#account details summary{cursor:pointer;padding:12px 0}
+#account details form{display:grid;gap:12px}
+.special-event{margin:18px 0;background:var(--surface-soft)}
+.cv-light .gameCard,.cv-light .entry-cover,.cv-light .launchpad{animation:none;transition:none;filter:none}
+@media(max-width:400px){
+.game-entry .entry-choices>div{grid-template-columns:repeat(min(3,var(--columns)),minmax(0,1fr))}
+.game-entry .entry-info p{margin-bottom:12px}
+.game-entry .entry-choices button{min-height:46px;overflow-wrap:anywhere}
+.game-entry .entry-info .primary{min-height:48px}
+}
+@media(max-height:460px) and (orientation:landscape){
+.game-entry{grid-template-columns:minmax(0,.75fr) minmax(0,1.35fr);align-items:start;gap:14px;margin:8px auto;padding:12px}
+.entry-info h1{font-size:26px}
+.entry-info p{font-size:14px;margin-bottom:10px}
+}
+@media(max-width:400px){
+  .game-entry .entry-choices>div:has(>button:nth-child(4)):not(:has(>button:nth-child(6))){grid-template-columns:repeat(2,minmax(0,1fr))}
+}

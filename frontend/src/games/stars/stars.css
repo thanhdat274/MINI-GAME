@@ -34,5 +34,14 @@
 .star-power strong{font-size:23px;letter-spacing:0}
 .star-stats div{padding:4px}
 .star-stats b{font-size:17px}
-.star-play{width:min(100%,51dvh)}
+.star-play{width:min(100%,max(210px,calc((100dvh - 390px)*.8)))}
+.star-game>section>p{display:none}
+.star-game small{grid-row:5;font-size:12px;letter-spacing:0}
+.star-game>section{grid-template-columns:minmax(0,1fr) auto}
+.star-game .star-power{min-width:0}
+.star-game>section .star-actions{grid-column:2;grid-row:3}
+.star-game .star-power{grid-row:3}
+.star-game .star-play small{display:none}
+.star-game{gap:8px}
+.star-play .star-actions{margin-top:8px}
 }

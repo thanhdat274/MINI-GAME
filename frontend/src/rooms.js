@@ -6,9 +6,12 @@ import { DEFAULT_ROOM } from './games/ludo/online.mjs'
 import { getPlayer, post } from './site'
 
 const rooms = {
+  prism: ['prism', {}],
+  guess: ['wordshow', { mode: 'bomb' }],
   caro: ['caro', {}],
   mandarin: ['mandarin', {}],
   marbles: ['marbles', {}],
+  archery: ['archery', { range: 'r70', rule: 'set' }],
   chess: ['chessRoom', { minutes: 10 }],
   xiangqi: ['xiangqi-room', { minutes: 10 }],
   ship: ['ship', { rules: defaults, members: false, private: true }],
@@ -20,7 +23,12 @@ const rooms = {
   tug: ['tug-room', {}]
 }
 export const ROOM_GAMES = Object.keys(rooms)
-export const keyOf = game => { const { type, name } = getPlayer(); return JSON.stringify([rooms[game][0], type, name]) }
+const apiOf = game => game === 'guess' ? 'wordshow' : game
+export const keyOf = game => {
+  const { type, name } = getPlayer()
+  if (game === 'prism') return 'prism:' + JSON.stringify([type, name])
+  return JSON.stringify([rooms[game][0], type, name])
+}
 
 export function seatOf(game) {
   try { return JSON.parse(sessionStorage.getItem(keyOf(game))) } catch { return null }
@@ -29,15 +37,15 @@ export function seatOf(game) {
 async function free(game, code, quiet) {
   const seat = seatOf(game)
   if (!seat || seat.code === code) return true
-  const state = await post(game + '/state', seat).catch(err => { if (err.status) return null; throw err })
-  if (state && !quiet && !window.confirm(`Bạn đang ở một phòng ${GAMES[game].name} khác. Rời phòng đó?`)) return false
-  if (state) await post(game + '/leave', { ...seat, version: state.version }).catch(() => {})
+  const state = await post(apiOf(game) + '/state', seat).catch(err => { if (err.status) return null; throw err })
+  if (state && state.phase !== 'end' && !quiet && !window.confirm(`Bạn đang ở một phòng ${GAMES[game].name} khác. Rời phòng đó?`)) return false
+  if (state) await post(apiOf(game) + '/leave', { ...seat, version: state.version }).catch(() => {})
   sessionStorage.removeItem(keyOf(game))
   return true
 }
 export async function openRoom(game, quiet) {
   if (!await free(game, null, quiet)) return null
-  const { code, token } = await post(game + '/create', rooms[game][1])
+  const { code, token } = await post(apiOf(game) + '/create', rooms[game][1])
   sessionStorage.setItem(keyOf(game), JSON.stringify({ code, token }))
   return code
 }
@@ -45,24 +53,34 @@ export async function closeRoom(game) {
   const seat = seatOf(game)
   if (!seat) return
   sessionStorage.removeItem(keyOf(game))
-  await post(game + '/leave', seat).catch(() => {})
+  await post(apiOf(game) + '/leave', seat).catch(() => {})
 }
 // Người đang giữ ghế trong phòng thì về thẳng trang trò, người mới thì đi qua link mời.
 export async function enterRoom(game, code, quiet) {
   if (!await free(game, code, quiet)) return
+  if (game === 'guess') return goTo(roomLink(game, code))
   // Link Nối từ chỉ điền sẵn mã, nên ở đây ngồi vào ghế luôn.
-  if (game === 'chain') {
+  if (game === 'chain' || game === 'prism') {
     if (!seatOf(game)) {
-      const { token } = await post('chain/join', { code })
+      const { token } = await post(game + '/join', { code })
       sessionStorage.setItem(keyOf(game), JSON.stringify({ code, token }))
     }
-    goTo(roomLink(game, code))
+    goTo(game === 'prism' ? '/UNO' : roomLink(game, code))
     return
   }
   goTo(seatOf(game)?.code === code ? '/' + GAMES[game].path : roomLink(game, code))
 }
 // Tìm trận: ghép với người đang chờ, chưa có ai thì mở phòng công khai.
 export async function quickRoom(game) {
+  if (game === 'prism' || game === 'guess') {
+    const { waiting } = await post('lounge/rooms')
+    const found = waiting.find(r => r.game === game && !r.locked && !r.mine)
+    if (found) return enterRoom(game, found.code)
+    if (!await free(game, null)) return
+    const room = await post(apiOf(game) + '/create', { ...rooms[game][1], public: true })
+    if (game === 'guess') return enterRoom(game, room.code)
+    return sit(game, room)
+  }
   if (game === 'snake') {
     const { waiting } = await post('lounge/rooms')
     const found = waiting.find(r => r.game === 'snake' && !r.locked && !r.mine)

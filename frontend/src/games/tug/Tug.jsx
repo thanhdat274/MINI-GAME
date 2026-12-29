@@ -1,3 +1,4 @@
+import { finishGame } from '../../results'
 import React, { useEffect, useRef, useState } from 'react'
 import { read, save } from '../../storage'
 import SoundButton from '../../SoundButton'
@@ -35,6 +36,7 @@ export default function Tug({ player }) {
     if (before.status !== 'play' || next.status === 'play') return
     const good = next.winner !== null && (next.mode === 'local' || next.winner === 0)
     if (next.status === 'over') {
+      finishGame('tug', next.winner === null ? 0 : next.winner === 0 ? 1 : -1)
       if (next.mode === 'bot' && good) save(key(next.level), String(wonOf(next.level) + 1))
       sound.play(good ? 'win' : 'miss')
     } else sound.play(good ? 'match' : 'miss')

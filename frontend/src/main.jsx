@@ -1,3 +1,4 @@
+import { remember } from './returnPlay'
 import { currentRoute, listenRoutes } from './navigation.js'
 import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -9,25 +10,30 @@ import './pwa.css'
 import Account from './Account'
 import ThemeToggle from './ThemeToggle'
 import BackToLibrary from './BackToLibrary'
-import Memory from './games/memory/Memory'
-import Caro from './games/caro/Caro'
+const Memory = React.lazy(()=>import('./games/memory/Memory'))
+const Caro = React.lazy(()=>import('./games/caro/Caro'))
 import Home, { categories, padImage } from './Home'
 import Sidebar, { DesktopSidebar } from './Sidebar'
 import Guide from './hall/Guide'
 import HowToPlay from './hall/HowToPlay'
-import Leaderboard from './hall/Leaderboard'
+const Leaderboard = React.lazy(()=>import('./hall/Leaderboard'))
 import './styles.css'
 import './hall/hall.css'
-import Friends from './site/Friends'
-import Profile from './site/Profile'
-import Party from './site/Party'
+const Friends = React.lazy(()=>import('./site/Friends'))
+const Events = React.lazy(()=>import('./site/Events'))
+const Profile = React.lazy(()=>import('./site/Profile'))
+const Party = React.lazy(()=>import('./site/Party'))
 import Pulse from './site/Pulse'
 import Moment from './site/Moment'
 import { syncResults } from './results'
 import { setPlayer } from './site'
 import './site/site.css'
+import './site/events.css'
 import './sidebar.css'
 
+const Admin=React.lazy(()=>import('./site/Admin'))
+const Arena = React.lazy(()=>import('./site/Arena'))
+const Shop = React.lazy(()=>import('./site/Shop'))
 const Daily = React.lazy(()=>import('./site/Daily'))
 const Guess = React.lazy(()=>import('./games/guess/Guess'))
 const Mandarin = React.lazy(()=>import('./games/mandarin/Mandarin'))
@@ -49,6 +55,7 @@ const games = new Map([
   ['/duoi-hinh-bat-chu',[React.lazy(()=>import('./games/rebus/Rebus')),'Đuổi hình bắt chữ']],
   ['/ban-bi',[Marbles,'Bắn bi']],
   ['/dat-bom',[React.lazy(()=>import('./games/bomb/Bomb')),'Đặt bom mê cung']],
+  ['/ban-cung',[React.lazy(()=>import('./games/archery/Archery')),'Bắn cung']],
   ['/ran-san-moi',[Snake,'Rắn săn mồi online']],
   ['/noi-hinh',[React.lazy(()=>import('./games/link/Link')),'Nối hình']],
   ['/do-min',[React.lazy(()=>import('./games/mines/Mines')),'Dò mìn']],
@@ -81,6 +88,10 @@ const pages = new Map([
   ['huong-dan',[Guide,'Hướng dẫn chơi']],
   ['bang-xep-hang',[Leaderboard,'Bảng xếp hạng']],
   ['thu-thach',[Daily,'Thử thách']],
+  ['quan-tri',[Admin,'Quản trị']],
+  ['dau-truong',[Arena,'Đấu trường']],
+  ['cua-hang',[Shop,'Cửa hàng']],
+  ['su-kien',[Events,'Sự kiện']],
   ['ban-be',[Friends,'Bạn bè']],
   ['dem-hoi',[Party,'Đêm hội']]
 ])
@@ -132,10 +143,13 @@ function App() {
   // Đăng nhập xong thì đọc thêm tên hiển thị.
   const change = name => name ? accountInfo().then(setMe, () => setMe({ name })) : setMe({})
   useEffect(() => { if (me) syncResults() }, [me])
+  useEffect(() => {
+    if (me && Game) remember({type:member?'user':'guest',name:member || guestName}, section==='noi-tu-viet'?'noi-tu':section)
+  }, [me,Game,member,section])
   if (!me) return <p>Đang tải…</p>
   const player = { name: member || guestName, type: member ? 'user' : 'guest', nick: me.nick || member || guestName }
   setPlayer(player) // Trước khi các trang con gọi máy chủ.
-  const side = { links: [...pages].map(([path,[,label]]) => [path,label]), section, page, name: player.nick, member,
+  const side = { links: [...pages].filter(([path])=>path!=='quan-tri'||me.admin).map(([path,[,label]]) => [path,label]), section, page, name: player.nick, member,
     onAccount: () => { setMenu(false); setOpen(true) } }
   return <>
     <DesktopSidebar {...side}/>
@@ -153,11 +167,11 @@ function App() {
     </nav></header>
     {!Game && <Update/>}
     <LoadGuard at={route}>{Game ? <>
-      {Game!==Ship && <div className="back"><BackToLibrary/>{guideOf(route) && <HowToPlay id={guideOf(route)}/>}</div>}
+      {Game!==Ship && <div className="back" role="navigation" aria-label={title}><BackToLibrary/><strong className="game-caption">{title}</strong>{guideOf(route) && <HowToPlay id={guideOf(route)}/>}</div>}
       <React.Suspense fallback={<main>Đang tải trò chơi…</main>}>
         <Game key={(Game===Chain ? 'chain' : route)+player.type + player.name} player={player}/>
       </React.Suspense>
-    </> : Page ? <React.Suspense fallback={<main>Đang tải…</main>}><Page key={section+player.type+player.name+(section === 'ho-so' ? page : '')} page={page} player={player} onAccount={side.onAccount} onProfile={({ name, avatar }) => setMe(old => ({ ...old, nick: name, avatar }))}/></React.Suspense> : <Home key={player.type + player.name} player={player} section={section} page={page}/>}</LoadGuard>
+    </> : Page ? <React.Suspense fallback={<main>Đang tải…</main>}><Page key={section+player.type+player.name+(section === 'ho-so' ? route : '')} page={page} player={player} onAccount={side.onAccount} onProfile={({ name, avatar }) => setMe(old => ({ ...old, nick: name, avatar }))}/></React.Suspense> : <Home key={player.type + player.name} player={player} section={section} page={page}/>}</LoadGuard>
     <Pulse key={player.type + player.name + 'pulse'} section={section}/>
     <Moment/>
     {menu && <Sidebar {...side} close={() => setMenu(false)}/>}

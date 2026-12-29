@@ -14,10 +14,16 @@ export const titleOf = level => {
 }
 
 export const GAMES = {
+  prism: { name: 'UNO', icon: '🎴', path: 'UNO' },
+  guess: { name: 'Đoán từ', icon: '🔤', path: 'doan-tu' },
+  stars: { name: '2048', icon: '🔢', path: '2048' },
+  mines: { name: 'Dò mìn', icon: '💣', path: 'do-min' },
+  link: { name: 'Nối hình', icon: '🧩', path: 'noi-hinh' },
   memory: { name: 'Lật ảnh', icon: '🃏', path: 'lat-anh' },
   caro: { name: 'Cờ caro', icon: '❌', path: 'co-caro' },
   mandarin: { name: 'Ô ăn quan', icon: '🪨', path: 'o-an-quan' },
   marbles: { name: 'Bắn bi', icon: '🔮', path: 'ban-bi' },
+  archery: { name: 'Bắn cung', icon: '🏹', path: 'ban-cung' },
   chain: { name: 'Nối từ', icon: '💬', path: 'noi-tu' },
   ship: { name: 'Bắn tàu', icon: '🚢', path: 'ban-tau' },
   ludo: { name: 'Cờ cá ngựa', icon: '🐴', path: 'ca-ngua-2d' },
@@ -35,16 +41,51 @@ export const roomLink = (game, code) => `/${GAMES[game].path}?${game === 'chain'
 // Mỗi dòng: { src, res: -1|0|1, online }
 const count = test => rows => rows.filter(test).length
 const missions = [
-  { key: 'variety', label: 'Chơi 2 trò khác nhau', goal: 2, value: rows => new Set(rows.map(r => r.src)).size },
+  { key: 'variety', label: 'Chơi 2 trò khác nhau', goal: 2, value: rows => new Set(rows.filter(r=>r.src!=='daily').map(r => r.src)).size },
   { key: 'win', label: 'Thắng 2 ván', goal: 2, value: count(r => r.res === 1 && r.src !== 'daily') },
   { key: 'online', label: 'Chơi 1 ván online với người khác', goal: 1, value: count(r => r.online) },
   { key: 'three', label: 'Chơi xong 3 ván', goal: 3, value: count(r => r.src !== 'daily') },
-  { key: 'brain', label: 'Chơi 1 ván Lật ảnh hoặc Nối từ', goal: 1, value: count(r => r.src === 'memory' || r.src === 'chain') },
-  { key: 'board', label: 'Chơi 1 ván cờ bất kỳ', goal: 1, value: count(r => ['caro', 'chess', 'xiangqi', 'ludo'].includes(r.src)) }
+  { key: 'puzzle', label: 'Chơi 1 trò giải đố (2048, Dò mìn, Nối hình, Sudoku, Lật ảnh)', goal: 1, value: count(r => ['stars', 'mines', 'link', 'sudoku', 'memory'].includes(r.src)) },
+  { key: 'board', label: 'Chơi 1 trò cờ hoặc bài (UNO, Caro, Cờ vua, Cờ tướng, Cá ngựa, Bắn tàu)', goal: 1, value: count(r => ['prism', 'caro', 'chess', 'xiangqi', 'ludo', 'ship'].includes(r.src)) },
+  { key: 'folk', label: 'Chơi 1 trò dân gian (Kéo co, Bắn bi, Ô ăn quan)', goal: 1, value: count(r => ['tug', 'marbles', 'mandarin'].includes(r.src)) },
+  { key: 'word', label: 'Chơi 1 trò chữ (Đoán từ, Đuổi hình, Nối từ)', goal: 1, value: count(r => ['guess', 'rebus', 'chain'].includes(r.src)) },
+  { key: 'action', label: 'Chơi 1 trò hành động (Đặt bom, Rắn săn mồi, Bắn cung)', goal: 1, value: count(r => ['bomb', 'snake', 'archery'].includes(r.src)) }
 ]
 const daily = { key: 'daily', label: 'Làm 1 thử thách mỗi ngày', goal: 1, value: count(r => r.src === 'daily') }
 // Thử thách luôn có mặt, hai nhiệm vụ còn lại đổi theo ngày.
 export const missionsOf = day => [daily, ...[0, 1].map(n => missions[(day * 2 + n) % missions.length])]
+
+export const weeklyMissions = [
+  { key: 'discover', label: 'Hoàn thành ván ở 4 trò khác nhau', goal: 4, value: rows => new Set(rows.filter(r=>r.src!=='daily').map(r=>r.src)).size },
+  { key: 'victories', label: 'Thắng ở 3 trò khác nhau', goal: 3, value: rows => new Set(rows.filter(r=>r.src!=='daily' && r.res===1).map(r=>r.src)).size },
+  { key: 'visits', label: 'Chơi vào 3 ngày khác nhau', goal: 3, value: rows => new Set(rows.map(r=>r.day)).size }
+]
+
+export const ACHIEVEMENTS = [
+  { id: 'all_rounder', icon: '🎯', name: 'Đa tài', desc: 'Thắng ít nhất 1 ván ở 5 trò khác nhau', stars: 2, goal: 5, value: c => c.winningGames },
+  { id: 'online_variety', icon: '🌏', name: 'Kết nối bốn phương', desc: 'Chơi online ở 4 trò khác nhau', stars: 2, goal: 4, value: c => c.onlineGames },
+  { id: 'master_many', icon: '💎', name: 'Bộ ba sở trường', desc: 'Đạt cấp 5 ở 3 trò khác nhau', stars: 3, goal: 3, value: c => c.masters },
+  { id: 'marathon', icon: '🏁', name: 'Bền bỉ', desc: 'Hoàn thành 100 ván trong kho', stars: 4, goal: 100, value: c => c.games },
+  { id: 'first_win', icon: '🏅', name: 'Chiến thắng đầu tiên', desc: 'Thắng 1 ván ở bất kỳ trò nào', stars: 1, goal: 1, value: c => c.wins },
+  { id: 'wins_10', icon: '🏆', name: 'Tay chơi quen mặt', desc: 'Thắng 10 ván trên toàn kho', stars: 2, goal: 10, value: c => c.wins },
+  { id: 'wins_50', icon: '👑', name: 'Bậc thầy chiến thắng', desc: 'Thắng 50 ván trên toàn kho', stars: 3, goal: 50, value: c => c.wins },
+  { id: 'explorer_3', icon: '🧭', name: 'Khám phá kho game', desc: 'Chơi ít nhất 3 trò khác nhau', stars: 1, goal: 3, value: c => c.distinct },
+  { id: 'explorer_8', icon: '🗺️', name: 'Nhà thám hiểm', desc: 'Chơi ít nhất 8 trò khác nhau', stars: 2, goal: 8, value: c => c.distinct },
+  { id: 'explorer_all', icon: '🌟', name: 'Chinh phục toàn kho', desc: 'Chơi đủ 20 nhóm trò trong kho', stars: 5, goal: 20, value: c => c.distinct },
+  { id: 'online_5', icon: '🌐', name: 'Gặp gỡ bạn chơi', desc: 'Hoàn thành 5 ván online', stars: 2, goal: 5, value: c => c.online },
+  { id: 'streak_3', icon: '🔥', name: 'Giữ lửa 3 ngày', desc: 'Chơi liên tiếp 3 ngày', stars: 1, goal: 3, value: c => c.streak },
+  { id: 'streak_7', icon: '⚡', name: 'Tuần lễ rực lửa', desc: 'Chơi liên tiếp 7 ngày', stars: 3, goal: 7, value: c => c.streak },
+  { id: 'social_3', icon: '🤝', name: 'Vòng bạn thân', desc: 'Kết bạn với 3 người chơi', stars: 1, goal: 3, value: c => c.friends },
+  { id: 'master_5', icon: '🎓', name: 'Tinh thông một trò', desc: 'Đạt cấp 5 ở ít nhất 1 trò', stars: 2, goal: 5, value: c => c.maxLevel },
+  { id: 'daily_5', icon: '📅', name: 'Chăm chỉ mỗi ngày', desc: 'Hoàn thành 5 lần Thử thách ngày', stars: 2, goal: 5, value: c => c.dailyCount }
+]
+
+export function achievementsOf(ctx) {
+  return ACHIEVEMENTS.map(({ value, ...a }) => {
+    const cur = Math.min(a.goal, Math.max(0, Number(value(ctx)) || 0))
+    return { ...a, value: cur, done: cur >= a.goal }
+  })
+}
 
 export const DAILY = {
   mate: { name: 'Chiếu hết sau 2 nước', icon: '♛', about: 'Tìm đúng nước đầu tiên. Đi sai là hết lượt.' },
@@ -54,8 +95,86 @@ export const DAILY = {
   rebus: { name: 'Đuổi hình 5 câu', icon: '🖼️', about: 'Cùng năm hình cho mọi người. Đoán đúng ngay lần đầu được nhiều điểm nhất.' }
 }
 export const WORD_SECONDS = 90
-export const PARTY_GAMES = ['caro', 'mandarin', 'chess', 'xiangqi', 'ship', 'ludo', 'chain']
+export const PARTY_GAMES = ['caro', 'mandarin', 'marbles', 'chess', 'xiangqi', 'ship', 'ludo', 'chain', 'tug', 'rebus', 'bomb', 'prism', 'archery']
+export const PARTY_PRESETS = [
+  { id: 'party', icon: '🎉', name: 'Tiệc đông người', plan: ['rebus', 'tug', 'chain', 'bomb', 'prism'] },
+  { id: 'mind', icon: '🧠', name: 'Đấu trí đỉnh cao', plan: ['caro', 'ship', 'chess'] },
+  { id: 'folk', icon: '🪁', name: 'Sân trường tuổi thơ', plan: ['tug', 'marbles', 'mandarin', 'ludo'] }
+]
 export const PARTY_POINTS = { win: 3, draw: 1, bye: 1 }
+
+// Hệ thống đấu hạng & mùa giải (theo tháng giờ Việt Nam UTC+7).
+export const RANK_POINTS = { win: 25, draw: 8, loss: -10 }
+export const RANKED_GAMES = ['caro', 'chess', 'xiangqi', 'ship', 'chain', 'prism', 'ludo', 'tug', 'rebus', 'bomb', 'marbles', 'mandarin', 'archery']
+export const RANK_TIERS = [
+  { id: 'bronze', name: 'Đồng', icon: '🥉', min: 0, stars: 1 },
+  { id: 'silver', name: 'Bạc', icon: '🥈', min: 60, stars: 2 },
+  { id: 'gold', name: 'Vàng', icon: '🥇', min: 150, stars: 3 },
+  { id: 'platinum', name: 'Bạch kim', icon: '💠', min: 300, stars: 4 },
+  { id: 'diamond', name: 'Kim cương', icon: '💎', min: 500, stars: 5 },
+  { id: 'master', name: 'Cao thủ', icon: '👑', min: 800, stars: 8 }
+]
+export function rankOf(rp) {
+  const pts = Math.max(0, Number(rp) || 0)
+  const idx = RANK_TIERS.findLastIndex(t => pts >= t.min)
+  const tier = RANK_TIERS[Math.max(0, idx)], next = RANK_TIERS[idx + 1] || null
+  return { ...tier, rp: pts, next: next ? next.min : null, done: next ? pts - tier.min : 1, need: next ? next.min - tier.min : 1 }
+}
+export function eloTierOf(elo) {
+  const e = Number(elo) || 0
+  if (e >= 1800) return RANK_TIERS[5]
+  if (e >= 1600) return RANK_TIERS[4]
+  if (e >= 1400) return RANK_TIERS[3]
+  if (e >= 1250) return RANK_TIERS[2]
+  if (e >= 1100) return RANK_TIERS[1]
+  return RANK_TIERS[0]
+}
+const VN_OFFSET = 7 * 3600000
+export function seasonOf(now = Date.now()) {
+  const d = new Date(now + VN_OFFSET)
+  const y = d.getUTCFullYear(), m = d.getUTCMonth()
+  const start = Date.UTC(y, m, 1) - VN_OFFSET
+  const end = Date.UTC(y, m + 1, 1) - VN_OFFSET
+  const id = `${y}-${String(m + 1).padStart(2, '0')}`
+  return { id, label: `Mùa ${m + 1}/${y}`, start, end }
+}
+export const prevSeasonOf = (now = Date.now()) => seasonOf(seasonOf(now).start - 1000)
+
+// Danh hiệu riêng theo từng trò chơi & hiệu ứng chiến thắng dùng chung.
+export const GAME_TITLES = [
+  { game: 'link', wins: 3, icon: '🧩', name: 'Bậc thầy nối hình' },
+  { game: 'memory', wins: 5, icon: '🃏', name: 'Trí nhớ siêu phàm' },
+  { game: 'guess', wins: 5, icon: '🔤', name: 'Thám tử từ vựng' },
+  { game: 'marbles', wins: 5, icon: '🔮', name: 'Tay bi sân trường' },
+  { game: 'archery', wins: 5, icon: '🏹', name: 'Thần xạ thủ' },
+  { game: 'ludo', wins: 5, icon: '🐴', name: 'Kỵ sĩ về đích' },
+  { game: 'snake', wins: 5, icon: '🐍', name: 'Chúa tể săn mồi' },
+  { game: 'caro', wins: 5, icon: '🎯', name: 'Tay cờ Caro' },
+  { game: 'caro', wins: 25, icon: '👑', name: 'Kỳ thủ bất bại' },
+  { game: 'chess', wins: 5, icon: '♞', name: 'Đại kiện tướng' },
+  { game: 'xiangqi', wins: 5, icon: '🐘', name: 'Kỳ vương Cờ tướng' },
+  { game: 'prism', wins: 5, icon: '🎴', name: 'Vua bài UNO' },
+  { game: 'ship', wins: 5, icon: '⚓', name: 'Đô đốc biển cả' },
+  { game: 'chain', wins: 5, icon: '💬', name: 'Bậc thầy ngôn từ' },
+  { game: 'stars', wins: 3, icon: '✨', name: 'Phù thủy 2048' },
+  { game: 'sudoku', wins: 3, icon: '🧠', name: 'Trí tuệ Sudoku' },
+  { game: 'mines', wins: 3, icon: '💣', name: 'Thợ gỡ mìn' },
+  { game: 'rebus', wins: 5, icon: '🖼️', name: 'Vua đoán hình' },
+  { game: 'tug', wins: 5, icon: '🪢', name: 'Lực sĩ kéo co' },
+  { game: 'bomb', wins: 5, icon: '💥', name: 'Chuyên gia đặt bom' },
+  { game: 'mandarin', wins: 5, icon: '🪨', name: 'Nghệ nhân Ô ăn quan' }
+]
+export function gameTitlesOf(games = []) {
+  const byGame = new Map(games.map(g => [g.game ?? g.src, Number(g.wins) || 0]))
+  return GAME_TITLES.filter(t => (byGame.get(t.game) || 0) >= t.wins)
+}
+export const WIN_EFFECTS = [
+  { id: 'default', name: 'Pháo giấy', icon: '🎉', burst: '🎉', stars: 0 },
+  { id: 'stars', name: 'Mưa sao băng', icon: '⭐', burst: '⭐', stars: 10 },
+  { id: 'fire', name: 'Lửa rồng', icon: '🔥', burst: '🔥', stars: 25 },
+  { id: 'crown', name: 'Mưa vương miện', icon: '👑', burst: '👑', stars: 45 },
+  { id: 'rainbow', name: 'Cầu vồng', icon: '🌈', burst: '🌈', stars: 70 }
+]
 
 export function scoreText(kind, { score, seconds }) {
   const time = seconds >= 60 ? `${Math.floor(seconds / 60)} phút ${seconds % 60} giây` : `${seconds} giây`
