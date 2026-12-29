@@ -28,7 +28,7 @@ export function hasSeat(player) {
   return Boolean(readSeat(seatKey(player)))
 }
 
-export default function Room({player, exit, sound}) {
+export default function Room({player, exit, sound, block}) {
   const key = seatKey(player)
   const [seat,setSeat] = useState(() => readSeat(key))
   const [room,setRoom] = useState(null)
@@ -86,7 +86,7 @@ export default function Room({player, exit, sound}) {
     setBusy(true)
     setError('')
     try {
-      const state = await request(action, seat ? {...seat,index,version:room?.version} : {code,...player})
+      const state = await request(action, seat ? {...seat,index,version:room?.version} : {code,block,...player})
       if (action === 'leave') {
         forget()
         exit()
@@ -141,6 +141,7 @@ export default function Room({player, exit, sound}) {
       {waiting ? <Invite code={room.code} path="co-caro"/> : <div className="room-id">Mã phòng <strong>{room.code}</strong></div>}
       <Players game={game} names={[names[0],names[1] || 'Chờ đối thủ']} mark={mark}/>
       <p className="turn" role="status">{message}</p>
+      {game.block && <p>Luật chặn hai đầu: đúng 5 quân mà bị chặn cả hai đầu thì chưa thắng.</p>}
       {error && <p role="alert">{error}</p>}
       {game.done && rematch}
       {!waiting && !room.ranked && <p>Ván giao hữu. Cần hai hồ sơ khác nhau trong phòng mới để tính điểm.</p>}

@@ -1,7 +1,7 @@
 // Phần dùng chung của ván trên máy và ván online: điều khiển, khung vẽ 2D/3D, bảng thông tin.
 import React, { useEffect, useRef } from 'react'
 import SoundButton from '../../SoundButton'
-import { W, H, ITEMS, ROUND_TIME } from './rules.mjs'
+import { W, H, ITEMS, MOBS, ROUND_TIME } from './rules.mjs'
 import { HEROES, THEMES } from './looks.mjs'
 import { createView as create2D } from './view2d.mjs'
 import { createSound } from './sound.mjs'
@@ -59,10 +59,10 @@ export function usePlay(enabled) {
 
 // solo: cả hai bộ phím điều khiển một người. idle(): đang không nhận phím. pause: bấm P hoặc Esc. away: rời cửa sổ.
 export function useControls({ solo, idle, pause, away }) {
-  const held = useRef([[], []]), tap = useRef([false, false]), now = useRef()
+  const pad = useRef(null), held = useRef([[], []]), tap = useRef([false, false]), now = useRef()
   now.current = { idle, pause, away }
   useEffect(() => {
-    const release = () => { held.current = [[], []]; tap.current = [false, false] }
+    const release = () => { pad.current = null; held.current = [[], []]; tap.current = [false, false] }
     function down(e) {
       if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea')) return
       if (now.current.pause && (e.code === 'KeyP' || e.code === 'Escape')) { if (!e.repeat) now.current.pause(); return }
@@ -86,43 +86,61 @@ export function useControls({ solo, idle, pause, away }) {
     }
   }, [])
   return useRef({
-    release: () => { held.current = [[], []]; tap.current = [false, false] },
+    release: () => { pad.current = null; held.current = [[], []]; tap.current = [false, false] },
     // Mỗi lần bấm đặt bom chỉ dùng cho một nhịp.
     read() {
-      const out = held.current.map((list, i) => ({ dir: list.length ? (KEYS[list.at(-1)]?.[1] || list.at(-1)) : null, bomb: tap.current[i] }))
+      const out = held.current.map((list, i) => ({ dir: i === 0 && pad.current ? pad.current : list.length ? KEYS[list.at(-1)][1] : null, bomb: tap.current[i] }))
       tap.current = [false, false]
       return out
     },
-    hold: dir => { held.current[0] = dir ? [dir] : [] },
+    hold: dir => { pad.current = dir },
     bomb: () => { tap.current[0] = true }
   }).current
 }
 
 export function Pad({ controls }) {
+  const finger = useRef(null)
+  useEffect(() => {
+    function reset() { finger.current = null; controls.hold(null) }
+    window.addEventListener('blur', reset)
+    return () => { window.removeEventListener('blur', reset); reset() }
+  }, [controls])
   // Kéo ngón tay trên cụm phím để đổi hướng mà không cần nhấc lên.
   function steer(e) {
-    if (e.type === 'pointermove' && !e.currentTarget.hasPointerCapture(e.pointerId)) return
+    if (finger.current !== e.pointerId) return
     const box = e.currentTarget.getBoundingClientRect()
     const x = e.clientX - box.left - box.width / 2, y = e.clientY - box.top - box.height / 2
-    if (Math.hypot(x, y) < 12) return
+    if (x*x + y*y < 144) return controls.hold(null)
     controls.hold(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : y > 0 ? 'down' : 'up')
   }
-  const letGo = () => controls.hold(null)
+  function letGo(e) {
+    if (finger.current !== e.pointerId) return
+    finger.current = null
+    controls.hold(null)
+  }
   return <div className="bomb-touch">
-    <div className="bomb-pad" role="group" aria-label="Di chuyển" onPointerMove={steer} onPointerUp={letGo} onPointerCancel={letGo}
-      onPointerDown={e => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); steer(e) }}>
+    <div className="bomb-pad" role="group" aria-label="Di chuyển" onPointerMove={steer} onPointerUp={letGo} onPointerCancel={letGo} onLostPointerCapture={letGo}
+      onPointerDown={e => {
+        if (finger.current !== null || e.button !== 0) return
+        e.preventDefault()
+        finger.current = e.pointerId
+        e.currentTarget.setPointerCapture(e.pointerId)
+        steer(e)
+      }}>
       <i>▲</i><i>◀</i><i>▶</i><i>▼</i></div>
     <button type="button" aria-label="Đặt bom" onPointerDown={e => { e.preventDefault(); controls.bomb() }}>💣</button>
   </div>
 }
 
 export function Hud({ s, wins, goal, me = -1 }) {
-  return <div className="bomb-hud">{s.players.map(p => <div key={p.id} className={p.alive ? '' : 'out'} style={{ '--hero': HEROES[p.id].color }}>
+  return <div className="bomb-hud">{s.players.map(p => <div key={p.id} data-team={s.teams ? p.id >> 1 : undefined} className={p.alive ? '' : 'out'} style={{ '--hero': HEROES[p.id].color }}>
     <i aria-hidden="true">{p.alive ? HEROES[p.id].icon : '💀'}</i>
-    <div><b>{p.name}{p.id === me && ' (bạn)'}</b>
-      <small aria-label={`Thắng ${wins[p.id]} trên ${goal}`}>{'★'.repeat(wins[p.id]) + '☆'.repeat(Math.max(0, goal - wins[p.id]))}</small>
-      <em>{ITEMS.bomb}{p.cap} {ITEMS.fire}{p.range} {ITEMS.shoe}{Math.round((p.speed - 3.6) / 0.4) + 1}{p.shield && ' ' + ITEMS.shield}{p.kick && ' ' + ITEMS.kick}</em></div>
-  </div>)}</div>
+    <div><b>{s.teams ? p.id < 2 ? '🔵 ' : '🔴 ' : ''}{p.name}{p.id === me && ' (bạn)'}</b>
+      {goal > 0 && <small aria-label={`Thắng ${wins[p.id]} trên ${goal}`}>{'★'.repeat(wins[p.id]) + '☆'.repeat(Math.max(0, goal - wins[p.id]))}</small>}
+      <em>{ITEMS.bomb}{p.cap} {ITEMS.fire}{p.range} {ITEMS.shoe}{Math.round((p.speed - 3.6) / 0.4) + 1}{p.shield && ' ' + ITEMS.shield}{p.kick && ' ' + ITEMS.kick}{p.pierce && ' ' + ITEMS.pierce}</em></div>
+  </div>)}
+    {s.mobs && <div style={{ '--hero': '#b3261e' }}><i aria-hidden="true">👹</i><div><b>Còn {s.mobs.length} quái vật</b>
+      <em>{Object.keys(MOBS).map(k => [k, s.mobs.filter(m => m.kind === k).length]).filter(x => x[1]).map(([k, n]) => MOBS[k].icon + n).join(' ')}</em></div></div>}</div>
 }
 
 export function Bar({ time, mode, setMode, sound, children }) {

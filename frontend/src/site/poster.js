@@ -20,7 +20,7 @@ function draw({ day, name, streak, items }) {
   text(name, 540, 215, 84, ink, 'center')
   if (streak > 1) text(`🔥 ${streak} ngày liên tiếp`, 540, 285, 38, ink, 'center')
   const step = Math.min(158, Math.floor(640 / Math.max(1, items.length)))
-  const cardH = Math.min(142, step - 14)
+  const cardH = Math.min(142, step - 14), small = cardH < 100
   items.forEach((item, i) => {
     const top = 325 + i * step
     pen.beginPath()
@@ -30,9 +30,9 @@ function draw({ day, name, streak, items }) {
     pen.strokeStyle = ink
     pen.lineWidth = 6
     pen.stroke()
-    text(DAILY[item.kind].icon, 100, top + Math.round(cardH * 0.68), cardH < 125 ? 56 : 68)
-    text(DAILY[item.kind].name, 220, top + Math.round(cardH * 0.44), cardH < 125 ? 36 : 40, ink, 'left', 560)
-    text(item.over ? scoreText(item.kind, item) : 'Chưa chơi', 220, top + Math.round(cardH * 0.8), cardH < 125 ? 32 : 36, '#6636cd', 'left', 560)
+    text(DAILY[item.kind].icon, 100, top + Math.round(cardH * 0.68), small ? 44 : cardH < 125 ? 56 : 68)
+    text(DAILY[item.kind].name, 220, top + Math.round(cardH * 0.44), small ? 29 : cardH < 125 ? 36 : 40, ink, 'left', 560)
+    text(item.over ? scoreText(item.kind, item) : 'Chưa chơi', 220, top + Math.round(cardH * 0.84), small ? 27 : cardH < 125 ? 32 : 36, '#6636cd', 'left', 560)
     const mine = item.ranking.find(row => row.mine)
     if (mine) text('Hạng ' + mine.position, 980, top + Math.round(cardH * 0.62), 40, ink, 'right', 200)
   })

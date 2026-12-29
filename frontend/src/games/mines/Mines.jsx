@@ -3,10 +3,12 @@ import { finishGame } from '../../results'
 import React,{useEffect,useRef,useState} from 'react'
 import {read,save} from '../../storage'
 import StartScreen,{Choices} from '../../StartScreen'
-import {fresh,levels,move} from './game.mjs'
+import SoundButton from '../../SoundButton'
+import useSounds from '../memory/useSounds'
+import {fresh,hint,levels,move} from './game.mjs'
 import './mines.css'
 
-function Icon({flag}) {
+export function Icon({flag}) {
   return <svg viewBox="0 0 20 20" width="78%" aria-hidden="true">
     {flag ? <><path d="M10 3h2v11h3v2h2v2H3v-2h3v-2h4z"/><path fill="red" d="M11 2v9L2 7V6z"/></>
       : <><path stroke="black" strokeWidth="1.6" d="M10 1v18M1 10h18M4 4l12 12M4 16L16 4"/><circle cx="10" cy="10" r="6.5"/><path fill="white" d="M6 6h3v3H6z"/></>}
@@ -24,21 +26,33 @@ function Counter({value,label}) {
   </svg>
 }
 
+const cellName=(level,i)=>'hàng '+(Math.floor(i/level.cols)+1)+', cột '+(i%level.cols+1)
+// Lý do của gợi ý, viết thành câu để người chơi học theo.
+function explain(game,tip) {
+  if(!tip) return game.fair?'Hãy kiểm tra lại các cờ đã cắm.':'Lúc này chưa ô nào chắc chắn, bạn phải đoán.'
+  const {level,cells}=game, [a,b]=tip.from.map(i=>'số '+cells[i].count+' ở '+cellName(level,i))
+  const why=tip.why==='count'?'Đã tìm ra hết mìn'
+    :tip.why==='pair'?'So '+a+' với '+b:'Quanh '+a+' đã biết đủ mìn'
+  return why+', nên ô '+cellName(level,tip.cell)+(tip.flagged?' an toàn, cờ ở đó đang sai.':' an toàn.')
+}
+
 export default function Mines({player}) {
   const [restored] = useState(()=>launch('tiep') && localGame('mines',player))
   const [playing,setPlaying] = useState(()=>!!restored || launch('nhanh'))
   const [game,setGame] = useState(()=>{
     const level = restored && levels.find(l=>l.name===restored.level.name)
-    return level ? { ...restored, level, start:Date.now()-restored.elapsed } : fresh(levels[0])
+    return level ? { ...restored, level, start:Date.now()-restored.elapsed } : fresh(levels[0],true)
   })
   useBoardSave('mines',player,playing,game)
   const [clock,tick]=useState(Date.now)
   const [mark,setMark]=useState(false)
+  const [tip,setTip]=useState(null)
+  const sound=useSounds()
   const [zoom,setZoom]=useState(false)
   const [pressed,press]=useState(false)
   const hold=useRef(), held=useRef(false)
   const scroll=useRef(null)
-  const {level,cells,status,start,end}=game
+  const {level,cells,status,start,end,fair,hints=0}=game
   const lost=status==='lost', won=status==='won'
   const seconds=start?Math.max(0,Math.floor(((end??clock)-start)/1000)):0
   const key=JSON.stringify(['mines',player.type,player.name,level.cols])
@@ -53,7 +67,9 @@ export default function Mines({player}) {
     const next=move(game,i,flag)
     if(next===game) return
     if(next.status==='won'||next.status==='lost') finishGame('mines',next.status==='won'?1:-1)
-    if(next.status==='won') {
+    setTip(null)
+    sound.play(next.status==='lost'?'miss':next.status==='won'?'win':flag&&!cells[i].open?'match':'flip')
+    if(next.status==='won'&&!hints) {
       const time=Math.floor((next.end-next.start)/1000)
       if(best===null||time<Number(best)) save(key,String(time))
     }
@@ -63,11 +79,17 @@ export default function Mines({player}) {
     clearTimeout(hold.current)
     press(false)
   }
-  function reset(l) {
+  function help() {
+    const found=hint(game)
+    setTip({cell:found?.cell,from:found?.from||[],text:explain(game,found)})
+    if(found) setGame({...game,hints:hints+1})
+  }
+  function reset(l,easy=fair) {
     release()
     if(scroll.current) scroll.current.scrollLeft=0
     if(l!==level) setZoom(false)
-    setGame(fresh(l))
+    setGame(fresh(l,easy))
+    setTip(null)
     setMark(false)
   }
   function leave() {
@@ -76,15 +98,20 @@ export default function Mines({player}) {
     setPlaying(false)
     window.scrollTo(0,0)
   }
-  if(!playing) return <StartScreen path="do-min" start={()=>setPlaying(true)}>
+  if(!playing) return <StartScreen path="do-min" start={()=>{sound.play('flip');setPlaying(true)}}>
     <Choices title="Độ khó" value={level.name} onChange={name=>reset(levels.find(l=>l.name===name))}
       options={levels.map(l=>[l.name,l.name,l.cols+'×'+l.rows+' · '+l.mines+' mìn'])}/>
+    <Choices title="Loại bàn" value={fair} onChange={value=>reset(level,value)}
+      options={[[true,'Không cần đoán','Luôn suy luận ra được'],[false,'Cổ điển','Có lúc phải đoán']]}/>
     <p className="entry-note">🏆 {best===null?'Chưa có kỷ lục ở mức này':'Kỷ lục mức này: '+best+' giây'}</p>
+    <p className="entry-note"><a href="/thu-thach/mines">📅 Bàn chung hôm nay, mỗi người một lượt</a></p>
   </StartScreen>
   return <main className={'xpMine cols'+level.cols} style={{'--cols':level.cols,'--rows':level.rows}}>
     <div className="xpTitle"><Icon/>Dò mìn<a href="/" aria-label="Đóng">×</a></div>
     <div className="xpMenu"><button onClick={leave}>⚙ Đổi độ khó · {level.name}</button>
       <button aria-pressed={mark} onClick={()=>setMark(!mark)}><Icon flag/>Cờ</button>
+      <button disabled={status!=='playing'} onClick={help}>💡 Gợi ý</button>
+      <SoundButton sound={sound}/>
     </div>
     <div className="xpPanel">
       <div className="xpScore">
@@ -106,7 +133,7 @@ export default function Mines({player}) {
         {cells.map((c,i)=>{
           const wrong=lost&&c.flag&&!c.mine
           const content=c.flag?<Icon flag/>:lost&&c.mine?<Icon/>:c.open&&c.count||''
-          return <button key={i} className={c.hit?'hit':c.open||lost&&c.mine&&!c.flag?'opened':''}
+          return <button key={i} className={(c.hit?'hit':c.open||lost&&c.mine&&!c.flag?'opened':'')+(tip?.cell===i?' xpTip':tip?.from.includes(i)?' xpFrom':'')}
             aria-label={Math.floor(i/level.cols)+1+', '+(i%level.cols+1)+' · '+(wrong?'Cờ sai':c.flag?'Cờ':lost&&c.mine?'Mìn':c.open?c.count:'Chưa mở')}
             style={{color:c.open?['','blue','green','red','navy','maroon','teal','black','gray'][c.count]:undefined}}
             onPointerDown={e=>{
@@ -130,9 +157,9 @@ export default function Mines({player}) {
       </div></div>
     </div>
     <div className="xpFoot" role="status">
-      <strong>{won?'Bạn thắng! '+seconds+' giây':lost?'Trúng mìn! Bấm mặt buồn để chơi lại.':mark?'Chế độ cắm cờ':status==='ready'?'Lượt mở đầu luôn an toàn':'Đang chơi'}</strong>
+      <strong>{won?'Bạn thắng! '+seconds+' giây':lost?'Trúng mìn! Bấm mặt buồn để chơi lại.':tip?tip.text:mark?'Chế độ cắm cờ':status==='ready'?'Lượt mở đầu luôn an toàn':'Đang chơi'}</strong>
       <div>Kỷ lục {level.name.toLowerCase()} · {best===null?'—':best+' giây'}</div>
-      Chuột phải hoặc nhấn giữ để cắm cờ
+      {won&&hints?'Ván có dùng gợi ý không tính kỷ lục':'Nhấn giữ hoặc chuột phải để cắm cờ. Đủ cờ quanh một số thì bấm số đó để mở nhanh.'}
     </div>
   </main>
 }

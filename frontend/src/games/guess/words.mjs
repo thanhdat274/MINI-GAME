@@ -8,7 +8,8 @@ tôm|🦐,mực|🦑,ốc|🐌,ong|🐝,kiến|🐜,bướm|🦋,chim|🐦,cáo|
 lê|🍐,đào|🍑,dứa|🍍,xoài|🥭,dừa|🥥,chanh|🍋,ngô|🌽,khoai|🍠,ớt|🌶️,nấm|🍄,hành|🧅,tỏi|🧄,lạc|🥜,cơm|🍚,mì|🍜,trứng|🥚,kem|🍦,kẹo|🍬,sữa|🥛,trà|🍵,
 muối|🧂,bơ|🥑,hoa|🌸,cây|🌳,lá|🍃,sao|⭐,trăng|🌙,mây|☁️,mưa|🌧️,lửa|🔥,núi|⛰️,sóng|🌊,nhà|🏠,cửa|🚪,ghế|🪑,đèn|💡,nến|🕯️,sách|📖,bút|✏️,kéo|✂️,
 thước|📏,khóa|🔒,búa|🔨,rìu|🪓,kính|👓,mũ|🧢,áo|👕,quần|👖,váy|👗,giày|👟,dép|🩴,tất|🧦,găng|🧤,nhẫn|💍,bóng|⚽,diều|🪁,cờ|🚩,đàn|🎸,trống|🥁,kèn|🎺,
-xe|🚗,tàu|🚂,mắt|👁️,mũi|👃,tai|👂,tay|✋,chân|🦶,răng|🦷,miệng|👄,lưỡi|👅,tim|❤️,xương|🦴,quà|🎁,cúp|🏆,thư|✉️,tiền|💵,bé|👶`, /,/)
+xe|🚗,tàu|🚂,mắt|👁️,mũi|👃,tai|👂,tay|✋,chân|🦶,răng|🦷,miệng|👄,lưỡi|👅,tim|❤️,xương|🦴,quà|🎁,cúp|🏆,thư|✉️,tiền|💵,bé|👶,
+hươu|🦌,vẹt|🦜,sứa|🪼,cà|🍆,cải|🥬,phở|🍲,bia|🍺,rượu|🍷,thìa|🥄,dao|🔪,hộp|📦,túi|👜,ví|👛,đá|🪨,cầu|🌉,lều|⛺,tháp|🗼,cưa|🪚,kim|🪡,chỉ|🧵,len|🧶,pin|🔋,loa|🔊,cân|⚖️,gió|💨,bão|🌪️,băng|🧊,vua|👑,ma|👻,rồng|🐉,cung|🏹,chổi|🧹,xô|🪣,lịch|📅,vé|🎫,máu|🩸,thuốc|💊,kiếm|⚔️,khiên|🛡️,phao|🛟,thang|🪜,bánh|🍰`, /,/)
 
 // Lớp 2–3: từ một tiếng, có câu gợi ý ngay từ đầu.
 export const choi = pairs(`
@@ -114,6 +115,50 @@ bưởi|Quả to, vỏ xanh, có ở mâm cỗ Trung thu
 mít|Quả to có gai, múi vàng rất thơm
 hè|Mùa em được nghỉ học dài nhất
 xuân|Mùa có Tết và hoa nở
+trống|Đánh lên báo giờ ra chơi
+hộp|Đựng bút hoặc đựng đồ chơi
+tẩy|Xóa nét chì viết sai
+bố|Người đàn ông sinh ra em
+em|Người nhỏ tuổi hơn mình trong nhà
+cô|Người phụ nữ dạy em học
+chú|Em trai của bố
+hươu|Con vật có cổ rất dài, ăn lá trên cao
+sói|Con vật muốn ăn thịt cô bé quàng khăn đỏ
+tôm|Con vật nhiều chân, lưng cong, luộc lên thì đỏ
+cua|Con vật có hai càng, bò ngang
+ốc|Con vật mang cả nhà trên lưng
+ếch|Con vật kêu ộp ộp, nhảy rất xa
+bướm|Trước khi có cánh, nó là con sâu
+kiến|Con vật tí hon, đi thành hàng
+ong|Con vật chăm chỉ hút mật hoa
+ổi|Quả xanh, giòn, có nhiều hạt nhỏ
+dừa|Quả có nước mát ở bên trong
+nhãn|Quả nhỏ, tròn, hạt đen như mắt rồng
+vải|Quả vỏ đỏ sần, cùi trắng ngọt
+hành|Củ cắt ra thì cay mắt
+áo|Mặc ở nửa người trên
+quần|Mặc ở nửa người dưới, có hai ống
+mũ|Đội đầu cho khỏi nắng
+giày|Đi vào chân, có dây buộc
+tất|Đi vào chân trước khi xỏ giày
+đèn|Bật lên cho phòng sáng
+ghế|Em ngồi lên đồ vật này
+cửa|Mở ra thì vào được nhà
+sân|Chỗ rộng để em chạy chơi trước nhà
+tay|Dùng để cầm, nắm
+chân|Dùng để đi, đứng
+mũi|Dùng để ngửi
+tai|Dùng để nghe
+lưng|Phía sau của ngực và bụng
+nâu|Màu của gỗ và sô cô la
+to|Ngược với nhỏ
+nhỏ|Ngược với to
+tròn|Hình của quả bóng
+vuông|Hình có bốn cạnh bằng nhau
+sáng|Lúc mặt trời vừa lên
+tối|Lúc mặt trời đã lặn
+thu|Mùa lá vàng rơi, em rước đèn ông sao
+đông|Mùa lạnh nhất trong năm
 `)
 
 // Lớp 4 trở lên: gợi ý chỉ hiện khi bấm và bớt 1 điểm.
@@ -223,6 +268,56 @@ rộng|Trái với hẹp
 sâu|Trái với nông, cũng là con ăn lá
 nhẹ|Như một chiếc lông vũ
 cứng|Như đá, không bẻ được
+sáo|Nhạc cụ có lỗ, thổi bằng hơi
+chiêng|Nhạc cụ bằng đồng của Tây Nguyên
+trầu|Lá cay, bà hay nhai cùng cau
+cau|Cây thân thẳng, quả ăn cùng trầu
+đa|Cây cổ thụ có chú Cuội ngồi gốc
+bàng|Cây sân trường, lá đỏ vào mùa đông
+thông|Cây lá kim, trang trí dịp Giáng sinh
+rêu|Mọc xanh trên đá ẩm
+nấm|Mọc sau mưa, trông như chiếc ô
+sầu|Buồn kéo dài, đứng đầu tên một loại quả gai
+hẻm|Lối đi nhỏ giữa các dãy nhà
+hầm|Đường đi dưới lòng đất
+xưởng|Nơi thợ làm ra sản phẩm
+quán|Nơi bán đồ ăn, thức uống nhỏ
+lầu|Tầng trên của ngôi nhà
+mái|Phần che trên cùng của ngôi nhà
+cột|Trụ đứng chống đỡ mái nhà
+khuy|Cài hai vạt áo lại với nhau
+nhung|Vải mềm, mịn, có lông ngắn
+gấm|Vải dệt hoa văn, may áo quý
+ngọc|Đá quý màu xanh, cũng nằm trong vỏ trai
+chì|Kim loại nặng, từng nằm trong ruột bút
+kẽm|Kim loại mạ ngoài tôn để chống gỉ
+nhựa|Chất liệu của chai lọ và đồ chơi
+bùn|Đất nhão dưới đáy ao
+lũ|Nước dâng nhanh sau nhiều ngày mưa
+hạn|Lâu ngày không có mưa
+triều|Nước biển lên xuống mỗi ngày
+xoáy|Dòng nước quay tròn, hút xuống
+sạn|Hạt đá nhỏ lẫn trong cơm
+trấu|Vỏ của hạt thóc
+rơm|Thân lúa phơi khô cho trâu ăn
+cốm|Đặc sản mùa thu Hà Nội, gói lá sen
+mứt|Món ngọt ngày Tết, làm từ quả và đường
+bơ|Quả xanh béo ngậy, cũng là thứ phết bánh mì
+vừng|Hạt nhỏ xíu, rắc lên bánh đa
+sếp|Người đứng đầu ở chỗ làm
+sư|Người tu ở chùa
+quạ|Loài chim đen, biết thả sỏi vào bình để uống nước
+cò|Loài chim trắng, bay lả bay la
+vượn|Họ hàng của khỉ, tay dài, giỏi đu cành
+lươn|Con vật trơn tuột, sống dưới bùn
+nghé|Con của trâu
+bê|Con của bò
+mưu|Kế khôn ngoan để thắng đối phương
+bẫy|Đặt sẵn để bắt con mồi
+nợ|Đã vay thì phải trả
+quê|Nơi cha ông sinh ra, Tết hay về
+hẹn|Chốt trước giờ gặp nhau
+tuổi|Mỗi năm thêm một
 `)
 
 // Người lớn: từ hai tiếng quen thuộc.
@@ -232,5 +327,11 @@ bóng đá|cầu lông|bơi lội|chạy bộ|leo núi|đạp xe|cờ tướng|t
 từ điển|tiếng Việt|giáo viên|bác sĩ|kỹ sư|công nhân|nông dân|luật sư|cảnh sát|đầu bếp|khách hàng|đồng nghiệp|công ty|văn phòng|cuộc họp|hợp đồng|tiền lương|ngân hàng|siêu thị|cửa hàng
 điện thoại|máy tính|màn hình|bàn phím|mật khẩu|tin nhắn|phần mềm|dữ liệu|đồng hồ|tủ lạnh|máy giặt|quạt máy|chìa khóa|cửa sổ|phòng khách|nhà bếp|giấc mơ|niềm vui|nụ cười|nước mắt
 tình yêu|tình bạn|hạnh phúc|bình yên|hy vọng|tương lai|quá khứ|kỷ niệm|tuổi thơ|quê hương|đất nước|lịch sử|văn hóa|truyền thống|lễ hội|giao thừa|pháo hoa|bánh chưng|lì xì|du lịch
-khách sạn|hành lý|bản đồ|sân bay|sức khỏe|bệnh viện|tập luyện|thói quen|kiên nhẫn|chăm chỉ|thông minh|dũng cảm|trung thực|tự tin|bí mật|câu chuyện|bất ngờ|thử thách|chiến thắng`
+khách sạn|hành lý|bản đồ|sân bay|sức khỏe|bệnh viện|tập luyện|thói quen|kiên nhẫn|chăm chỉ|thông minh|dũng cảm|trung thực|tự tin|bí mật|câu chuyện|bất ngờ|thử thách|chiến thắng
+sinh viên|giảng viên|hiệu trưởng|bài tập|kỳ thi|điểm số|bằng khen|học bổng|tốt nghiệp|đại học|sân trường|bút chì|cục tẩy|bảng đen|thước kẻ|máy ảnh|tai nghe|ổ khóa|đèn pin|nồi cơm
+quả táo|trái cây|dưa hấu|sầu riêng|thanh long|nước dừa|sinh tố|phở bò|bún bò|nem rán|canh chua|cá kho|xôi gấc|bánh cuốn|sữa chua|nước ép|gia vị|bữa sáng|bữa tối|món ăn
+hàng xóm|ông bà|cha mẹ|anh em|chị gái|con cháu|đám cưới|sinh nở|trẻ em|người lớn|phi công|thợ may|nhà báo|ca hát|nhạc sĩ|họa sĩ|phóng viên|thủ môn|trọng tài|khán giả
+con đường|ngã tư|cầu vượt|bến xe|nhà ga|công viên|quảng trường|bảo tàng|nhà hàng|quán ăn|đèn đỏ|xe đạp|xe buýt|tàu ngầm|thuyền buồm|bản tin|thời tiết|gió mùa|sương mù|sa mạc
+rừng rậm|núi lửa|sao băng|trái đất|vũ trụ|hành tinh|động đất|mùa đông|mùa hè|buổi sáng|ban đêm|cuối tuần|ngày nghỉ|năm mới|trung thu|đèn lồng|múa lân|câu đố|trốn tìm|nhảy dây
+lòng tốt|biết ơn|tha thứ|can đảm|tò mò|vui vẻ|buồn bã|giận dữ|lo lắng|tự hào|thành công|thất bại|cố gắng|ước mơ|lời hứa|sự thật|may mắn|quà tặng|chiến binh|kho báu`
   .toLowerCase().split(/[|\n]/).map(word => [word])

@@ -74,6 +74,7 @@ export default function Table({
           {result || (
             <>
               <div className="ludo-message" aria-live="polite">{state.message}</div>
+              {state.turnsLeft > 0 && <p className="ludo-left">⏱ Còn {Math.ceil(state.turnsLeft / state.players.length)} lượt mỗi người</p>}
               {notice}
               <div className="ludo-dice-box">
                 <Dice value={dice} rolling={rolling} />

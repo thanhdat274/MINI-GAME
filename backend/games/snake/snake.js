@@ -2,6 +2,8 @@ const { randomInt, randomUUID } = require('node:crypto')
 const who = require('../../core/who')
 
 const MODES = ['endless', 'royale', 'timed']
+// Đấu đội và Giữ vương miện chỉ chơi với máy, không có phòng online.
+const SOLO_MODES = ['team', 'crown']
 const DIFFICULTIES = ['easy', 'medium', 'hard', 'online']
 const RANKING_MODES = ['all', 'solo', 'online', ...MODES]
 const POWERUP_TYPES = ['magnet', 'shield', 'double', 'turbo']
@@ -405,7 +407,7 @@ module.exports = function snake(db, clock = Date.now) {
     if (action === 'finish') {
       const me = who(body, member, guest)
       if (me.error) return send({ error: me.error }, me.status)
-      const mode = MODES.includes(body.mode) ? body.mode : null
+      const mode = MODES.includes(body.mode) || (SOLO_MODES.includes(body.mode) && body.difficulty !== 'online') ? body.mode : null
       const difficulty = body.difficulty === undefined ? 'medium' : (DIFFICULTIES.includes(body.difficulty) ? body.difficulty : null)
       if (!mode || !difficulty) return send({ error: 'Dữ liệu trận đấu không hợp lệ.' }, 400)
       const {score,length,kills=0}=body

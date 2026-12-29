@@ -68,7 +68,7 @@ function caro(rooms,action, body, member, send) {
     if (action === 'create') {
       if (rooms.size >= 1000) return fail('Máy chủ đang đầy phòng.')
       do { code = String(randomInt(100000,1000000)) } while (rooms.has(code))
-      room = {game:emptyGame(), names:[], tokens:[], version:0, again:[], players:[], round:randomUUID(), open:body.open, lobby:body.open}
+      room = {game:emptyGame(body.block===true), names:[], tokens:[], version:0, again:[], players:[], round:randomUUID(), open:body.open, lobby:body.open}
     }
     if (!room) return fail('Không tìm thấy phòng. Kiểm tra lại mã.',404)
     if (room.names.length >= 2) return fail('Phòng đã đủ hai người.')
@@ -99,7 +99,7 @@ function caro(rooms,action, body, member, send) {
     if (!room.again.includes(mark)) room.again.push(mark)
     if (room.again.length === 2) {
       room.again = []
-      room.game = emptyGame()
+      room.game = emptyGame(room.game.block)
       room.round = randomUUID()
     }
   } else if (!['state','create','join'].includes(action)) return fail('Yêu cầu không hợp lệ.',400)

@@ -3,7 +3,7 @@ import { errorText, post } from '../../site'
 import { read, save } from '../../storage'
 import SoundButton from '../../SoundButton'
 import StartScreen, { Choices } from '../../StartScreen'
-import { DT, LEVELS, MODES, createGame, isOver, step } from './rules.mjs'
+import { DT, LEVELS, MODES, PRICES, UPGRADES, buy, cleanGear, createGame, isOver, step } from './rules.mjs'
 import { Banner, RocketButton, Facts, Hud, Stage, levelOptions, modeOptions, number, useControls, useFit, useSound, useTicking } from './parts'
 import Online, { hasSeat, inviteCode } from './Room'
 import './chicken.css'
@@ -22,6 +22,11 @@ export default function Chicken({ player }) {
   const [match, setMatch] = useState(null)
   // Có link mời hoặc đang giữ ghế thì vào thẳng phòng.
   const [online, setOnline] = useState(() => Boolean(inviteCode() || hasSeat()))
+  // Đùi gà nhặt được ở mọi ván trên máy này dồn vào xưởng để nâng cấp tàu.
+  const yardKey = JSON.stringify(['ga-yard', player.type, player.name])
+  const [yard, setYard] = useState(() => { const old = parse(read(yardKey)) || {}; return { legs: Math.max(0, Math.floor(old.legs) || 0), gear: cleanGear(old.gear) } })
+  const keepYard = next => { setYard(next); save(yardKey, JSON.stringify(next)) }
+  const bank = s => { if (s.eaten) keepYard({ ...yard, legs: yard.legs + s.eaten }) }
   const { who, mode, level } = setup
   const change = patch => { const next = { ...setup, ...patch }; setSetup(next); save('gaSetup', JSON.stringify(next)) }
   const button = { enabled, toggle: () => { setEnabled(!enabled); save('gaSound', enabled ? '0' : '1') } }
@@ -29,14 +34,15 @@ export default function Chicken({ player }) {
   const bestKey = (s, side = who) => JSON.stringify(['ga-v2', player.type, player.name, side, s.mode, s.level])
 
   if (online) return <Online sound={button} setup={{ mode, level }} back={() => { change({ who: 'online' }); setOnline(false); window.scrollTo(0, 0) }}/>
-  const fresh = (from = setup) => ({ id: Date.now(), who, s: createGame({ players: who === 'local' ? 2 : 1, mode: from.mode, level: from.level, seed: Math.floor(Math.random() * 2 ** 31) }), run: null })
-  if (match) return <Match key={match.id} match={match} sound={button} enabled={enabled} saveKey={saveKey} bestKey={bestKey(match.s)}
+  const fresh = (from = setup) => ({ id: Date.now(), who, s: createGame({ players: who === 'local' ? 2 : 1, mode: from.mode, level: from.level, seed: Math.floor(Math.random() * 2 ** 31), gear: yard.gear }), run: null })
+  if (match) return <Match key={match.id} match={match} sound={button} enabled={enabled} saveKey={saveKey} bestKey={bestKey(match.s)} bank={bank} legs={yard.legs}
     again={() => setMatch(fresh(match.s))} quit={() => { setResume(true); setMatch(null); window.scrollTo(0, 0) }}/>
 
   const old = who === 'online' ? null : parse(read(saveKey)), going = old?.s?.ships ? old : null
   const best = parse(read(bestKey(setup)))
   function start() {
     if (who === 'online') return setOnline(true)
+    if (going && !resume) { bank(going.s); save(saveKey, '') }
     setMatch(going && resume ? { id: Date.now(), who, s: { ...going.s, events: [] }, run: going.run, resumed: true } : fresh())
   }
   return <StartScreen path="ban-ga" start={start}>
@@ -49,12 +55,23 @@ export default function Chicken({ player }) {
       <Choices title="Độ khó" value={level} onChange={value => change({ level: value })} options={levelOptions}/>
       <p className="entry-note">🏆 {best ? `Kỷ lục: ${number(best.score)} điểm, qua ${best.cleared} đợt` : 'Chưa có kỷ lục'}</p>
     </>}
+    {who !== 'online' && <details className="ga-yard entry-choices">
+      <summary>🔧 Xưởng tàu · 🍗 {number(yard.legs)}</summary>
+      <p>Nhặt đùi gà trong ván để nâng cấp tàu mãi mãi. Ván online dùng tàu gốc cho công bằng.</p>
+      <ul>{UPGRADES.map(({ id, icon, name, note }) => {
+        const tier = yard.gear[id], price = PRICES[tier]
+        return <li key={id}><span aria-hidden="true">{icon}</span>
+          <div><b>{name} <i aria-label={`Bậc ${tier} trên ${PRICES.length}`}>{'●'.repeat(tier) + '○'.repeat(PRICES.length - tier)}</i></b><small>{note}</small></div>
+          <button type="button" disabled={!price || yard.legs < price} aria-label={price ? `Nâng cấp ${name}, giá ${price} đùi gà` : `${name} đã tối đa`} onClick={() => keepYard(buy(yard, id))}>{price ? '🍗 ' + price : 'Tối đa'}</button></li>
+      })}</ul>
+      {going && resume && <p>Nâng cấp có tác dụng từ ván mới.</p>}
+    </details>}
     {who === 'local' && <p className="entry-note">Người 1: W A S D, Space bắn, E phóng tên lửa. Người 2: phím mũi tên, Enter bắn, / phóng tên lửa. Màn hình cảm ứng thì mỗi người kéo một tàu.</p>}
     {who === 'online' && <p className="entry-note">Chọn hành trình và độ khó trong phòng.</p>}
   </StartScreen>
 }
 
-function Match({ match, sound: button, enabled, saveKey, bestKey, again, quit }) {
+function Match({ match, sound: button, enabled, saveKey, bestKey, bank, legs, again, quit }) {
   const { s, who } = match, solo = who === 'solo'
   const [paused, setPaused] = useState(false)
   const [done, setDone] = useState(null)
@@ -84,6 +101,7 @@ function Match({ match, sound: button, enabled, saveKey, bestKey, again, quit })
   async function finish() {
     live.over = true
     save(saveKey, '')
+    bank(s)
     const old = parse(read(bestKey)), record = s.score > 0 && s.score > (old?.score || 0)
     if (record) save(bestKey, JSON.stringify({ score: s.score, cleared: s.cleared }))
     setDone({ won: s.phase === 'won', record, old: old?.score })
@@ -118,7 +136,11 @@ function Match({ match, sound: button, enabled, saveKey, bestKey, again, quit })
   }
   function restart() {
     pause()
-    if (window.confirm('Bỏ ván đang chơi và bắt đầu ván mới?')) again()
+    if (!window.confirm('Bỏ ván đang chơi và bắt đầu ván mới?')) return
+    live.over = true
+    save(saveKey, '')
+    bank(s)
+    again()
   }
   return <main className="ga">
     <div className="ga-bar">
@@ -136,6 +158,7 @@ function Match({ match, sound: button, enabled, saveKey, bestKey, again, quit })
         <h2>{done.won ? '🏆 Vũ trụ bình yên rồi!' : 'Đàn gà thắng rồi!'}</h2>
         <Facts {...s}/>
         <p>{done.record ? '🎉 Kỷ lục mới!' : done.old ? `Kỷ lục của bạn: ${number(done.old)}` : ''}</p>
+        {s.eaten > 0 && <p>🍗 Nhặt được {s.eaten}, trong xưởng có {number(legs)}</p>}
         {rank && <p role="status">{rank}</p>}
         <button onClick={again}>Chơi lại</button>
         <a href="/bang-xep-hang">Xem bảng xếp hạng</a>

@@ -2,7 +2,7 @@ import React, { useEffect, useEffectEvent, useRef, useState } from 'react'
 import Practice from './Practice'
 import { isOffline } from '../../pwa'
 import { shipRequest } from './api'
-import Setup, { BotLevels, RuleFields, describe } from './Setup'
+import Setup, { OnlineSetup, BotLevels, RuleFields, describe } from './Setup'
 import Placement from './Placement'
 import Battle from './Battle'
 import { Avatar } from './sprites'
@@ -16,6 +16,7 @@ import { stages } from './campaign.mjs'
 import BotSay from '../../site/BotSay'
 import { CAST, byLevel } from '../../bots.mjs'
 import BackToLibrary from '../../BackToLibrary'
+import StartScreen from '../../StartScreen'
 import SoundButton from '../../SoundButton'
 import HowToPlay from '../../hall/HowToPlay'
 import useGameSounds from '../../useGameSounds'
@@ -93,6 +94,11 @@ function status(room,offline) {
 
 export default function ShipGame({player}) {
   const [practice]=useState(()=>isOffline()||new URLSearchParams(location.search).has('tap'))
+  const [started,setStarted]=useState(false)
+  if (practice && !started) return <>
+    <div className="ship"><div className="ship-bar"><BackToLibrary/><HowToPlay small id="ban-tau"/></div></div>
+    <StartScreen path="ban-tau" start={()=>setStarted(true)}><p>Ván tập với máy khi không có mạng. Ván tự lưu trên máy này và không tính hạng.</p></StartScreen>
+  </>
   return practice?<Practice player={player}/>:<ConnectedShip player={player}/>
 }
 function ConnectedShip({player}) {
@@ -102,6 +108,7 @@ function ConnectedShip({player}) {
   const [error,setError] = useState('')
   const [busy,setBusy] = useState(false)
   const [offline,setOffline] = useState(false)
+  const [lobby,setLobby] = useState(()=>!!inviteCode()) // Đang ở sảnh online.
   const inFlight = useRef(false)
   const playedRound = useRef(null)
   const current = useRef(null)
@@ -185,6 +192,7 @@ function ConnectedShip({player}) {
   const accept = useEffectEvent(()=>{
     const code = inviteCode()
     if (!code) return
+    setLobby(true)
     if (!seat) return act('join',{code})
     history.replaceState(null,'','/ban-tau')
     if (seat.code!==code) setError('Bạn đang ở phòng khác. Hãy rời phòng này rồi mở lại link mời.')
@@ -231,15 +239,22 @@ function ConnectedShip({player}) {
 
   const phase = room?.phase
   const playing = ['placing','battle','done'].includes(phase)
+  const bar = <>
+    <BackToLibrary/>
+    <HowToPlay small id="ban-tau"/>
+    <SoundButton sound={sound}/>
+  </>
+  if (!room && !seat && !lobby) return <div onClickCapture={sound.enabled ? sound.prepare : undefined}>
+    <div className="ship ship-entry-bar"><div className="ship-bar">{bar}</div></div>
+    <Setup busy={busy} error={error} act={act} openLobby={()=>{setError('');setLobby(true)}}/>
+  </div>
   return <main className="ship" onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="ship-bar">
-      <BackToLibrary/>
-      <HowToPlay small id="ban-tau"/>
-      <SoundButton sound={sound}/>
-      {['countdown','placing','battle'].includes(phase) && <button disabled={busy} onClick={()=>act('leave')}>Rời trận</button>}
+      {bar}
+      {['countdown','placing','battle'].includes(phase) && <button disabled={busy} className={room.bot ? 'mode-switch' : undefined} onClick={()=>act('leave')}>{room.bot ? '⚙ Đổi chế độ' : 'Rời trận'}</button>}
     </div>
     {!room ? seat ? <section className="ship-panel"><h1>Đang kết nối lại…</h1><button className="wide" onClick={forget}>Bỏ phòng này</button></section> :
-      <Setup player={player} busy={busy} error={error} act={act}/> :
+      <OnlineSetup player={player} busy={busy} error={error} act={act} back={()=>{setError('');setLobby(false)}}/> :
       phase==='lobby' ? <Lobby room={room} busy={busy} error={error || (offline ? 'Mất kết nối, đang thử lại…' : '')} act={act}/> :
       phase==='countdown' ? <Versus room={room} deadline={deadline}/> : null}
     {playing && <>

@@ -1,3 +1,4 @@
+import {pixelRatio} from '../../pixels.mjs'
 import {lightMode} from '../../quality'
 import React, { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
@@ -267,7 +268,6 @@ export default function Board3D(props) {
       return
     }
     const canvas = renderer.domElement
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio,lightMode()?1:2))
     renderer.shadowMap.enabled = !lightMode()
     renderer.shadowMap.type = THREE.PCFShadowMap
     container.appendChild(canvas)
@@ -370,6 +370,7 @@ export default function Board3D(props) {
       if (!w || !h) return
       camera.aspect = w / h
       camera.updateProjectionMatrix()
+      renderer.setPixelRatio(pixelRatio(w,h,window.devicePixelRatio,lightMode()))
       renderer.setSize(w, h)
       wake()
     }

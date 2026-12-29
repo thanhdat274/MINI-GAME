@@ -9,28 +9,34 @@ export const standard={
 }
 // Lần đầu chọn chơi với bạn bè: bật sẵn những luật nhà hay gặp nhất.
 export const friendly={...standard,stack:true,seven:true,zero:true,jump:true}
+// Ván nhanh: ít bài, lượt ngắn, một ván là xong. Hết giờ thì ai còn ít điểm trên tay nhất thắng.
+export const quick={...standard,cards:5,seconds:10,scoring:'single',stack:true}
+export const QUICK_MS=4*60*1000
 export const values={
   limit:Array.from({length:19},(_,i)=>i+2),
   seconds:[10,20,30,45],
   cards:[5,7,10],
   scoring:['win','low','single']
 }
-export const modes=['standard','friends']
+export const modes=['standard','quick','friends']
 // Những mục không phải luật đánh, chỉnh được cả khi chơi luật chuẩn. Mattel có hai cách tính điểm.
 export const open=['limit','seconds','scoring']
 
 export function checkRules(mode,rules,seats=2){
   if(!rules||Object.keys(standard).some(k=>values[k]?!values[k].includes(rules[k]):typeof rules[k]!=='boolean')) return false
   if(rules.limit<seats) return false
+  if(mode==='quick') return Object.keys(quick).every(k=>k==='limit'||rules[k]===quick[k])
   return mode==='friends'||rules.scoring!=='single'&&Object.keys(standard).every(k=>open.includes(k)||rules[k]===standard[k])
 }
 export const pickRules=rules=>Object.fromEntries(Object.keys(standard).map(k=>[k,rules?.[k]??standard[k]]))
 
 export function switchMode(room,mode){
   if(mode===room.mode||!modes.includes(mode)) return
-  const {limit,seconds,scoring}=room.rules
-  if(mode==='standard'){
-    room.friendRules={...room.rules}
+  const {limit}=room.rules
+  const {seconds,scoring}=room.mode==='quick'?standard:room.rules
+  if(room.mode==='friends') room.friendRules={...room.rules}
+  if(mode==='quick') room.rules={...quick,limit}
+  else if(mode==='standard'){
     room.rules={...standard,limit,seconds,scoring:scoring==='single'?'win':scoring}
   }else room.rules={...(room.friendRules??{...friendly,scoring}),limit,seconds}
   room.mode=mode
@@ -102,6 +108,7 @@ export function engine(randomInt,randomUUID){
     while(deck.at(-1)==='w+4') shuffle(deck)
     delete r.dispute
     delete r.drawn
+    delete r.endAt
     Object.assign(r,{deck,top:deck.pop(),pile:[],debt:0,dir:1,turn:r.dealer,phase:'play',
       winner:null,result:null,noticeUntil:0,match:randomUUID()})
     r.color=wild(r.top)?null:r.top[0]
@@ -183,6 +190,19 @@ export function engine(randomInt,randomUUID){
       r.winner=r.players.filter(q=>q.score===best).map(q=>q.name).join(', ')
     }
     r.phase=r.winner?'lobby':'round'
+  }
+
+  // Ván nhanh hết giờ: ít điểm trên tay nhất thắng, bằng nhau thì ít lá hơn, rồi tới người sắp đi trước.
+  function expire(r,now){
+    if(r.phase!=='play'||!r.endAt||now<r.endAt) return false
+    const n=r.players.length
+    const order=r.players.map((p,i)=>({p,far:((i-r.turn)*r.dir+n)%n}))
+    order.sort((a,b)=>handPoints(a.p.hand)-handPoints(b.p.hand)||a.p.hand.length-b.p.hand.length||a.far-b.far)
+    r.debt=0
+    r.last='Hết giờ · '+order[0].p.name+' còn ít điểm trên tay nhất'
+    endRound(r,order[0].p)
+    r.result.timeUp=true
+    return true
   }
 
   function put(r,p,card,body,now){
@@ -359,5 +379,5 @@ export function engine(randomInt,randomUUID){
       delete p.called
     }
   }
-  return {start,move,timeout,legal,playable,canDraw,canShout,shout,capture,remove,favorite,note,draw}
+  return {start,move,timeout,expire,legal,playable,canDraw,canShout,shout,capture,remove,favorite,note,draw}
 }

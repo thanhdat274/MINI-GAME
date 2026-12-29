@@ -86,7 +86,7 @@ test('đoán từ: cùng từ cho mọi người, giấu đáp án, mỗi ngày 
   }
   const list = call('daily', 'list', 'An', { game: 'guess' })
   assert.deepEqual([list.items.length, list.stars], [4, 1])
-  assert.equal(call('daily', 'list', 'An').items.length, 5)
+  assert.equal(call('daily', 'list', 'An').items.length, 7)
   // Từ lạ báo nhẹ, không mất lượt; hết 6 lượt thì thua và mới thấy đáp án.
   const kind = 'guess-coThu', { day, shape } = call('daily', 'start', 'Bo', { kind })
   assert.ok(call('daily', 'act', 'Bo', { kind, day, word: shape.map(n => 'b'.repeat(n)).join(' ') }).notice)
@@ -102,6 +102,35 @@ test('đoán từ: cùng từ cho mọi người, giấu đáp án, mỗi ngày 
     seen.add(JSON.parse(db.prepare("SELECT state FROM daily_runs WHERE kind='guess-mam' AND name='Cu' ORDER BY day DESC LIMIT 1").get().state).word)
   }
   assert.equal(seen.size, size)
+})
+
+test('Dò mìn chung: giấu mìn, trúng mìn hết lượt, dò sạch được sao', () => {
+  const { call, db } = setup(), kind = 'mines'
+  const an = call('daily', 'start', 'An', { kind }), bo = call('daily', 'start', 'Bo', { kind })
+  assert.deepEqual(an.open, bo.open)
+  assert.deepEqual([an.mines, 'state' in an], [null, false])
+  const { mines } = JSON.parse(db.prepare("SELECT state FROM daily_runs WHERE kind='mines' AND name='An'").get().state)
+  assert.equal(mines.length, 18)
+  assert.equal(call('daily', 'act', 'An', { kind, day: an.day, open: [999] }).status, 400)
+  const lost = call('daily', 'act', 'Bo', { kind, day: an.day, open: [mines[0]] })
+  assert.deepEqual([lost.over, lost.hit, lost.score, lost.mines.length], [true, mines[0], Object.keys(bo.open).length, 18])
+  const safe = Array.from({ length: 108 }, (_, i) => i).filter(i => !mines.includes(i))
+  let last = an
+  for (let i = 0; i < safe.length && !last.over; i += 8) last = call('daily', 'act', 'An', { kind, day: an.day, open: safe.slice(i, i + 8) })
+  assert.deepEqual([last.over, last.score], [true, 90])
+  assert.equal(call('daily', 'list', 'An').stars, 1)
+  assert.equal(call('daily', 'list', 'Bo').stars, 0)
+})
+
+test('Sudoku mỗi ngày: chung đề, giấu đáp án, sai thì được sửa', () => {
+  const { call, db } = setup(), kind = 'sudoku'
+  const an = call('daily', 'start', 'An', { kind })
+  assert.equal(an.puzzle, call('daily', 'start', 'Bo', { kind }).puzzle)
+  assert.equal(an.solution, null)
+  const { solution } = JSON.parse(db.prepare("SELECT state FROM daily_runs WHERE kind='sudoku' AND name='An'").get().state)
+  const wrong = call('daily', 'act', 'An', { kind, day: an.day, board: '1'.repeat(81) })
+  assert.deepEqual([wrong.over, Boolean(wrong.notice)], [false, true])
+  assert.equal(call('daily', 'act', 'An', { kind, day: an.day, board: solution }).score, 1)
 })
 
 test('bạn bè: kết bạn, tỉ số đối đầu, mời phòng và không lộ id', () => {

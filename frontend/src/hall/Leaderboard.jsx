@@ -10,17 +10,20 @@ const games = {
   snake: { name: 'Rắn săn mồi', cover: 'snake', path: 'ran-san-moi' },
   sudoku: { name: 'Sudoku', cover: 'sudoku', path: 'sudoku' },
   guess: { name: 'Đoán từ', cover: 'guess', path: 'doan-tu' },
-  chess: { name: 'Cờ vua', cover: 'chess2d', path: 'co-vua-2d' },
+  chess: { name: 'Cờ vua', cover: 'chess', path: 'co-vua' },
   xiangqi: { name: 'Cờ tướng', cover: 'xiangqi', path: 'co-tuong' },
   caro: { name: 'Cờ caro', cover: 'caro', path: 'co-caro' },
   mandarin: { name: 'Ô ăn quan', cover: 'mandarin', path: 'o-an-quan' },
   marbles: { name: 'Bắn bi', cover: 'marbles', path: 'ban-bi' },
   archery: { name: 'Bắn cung', cover: 'archery', path: 'ban-cung' },
-  ludo: { name: 'Cờ cá ngựa', cover: 'ludo2d', path: 'ca-ngua-2d' },
+  ludo: { name: 'Cờ cá ngựa', cover: 'ludo', path: 'ca-ngua' },
   ship: { name: 'Bắn tàu', cover: 'ship', path: 'ban-tau' },
   'chain-vi': { name: 'Nối từ tiếng Việt', cover: 'words', path: 'noi-tu-viet' },
   'chain-en': { name: 'Nối từ tiếng Anh', cover: 'words', path: 'noi-tu' },
-  memory: { name: 'Lật ảnh', cover: 'memory', path: 'lat-anh' }
+  memory: { name: 'Lật ảnh', cover: 'memory', path: 'lat-anh' },
+  mines: { name: 'Dò mìn', cover: 'mines', path: 'do-min' },
+  stars: { name: '2048', cover: 'stars', path: '2048' },
+  link: { name: 'Nối hình', cover: 'link', path: 'noi-hinh' }
 }
 const tabs = [['', 'Điểm'], ['mua-giai', 'Mùa giải'], ['cap-do', 'Cấp độ'], ['ky-luc', 'Kỷ lục']]
 
@@ -126,7 +129,7 @@ function Points() {
           : <Empty path={path}>{period === 'week' ? 'Tuần này chưa ai có điểm.' : 'Chưa ai có điểm.'}</Empty>}
       </section>
     })}</div>}
-    <p className="hall-note">Lật ảnh cộng 1 điểm mỗi cặp khi hoàn thành. Sudoku cộng 1–4 điểm theo độ khó. Đoán từ cộng điểm Từ hôm nay và 1 điểm mỗi lần thắng Gameshow online. Đuổi hình bắt chữ cộng điểm ghi được trong phòng online. Bắn gà vũ trụ tính thắng khi phá đảo Chiến dịch hoặc qua 10 đợt Vô tận. Ván hai người trên cùng máy không tính vào đây. Cờ vua và Cờ tướng xếp theo Elo ở mục Tất cả và theo điểm phòng online trong tuần.</p>
+    <p className="hall-note">Lật ảnh cộng 1 điểm mỗi cặp khi hoàn thành. Sudoku cộng 1–4 điểm theo độ khó. Đoán từ cộng điểm Từ hôm nay và 1 điểm mỗi lần thắng Gameshow online. Đuổi hình bắt chữ cộng điểm ghi được trong phòng online. Dò mìn, 2048 và Nối hình cộng 3 điểm mỗi ván thắng. Bắn gà vũ trụ tính thắng khi phá đảo Chiến dịch hoặc qua 10 đợt Vô tận. Ván hai người trên cùng máy không tính vào đây. Cờ vua và Cờ tướng xếp theo Elo ở mục Tất cả và theo điểm phòng online trong tuần.</p>
   </>
 }
 
@@ -164,7 +167,7 @@ function Levels() {
 const clock = seconds => Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
 const records = [
   { key: 'streak', title: 'Chuỗi thắng dài nhất', unit: row => row.value + ' ván',
-    options: Object.entries(games).filter(([key]) => !['guess','sudoku','memory'].includes(key)).map(([key, { name }]) => [key, name.replace('Nối từ tiếng', 'Nối từ')]) },
+    options: Object.entries(games).filter(([key]) => !['guess','sudoku','memory','mines','stars','link'].includes(key)).map(([key, { name }]) => [key, name.replace('Nối từ tiếng', 'Nối từ')]) },
   { key: 'memory', title: 'Lật ảnh ít lượt nhất', cover: 'memory', path: 'lat-anh', unit: row => `${row.value} lượt, ${clock(row.detail)}`,
     options: [4, 6, 8, 10, 12, 15, 18].map(n => [String(n), n + ' cặp']) },
   { key: 'words', title: 'Nối nhiều từ nhất một ván', cover: 'words', path: 'noi-tu-viet', unit: row => row.value + ' từ', options: [['vi', 'Tiếng Việt'], ['en', 'Tiếng Anh']] },
@@ -172,7 +175,7 @@ const records = [
     options: [['combo', 'Combo dài nhất'], ['accuracy', 'Chính xác nhất']] },
   { key: 'archery', title: 'Bắn cung điểm cao nhất', cover: 'archery', path: 'ban-cung', unit: row => `${row.value}/150, ${Math.abs(row.detail)} X`,
     options: [['r18', '18 m'], ['r50', '50 m'], ['r70', '70 m'], ['move', 'Bia chạy']] },
-  { key: 'ludo', title: 'Đá nhiều ngựa nhất một ván', cover: 'ludo2d', path: 'ca-ngua-2d', unit: row => row.value + ' lần', options: [['kicks', '']] },
+  { key: 'ludo', title: 'Đá nhiều ngựa nhất một ván', cover: 'ludo', path: 'ca-ngua', unit: row => row.value + ' lần', options: [['kicks', '']] },
   { key: 'chicken', title: 'Điểm cao Bắn gà', cover: 'chicken', path: 'ban-ga', unit: row => `${row.value.toLocaleString('vi-VN')} điểm, ${-row.detail} đợt`,
     options: [['easy', 'Dễ'], ['medium', 'Vừa'], ['hard', 'Khó']] }
 ]

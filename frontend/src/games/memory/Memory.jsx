@@ -7,10 +7,12 @@ import useSounds from './useSounds'
 import BackToLibrary from '../../BackToLibrary'
 import { levels, themes, pickPictures, shuffle } from './pictures'
 
+import Duel from './Duel'
+import { minds, specials } from './duelRules.mjs'
 import SoundButton from '../../SoundButton'
 import StartScreen, { Choices } from '../../StartScreen'
 
-function CardBack() {
+export function CardBack() {
   return <svg viewBox="0 0 100 100" aria-hidden="true">
     <path fill="#d6bcff" d="M16 12l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM84 68l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
     <g transform="rotate(-12 50 50)" stroke="#28194d" strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round">
@@ -57,11 +59,21 @@ export default function Memory({ player }) {
   })
   const [round, setRound] = useState(0)
   const [playing, setPlaying] = useState(false)
+  const [mode, setMode] = useState('solo')
+  const [level, setLevel] = useState('easy')
+  const [special, setSpecial] = useState(true)
   if (!playing) return <StartScreen path="lat-anh" start={() => setPlaying(true)}>
+    <Choices title="Chế độ" value={mode} onChange={setMode} columns={3} options={[
+      ['solo', '🧠 Một mình', 'Có xếp hạng'], ['bot', '🤖 Đấu máy', 'Ai nhớ giỏi hơn'], ['local', '👥 Cùng máy', 'Hai người']]}/>
+    {mode === 'bot' && <Choices title="Độ khó" value={level} onChange={setLevel} options={minds.map(m => [m.id, m.name, m.note])}/>}
     <Choices title="Số cặp hình" options={levels.map(n => [n, n + ' cặp'])} value={size} onChange={setSize} columns={3}/>
     <Choices title="Bộ hình" options={themes.map(name => [name, name])} value={theme} columns={3}
       onChange={name => { save('memory:theme', name); setTheme(name) }}/>
+    {mode !== 'solo' && <Choices title="Thẻ đặc biệt" value={special} onChange={setSpecial}
+      options={[[true, 'Có', Object.values(specials).map(s => s[0]).join(' ')], [false, 'Không', 'Chỉ có các cặp hình']]}/>}
   </StartScreen>
+  if (mode !== 'solo') return <Duel key={round} player={player} bot={mode === 'bot' ? level : null} size={size} theme={theme} special={special}
+    first={round % 2} leave={() => { setPlaying(false); window.scrollTo(0, 0) }} restart={() => setRound(round + 1)}/>
   return <Game key={round} player={player} size={size} theme={theme}
     leave={() => { setPlaying(false); window.scrollTo(0, 0) }} restart={() => setRound(round + 1)}/>
 }
@@ -152,7 +164,7 @@ function Game({ player, size, restart, leave, theme }) {
       <p>Lật hai thẻ mỗi lượt. Tìm đủ các cặp hình giống nhau với ít lượt nhất!</p>
       <button className="mode-switch" onClick={() => {
         if (start === null || won || window.confirm('Bỏ ván đang chơi để chọn lại?')) leave()
-      }}>⚙ Đổi độ khó · {size} cặp · {theme}</button>
+      }}>⚙ Đổi chế độ · {size} cặp · {theme}</button>
       <Stats {...stats}/>
       <div className="memory-actions">
         <button id="restart" onClick={() => restart()}>↻ Chơi lại</button>

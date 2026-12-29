@@ -55,7 +55,7 @@ function fillServiceWorker() {
     name: 'choi-vui-service-worker',
     apply: 'build',
     configResolved(config) { out = join(config.root, config.build.outDir) },
-    closeBundle() {
+    writeBundle() {
       const path = join(out, 'sw.js')
       const files = readdirSync(join(out, 'assets')).sort().map(name => '/assets/' + name)
       const code = readFileSync(path, 'utf8')
@@ -72,7 +72,12 @@ const proxy = {
   }
 }
 export default defineConfig({
+  resolve:{alias:[{find:/^three$/,replacement:join(dirname(createRequire(import.meta.url).resolve('three')),'../src/Three.js').replaceAll('\\','/')}]},
+  build:{rolldownOptions:{output:{codeSplitting:{groups:[
+    {name:'three-core',test:/three[\\/]src[\\/](math|core|materials|textures|constants|utils|objects|cameras|geometries|scenes|lights)[.\\/]/},
+    {name:'three-render',test:/three[\\/]src[\\/]renderers[\\/]/}
+  ]}}}},
   plugins: [watchLocalApi(), fillServiceWorker()],
-  server: { host: '127.0.0.1', port: 3319, strictPort: true, proxy },
+  server: { host: 'localhost', port: 3319, strictPort: true, proxy },
   preview: { proxy }
 })

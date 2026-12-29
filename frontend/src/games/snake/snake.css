@@ -1160,3 +1160,20 @@
     display: none;
   }
 }
+
+/* Màn hình bắt đầu và sảnh online */
+.snake-lobby { width: min(620px, 94%); }
+.snake-skins { margin: 0 0 12px; text-align: left; }
+.snake-skins summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.snake-rank-open { width: 100%; min-height: 44px; margin-bottom: 12px; }
+
+/* Điện thoại: bảng luật nằm hàng riêng dưới hàng nút, thông báo nằm dưới bảng xếp hạng. */
+@media (max-width: 740px) {
+  .snake-hud-tc { top: 62px; width: calc(100% - 24px); max-width: none; }
+  .snake-mode-banner { font-size: 13px; padding: 6px 10px; white-space: nowrap; }
+  .snake-hud:has(.snake-mode-banner) .snake-stat-strip,
+  .snake-hud:has(.snake-mode-banner) .snake-hud-actions { margin-bottom: 38px; }
+  .snake-hud-tc > .snake-milestone-banner { margin-top: 134px; }
+  .snake-hud-tc > .snake-killfeed { margin-top: 134px; }
+  .snake-hud-tc > .snake-milestone-banner + .snake-killfeed { margin-top: 0; }
+}

@@ -6,9 +6,9 @@ import { errorText, ludoRequest } from './api'
 import { Choice, Rules } from './Setup'
 import { Grade } from './Ranking'
 
-const rulesText = ({ pawns, strictHome, fullRank, special }) => [
+const rulesText = ({ pawns, strictHome, fullRank, special, quick }) => (quick ? ['⚡ ván nhanh', special && 'ô đặc biệt'] : [
   `${pawns} ngựa`, strictHome && 'xếp chuồng', fullRank && 'đủ thứ hạng', special && 'ô đặc biệt'
-].filter(Boolean).join(' · ')
+]).filter(Boolean).join(' · ')
 
 // Choosing a room: quick play, a new room, a code or the public list
 export function Entry({ act, busy, invite = '', options }) {
@@ -68,7 +68,7 @@ export function Entry({ act, busy, invite = '', options }) {
   )
 }
 
-export function Lobby({ room, act, busy, viewMode }) {
+export function Lobby({ room, act, busy }) {
   const { slots, settings, seat, host } = room
   const mine = seat >= 0
   const isHost = mine && host === seat
@@ -79,7 +79,7 @@ export function Lobby({ room, act, busy, viewMode }) {
 
   return (
     <>
-      <Invite code={room.code} path={`ca-ngua-${viewMode}`} />
+      <Invite code={room.code} path="ca-ngua" />
       <h3>Người chơi ({slots.length}/{settings.capacity})</h3>
       <div className="ludo-players-setup">
         {slots.map((slot, i) => (

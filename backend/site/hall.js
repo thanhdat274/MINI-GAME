@@ -4,7 +4,7 @@ const plays = require('./plays')
 
 // Bảng xếp hạng chung. Chỉ đọc kết quả các trò đã lưu, nên phải tạo sau các mô-đun trò chơi.
 const boards = ['chess','xiangqi','caro','mandarin','marbles','archery','ludo','ship','chain-en','chain-vi','snake','rebus','tug','chicken']
-const pointBoards = [...boards, 'memory', 'guess', 'sudoku']
+const pointBoards = [...boards, 'memory', 'guess', 'sudoku', 'mines', 'stars', 'link']
 const sizes = [4,6,8,10,12,15,18]
 const TOP = 10, RECORD_TOP = 5
 
@@ -18,6 +18,7 @@ module.exports = function createHall(db,clock=Date.now) {
   const hasTug = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tug_scores'").get())
   const hasChicken = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='chicken_scores'").get())
   const hasXiangqi = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='xiangqi_scores'").get())
+  const hasResults = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='game_results'").get())
   db.exec(`
     CREATE TEMP VIEW IF NOT EXISTS hall_plays AS
       SELECT 'chess' AS board, game, player, name, finished, outcome, max(0,outcome*2+1) AS points, outcome=1 AS tie, 1 AS ranked, ${xp('outcome')} AS xp FROM chess_scores
@@ -36,7 +37,8 @@ module.exports = function createHall(db,clock=Date.now) {
       UNION ALL SELECT 'archery', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM archery_scores` : ''}${hasTug ? `
       UNION ALL SELECT 'tug', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM tug_scores` : ''}${hasXiangqi ? `
       UNION ALL SELECT 'xiangqi', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM xiangqi_scores` : ''}${hasChicken ? `
-      UNION ALL SELECT 'chicken', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM chicken_scores` : ''}
+      UNION ALL SELECT 'chicken', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM chicken_scores` : ''}${hasResults ? `
+      UNION ALL SELECT src, game, player, name, finished, res, max(0,res*2+1), res=1, 1, ${xp('res')} FROM game_results WHERE src IN ('mines','stars','link')` : ''}
   `)
   const guest = "player NOT LIKE 'user:%' AS guest"
 

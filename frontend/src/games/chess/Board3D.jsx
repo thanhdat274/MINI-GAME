@@ -1,3 +1,4 @@
+import {pixelRatio} from '../../pixels.mjs'
 import {lightMode} from '../../quality'
 import React, { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
@@ -73,7 +74,6 @@ function labelTexture(text) {
 
 function createWorld(container, onPick) {
   const renderer = new THREE.WebGLRenderer({ antialias: !lightMode() })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio,lightMode()?1:2))
   renderer.shadowMap.enabled = !lightMode()
   renderer.shadowMap.type = THREE.PCFShadowMap
   container.appendChild(renderer.domElement)
@@ -288,6 +288,7 @@ function createWorld(container, onPick) {
     if (!w || !h) return
     camera.aspect = w / h
     camera.updateProjectionMatrix()
+    renderer.setPixelRatio(pixelRatio(w,h,window.devicePixelRatio,lightMode()))
     renderer.setSize(w, h)
     // Vẽ ngay vì setSize xóa trắng khung hình.
     renderer.render(scene, camera)

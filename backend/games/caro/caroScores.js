@@ -35,7 +35,7 @@ module.exports = function createScores(db) {
   }
 
   function finish(body,player,send) {
-    const {mode,moves,seed,opponent} = body
+    const {mode,moves,seed,opponent,block} = body
     const invalid = () => send({error:'Ván cờ không hợp lệ.'},400)
     if (!modes.includes(mode) || !Array.isArray(moves) || moves.length<9 || moves.length>225 ||
         typeof seed!=='string' || !/^[a-f0-9]{32}$/.test(seed)) return invalid()
@@ -46,7 +46,7 @@ module.exports = function createScores(db) {
     }
     const id = 'local:'+player.id+':'+seed
     if (seen.get(id)) return send({saved:true})
-    let game=emptyGame()
+    let game=emptyGame(block===true)
     for (const index of moves) {
       if (mode!=='local' && game.turn==='O' && computerMove(game,mode,seed)!==index) return invalid()
       game=place(game,index)

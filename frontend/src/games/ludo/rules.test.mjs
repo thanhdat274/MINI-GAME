@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createGame, getLegalMoves, applyRoll, applyMove, movePath, chooseBotMove, DOOR_PROGRESS } from './rules.mjs'
+import { createGame, getLegalMoves, applyRoll, applyMove, movePath, chooseBotMove, DOOR_PROGRESS, QUICK_PAWNS, QUICK_ROUNDS } from './rules.mjs'
 import { BOLT_CELLS, SHIELD_CELLS } from './board.mjs'
 
 const twoPlayers = [
@@ -134,4 +134,45 @@ test('harder bots win more often than easy ones', () => {
     if (levels[playOut({}, levels, 2).winner] === 'hard') wins++
   }
   assert.ok(wins > 110, `hard won ${wins}/200`)
+})
+
+test('quick game: a pawn starts on the track, 5 also deploys', () => {
+  const state = createGame(twoPlayers, { quick: true })
+  for (const p of state.players) {
+    assert.equal(p.pawns.length, QUICK_PAWNS)
+    assert.equal(p.pawns.filter(pawn => pawn.zone === 'track').length, 1)
+  }
+  assert.equal(state.turnsLeft, QUICK_ROUNDS * 2)
+  // The start cell must be free first
+  assert.ok(!getLegalMoves(state, 5).some(move => move.type === 'deploy'))
+  Object.assign(state.players[0].pawns[0], { pos: 3, progress: 3 })
+  assert.ok(getLegalMoves(state, 5).some(move => move.type === 'deploy'))
+  assert.ok(!getLegalMoves(createGame(twoPlayers), 5).length)
+})
+
+test('quick game: first pawn home wins', () => {
+  let state = createGame(twoPlayers, { quick: true })
+  state.players[0].pawns[0] = { id: 0, zone: 'track', pos: 50, progress: DOOR_PROGRESS, step: 0 }
+  state.players[0].pawns[1] = { id: 1, zone: 'yard', pos: -1, progress: -1, step: 0 }
+  state = applyRoll(state, 6)
+  state = applyMove(state, getLegalMoves(state, 6).find(move => move.type === 'enter_home'))
+  assert.equal(state.phase, 'over')
+  assert.equal(state.winner, 0)
+})
+
+test('quick game always ends within the turn cap', () => {
+  let seed = 7
+  const roll = () => (seed = seed * 48271 % 2147483647) % 6 + 1
+  for (let n = 0; n < 40; n++) {
+    let state = createGame(twoPlayers, { quick: true }), steps = 0
+    while (state.phase !== 'over') {
+      assert.ok(++steps < 1000)
+      const dice = roll()
+      state = applyRoll(state, dice)
+      if (state.phase === 'over' || state.phase === 'roll') continue
+      const moves = getLegalMoves(state, dice)
+      state = applyMove(state, chooseBotMove(state, moves))
+    }
+    assert.ok(state.players[state.winner])
+  }
 })

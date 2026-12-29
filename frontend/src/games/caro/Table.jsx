@@ -13,7 +13,7 @@ export function Players({game,names,mark}) {
     </div>)}</div>
 }
 
-export function Board({game,onMove,disabled,sound,mark}) {
+export function Board({game,onMove,disabled,sound,mark,tip=-1}) {
   const previous = useRef(game)
   // Trên điện thoại ô nhỏ hơn đầu ngón tay: chạm lần đầu để ngắm, lần hai mới đặt quân.
   const [touch] = useState(()=>matchMedia('(pointer:coarse)').matches)
@@ -49,7 +49,7 @@ export function Board({game,onMove,disabled,sound,mark}) {
       {game.cells.map((piece,i)=><button key={i}
         disabled={Boolean(piece) || game.done || disabled}
         aria-label={'Hàng '+(Math.floor(i/width)+1)+', cột '+(i%width+1)+(piece?', '+piece:'')}
-        className={'piece '+(piece || (target===i ? game.turn+' aim' : target>=0 && (i%width===target%width || Math.floor(i/width)===Math.floor(target/width)) ? 'aim-line' : ''))+(game.last===i?' latest':'')+(game.line.includes(i)?' winning':'')}
+        className={'piece '+(piece || (target===i ? game.turn+' aim' : target>=0 && (i%width===target%width || Math.floor(i/width)===Math.floor(target/width)) ? 'aim-line' : ''))+(game.last===i?' latest':'')+(tip===i?' tip':'')+(game.line.includes(i)?' winning':'')}
         onClick={()=>choose(i)}>
         {piece || target===i ? <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" aria-hidden="true">
           {(piece || game.turn)==='X' ? <><path pathLength="1" d="M7 7L25 25"/><path pathLength="1" d="M25 7L7 25"/></> :

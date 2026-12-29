@@ -89,3 +89,15 @@ dialog.ranking{width:min(510px,94%);padding:22px;text-align:left}
   #score{gap:6px}
   .ranking .row button{font-size:13px}
 }
+
+/* Đấu máy và cùng máy */
+.memory-duel{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.memory-duel>div{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 12px;border:3px solid transparent;border-radius:14px;background:var(--surface);color:var(--ink)}
+.memory-duel>.on{border-color:#7743de}
+.memory-duel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memory-duel b{font-size:22px}
+#board .by1 .card-face{background:#9fd2ff}
+#board .used{opacity:.45}
+.memory-specials{margin:16px 0;padding:0;list-style:none;font-size:14px;line-height:1.7}
+.memory-again{display:block;width:100%;margin-top:12px;min-height:46px}
+@media(max-width:740px){.memory-specials{display:none}}

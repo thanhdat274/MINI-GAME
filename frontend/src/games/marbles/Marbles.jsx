@@ -8,7 +8,7 @@ import BotSay from '../../site/BotSay'
 import Board from './Board'
 import Room, { hasSeat, inviteCode } from './Room'
 import useMarbleSounds from './sound'
-import { LEVELS } from './levels.mjs'
+import { LEVELS, dailyLevel } from './levels.mjs'
 import { SKINS, newGame, remainingCount, simulateShot, soloStars, winner } from './rules.mjs'
 import { chooseShot } from './ai.mjs'
 import './marbles.css'
@@ -17,8 +17,12 @@ const MODES = [
   ['bot', '🤖 Đấu máy', 'Thi bắn bi với máy'],
   ['local', '👥 Cùng máy', 'Hai người, một thiết bị'],
   ['solo', '⭐ Vượt màn', LEVELS.length + ' màn thử thách'],
+  ['daily', '📅 Màn mỗi ngày', 'Ai cũng gặp cùng một màn'],
   ['online', '🌐 Chơi online', 'Tìm trận hoặc mời bạn']
 ]
+
+// Ngày theo giờ Việt Nam, giống thử thách mỗi ngày của trang.
+const today = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
 
 const LEVELS_DIFF = [
   ['easy', 'Dễ'],
@@ -38,7 +42,6 @@ export default function Marbles({ player }) {
   const [difficulty, setDifficulty] = useState(() => read('marbles-diff') || 'medium')
   const [ringFoul, setRingFoul] = useState(true)
   const [obstacles, setObstacles] = useState(false)
-  const [levelIdx, setLevelIdx] = useState(0)
 
   const starsKey = JSON.stringify(['marbles-stars', player.type, player.name])
   const skinKey = JSON.stringify(['marbles-skin', player.type, player.name])
@@ -47,6 +50,15 @@ export default function Marbles({ player }) {
     try { return JSON.parse(read(starsKey)) || {} } catch { return {} }
   })
   const totalStars = useMemo(() => Object.values(starMap).reduce((a, b) => a + b, 0), [starMap])
+  // Mở sẵn màn đầu tiên chưa có sao.
+  const [levelIdx, setLevelIdx] = useState(() => Math.max(0, LEVELS.findIndex(l => !starMap[l.id])))
+  const dailyKey = JSON.stringify(['marbles-daily', player.type, player.name])
+  const [dailyBest, setDailyBest] = useState(() => {
+    try { return JSON.parse(read(dailyKey)) || {} } catch { return {} }
+  })
+  const [day, setDay] = useState(today)
+  const alone = mode === 'solo' || mode === 'daily'
+  const lv = mode === 'daily' ? dailyLevel(day) : LEVELS[levelIdx]
   const [skin, setSkin] = useState(() => read(skinKey) || 'jade')
   const [showSkins, setShowSkins] = useState(false)
 
@@ -66,10 +78,12 @@ export default function Marbles({ player }) {
     const obs = opts.obstacles ?? obstacles
     const idx = opts.levelIdx ?? levelIdx
 
-    if (nextMode === 'solo') {
-      const lv = LEVELS[idx]
+    if (nextMode === 'solo' || nextMode === 'daily') {
+      const date = today()
+      if (nextMode === 'daily') setDay(date)
+      const lv = nextMode === 'daily' ? dailyLevel(date) : LEVELS[idx]
       setGame(newGame({ mode: 'solo', level: lv, ringFoul: false }))
-      setNews(`Màn ${lv.id}: ${lv.name} — ${lv.note}`)
+      setNews(`${nextMode === 'daily' ? '' : `Màn ${lv.id}: `}${lv.name} — ${lv.note}`)
       setBotMood({ mood: '', beat: 0 })
     } else {
       setGame(newGame({ mode: 'versus', count: 9, ringFoul: rf, obstacles: obs }))
@@ -109,7 +123,7 @@ export default function Marbles({ player }) {
         setPlayback(null)
         setGame(res.next)
 
-        const who = mode === 'solo'
+        const who = alone
           ? 'Bạn'
           : mode === 'bot'
             ? (game.turn === 0 ? player.nick : bot.name)
@@ -123,11 +137,18 @@ export default function Marbles({ player }) {
         if (res.next.done) {
           const w = winner(res.next)
           finishGame('marbles', Math.sign(w))
-          if (mode === 'solo') {
+          if (alone) {
             const s = soloStars(res.next)
             if (s > 0) {
               sound.play('victory')
-              setStarMap(prev => {
+              if (mode === 'daily') setDailyBest(prev => {
+                const old = prev.day === day ? prev : null
+                if (old && old.turns <= res.next.turns) return prev
+                const updated = { day, turns: res.next.turns, stars: s }
+                save(dailyKey, JSON.stringify(updated))
+                return updated
+              })
+              else setStarMap(prev => {
                 const updated = { ...prev, [LEVELS[levelIdx].id]: Math.max(prev[LEVELS[levelIdx].id] || 0, s) }
                 save(starsKey, JSON.stringify(updated))
                 return updated
@@ -168,7 +189,6 @@ export default function Marbles({ player }) {
   }
 
   const canShoot = mode !== 'online' && !playback && !game.done && (mode !== 'bot' || game.turn === 0)
-  const lv = LEVELS[levelIdx]
   const w = game.done ? winner(game) : null
 
   if (!playing) return <StartScreen path="ban-bi" start={enter} label={mode === 'online' ? '🌐 Vào sảnh online' : undefined}>
@@ -176,6 +196,8 @@ export default function Marbles({ player }) {
     {mode === 'bot' && <Choices title="Độ khó" options={LEVELS_DIFF} value={difficulty} onChange={setDifficulty}/>}
     {mode === 'solo' && <Choices title="Chọn màn" columns={5} value={levelIdx} onChange={setLevelIdx}
       options={LEVELS.map((item, idx) => [idx, 'Màn ' + item.id, '★'.repeat(starMap[item.id] || 0) || '☆'])}/>}
+    {mode === 'daily' && <p>📅 {lv.name}: {lv.targets.length} viên bi, tối đa {lv.maxShots} lượt. {dailyBest.day === day
+      ? `Tốt nhất của bạn: ${dailyBest.turns} lượt ${'★'.repeat(dailyBest.stars)}` : 'Bạn chưa dọn sạch màn hôm nay.'}</p>}
     {(mode === 'bot' || mode === 'local') && <div className="entry-choices">
       <h2>Luật chơi</h2>
       <label><input type="checkbox" checked={ringFoul} onChange={e => setRingFoul(e.target.checked)}/> Chết vòng: bi cái nằm lại trong vòng thì phạm luật</label>
@@ -219,16 +241,16 @@ export default function Marbles({ player }) {
       <Room sound={sound} skin={skin}/>
     ) : <>
       <div className="mb-bar">
-        <strong>{mode === 'solo' ? `⭐ Vượt màn · Màn ${lv.id}` : [
+        <strong>{mode === 'solo' ? `⭐ Vượt màn · Màn ${lv.id}` : mode === 'daily' ? '📅 Màn mỗi ngày' : [
           mode === 'bot' ? '🤖 Đấu máy · ' + LEVELS_DIFF.find(([id]) => id === difficulty)?.[1] : '👥 Cùng máy',
           ringFoul && 'Chết vòng', obstacles && 'Gạch chắn'].filter(Boolean).join(' · ')}</strong>
         <button onClick={() => startMatch(mode)}>🔄 Chơi lại</button>
       </div>
 
-      {mode === 'solo' ? (
+      {alone ? (
         <div className="mb-scoreboard">
           <div className="mb-player active">
-            <strong>Màn {lv.id}: {lv.name}</strong>
+            <strong>{mode === 'solo' && `Màn ${lv.id}: `}{lv.name}</strong>
             <span>Còn {remainingCount(game)} bi</span>
           </div>
           <div className="mb-mid">
@@ -274,12 +296,12 @@ export default function Marbles({ player }) {
       />
 
       {game.done && !playback && <div className="mb-result" role="status">
-        {mode === 'solo' ? <>
-          <h3>{w === 1 ? `Hoàn thành màn ${lv.id}! ${'★'.repeat(soloStars(game))}` : 'Hết lượt bắn rồi!'}</h3>
+        {alone ? <>
+          <h3>{w === 1 ? `Hoàn thành ${mode === 'daily' ? 'màn hôm nay' : 'màn ' + lv.id}! ${'★'.repeat(soloStars(game))}` : 'Hết lượt bắn rồi!'}</h3>
           <p>{w === 1 ? `Bạn dọn sạch sân trong ${game.turns} lượt.` : `Còn ${remainingCount(game)} viên bi trong vòng.`}</p>
           <div className="mb-actions">
-            <button onClick={() => startMatch('solo')}>Chơi lại màn này</button>
-            {w === 1 && levelIdx < LEVELS.length - 1 && (
+            <button onClick={() => startMatch(mode)}>Chơi lại màn này</button>
+            {mode === 'solo' && w === 1 && levelIdx < LEVELS.length - 1 && (
               <button className="primary" onClick={() => {
                 const next = levelIdx + 1
                 setLevelIdx(next)

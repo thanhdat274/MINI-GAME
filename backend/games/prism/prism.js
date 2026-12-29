@@ -52,6 +52,7 @@ module.exports=(db,clock=Date.now)=>{
       db.prepare('DELETE FROM prism_rooms WHERE code=?').run(code)
       return [{}]
     }
+    if(game.expire(r,now)) changed=true
     // Hô và bắt lỗi độc lập với lượt đánh, không gia hạn đồng hồ hay đổi phiên bản lượt.
     let called=false
     if(r.phase==='play'&&b.match===r.match){

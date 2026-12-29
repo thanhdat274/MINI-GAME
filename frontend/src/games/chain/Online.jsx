@@ -180,13 +180,9 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
       <div className="chain-head-actions">
         <SoundButton sound={sound}/>
         {auth ? <button type="button" disabled={busy} onClick={()=>{if (!active || watching || window.confirm('Rời phòng sẽ bỏ cuộc trong ván này.')) act('leave')}}>{watching?'Thôi xem':'Rời phòng'}</button> :
-          <button type="button" disabled={busy} onClick={exit}>← Chơi trên máy</button>}
+          <button type="button" disabled={busy} className="mode-switch" onClick={exit}>⚙ Đổi chế độ</button>}
       </div>
     </div>
-    {!auth && !active && <div className="chain-modes" role="group" aria-label="Chế độ chơi">
-      <button type="button" aria-pressed={false} disabled={busy} onClick={exit}>Đấu máy / Cùng máy</button>
-      <button type="button" aria-pressed={true}>Phòng online</button>
-    </div>}
     {!active ? <div className="online-scroll">
       {notice && <p role="alert">{notice}</p>}
       {!room ? auth ? <div className="chain-card"><p>Đang kết nối lại…</p>

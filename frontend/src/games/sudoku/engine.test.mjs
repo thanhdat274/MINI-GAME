@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  ENGINES,
+  cluesOf,
   DIFFICULTIES,
   DIFFICULTY_MAP,
   clearPeerNotes,
@@ -139,4 +141,26 @@ test('isSolved và getRemainingCounts hoạt động chính xác', () => {
   for (let d = 1; d <= 9; d++) {
     assert.equal(remainingEmpty[d], 9)
   }
+})
+
+test('bàn 6×6 và Sudoku X có nghiệm duy nhất, đúng luật khối và đường chéo', () => {
+  for (const kind of ['mini', 'x']) for (const { id } of DIFFICULTIES) {
+    const engine = ENGINES[kind], began = performance.now()
+    const { puzzle, solution } = engine.generatePuzzle(id), n = engine.size
+    assert.ok(performance.now() - began < 1500, `${kind} ${id} quá chậm`)
+    assert.equal(puzzle.length, n * n)
+    assert.equal(engine.countSolutions(puzzle, 2), 1)
+    assert.ok(engine.isSolved(solution))
+    assert.ok(puzzle.filter(Boolean).length >= cluesOf(kind, id))
+    if (kind === 'x') for (const pick of [i => i * (n + 1), i => (i + 1) * (n - 1)])
+      assert.equal(new Set(Array.from({ length: n }, (_, i) => solution[pick(i)])).size, n)
+  }
+  assert.ok(ENGINES.x.isPeer(0, 80))
+  assert.ok(!ENGINES.classic.isPeer(0, 80))
+  assert.ok(ENGINES.mini.isPeer(0, 8) && !ENGINES.mini.isPeer(0, 14))
+})
+
+test('cùng nguồn ngẫu nhiên thì ra cùng đề', () => {
+  const roll = () => { let n = 7; return () => (n = n * 48271 % 2147483647) / 2147483647 }
+  assert.deepEqual(generatePuzzle('medium', roll()), generatePuzzle('medium', roll()))
 })

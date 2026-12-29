@@ -1,3 +1,4 @@
+import {botTurn} from '../botTurn.mjs'
 import { finishGame } from '../../results'
 import React, { useEffect, useRef, useState } from 'react'
 import { read, save } from '../../storage'
@@ -173,8 +174,8 @@ function Local({ cpu, level, protect, player, sound, speed, setSpeed, playing, e
 
   useEffect(() => {
     if (!thinking) return
-    const timer = setTimeout(() => begin(...computerMove(game, level)), 550)
-    return () => clearTimeout(timer)
+    return botTurn(() => new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' }),
+      {game,level}, () => computerMove(game,level,{budget:80}), move => begin(...move),550)
   }, [thinking, game, level])
 
   useEffect(() => { if (game.done) result.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [game.done])

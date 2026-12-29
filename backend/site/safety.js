@@ -50,25 +50,28 @@ module.exports=db=>{
       return !!valid
     }catch(e){db.exec('ROLLBACK');throw e}
   }
+  const alerts=require('./alerts')(db)
   const seen=new Map()
   function log(area,kind){
     const now=Date.now()
     try{
       incident.run(dayStart(now),area,kind,now)
+      const delivery=alerts.notify(area,kind,now)
       db.prepare('DELETE FROM incidents WHERE day<?').run(now-30*day)
+      return delivery
     }catch{console.error('Không lưu được thống kê lỗi')}
   }
-  function fault(player,{area,kind},send){
+  async function fault(player,{area,kind},send){
     if(!player||!screens.has(area)||!['script','promise','render','asset'].includes(kind))
       return send({error:'Dữ liệu không hợp lệ.'},400)
     const now=Date.now()
     if((seen.get(player)||0)>now-30000)return send({ok:true})
     if(seen.size>=3000)seen.delete(seen.keys().next().value)
     seen.set(player,now)
-    log(area,kind)
+    await log(area,kind)
     return send({ok:true})
   }
-  const result={report,decide,limited,log,fault,summary:now=>({reports:list.all(now),incidents:errors.all(dayStart(now)-6*day)})}
+  const result={report,decide,limited,log,fault,summary:now=>({alerts:alerts.summary(),reports:list.all(now),incidents:errors.all(dayStart(now)-6*day)})}
   instances.set(db,result)
   return result
 }

@@ -16,6 +16,8 @@ import { dateText, sharePoster } from './poster'
 
 // Bộ hình khá nặng nên chỉ tải khi mở thử thách này.
 const Rebus = React.lazy(() => import('../games/rebus/DailyRebus'))
+const DailyMines = React.lazy(() => import('../games/mines/DailyMines'))
+const DailySudoku = React.lazy(() => import('../games/sudoku/DailySudoku'))
 const files = { move: X, match: X, victory, loss }
 const pictures = [...'🐶🐱🐭🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐥🐧🦉🐝🦋🐢🐳🐙🐬🦀']
 
@@ -45,7 +47,7 @@ function Overview() {
         <h2><i aria-hidden="true">{DAILY[item.kind].icon}</i>{DAILY[item.kind].name}</h2>
         <p>{DAILY[item.kind].about}</p>
         {item.over ? <p className="site-score">{scoreText(item.kind, item)}</p>
-          : <a className="site-button" href={'/thu-thach/' + item.kind}>{item.started ? 'Làm tiếp' : 'Bắt đầu'}</a>}
+          : <a className="site-button" href={'/thu-thach/' + item.kind + '?choi'}>{item.started ? 'Làm tiếp' : 'Bắt đầu'}</a>}
         {item.over && <a href={'/thu-thach/' + item.kind}>Xem lại bài làm</a>}
         <Ranking kind={item.kind} rows={item.ranking}/>
       </section>)}
@@ -69,8 +71,18 @@ function Play({ kind }) {
   const [busy, setBusy] = useState(false)
   const sound = useGameSounds('daily:sound', files)
   const receive = data => setRun({ ...data, began: performance.now() - data.elapsed })
-  const start = () => { setError(''); post('daily/start', { kind }).then(receive, err => setError(errorText(err))) }
-  useEffect(start, [])
+  const [ask, setAsk] = useState(false)
+  const start = () => { setAsk(false); setError(''); post('daily/start', { kind }).then(receive, err => setError(errorText(err))) }
+  // Mở thẳng từ link thì hỏi trước, vì vào là tính giờ và chỉ có một lượt.
+  const open = () => {
+    if (new URLSearchParams(location.search).has('choi')) return start()
+    setError('')
+    post('daily/list').then(({ items }) => {
+      const item = items.find(i => i.kind === kind)
+      item?.started || item?.over ? start() : setAsk(true)
+    }, err => setError(errorText(err)))
+  }
+  useEffect(open, [])
   async function act(move) {
     if (busy) return null
     setBusy(true)
@@ -78,24 +90,28 @@ function Play({ kind }) {
     try {
       const next = await post('daily/act', { kind, day: run.day, ...move })
       if (next.notice) setError(next.notice)
-      if (next.over && !run.over) sound.play(['mate', 'xiangqi', 'rebus'].includes(kind) && !next.score ? 'loss' : 'victory', 0.2)
+      if (next.over && !run.over) sound.play(next.hit != null || ['mate', 'xiangqi', 'rebus'].includes(kind) && !next.score ? 'loss' : 'victory', 0.2)
       else if (!next.notice) sound.play('move')
       receive(next)
       return next
     } catch (err) { setError(errorText(err)); return null }
     finally { setBusy(false) }
   }
-  const View = { mate: Mate, xiangqi: XiangqiMate, memory: Pairs, words: Words, rebus: Rebus }[kind]
+  const View = { mate: Mate, xiangqi: XiangqiMate, memory: Pairs, words: Words, rebus: Rebus, mines: DailyMines, sudoku: DailySudoku }[kind]
   return <main className="site site-play" onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="site-bar"><a className="library-link" href="/thu-thach">← Thử thách</a><SoundButton sound={sound}/></div>
     <h1>{DAILY[kind].name}</h1>
-    {!run && !error && <p role="status">Đang tải…</p>}
+    {!run && !error && !ask && <p role="status">Đang tải…</p>}
+    {ask && <section className="site-card">
+      <p>{DAILY[kind].about}</p>
+      <p>Mỗi người chỉ có một lượt hôm nay. Đồng hồ chạy ngay khi bạn bấm bắt đầu.</p>
+      <button className="site-main" onClick={start}>▶ Bắt đầu chơi</button></section>}
     {run && <>
       {run.over && <p className="site-score" role="status">{scoreText(kind, run)}</p>}
       <Suspense fallback={<p role="status">Đang tải…</p>}><View run={run} act={act} busy={busy}/></Suspense>
       {run.over && <a className="site-button" href="/thu-thach">Xem xếp hạng hôm nay</a>}
     </>}
-    {error && <p role="alert">{error} {!run && <button onClick={start}>Thử lại</button>}</p>}
+    {error && <p role="alert">{error} {!run && <button onClick={open}>Thử lại</button>}</p>}
   </main>
 }
 

@@ -520,7 +520,7 @@ export const catalog = [
   {id:'prism',group:'co',path:'UNO',name:'UNO',detail:'1–20 người · Đấu máy & Online',Cover:PrismCover},
   {id:'tug',group:'dan-gian',path:'keo-co',name:'Kéo co',detail:'1–8 người · Bấm theo nhịp · Đấu máy & Online',Cover:TugCover},
   {id:'marbles',group:'dan-gian',path:'ban-bi',name:'Bắn bi',detail:'1–2 người · Tuổi thơ · Đấu máy & Online',Cover:MarblesCover},
-  {id:'rebus',group:'chu',path:'duoi-hinh-bat-chu',name:'Đuổi hình bắt chữ',detail:'1–8 người · Đố vui · 180 câu',Cover:RebusCover},
+  {id:'rebus',group:'chu',path:'duoi-hinh-bat-chu',name:'Đuổi hình bắt chữ',detail:'1–8 người · Đố vui · 240 câu',Cover:RebusCover},
   {id:'bomb',group:'hanh-dong',path:'dat-bom',name:'Đặt bom mê cung',detail:'1–4 người · Online hoặc đấu máy · 2D và 3D',Cover:BombCover},
   {id:'chicken',group:'hanh-dong',path:'ban-ga',name:'Bắn gà vũ trụ',detail:'1–2 người · Bắn gà · Cùng máy & Online',Cover:ChickenCover},
   {id:'archery',group:'hanh-dong',path:'ban-cung',name:'Bắn cung',detail:'1–4 người · Sân 3D · Đấu máy & Online',Cover:ArcheryCover},
@@ -528,17 +528,15 @@ export const catalog = [
   {id:'link',group:'giai-do',path:'noi-hinh',name:'Nối hình',detail:'1 người · Tinh mắt · 3 độ khó',Cover:LinkCover},
   {id:'mines',group:'giai-do',path:'do-min',name:'Dò mìn',detail:'1 người · Suy luận · 3 độ khó',Cover:MinesCover},
   {id:'stars',group:'giai-do',path:'2048',name:'2048',detail:'1 người · Vuốt để gộp số',Cover:StarsCover},
-  {id:'memory',group:'giai-do',path:'lat-anh',name:'Lật ảnh',detail:'1 người · Trí nhớ',Cover:Cards},
+  {id:'memory',group:'giai-do',path:'lat-anh',name:'Lật ảnh',detail:'1–2 người · Trí nhớ · Đấu máy',Cover:Cards},
   {id:'guess',group:'chu',path:'doan-tu',name:'Đoán từ',detail:'1–10 người · Gameshow, đấu máy & Online',Cover:GuessCover},
   {id:'caro',group:'co',path:'co-caro',name:'Cờ caro',detail:'1–2 người · Chiến thuật',Cover:CaroCover},
   {id:'mandarin',group:'dan-gian',path:'o-an-quan',name:'Ô ăn quan',detail:'1–2 người · Dân gian',Cover:MandarinCover},
   {id:'words',group:'chu',path:'noi-tu',name:'Nối từ',detail:'1–12 người · Anh / Việt',Cover:WordsCover},
   {id:'ship',group:'co',path:'ban-tau',name:'Bắn tàu',detail:'1–2 người · Chiến thuật',Cover:ShipCover},
-  {id:'ludo2d',group:'co',path:'ca-ngua-2d',name:'Cờ cá ngựa 2D',detail:'2–4 người · Bàn cờ 2D',Cover:Ludo2DCover},
-  {id:'ludo3d',group:'co',path:'ca-ngua-3d',name:'Cờ cá ngựa 3D',detail:'2–4 người · Bàn cờ 3D',Cover:Ludo3DCover},
-  {id:'chess2d',group:'co',path:'co-vua-2d',name:'Cờ vua 2D',detail:'1–2 người · Bàn cờ 2D',Cover:Chess2DCover},
+  {id:'ludo',group:'co',path:'ca-ngua',name:'Cờ cá ngựa',detail:'1–4 người · Bàn 2D và 3D · Đấu máy & Online',Cover:Ludo3DCover},
+  {id:'chess',group:'co',path:'co-vua',name:'Cờ vua',detail:'1–2 người · Bàn 2D và 3D · Đấu máy & Online',Cover:Chess3DCover},
   {id:'xiangqi',group:'co',path:'co-tuong',name:'Cờ tướng',detail:'1–2 người · Đấu máy, đấu online',Cover:XiangqiCover},
-  {id:'chess3d',group:'co',path:'co-vua-3d',name:'Cờ vua 3D',detail:'1–2 người · Bàn cờ 3D',Cover:Chess3DCover},
   {id:'sudoku',group:'giai-do',path:'sudoku',name:'Sudoku',detail:'1 người · Nhiều mức, ghi chú & gợi ý',Cover:SudokuCover}
 ]
 
@@ -604,7 +602,9 @@ function Launchpad({player}) {
 
 export default function Home({ player, section, page }) {
   const key = id => JSON.stringify(['favorite',id,player.type,player.name])
-  const [liked,setLiked] = useState(() => Object.fromEntries(catalog.map(g=>[g.id,read(key(g.id))==='1'])))
+  const [liked,setLiked] = useState(() => Object.fromEntries(catalog.map(g=>[g.id,
+    // Thẻ 2D và 3D cũ đã gộp làm một, giữ lại dấu yêu thích của người chơi.
+    (read(key(g.id)) ? [g.id] : [g.id+'2d',g.id+'3d']).some(id=>read(key(id))==='1')])))
   const [favorites,setFavorites] = useState(false)
   const [query,setQuery] = useState('')
   const fold = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s-]/g,'')

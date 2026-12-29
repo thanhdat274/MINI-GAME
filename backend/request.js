@@ -163,7 +163,7 @@ module.exports = function createHandler(db) {
       if(user&&db.prepare('SELECT salt FROM users WHERE id=?').get(id)?.salt!==salt)
         return send({error:'Mật khẩu đã thay đổi, hãy đăng nhập lại.'},401)
       enter(user?.name || name.trim())
-    } catch (err) { if(!(err instanceof SyntaxError))safety.log('api','server')
+    } catch (err) { if(!(err instanceof SyntaxError))await safety.log('api','server')
       send({ error: 'Không xử lý được yêu cầu.' }, 400) }
   }
 }

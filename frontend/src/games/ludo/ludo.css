@@ -530,6 +530,9 @@
 @media (max-width: 520px) {
   .ludo-top-actions { width: 100%; justify-content: space-between; gap: 6px; }
 
+  .ludo-top-actions { flex-wrap: wrap; justify-content: flex-start; }
+  .ludo-top-actions .mode-switch { padding: 8px 10px; font-size: 0.82rem; white-space: nowrap; }
+
   .ludo-switch-btn,
   .ludo-reset-btn,
   .ludo-cam-btn {
@@ -766,3 +769,12 @@
   .ludo-page .ship-invite { grid-template-columns: 118px minmax(0, 1fr); }
   .ludo-page .ship-invite button { padding-inline: 6px; font-size: 0.85rem; }
 }
+
+/* Màn hình bắt đầu */
+.ludo-start-block { margin: 0 0 16px; text-align: left; }
+.ludo-start-block h2 { margin: 0 0 8px; font-size: 15px; }
+.ludo-start-block summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.ludo-start-block .ludo-choice { margin-bottom: 12px; }
+.ludo-start-block .ludo-chip { min-height: 44px; }
+.ludo-topbar .mode-switch { margin: 0; }
+.ludo-left { margin: 8px 0 0; text-align: center; font-weight: 700; }

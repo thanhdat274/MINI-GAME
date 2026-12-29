@@ -34,16 +34,16 @@ delete process.env.VERCEL
         await p.locator('.piece.O').first().waitFor()
       }],
       ['sudoku','.sudoku-board-wrap',()=>p.getByRole('button',{name:/Bắt đầu chơi/}).tap()],
-      ['ca-ngua-2d','.ludo-turn-badge',()=>p.getByRole('button',{name:/Bắt đầu ván mới/}).tap()],
+      ['ca-ngua','.ludo-turn-badge',()=>p.getByRole('button',{name:/Bắt đầu chơi/}).tap()],
       ['co-tuong','.xq-grid',async()=>{
         await p.getByRole('button',{name:'Cùng máy',exact:true}).tap()
         await p.getByRole('button',{name:/Bắt đầu chơi/}).tap()
         await p.locator('.xq-grid .mine').first().tap()
         await p.locator('.xq-grid .open').first().tap()
       }],
-      ['co-vua-2d','.chess-board',async()=>{
-        await p.getByRole('button',{name:'Hai người cùng máy',exact:true}).tap()
-        await p.locator('.chess-start').tap()
+      ['co-vua','.chess-board',async()=>{
+        await p.getByRole('button',{name:/^Cùng máy/}).tap()
+        await p.getByRole('button',{name:/Bắt đầu chơi/}).tap()
         for (const sq of ['e2','e4']) await p.locator('.chess-board [aria-label^="'+sq+'"]').tap()
       }]
     ]
@@ -77,7 +77,8 @@ delete process.env.VERCEL
     assert.equal(await p.locator('.return-games a').count(),games.length)
     await p.getByText('Kho game ↓').click()
     await p.getByRole('searchbox').fill('co vua')
-    assert.equal(await p.locator('.gameCard').count(),2)
+    await p.locator('.gameCard a[href="/co-vua"]').waitFor()
+    assert.deepEqual(await p.locator('.gameCard a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['/co-vua'])
     assert.deepEqual(errors,[])
     console.log('Quick play, recent list, search and 8 viewports passed')
   } finally {await browser.close();server.close()}

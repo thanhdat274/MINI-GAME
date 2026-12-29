@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { emptyGame, place, computerMove } = require('../../../frontend/src/games/caro/rules.mjs')
+const { emptyGame, place, computerMove, hint, losingMove } = require('../../../frontend/src/games/caro/rules.mjs')
 const {DatabaseSync} = require('node:sqlite')
 const db = new DatabaseSync(':memory:')
 const caro = require('./caro')(db)
@@ -131,4 +131,29 @@ test('ranking includes personal results outside the top ten',()=>{
   const rows=api('ranking',{mode:'all'},'last',data=>data)
   assert.equal(rows.find(r=>r.mine).position,13)
   assert.equal(rows.filter(r=>r.position>10).length,1)
+})
+
+test('luật chặn hai đầu: 5 quân bị chặn hai đầu chưa thắng, 6 quân hoặc hở một đầu thì thắng',()=>{
+  const build = (block,o) => {
+    const game = emptyGame(block)
+    for (const i of [61,62,63,64]) game.cells[i]='X'
+    for (const i of o) game.cells[i]='O'
+    return game
+  }
+  assert.equal(place(build(false,[60,66]),65).done,true)
+  assert.equal(place(build(true,[66]),65).done,true)
+  assert.equal(place(build(true,[61-1,66]),65).done,false)
+  const flip = game => ({...game,turn:'O',cells:game.cells.map(c=>c==='X'?'O':c==='O'?'X':'')})
+  assert.equal(computerMove(flip(build(false,[60,66])),'hard','a'.repeat(32)),65)
+  assert.notEqual(computerMove(flip(build(true,[60,66])),'hard','a'.repeat(32)),65)
+})
+test('gợi ý thắng ngay khi có thể và chỉ ra nước thua',()=>{
+  const history=[emptyGame()]
+  // O bỏ mặc ba quân hở hai đầu của X.
+  for (const i of [112,0,113,14,114,210,111,224,110]) history.push(place(history.at(-1),i))
+  assert.equal(history.at(-1).done,true)
+  assert.ok([110,115].includes(hint(history[8])))
+  const found=losingMove(history)
+  assert.equal(found.at,6)
+  assert.ok(found.better>=0)
 })

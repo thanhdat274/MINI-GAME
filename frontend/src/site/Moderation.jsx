@@ -36,6 +36,8 @@ export function Moderation({data,run,busy,date}){
       </article>)}
     </section>
     <section className="site-card"><h2>Lỗi trong 7 ngày</h2>
+      <p>{data.alerts?.configured?'Đã bật cảnh báo tự động':'Chưa cấu hình nơi nhận cảnh báo'}</p>
+      {data.alerts?.history.map(a=><p key={a.area+a.kind}>{date(a.attempt)} · {a.area} · {a.kind} · {{sent:'Đã gửi',failed:'Gửi lỗi',pending:'Đang gửi'}[a.state]}</p>)}
       {!data.incidents.length?<p>Chưa ghi nhận lỗi.</p>:<table><thead><tr><th>Khu vực</th><th>Lượt</th><th>Gần nhất</th></tr></thead>
         <tbody>{data.incidents.map(i=><tr key={i.area+i.kind}><td>{i.area} · {i.kind}</td><td>{i.hits}</td><td>{date(i.last)}</td></tr>)}</tbody></table>}
     </section>

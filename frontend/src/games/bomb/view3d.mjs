@@ -1,7 +1,8 @@
+import {pixelRatio} from '../../pixels.mjs'
 import {lightMode} from '../../quality'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { W, H, WALL, CRATE, ITEMS, bombSpot, closingSoon } from './rules.mjs'
+import { W, H, WALL, CRATE, LAVA, ITEMS, MOBS, portals, bombSpot, closingSoon } from './rules.mjs'
 import { HEROES, createParticles } from './looks.mjs'
 
 const X = x => x - (W - 1) / 2, Z = y => y - (H - 1) / 2
@@ -109,6 +110,17 @@ export function createView(canvas, theme) {
     c.fillStyle = '#fffdf6'; c.beginPath(); c.roundRect(13, 13, 102, 102, 28); c.fill()
     c.fillStyle = '#201d35'; c.font = '68px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(icon, 64, 69)
   }) })]))
+  const mobSkins = Object.fromEntries(Object.entries(MOBS).map(([kind, { icon }]) => [kind, new THREE.SpriteMaterial({ map: texture(128, c => {
+    c.font = '100px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(icon, 64, 70)
+  }) })]))
+  const mobs = []
+  const rings = ['#9b3dff', '#9b3dff', '#0a84d6', '#0a84d6'].map(color => {
+    const m = mesh(new THREE.TorusGeometry(0.34, 0.08, 8, 24), glow(color), 0, 0.08, 0)
+    m.rotation.x = Math.PI / 2; m.castShadow = m.visible = false
+    scene.add(m)
+    return m
+  })
+  const frost = many(cube, new THREE.MeshBasicMaterial({ color: '#9fe6ff', transparent: true, opacity: 0.5, depthWrite: false }), 16, false)
   const items = [], fallen = new Map()
   let clock = 0
 
@@ -117,7 +129,7 @@ export function createView(canvas, theme) {
   return {
     resize(width, height, ratio, rich) {
       sun.castShadow = rich
-      renderer.setPixelRatio(lightMode()?Math.min(1,ratio):ratio)
+      renderer.setPixelRatio(pixelRatio(width,height,ratio,lightMode()))
       renderer.setSize(width, height, false)
       camera.aspect = width / height
       camera.updateProjectionMatrix()
@@ -145,10 +157,12 @@ export function createView(canvas, theme) {
       }
       finish(walls, w); finish(crates, c)
 
-      const warn = new Set(closingSoon(s))
+      const warn = new Set(closingSoon(s)), warm = new Set((s.warm || []).map(w => w.cell))
       for (let i = 0; i < W * H; i++) {
         tint.set((i % W + Math.floor(i / W)) % 2 ? theme.a : theme.b)
         if (warn.has(i)) tint.lerp(new THREE.Color('#ff2840'), 0.55 + Math.sin(clock * 16) * 0.35)
+        if (warm.has(i)) tint.lerp(new THREE.Color('#ff7a1e'), 0.55 + Math.sin(clock * 14) * 0.35)
+        if (s.grid[i] === LAVA) tint.set('#ff4a12').lerp(new THREE.Color('#ffc02e'), 0.3 + Math.sin(clock * 2 + i) * 0.25)
         floor.setColorAt(i, tint)
       }
       finish(floor, W * H)
@@ -180,6 +194,24 @@ export function createView(canvas, theme) {
         sprite.position.set(X(item.cell % W), 0.55 + Math.sin(clock * 4 + item.cell) * 0.08, Z(Math.floor(item.cell / W)))
       })
 
+      const gates = portals(s).flat()
+      rings.forEach((ring, i) => {
+        ring.visible = gates[i] !== undefined
+        if (ring.visible) { ring.position.set(X(gates[i] % W), 0.08, Z(Math.floor(gates[i] / W))); ring.scale.setScalar(1 + Math.sin(clock * 4 + i) * 0.1) }
+      })
+      while (mobs.length < (s.mobs?.length || 0)) { const sprite = new THREE.Sprite(mobSkins.slime); scene.add(sprite); mobs.push(sprite) }
+      mobs.forEach((sprite, i) => {
+        const m = s.mobs?.[i]
+        sprite.visible = Boolean(m) && (s.time >= m.safeUntil || Math.sin(clock * 30) > 0)
+        if (!m) return
+        sprite.material = mobSkins[m.kind]
+        sprite.scale.setScalar(m.kind === 'boss' ? 1.6 : 1)
+        sprite.position.set(X(m.x), 0.6 + Math.abs(Math.sin(clock * 6 + m.id)) * 0.1, Z(m.y))
+      })
+      const cold = [...s.players.filter(p => p.alive), ...s.mobs || []].filter(o => s.time < o.frozen)
+      cold.forEach((o, i) => put(frost, i, X(o.x), 0.55, Z(o.y), 0.95))
+      finish(frost, cold.length)
+
       for (const p of s.players) {
         const h = heroes[p.id] ||= makeHero(p.id)
         h.dead = p.alive ? 0 : h.dead + dt * 1.6
@@ -204,7 +236,7 @@ export function createView(canvas, theme) {
         for (const m of [o.material].flat()) if (m) { m.map?.dispose(); m.dispose() }
         if (o.isInstancedMesh) o.dispose()
       })
-      for (const m of Object.values(itemSkins)) { m.map.dispose(); m.dispose() }
+      for (const m of [...Object.values(itemSkins), ...Object.values(mobSkins)]) { m.map.dispose(); m.dispose() }
       sun.shadow.dispose()
       renderer.dispose()
     }

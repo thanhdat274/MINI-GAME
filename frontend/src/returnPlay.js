@@ -13,13 +13,18 @@ export const launch = action => new URLSearchParams(location.search).has(action)
 
 export function recent(p) {
   const list = parse(key('recent', p))
-  return Array.isArray(list) ? list.filter(path => typeof path === 'string') : []
+  return Array.isArray(list) ? [...new Set(list.filter(path => typeof path === 'string').map(basePath))] : []
 }
 
+// Cờ vua và cá ngựa có bàn 2D, 3D: link cũ mang đuôi -2d, -3d, còn lại nhớ bàn dùng lần trước.
+const basePath = path => path.replace(/-(2d|3d)$/, '')
+export const saveView = (p, path, view) => save(key(path,p), view)
+export const viewOf = (p, path) => location.pathname.match(/-(2d|3d)$/)?.[1] || (read(key(path,p)) === '3d' ? '3d' : '2d')
+
 export function remember(p, path) {
-  const list = [path, ...recent(p).filter(item => item !== path)].slice(0, 6)
-  save(key('recent', p), JSON.stringify(list))
-  if (/-(2d|3d)$/.test(path)) save(key(path.slice(0,-3),p), path.slice(-2))
+  const base = basePath(path)
+  save(key('recent', p), JSON.stringify([base, ...recent(p).filter(item => item !== base)].slice(0, 6)))
+  if (base !== path) saveView(p, base, path.slice(-2))
 }
 
 export const localKey = (id,p) => key('unfinished-'+id,p)
@@ -59,9 +64,7 @@ export function useBoardSave(id, player, playing, game) {
 export function unfinished(p) {
   const list = []
   function add(game, note, code) {
-    let path = GAMES[game].path
-    if (path.endsWith('-2d') && read(key(path.slice(0,-3),p)) === '3d')
-      path = path.replace(/2d$/, '3d')
+    const path = GAMES[game].path
     const href = code ? game === 'guess' ? roomLink(game,code) : '/' + path : '/' + path + '?tiep'
     list.push({game, path, note, href})
   }
@@ -74,8 +77,8 @@ export function unfinished(p) {
       (stars.stars===3 || directions.some(d=>slide(stars.cells,d))))
     add('stars', stars.score+' điểm · '+stars.moves+' lượt')
   const sudoku = parse(sudokuKey(p))
-  if (sudoku && !sudoku.won && ['puzzle','solution','board','notes'].every(k=>sudoku[k]?.length===81))
-    add('sudoku', sudoku.board.filter(Boolean).length+'/81 ô')
+  if (sudoku && !sudoku.won && ['puzzle','solution','board','notes'].every(k=>[36,81].includes(sudoku[k]?.length)&&sudoku[k].length===sudoku.board.length))
+    add('sudoku', sudoku.board.filter(Boolean).length+'/'+sudoku.board.length+' ô')
   const chess = parse(key('chess',p))
   if (Array.isArray(chess?.moves) && chess.moves.length && !chess.resigned) {
     try {

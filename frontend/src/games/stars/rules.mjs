@@ -1,23 +1,37 @@
 export const directions = ['left','up','down','right']
 
-export function validSave(game){
+// seconds: chơi đến hết giờ. limit: phải đạt đích trong số lượt cho trước.
+export const modes = [
+  {id:'classic',name:'Cổ điển',note:'Bàn 4×5, đích 2048',cols:4,rows:5,goal:2048},
+  {id:'big',name:'Bàn 5×5',note:'Rộng hơn, đích 4096',cols:5,rows:5,goal:4096},
+  {id:'time',name:'3 phút',note:'Ghi điểm, đạt 512 là thắng',cols:4,rows:5,goal:512,seconds:180},
+  {id:'moves',name:'Đếm lượt',note:'Đạt đích khi còn lượt',cols:4,rows:5}
+]
+export const targets = [{goal:128,limit:95},{goal:256,limit:190},{goal:512,limit:370}]
+export const modeOf = id=>modes.find(m=>m.id===id) || modes[0]
+
+export function validSave(game,id='classic'){
+  const mode = modeOf(id)
   const nonnegative = n=>Number.isSafeInteger(n) && n>=0
   function validTurn(g){
-    return Array.isArray(g?.cells) && g.cells.length===20 && g.cells.some(Boolean) &&
+    return Array.isArray(g?.cells) && g.cells.length===mode.cols*mode.rows && g.cells.some(Boolean) &&
       g.cells.every(n=>n===0 || (nonnegative(n) && n>=2 && Number.isInteger(Math.log2(n)))) &&
       [g.score,g.best,g.moves,g.stars].every(nonnegative) && g.stars<=3 &&
       (g.flash===undefined || Array.isArray(g.flash))
   }
+  if(mode.seconds && !nonnegative(game?.left)) return false
+  if(mode.id==='moves' && !targets.some(t=>t.goal===game?.goal)) return false
   return validTurn(game) && (!game.previous || validTurn(game.previous))
 }
 
-export function slide(board,dir){
+export function slide(board,dir,cols=4){
+  const rows = board.length/cols
   const vertical = dir==='up'||dir==='down'
   const reverse = dir==='right'||dir==='down'
-  const cells = Array(20).fill(0), merged = []
+  const cells = Array(board.length).fill(0), merged = []
   let gain = 0
-  for(let line=0;line<(vertical?4:5);line++){
-    const indices = Array.from({length:vertical?5:4},(_,i)=>vertical?line+i*4:line*4+i)
+  for(let line=0;line<(vertical?cols:rows);line++){
+    const indices = Array.from({length:vertical?rows:cols},(_,i)=>vertical?line+i*cols:line*cols+i)
     if(reverse) indices.reverse()
     const values = indices.map(i=>board[i]).filter(Boolean)
     for(let i=0,j=0;i<values.length;i++,j++){
@@ -41,14 +55,30 @@ function spawn(cells){
   return index
 }
 
-export function start(best=0){
-  const cells = Array(20).fill(0)
+export function start(best=0,id='classic',goal){
+  const mode = modeOf(id), cells = Array(mode.cols*mode.rows).fill(0)
   spawn(cells)
   spawn(cells)
-  return {cells,score:0,best,stars:0,moves:0}
+  return {cells,score:0,best,stars:0,moves:0,...mode.seconds && {left:mode.seconds*1000},...goal && {goal}}
 }
 
-export function advance(state,dir){
+// Có ô trống cạnh vùng có số, hoặc hai ô cùng giá trị kề nhau.
+export function canMove(cells,cols){
+  if(cells.includes(0)) return cells.some(Boolean)
+  return cells.some((n,i)=>(i%cols!==0 && n===cells[i-1]) || n===cells[i+cols])
+}
+
+// null khi còn chơi được, ngược lại là 'won' hoặc 'over'.
+export function outcome(game,id='classic'){
+  const mode = modeOf(id), top = Math.max(...game.cells), goal = game.goal ?? mode.goal
+  const stuck = game.stars<3 && !canMove(game.cells,mode.cols)
+  if(mode.seconds) return game.left>0 && !stuck ? null : top>=goal ? 'won' : 'over'
+  if(top>=goal && !game.continued) return 'won'
+  const limit = mode.id==='moves' && targets.find(t=>t.goal===goal).limit
+  return stuck || limit && game.moves>=limit ? 'over' : null
+}
+
+export function advance(state,dir,cols=4){
   const {previous,...last} = state
   if(dir==='undo') return previous ? {...previous,best:state.best} : state
   if(dir==='star'){
@@ -57,7 +87,7 @@ export function advance(state,dir){
     cells[cells.indexOf(Math.min(...cells.filter(Boolean)))] = 0
     return {...last,cells,stars:0,previous:last,flash:[]}
   }
-  const result = slide(state.cells,dir)
+  const result = slide(state.cells,dir,cols)
   if(!result) return state
   const {cells,gain,merged} = result
   const score = state.score+gain

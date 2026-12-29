@@ -1,0 +1,8 @@
+backups/
+.restore-*/
+**/*.sqlite*
+**/*.sha256
+.env
+.env.*
+**/node_modules/
+**/dist/

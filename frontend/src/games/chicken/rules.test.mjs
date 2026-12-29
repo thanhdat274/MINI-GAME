@@ -136,3 +136,18 @@ test('vô tận đi tiếp sau trùm cuối và tính thắng khi qua hai chặn
   assert.equal(s.wave, ALL_WAVES); assert.equal(s.phase, 'intro')
   assert.deepEqual([outcomeOf('endless', 9), outcomeOf('endless', 10), timesOf({ chain: 999 })], [-1, 1, 5])
 })
+
+test('xưởng tàu: mua đủ tiền mới được, nâng cấp có tác dụng và không vượt giới hạn', async () => {
+  const { buy, PRICES, UPGRADES, cleanGear, MAX_LIVES } = await import('./rules.mjs')
+  assert.equal(buy({ legs: PRICES[0] - 1, gear: {} }, 'gun'), null)
+  let yard = { legs: UPGRADES.length * PRICES.reduce((a, b) => a + b), gear: {} }
+  for (const { id } of UPGRADES) for (const _ of PRICES) yard = buy(yard, id)
+  assert.equal(yard.legs, 0)
+  assert.equal(buy({ ...yard, legs: 9999 }, 'gun'), null)
+  const [p] = createGame({ level: 'easy', gear: yard.gear }).ships
+  assert.ok(p.lives <= MAX_LIVES && p.power <= MAX_POWER && p.rockets <= MAX_ROCKETS)
+  assert.ok(p.pull > 80 && p.shield > 3)
+  assert.deepEqual(cleanGear({ gun: 99, life: -4, rocket: 'x' }), { life: 0, gun: 3, rocket: 0, magnet: 0 })
+  const plain = createGame({ level: 'easy' }).ships[0]
+  assert.equal(plain.lives, LEVELS.easy.lives)
+})

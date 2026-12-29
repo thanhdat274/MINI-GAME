@@ -2,10 +2,11 @@ import { finishGame } from '../../results'
 import React, { useRef, useState } from 'react'
 import { read, save } from '../../storage'
 import { seatOf } from '../../rooms'
-import { createRound, step } from './rules.mjs'
+import StartScreen, { Choices } from '../../StartScreen'
+import { MOBS, ally, createRound, createStage, stages, step } from './rules.mjs'
 import { between, glide } from './online.mjs'
 import { HEROES, THEMES } from './looks.mjs'
-import { Bar, Choice, Hud, LEVELS, Pad, Stage, useControls, usePlay } from './parts'
+import { Bar, Hud, LEVELS, Pad, Stage, useControls, usePlay } from './parts'
 import Online, { inviteCode } from './Lobby'
 import './bomb.css'
 
@@ -13,11 +14,14 @@ const DT = 1 / 60
 const pick = (value, list, fallback) => list.includes(value) ? value : fallback
 
 export default function Bomb({ player }) {
+  const stageKey = JSON.stringify(['bomb-stage', player.type, player.name])
+  const [cleared, setCleared] = useState(() => Math.min(stages.length, Number(read(stageKey)) || 0))
   const [setup, setSetup] = useState(() => {
     let old = {}
     try { old = JSON.parse(read('bombSetup')) || {} } catch { /* Dùng mặc định. */ }
     return {
-      humans: pick(old.humans, [1, 2], 1), bots: pick(old.bots, [0, 1, 2, 3], 3), level: pick(old.level, LEVELS.map(l => l[0]), 'easy'),
+      mode: pick(old.mode, ['bot', 'team', 'stage', 'local', 'online'], 'bot'), bots: pick(old.bots, [1, 2, 3], 3), extra: pick(old.extra, [0, 1, 2, 'team'], 0),
+      stage: pick(old.stage, stages.map(l => l.id).slice(0, cleared + 1), 1), level: pick(old.level, LEVELS.map(l => l[0]), 'easy'),
       theme: pick(old.theme, Object.keys(THEMES), 'garden'), wins: pick(old.wins, [1, 2, 3], 2)
     }
   })
@@ -27,54 +31,58 @@ export default function Bomb({ player }) {
   const [online, setOnline] = useState(() => Boolean(inviteCode() || seatOf('bomb')))
   const change = patch => setSetup(now => {
     const next = { ...now, ...patch }
-    next.bots = Math.min(4 - next.humans, Math.max(next.humans === 1 ? 1 : 0, next.bots))
     save('bombSetup', JSON.stringify(next))
     return next
   })
   const view = value => { setMode(value); save('bombView', value) }
   const shared = { mode, setMode: view, sound: { enabled: sound, toggle: () => { setSound(!sound); save('bombSound', sound ? '0' : '1') } } }
   if (online) return <Online {...shared} setup={setup} back={() => setOnline(false)}/>
-  if (match) return <Match key={match} {...shared} setup={setup} player={player} again={() => setMatch(match + 1)} quit={() => setMatch(null)}/>
+  const { mode: kind } = setup, stage = stages[setup.stage - 1]
+  if (match) return <Match key={match} {...shared} setup={setup} player={player} again={() => setMatch(match + 1)} quit={() => setMatch(null)}
+    cleared={cleared} pass={next => { const n = Math.max(cleared, stage.id); setCleared(n); save(stageKey, String(n)); if (next) { change({ stage: next }); setMatch(match + 1) } }}/>
 
   const best = Number(read('bombWins:' + setup.level)) || 0
-  return <main className="bomb bomb-setup">
-    <div className="bomb-title">
-      <div className="bomb-cast" aria-hidden="true">{HEROES.map(h => <i key={h.name} style={{ background: h.color }}>{h.icon}</i>)}</div>
-      <h1>Đặt bom mê cung</h1>
-      <p>Phá thùng, nhặt đồ, dồn đối thủ vào góc. Người sống sót cuối cùng thắng ván.</p>
-    </div>
-    <div className="bomb-options">
-      <button type="button" className="bomb-online" onClick={() => setOnline(true)}>🌐 Chơi online 2–4 người</button>
-      <Choice label="Người chơi" value={setup.humans} options={[[1, '1 người'], [2, '2 người, chung máy']]} onChange={humans => change({ humans })}/>
-      <Choice label="Số máy" value={setup.bots} options={[0, 1, 2, 3].filter(n => n + setup.humans > 1 && n + setup.humans < 5).map(n => [n, String(n)])} onChange={bots => change({ bots })}/>
-      {setup.bots > 0 && <Choice label="Độ khó" value={setup.level} options={LEVELS} onChange={level => change({ level })}/>}
-      <Choice label="Bản đồ" value={setup.theme} options={Object.entries(THEMES).map(([id, t]) => [id, t.icon + ' ' + t.name])} onChange={theme => change({ theme })}/>
-      <Choice label="Thắng trận khi được" value={setup.wins} options={[1, 2, 3].map(n => [n, n + ' ván'])} onChange={wins => change({ wins })}/>
-      <Choice label="Hiển thị" value={mode} options={[['3d', '3D'], ['2d', '2D']]} onChange={view}/>
-      <button type="button" className="primary bomb-go" onClick={() => setMatch(1)}>Vào trận</button>
-      <p className="bomb-keys">{setup.humans === 1
-        ? <>Di chuyển: <kbd>W A S D</kbd> hoặc <kbd>← ↑ ↓ →</kbd>. Đặt bom: <kbd>Space</kbd> hoặc <kbd>Enter</kbd>.</>
-        : <>{HEROES[0].icon} <kbd>W A S D</kbd> + <kbd>Space</kbd>. {HEROES[1].icon} <kbd>← ↑ ↓ →</kbd> + <kbd>Enter</kbd>. Cần bàn phím.</>}</p>
-      {setup.humans === 1 && best > 0 && <p className="bomb-keys">Bạn đã thắng {best} trận ở mức này trên thiết bị này.</p>}
-    </div>
-  </main>
+  return <StartScreen path="dat-bom" label={kind === 'online' ? '▶ Vào sảnh online' : undefined} start={() => kind === 'online' ? setOnline(true) : setMatch(1)}>
+    <Choices title="Chế độ" value={kind} onChange={mode => change({ mode })} columns={2} options={[
+      ['bot', '🤖 Đấu máy', 'Ai nấy đánh'], ['team', '🤝 Đội 2–2', 'Bạn và máy cùng đội'], ['stage', '👹 Phiêu lưu', 'Đã qua ' + cleared + '/' + stages.length + ' màn'],
+      ['local', '👥 Cùng máy', 'Hai người, cần bàn phím'], ['online', '🌐 Online', '2–4 người']]}/>
+    {kind === 'stage' && <>
+      <div className="bomb-stages" role="group" aria-label="Chọn màn">{stages.map(l => <button key={l.id} type="button" disabled={l.id > cleared + 1} aria-pressed={l === stage}
+        aria-label={'Màn ' + l.id + (l.id > cleared + 1 ? ', chưa mở' : l.id <= cleared ? ', đã qua' : '')} onClick={() => change({ stage: l.id })}>
+        {l.id > cleared + 1 ? '🔒' : l.id}{l.id <= cleared && <small>★</small>}</button>)}</div>
+      <p className="entry-note">{THEMES[stage.theme].icon} {THEMES[stage.theme].rule}. Quái: {Object.entries(stage.mobs).map(([k, n]) => n + ' ' + MOBS[k].icon).join(', ')}</p>
+    </>}
+    {kind === 'bot' && <Choices title="Số máy" value={setup.bots} onChange={bots => change({ bots })} options={[1, 2, 3].map(n => [n, String(n)])}/>}
+    {kind === 'local' && <Choices title="Thêm máy" value={setup.extra} onChange={extra => change({ extra })} options={[[0, 'Không'], [1, '1'], [2, '2'], ['team', 'Đội 2–2', 'Đấu 2 máy']]}/>}
+    {(kind === 'bot' || kind === 'team' || kind === 'local' && setup.extra !== 0) && <Choices title="Độ khó" value={setup.level} onChange={level => change({ level })} options={LEVELS}/>}
+    {kind !== 'stage' && kind !== 'online' && <>
+      <Choices title="Bản đồ" value={setup.theme} onChange={theme => change({ theme })} options={Object.entries(THEMES).map(([id, t]) => [id, t.icon + ' ' + t.name, t.rule])}/>
+      <Choices title="Thắng trận khi được" value={setup.wins} onChange={wins => change({ wins })} options={[1, 2, 3].map(n => [n, n + ' ván'])}/>
+    </>}
+    <p className="entry-note">{kind === 'local' ? 'Người 1: W A S D và Space. Người 2: phím mũi tên và Enter.' : 'Phím mũi tên hoặc W A S D để đi, Space để đặt bom.'}</p>
+    {kind === 'bot' && best > 0 && <p className="entry-note">🏆 Bạn đã thắng {best} trận ở mức này.</p>}
+  </StartScreen>
 }
 
-function Match({ setup, player, mode, setMode, sound, again, quit }) {
-  const names = [player.nick, ...(setup.humans === 2 ? ['Người chơi 2'] : [])]
-  const newRound = () => createRound([
+function Match({ setup, player, mode, setMode, sound, again, quit, pass }) {
+  const stage = setup.mode === 'stage' ? stages[setup.stage - 1] : null, theme = stage?.theme || setup.theme
+  const teams = setup.mode === 'team' || setup.mode === 'local' && setup.extra === 'team'
+  const bots = teams ? setup.mode === 'team' ? 3 : 2 : setup.mode === 'local' ? setup.extra : setup.bots
+  const names = [player.nick || 'Bạn', ...(setup.mode === 'local' ? ['Người chơi 2'] : [])], solo = names.length === 1
+  const goal = stage ? 0 : setup.wins, seed = () => Math.floor(Math.random() * 2 ** 32), map = THEMES[theme].map
+  const newRound = () => stage ? createStage({ name: names[0], bot: null }, stage, seed(), map) : createRound([
     ...names.map(name => ({ name, bot: null })),
-    ...Array.from({ length: setup.bots }, (_, i) => ({ name: 'Máy ' + HEROES[i + names.length].name, bot: setup.level }))
-  ], Math.floor(Math.random() * 2 ** 32))
+    ...Array.from({ length: bots }, (_, i) => ({ name: 'Máy ' + HEROES[i + names.length].name, bot: setup.level }))
+  ], seed(), { map, teams })
   const game = useRef(null)
-  game.current ||= { s: newRound(), count: 3, after: 0, wins: Array(setup.humans + setup.bots).fill(0) }
+  game.current ||= { s: newRound(), count: 3, after: 0, wins: Array(4).fill(0) }
   const [paused, setPaused] = useState(false)
   const [result, setResult] = useState(null) // { winner, final }
   const [failed, setFailed] = useState(false)
   const [, redraw] = useState(0)
   const play = usePlay(sound.enabled)
   const controls = useControls({
-    solo: setup.humans === 1, idle: () => paused || game.current.s.over,
+    solo, idle: () => paused || game.current.s.over,
     pause: () => { if (!game.current.s.over) setPaused(!paused) }, away: () => { if (!game.current.s.over) setPaused(true) }
   })
 
@@ -95,11 +103,17 @@ function Match({ setup, player, mode, setMode, sound, again, quit }) {
       if (g.s.over && g.after > 1.1 && !g.done) {
         g.done = true
         const winner = g.s.winner
-        if (winner !== null) g.wins[winner]++
-        const final = winner !== null && g.wins[winner] >= setup.wins
-        if (final) finishGame('bomb', winner === 0 ? 1 : -1)
-        if (final && winner === 0 && setup.humans === 1) save('bombWins:' + setup.level, String((Number(read('bombWins:' + setup.level)) || 0) + 1))
-        play(winner !== null && winner < setup.humans ? 'win' : 'lose')
+        if (stage) {
+          if (winner !== null) pass()
+          play(winner !== null ? 'win' : 'lose')
+          setResult({ winner, final: true })
+          return { s: g.s, events: g.s.events.splice(0), still }
+        }
+        if (winner !== null) g.wins = g.wins.map((n, id) => ally(g.s, id, winner) ? n + 1 : n)
+        const final = winner !== null && g.wins[winner] >= setup.wins, mine = winner !== null && ally(g.s, 0, winner)
+        if (final) finishGame('bomb', mine ? 1 : -1)
+        if (final && mine && setup.mode === 'bot') save('bombWins:' + setup.level, String((Number(read('bombWins:' + setup.level)) || 0) + 1))
+        play(winner !== null && (mine || winner < names.length) ? 'win' : 'lose')
         setResult({ winner, final })
       }
     }
@@ -119,23 +133,24 @@ function Match({ setup, player, mode, setMode, sound, again, quit }) {
   const { s, count, wins } = game.current
   const winner = result && result.winner !== null ? s.players[result.winner] : null
   return <main className="bomb bomb-match">
-    <Hud s={s} wins={wins} goal={setup.wins}/>
+    <Hud s={s} wins={wins} goal={goal}/>
     <Bar time={s.time} mode={mode} setMode={setMode} sound={sound}>
       <button type="button" disabled={s.over} onClick={() => setPaused(!paused)}>{paused ? 'Tiếp tục' : 'Tạm dừng'}</button>
+      <button type="button" className="mode-switch" onClick={() => { if (result?.final || window.confirm('Bỏ trận đang chơi để đổi chế độ?')) quit() }}>⚙ Đổi chế độ</button>
     </Bar>
     {failed && mode === '2d' && <p role="status">3D quá nặng với máy này nên game đã chuyển sang 2D.</p>}
-    <Stage mode={mode} theme={setup.theme} onFail={() => { setFailed(true); setMode('2d'); setTimeout(setFailed, 5000, false) }} frame={frame}>
+    <Stage mode={mode} theme={theme} onFail={() => { setFailed(true); setMode('2d'); setTimeout(setFailed, 5000, false) }} frame={frame}>
       {!paused && !result && count > 0 && <div className="bomb-count" key={Math.ceil(count)}>{Math.ceil(count)}</div>}
       {paused && !result && <div className="bomb-cover"><h2>Tạm dừng</h2>
         <button type="button" className="primary" autoFocus onClick={() => setPaused(false)}>Tiếp tục</button>
         <button type="button" onClick={quit}>Thoát trận</button></div>}
       {result && <div className="bomb-cover" role="status">
         <span aria-hidden="true">{winner ? HEROES[winner.id].icon : '🤝'}</span>
-        <h2>{!winner ? 'Hòa ván này' : `${winner.name} thắng ${result.final ? 'cả trận!' : 'ván này!'}`}</h2>
-        {winner && <p>Hạ {winner.kills} đối thủ trong ván</p>}
-        <button type="button" className="primary" autoFocus onClick={result.final ? again : nextRound}>{result.final ? 'Đấu lại' : 'Ván tiếp theo'}</button>
-        <button type="button" onClick={quit}>Đổi thiết lập</button></div>}
+        <h2>{stage ? winner ? 'Qua màn ' + stage.id + '!' : 'Bạn đã bị hạ' : !winner ? 'Hòa ván này' : `${teams ? winner.id < 2 ? 'Đội xanh' : 'Đội đỏ' : winner.name} thắng ${result.final ? 'cả trận!' : 'ván này!'}`}</h2>
+        {winner && !teams && <p>Hạ {winner.kills} {stage ? 'quái vật' : 'đối thủ trong ván'}</p>}
+        {stage && winner && stage.id < stages.length ? <button type="button" className="primary" autoFocus onClick={() => pass(stage.id + 1)}>Màn tiếp</button>
+          : <button type="button" className="primary" autoFocus onClick={result.final ? again : nextRound}>{stage ? 'Chơi lại màn' : result.final ? 'Đấu lại' : 'Ván tiếp theo'}</button>}</div>}
     </Stage>
-    {setup.humans === 1 && <Pad controls={controls}/>}
+    {solo && <Pad controls={controls}/>}
   </main>
 }

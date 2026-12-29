@@ -34,7 +34,8 @@ window.addEventListener('offline', () => set({ offline: true }))
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   const worker = navigator.serviceWorker
-  const entry = new URL(import.meta.url).pathname
+  // Vite có thể đặt mã PWA vào gói dùng chung. So sánh đúng tệp khởi động của trang.
+  const entry = new URL(document.querySelector('script[type="module"][src^="/assets/"]')?.src || import.meta.url).pathname
   worker.addEventListener('message', ({ data }) => {
     if(data?.type==='library') set({library:data.status})
     if (data?.type !== 'version') return

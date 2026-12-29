@@ -29,6 +29,17 @@ export const MODES = {
   endless: 'Vô tận',
   royale: 'Sinh tồn',
   timed: 'Đua điểm 3 phút',
+  team: 'Đấu đội',
+  crown: 'Giữ vương miện',
+}
+
+// Hai luật chỉ chơi với máy: chết thì tự hồi sinh, giữ nguyên điểm.
+export const RESPAWN_MODES = ['team', 'crown']
+export const RESPAWN_DELAY = 3
+export const CROWN_GOAL = 45
+export const TEAMS = {
+  blue: { name: 'Đội Xanh', color: '#38bdf8' },
+  red: { name: 'Đội Đỏ', color: '#fb7185' },
 }
 
 export const POWERUP_TYPES = {
@@ -101,7 +112,7 @@ export function createSnakeEngine(initialOptions = {}) {
 
   function normalizeOptions(o) {
     return {
-      mode: o.mode === 'royale' || o.mode === 'timed' ? o.mode : 'endless',
+      mode: Object.hasOwn(MODES, o.mode) && !(o.online && RESPAWN_MODES.includes(o.mode)) ? o.mode : 'endless',
       arenaRadius: typeof o.arenaRadius === 'number' && o.arenaRadius > 200 ? o.arenaRadius : ARENA_RADIUS,
       botCount: typeof o.botCount === 'number' ? Math.max(0, Math.floor(o.botCount)) : 12,
       difficulty: o.difficulty === 'easy' || o.difficulty === 'hard' ? o.difficulty : 'medium',
@@ -117,6 +128,20 @@ export function createSnakeEngine(initialOptions = {}) {
       rng: typeof o.rng === 'function' ? o.rng : Math.random,
       onEvent: typeof o.onEvent === 'function' ? o.onEvent : null,
     }
+  }
+
+  function hasClock() {
+    return opts.mode === 'timed' || RESPAWN_MODES.includes(opts.mode)
+  }
+
+  function sameTeam(a, b) {
+    return Boolean(a.team) && a.team === b.team
+  }
+
+  // Mọi điểm đều đi qua đây để điểm đội luôn khớp.
+  function addScore(snake, points) {
+    snake.score += points
+    if (snake.team) state.teams[snake.team] += points
   }
 
   function genId(prefix) {
@@ -137,7 +162,10 @@ export function createSnakeEngine(initialOptions = {}) {
     zoneRadius: opts.arenaRadius,
     targetZoneRadius: opts.arenaRadius,
     elapsed: 0,
-    timeLeft: opts.mode === 'timed' ? opts.timedDuration : null,
+    timeLeft: hasClock() ? opts.timedDuration : null,
+    teams: { blue: 0, red: 0 },
+    crown: null,
+    respawnIn: 0,
     snakes: [],
     food: [],
     powerups: [],
@@ -188,6 +216,12 @@ export function createSnakeEngine(initialOptions = {}) {
     return bestPt
   }
 
+  // Rắn mới vào đội đang ít người hơn.
+  function nextTeam() {
+    const count = (team) => state.snakes.filter((s) => s.alive && s.team === team).length
+    return count('blue') <= count('red') ? 'blue' : 'red'
+  }
+
   function createSnake({
     id,
     name,
@@ -230,6 +264,8 @@ export function createSnakeEngine(initialOptions = {}) {
       length,
       score: Math.round((length - INITIAL_LENGTH) * 10),
       kills: 0,
+      team: opts.mode === 'team' ? (isPlayer ? 'blue' : nextTeam()) : null,
+      crownTime: 0,
       killStreak: 0,
       killStreakTimer: 0,
       invulnerableTimer: isRemote ? 0 : 1.5,
@@ -327,18 +363,21 @@ export function createSnakeEngine(initialOptions = {}) {
         length: Math.round(s.length),
         score: Math.round(s.score),
         kills: s.kills,
+        team: s.team,
+        crownTime: s.crownTime,
         alive: s.alive,
         isPlayer: s.isPlayer,
         isBot: s.isBot,
       }))
       .sort((a, b) => {
-        if (a.alive !== b.alive) return a.alive ? -1 : 1
+        if (state.mode === 'crown') return b.crownTime - a.crownTime || b.score - a.score
+        if (state.mode !== 'team' && a.alive !== b.alive) return a.alive ? -1 : 1
         if (b.score !== a.score) return b.score - a.score
         return b.length - a.length
       })
     state.leaderboard = list
     const topAlive = list.find((e) => e.alive)
-    state.kingId = topAlive ? topAlive.id : null
+    state.kingId = state.mode === 'crown' ? state.crown?.holder || null : topAlive ? topAlive.id : null
 
     const rankIdx = list.findIndex((entry) => entry.id === state.playerId)
     if (rankIdx >= 0) {
@@ -359,7 +398,7 @@ export function createSnakeEngine(initialOptions = {}) {
             isPlayer: true,
           })
         }
-        const nowKing = rank === 1 && list.length >= 2 && pEntry.score > 0
+        const nowKing = state.mode !== 'crown' && rank === 1 && list.length >= 2 && pEntry.score > 0
         if (nowKing && !state.playerStats.isKing) {
           state.playerStats.isKing = true
           emit({
@@ -463,6 +502,15 @@ export function createSnakeEngine(initialOptions = {}) {
 
     const loot = spawnDeathLoot(victim)
 
+    if (state.crown?.holder === victim.id) {
+      // Rơi ngay chỗ ngã, kéo vào trong để không kẹt sát tường.
+      const far = Math.hypot(victim.x, victim.y)
+      const pull = Math.min(1, (state.arenaRadius - 260) / Math.max(1, far))
+      state.crown = { x: victim.x * pull, y: victim.y * pull, holder: null }
+      emit({ type: 'crown_drop', snakeId: victim.id, name: victim.name, x: victim.x, y: victim.y, isPlayer: victim.isPlayer })
+    }
+    if (victim.isPlayer && RESPAWN_MODES.includes(state.mode)) state.respawnIn = RESPAWN_DELAY
+
     if (killer && killer.id !== victim.id) {
       killer.kills += 1
       killer.killStreak = (killer.killStreak || 0) + 1
@@ -471,7 +519,7 @@ export function createSnakeEngine(initialOptions = {}) {
       const mult = killer.powerups.double > 0 ? 2 : 1
       const baseBonus = wasKing ? KING_BOUNTY_SCORE : KILL_BONUS_SCORE
       const gainedBonus = baseBonus * mult
-      killer.score += gainedBonus
+      addScore(killer, gainedBonus)
 
       if (killer.isPlayer) {
         state.playerStats.combo += 1
@@ -724,7 +772,7 @@ export function createSnakeEngine(initialOptions = {}) {
           const mult = snake.powerups.double > 0 ? 2 : 1
           const gainedScore = orb.value * 10 * mult
           const gainedLength = orb.value * 0.45 * mult
-          snake.score += gainedScore
+          addScore(snake, gainedScore)
           snake.length += gainedLength
           snake.radius = calcRadius(snake.length)
 
@@ -841,7 +889,7 @@ export function createSnakeEngine(initialOptions = {}) {
       for (let j = 0; j < snakes.length; j++) {
         if (i === j) continue
         const other = snakes[j]
-        if (!other.alive) continue
+        if (!other.alive || sameTeam(s, other)) continue
 
         // Head-to-head check
         const hdx = s.x - other.x
@@ -889,6 +937,32 @@ export function createSnakeEngine(initialOptions = {}) {
     }
   }
 
+  function finishTeams() {
+    const { blue, red } = state.teams
+    const team = blue === red ? null : blue > red ? 'blue' : 'red'
+    state.winner = { team, name: team ? TEAMS[team].name : 'Hòa', score: Math.round(Math.max(blue, red)) }
+    emit({ type: 'gameover', winner: state.winner, reason: 'time_up' })
+  }
+
+  function updateCrown(dt) {
+    const crown = state.crown
+    let holder = state.snakes.find((s) => s.id === crown.holder && s.alive)
+    if (!holder) {
+      holder = state.snakes.find((s) => s.alive && Math.hypot(s.x - crown.x, s.y - crown.y) < s.radius + 26)
+      if (!holder) return
+      crown.holder = holder.id
+      emit({ type: 'crown_take', snakeId: holder.id, name: holder.name, x: holder.x, y: holder.y, isPlayer: holder.isPlayer })
+    }
+    crown.x = holder.x
+    crown.y = holder.y
+    holder.crownTime += dt
+    if (holder.crownTime < CROWN_GOAL) return
+    state.status = 'gameover'
+    updateLeaderboard()
+    state.winner = { id: holder.id, name: holder.name, score: Math.round(holder.score), length: Math.round(holder.length), kills: holder.kills }
+    emit({ type: 'gameover', winner: state.winner, reason: 'crown' })
+  }
+
   function updateModeAndSpawns(dt) {
     // Combo decay
     if (state.playerStats.comboTimer > 0) {
@@ -922,12 +996,27 @@ export function createSnakeEngine(initialOptions = {}) {
       }
     }
 
+    if (state.crown && state.status === 'playing') updateCrown(dt)
+
+    if (state.respawnIn > 0) {
+      state.respawnIn = Math.max(0, state.respawnIn - dt)
+      if (state.respawnIn === 0) {
+        const fallen = getPlayer()
+        const fresh = respawn()
+        fresh.score = fallen.score
+        fresh.kills = fallen.kills
+        fresh.crownTime = fallen.crownTime
+        emit({ type: 'respawn', snakeId: fresh.id, isPlayer: true })
+      }
+    }
+
     // Timed mode countdown
-    if (state.mode === 'timed' && !opts.online && state.status === 'playing') {
+    if (hasClock() && !opts.online && state.status === 'playing') {
       state.timeLeft = Math.max(0, state.timeLeft - dt)
       if (state.timeLeft <= 0) {
         state.status = 'gameover'
         updateLeaderboard()
+        if (state.mode === 'team') return finishTeams()
         const top = state.leaderboard[0] || null
         state.winner = top
           ? { id: top.id, name: top.name, score: top.score, length: top.length, kills: top.kills }
@@ -973,6 +1062,32 @@ export function createSnakeEngine(initialOptions = {}) {
     return state.snakes.find((s) => s.id === state.playerId) || null
   }
 
+  function respawn() {
+    const existing = getPlayer()
+    const fresh = createSnake({
+      id: state.playerId,
+      name: opts.playerName,
+      skin: opts.playerSkin,
+      isPlayer: true,
+    })
+    if (existing) {
+      const idx = state.snakes.indexOf(existing)
+      state.snakes[idx] = fresh
+    } else {
+      state.snakes.push(fresh)
+    }
+    state.playerStats.causeOfDeath = null
+    state.playerStats.killerName = null
+    state.playerStats.combo = 0
+    state.playerStats.comboTimer = 0
+    state.playerStats.killStreak = 0
+    state.playerStats.reachedTop3 = false
+    state.playerStats.isKing = false
+    state.pendingSync.diedBy = null
+    updateLeaderboard()
+    return fresh
+  }
+
   function initWorld() {
     nextId = 1
     eventQueue = []
@@ -985,7 +1100,10 @@ export function createSnakeEngine(initialOptions = {}) {
     state.zoneRadius = opts.arenaRadius
     state.targetZoneRadius = opts.arenaRadius
     state.elapsed = 0
-    state.timeLeft = opts.mode === 'timed' ? opts.timedDuration : null
+    state.timeLeft = hasClock() ? opts.timedDuration : null
+    state.teams = { blue: 0, red: 0 }
+    state.crown = opts.mode === 'crown' ? { x: 0, y: 0, holder: null } : null
+    state.respawnIn = 0
     state.snakes = []
     state.food = []
     state.powerups = []
@@ -1118,31 +1236,7 @@ export function createSnakeEngine(initialOptions = {}) {
       return idx >= 0 ? idx + 1 : state.leaderboard.length + 1
     },
 
-    respawnPlayer() {
-      const existing = getPlayer()
-      const fresh = createSnake({
-        id: state.playerId,
-        name: opts.playerName,
-        skin: opts.playerSkin,
-        isPlayer: true,
-      })
-      if (existing) {
-        const idx = state.snakes.indexOf(existing)
-        state.snakes[idx] = fresh
-      } else {
-        state.snakes.push(fresh)
-      }
-      state.playerStats.causeOfDeath = null
-      state.playerStats.killerName = null
-      state.playerStats.combo = 0
-      state.playerStats.comboTimer = 0
-      state.playerStats.killStreak = 0
-      state.playerStats.reachedTop3 = false
-      state.playerStats.isKing = false
-      state.pendingSync.diedBy = null
-      updateLeaderboard()
-      return fresh
-    },
+    respawnPlayer: respawn,
 
     reset(newOptions = {}) {
       opts = normalizeOptions({ ...opts, ...newOptions })

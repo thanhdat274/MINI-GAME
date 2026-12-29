@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {choose,findPair,findPath,fresh,icons,levels,pause,rearrange,takeHint,takeShuffle,tick} from './rules.mjs'
+import {choose,findPair,findPath,fresh,icons,levels,pause,rearrange,slide,stages,takeHint,takeShuffle,tick} from './rules.mjs'
 
 // Dấu chấm là ô trống.
 const board = (...rows)=>({cols:rows[0].length,rows:rows.length,cells:[...rows.join('')].map(c=>c==='.'?null:c)})
@@ -117,4 +117,38 @@ test('Gợi ý, đảo hình, tạm dừng và hết giờ',()=>{
   const lost = tick(g,g.left)
   assert.equal(lost.status,'lost')
   assert.equal(choose(lost,0),lost)
+})
+
+test('Dồn hình sau mỗi cặp',()=>{
+  const cells = (dir,...rows)=>slide(board(...rows),dir).cells.map(c=>c??'.').join('')
+  assert.equal(cells('down','AB','..','C.'),'..A.CB')
+  assert.equal(cells('up','..','A.','CB'),'ABC...')
+  assert.equal(cells('left','.A.B'),'AB..')
+  assert.equal(cells('right','A.B.'),'..AB')
+  assert.equal(cells('split','.AB.'),'A..B')
+  const g = {...fresh(levels[0]),...board('AAB','CCB'),level:{...levels[0],shift:'down'},marks:Array(6).fill(null)}
+  assert.deepEqual(choose(choose(g,3),4).cells,[null,null,'B','A','A','B'])
+})
+
+test('Hình khóa mở khi hình cạnh nó biến mất, hình băng phải nối hai lần',()=>{
+  const g = {...fresh(levels[0]),...board('AABB'),marks:[null,null,'lock',null]}
+  assert.equal(choose(g,2).event,'locked')
+  assert.equal(choose(g,2).selected,null)
+  assert.deepEqual(choose(choose(g,0),1).marks,[null,null,null,null])
+  const ice = {...g,marks:['ice',null,null,null]}
+  const once = choose(choose(ice,0),1)
+  assert.deepEqual([once.event,once.cells.join('')],['thaw','AABB'])
+  assert.deepEqual(choose(choose(once,0),1).cells,[null,null,'B','B'])
+})
+
+test('Mọi màn đều chơi được tới hết',()=>{
+  for(const level of stages) for(const tall of [false,true]){
+    let g = fresh(level,tall), turns = 0
+    while(g.status!=='won' && turns++<200){
+      const pair = findPair(g)
+      assert.ok(pair,level.name)
+      g = choose(choose({...g,selected:null},pair[0]),pair[1])
+    }
+    assert.equal(g.status,'won',level.name)
+  }
 })

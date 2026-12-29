@@ -52,6 +52,8 @@ function Social({ room, act }) {
   )
 }
 
+let joinedInvite = ''
+
 export default function OnlineRoom({ player, sound, viewMode, setViewMode, invite, options, exit }) {
   const [auth, setAuth] = useState(() => storedSeat(player))
   const [room, setRoom] = useState(null)
@@ -187,6 +189,14 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
     }
   }
 
+  // Mở link mời thì ngồi vào ghế luôn. Chỉ một lần cho mỗi mã, để rời phòng rồi không bị kéo vào lại.
+  const joinInvite = useEffectEvent(() => {
+    if (!invite || auth || joinedInvite === invite) return
+    joinedInvite = invite
+    act('join', { code: invite })
+  })
+  useEffect(() => { joinInvite() }, [invite])
+
   const watching = room?.seat === -1
   const mySlot = room?.slots[room.seat]
   const live = inMatch && !task && !pending.length && !busy && !offline
@@ -215,7 +225,7 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
           <div className="ludo-topbar">
             {auth
               ? <button type="button" className="ludo-reset-btn" disabled={busy} onClick={leave}>{watching ? 'Thôi xem' : 'Rời phòng'}</button>
-              : <button type="button" className="ludo-reset-btn" onClick={exit}>← Chơi tại máy</button>}
+              : <button type="button" className="mode-switch" onClick={exit}>⚙ Đổi chế độ</button>}
             <SoundButton sound={sound} />
           </div>
           <h1>{auth ? `Phòng ${auth.code}` : '🌐 Cá ngựa online'}</h1>
@@ -229,7 +239,7 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
             <><p>Đang kết nối lại…</p><button type="button" className="ludo-reset-btn" onClick={() => remember(null)}>Chọn phòng khác</button></>
           ) : room.game ? <p>Đang mở bàn cờ…</p> : (
             <>
-              <Lobby {...{ room, act, viewMode }} busy={busy || offline} />
+              <Lobby {...{ room, act }} busy={busy || offline} />
               <Social room={room} act={act} />
               <div className="ludo-menu"><Profile /><Ranking /></div>
             </>

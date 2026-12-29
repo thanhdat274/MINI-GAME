@@ -41,11 +41,7 @@ const Marbles = React.lazy(()=>import('./games/marbles/Marbles'))
 const Chain = React.lazy(()=>import('./games/chain/Chain'))
 const Ship = React.lazy(()=>import('./games/ship/Ship'))
 const Ludo = React.lazy(()=>import('./games/ludo/Ludo'))
-const Ludo2D = props => <Ludo {...props} initialMode="2d"/>
-const Ludo3D = props => <Ludo {...props} initialMode="3d"/>
 const Chess = React.lazy(()=>import('./games/chess/Chess'))
-const Chess2D = props => <Chess {...props} initialMode="2d"/>
-const Chess3D = props => <Chess {...props} initialMode="3d"/>
 const Sudoku = React.lazy(()=>import('./games/sudoku/Sudoku'))
 const Stars = React.lazy(()=>import('./games/stars/Stars'))
 const Snake = React.lazy(()=>import('./games/snake/Snake'))
@@ -68,10 +64,8 @@ const games = new Map([
   ['/noi-tu',[Chain,'Nối từ']],
   ['/noi-tu-viet',[Chain,'Nối từ tiếng Việt']],
   ['/ban-tau',[Ship,'Bắn tàu']],
-  ['/ca-ngua-2d',[Ludo2D,'Cờ cá ngựa 2D']],
-  ['/ca-ngua-3d',[Ludo3D,'Cờ cá ngựa 3D']],
-  ['/co-vua-2d',[Chess2D,'Cờ vua 2D']],
-  ['/co-vua-3d',[Chess3D,'Cờ vua 3D']],
+  // Đường dẫn có đuôi -2d, -3d là link cũ, vẫn mở đúng bàn đó.
+  ...['','-2d','-3d'].flatMap(end => [['/ca-ngua'+end,[Ludo,'Cờ cá ngựa']],['/co-vua'+end,[Chess,'Cờ vua']]]),
   ['/co-tuong',[React.lazy(()=>import('./games/xiangqi/Xiangqi')),'Cờ tướng']],
   ['/sudoku',[Sudoku,'Sudoku']]
 ])

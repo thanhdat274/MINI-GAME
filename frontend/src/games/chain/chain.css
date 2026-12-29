@@ -488,3 +488,11 @@
   .chain-entry .entry-row input{flex:1 1 100%;font-size:16px;padding:10px 12px}
   .entry-row button{padding:10px 10px;font-size:13px}
 }
+
+/* Màn hình bắt đầu */
+.chain-entry-options{display:flex;flex-wrap:wrap;gap:8px 18px}
+.chain-entry-options select{min-height:44px;padding:6px 10px}
+.chain-entry-more{display:grid;gap:8px;margin:0 0 14px;text-align:left}
+.chain-entry-more .chain-rank-open{min-height:44px}
+.chain-entry-more summary{padding:10px 0;font-size:14px;cursor:pointer}
+.chain-head-actions .mode-switch{margin:0}

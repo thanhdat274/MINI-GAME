@@ -37,13 +37,37 @@ export function random(s) {
   return ((n ^ n >>> 14) >>> 0) / 2 ** 32
 }
 
+// Xưởng tàu: dùng đùi gà nhặt được để nâng cấp vĩnh viễn. Mỗi món ba bậc, chỉ dùng khi chơi trên máy mình.
+export const UPGRADES = [
+  { id: 'life', icon: '❤️', name: 'Vỏ tàu', note: 'Hồi sinh được che chắn lâu hơn, bậc 2 và 3 thêm 1 mạng' },
+  { id: 'gun', icon: '🔫', name: 'Nòng súng', note: 'Vào ván với súng mạnh sẵn, trúng đạn vẫn giữ một phần' },
+  { id: 'rocket', icon: '🚀', name: 'Khoang tên lửa', note: 'Mỗi bậc thêm 1 tên lửa đầu ván' },
+  { id: 'magnet', icon: '🧲', name: 'Nam châm', note: 'Hút đùi gà và quà từ xa hơn' }
+]
+export const PRICES = [80, 200, 450]
+export function cleanGear(gear) {
+  return Object.fromEntries(UPGRADES.map(({ id }) => [id, clamp(Math.floor(Number(gear?.[id])) || 0, 0, PRICES.length)]))
+}
+// Mua một bậc. Trả về xưởng mới, hoặc null khi đã tối đa hay thiếu đùi gà.
+export function buy({ legs, gear }, id) {
+  const owned = cleanGear(gear), price = PRICES[owned[id]]
+  if (!price || legs < price) return null
+  return { legs: legs - price, gear: { ...owned, [id]: owned[id] + 1 } }
+}
+function outfit(p, gear) {
+  const { life, gun, rocket, magnet } = cleanGear(gear)
+  p.lives = Math.min(MAX_LIVES, p.lives + Math.max(0, life - 1))
+  Object.assign(p, { shield: 3 + life * .7, base: 1 + Math.floor((gun + 1) / 2), power: 1 + gun, rockets: 1 + rocket, pull: 80 + magnet * 35 })
+}
+
 const homeOf = (id, count) => ({ x: W * (id + 1) / (count + 1), y: H - 80 })
-export function createGame({ players = 1, mode = 'campaign', level = 'medium', seed = 1 } = {}) {
+export function createGame({ players = 1, mode = 'campaign', level = 'medium', seed = 1, gear = null } = {}) {
   const s = {
     mode, level, seed, t: 0, wave: 0, cleared: 0, phase: 'intro', clock: 0, waveTime: 0, id: 0, score: 0, kills: 0, chain: 0, best: 0, gifted: false, eggClock: 0,
     foes: [], queue: [], shots: [], eggs: [], drops: [], rings: [], events: [],
     ships: Array.from({ length: players }, (_, id) => ({ id, ...homeOf(id, players), lean: 0, lives: LEVELS[level].lives, weapon: 'ion', power: 1, legs: 0, rockets: 1, wait: 0, down: 0, safe: 3, alive: true, away: false, kills: 0 }))
   }
+  if (gear) for (const p of s.ships) outfit(p, gear)
   openWave(s)
   return s
 }
@@ -287,7 +311,7 @@ function moveShips(s, inputs, dt) {
     p.wait -= dt
     if (p.down > 0) {
       p.down = Math.max(0, p.down - dt)
-      if (!p.down) Object.assign(p, homeOf(p.id, s.ships.length), { safe: 3 })
+      if (!p.down) Object.assign(p, homeOf(p.id, s.ships.length), { safe: p.shield || 3 })
       continue
     }
     p.safe = Math.max(0, p.safe - dt)
@@ -346,7 +370,7 @@ function hurt(s, f, dmg, owner) {
 export function strike(s, p) {
   if (!p.alive || p.down || p.safe) return
   p.lives--
-  p.power = Math.max(1, p.power - 1)
+  p.power = Math.max(p.base || 1, p.power - 1)
   p.down = 1.1
   s.chain = 0
   s.events.push({ type: 'dead', x: p.x, y: p.y, id: p.id })
@@ -398,12 +422,17 @@ function fly(s, dt) {
   for (const d of s.drops) {
     if (d.kind === 'leg') {
       // Đùi gà rơi xuống đáy, nảy vài lần rồi mất. Tàu ở gần thì hút về.
-      const p = s.ships.find(p => p.alive && !p.down && !p.away && near(p, d, 80))
+      const p = s.ships.find(p => p.alive && !p.down && !p.away && near(p, d, p.pull || 80))
       if (p) { const a = Math.atan2(p.y - d.y, p.x - d.x); d.vx = Math.cos(a) * 380; d.vy = Math.sin(a) * 380 }
       else {
         d.vy = Math.min(300, d.vy + 330 * dt)
         if (d.y > FLOOR && d.vy > 0 && d.hops < 4) { d.hops++; d.y = FLOOR; d.vy *= -.62 }
       }
+    }
+    else {
+      // Chỉ tàu có nam châm mới hút được quà.
+      const p = s.ships.find(p => p.pull > 80 && p.alive && !p.down && !p.away && near(p, d, p.pull))
+      if (p) { const a = Math.atan2(p.y - d.y, p.x - d.x); d.x += Math.cos(a) * 200 * dt; d.y += Math.sin(a) * 200 * dt }
     }
     d.x = clamp(d.x + d.vx * dt, 10, W - 10); d.y += d.vy * dt
     if (d.y > H + 25) d.gone = true
@@ -421,6 +450,7 @@ function meet(s) {
       d.gone = true
       if (d.kind === 'leg') {
         earn(s, 10)
+        s.eaten = (s.eaten || 0) + 1
         const full = p.legs + 1 >= LEGS && p.rockets < MAX_ROCKETS
         if (full) { p.legs = 0; p.rockets++ } else p.legs = Math.min(LEGS - 1, p.legs + 1)
         s.events.push({ type: full ? 'ready' : 'leg', x: d.x, y: d.y })

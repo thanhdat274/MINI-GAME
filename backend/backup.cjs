@@ -21,6 +21,9 @@ async function snapshot(source,root){
   const file=path.join(dir,'players.sqlite')
   const db=new DatabaseSync(source,{readOnly:true})
   try{await backup(db,file)}finally{db.close()}
+  return seal(file)
+}
+async function seal(file){
   inspect(file)
   fs.writeFileSync(file+'.sha256',await digest(file),{flag:'wx'})
   return file
@@ -44,11 +47,11 @@ async function restore(file,dest){
   fs.rmdirSync(temp)
   return dest
 }
-module.exports={snapshot,verify,restore}
+module.exports={seal,snapshot,verify,restore}
 if(require.main===module){
   const [cmd,file,dest]=process.argv.slice(2)
   async function run(){
-    if(process.env.TURSO_DATABASE_URL||process.env.VERCEL)throw Error('Chỉ hỗ trợ SQLite cục bộ')
+    if(cmd==='backup'&&(process.env.TURSO_DATABASE_URL||process.env.VERCEL))throw Error('Chỉ hỗ trợ SQLite cục bộ')
     if(cmd==='backup')return snapshot(process.env.DB_PATH||path.resolve(__dirname,'../players.sqlite'),file||'backups')
     if(cmd==='verify'&&file)return verify(file)
     if(cmd==='restore'&&file)return restore(file,dest)

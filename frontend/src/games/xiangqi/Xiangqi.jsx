@@ -1,3 +1,4 @@
+import {botTurn} from '../botTurn.mjs'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { launch } from '../../returnPlay'
 import { finishGame, gameId } from '../../results'
@@ -19,14 +20,8 @@ const modeName = Object.fromEntries(MODES)
 
 // Máy nghĩ trong worker riêng để bàn cờ không bị khựng. Trả về hàm hủy.
 function think(game, level, done) {
-  const started = Date.now()
-  let timer
-  const finish = move => { timer = setTimeout(() => done(move), Math.max(0, 500 - (Date.now() - started))) }
-  const worker = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' })
-  worker.onmessage = ({ data }) => { worker.terminate(); finish(data) }
-  worker.onerror = () => { worker.terminate(); finish(chooseMove(game, { level: LEVELS[level].time ? 'medium' : level })) }
-  worker.postMessage({ game, options: { level } })
-  return () => { worker.terminate(); clearTimeout(timer) }
+  return botTurn(() => new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' }),
+    {game,options:{level}}, () => chooseMove(game, { level: LEVELS[level].time ? 'medium' : level }), done)
 }
 
 function load(key) {

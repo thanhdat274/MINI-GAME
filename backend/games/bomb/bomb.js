@@ -15,7 +15,8 @@ function clean(input, old) {
   const pick = (value, list, fallback) => list.includes(value) ? value : fallback
   return {
     theme: pick(s.theme, THEMES, old.theme), level: pick(s.level, LEVELS, old.level),
-    wins: pick(s.wins, [1, 2, 3], old.wins), bots: pick(s.bots, [0, 1, 2, 3], old.bots)
+    wins: pick(s.wins, [1, 2, 3], old.wins), bots: pick(s.bots, [0, 1, 2, 3], old.bots),
+    teams: pick(s.teams, [true, false], old.teams || false)
   }
 }
 
@@ -118,7 +119,7 @@ module.exports = function bomb(db, clock = Date.now) {
         const game = randomUUID()
         for (const player of room.slots) {
           if (won && room.roster.some(p => p.pid === player.pid))
-            result('bomb', game, player, won.pid === player.pid ? 1 : -1, room.slots.length > 1, now)
+            result('bomb', game, player, (room.settings.teams && room.roster.length === 4 ? room.roster[body.winner ^ 1].pid === player.pid : false) || won.pid === player.pid ? 1 : -1, room.slots.length > 1, now)
         }
         stop(room, won ? { name: won.name, hero: body.winner } : null)
       } else if (room.phase !== 'lobby') return fail('Trận đang diễn ra.')

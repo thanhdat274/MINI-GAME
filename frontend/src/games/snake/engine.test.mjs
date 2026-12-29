@@ -653,3 +653,64 @@ test('king bounty (+150), kill streak milestones, rank milestones, and food cap'
   assert.ok(events.some((e) => e.type === 'milestone' && e.kind === 'personal_best'), 'should emit personal_best milestone')
   assert.ok(engine.state.food.length <= 50, `food should be compacted to <= 50, got ${engine.state.food.length}`)
 })
+
+test('đấu đội: chia đều hai đội, đồng đội không hạ nhau, điểm đội khớp', () => {
+  const engine = createSnakeEngine({ mode: 'team', botCount: 11, difficulty: 'hard', rng: makeSeededRng(5) })
+  const { state } = engine
+  assert.equal(state.snakes.filter((s) => s.team === 'blue').length, 6)
+  assert.equal(state.snakes.filter((s) => s.team === 'red').length, 6)
+  let over = null
+  let teamKill = false
+  for (let i = 0; i < 180 * 25 && state.status === 'playing'; i++) {
+    const teams = new Map(state.snakes.map((s) => [s.id, s.team]))
+    engine.step(0.05)
+    for (const ev of engine.drainEvents()) {
+      if (ev.type === 'kill' && teams.get(ev.killerId) === teams.get(ev.victimId)) teamKill = true
+      if (ev.type === 'gameover') over = ev
+    }
+  }
+  assert.equal(teamKill, false)
+  assert.ok(over)
+  assert.equal(state.snakes.some((s) => s.isPlayer), true)
+  const { blue, red } = state.teams
+  assert.equal(over.winner.team, blue === red ? null : blue > red ? 'blue' : 'red')
+  assert.ok(blue + red > 0)
+})
+
+test('giữ vương miện: nhặt được thì tính giờ, chết thì rơi và hồi sinh giữ điểm', () => {
+  const engine = createSnakeEngine({ mode: 'crown', botCount: 0, rng: makeSeededRng(3) })
+  const { state } = engine
+  let me = engine.getPlayer()
+  Object.assign(me, { x: 0, y: 0 })
+  engine.step(0.05)
+  assert.equal(state.crown.holder, me.id)
+  assert.equal(state.kingId, me.id)
+  assert.ok(me.crownTime > 0)
+  me.score = 120
+  me.crownTime = 10
+  Object.assign(me, { x: state.arenaRadius - 2, y: 0, angle: 0, targetAngle: 0 })
+  engine.step(0.05)
+  assert.equal(me.alive, false)
+  assert.equal(state.crown.holder, null)
+  assert.ok(Math.hypot(state.crown.x, state.crown.y) < state.arenaRadius - 200)
+  for (let i = 0; i < 70; i++) engine.step(0.05)
+  me = engine.getPlayer()
+  assert.equal(me.alive, true)
+  assert.ok(me.score >= 120 && me.crownTime >= 10)
+  Object.assign(me, { x: state.crown.x, y: state.crown.y, crownTime: 44.99 })
+  engine.step(0.05)
+  assert.equal(state.status, 'gameover')
+  assert.equal(state.winner.id, me.id)
+})
+
+test('rắn máy tự nhặt và tranh vương miện, trận luôn kết thúc', () => {
+  const engine = createSnakeEngine({ mode: 'crown', botCount: 12, difficulty: 'hard', rng: makeSeededRng(9) })
+  let takes = 0
+  for (let i = 0; i < 181 * 20 && engine.state.status === 'playing'; i++) {
+    engine.step(0.05)
+    takes += engine.drainEvents().filter((ev) => ev.type === 'crown_take').length
+  }
+  assert.equal(engine.state.status, 'gameover')
+  assert.ok(takes >= 1)
+  assert.equal(createSnakeEngine({ mode: 'crown', online: true }).state.mode, 'endless')
+})

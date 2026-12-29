@@ -258,3 +258,13 @@ body:has(.ship-players) header{display:none}
   .ship-clock{padding:5px 6px;font-size:13px}
   .ship-skills{padding:9px}
 }
+
+/* Màn hình bắt đầu */
+.ship.ship-entry-bar{padding-bottom:0}
+.ship-bar .mode-switch,.ship-setup-col .mode-switch{margin:0;justify-self:start}
+.ship.ship-entry-rules,.ship.ship-entry-me{display:block;width:auto;margin:0 0 14px;padding:0;text-align:left}
+.ship-entry-rules summary{padding:12px 0;font-weight:700;cursor:pointer}
+.entry-choices .ship-stage-grid{--columns:5}
+.game-entry .entry-choices>.ship-stage-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.entry-choices .ship-stage-grid small{white-space:nowrap}
+.game-entry .ship-stage-note{margin-top:10px}

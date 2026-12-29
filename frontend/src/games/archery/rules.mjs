@@ -17,6 +17,26 @@ export const LEVELS = [
   { id: 'medium', name: 'Vừa', spread: 0.17 },
   { id: 'hard', name: 'Khó', spread: 0.1 }
 ]
+// Sự nghiệp: đi từ sân làng tới Olympic, thắng chặng trước mới mở chặng sau. spread là độ tản của đối thủ.
+export const CAREER = [
+  { id: 'san-lang', place: 'Sân làng', icon: '👦', foe: 'Tí', range: 'r18', rule: 'total', spread: 0.42, note: 'Tí mới tập bắn tuần trước.' },
+  { id: 'hoi-lang', place: 'Hội làng', icon: '👵', foe: 'Bà Năm', range: 'r18', rule: 'set', spread: 0.34, note: 'Bà Năm bắn hội mười năm rồi.' },
+  { id: 'bai-san', place: 'Bãi săn', icon: '🧔', foe: 'Bác thợ săn', range: 'move', rule: 'total', spread: 0.33, note: 'Bia chạy qua lại, nhớ bắn đón.' },
+  { id: 'huyen', place: 'Giải huyện', icon: '👩', foe: 'Chị Hoa', range: 'r50', rule: 'set', spread: 0.28, note: 'Lần đầu ra sân có gió.' },
+  { id: 'tinh', place: 'Giải tỉnh', icon: '👨‍🏫', foe: 'Thầy Minh', range: 'r50', rule: 'total', spread: 0.24, note: 'Thầy bắn đều, đừng để hụt mũi nào.' },
+  { id: 'dem-hoi', place: 'Đêm hội bia chạy', icon: '🤹', foe: 'Anh xiếc', range: 'move', rule: 'set', spread: 0.21, note: 'Anh xiếc quen bắn đồ vật đang bay.' },
+  { id: 'quoc-gia', place: 'Giải quốc gia', icon: '🥇', foe: 'Nhà vô địch Lan', range: 'r70', rule: 'set', spread: 0.19, note: 'Bia 70 m, gió mạnh.' },
+  { id: 'sea-games', place: 'SEA Games', icon: '🐘', foe: 'Somchai', range: 'r50', rule: 'set', spread: 0.15, note: 'Đối thủ gần như không bắn hụt.' },
+  { id: 'the-gioi', place: 'Cúp thế giới', icon: '🦅', foe: 'Eagle Kim', range: 'r70', rule: 'total', spread: 0.13, note: 'Một mũi lệch gió là đủ thua.' },
+  { id: 'olympic', place: 'Chung kết Olympic', icon: '🏅', foe: 'Huyền thoại Seo', range: 'r70', rule: 'set', spread: 0.1, note: 'Trận cuối, tranh huy chương vàng!' }
+]
+// Thắng được 1 sao, trung bình mỗi mũi từ 8 điểm được 2 sao, từ 9 điểm được 3 sao.
+export function careerStars(match) {
+  if (!match.done || match.winner !== 0) return 0
+  const hits = match.ends.filter(end => !end.off).flatMap(end => end.hits[0])
+  const average = sum(hits) / hits.length
+  return average >= 9 ? 3 : average >= 8 ? 2 : 1
+}
 export const ARROWS = 3        // Mũi mỗi hiệp.
 export const ENDS = 5          // Số hiệp trước khi bắn phân định.
 export const SECONDS = 20      // Giờ cho một mũi.
@@ -145,8 +165,9 @@ export function shoot(match, shot) {
 }
 
 const bell = random => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random())
+// level là mức độ khó, hoặc độ tản của đối thủ trong Sự nghiệp.
 export function botShot(match, level, random = Math.random) {
-  const { spread } = LEVELS.find(l => l.id === level), { drift, flight, move } = rangeOf(match.range)
+  const spread = typeof level === 'number' ? level : LEVELS.find(l => l.id === level).spread, { drift, flight, move } = rangeOf(match.range)
   const t = random() * (move?.period || 1), limit = v => Math.max(-REACH, Math.min(REACH, v))
   return { x: limit(targetAt(match.range, t + flight) - windOf(match) * drift + bell(random) * spread), y: limit(bell(random) * spread), power: 1, t }
 }

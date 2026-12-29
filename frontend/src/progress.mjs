@@ -26,8 +26,8 @@ export const GAMES = {
   archery: { name: 'Bắn cung', icon: '🏹', path: 'ban-cung' },
   chain: { name: 'Nối từ', icon: '💬', path: 'noi-tu' },
   ship: { name: 'Bắn tàu', icon: '🚢', path: 'ban-tau' },
-  ludo: { name: 'Cờ cá ngựa', icon: '🐴', path: 'ca-ngua-2d' },
-  chess: { name: 'Cờ vua', icon: '♞', path: 'co-vua-2d' },
+  ludo: { name: 'Cờ cá ngựa', icon: '🐴', path: 'ca-ngua' },
+  chess: { name: 'Cờ vua', icon: '♞', path: 'co-vua' },
   xiangqi: { name: 'Cờ tướng', icon: '🐘', path: 'co-tuong' },
   sudoku: { name: 'Sudoku', icon: '🔢', path: 'sudoku' },
   snake: { name: 'Rắn săn mồi', icon: '🐍', path: 'ran-san-moi' },
@@ -50,7 +50,7 @@ const missions = [
   { key: 'board', label: 'Chơi 1 trò cờ hoặc bài (UNO, Caro, Cờ vua, Cờ tướng, Cá ngựa, Bắn tàu)', goal: 1, value: count(r => ['prism', 'caro', 'chess', 'xiangqi', 'ludo', 'ship'].includes(r.src)) },
   { key: 'folk', label: 'Chơi 1 trò dân gian (Kéo co, Bắn bi, Ô ăn quan)', goal: 1, value: count(r => ['tug', 'marbles', 'mandarin'].includes(r.src)) },
   { key: 'word', label: 'Chơi 1 trò chữ (Đoán từ, Đuổi hình, Nối từ)', goal: 1, value: count(r => ['guess', 'rebus', 'chain'].includes(r.src)) },
-  { key: 'action', label: 'Chơi 1 trò hành động (Đặt bom, Rắn săn mồi, Bắn cung)', goal: 1, value: count(r => ['bomb', 'snake', 'archery'].includes(r.src)) }
+  { key: 'action', label: 'Chơi 1 trò hành động (Đặt bom, Rắn săn mồi, Bắn gà, Bắn cung)', goal: 1, value: count(r => ['bomb', 'snake', 'chicken', 'archery'].includes(r.src)) }
 ]
 const daily = { key: 'daily', label: 'Làm 1 thử thách mỗi ngày', goal: 1, value: count(r => r.src === 'daily') }
 // Thử thách luôn có mặt, hai nhiệm vụ còn lại đổi theo ngày.
@@ -93,8 +93,11 @@ export const DAILY = {
   xiangqi: { name: 'Cờ thế Cờ tướng', icon: '🐘', about: 'Đỏ đi trước chiếu bí trong 1 nước. Đi sai là hết lượt.' },
   memory: { name: 'Lật ảnh 8 cặp', icon: '🃏', about: 'Cùng một bàn cho mọi người. Càng ít lượt càng cao hạng.' },
   words: { name: 'Nối từ 90 giây', icon: '💬', about: 'Cùng một từ mở đầu. Nối được càng nhiều càng tốt.' },
-  rebus: { name: 'Đuổi hình 5 câu', icon: '🖼️', about: 'Cùng năm hình cho mọi người. Đoán đúng ngay lần đầu được nhiều điểm nhất.' }
+  rebus: { name: 'Đuổi hình 5 câu', icon: '🖼️', about: 'Cùng năm hình cho mọi người. Đoán đúng ngay lần đầu được nhiều điểm nhất.' },
+  mines: { name: 'Dò mìn chung', icon: '💣', about: 'Cùng một bàn 9×12, 18 mìn, không cần đoán. Trúng mìn là hết lượt.' },
+  sudoku: { name: 'Sudoku mỗi ngày', icon: '🔢', about: 'Cùng một đề cho mọi người, ai giải nhanh hơn thì xếp trên.' }
 }
+export const DAILY_MINES = { cols: 9, rows: 12, mines: 18 }
 export const WORD_SECONDS = 90
 export const PARTY_GAMES = ['caro', 'mandarin', 'marbles', 'chess', 'xiangqi', 'ship', 'ludo', 'chain', 'tug', 'rebus', 'bomb', 'prism', 'archery']
 export const PARTY_PRESETS = [
@@ -183,5 +186,7 @@ export function scoreText(kind, { score, seconds }) {
   if (kind === 'mate' || kind === 'xiangqi') return score ? 'Giải đúng · ' + time : 'Chưa giải được'
   if (kind === 'memory') return `${-score} lượt · ${time}`
   if (kind === 'rebus') return `${score}/50 điểm · ${time}`
+  if (kind === 'mines') return score === 90 ? 'Dò sạch · ' + time : `Mở ${score}/90 ô`
+  if (kind === 'sudoku') return 'Giải xong · ' + time
   return score + ' từ'
 }

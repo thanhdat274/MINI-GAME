@@ -6,7 +6,7 @@ import StartScreen, { Choices } from '../../StartScreen'
 import useGameSounds from '../../useGameSounds'
 import { Arena, PullButton, files, teams, tones, track, useFit, words } from './parts'
 import Online, { hasSeat, inviteCode } from './Room'
-import { LIMIT, advance, fresh, levels, nextRound, press } from './rules.mjs'
+import { CHARGE, LIMIT, LIVES, advance, burst, cupNext, foes, fresh, kindAt, levels, nextRound, press, release } from './rules.mjs'
 import './tug.css'
 
 export default function Tug({ player }) {
@@ -25,6 +25,16 @@ export default function Tug({ player }) {
   const frozen = useRef(0)    // Thời gian trong hiệp lúc tạm dừng.
   const area = useRef(null)
   const running = playing && !paused && game.status === 'play'
+  const [special, setSpecial] = useState(true)
+  const cupKey = JSON.stringify(['tug-cup', player.type, player.name])
+  const [cup, setCup] = useState(() => {
+    try {
+      const c = JSON.parse(read(cupKey))
+      if (Number.isInteger(c.step) && c.step >= 0 && c.step < foes.length && c.lost >= 0 && c.lost < LIVES) return c
+    } catch { /* Chưa có giải đang đá dở. */ }
+    return { step: 0, lost: 0 }
+  })
+  const inCup = String(game.level).startsWith('cup')
   const key = id => JSON.stringify(['tug-v1', player.type, player.name, id])
   const wonOf = id => Number(read(key(id))) || 0
 
@@ -37,7 +47,11 @@ export default function Tug({ player }) {
     const good = next.winner !== null && (next.mode === 'local' || next.winner === 0)
     if (next.status === 'over') {
       finishGame('tug', next.winner === null ? 0 : next.winner === 0 ? 1 : -1)
-      if (next.mode === 'bot' && good) save(key(next.level), String(wonOf(next.level) + 1))
+      if (String(next.level).startsWith('cup')) {
+        const now = cupNext(cup, good)
+        setCup(now)
+        save(cupKey, now.step === foes.length || now.lost >= LIVES ? '' : JSON.stringify(now))
+      } else if (next.mode === 'bot' && good) save(key(next.level), String(wonOf(next.level) + 1))
       sound.play(good ? 'win' : 'miss')
     } else sound.play(good ? 'match' : 'miss')
   }
@@ -49,10 +63,18 @@ export default function Tug({ player }) {
     setLeft(LIMIT / 1000)
     origin.current = performance.now()
   }
+  const seed = () => 1 + Math.floor(Math.random() * 1e6)
+  // Vô địch hoặc bị loại rồi thì bắt đầu giải mới.
+  function cupMatch() {
+    const over = cup.step >= foes.length || cup.lost >= LIVES
+    if (over) setCup({ step: 0, lost: 0 })
+    return fresh('bot', foes[over ? 0 : cup.step].id, seed())
+  }
+  const again = () => inCup ? cupMatch() : fresh(game.mode, game.level, game.special && seed())
   function start() {
     sound.prepare()
     if (mode === 'online') return setOnline(true)
-    begin(fresh(mode, level))
+    begin(mode === 'cup' ? cupMatch() : fresh(mode, level, special ? seed() : 0))
     setPlaying(true)
   }
   function pause() {
@@ -78,14 +100,28 @@ export default function Tug({ player }) {
   }
   function restart() {
     pause()
-    if (window.confirm('Bỏ trận đang chơi và bắt đầu trận mới?')) begin(fresh(game.mode, game.level))
+    if (window.confirm('Bỏ trận đang chơi và bắt đầu trận mới?')) begin(again())
   }
   function pull(team, at) {
     if (!running) return
     const next = press(live.current, team, at - origin.current)
     if (next === live.current) return
     update(next)
+    sound.play(tones[next.hits[team][0]] || 'flip')
+  }
+  function letGo(team, at) {
+    if (!running) return
+    const next = release(live.current, team, at - origin.current)
+    if (next === live.current) return
+    update(next)
     sound.play(tones[next.hits[team][0]])
+  }
+  function boost(team) {
+    if (!running) return
+    const next = burst(live.current, team)
+    if (next === live.current) return
+    update(next)
+    sound.play('match')
   }
 
   useFit(playing)
@@ -110,42 +146,63 @@ export default function Tug({ player }) {
   useEffect(() => {
     if (!running) return
     const codes = game.mode === 'bot' ? { Space: 0 } : { KeyA: 0, KeyL: 1 }
+    const boosts = game.mode === 'bot' ? { KeyB: 0 } : { KeyS: 0, KeyK: 1 }
+    function up(event) { if (event.code in codes) letGo(codes[event.code], event.timeStamp) }
     function down(event) {
+      if (event.code in boosts && !event.repeat && !event.ctrlKey && !event.metaKey && !document.querySelector('dialog[open]')) return boost(boosts[event.code])
       if (document.querySelector('dialog[open]') || !(event.code in codes) || event.ctrlKey || event.metaKey || event.altKey) return
       event.preventDefault()
       if (!event.repeat) pull(codes[event.code], event.timeStamp)
     }
     const hide = () => { if (document.hidden) pause() }
     window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
     document.addEventListener('visibilitychange', hide)
     return () => {
       window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
       document.removeEventListener('visibilitychange', hide)
     }
   }, [running, game.mode, sound.enabled])
 
   if (online) return <Online sound={sound} back={() => { setMode('online'); setOnline(false); window.scrollTo(0, 0) }}/>
   if (!playing) return <StartScreen path="keo-co" start={start}>
-    <Choices title="Chế độ" value={mode} onChange={setMode} options={[
-      ['bot', '🤖 Đấu máy', 'Bạn và 2 đồng đội'], ['local', '👥 Cùng máy', 'Hai người, 1 đấu 1'],
+    <Choices title="Chế độ" value={mode} onChange={setMode} columns={2} options={[
+      ['bot', '🤖 Đấu máy', 'Bạn và 2 đồng đội'], ['cup', '🏆 Giải làng', 'Vượt qua ' + foes.length + ' đội'], ['local', '👥 Cùng máy', 'Hai người, 1 đấu 1'],
       ['online', '🌐 Chơi online', '2–8 người, chia hai đội']]}/>
     {mode === 'bot' && <>
       <Choices title="Độ khó" value={level} onChange={setLevel} options={levels.map(l => [l.id, l.name, l.note])}/>
       <p className="entry-note">🏆 Số trận thắng mức {levels.find(l => l.id === level).name}: {wonOf(level)}</p>
     </>}
+    {mode === 'cup' && <>
+      <ol className="tug-cup">{foes.map((f, i) => <li key={f.id} className={i === cup.step % foes.length ? 'now' : ''}>
+        <b>{i < cup.step ? '✓ ' : ''}{f.name}</b><span>{f.note}</span></li>)}</ol>
+      <p className="entry-note">Được thua {LIVES - 1} trận, thua trận thứ {LIVES} là dừng giải.{cup.lost && cup.lost < LIVES ? ' Bạn đã thua ' + cup.lost + '.' : ''}</p>
+    </>}
+    {(mode === 'bot' || mode === 'local') && <Choices title="Kiểu nhịp" value={special} onChange={setSpecial} options={[
+      [true, 'Đủ kiểu', 'Nhịp giữ, nhịp đôi, Bung sức'], [false, 'Nhịp thường', 'Chỉ bấm một lần']]}/>}
   </StartScreen>
 
   const bot = game.mode === 'bot'
   const { status, winner, wins, rope, streak, cheer } = game
-  const sideName = team => bot ? (team ? 'Đội máy' : 'Đội bạn') : 'Đội ' + teams[team]
+  const foe = foes.find(f => f.id === game.level)?.name
+  const sideName = team => bot ? (team ? inCup ? foe : 'Đội máy' : 'Đội bạn') : 'Đội ' + teams[team]
   const shown = (team, i) => game.hits[team][i] || game.last[team][i]
-  const title = winner === null ? 'Hiệp này hòa' : bot ? (winner ? 'Đội máy' : 'Đội bạn') + (status === 'over' ? ' thắng trận!' : ' thắng hiệp!')
+  const title = winner === null ? 'Hiệp này hòa' : bot ? sideName(winner) + (status === 'over' ? ' thắng trận!' : ' thắng hiệp!')
     : 'Đội ' + teams[winner] + (status === 'over' ? ' thắng trận!' : ' thắng hiệp!')
   const button = team => {
     const hit = shown(team, 0)
-    return <PullButton key={team} team={team} disabled={!running} label={bot ? 'Kéo' : 'Đội ' + teams[team] + ' kéo'} pull={at => pull(team, at)}
+    const kind = kindAt(game, game.beat), next = kindAt(game, game.beat + 1), full = game.charge[team] >= CHARGE
+    return <div key={team} className="tug-side"><PullButton team={team} kind={kind} held={game.half[team] !== null && !game.hits[team][0]}
+      release={game.special ? at => letGo(team, at) : undefined} disabled={!running} label={bot ? 'Kéo' : 'Đội ' + teams[team] + ' kéo'} pull={at => pull(team, at)}
       hint={bot ? 'Phím cách' : 'Phím ' + (team ? 'L' : 'A')} hit={hit}
       word={ready && running ? 'Chuẩn bị…' : hit ? words[hit] + (streak[team] > 1 ? ' ×' + streak[team] : '') : 'Bấm khi vòng chạm nút'}/>
+      {Boolean(game.special) && <>
+        <p className="tug-next">{kind === 'hold' ? 'Bấm giữ rồi thả ngay' : kind === 'double' ? 'Bấm nhanh hai lần' : next !== 'tap' ? 'Kế tiếp: ' + (next === 'hold' ? 'GIỮ' : '2 LẦN') : ''}</p>
+        <button type="button" className="tug-burst" disabled={!running || !full} onClick={() => boost(team)}>
+          <i aria-hidden="true" style={{ transform: `scaleX(${game.burst[team] ? 1 : game.charge[team] / CHARGE})` }}/>
+          <span>{game.burst[team] ? '🔥 Đang bung sức!' : '🔥 Bung sức' + (full ? ' · ' + (bot ? 'B' : team ? 'K' : 'S') : ' ' + game.charge[team] + '/' + CHARGE)}</span></button>
+      </>}</div>
   }
 
   return <main className="tug">
@@ -165,8 +222,9 @@ export default function Tug({ player }) {
       {(paused || status !== 'play') && <div className="tug-end" role="alert">
         <h2>{paused ? 'Đang tạm dừng' : title}</h2>
         {!paused && <p>Tỉ số {wins[0]} – {wins[1]}</p>}
-        <button onClick={paused ? resume : () => begin(status === 'over' ? fresh(game.mode, game.level) : nextRound(game))}>
-          {paused ? '▶ Tiếp tục' : status === 'over' ? 'Chơi lại' : 'Hiệp ' + (game.round + 1) + ' →'}</button>
+        {!paused && inCup && status === 'over' && <p>{cup.step >= foes.length ? '🏆 Vô địch giải làng!' : cup.lost >= LIVES ? 'Bạn dừng bước ở giải này.' : 'Trận tới: ' + foes[cup.step].name}</p>}
+        <button onClick={paused ? resume : () => begin(status === 'over' ? again() : nextRound(game))}>
+          {paused ? '▶ Tiếp tục' : status === 'over' ? inCup ? cup.step >= foes.length || cup.lost >= LIVES ? 'Giải mới' : 'Vào trận' : 'Chơi lại' : 'Hiệp ' + (game.round + 1) + ' →'}</button>
       </div>}
     </div>
     <div className={'tug-pad' + (bot ? '' : ' tug-two')} ref={area}>{bot ? button(0) : [button(0), button(1)]}</div>

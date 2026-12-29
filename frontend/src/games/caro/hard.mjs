@@ -4,23 +4,35 @@ const width = 15, WIN = 1e8
 const worth = [0,1,12,110,900,0] // Giá trị một dải 5 ô theo số quân, khi chỉ một bên có quân.
 const gain = [1,8,60,500,50000]  // Điểm xếp thứ tự khi thêm một quân vào dải đó.
 const windows = [], through = Array.from({length:width*width},()=>[])
+const beside = Array.from({length:width*width},()=>[]) // Các dải nhận ô này làm ô chặn đầu.
 for (let y=0;y<width;y++) for (let x=0;x<width;x++) for (const [dx,dy] of [[1,0],[0,1],[1,1],[-1,1]]) {
   const endX = x+dx*4, endY = y+dy*4
   if (endX<0 || endX>=width || endY>=width) continue
   const cells = Array.from({length:5},(_,n)=>(y+dy*n)*width+x+dx*n)
   for (const cell of cells) through[cell].push(windows.length)
+  for (const step of [-1,5]) {
+    const cx = x+dx*step, cy = y+dy*step
+    if (cx>=0 && cx<width && cy>=0 && cy<width) beside[cy*width+cx].push(windows.length)
+  }
   windows.push(cells)
 }
 
-// Bên 0 là máy (O), bên 1 là người (X).
-export function hardMove(marks, random) {
+// Bên 0 là máy (O), bên 1 là người (X). `block` là luật chặn hai đầu.
+export const hardMove = (marks, random, block) => think(marks,random,block)
+// Bên O đang tới lượt có chuỗi bốn quân ép thắng không.
+export const forcedWin = (marks, block) => think(marks,null,block)
+
+function think(marks, random, shutRule) {
   const board = Int8Array.from(marks,mark=>mark==='O' ? 0 : mark==='X' ? 1 : -1)
   const counts = [new Int8Array(windows.length),new Int8Array(windows.length)]
+  const ends = [new Int8Array(windows.length),new Int8Array(windows.length)]
+  // Dải này còn thành 5 thắng được cho `side` không.
+  const alive = (w,side) => !counts[1-side][w] && !(shutRule && ends[1-side][w]===2)
   const total = [0,0], fours = [0,0]
   let budget = 0
 
   function tally(w,sign) {
-    for (let side=0;side<2;side++) if (!counts[1-side][w]) {
+    for (let side=0;side<2;side++) if (alive(w,side)) {
       total[side] += sign*worth[counts[side][w]]
       if (counts[side][w]===4) fours[side] += sign
     }
@@ -32,6 +44,11 @@ export function hardMove(marks, random) {
       counts[side][w] += step
       tally(w,1)
     }
+    if (shutRule) for (const w of beside[cell]) {
+      tally(w,-1)
+      ends[side][w] += step
+      tally(w,1)
+    }
   }
   const put = (cell,side) => change(cell,side,1), undo = (cell,side) => change(cell,side,-1)
 
@@ -39,7 +56,7 @@ export function hardMove(marks, random) {
   function fives(side) {
     const found = []
     if (!fours[side]) return found
-    for (let w=0;w<windows.length && found.length<2;w++) if (counts[side][w]===4 && !counts[1-side][w]) {
+    for (let w=0;w<windows.length && found.length<2;w++) if (counts[side][w]===4 && alive(w,side)) {
       const cell = windows[w].find(c=>board[c]<0)
       if (!found.includes(cell)) found.push(cell)
     }
@@ -54,7 +71,7 @@ export function hardMove(marks, random) {
     const danger = fives(1-side)
     if (danger.length>1) return -1
     const tried = new Set()
-    for (let w=0;w<windows.length;w++) if (counts[side][w]===3 && !counts[1-side][w])
+    for (let w=0;w<windows.length;w++) if (counts[side][w]===3 && alive(w,side))
       for (const cell of windows[w]) if (board[cell]<0 && (!danger.length || cell===danger[0])) tried.add(cell)
     for (const cell of tried) {
       if (--budget<0) return -1
@@ -78,8 +95,8 @@ export function hardMove(marks, random) {
       let score = 0
       for (const w of through[cell]) {
         const own = counts[side][w], other = counts[1-side][w]
-        if (!other) score += gain[own]*5
-        if (!own && other) score += gain[other]*4
+        if (alive(w,side)) score += gain[own]*5
+        if (other && alive(w,1-side)) score += gain[other]*4
       }
       list.push({cell,score})
     }
@@ -107,6 +124,7 @@ export function hardMove(marks, random) {
   }
 
   marks.forEach((mark,cell)=>{ if (mark) { board[cell] = -1; put(cell,mark==='O' ? 0 : 1) } })
+  if (!random) { budget = 1500; return force(0,10)>=0 }
   const win = fives(0)
   if (win.length) return win[0]
   const block = fives(1)

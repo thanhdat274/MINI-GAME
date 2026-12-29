@@ -5,6 +5,9 @@
     "node": "24.x"
   },
   "scripts": {
+    "restore:turso": "node backend/turso-restore.cjs",
+    "backup:turso": "node backend/turso-backup.cjs",
+    "load:disk": "node load.local.cjs --disk",
     "backup": "node --env-file-if-exists=.env backend/backup.cjs backup",
     "restore": "node --env-file-if-exists=.env backend/backup.cjs restore",
     "verify": "node backend/backup.cjs verify",

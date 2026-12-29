@@ -64,8 +64,19 @@ export function useControls({ solo, ship, idle, pause, away }) {
     // Mỗi lần bấm tên lửa chỉ dùng cho một nhịp.
     read() {
       return seats.current.map(seat => {
-        const on = name => [...seat.held].some(code => KEYS[code][1] === name)
-        const key = { x: on('right') - on('left'), y: on('down') - on('up'), to: seat.to, fire: on('fire') || seat.press, rocket: seat.rocket }
+        const key = { x: 0, y: 0, to: seat.to, fire: seat.press, rocket: seat.rocket }
+        let left=false, right=false, up=false, down=false
+        for (const code of seat.held) {
+          switch (KEYS[code][1]) {
+            case 'left': left=true; break
+            case 'right': right=true; break
+            case 'up': up=true; break
+            case 'down': down=true; break
+            case 'fire': key.fire=true; break
+          }
+        }
+        key.x = right-left
+        key.y = down-up
         seat.rocket = false
         return key
       })
@@ -103,14 +114,14 @@ export function useControls({ solo, ship, idle, pause, away }) {
           seats.current[finger.id].to = to
         } else if (e.pointerType === 'mouse' && now.current.solo && !now.current.idle()) seats.current[0].to = at
       },
-      onPointerUp: lift, onPointerCancel: lift,
+      onPointerUp: lift, onPointerCancel: lift, onLostPointerCapture: lift,
       onContextMenu: e => e.preventDefault()
     }
   }).current
   function lift(e) {
     const finger = fingers.current.get(e.pointerId)
     if (finger) { fingers.current.delete(e.pointerId); Object.assign(seats.current[finger.id], { to: null, press: false }) }
-    else if (e.pointerType === 'mouse' && !e.button) seats.current[0].press = false
+    else if (e.pointerType === 'mouse' && (e.type !== 'pointerup' || !e.button)) seats.current[0].press = false
   }
 }
 

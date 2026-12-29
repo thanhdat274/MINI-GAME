@@ -1,4 +1,4 @@
-import { launch } from '../../returnPlay'
+import { launch, saveView, viewOf } from '../../returnPlay'
 import { finishGame } from '../../results'
 import React, { useState, useEffect, useMemo } from 'react'
 import { read, save } from '../../storage'
@@ -42,13 +42,14 @@ function defaultSlots(playerName) {
   }))
 }
 
-export default function Ludo({ player, initialMode = '2d' }) {
+export default function Ludo({ player }) {
   const keys = useMemo(() => {
     const key = part => JSON.stringify(['ludo', part, player.type, player.name])
     return { setup: key('setup'), match: key('match'), record: key('record') }
   }, [player.type, player.name])
 
-  const [viewMode, setViewMode] = useState(initialMode)
+  const [viewMode, showView] = useState(() => viewOf(player, 'ca-ngua'))
+  const setViewMode = view => { showView(view); saveView(player, 'ca-ngua', view) }
   const [invite, setInvite] = useState(inviteCode)
   const [online, setOnline] = useState(() => Boolean(invite || (!launch('tiep') && storedSeat(player))))
   const [prefs] = useState(() => readJson(keys.setup, {}))
@@ -108,6 +109,7 @@ export default function Ludo({ player, initialMode = '2d' }) {
   }
 
   const openSetup = () => {
+    if (state.phase !== 'over' && !window.confirm('Dừng ván này để đổi chế độ? Ván được lưu, bạn chơi tiếp lúc nào cũng được.')) return
     setSaved(state.phase === 'over' ? null : state)
     play.stop()
     setState(null)
@@ -178,12 +180,12 @@ export default function Ludo({ player, initialMode = '2d' }) {
         <button type="button" className="ludo-reset-btn" aria-pressed={fast} onClick={() => setFast(!fast)}>
           {fast ? '⏩ Nhanh' : '▶ Thường'}
         </button>
-        <button type="button" className="ludo-reset-btn" onClick={openSetup}>⚙ Cài đặt</button>
+        <button type="button" className="mode-switch" onClick={openSetup}>⚙ Đổi chế độ</button>
       </>}
       result={state.phase === 'over' && (
         <Result state={state}>
           <button type="button" className="ludo-start-btn" onClick={startMatch}>Chơi lại</button>
-          <button type="button" className="ludo-reset-btn" onClick={openSetup}>Đổi thiết lập</button>
+          <button type="button" className="ludo-reset-btn" onClick={openSetup}>⚙ Đổi chế độ</button>
         </Result>
       )}
     />

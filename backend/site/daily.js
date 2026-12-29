@@ -4,9 +4,11 @@ const { readFileSync } = require('node:fs')
 const { createGame, current, legalMoves, play, result } = require('../../frontend/src/games/chess/rules.mjs')
 const xq = require('../../frontend/src/games/xiangqi/rules.mjs')
 const { check, dictionary, options, starters, tail } = require('../../frontend/src/games/words/rules.mjs')
-const { DAILY, WORD_SECONDS, dayOf } = require('../../frontend/src/progress.mjs')
+const { DAILY, DAILY_MINES, WORD_SECONDS, dayOf } = require('../../frontend/src/progress.mjs')
 const guess = require('../../frontend/src/games/guess/rules.mjs')
 const rebus = require('../../frontend/src/games/rebus/rules.mjs')
+const mines = require('../../frontend/src/games/mines/game.mjs')
+const sudoku = require('../../frontend/src/games/sudoku/engine.js')
 const plays = require('./plays')
 const who = require('../core/who')
 const mates = require('./daily-mates.json')
@@ -167,6 +169,47 @@ module.exports = function daily(db, clock = Date.now) {
         return state.log.length === state.queue.length ? { score: state.log.reduce((a, b) => a + b, 0) } : {}
       },
       star: score => score > 0
+    },
+    mines: {
+      // Ô giữa mở sẵn, cả bàn suy luận ra được. Chỉ gửi vị trí mìn khi đã xong lượt.
+      begin(day) {
+        const roll = rolls('mines' + day)
+        const game = mines.move(mines.fresh(DAILY_MINES, true), 58, false, 0, () => roll(2 ** 32) / 2 ** 32)
+        const pick = key => game.cells.flatMap((c, i) => c[key] ? [i] : [])
+        return { mines: pick('mine'), open: pick('open') }
+      },
+      cells({ mines: buried, open }) {
+        const cells = Array.from({ length: DAILY_MINES.cols * DAILY_MINES.rows }, () => ({ count: 0 }))
+        for (const i of buried) { cells[i].mine = true; for (const j of mines.around(DAILY_MINES, i)) cells[j].count++ }
+        for (const i of open) cells[i].open = true
+        return cells
+      },
+      view(day, state, over) {
+        const cells = kinds.mines.cells(state)
+        return { open: Object.fromEntries(state.open.map(i => [i, cells[i].count])), hit: state.hit ?? null, mines: over ? state.mines : null }
+      },
+      act(day, state, { open }) {
+        const cells = kinds.mines.cells(state)
+        if (!Array.isArray(open) || !open.length || open.length > 8 || !open.every(i => Number.isInteger(i) && cells[i])) return { error: 'Ô không hợp lệ.' }
+        let game = { level: DAILY_MINES, status: 'playing', cells }
+        for (const i of open) if (!game.cells[i].open) game = mines.move(game, i, false, 0)
+        state.open = game.cells.flatMap((c, i) => c.open ? [i] : [])
+        if (game.status === 'lost') state.hit = open.find(i => game.cells[i].hit)
+        return game.status === 'playing' ? {} : { score: state.open.length }
+      },
+      star: score => score === DAILY_MINES.cols * DAILY_MINES.rows - DAILY_MINES.mines
+    },
+    sudoku: {
+      begin(day) {
+        const roll = rolls('sudoku' + day), { puzzle, solution } = sudoku.generatePuzzle('medium', () => roll(2 ** 32) / 2 ** 32)
+        return { puzzle: puzzle.join(''), solution: solution.join('') }
+      },
+      view: (day, { puzzle, solution }, over) => ({ puzzle, solution: over ? solution : null }),
+      act(day, state, { board }) {
+        if (typeof board !== 'string' || !/^[1-9]{81}$/.test(board)) return { error: 'Hãy điền đủ các ô.' }
+        return board === state.solution ? { score: 1 } : { error: 'Còn ô chưa đúng, bạn xem lại nhé.', soft: true }
+      },
+      star: () => true
     }
   }
   // Đoán từ: mỗi cấp một từ chung trong ngày. Đi hết danh sách mới lặp lại từ cũ.

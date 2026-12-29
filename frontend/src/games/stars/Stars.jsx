@@ -3,80 +3,139 @@ import { finishGame, gameId } from '../../results'
 import React,{useEffect,useRef,useState} from 'react'
 import {read,save} from '../../storage'
 import StartScreen,{Choices} from '../../StartScreen'
+import SoundButton from '../../SoundButton'
+import useSounds from '../memory/useSounds'
 import BotSay from '../../site/BotSay'
-import {advance,directions,slide,start,validSave} from './rules.mjs'
+import {advance,directions,modeOf,modes,outcome,canMove,start,targets,validSave} from './rules.mjs'
 import './stars.css'
 
 const colors = ['#9bf1d9','#94d5ff','#ffda50','#ffac80','#ffa5cc','#c2adff','#abf677','#68e2ee','#ffd3a1','#fff3ad','#fff']
 const keys = {ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'up',a:'left',d:'right',w:'up',s:'down'}
-function restore(key){
+function restore(key,mode){
   try{
     const game = JSON.parse(read(key))
-    if(validSave(game)) return game
-    if(Number.isSafeInteger(game?.best) && game.best>0) return start(game.best)
+    if(validSave(game,mode)) return game
+    if(Number.isSafeInteger(game?.best) && game.best>0) return start(game.best,mode,game.goal)
   }catch{}
-  return start()
+  return start(0,mode,mode==='moves'?targets[0].goal:undefined)
 }
 
+const clock = ms=>Math.floor(Math.ceil(ms/1000)/60)+':'+String(Math.ceil(ms/1000)%60).padStart(2,'0')
+
 export default function Stars({player}){
-  const key = JSON.stringify(['stars-v1',player.type,player.name])
-  const [game,setGame] = useState(()=>({id:gameId(),...restore(key)}))
+  // Bàn cổ điển giữ khóa lưu cũ. Mỗi chế độ có ván dở và kỷ lục riêng.
+  const keyOf = id=>JSON.stringify(['stars-v1',player.type,player.name,...id==='classic'?[]:[id]])
+  const load = id=>({id:gameId(),...restore(keyOf(id),id)})
+  const [mode,setMode] = useState(()=>launch('tiep')?'classic':modeOf(read(keyOf('mode'))).id)
+  const [game,setGame] = useState(()=>load(mode))
   const [playing,setPlaying] = useState(()=>launch('nhanh') || (launch('tiep') && game.moves>0))
   const [resume,setResume] = useState(true)
+  const sound = useSounds()
   const origin = useRef(null)
-  const {cells,score,best,moves,stars,previous,flash} = game
-  const won = !game.continued && Math.max(...cells)>=2048
-  const stuck = !directions.some(dir=>slide(cells,dir))
-  const over = stuck && stars<3
-  const locked = won || over
-  useEffect(()=>save(key,JSON.stringify(game)),[game,key])
+  const key = keyOf(mode), rule = modeOf(mode), {cols,rows} = rule
+  const {cells,score,best,moves,stars,previous,flash,left} = game
+  const goal = game.goal ?? rule.goal, limit = mode==='moves' && targets.find(t=>t.goal===goal).limit
+  const ending = outcome(game,mode), won = ending==='won', over = ending==='over', locked = Boolean(ending)
+  const stuck = !canMove(cells,cols)
+  const strict = Boolean(rule.seconds || limit) // Đua giờ và đếm lượt không cho hoàn tác.
+  const latest = useRef(game)
+  latest.current = game
+  useEffect(()=>save(key,JSON.stringify(latest.current)),[cells,moves,stars,locked,playing,game.continued,key])
   useEffect(()=>{
     if (playing && locked && !game.continued) finishGame('stars',won?1:-1,game.id)
+    if (playing && locked) sound.play(won?'win':'miss')
   },[playing,locked,won,game.continued,game.id])
+  // Đồng hồ chỉ chạy từ lượt đầu tiên và dừng khi rời thẻ.
+  const ticking = playing && Boolean(rule.seconds) && moves>0 && !locked
+  useEffect(()=>{
+    if(!ticking) return
+    let last = document.hidden ? null : performance.now()
+    function tick(){
+      const now = performance.now(), passed = last===null ? 0 : now-last
+      last = document.hidden ? null : now
+      if(passed<=0) return
+      const current = latest.current
+      const next = {...current,left:Math.max(0,Math.round(current.left-passed))}
+      latest.current = next
+      setGame(next)
+    }
+    const timer = setInterval(tick,200)
+    const keep = ()=>save(key,JSON.stringify(latest.current))
+    function visibility(){
+      tick()
+      if(document.hidden) keep()
+    }
+    document.addEventListener('visibilitychange',visibility)
+    window.addEventListener('pagehide',keep)
+    return ()=>{
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange',visibility)
+      window.removeEventListener('pagehide',keep)
+    }
+  },[ticking,key])
+  function move(dir){
+    const current = latest.current
+    if((current===game ? locked : outcome(current,mode)) && dir!=='undo' || strict && dir==='undo') return
+    const next = advance(current,dir,cols)
+    if(next===current) return
+    sound.play(next.flash?.length>1?'match':'flip')
+    latest.current = strict ? {...next,previous:undefined} : next
+    setGame(latest.current)
+  }
+  const go = useRef(move)
+  go.current = move
   useEffect(()=>{
     if(!playing) return
     function handle(e){
-      if(locked || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input,textarea,select,[contenteditable]') ||
+      if(e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,textarea,select,[contenteditable]') ||
         document.querySelector('dialog[open],[role="dialog"]')) return
       const dir = keys[e.key] || keys[e.key.toLowerCase()]
       if(directions.includes(dir)){
         e.preventDefault()
-        setGame(g=>advance(g,dir))
+        go.current(dir)
       }
     }
     window.addEventListener('keydown',handle)
     return ()=>window.removeEventListener('keydown',handle)
-  },[locked,playing])
-  function move(dir){
-    if(!locked || dir==='undo') setGame(advance(game,dir))
-  }
-  function release(e){
+  },[playing])
+  function swipe(e){
     const p = origin.current
     if(!p || p.id!==e.pointerId) return
-    origin.current = null
     const x=e.clientX-p.x, y=e.clientY-p.y
     if(Math.max(Math.abs(x),Math.abs(y))<18) return
+    origin.current = null
     move(Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up'))
   }
+  const again = (id=mode,target=game.goal)=>setGame({...start(best,id,target),id:gameId()})
   function reset(){
-    if(!moves || locked || window.confirm('Bắt đầu lại và bỏ ván hiện tại? Kỷ lục vẫn được giữ.')) setGame({...start(best),id:gameId()})
+    if(!moves || locked || window.confirm('Bắt đầu lại và bỏ ván hiện tại? Kỷ lục vẫn được giữ.')) again()
+  }
+  function pick(id){
+    save(keyOf('mode'),id)
+    setMode(id)
+    setGame(load(id))
+    setResume(true)
   }
   function enter(){
-    if(!resume) setGame({...start(best),id:gameId()})
+    if(!resume || locked) again()
     setResume(true)
+    sound.play('flip')
     setPlaying(true)
   }
   if(!playing) return <StartScreen path="2048" start={enter}>
-    {moves>0 && <Choices title="Ván chơi" value={resume} onChange={setResume}
+    <Choices title="Chế độ" value={mode} onChange={pick} columns={2} options={modes.map(m=>[m.id,m.name,m.note])}/>
+    {moves>0 && !locked && <Choices title="Ván chơi" value={resume} onChange={setResume}
       options={[[true,'Chơi tiếp',score+' điểm · '+moves+' lượt'],[false,'Ván mới','Bỏ ván cũ, giữ kỷ lục']]}/>}
+    {mode==='moves' && (!moves || !resume || locked) && <Choices title="Đích" value={goal} onChange={target=>{again('moves',target);setResume(true)}}
+      options={targets.map(t=>[t.goal,'Ô '+t.goal,t.limit+' lượt'])}/>}
     <p className="entry-note">🏆 {best?'Kỷ lục: '+best+' điểm':'Chưa có kỷ lục'}</p>
   </StartScreen>
-  return <main className="star-game">
+  return <main className="star-game" style={{'--cols':cols,'--rows':rows}}>
     <section>
       <h1>2048</h1>
-      <p>Vuốt để gộp hai số giống nhau. Tạo ô <b>2048</b> để thắng!</p>
+      <p>Vuốt để gộp hai số giống nhau. Tạo ô <b>{goal}</b> {limit?'trong '+limit+' lượt':rule.seconds?'trước khi hết giờ':''} để thắng!</p>
       <div className="star-stats" aria-live="polite">
-        <div>Điểm<b>{score}</b></div><div>Kỷ lục<b>{best}</b></div><div>Lượt<b>{moves}</b></div>
+        <div>Điểm<b>{score}</b></div><div>Kỷ lục<b>{best}</b></div>{rule.seconds?<div>Giờ<b>{clock(left)}</b></div>:limit?<div>Còn lượt<b>{limit-moves}</b></div>:<div>Lượt<b>{moves}</b></div>}
       </div>
       <div className="star-power">
         <strong aria-label={stars+' trên 3 sao'}>{'★'.repeat(stars)}{'☆'.repeat(3-stars)}</strong>
@@ -84,23 +143,29 @@ export default function Stars({player}){
       </div>
       <small role="status">{stuck && stars===3?'Hết đường đi! Dùng sao để mở một ô.':stars===3?'Dùng 3 sao để xóa một ô nhỏ nhất.':'Gộp từ 2 cặp cùng lượt để nhận 1 sao.'}</small>
       <div className="star-actions">
-        <button disabled={!previous || won} onClick={()=>move('undo')}>↶ Hoàn tác</button>
+        {!strict && <button disabled={!previous || won} onClick={()=>move('undo')}>↶ Hoàn tác</button>}
         <button onClick={reset}>Ván mới</button>
+        <SoundButton sound={sound}/>
       </div>
+      <button className="mode-switch" onClick={()=>{setPlaying(false);window.scrollTo(0,0)}}>⚙ Đổi chế độ · {rule.name}</button>
     </section>
     <div className="star-play">
       <div className="star-board" aria-label="Bàn gộp số" onPointerDown={e=>{
         if(!e.isPrimary || e.button!==0 || locked) return
         e.currentTarget.setPointerCapture(e.pointerId)
         origin.current={id:e.pointerId,x:e.clientX,y:e.clientY}
-      }} onPointerCancel={()=>origin.current=null} onPointerUp={release}>
+      }} onPointerMove={swipe} onPointerUp={e=>{
+        swipe(e)
+        if(origin.current?.id===e.pointerId) origin.current=null
+      }} onPointerCancel={e=>{if(origin.current?.id===e.pointerId) origin.current=null}}
+      onLostPointerCapture={e=>{if(origin.current?.id===e.pointerId) origin.current=null}}>
         {cells.map((v,i)=><div key={i+'-'+(flash?.includes(i)?moves:'')} className={flash?.includes(i)?'star-pop':''}
           style={v?{background:colors[Math.min(10,Math.log2(v)-1)],fontSize:v>=10000?'6cqw':v>=1000?'7.5cqw':'10cqw'}:{}}>{v||''}</div>)}
         {locked && <section role="alert" className="star-end">
-          <h2>{won?'★ Đã đạt 2048!':'Hết nước đi'}</h2>
+          <h2>{won?'★ Đã đạt '+goal+'!':rule.seconds&&!left?'Hết giờ':limit&&moves>=limit?'Hết lượt':'Hết nước đi'}</h2>
           <p>{score} điểm · {moves} lượt</p>
-          {won && <button onClick={()=>setGame({...game,continued:true})}>Chơi tiếp</button>}
-          {over && !won && previous && <button onClick={()=>move('undo')}>Hoàn tác</button>}
+          {won && !strict && <button onClick={()=>setGame({...game,continued:true})}>Chơi tiếp</button>}
+          {over && previous && !strict && <button onClick={()=>move('undo')}>Hoàn tác</button>}
           <button onClick={reset}>Ván mới</button>
         </section>}
       </div>

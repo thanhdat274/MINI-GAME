@@ -15,7 +15,13 @@ delete process.env.VERCEL
     p.on('pageerror',e=>errors.push(e.message))
     p.setDefaultTimeout(15000)
     const routes=Array.from(require('node:fs').readFileSync('frontend/src/main.jsx','utf8').matchAll(/\['(\/[^']+)',\s*\[/g),m=>m[1])
-    assert.ok(routes.length>=22)
+    await p.goto(base)
+    await p.locator('.gameCard a').first().waitFor()
+    const catalog=await p.locator('.gameCard a').evaluateAll(links=>links.map(a=>a.getAttribute('href')))
+    for(const path of [...catalog,'/ca-ngua-2d','/ca-ngua-3d','/co-vua-2d','/co-vua-3d']){
+      if(!routes.includes(path))routes.push(path)
+    }
+    assert.ok(routes.length>=26)
     const problems=[]
     for(const [i,path] of routes.entries()){
       await p.goto(base+path)

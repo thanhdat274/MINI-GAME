@@ -3,6 +3,7 @@ import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
 import Invite from '../ship/Invite'
 import { HEROES, THEMES } from './looks.mjs'
+import { ally } from './rules.mjs'
 import { connect, ticker } from './net'
 import { DT, createGuest, createHost } from './online.mjs'
 import { Bar, Choice, Hud, LEVELS, Pad, Stage, useControls, usePlay } from './parts'
@@ -36,7 +37,7 @@ export default function Online({ setup, back, ...shared }) {
     enter('join', { code: invited })
   }, [])
   if (seat) return <Room key={seat.token} {...shared} seat={seat} leave={message => { sit(null); setError(message || '') }}/>
-  const settings = { theme: setup.theme, wins: setup.wins, level: setup.level, bots: 0 }
+  const settings = { theme: setup.theme, wins: setup.wins, level: setup.level, bots: 0, teams: false }
   return <main className="bomb bomb-setup">
     <div className="bomb-title">
       <div className="bomb-cast" aria-hidden="true">{HEROES.map(h => <i key={h.name} style={{ background: h.color }}>{h.icon}</i>)}</div>
@@ -51,7 +52,7 @@ export default function Online({ setup, back, ...shared }) {
         <button disabled={busy || code.length !== 6}>Vào phòng</button>
       </form>
       {error && <p role="alert">{error}</p>}
-      <button type="button" className="bomb-back" onClick={back}>← Chơi trên máy này</button>
+      <button type="button" className="bomb-back" onClick={back}>⚙ Đổi chế độ</button>
     </div>
   </main>
 }
@@ -120,7 +121,7 @@ function Room({ seat, leave, mode, setMode, sound }) {
     c.drawn = g.show(dt, c.bank / DT) || c.blank
     const events = g.events()
     for (const name of new Set(events.map(e => e.type))) play(name)
-    if (g.result && g.cheered !== g.round) { g.cheered = g.round; play(g.result.winner === g.seat ? 'win' : 'lose') }
+    if (g.result && g.cheered !== g.round) { g.cheered = g.round; play(g.result.winner !== null && ally(g.s, g.result.winner, g.seat) ? 'win' : 'lose') }
     c.hud = (c.hud || 0) + dt
     if (c.hud > 0.1) { c.hud = 0; redraw(n => n + 1) }
     return { s: c.drawn, events, still: false }
@@ -149,7 +150,7 @@ function Room({ seat, leave, mode, setMode, sound }) {
           {g.seat < 0 && <div className="bomb-note">Bạn đang xem, trận sau sẽ vào chơi</div>}
           {g.result && <div className="bomb-cover" role="status">
             <span aria-hidden="true">{winner ? HEROES[winner.id].icon : '🤝'}</span>
-            <h2>{!winner ? 'Hòa ván này' : `${winner.name} thắng ${g.result.final ? 'cả trận!' : 'ván này!'}`}</h2>
+            <h2>{!winner ? 'Hòa ván này' : `${s.teams ? winner.id < 2 ? 'Đội xanh' : 'Đội đỏ' : winner.name} thắng ${g.result.final ? 'cả trận!' : 'ván này!'}`}</h2>
             {winner && <p>Hạ {winner.kills} đối thủ trong ván</p>}
             <p>{g.result.final ? 'Sắp về phòng chờ…' : 'Ván tiếp theo sắp bắt đầu…'}</p></div>}
         </Stage>}
@@ -175,6 +176,8 @@ function Room({ seat, leave, mode, setMode, sound }) {
     <div className="bomb-options">
       {notice}
       <Choice label="Bản đồ" disabled={!host} value={settings.theme} options={Object.entries(THEMES).map(([id, t]) => [id, t.icon + ' ' + t.name])} onChange={theme => set({ theme })}/>
+      <p className="bomb-keys">{THEMES[settings.theme].rule}.</p>
+      {slots.length + bots === 4 && <Choice label="Kiểu đấu" disabled={!host} value={Boolean(settings.teams)} options={[[false, 'Ai nấy đánh'], [true, 'Đội 2–2']]} onChange={teams => set({ teams })}/>}
       <Choice label="Thắng trận khi được" disabled={!host} value={settings.wins} options={[1, 2, 3].map(n => [n, n + ' ván'])} onChange={wins => set({ wins })}/>
       {free > 0 && <Choice label="Thêm máy" disabled={!host} value={bots} options={[0, 1, 2, 3].filter(n => n <= free).map(n => [n, String(n)])} onChange={bots => set({ bots })}/>}
       <Choice label="Độ khó của máy" disabled={!host} value={settings.level} options={LEVELS} onChange={level => set({ level })}/>

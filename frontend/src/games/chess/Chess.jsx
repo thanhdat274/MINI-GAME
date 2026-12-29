@@ -1,15 +1,17 @@
-import { launch } from '../../returnPlay'
+import {botTurn} from '../botTurn.mjs'
+import { launch, saveView, viewOf } from '../../returnPlay'
 import { finishGame } from '../../results'
 import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { read, save } from '../../storage'
 import useGameSounds from '../../useGameSounds'
 import SoundButton from '../../SoundButton'
+import StartScreen, { Choices } from '../../StartScreen'
 import { createGame, current, play, undo, result, positionKey, WHITE, BLACK } from './rules.mjs'
 import { BOTS, LEVELS, chooseMove, rival } from './ai.mjs'
 import { chessRequest } from './api'
 import Looks from './Looks.jsx'
 import Review from './Review.jsx'
-import Table, { REASONS, ViewSwitch, sideName, sounds } from './Table'
+import Table, { REASONS, sideName, sounds } from './Table'
 import Room, { hasSeat, inviteCode } from './Room'
 import './chess.css'
 
@@ -18,17 +20,8 @@ import './chess.css'
 function think(game, level, done) {
   const pos = current(game)
   const options = { level, history: game.positions.slice(0, -1).map(positionKey) }
-  const started = Date.now()
-  let timer
-  const finish = move => { timer = setTimeout(() => done(move), Math.max(0, 500 - (Date.now() - started))) }
-  const worker = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' })
-  worker.onmessage = ({ data }) => { worker.terminate(); finish(data) }
-  worker.onerror = () => {
-    worker.terminate()
-    finish(chooseMove(pos, { ...options, level: rival(level).time ? 'medium' : level }))
-  }
-  worker.postMessage({ pos, options })
-  return () => { worker.terminate(); clearTimeout(timer) }
+  return botTurn(() => new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' }),
+    {pos,options}, () => chooseMove(pos, { ...options, level: rival(level).time ? 'medium' : level }), done)
 }
 
 function load(key) {
@@ -48,11 +41,13 @@ function load(key) {
 
 const newSeed = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('')
 
-export default function Chess({ player, initialMode = '2d' }) {
+export default function Chess({ player }) {
   const key = JSON.stringify(['chess', player.type, player.name])
   const [saved] = useState(() => load(key))
-  const [view, setView] = useState(initialMode)
-  const [mode, setMode] = useState(() => inviteCode() || (!launch('tiep') && hasSeat(player)) ? 'online' : saved?.mode || 'bot')
+  const [view, showView] = useState(() => viewOf(player, 'co-vua'))
+  const setView = next => { showView(next); saveView(player, 'co-vua', next) }
+  const [online, setOnline] = useState(() => !!inviteCode() || (!launch('tiep') && hasSeat(player)))
+  const [mode, setMode] = useState(() => online ? 'online' : saved && !launch('tiep') && !result(saved.game) ? 'resume' : saved?.mode || 'bot')
   const [level, setLevel] = useState(saved?.level || 'tho')
   const [choice, setChoice] = useState(saved?.side || WHITE)
   // match giữ thiết lập của ván đang chơi, tách khỏi lựa chọn trên màn hình cài đặt.
@@ -106,7 +101,7 @@ export default function Chess({ player, initialMode = '2d' }) {
   useEffect(() => { if (over && bot && match.seed && game.moves.length >= 4) report() }, [over])
   useEffect(() => {
     // Mở link mời khi đang ở sẵn trang này thì chuyển sang phòng online.
-    const open = () => { if (inviteCode()) { setPlaying(false); setMode('online') } }
+    const open = () => { if (inviteCode()) { setPlaying(false); setMode('online'); setOnline(true) } }
     window.addEventListener('popstate', open)
     return () => window.removeEventListener('popstate', open)
   }, [])
@@ -153,6 +148,12 @@ export default function Chess({ player, initialMode = '2d' }) {
     setChoice(match.side)
     setPlaying(true)
   }
+  function change() {
+    if (!over && game.moves.length && !window.confirm('Dừng ván này để đổi chế độ? Ván được lưu, bạn chơi tiếp lúc nào cũng được.')) return
+    clear()
+    setMode(!over && game.moves.length ? 'resume' : match.mode)
+    setPlaying(false)
+  }
   function takeBack() {
     // Đấu máy: lùi về đúng lượt gần nhất của người chơi.
     const count = bot && pos.turn === match.side && !game.resigned ? 2 : 1
@@ -176,48 +177,32 @@ export default function Chess({ player, initialMode = '2d' }) {
 
   const ladder = Object.entries(BOTS), beaten = profile?.beaten || []
   if (!playing) {
-    const option = (value, now, set, label) =>
-      <button type="button" key={label} aria-pressed={now === value} onClick={() => set(value)}>{label}</button>
-    const opponents = <>
-      <h2>Bàn cờ</h2>
-      <ViewSwitch view={view} setView={setView}/>
-      <h2>Đối thủ</h2>
-      <div className="chess-options" role="group" aria-label="Đối thủ">
-        {option('bot', mode, setMode, 'Đấu máy')}{option('local', mode, setMode, 'Hai người cùng máy')}{option('online', mode, setMode, 'Phòng online')}
-      </div>
-    </>
-    if (mode === 'online') return <Room player={player} sound={sound} view={view} setView={setView}
-      look={look} looks={<Looks profile={profile} onChange={receive}/>} onFinish={refresh}>{opponents}</Room>
-    return <main className="chess-page">
-      <section className="chess-setup">
-        <h1>Cờ vua</h1>
-        {game?.moves.length > 0 && !over && <div className="chess-resume">
-          <p>Bạn có ván đang dở: {bot ? `đấu với ${rival(match.level).name}` : 'hai người cùng máy'}, đã đi {game.moves.length} nước.</p>
-          <button type="button" onClick={resume}>Chơi tiếp</button>
-        </div>}
-        {opponents}
-        {mode === 'bot' && <>
-          <h2>Chọn đối thủ máy</h2>
-          <div className="chess-bots" role="group" aria-label="Nhân vật">{ladder.map(([id, { name, icon, about }], i) => {
+    const looks = <Looks profile={profile} onChange={receive}/>
+    if (online) return <Room player={player} sound={sound} view={view} setView={setView} look={look} looks={looks} onFinish={refresh}>
+      <button type="button" className="mode-switch" onClick={() => setOnline(false)}>⚙ Đổi chế độ</button></Room>
+    const unfinished = game?.moves.length > 0 && !over
+    return <StartScreen path="co-vua" label={{ resume: '▶ Chơi tiếp', online: '🌐 Vào sảnh online' }[mode]}
+      start={mode === 'resume' ? resume : mode === 'online' ? () => { sound.prepare(); setOnline(true) } : () => start()}>
+      <Choices title="Chế độ chơi" value={mode} onChange={setMode} columns={unfinished ? 2 : 3} options={[
+        ...(unfinished ? [['resume', 'Chơi tiếp', `${bot ? `Đấu với ${rival(match.level).name}` : 'Cùng máy'}, ${game.moves.length} nước`]] : []),
+        ['bot', 'Đấu máy', 'Leo bậc nhân vật'], ['local', 'Cùng máy', '2 người'], ['online', 'Online', 'Tính Elo']]}/>
+      <Choices title="Bàn cờ" value={view} onChange={setView} options={[['2d', 'Bàn 2D'], ['3d', 'Bàn 3D']]}/>
+      {mode === 'bot' && <>
+        <div className="entry-choices">
+          <h2>Đối thủ máy</h2>
+          <div className="chess-bots" role="group" aria-label="Nhân vật" style={{ '--columns': 2 }}>{ladder.map(([id, { name, icon, about }], i) => {
             const locked = i > 0 && !beaten.includes(ladder[i - 1][0])
             return <button type="button" key={id} aria-pressed={level === id} disabled={locked} onClick={() => setLevel(id)}>
               <i>{locked ? '🔒' : icon}</i><span><b>{name}{beaten.includes(id) && ' ✓'}</b>
                 <small>{locked ? `Thắng ${ladder[i - 1][1].name} để mở` : about}</small></span></button>
           })}</div>
-          <p>Thắng mà không đi lại và không dùng gợi ý thì mở được nhân vật kế tiếp.</p>
-          <h2>Hoặc luyện tập tự do</h2>
-          <div className="chess-options" role="group" aria-label="Độ khó">
-            {Object.entries(LEVELS).map(([id, { name }]) => option(id, level, setLevel, name))}
-          </div>
-          <h2>Bạn cầm quân</h2>
-          <div className="chess-options" role="group" aria-label="Màu quân">
-            {option(WHITE, choice, setChoice, 'Trắng')}{option(BLACK, choice, setChoice, 'Đen')}{option(0, choice, setChoice, 'Ngẫu nhiên')}
-          </div>
-        </>}
-        <button type="button" className="chess-start" onClick={() => start()}>Bắt đầu ván mới</button>
-        <div className="chess-actions"><Looks profile={profile} onChange={receive}/></div>
-      </section>
-    </main>
+        </div>
+        <p>Thắng mà không đi lại và không dùng gợi ý thì mở được nhân vật kế tiếp.</p>
+        <Choices title="Hoặc luyện tập tự do" value={level} onChange={setLevel} options={Object.entries(LEVELS).map(([id, { name }]) => [id, name])}/>
+        <Choices title="Bạn cầm quân" value={choice} onChange={setChoice} options={[[WHITE, 'Trắng'], [BLACK, 'Đen'], [0, 'Ngẫu nhiên']]}/>
+      </>}
+      <div className="chess-entry-looks">{looks}</div>
+    </StartScreen>
   }
 
   const foe = rival(match.level)
@@ -250,7 +235,7 @@ export default function Chess({ player, initialMode = '2d' }) {
     <button type="button" onClick={() => setFlipped(!flipped)}>Xoay bàn</button>
     <button type="button" disabled={!!over || !game.moves.length} className={resigning ? 'danger' : ''} onClick={resign}>
       {resigning ? 'Chắc chắn?' : 'Đầu hàng'}</button>
-    <button type="button" onClick={() => { clear(); setPlaying(false) }}>Cài đặt</button>
+    <button type="button" className="mode-switch" onClick={change}>⚙ Đổi chế độ</button>
     <SoundButton sound={sound}/>
   </Table>
 }

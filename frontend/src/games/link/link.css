@@ -46,3 +46,17 @@
 .link-board{width:100%;border-radius:14px}
 .link-grid button{margin:2%}
 }
+
+.link-row .mode-switch{margin:0}
+.link-stages{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
+.link-stages button{position:relative;min-height:46px;margin:0;padding:4px;font-weight:bold}
+.link-stages button[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:2px}
+.link-stages button:disabled{opacity:.5}
+.link-stages small{position:absolute;top:1px;right:5px;font-size:12px}
+.link-game .link-rules{font-size:14px;font-weight:bold}
+.link-grid .link-lock,.link-grid .link-ice{position:relative}
+.link-grid .link-lock{background:#8d88a6;filter:grayscale(.75)}
+.link-grid :is(.link-lock,.link-ice)::after{position:absolute;right:1%;bottom:1%;font-size:.55em;content:'🔒'}
+.link-grid .link-ice{background:linear-gradient(135deg,#eafcff,#8fd8ff 60%,#d5f5ff);box-shadow:inset 0 0 0 .5cqw #4db7ee}
+.link-grid .link-ice::after{content:'❄'}
+@media(max-width:740px) and (orientation:portrait){.link-game section>.link-rules{display:block;order:-1;margin:0;font-size:13px;text-align:center}}

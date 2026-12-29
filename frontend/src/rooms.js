@@ -111,5 +111,5 @@ function sit(game, { code, token }) {
 // Link mời dạng /ban-tau?phong=123456 → [trò, mã].
 export function readLink(path) {
   const [route, code] = path.replace(/^#?\//, '').split(/\?(?:phong|room)=/)
-  return [Object.keys(GAMES).find(game => GAMES[game].path === route), code]
+  return [Object.keys(GAMES).find(game => GAMES[game].path === route.replace(/-[23]d$/, '')), code]
 }

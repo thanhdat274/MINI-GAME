@@ -104,3 +104,21 @@ test('đấu đội hòa thì mỗi người một mũi phân định, tổng b�
   for (const far of [0.08, 0.09, 0.09, 0.02]) m = shoot(m, at(m, far)).match
   assert.deepEqual([m.done, m.winner], [true, 1])
 })
+
+test('sự nghiệp: chặng sau khó hơn, sao tính theo trung bình mỗi mũi', async () => {
+  const { CAREER, RANGES, RULES, careerStars, newMatch, shoot, botShot } = await import('./rules.mjs')
+  assert.equal(new Set(CAREER.map(s => s.id)).size, CAREER.length)
+  CAREER.forEach((s, i) => {
+    assert.ok(RANGES.some(r => r.id === s.range) && RULES.some(([id]) => id === s.rule))
+    if (i) assert.ok(s.spread < CAREER[i - 1].spread)
+  })
+  const play = (mine, foe) => {
+    let match = newMatch({ range: 'r18', rule: 'total', seed: 4 })
+    while (!match.done) match = shoot(match, match.turn ? botShot(match, foe, () => 0.5) : { x: mine, y: 0, power: 1, t: 0 }).match
+    return careerStars(match)
+  }
+  assert.equal(play(0, 2), 3)
+  assert.equal(play(0.25, 2), 2)
+  assert.equal(play(0.5, 2), 1)
+  assert.equal(play(0.9, 0.1), 0)
+})

@@ -1,5 +1,3 @@
-.catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:20px}
-.catalog .gameCard{width:100%;max-width:260px}
 .caro{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto auto;gap:20px 5%;align-items:start;margin:24px auto 50px}
 .caro-heading{align-self:end}
 .caro h1{font-size:clamp(44px,5vw,66px);margin:8px 0}
@@ -46,12 +44,6 @@
   .caro button:not(.piece){padding:9px 4px;font-size:14px}
   .caro .leave{margin-top:6px}
   .caro-frame{padding:5px;border-radius:14px}
-}
-@media(max-width:540px){
-  .catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .catalog .gameCard strong{font-size:18px;margin:10px}
-  .catalog .gameCard footer{margin:0 10px 12px;font-size:12px}
-  .catalog .gameCard button{width:28px;height:28px;font-size:18px;right:4px;top:4px}
 }
 .caro-frame{background:radial-gradient(#eaa82a99 1px,transparent 1.5px) 0 0/11px 11px,var(--accent);box-shadow:0 6px var(--shadow),inset 0 5px #fff6;border-radius:25px}
 .caro-board{background:#c6bfd8;box-shadow:0 3px #201d35}
@@ -148,3 +140,8 @@
   .caro-frame{margin:0 -10px;padding:4px 0;border-width:3px 0;border-radius:0}
   .caro-board{border-width:0;border-radius:0}
 }
+
+.caro .piece.tip { outline: 3px solid var(--accent); outline-offset: -3px; background: color-mix(in srgb, var(--accent) 35%, transparent); z-index: 1 }
+.caro-review { display: grid; gap: 8px; margin: 10px 0 }
+.caro-review input { width: 100%; min-height: 32px }
+.caro-review p { margin: 0 }

@@ -1,4 +1,4 @@
-import {engine,pickRules,standard,switchMode} from './prismRules.mjs'
+import {QUICK_MS,engine,pickRules,standard,switchMode} from './prismRules.mjs'
 
 const random=n=>Math.floor(Math.random()*n)
 const localEngine=engine(random,()=>Date.now().toString()+Math.random())
@@ -71,6 +71,7 @@ export function botMove(r,now,rules=localEngine){
 
 // Hẹn giờ sau mỗi nước. Còn người chưa hô thì máy chờ thêm để cả bàn kịp bắt.
 export function schedule(r,now){
+  if(r.mode==='quick'&&r.phase==='play') r.endAt??=now+QUICK_MS
   r.until=now+r.rules.seconds*1000
   const waiting=r.players.some(p=>p.open!==undefined)
   r.botAt=now+(waiting?3000:r.rules.jump?1600:1000)
@@ -141,6 +142,7 @@ export function update(r,action,body={},now=Date.now()){
   }
   const me=r.players[0]
   let changed=false
+  if(localEngine.expire(r,now)) return publicView(r,me,now)
   if(action==='shout') localEngine.shout(r,me,now)
   else if(action==='catch') localEngine.capture(r,me,r.players[body.seat],now)
   else if(action!=='tick') changed=!localEngine.move(r,me,action,body,now)

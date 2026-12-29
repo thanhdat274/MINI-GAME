@@ -1,3 +1,5 @@
+import {pixelRatio} from '../../pixels.mjs'
+import {lightMode as lowPower} from '../../quality'
 // Cảnh 3D của sân bắn. Bán kính mặt bia luôn là 1 đơn vị, sân được thu ngắn lại cho dễ nhìn.
 // Giữ nhẹ cho điện thoại: không đổ bóng thật, cây cối gộp bằng InstancedMesh, máy chậm thì tự giảm độ nét.
 import * as THREE from 'three'
@@ -36,9 +38,9 @@ const skyMap = (top, low) => canvas(4, 256, c => {
 
 export function createScene(box, range, { calm = false } = {}) {
   const indoor = range === 'r18', { far, zoom: near } = VIEW[range]
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
+  const renderer = new THREE.WebGLRenderer({ antialias: !lowPower(), powerPreference: lowPower()?'low-power':'high-performance' })
   let ratio = Math.min(devicePixelRatio, 1.75)
-  renderer.setPixelRatio(ratio)
+
   box.appendChild(renderer.domElement)
   const scene = new THREE.Scene()
   scene.background = indoor ? skyMap('#5d5488', '#a99cd6') : skyMap('#3f9fe6', '#d8f1ff')
@@ -191,6 +193,7 @@ export function createScene(box, range, { calm = false } = {}) {
   function resize() {
     const { clientWidth: w, clientHeight: h } = box
     if (!w || !h) return
+    renderer.setPixelRatio(pixelRatio(w,h,ratio,lowPower()))
     renderer.setSize(w, h)
     camera.aspect = w / h
   }
@@ -294,7 +297,7 @@ export function createScene(box, range, { calm = false } = {}) {
     }
     renderer.render(scene, camera)
     // Máy yếu: 40 khung hình liền chậm hơn 30 hình/giây thì giảm độ nét một lần.
-    if (state.armed || flight) { slow += gap; if (++seen === 40) { if (slow / seen > 0.034 && ratio > 1) { ratio = 1; renderer.setPixelRatio(1); resize() } slow = seen = 0 } }
+    if (state.armed || flight) { slow += gap; if (++seen === 40) { if (slow / seen > 0.034 && ratio > 1) { ratio = 1; resize() } slow = seen = 0 } }
   }
 
   const api = {

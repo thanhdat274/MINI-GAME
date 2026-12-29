@@ -6,9 +6,9 @@ export const HEROES = [
   { name: 'Gấu', icon: '🐻', color: '#6fa8ff', dark: '#3563c0', ears: 'round' }
 ]
 export const THEMES = {
-  garden: { name: 'Vườn kẹo', icon: '🍭', a: '#a5e07a', b: '#93d267', wall: '#8b7bd8', wallDark: '#5c4bb0', crate: '#e5a35a', crateDark: '#a8672c', sky: '#bfeaff', rim: '#6c5ac4', fire: ['#fff6b0', '#ffb52e', '#ff5a36'] },
-  snow: { name: 'Băng tuyết', icon: '❄️', a: '#e4f3ff', b: '#d0e8fb', wall: '#6aa9dd', wallDark: '#3d74ab', crate: '#c58f6b', crateDark: '#865a3d', sky: '#c9d9ff', rim: '#4c82bb', fire: ['#ffffff', '#7fe3ff', '#3a8dff'] },
-  lava: { name: 'Núi lửa', icon: '🌋', a: '#5b4a5e', b: '#514155', wall: '#38303f', wallDark: '#1f1926', crate: '#b8683d', crateDark: '#713a1e', sky: '#3a1f33', rim: '#2a212f', fire: ['#fff3a0', '#ff8a1e', '#e82c1c'] }
+  garden: { name: 'Vườn kẹo', icon: '🍭', map: 'portal', rule: 'Cổng dịch chuyển', a: '#a5e07a', b: '#93d267', wall: '#8b7bd8', wallDark: '#5c4bb0', crate: '#e5a35a', crateDark: '#a8672c', sky: '#bfeaff', rim: '#6c5ac4', fire: ['#fff6b0', '#ffb52e', '#ff5a36'] },
+  snow: { name: 'Băng tuyết', icon: '❄️', map: 'ice', rule: 'Băng trơn, ai cũng đẩy được bom', a: '#e4f3ff', b: '#d0e8fb', wall: '#6aa9dd', wallDark: '#3d74ab', crate: '#c58f6b', crateDark: '#865a3d', sky: '#c9d9ff', rim: '#4c82bb', fire: ['#ffffff', '#7fe3ff', '#3a8dff'] },
+  lava: { name: 'Núi lửa', icon: '🌋', map: 'lava', rule: 'Dung nham lan dần', a: '#5b4a5e', b: '#514155', wall: '#38303f', wallDark: '#1f1926', crate: '#b8683d', crateDark: '#713a1e', sky: '#3a1f33', rim: '#2a212f', fire: ['#fff3a0', '#ff8a1e', '#e82c1c'] }
 }
 
 const saving = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -30,6 +30,9 @@ export function createParticles() {
         if (e.type === 'boom') { if (!saving) this.shake = 0.25; for (const c of e.cells) spray(c % W, Math.floor(c / W), theme.fire[1], 3, 2) }
         if (e.type === 'crate') spray(x, y, theme.crate, 9, 3)
         if (e.type === 'wall') { spray(x, y, theme.wall, 5, 2); if (!saving) this.shake = Math.max(this.shake, 0.08) }
+        if (e.type === 'warp') spray(x, y, '#c77dff', 12, 2)
+        if (e.type === 'lava') spray(x, y, '#ff7a1e', 8, 2)
+        if (e.type === 'mob') spray(e.x, e.y, '#9be15d', 24, 3)
         if (e.type === 'item') spray(x, y, '#ffe14d', 10, 2)
         if (e.type === 'die') spray(e.x, e.y, HEROES[e.id].color, 34, 4)
       }
