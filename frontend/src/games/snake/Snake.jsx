@@ -24,6 +24,7 @@ import {
   finishMatch,
   fetchRanking,
 } from './api'
+import { later } from '../../later'
 import './snake.css'
 
 const RULES = [
@@ -756,13 +757,13 @@ export default function Snake({ player }) {
           return
         }
       }
-      if (active) timer = setTimeout(poll, 900)
+      if (active) timer = later(poll, 900)
     }
 
-    timer = setTimeout(poll, 700)
+    timer = later(poll, 700)
     return () => {
       active = false
-      clearTimeout(timer)
+      timer?.()
     }
   }, [screen, roomInfo?.code, roomInfo?.seat, skinId, startEngineMatch])
 
@@ -799,13 +800,13 @@ export default function Snake({ player }) {
           inFlight = false
         }
       }
-      if (active) timer = setTimeout(tickSync, 180)
+      if (active) timer = later(tickSync, 180)
     }
 
-    timer = setTimeout(tickSync, 160)
+    timer = later(tickSync, 160)
     return () => {
       active = false
-      clearTimeout(timer)
+      timer?.()
     }
   }, [screen])
 

@@ -10,7 +10,7 @@ import Room, { hasSeat, inviteCode } from './Room'
 import useMarbleSounds from './sound'
 import { LEVELS, dailyLevel } from './levels.mjs'
 import { SKINS, newGame, remainingCount, simulateShot, soloStars, winner } from './rules.mjs'
-import { chooseShot } from './ai.mjs'
+import { thinkShot } from './ai.mjs'
 import './marbles.css'
 
 const MODES = [
@@ -175,11 +175,11 @@ export default function Marbles({ player }) {
   // Lượt máy bắn tự động
   useEffect(() => {
     if (!playing || mode !== 'bot' || playback || game.done || game.turn !== 1) return
+    let stop
     botTimer.current = setTimeout(() => {
-      const shot = chooseShot(game, difficulty)
-      if (shot) executeShot(shot, true)
-    }, 650)
-    return () => clearTimeout(botTimer.current)
+      stop = thinkShot(game, difficulty, shot => shot && executeShot(shot, true))
+    }, 400)
+    return () => { clearTimeout(botTimer.current); stop?.() }
   }, [playing, mode, game, playback, difficulty])
 
   function pickSkin(s) {

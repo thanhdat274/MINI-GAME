@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Board, Players, Result } from './Table'
+import { place } from './rules.mjs'
 import Ranking from './Ranking'
 import Invite from '../ship/Invite'
+import { later } from '../../later'
 
 async function request(action, body) {
   const res = await fetch('/api/caro/' + action, {
@@ -36,6 +38,7 @@ export default function Room({player, exit, sound, block}) {
   const [error,setError] = useState('')
   const [busy,setBusy] = useState(false)
   const [offline,setOffline] = useState(false)
+  const [pending,setPending] = useState(null) // quân mình vừa đặt, hiện ngay trong lúc chờ máy chủ
   const inFlight = useRef(false)
 
   function forget() {
@@ -65,10 +68,10 @@ export default function Room({player, exit, sound, block}) {
           setOffline(true)
         }
       }
-      if (active) timer = setTimeout(refresh,850)
+      if (active) timer = later(refresh,850)
     }
     refresh()
-    return () => { active = false; clearTimeout(timer) }
+    return () => { active = false; timer?.() }
   }, [seat])
 
   // Link mời: vào thẳng phòng, trừ khi đang ngồi ở phòng khác.
@@ -85,6 +88,7 @@ export default function Room({player, exit, sound, block}) {
     inFlight.current = true
     setBusy(true)
     setError('')
+    if (action === 'move') setPending(place(room.game,index))
     try {
       const state = await request(action, seat ? {...seat,index,version:room?.version} : {code,block,...player})
       if (action === 'leave') {
@@ -102,6 +106,7 @@ export default function Room({player, exit, sound, block}) {
       if (seat && [403,404].includes(err.status)) forget()
       setError(err.status ? err.message : 'Không kết nối được máy chủ. Hãy thử lại.')
     } finally {
+      setPending(null)
       setBusy(false)
       inFlight.current = false
     }
@@ -126,7 +131,8 @@ export default function Room({player, exit, sound, block}) {
     <Ranking mode="room"/>
   </div>
 
-  const {game,names,mark,again} = room
+  const {names,mark,again} = room
+  const game = pending || room.game
   const waiting = names.length < 2
   const mine = game.turn === mark
   const message = offline ? 'Đang kết nối lại…' : waiting ? 'Đang chờ người thứ hai…' :
@@ -143,13 +149,13 @@ export default function Room({player, exit, sound, block}) {
       <p className="turn" role="status">{message}</p>
       {game.block && <p>Luật chặn hai đầu: đúng 5 quân mà bị chặn cả hai đầu thì chưa thắng.</p>}
       {error && <p role="alert">{error}</p>}
-      {game.done && rematch}
+      {game.done && !pending && rematch}
       {!waiting && !room.ranked && <p>Ván giao hữu. Cần hai hồ sơ khác nhau trong phòng mới để tính điểm.</p>}
       <Ranking mode="room"/>
       <button className="leave" disabled={busy} onClick={()=>act('leave')}>Rời và đóng phòng</button>
     </aside>
     <Board game={game} sound={sound} mark={mark} disabled={busy || offline || waiting || !mine} onMove={index=>act('move',index)}/>
-    {game.done && <Result sound={sound} game={game} title={game.line.length && !mine ? 'Bạn thắng!' : game.line.length ? 'Bạn thua!' : 'Hòa cờ!'}
+    {game.done && !pending && <Result sound={sound} game={game} title={game.line.length && !mine ? 'Bạn thắng!' : game.line.length ? 'Bạn thua!' : 'Hòa cờ!'}
       mode={'Phòng '+room.code} error={error}>
       <p>{room.ranked ? 'Đã lưu kết quả cho cả hai người.' : 'Ván giao hữu · Không tính điểm'}</p>
       <Ranking mode="room"/>

@@ -7,6 +7,7 @@ import Table, { REASONS } from './Table'
 import Review from './Review.jsx'
 import Ranking from './Ranking'
 import { createGame, current, play, WHITE, BLACK } from './rules.mjs'
+import { later } from '../../later'
 
 const MINUTES = { 5: 3, 10: 5, 30: 10 }
 const seatKey = player => JSON.stringify(['chessRoom', player.type, player.name])
@@ -85,10 +86,10 @@ export default function Room({ player, sound, view, setView, look, looks, onFini
           setOffline(true)
         }
       }
-      if (active) timer = setTimeout(refresh, 850)
+      if (active) timer = later(refresh, 850)
     }
     refresh()
-    return () => { active = false; clearTimeout(timer) }
+    return () => { active = false; timer?.() }
   }, [seat])
 
   async function act(action, extra) {

@@ -24,7 +24,10 @@ export default function Online({ sound, setup, back }) {
   const [error, setError] = useState('')
   const key = useRef(keyOf('chicken')).current
   const joined = useRef(false)
-  const sit = next => { next ? sessionStorage.setItem(key, JSON.stringify(next)) : sessionStorage.removeItem(key); setSeat(next) }
+  const sit = next => {
+    try { next ? sessionStorage.setItem(key, JSON.stringify(next)) : sessionStorage.removeItem(key) } catch {}
+    setSeat(next)
+  }
   async function enter(action, body) {
     if (busy) return
     setBusy(true); setError('')

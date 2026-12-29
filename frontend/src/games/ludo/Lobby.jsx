@@ -5,6 +5,7 @@ import { DEFAULT_ROOM, LIMITS } from './online.mjs'
 import { errorText, ludoRequest } from './api'
 import { Choice, Rules } from './Setup'
 import { Grade } from './Ranking'
+import { later } from '../../later'
 
 const rulesText = ({ pawns, strictHome, fullRank, special, quick }) => (quick ? ['⚡ ván nhanh', special && 'ô đặc biệt'] : [
   `${pawns} ngựa`, strictHome && 'xếp chuồng', fullRank && 'đủ thứ hạng', special && 'ô đặc biệt'
@@ -25,10 +26,10 @@ export function Entry({ act, busy, invite = '', options }) {
         const data = await ludoRequest('list', {})
         if (current) { setRooms(data); setError('') }
       } catch (err) { if (current) setError(errorText(err)) }
-      if (current) timer = setTimeout(load, 5000)
+      if (current) timer = later(load, 5000)
     }
     load()
-    return () => { current = false; clearTimeout(timer) }
+    return () => { current = false; timer?.() }
   }, [])
 
   const valid = /^\d{6}$/.test(code)

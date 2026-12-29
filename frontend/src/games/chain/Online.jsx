@@ -5,6 +5,7 @@ import SoundButton from '../../SoundButton'
 import './online.css'
 import Ranking from './Ranking'
 import {Entry,Lobby} from './Lobby'
+import { later } from '../../later'
 import './room-theme.css'
 
 const seatKey = player=>JSON.stringify(['chain-room',player.type,player.name])
@@ -120,10 +121,10 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
           setOffline(true)
         }
       }
-      if (running) timer=setTimeout(poll,550)
+      if (running) timer=later(poll,550)
     }
     poll()
-    return ()=>{running=false;clearTimeout(timer)}
+    return ()=>{running=false;timer?.()}
   },[auth])
 
   useEffect(()=>{

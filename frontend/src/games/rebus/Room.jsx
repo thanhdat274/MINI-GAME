@@ -4,6 +4,7 @@ import { keyOf, seatOf } from '../../rooms'
 import Invite from '../ship/Invite'
 import { Answer, Board, Confetti, Picture, useStage } from './Play'
 import { DEFAULT_ROOM, ROOM, levels } from './rules.mjs'
+import { later } from '../../later'
 
 export const inviteCode = () => (location.pathname+location.search).match(/^\/duoi-hinh-bat-chu\?phong=(\d{6})$/)?.[1]
 const POLL = 1000
@@ -66,11 +67,11 @@ export default function Room({ sound }) {
         if ([403, 404].includes(err.status)) { forget(); return setError('Phòng đã đóng hoặc bạn đã rời phòng.') }
         setOffline(true)
       }
-      if (active) timer = setTimeout(refresh, POLL)
+      if (active) timer = later(refresh, POLL)
     }
     refresh()
     const clock = setInterval(() => setNow(Date.now()), 250)
-    return () => { active = false; clearTimeout(timer); clearInterval(clock) }
+    return () => { active = false; timer?.(); clearInterval(clock) }
   }, [seat])
   useEffect(() => {
     const invited = inviteCode()

@@ -128,8 +128,8 @@
 .chess-elo b{margin-left:4px}
 .chess-seat .ship-reaction,.chess-says{position:absolute;z-index:5;left:36px;top:calc(100% - 4px);padding:5px 11px;background:var(--surface);border:2px solid var(--border);border-radius:4px 18px 18px 18px;color:var(--ink);pointer-events:none;animation:chess-pop .25s ease-out}
 .chess-seat .ship-reaction{font-size:30px;line-height:1.2}
-.chess-says{font-size:14px;font-weight:bold}
-.chess-frame~.chess-seat :is(.ship-reaction,.chess-says){top:auto;bottom:calc(100% - 4px);border-radius:18px 18px 18px 4px}
+.chess-seat .chess-says{left:auto;right:4px;top:0;bottom:0;height:fit-content;max-width:52%;margin:auto 0;text-wrap:balance;border-radius:18px 18px 4px 18px;font-size:13px;font-weight:bold;line-height:1.25} /* Nằm cạnh tên, không che bàn cờ. */
+.chess-frame~.chess-seat .ship-reaction{top:auto;bottom:calc(100% - 4px);border-radius:18px 18px 18px 4px}
 .chess-actions .ship-emotes{position:relative;display:grid}
 .chess-actions .ship-emotes div{position:absolute;z-index:8;bottom:52px;left:0;display:grid;grid-template-columns:repeat(3,46px);gap:8px;padding:10px;background:var(--surface);border:2px solid var(--border);border-radius:16px;box-shadow:0 4px var(--shadow)}
 .chess-actions .ship-emotes div button{padding:6px 0;font-size:21px}

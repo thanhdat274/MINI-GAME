@@ -12,7 +12,7 @@ export default function Placement({room,deadline,busy,submit}) {
   const locked = room.ready[room.seat], skin = room.looks?.[room.seat]?.skin
   const expire = useEffectEvent(()=>{if (!locked) submit(ships)})
   useEffect(()=>{
-    if (locked) return
+    if (locked) return cancel()
     const timer = setTimeout(()=>expire(),Math.max(0,deadline-performance.now()))
     return ()=>clearTimeout(timer)
   },[deadline,locked])
@@ -27,20 +27,20 @@ export default function Placement({room,deadline,busy,submit}) {
     return {index,ship:next,valid:canPlace(ships,index,next,rules)}
   }
   function press(event,index) {
-    if (event.button) return
+    if (event.button || pointer.current) return // Đang kéo thì ngón thứ hai không giành tàu.
     const box = event.currentTarget.getBoundingClientRect()
     event.currentTarget.setPointerCapture(event.pointerId)
-    pointer.current = {index,x:event.clientX-box.left,y:event.clientY-box.top,startX:event.clientX,startY:event.clientY,moved:false}
+    pointer.current = {id:event.pointerId,index,x:event.clientX-box.left,y:event.clientY-box.top,startX:event.clientX,startY:event.clientY,moved:false}
   }
   function move(event) {
     const held = pointer.current
-    if (!held) return
+    if (held?.id !== event.pointerId) return
     if (Math.hypot(event.clientX-held.startX,event.clientY-held.startY)>6) held.moved = true
     if (held.moved) setDrag(target(event))
   }
   function release(event) {
     const held = pointer.current
-    if (!held) return
+    if (held?.id !== event.pointerId) return
     if (held.moved) {
       const {index,ship,valid} = target(event)
       if (valid) setShips(ships.map((s,i)=>i===index ? ship : s))
@@ -78,7 +78,7 @@ export default function Placement({room,deadline,busy,submit}) {
         {!locked && ships.map((ship,index)=><button key={index} className={'ship-spot movable'+(drag?.index===index ? ' held' : '')}
           aria-label={shipName(index,size)+', hàng '+(Math.floor(ship.at/size)+1)+', cột '+(ship.at%size+1)+(ship.down ? ', dọc' : ', ngang')}
           style={place(...(drag?.index===index ? [drag.ship.at,drag.ship.down] : [ship.at,ship.down]),fleets[size][index],size)}
-          onPointerDown={e=>press(e,index)} onPointerMove={move} onPointerUp={release} onPointerCancel={cancel} onKeyDown={e=>key(e,index)}>
+          onPointerDown={e=>press(e,index)} onPointerMove={move} onPointerUp={release} onPointerCancel={e=>{if (pointer.current?.id === e.pointerId) cancel()}} onKeyDown={e=>key(e,index)}>
           <Ship kind={kindOf(index,size)} skin={skin} down={ship.down}/>
         </button>)}
       </Board>

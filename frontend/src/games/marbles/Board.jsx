@@ -243,6 +243,10 @@ export default function Board({
   const trailsRef = useRef([])
   const shakeRef = useRef(0)
   const animRef = useRef(null)
+  // Tiến độ diễn lại cú bắn: giữ ngoài vòng vẽ để màn hình vẽ lại giữa chừng (tin mới từ phòng, bật tắt âm, đổi bi) không chạy lại từ đầu
+  const playRef = useRef({ playback: null })
+  const live = useRef({})
+  live.current = { skins, sound }
 
   const shooter = game.shooters[game.turn]
   const canPlace = canShoot && !playback && !shooter?.placed
@@ -266,7 +270,7 @@ export default function Board({
   }
 
   function onPointerDown(e) {
-    if (!canShoot || playback || e.button !== 0) return
+    if (!canShoot || playback || e.button !== 0 || dragRef.current) return
     const pt = toBoard(e)
     e.currentTarget.setPointerCapture(e.pointerId)
     setKbAim(null)
@@ -279,6 +283,7 @@ export default function Board({
     // Nếu chỉ chạm nhẹ lên vòng ngoài (không kéo) thì sẽ đổi vị trí đặt bi cái.
     dragRef.current = {
       active: true,
+      id: e.pointerId,
       originX: pt.x,
       originY: pt.y,
       moved: false,
@@ -293,7 +298,7 @@ export default function Board({
 
   function onPointerMove(e) {
     const d = dragRef.current
-    if (!d?.active) return
+    if (!d?.active || d.id !== e.pointerId) return
     const pt = toBoard(e)
 
     // Tính vector kéo ngược từ điểm chạm ban đầu (giúp kéo đủ 100% lực kể cả khi bi ở sát mép màn hình)
@@ -317,9 +322,9 @@ export default function Board({
     d.pullY = shooterY - Math.sin(angle) * clamped
   }
 
-  function releaseDrag(commit) {
+  function releaseDrag(e, commit) {
     const d = dragRef.current
-    if (!d?.active) return
+    if (!d?.active || d.id !== e.pointerId) return
     dragRef.current = null
     setDragging(false)
 
@@ -361,12 +366,12 @@ export default function Board({
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
-    let frameIndex = 0
-    let eventCursor = 0
-    let doneCalled = false
+    if (playRef.current.playback !== playback) playRef.current = { playback, frame: 0, cursor: 0, done: false, acc: 0 }
+    const play = playRef.current
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
     let cancelled = false
     let lastTime = performance.now()
-    let acc = 0
+    let arena // Sân đứng yên nên chỉ vẽ một lần cho mỗi lượt.
 
     const spawnParticles = (x, y, color, count = 8) => {
       for (let i = 0; i < count; i++) {
@@ -382,7 +387,7 @@ export default function Board({
 
     const render = now => {
       if (cancelled) return
-      const dt = Math.min(50, now - lastTime)
+      const dt = Math.min(250, now - lastTime) // Máy yếu bỏ bớt khung hình chứ không chiếu chậm lại.
       lastTime = now
 
       const dpr = Math.min(2, window.devicePixelRatio || 1)
@@ -392,38 +397,38 @@ export default function Board({
       }
 
       // Tiến hành bước mô phỏng playback theo nhịp 60Hz cố định
-      if (playback && !doneCalled) {
-        acc += dt
-        while (acc >= STEP_MS && !doneCalled) {
-          acc -= STEP_MS
-          while (eventCursor < playback.events.length && playback.events[eventCursor].step <= frameIndex) {
-            const ev = playback.events[eventCursor++]
+      if (playback && !play.done) {
+        play.acc += dt
+        while (play.acc >= STEP_MS && !play.done) {
+          play.acc -= STEP_MS
+          while (play.cursor < playback.events.length && playback.events[play.cursor].step <= play.frame) {
+            const ev = playback.events[play.cursor++]
             if (ev.type === 'clack') {
               const power = Math.min(1, ev.speed / 11)
-              sound?.play('clack', power)
+              live.current.sound?.play('clack', power)
               spawnParticles(ev.x, ev.y, '#fff8d6', 6)
               if (power > 0.55) shakeRef.current = Math.max(shakeRef.current, power * 5)
             } else if (ev.type === 'wall') {
-              sound?.play('wall', Math.min(1, ev.speed / 10))
+              live.current.sound?.play('wall', Math.min(1, ev.speed / 10))
               spawnParticles(ev.x, ev.y, '#e8c28e', 5)
             } else if (ev.type === 'capture') {
-              sound?.play('capture', ev.count)
+              live.current.sound?.play('capture', ev.count)
               spawnParticles(ev.x, ev.y, '#ffda50', 14)
               spawnParticles(ev.x, ev.y, '#fffdf6', 8)
               shakeRef.current = Math.max(shakeRef.current, 6)
               addPopup(ev.x, ev.y - 12, ev.count > 1 ? `COMBO ×${ev.count}!` : '+1 BI!', '#ffda50')
             }
           }
-          const curFrame = playback.frames[Math.min(frameIndex, playback.frames.length - 1)]
-          if (curFrame && frameIndex % 2 === 0) {
+          const curFrame = playback.frames[Math.min(play.frame, playback.frames.length - 1)]
+          if (curFrame && play.frame % 2 === 0) {
             const activeS = curFrame.shooters.find(s => s.seat === game.turn && s.active)
             if (activeS) trailsRef.current.push({ x: activeS.x, y: activeS.y, life: 0.55 })
           }
-          frameIndex++
-          if (frameIndex >= playback.frames.length) {
-            doneCalled = true
+          play.frame++
+          if (play.frame >= playback.frames.length) {
+            play.done = true
             if (playback.foul) {
-              sound?.play('foul')
+              live.current.sound?.play('foul')
               addPopup(CX, CY - 24, 'CHẾT VÒNG!', '#ff7a90')
             }
             playback.onDone?.()
@@ -435,7 +440,7 @@ export default function Board({
       ctx.scale(dpr, dpr)
 
       // Rung nhẹ sân khi va chạm mạnh
-      if (shakeRef.current > 0.2) {
+      if (!calm && shakeRef.current > 0.2) {
         const sx = (Math.random() - 0.5) * shakeRef.current
         const sy = (Math.random() - 0.5) * shakeRef.current
         ctx.translate(sx, sy)
@@ -444,7 +449,15 @@ export default function Board({
         shakeRef.current = 0
       }
 
-      drawArena(ctx, game, canPlace)
+      if (!arena || arena.width !== canvas.width) {
+        arena = document.createElement('canvas')
+        arena.width = canvas.width
+        arena.height = canvas.height
+        const sheet = arena.getContext('2d')
+        sheet.scale(dpr, dpr)
+        drawArena(sheet, game, canPlace)
+      }
+      ctx.drawImage(arena, 0, 0, W, H)
 
       // Vệt lăn mờ phía sau bi cái
       trailsRef.current = trailsRef.current.filter(tr => {
@@ -466,7 +479,7 @@ export default function Board({
       }))
 
       if (playback) {
-        const f = playback.frames[Math.min(frameIndex, playback.frames.length - 1)]
+        const f = playback.frames[Math.min(play.frame, playback.frames.length - 1)]
         if (f) {
           targets = f.targets.filter(t => !t.out)
           shooters = f.shooters
@@ -482,7 +495,7 @@ export default function Board({
       // Vẽ bi cái
       for (const s of shooters) {
         if (!s.active) continue
-        const style = marbleStyle(skins[s.seat], s.seat === 0 ? SKINS[0] : SKINS[2])
+        const style = marbleStyle(live.current.skins[s.seat], s.seat === 0 ? SKINS[0] : SKINS[2])
         const isCurrent = s.seat === game.turn && canShoot && !playback
         drawMarble(ctx, s.x, s.y, SHOOTER_R, style, (s.x - s.y) * 0.03, isCurrent)
       }
@@ -613,7 +626,7 @@ export default function Board({
       cancelled = true
       if (animRef.current) cancelAnimationFrame(animRef.current)
     }
-  }, [game, shooterX, shooterY, dragging, kbAim, playback, canShoot, canPlace, skins, aimGuide, sound])
+  }, [game, shooterX, shooterY, dragging, kbAim, playback, canShoot, canPlace, skins.join(), aimGuide])
 
   return <div className="mb-stage">
     <canvas
@@ -624,9 +637,9 @@ export default function Board({
       aria-label="Sân bắn bi. Chạm giữ và kéo ngược ở bất kỳ đâu trên sân để canh góc và lực, hoặc dùng phím mũi tên và phím Cách để bắn."
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
-      onPointerUp={() => releaseDrag(true)}
-      onPointerCancel={() => releaseDrag(false)}
-      onLostPointerCapture={() => releaseDrag(false)}
+      onPointerUp={e => releaseDrag(e, true)}
+      onPointerCancel={e => releaseDrag(e, false)}
+      onLostPointerCapture={e => releaseDrag(e, false)}
       onKeyDown={onKeyDown}
     />
     {canShoot && !playback && !dragging && <p className="mb-tip">

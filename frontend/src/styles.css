@@ -33,7 +33,8 @@ nav{height:78px}
 img{vertical-align:middle}
 span{color:var(--brand)}
 button,input{font:inherit;color:var(--ink);border:2px solid var(--border);border-radius:14px;background:var(--surface);padding:12px;font-weight:bold;min-width:0}
-button{cursor:pointer;box-shadow:0 3px var(--shadow)}
+/* manipulation: bấm nhanh hai lần trên điện thoại không bị phóng to trang */
+button{cursor:pointer;touch-action:manipulation;box-shadow:0 3px var(--shadow)}
 button:enabled:hover{transform:translateY(-2px)}
 button:enabled:active{transform:translateY(2px)}
 .nav-actions{display:flex;align-items:center;gap:8px;min-width:0;max-width:58%}

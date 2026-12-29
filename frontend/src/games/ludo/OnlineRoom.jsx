@@ -11,6 +11,7 @@ import Profile from './Profile'
 import Ranking from './Ranking'
 import Result from './Result'
 import Table from './Table'
+import { later } from '../../later'
 
 const POLL_MS = 550
 const MAX_BACKLOG = 12 // beyond this the page jumps to the current position
@@ -132,10 +133,10 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
           setOffline(true)
         }
       }
-      if (running) timer = setTimeout(poll, POLL_MS)
+      if (running) timer = later(poll, POLL_MS)
     }
     poll()
-    return () => { running = false; clearTimeout(timer) }
+    return () => { running = false; timer?.() }
   }, [auth])
 
   // Replay what happened, or jump when the log no longer reaches back far enough

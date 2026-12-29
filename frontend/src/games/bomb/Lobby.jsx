@@ -18,7 +18,10 @@ export default function Online({ setup, back, ...shared }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const key = useRef(keyOf('bomb')).current
-  const sit = next => { next ? sessionStorage.setItem(key, JSON.stringify(next)) : sessionStorage.removeItem(key); setSeat(next) }
+  const sit = next => {
+    try { next ? sessionStorage.setItem(key, JSON.stringify(next)) : sessionStorage.removeItem(key) } catch {}
+    setSeat(next)
+  }
   async function enter(action, body) {
     if (busy) return
     setBusy(true); setError('')

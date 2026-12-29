@@ -165,13 +165,13 @@ function view(r,i,now){
   const {code,version,names,phase,mode,points,turn,round,note,winners,clues,history}=r
   const out={code,version,names,phase,mode,points,turn,round,note,winners,clues,history,seat:i,hard:r.hard,passes:r.passes,match:r.match||1,react:r.react,ready:r.ready}
   if(phase==='wait'||phase==='end') return out
-  if(group(mode))return {...out,shared:r.shared,stolen:r.stolen,left:Math.ceil((r.until-now)/1000),
+  if(group(mode))return {...out,shared:r.shared,stolen:r.stolen,left:Math.ceil((r.until-now)/1000),ms:r.until-now,
     prompt:mode==='steal'?r.list[0][1]:undefined,
     card:mode!=='steal'&&i===turn?r.list[0]:undefined}
   if(mode==='spy') return {...out,secret:r.secrets[i===r.spy?1:0],sent:i in r.votes}
   if(mode==='pair') return {...out,prompt:r.list[0],sent:i in r.answers}
   if(mode==='bomb') return {...out,prompt:r.prompt,hot:r.until-now<5000,used:r.used.slice(-5)}
-  return {...out,prompt:r.list[0][1],left:Math.ceil((r.until-now)/1000)}
+  return {...out,prompt:r.list[0][1],left:Math.ceil((r.until-now)/1000),ms:r.until-now}
 }
 module.exports=(db,clock=Date.now)=>{
   db.exec(`CREATE TABLE IF NOT EXISTS wordshow(code TEXT PRIMARY KEY,v INTEGER,data TEXT,updated INTEGER);
@@ -239,7 +239,7 @@ module.exports=(db,clock=Date.now)=>{
         if(r.phase==='wait'&&i>0){r.ids.splice(i,1);r.names.splice(i,1)}
         else if(r.phase==='end') r.ready=r.ready?.filter(k=>k!==i)
         else if(r.phase!=='end') finish(r,[],me.name+' đã rời phòng.')
-      } else if(body.version!==r.version && !(action==='play'&&body.round===r.round&&body.phase===r.phase&&(r.mode==='pair'||r.phase==='vote'))) return fail('Lượt đã đổi, thử lại nhé.',409)
+      } else if(body.version!==r.version && !(action==='play'&&body.round===r.round&&body.phase===r.phase&&(['pair','pvp','paint','taboo'].includes(r.mode)||r.phase==='vote'))) return fail('Lượt đã đổi, thử lại nhé.',409)
       else if(action==='start'&&i===0&&r.phase==='wait'&&r.ids.length>=(r.mode==='spy'?3:2)) start(r,now)
       else if(action==='play'&&['play','vote'].includes(r.phase)){
         const error=play(r,i,body,now)

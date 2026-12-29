@@ -145,6 +145,7 @@ export default function Mines({player}) {
               if(e.pointerType!=='mouse') hold.current=setTimeout(()=>{
                 held.current=true
                 press(false)
+                navigator.vibrate?.(25)
                 play(i,true)
               },450)
             }}

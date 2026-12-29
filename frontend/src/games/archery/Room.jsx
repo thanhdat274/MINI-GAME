@@ -5,6 +5,7 @@ import SoundButton from '../../SoundButton'
 import Invite from '../ship/Invite'
 import Field, { Score, Sheet, endNews } from './Field'
 import { RULES, rangeOf, shoot, shooterOf, totalOf } from './rules.mjs'
+import { later } from '../../later'
 
 export const inviteCode = () => (location.pathname + location.search).match(/^\/ban-cung\?phong=(\d{6})$/)?.[1]
 export const hasSeat = () => Boolean(seatOf('archery'))
@@ -47,10 +48,10 @@ export default function Room({ sound, choice, back }) {
         if ([403, 404].includes(err.status)) { forget(); return setError(err.status === 403 ? 'Bạn không còn trong phòng này (bỏ lỡ 3 mũi liền thì mất ghế).' : 'Phòng đã đóng. Bạn có thể tạo hoặc vào phòng khác.') }
         setOffline(true)
       }
-      if (active) timer = setTimeout(refresh, POLL)
+      if (active) timer = later(refresh, POLL)
     }
     refresh()
-    return () => { active = false; clearTimeout(timer) }
+    return () => { active = false; timer?.() }
   }, [seat])
 
   // Diễn lại từng mũi tên máy chủ đã nhận mà máy này chưa hiện.

@@ -6,7 +6,7 @@ import StartScreen,{Choices} from '../../StartScreen'
 import SoundButton from '../../SoundButton'
 import useSounds from '../memory/useSounds'
 import BotSay from '../../site/BotSay'
-import {advance,directions,modeOf,modes,outcome,canMove,start,targets,validSave} from './rules.mjs'
+import {advance,slide,directions,modeOf,modes,outcome,canMove,start,targets,validSave} from './rules.mjs'
 import './stars.css'
 
 const colors = ['#9bf1d9','#94d5ff','#ffda50','#ffac80','#ffa5cc','#c2adff','#abf677','#68e2ee','#ffd3a1','#fff3ad','#fff']
@@ -39,6 +39,7 @@ export default function Stars({player}){
   const stuck = !canMove(cells,cols)
   const strict = Boolean(rule.seconds || limit) // Đua giờ và đếm lượt không cho hoàn tác.
   const latest = useRef(game)
+  const trail = useRef(null) // các ô vừa trượt từ đâu tới, chỉ để vẽ
   latest.current = game
   useEffect(()=>save(key,JSON.stringify(latest.current)),[cells,moves,stars,locked,playing,game.continued,key])
   useEffect(()=>{
@@ -78,6 +79,7 @@ export default function Stars({player}){
     if((current===game ? locked : outcome(current,mode)) && dir!=='undo' || strict && dir==='undo') return
     const next = advance(current,dir,cols)
     if(next===current) return
+    trail.current = directions.includes(dir) ? {moves:next.moves,from:slide(current.cells,dir,cols).from} : null
     sound.play(next.flash?.length>1?'match':'flip')
     latest.current = strict ? {...next,previous:undefined} : next
     setGame(latest.current)
@@ -159,8 +161,13 @@ export default function Stars({player}){
         if(origin.current?.id===e.pointerId) origin.current=null
       }} onPointerCancel={e=>{if(origin.current?.id===e.pointerId) origin.current=null}}
       onLostPointerCapture={e=>{if(origin.current?.id===e.pointerId) origin.current=null}}>
-        {cells.map((v,i)=><div key={i+'-'+(flash?.includes(i)?moves:'')} className={flash?.includes(i)?'star-pop':''}
-          style={v?{background:colors[Math.min(10,Math.log2(v)-1)],fontSize:v>=10000?'6cqw':v>=1000?'7.5cqw':'10cqw'}:{}}>{v||''}</div>)}
+        {cells.map((v,i)=>{
+          const from = trail.current?.moves===moves ? trail.current.from[i] : undefined
+          const moved = from!==undefined && from!==i, pop = flash?.includes(i)
+          return <div key={i}>{v>0 && <b key={moved || pop ? moves : ''} className={(moved?'star-slide':'')+(pop?' star-pop':'')}
+            style={{background:colors[Math.min(10,Math.log2(v)-1)],fontSize:v>=10000?'6cqw':v>=1000?'7.5cqw':'10cqw',
+              ...moved && {'--dx':from%cols-i%cols,'--dy':Math.floor(from/cols)-Math.floor(i/cols)}}}>{v}</b>}</div>
+        })}
         {locked && <section role="alert" className="star-end">
           <h2>{won?'★ Đã đạt '+goal+'!':rule.seconds&&!left?'Hết giờ':limit&&moves>=limit?'Hết lượt':'Hết nước đi'}</h2>
           <p>{score} điểm · {moves} lượt</p>

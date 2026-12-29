@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
+import { later } from '../../later'
 import Invite from '../ship/Invite'
 import Board from './Board'
 import { simulateShot, winner } from './rules.mjs'
@@ -85,10 +86,10 @@ export default function Room({ sound, skin, quick }) {
         }
         setNow(Date.now())
       }
-      if (active) timer = setTimeout(refresh, POLL)
+      if (active) timer = later(refresh, POLL)
     }
     refresh()
-    return () => { active = false; clearTimeout(timer) }
+    return () => { active = false; timer?.() }
   }, [seat])
 
   // Diễn lại cú bắn mới từ máy chủ
@@ -107,12 +108,14 @@ export default function Room({ sound, skin, quick }) {
       setShown({ round, game })
       return
     }
-    const res = simulateShot(shown.game, move.shot, { record: true })
-    if (!res) {
-      setShown({ round, game })
-      return
-    }
+    if (!replay(round, shown.game, move.shot, move.turn)) return setShown({ round, game })
     sound.play('shoot', move.shot.power)
+  }, [room, shown, playback])
+
+  // Diễn một cú bắn rồi báo kết quả, dùng cho cả hai người
+  function replay(round, from, shot, turn) {
+    const res = simulateShot(from, shot, { record: true })
+    if (!res) return false
     setPlayback({
       frames: res.frames,
       events: res.events,
@@ -120,7 +123,7 @@ export default function Room({ sound, skin, quick }) {
       onDone: () => {
         setPlayback(null)
         setShown({ round, game: res.next })
-        const shooterName = names[move.turn]
+        const shooterName = names[turn]
         if (res.eaten > 0 && res.foul) setNews(`${shooterName} ăn ${res.eaten} bi nhưng chết vòng — đổi lượt!`)
         else if (res.eaten > 0) setNews(`${shooterName} ăn ${res.eaten} bi${res.keepTurn ? ' · Được bắn tiếp!' : '!'}`)
         else if (res.foul) setNews(`${shooterName} bị chết trong vòng!`)
@@ -132,7 +135,8 @@ export default function Room({ sound, skin, quick }) {
         }
       }
     })
-  }, [room, shown, playback])
+    return true
+  }
 
   // Vào thẳng từ link mời hoặc Tìm trận
   useEffect(() => {
@@ -178,18 +182,7 @@ export default function Room({ sound, skin, quick }) {
   const myTurn = settled && !waiting && !over && !busy && !offline && game.turn === me
 
   function handleShoot(shot) {
-    if (!myTurn) return
-    const res = simulateShot(game, shot, { record: true })
-    if (!res) return
-    setPlayback({
-      frames: res.frames,
-      events: res.events,
-      foul: res.foul,
-      onDone: () => {
-        setPlayback(null)
-        setShown({ round: room.round, game: res.next })
-      }
-    })
+    if (!myTurn || !replay(room.round, game, shot, me)) return
     act('shoot', { ...shot, version: room.version })
   }
 

@@ -6,6 +6,8 @@ import './prism.css'
 import {practice,update,levels} from './prismBot.mjs'
 import {open as alwaysOpen,switchMode,values,TARGET} from './prismRules.mjs'
 import StartScreen,{Choices} from '../StartScreen'
+import { useCountdown } from '../useCountdown'
+import { later } from '../later'
 
 const paints=['#c82348','#1d5fd6','#047857','#f2b90c']
 const colorNames=['Đỏ','Xanh dương','Xanh lá','Vàng']
@@ -101,11 +103,14 @@ function RoomInvite({code}){
     <p className="ps-hint">{loopback?'Mở game bằng địa chỉ LAN hoặc tên miền để tạo QR cho thiết bị khác.':local?'Quét để vào thẳng phòng trên cùng mạng LAN.':'Quét QR để vào thẳng phòng. Chỉ gửi ảnh cho người bạn muốn mời.'}</p>
   </div>
 }
+function readSeat(key){
+  try{return JSON.parse(sessionStorage.getItem(key))}catch{return null}
+}
 export default function Prism({player}){
   const key='prism:'+JSON.stringify([player.type,player.name])
   const invite=new URLSearchParams(location.search).get('phong')?.match(/^\d{6}$/)?.[0]
   const [code,setCode]=useState(invite||'')
-  const [seat,setSeat]=useState(()=>invite?null:JSON.parse(sessionStorage.getItem(key)||'null'))
+  const [seat,setSeat]=useState(()=>invite?null:readSeat(key))
   const [room,setRoom]=useState(null)
   const [rooms,setRooms]=useState([])
   const [error,setError]=useState('')
@@ -121,8 +126,10 @@ export default function Prism({player}){
   const seq=useRef(0)
   const local=useRef(null)
   function sit(next){
-    if(next) sessionStorage.setItem(key,JSON.stringify(next))
-    else sessionStorage.removeItem(key)
+    try{
+      if(next) sessionStorage.setItem(key,JSON.stringify(next))
+      else sessionStorage.removeItem(key)
+    }catch{}
     history.replaceState(null,'','/UNO')
     setSeat(next)
     if(!next) setRoom(null)
@@ -151,10 +158,10 @@ export default function Prism({player}){
           setError(errorText(e))
         }
       }
-      if(!done) timer=setTimeout(sync,seat?650:4000)
+      if(!done) timer=later(sync,seat?650:4000)
     }
     sync()
-    return ()=>{done=true;clearTimeout(timer)}
+    return ()=>{done=true;timer?.()}
   },[seat,entered])
   async function act(action,body={}){
     if(busy) return
@@ -224,9 +231,9 @@ export default function Prism({player}){
   const bots=r?.botCount??0
   const humans=(r?.players.length??0)-bots
   const setBots=(count,level=r.level)=>act('bots',{count,level})
-  const secsLeft=playing?Math.max(0,Math.ceil((r.until-r.now)/1000)):0
+  const secsLeft=useCountdown(playing?r.until-r.now:null,r)??0
   const host=r?.me===0
-  const roundLeft=playing&&r.endAt?Math.max(0,Math.ceil((r.endAt-r.now)/1000)):null
+  const roundLeft=useCountdown(playing&&r.endAt?r.endAt-r.now:null,r)
   function begin(){
     if(versus==='online') return setEntered(true)
     local.current=structuredClone(setup)

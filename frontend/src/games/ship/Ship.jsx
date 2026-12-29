@@ -28,6 +28,7 @@ import radar from './audio/radar.wav'
 import shield from './audio/shield.wav'
 import victory from '../caro/audio/victory.mp3'
 import loss from '../caro/audio/loss.mp3'
+import { later } from '../../later'
 import './ship.css'
 
 const files = {fire,miss,hit,sunk,radar,shield,victory,loss}
@@ -179,10 +180,10 @@ function ConnectedShip({player}) {
           setOffline(true)
         }
       }
-      if (active) timer = setTimeout(refresh,850)
+      if (active) timer = later(refresh,850)
     }
     refresh()
-    return ()=>{active=false;clearTimeout(timer)}
+    return ()=>{active=false;timer?.()}
   },[seat])
 
   useEffect(()=>{current.current = seat},[seat])

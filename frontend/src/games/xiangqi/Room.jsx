@@ -7,6 +7,7 @@ import { xiangqiRequest as request } from './api'
 import Table, { REASONS, moveSounds } from './Table'
 import Ranking from './Ranking'
 import { RED, BLACK, createGame, current, play } from './rules.mjs'
+import { later } from '../../later'
 
 const MINUTES = [[5, '5 phút', '+3 giây mỗi nước'], [10, '10 phút', '+5 giây mỗi nước'], [20, '20 phút', '+10 giây mỗi nước']]
 const seatKey = player => JSON.stringify(['xiangqi-room', player.type, player.name])
@@ -82,10 +83,10 @@ export default function Room({ player, sound, face, faceButton }) {
           setOffline(true)
         }
       }
-      if (active) timer = setTimeout(refresh, 850)
+      if (active) timer = later(refresh, 850)
     }
     refresh()
-    return () => { active = false; clearTimeout(timer) }
+    return () => { active = false; timer?.() }
   }, [seat])
 
   async function act(action, extra) {

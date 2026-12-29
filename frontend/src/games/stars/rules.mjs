@@ -24,16 +24,17 @@ export function validSave(game,id='classic'){
   return validTurn(game) && (!game.previous || validTurn(game.previous))
 }
 
+// from[i]: ô xa nhất mà số ở ô i vừa trượt tới từ đó, dùng để vẽ chuyển động.
 export function slide(board,dir,cols=4){
   const rows = board.length/cols
   const vertical = dir==='up'||dir==='down'
   const reverse = dir==='right'||dir==='down'
-  const cells = Array(board.length).fill(0), merged = []
+  const cells = Array(board.length).fill(0), merged = [], from = []
   let gain = 0
   for(let line=0;line<(vertical?cols:rows);line++){
     const indices = Array.from({length:vertical?rows:cols},(_,i)=>vertical?line+i*cols:line*cols+i)
     if(reverse) indices.reverse()
-    const values = indices.map(i=>board[i]).filter(Boolean)
+    const taken = indices.filter(i=>board[i]), values = taken.map(i=>board[i])
     for(let i=0,j=0;i<values.length;i++,j++){
       let value = values[i]
       if(value===values[i+1]){
@@ -43,9 +44,10 @@ export function slide(board,dir,cols=4){
         i++
       }
       cells[indices[j]] = value
+      from[indices[j]] = taken[i]
     }
   }
-  return cells.some((v,i)=>board[i]!==v) ? {cells,gain,merged} : null
+  return cells.some((v,i)=>board[i]!==v) ? {cells,gain,merged,from} : null
 }
 
 function spawn(cells){
