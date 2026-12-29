@@ -232,7 +232,7 @@ Từ đời thường nằm trong `frontend/src/games/words/everyday.txt`; sửa
 
 Mở `/noi-tu` để chơi với máy hoặc 2–4 người trên cùng thiết bị. Chọn Tiếng Việt để mở bản hai tiếng ở `/noi-tu-viet`. Mỗi lượt nhập một từ tiếng Anh dài 2–16 chữ cái bắt đầu bằng chữ cái cuối của từ trước. Không lặp từ. Khi bỏ lượt hoặc hết giờ, người chơi mất một tim và trò chơi chọn từ mở đầu khác. Người cuối cùng còn tim thắng.
 
-Từ điển Anh–Việt được trích và rút gọn từ tratu-core 2.2.0 (Hieu Dong, ISC), có bổ sung và chỉnh sửa. Để tạo lại dữ liệu, chạy `npm pack tratu-core@2.2.0 --ignore-scripts` rồi `node frontend/src/games/chain/build.mjs`. Kiểm thử bằng `node --test frontend/src/games/chain/game.test.mjs`.
+Từ điển Anh–Việt được trích và rút gọn từ tratu-core 2.2.0 (Hieu Dong, ISC), có bổ sung và chỉnh sửa. Để tạo lại dữ liệu, chạy `npm pack tratu-core@2.2.0 --ignore-scripts` rồi `node frontend/src/games/chain/build.mjs`. Từ điển nằm trong `frontend/src/games/chain/letters/`, mỗi chữ cái một tệp, và trình duyệt chỉ tải chữ đang cần. Nếu số từ thay đổi thì sửa `WORD_COUNT` trong `game.mjs`. Kiểm thử bằng `node --test frontend/src/games/chain/game.test.mjs`.
 
 ### Phòng Nối từ tiếng Anh
 

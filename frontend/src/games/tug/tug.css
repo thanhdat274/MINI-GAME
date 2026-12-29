@@ -21,7 +21,7 @@
 .tug-end h2,.tug-end p{margin:0;color:white}
 .tug-end h2{color:#ffda50}
 .tug-end button{min-height:44px;background:#ffda50;color:#201d35}
-.tug-pad{--size:136px;--ring:1;display:grid;justify-items:center;margin-top:8px;user-select:none;-webkit-user-select:none}
+.tug-pad{--size:136px;display:grid;justify-items:center;margin-top:8px;user-select:none;-webkit-user-select:none}
 .tug-two{--size:104px;grid-template-columns:1fr 1fr}
 .tug-side{display:grid;justify-items:center;width:100%}
 .tug-pull{position:relative;width:var(--size);height:var(--size);margin:calc(var(--size)*.28);border:4px solid var(--border);border-radius:50%;background:var(--team);color:white;font-size:calc(var(--size)*.21);font-weight:900;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -29,7 +29,7 @@
 .tug .tug-pull:enabled:active{transform:none;filter:brightness(1.2)}
 .tug .tug-pull:disabled{opacity:.7}
 .tug-pull small{display:block;color:white;font-size:11px;letter-spacing:0}
-.tug-pull i{position:absolute;inset:-4px;border:5px solid var(--accent);border-radius:50%;pointer-events:none;transform:scale(calc(1 + var(--ring)*.55))}
+.tug-pull i{position:absolute;inset:-4px;border:5px solid var(--accent);border-radius:50%;pointer-events:none;transform:scale(1.55);will-change:transform}
 .tug-word{margin:0;min-height:1.5em;font-weight:bold;text-align:center;color:var(--ink)}
 @media(hover:none) and (pointer:coarse){.tug-pull small{display:none}}
 @media(prefers-reduced-motion:no-preference){

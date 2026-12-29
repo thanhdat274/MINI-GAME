@@ -27,14 +27,16 @@ async function run() {
       return Object.fromEntries(metrics.filter(m=>['JSHeapUsedSize','TaskDuration'].includes(m.name)).map(m=>[m.name,m.value]))
     }
     console.log('VI',await stats())
-    const loaded=page.waitForResponse(r=>r.url().includes('/dictionary-'))
     await english.click()
-    await (await loaded).finished()
-    await page.getByText(/Đang tải từ điển/).waitFor({state:'hidden'})
-    console.log('EN',await stats())
     await page.getByRole('button',{name:/Tiếng Việt/}).first().click()
     await english.click()
-    assert.equal(requests,1)
+    assert.equal(requests,0)
+    // Vào ván chỉ tải chữ đầu và chữ cuối của từ mở màn.
+    await page.getByRole('button',{name:/Bắt đầu chơi/}).click()
+    await page.getByLabel('Từ tiếng Anh').and(page.locator(':enabled')).waitFor()
+    await page.getByText(/Đang tải từ điển/).waitFor({state:'hidden'})
+    assert.ok(requests>=1 && requests<=2,String(requests))
+    console.log('EN',await stats())
     assert.deepEqual(errors,[])
   } finally {await browser.close();server.close()}
 }

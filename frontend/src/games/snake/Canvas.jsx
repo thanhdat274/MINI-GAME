@@ -73,45 +73,49 @@ function isTouchDevice() {
   )
 }
 
+// Lưới lục giác lặp đều nên chỉ dựng nét một lần cho cỡ màn hình rồi dời theo camera.
+// Mỗi ô vẽ 3 cạnh, 3 cạnh còn lại là của ô bên cạnh.
+const HEX_DX = HEX_SIZE * 1.5
+const HEX_DY = HEX_SIZE * Math.sqrt(3)
+let hexPath = null
+let hexCols = 0
+let hexRows = 0
+
 function drawHexGrid(ctx, camX, camY, viewW, viewH, zoom) {
-  const halfW = viewW / (2 * zoom) + HEX_SIZE * 2
-  const halfH = viewH / (2 * zoom) + HEX_SIZE * 2
-  const minX = camX - halfW
-  const maxX = camX + halfW
-  const minY = camY - halfH
-  const maxY = camY + halfH
-
-  const dx = HEX_SIZE * 1.5
-  const dy = HEX_SIZE * Math.sqrt(3)
-  const startCol = Math.floor(minX / dx) - 1
-  const endCol = Math.ceil(maxX / dx) + 1
-  const startRow = Math.floor(minY / dy) - 1
-  const endRow = Math.ceil(maxY / dy) + 1
-
-  ctx.strokeStyle = 'rgba(92, 114, 195, 0.12)'
-  ctx.lineWidth = 1.2
-  ctx.beginPath()
-
-  for (let col = startCol; col <= endCol; col++) {
-    const cx = col * dx
-    const yOffset = (col & 1) ? dy * 0.5 : 0
-    for (let row = startRow; row <= endRow; row++) {
-      const cy = row * dy + yOffset
-      for (let i = 0; i < 6; i++) {
-        const a = (Math.PI / 3) * i
-        const px = cx + Math.cos(a) * HEX_SIZE
-        const py = cy + Math.sin(a) * HEX_SIZE
-        if (i === 0) ctx.moveTo(px, py)
-        else ctx.lineTo(px, py)
+  const cols = Math.ceil(viewW / zoom / HEX_DX) + 4
+  const rows = Math.ceil(viewH / zoom / HEX_DY) + 4
+  if (!hexPath || cols > hexCols || rows > hexRows) {
+    hexCols = cols
+    hexRows = rows
+    hexPath = new Path2D()
+    for (let col = 0; col < cols; col++) {
+      for (let row = 0; row < rows; row++) {
+        const cx = col * HEX_DX
+        const cy = row * HEX_DY + (col & 1 ? HEX_DY * 0.5 : 0)
+        hexPath.moveTo(cx + HEX_SIZE, cy)
+        hexPath.lineTo(cx + HEX_SIZE / 2, cy + HEX_DY / 2)
+        hexPath.lineTo(cx - HEX_SIZE / 2, cy + HEX_DY / 2)
+        hexPath.lineTo(cx - HEX_SIZE, cy)
       }
-      ctx.closePath()
     }
   }
-  ctx.stroke()
+  // Dời theo bước 2 cột để cột chẵn, lẻ không đổi chỗ.
+  const x = (Math.floor((camX - viewW / (2 * zoom)) / (HEX_DX * 2)) * 2 - 1) * HEX_DX
+  const y = (Math.floor((camY - viewH / (2 * zoom)) / HEX_DY) - 1) * HEX_DY
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.strokeStyle = 'rgba(92, 114, 195, 0.12)'
+  ctx.lineWidth = 1.2
+  ctx.stroke(hexPath)
+  ctx.restore()
 }
 
-function drawArenaBoundary(ctx, state, time) {
+// reach: khoảng cách từ tâm đấu trường tới góc xa nhất đang thấy.
+function drawArenaBoundary(ctx, state, time, reach) {
   const R = state.arenaRadius || 1800
+  const zoned = state.mode === 'royale' && state.zoneRadius < R
+  // Đang ở giữa sân, không thấy viền nào thì khỏi tô các hình tròn lớn hơn màn hình nhiều lần.
+  if (reach < (zoned ? Math.min(state.zoneRadius, state.targetZoneRadius || Infinity) : R) - 20) return
 
   ctx.save()
   ctx.beginPath()
@@ -133,7 +137,7 @@ function drawArenaBoundary(ctx, state, time) {
   ctx.lineWidth = 4
   ctx.stroke()
 
-  if (state.mode === 'royale' && state.zoneRadius < R) {
+  if (zoned) {
     const zr = Math.max(40, state.zoneRadius)
     const dangerPulse = 0.2 + Math.sin(time * 5.2) * 0.08
     ctx.beginPath()
@@ -868,7 +872,7 @@ export default function Canvas({
       const maxY = cam.y + halfH
 
       drawHexGrid(ctx, cam.x, cam.y, width, height, cam.zoom)
-      drawArenaBoundary(ctx, state, time)
+      drawArenaBoundary(ctx, state, time, Math.hypot(Math.abs(cam.x) + halfW, Math.abs(cam.y) + halfH))
       drawFood(ctx, state.food, minX, maxX, minY, maxY, time)
       drawMagnetBeams(ctx, state.snakes, state.food, minX, maxX, minY, maxY, time)
       drawPowerups(ctx, state.powerups, minX, maxX, minY, maxY, time)

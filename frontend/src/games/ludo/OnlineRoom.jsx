@@ -2,6 +2,8 @@ import React, { useEffect, useEffectEvent, useMemo, useRef, useState } from 'rea
 import { askUser } from '../../ask'
 import { moment } from '../../feel'
 import SoundButton from '../../SoundButton'
+import TimeBar from '../../TimeBar'
+import { useCountdown } from '../../useCountdown'
 import { getLegalMoves } from './rules.mjs'
 import { applyEvent, EMOTES, isForced } from './online.mjs'
 import { missionLabel } from './progress.mjs'
@@ -64,10 +66,9 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
   const [busy, setBusy] = useState(false)
   const [offline, setOffline] = useState(false)
   const [error, setError] = useState('')
-  const [ms, setMs] = useState(null)
+  const [clock, setClock] = useState(null)
   const latest = useRef(null)
   const sending = useRef(false)
-  const deadline = useRef(null)
 
   const inMatch = room && room.phase !== 'lobby' && view?.round === room.round
   const pending = inMatch ? room.log.filter(e => e.n > view.n) : NO_MOVES
@@ -93,8 +94,10 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
   }
 
   function tick(remaining) {
-    deadline.current = remaining === null ? null : performance.now() + remaining
-    setMs(remaining)
+    if (remaining === null) return setClock(null)
+    // Lệch ít do mạng thì giữ đồng hồ đang chạy, khỏi vẽ lại bàn cờ.
+    const end = performance.now() + remaining
+    setClock(old => old && Math.abs(end - old.end) < 250 ? old : { ms: remaining, end })
   }
 
   function apply(data) {
@@ -164,14 +167,8 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
     }
   }, [room, view, task])
 
-  const counting = room?.phase === 'play' && ms !== null
-  useEffect(() => {
-    if (!counting) return
-    const timer = setInterval(() => {
-      if (deadline.current !== null) setMs(Math.max(0, deadline.current - performance.now()))
-    }, 250)
-    return () => clearInterval(timer)
-  }, [counting])
+  const counting = room?.phase === 'play' && clock !== null
+  const seconds = useCountdown(counting ? clock.ms : null, clock) ?? 0
 
   async function act(action, extra = {}) {
     if (sending.current) return
@@ -275,9 +272,9 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
           )}
           {watching && <p className="ludo-note">👀 Bạn đang xem trận này.</p>}
           {room.phase === 'play' && ( // keeps its space while hidden, so the roll button never moves
-            <div className={`ludo-clock ${ms < 5000 ? 'low' : ''}`} style={{ visibility: counting && !task && !pending.length ? 'visible' : 'hidden' }}>
-              <span>{myTurn ? 'Lượt của bạn' : `Chờ ${view.game.players[view.game.turn].name}`} · {Math.min(limit, Math.ceil(ms / 1000))} giây</span>
-              <div className="ludo-progress"><i style={{ width: `${Math.min(100, ms / limit / 10)}%` }} /></div>
+            <div className={`ludo-clock ${seconds <= 5 ? 'low' : ''}`} style={{ visibility: counting && !task && !pending.length ? 'visible' : 'hidden' }}>
+              <span>{myTurn ? 'Lượt của bạn' : `Chờ ${view.game.players[view.game.turn].name}`} · {Math.min(limit, seconds)} giây</span>
+              <div className="ludo-progress">{clock && <TimeBar end={clock.end} total={limit * 1000} />}</div>
             </div>
           )}
         </>

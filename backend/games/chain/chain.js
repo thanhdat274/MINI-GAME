@@ -1,6 +1,6 @@
 const {randomInt,randomUUID} = require('node:crypto')
 const {readFileSync} = require('node:fs')
-const {makeLexicon,createMatch,advance,validate,pick,botWord,turnLimit,reroll,nextSeat,passTurn,survivor,englishRules,NOT_FOUND} = require('../../../frontend/src/games/chain/game.mjs')
+const {LETTERS,makeLexicon,createMatch,advance,validate,pick,botWord,turnLimit,reroll,nextSeat,passTurn,survivor,englishRules,NOT_FOUND} = require('../../../frontend/src/games/chain/game.mjs')
 const {createRace,answerRace,answered,roundDone,endRound} = require('../../../frontend/src/games/chain/race.mjs')
 const {dictionary,check,choose,normalize,matchRules}=require('../../../frontend/src/games/words/rules.mjs')
 const common = require('../../../frontend/src/games/chain/common.json')
@@ -348,7 +348,7 @@ module.exports = function chainRooms(db,clock=Date.now) {
   return (action,body,member,send,guest)=>{
     const id=member?'user:'+member:'guest:'+guest
     if (action==='ranking') return scores.ranking(body.language,body.mode,id,send)
-    lexicon ||= makeLexicon(readFileSync(__dirname+'/../../../frontend/src/games/chain/dictionary.txt','utf8'),common)
+    lexicon ||= makeLexicon([...LETTERS].map(letter=>readFileSync(__dirname+'/../../../frontend/src/games/chain/letters/dictionary-'+letter+'.txt','utf8')).join('\n'),common)
     vi ||= dictionary(readFileSync(__dirname+'/../../../frontend/src/games/words/words.txt','utf8'))
     vietnamese ||= matchRules(vi)
     english ||= englishRules(lexicon)

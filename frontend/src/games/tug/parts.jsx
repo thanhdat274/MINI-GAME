@@ -101,10 +101,15 @@ export function useFit(active) {
   }, [active])
 }
 
+// Chỉ đổi transform của vòng: đặt biến CSS ở khung cha thì cả cụm nút phải tính lại kiểu mỗi khung hình.
+export function shrink(area, ring) {
+  for (const i of area?.querySelectorAll('.tug-pull i') || []) i.style.transform = `scale(${1 + ring * .55})`
+}
+
 // Thu vòng tròn và gõ trống theo giờ trong hiệp.
 export function track(area, time, drummed, sound) {
   const next = beatAt(time), wait = beatTime(next) - time, span = gap(Math.max(0, next - 1))
-  area?.style.setProperty('--ring', Math.max(0, Math.min(1, wait / span)))
+  shrink(area, Math.max(0, Math.min(1, wait / span)))
   if (wait < 120 && drummed !== next) {
     drummed = next
     sound.play('drum', wait / 1000)

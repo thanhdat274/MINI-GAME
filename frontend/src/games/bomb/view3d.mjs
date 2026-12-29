@@ -2,6 +2,7 @@ import {pixelRatio} from '../../pixels.mjs'
 import {lightMode} from '../../quality'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { W, H, WALL, CRATE, LAVA, ITEMS, MOBS, portals, bombSpot, closingSoon } from './rules.mjs'
 import { HEROES, createParticles } from './looks.mjs'
 
@@ -77,17 +78,33 @@ export function createView(canvas, theme) {
     floor.setColorAt(i, tint.set((x + y) % 2 ? theme.a : theme.b))
   }
 
+  // Gộp các khối cùng chất liệu thành một lần vẽ, màu nằm ở từng đỉnh.
+  function merge(parts, material) {
+    const shapes = parts.map(part => {
+      part.updateMatrix()
+      const shape = part.geometry.clone().applyMatrix4(part.matrix), { color } = part.material
+      shape.setAttribute('color', new THREE.BufferAttribute(new Float32Array(shape.attributes.position.count * 3).map((_, i) => [color.r, color.g, color.b][i % 3]), 3))
+      return shape
+    })
+    const m = mesh(mergeGeometries(shapes), material, 0, 0, 0)
+    for (const shape of shapes) shape.dispose()
+    return m
+  }
+  const heroSkin = std('#ffffff', { vertexColors: true }), heroEyes = std('#ffffff', { vertexColors: true, roughness: 0.2 })
   function makeHero(id) {
     const look = HEROES[id], skin = std(look.color), dark = std(look.dark), white = std('#ffffff'), black = std('#201d35', { roughness: 0.2 })
     const root = new THREE.Group(), body = new THREE.Group()
     const feet = [-1, 1].map(s => mesh(ball, dark, s * 0.14, 0.09, 0, 0.12, 0.09, 0.16))
-    body.add(mesh(ball, dark, 0, 0.32, 0, 0.24, 0.26, 0.21), mesh(ball, skin, 0, 0.72, 0, 0.36, 0.33, 0.33), mesh(ball, white, 0, 0.64, 0.24, 0.17, 0.12, 0.11), mesh(ball, black, 0, 0.7, 0.345, 0.045, 0.035, 0.03))
+    const parts = []
+    parts.push(mesh(ball, dark, 0, 0.32, 0, 0.24, 0.26, 0.21), mesh(ball, skin, 0, 0.72, 0, 0.36, 0.33, 0.33), mesh(ball, white, 0, 0.64, 0.24, 0.17, 0.12, 0.11), mesh(ball, black, 0, 0.7, 0.345, 0.045, 0.035, 0.03))
     for (const s of [-1, 1]) {
-      body.add(mesh(ball, black, s * 0.14, 0.78, 0.28, 0.06, 0.085, 0.05), mesh(ball, white, s * 0.14 + 0.02, 0.81, 0.325, 0.02), mesh(ball, skin, s * 0.25, 0.36, 0.04, 0.08, 0.13, 0.09))
-      if (look.ears === 'cat') body.add(mesh(cone, skin, s * 0.2, 1.05, 0, 0.14, 0.26, 0.1))
-      else if (look.ears === 'long') body.add(mesh(ball, skin, s * 0.13, 1.2, -0.03, 0.08, 0.27, 0.06))
-      else body.add(mesh(ball, skin, s * 0.25, 1, 0, 0.13, 0.13, 0.09))
+      parts.push(mesh(ball, black, s * 0.14, 0.78, 0.28, 0.06, 0.085, 0.05), mesh(ball, white, s * 0.14 + 0.02, 0.81, 0.325, 0.02), mesh(ball, skin, s * 0.25, 0.36, 0.04, 0.08, 0.13, 0.09))
+      if (look.ears === 'cat') parts.push(mesh(cone, skin, s * 0.2, 1.05, 0, 0.14, 0.26, 0.1))
+      else if (look.ears === 'long') parts.push(mesh(ball, skin, s * 0.13, 1.2, -0.03, 0.08, 0.27, 0.06))
+      else parts.push(mesh(ball, skin, s * 0.25, 1, 0, 0.13, 0.13, 0.09))
     }
+    body.add(merge(parts.filter(p => p.material !== black), heroSkin), merge(parts.filter(p => p.material === black), heroEyes))
+    for (const m of [skin, white, black]) m.dispose()
     const shield = mesh(ball, new THREE.MeshStandardMaterial({ color: '#5fe3ff', transparent: true, opacity: 0.28, depthWrite: false }), 0, 0.6, 0, 0.68)
     shield.castShadow = false
     root.add(...feet, body, shield)
@@ -122,7 +139,8 @@ export function createView(canvas, theme) {
   })
   const frost = many(cube, new THREE.MeshBasicMaterial({ color: '#9fe6ff', transparent: true, opacity: 0.5, depthWrite: false }), 16, false)
   const items = [], fallen = new Map()
-  let clock = 0
+  const RED = new THREE.Color('#ff2840'), HOT = new THREE.Color('#ff7a1e'), GOLD = new THREE.Color('#ffc02e')
+  let clock = 0, built = '', lit = true
 
   const finish = (target, n) => { target.count = n; target.instanceMatrix.needsUpdate = true; if (target.instanceColor) target.instanceColor.needsUpdate = true }
 
@@ -149,23 +167,31 @@ export function createView(canvas, theme) {
       camera.position.set(eye.x + (Math.random() - 0.5) * k, eye.y, eye.z + (Math.random() - 0.5) * k)
       camera.lookAt(0, 0, 0)
 
-      let w = 0, c = 0
-      for (let i = 0; i < W * H; i++) {
-        const x = X(i % W), z = Z(Math.floor(i / W))
-        if (s.grid[i] === WALL) put(walls, w++, x, 0.45 + Math.max(0, 1 - (clock - (fallen.get(i) ?? -9)) * 5) * 5, z, 1)
-        else if (s.grid[i] === CRATE) put(crates, c++, x, 0.41, z, 1)
+      // Tường và thùng chỉ dựng lại khi bàn đổi hoặc có tường đang rơi.
+      const grid = s.grid.join('')
+      if (grid !== built || fallen.size) {
+        built = grid
+        let w = 0, c = 0
+        for (let i = 0; i < W * H; i++) {
+          const x = X(i % W), z = Z(Math.floor(i / W))
+          if (s.grid[i] === WALL) put(walls, w++, x, 0.45 + Math.max(0, 1 - (clock - (fallen.get(i) ?? -9)) * 5) * 5, z, 1)
+          else if (s.grid[i] === CRATE) put(crates, c++, x, 0.41, z, 1)
+        }
+        finish(walls, w); finish(crates, c)
+        for (const [cell, at] of fallen) if (clock - at > 0.2) fallen.delete(cell)
       }
-      finish(walls, w); finish(crates, c)
 
       const warn = new Set(closingSoon(s)), warm = new Set((s.warm || []).map(w => w.cell))
-      for (let i = 0; i < W * H; i++) {
+      const glowing = warn.size > 0 || warm.size > 0 || s.grid.includes(LAVA)
+      if (glowing || lit) for (let i = 0; i < W * H; i++) {
         tint.set((i % W + Math.floor(i / W)) % 2 ? theme.a : theme.b)
-        if (warn.has(i)) tint.lerp(new THREE.Color('#ff2840'), 0.55 + Math.sin(clock * 16) * 0.35)
-        if (warm.has(i)) tint.lerp(new THREE.Color('#ff7a1e'), 0.55 + Math.sin(clock * 14) * 0.35)
-        if (s.grid[i] === LAVA) tint.set('#ff4a12').lerp(new THREE.Color('#ffc02e'), 0.3 + Math.sin(clock * 2 + i) * 0.25)
+        if (warn.has(i)) tint.lerp(RED, 0.55 + Math.sin(clock * 16) * 0.35)
+        if (warm.has(i)) tint.lerp(HOT, 0.55 + Math.sin(clock * 14) * 0.35)
+        if (s.grid[i] === LAVA) tint.set('#ff4a12').lerp(GOLD, 0.3 + Math.sin(clock * 2 + i) * 0.25)
         floor.setColorAt(i, tint)
       }
-      finish(floor, W * H)
+      if (glowing || lit) floor.instanceColor.needsUpdate = true
+      lit = glowing
 
       s.fires.forEach((f, i) => {
         const x = X(f.cell % W), z = Z(Math.floor(f.cell / W)), size = Math.min(1, f.left * 6) * (0.9 + Math.random() * 0.15)

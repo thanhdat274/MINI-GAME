@@ -1,13 +1,15 @@
 import {outputFor} from '../../feedback.mjs'
 import { askUser } from '../../ask'
 import { goTo } from '../../navigation.js'
-import React, {useState,useRef,useEffect,useEffectEvent} from 'react'
+import React, {useState,useRef,useEffect,useEffectEvent,useMemo} from 'react'
+import TimeBar from '../../TimeBar'
+import { useCountdown } from '../../useCountdown'
 import BotSay from '../../site/BotSay'
 import { CAST, botNamed } from '../../bots.mjs'
-import {createMatch,advance,validate,botWord,pick,turnLimit,reroll,canChop,englishRules,NOT_FOUND} from './game.mjs'
+import {createMatch,advance,validate,botWord,pick,turnLimit,reroll,canChop,englishRules,lettersFor,WORD_COUNT,NOT_FOUND} from './game.mjs'
 import {dictionary as makeViDict, tail as viTail, check as viCheck, choose as viChoose, matchRules, starters as openingVi} from '../words/rules.mjs'
 import viText from '../words/words.txt?raw'
-import {useLexicon} from './useLexicon'
+import {loadLetter,useLexicon} from './useLexicon'
 import StartScreen, {Choices} from '../../StartScreen'
 import SoundButton from '../../SoundButton'
 import BackToLibrary from '../../BackToLibrary'
@@ -116,7 +118,6 @@ export default function Chain({player}) {
   const initialLang = routePath === '/noi-tu-viet' || params.get('lang') === 'vi' ? 'vi' : 'en'
   const [lang,setLang] = useState(initialLang)
   const [online,setOnline] = useState(()=>!!storedSeat(player) || !!invite || params.has('lang'))
-  const {lexicon,failed}=useLexicon(lang==='en' && !online)
   const [count,setCount] = useState(4)
   const [mode,setMode] = useState('bot')
   const local = mode==='local'
@@ -128,6 +129,7 @@ export default function Chain({player}) {
   const [style,setStyle] = useState('classic')
   const survival = style==='survival', coop = style==='coop'
   const [game,setGame] = useState(null)
+  const {lexicon,failed}=useLexicon(lang==='en' && !online ? lettersFor(game) : '')
   const [draft,setDraft] = useState('')
   const [error,setError] = useState('')
   const [missing,setMissing] = useState('')
@@ -136,7 +138,6 @@ export default function Chain({player}) {
   const [speedNotice,setSpeedNotice] = useState('')
   const [turnSec,setTurnSec] = useState(15)
   const [deadline,setDeadline] = useState(0)
-  const [ms,setMs] = useState(0)
   const input=useRef(null)
   const feed=useRef(null)
   const lastTick=useRef(0)
@@ -152,6 +153,9 @@ export default function Chain({player}) {
   const current=players[seat]
   const prompt=game ? (vi ? viTail(game.word) : game.word.at(-1)) : ''
   const events=game?.events || []
+  // Lượt chỉ tính giờ khi từ điển của chữ đang nối đã tải xong.
+  const waiting=active && !vi && lexicon.pending.has(prompt)
+  const running=active && deadline>0
   const typed=draft.trim().toLowerCase().normalize('NFC')
   const duplicate=active && !current.bot && typed && game.used.has(vi && !typed.includes(' ') ? prompt+' '+typed : typed)
 
@@ -180,8 +184,7 @@ export default function Chain({player}) {
     setTurnSec(nextSec)
     setMissing('')
     setGame(next)
-    setDeadline(Date.now()+nextSec*1000)
-    setMs(nextSec*1000)
+    setDeadline(!vi && lexicon.pending.has(next.word.at(-1)) ? 0 : Date.now()+nextSec*1000)
     lastTick.current = 0
     setDraft('')
     setError('')
@@ -217,13 +220,18 @@ export default function Chain({player}) {
     change(next)
   }
 
+  useEffect(()=>{
+    if (active && !waiting && !deadline) setDeadline(Date.now()+turnSec*1000)
+  },[active,waiting,deadline,turnSec])
+
+  const seconds=useCountdown(running?turnSec*1000:null,deadline) ?? (active ? turnSec : 0)
+  const barEnd=useMemo(()=>performance.now()+deadline-Date.now(),[deadline])
   const expire=useEffectEvent(()=>move(null,'Hết giờ'))
   const reply=useEffectEvent(word=>move(word,word?undefined:'Bỏ lượt'))
   useEffect(()=>{
-    if (!active) return
+    if (!running) return
     const interval=setInterval(()=>{
       const left=Math.max(0,deadline-Date.now())
-      setMs(left)
       if (!current.bot && left > 0 && left <= 5000) {
         const sec = Math.ceil(left / 1000)
         if (sec !== lastTick.current) {
@@ -239,6 +247,8 @@ export default function Chain({player}) {
     const timers=[]
     if (current.bot) {
       const word = vi ? viBotWord(game, difficulty) : botWord(game, lexicon, difficulty)
+      // Tải trước chữ kế tiếp trong lúc máy đang gõ.
+      if (word && !vi) loadLetter(word.at(-1)).catch(()=>{})
       if (word) {
         const display = vi ? viTail(word) : word
         for (let i=1;i<=display.length;i++) timers.push(setTimeout(()=>setDraft(display.slice(0,i)),380+i*85))
@@ -249,7 +259,7 @@ export default function Chain({player}) {
       },word ? 780+len*85 : 1800))
     } else input.current?.focus({preventScroll:true})
     return ()=>{clearInterval(interval); timers.forEach(clearTimeout)}
-  },[game,active,deadline,vi])
+  },[game,running,deadline,vi])
 
   useEffect(()=>{
     if (feed.current) feed.current.scrollTop=feed.current.scrollHeight
@@ -290,7 +300,7 @@ export default function Chain({player}) {
   }
 
   function useHint() {
-    if (!active || current.bot || !current.hints || hint) return
+    if (!running || current.bot || !current.hints || hint) return
     const clue = (vi ? viRules : englishRules(lexicon)).hint(game)
     setHint(clue ? '💡 Gợi ý: '+clue : '💡 Không còn từ gợi ý nào.')
     setError('')
@@ -300,21 +310,20 @@ export default function Chain({player}) {
   }
 
   function useReroll() {
-    if (!active || current.bot || !current.rerolls) return
+    if (!running || current.bot || !current.rerolls) return
     const next = reroll(game, lexicon, vi ? viRules : undefined)
     if (next === game) return
     playFx('pop', sound.enabled)
     change(next)
   }
 
-  if (game && !vi && !lexicon) return <main className="chain"><div className="chain-loading">{failed?'Không tải được từ điển. Hãy tải lại trang.':'Đang tải từ điển Anh – Việt…'}</div></main>
   if (online) return <Online player={player} sound={sound} initialCount={count} initialLimit={limit}
     invite={invite} language={params.get('lang')==='vi' ? 'vi' : lang}
     exit={()=>{setOnline(false);if(params.size) goTo('/noi-tu')}}/>
 
   if (!game) return <StartScreen path="noi-tu" guide={vi ? 'noi-tu-viet' : 'noi-tu-anh'}
-    disabled={mode!=='online' && !vi && !lexicon} start={mode==='online' ? ()=>setOnline(true) : start}
-    label={mode==='online' ? '🌐 Vào sảnh online' : !vi && !lexicon ? failed ? 'Không tải được từ điển. Hãy tải lại trang.' : 'Đang tải từ điển Anh – Việt…' : undefined}>
+    start={mode==='online' ? ()=>setOnline(true) : start}
+    label={mode==='online' ? '🌐 Vào sảnh online' : undefined}>
     <Choices title="Ngôn ngữ" value={lang} onChange={switchLang} options={[['vi','🇻🇳 Tiếng Việt','Nối tiếng cuối'],['en','🇬🇧 English','Nối chữ cái cuối']]}/>
     <Choices title="Chế độ chơi" value={mode} onChange={setMode} options={[['bot','Đấu máy'],['local','Cùng máy'],['online','Online','Tìm trận, mời bạn']]}/>
     {mode!=='online' && <>
@@ -336,7 +345,7 @@ export default function Chain({player}) {
     </>}
     <div className="chain-entry-more">
       <Ranking language={lang}/>
-      <details><summary>{(vi ? viDict.words.size : lexicon?.words.size || 0).toLocaleString('vi-VN')} từ · Nguồn từ điển</summary>
+      <details><summary>{(vi ? viDict.words.size : WORD_COUNT).toLocaleString('vi-VN')} từ · Nguồn từ điển</summary>
         <p>{vi ? 'Từ điển tiếng Việt 2 tiếng lọc từ VNTK (MIT), thêm từ đời thường, chuẩn hóa dấu thanh.' : 'Trích nghĩa ngắn từ tratu-core 2.2.0 (Hieu Dong, ISC), có bổ sung và hiệu chỉnh. Một số từ có thể thiếu hoặc có nhiều nghĩa.'}</p>
       </details>
     </div>
@@ -367,27 +376,27 @@ export default function Chain({player}) {
         {active && <div className={'word-message live'+(seat===0?' own':'')} style={tint(seat)}>
           <Avatar seat={seat}/>
           <div className="word-bubble">
-            <div className="word-by"><strong>{current.label}</strong><b>⌛ {Math.ceil(ms/1000)}s</b></div>
+            <div className="word-by"><strong>{current.label}</strong><b>⌛ {seconds}s</b></div>
             {vi ? <div className="vi-phrase">{prompt} <span>{draft || '…'}</span></div> :
               <Tiles word={draft || prompt} highlight={!draft}/>}
-            <div className="chain-time"><i style={{width:(ms/(turnSec*10))+'%',background:ms<5000?'#c92e52':ms<8000?'#e69500':'#7444eb'}}/></div>
+            <div className="chain-time">{running && <TimeBar end={barEnd} total={turnSec*1000} color={seconds<=5?'#c92e52':seconds<=8?'#e69500':'#7444eb'}/>}</div>
           </div>
         </div>}
       </div>
       {active && <form className="chain-entry" onSubmit={submit}>
         {speedNotice && <div className="speed-banner" role="status">{speedNotice}</div>}
-        <div role="status">{current.bot ? current.name+' đang nghĩ…' : error || (duplicate && 'Từ này đã dùng rồi. Thử từ khác nhé!') || hint || (vi ? current.label+' · Nối sau tiếng “'+prompt+'”' : current.label+' · Nhập từ bắt đầu bằng '+prompt.toUpperCase())}
+        <div role="status">{waiting && failed ? 'Mất mạng, đang tải lại từ điển… Đồng hồ tạm dừng.' : waiting ? 'Đang tải từ điển…' : current.bot ? current.name+' đang nghĩ…' : error || (duplicate && 'Từ này đã dùng rồi. Thử từ khác nhé!') || hint || (vi ? current.label+' · Nối sau tiếng “'+prompt+'”' : current.label+' · Nhập từ bắt đầu bằng '+prompt.toUpperCase())}
           {!current.bot && error && missing && <ReportWord key={missing} language={lang} word={missing}/>}</div>
         <div className="entry-row">
           <input ref={input} className={(vi ? 'vi-input' : '') + (shake ? ' shake' : '')} onAnimationEnd={()=>setShake(false)} aria-label={vi ? 'Tiếng nối tiếp' : 'Từ tiếng Anh'}
             placeholder={vi ? prompt+' …' : prompt.toUpperCase()+'…'} value={draft} maxLength={vi ? 28 : 16}
             autoComplete="off" autoCapitalize="off" spellCheck={false} disabled={current.bot}
             onChange={e=>{setDraft(vi ? e.target.value : e.target.value.trim());setError('');setMissing('')}}/>
-          <button className="gold-button" disabled={current.bot || !draft.trim() || !!duplicate}>Gửi ↑</button>
-          <button type="button" className="power-btn" title="Gợi ý (1 lần/ván)" disabled={current.bot || !current.hints || !!hint} onClick={useHint}>💡 {current.hints ?? 0}</button>
-          <button type="button" className="power-btn" title="Đổi từ không mất tim (1 lần/ván)" disabled={current.bot || !current.rerolls} onClick={useReroll}>🎲 {current.rerolls ?? 0}</button>
+          <button className="gold-button" disabled={!running || current.bot || !draft.trim() || !!duplicate}>Gửi ↑</button>
+          <button type="button" className="power-btn" title="Gợi ý (1 lần/ván)" disabled={!running || current.bot || !current.hints || !!hint} onClick={useHint}>💡 {current.hints ?? 0}</button>
+          <button type="button" className="power-btn" title="Đổi từ không mất tim (1 lần/ván)" disabled={!running || current.bot || !current.rerolls} onClick={useReroll}>🎲 {current.rerolls ?? 0}</button>
           {vi && <span className={'chop-chip'+(canChop(game) ? '' : ' off')} title="Chặt đẹp: ra từ không thể nối tiếp (mở sau vòng đầu)">⚔️ {current.chops ?? 0}</span>}
-          <button type="button" disabled={current.bot} onClick={()=>move(null,'Bỏ lượt')}>Bỏ lượt</button>
+          <button type="button" disabled={!running || current.bot} onClick={()=>move(null,'Bỏ lượt')}>Bỏ lượt</button>
         </div>
       </form>}
     </section>

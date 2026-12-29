@@ -5,7 +5,7 @@ import { keyOf, seatOf } from '../../rooms'
 import SoundButton from '../../SoundButton'
 import { Choices } from '../../StartScreen'
 import Invite from '../ship/Invite'
-import { Arena, PullButton, teams, tones, track, useFit, words } from './parts'
+import { Arena, PullButton, shrink, teams, tones, track, useFit, words } from './parts'
 import { beatAt, levels } from './rules.mjs'
 import { TEAM, WAIT, fill, hitName, replay, streakOf, tap } from './online.mjs'
 import { later, retryDelay } from '../../later'
@@ -151,7 +151,7 @@ function Room({ seat, sound, gone, leave }) {
       if (turn !== mine.current.turn) { turn = mine.current.turn; drummed = -1 }
       const time = performance.now() - origin.current
       if (time >= 0) ({ drummed, ...pace.current } = track(area.current, time, drummed, sound))
-      else { pace.current = { ready: true, left: 60 }; area.current?.style.setProperty('--ring', 1) }
+      else { pace.current = { ready: true, left: 60 }; shrink(area.current, 1) }
       if (now - drawn > 100) { drawn = now; redraw(n => n + 1) }
       frame = requestAnimationFrame(loop)
     }

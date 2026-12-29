@@ -61,9 +61,9 @@ export default function Mines({player}) {
   const best=read(key)
   useEffect(()=>{
     if(status!=='playing') return
-    const timer=setInterval(()=>tick(Date.now()),250)
+    const timer=setInterval(()=>tick(old=>Math.floor((Date.now()-start)/1000)===Math.floor((old-start)/1000)?old:Date.now()),250)
     return ()=>clearInterval(timer)
-  },[status])
+  },[status,start])
   useEffect(()=>()=>clearTimeout(hold.current),[])
   function play(i,flag) {
     const next=move(game,i,flag)

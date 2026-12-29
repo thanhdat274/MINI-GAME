@@ -1,14 +1,36 @@
-export function makeLexicon(text,common) {
-  const words = new Map()
-  const byLetter = new Map()
+export const LETTERS = 'abcdefghijklmnopqrstuvwxyz'
+// Tổng số từ trong thư mục letters, để hiện ra mà không phải tải hết.
+export const WORD_COUNT = 69543
+
+// pending là các chữ cái chưa tải. Máy chủ nạp đủ nên không có chữ nào chờ.
+export function makeLexicon(text,common,pending='') {
+  const lexicon = {words:new Map(),common,commonSet:new Set(common),byLetter:new Map(),pending:new Set(pending)}
+  if (text) addWords(lexicon,text)
+  return lexicon
+}
+
+export function addWords(lexicon,text) {
+  const {words,byLetter,pending} = lexicon
   for (const row of text.trim().split(/\r?\n/)) {
     const space = row.indexOf(' ')
     const word = row.slice(0,space)
     words.set(word,row.slice(space+1))
     if (!byLetter.has(word[0])) byLetter.set(word[0],[])
     byLetter.get(word[0]).push(word)
+    pending.delete(word[0])
   }
-  return {words,common,commonSet:new Set(common),byLetter}
+}
+
+// Chữ cái chưa tải thì chưa ai nối từ nó, nên chắc chắn còn từ.
+const hasLeft = (lexicon,letter,used) => lexicon.pending.has(letter) ||
+  !!lexicon.byLetter.get(letter)?.some(w=>!used.has(w))
+
+// Các chữ cái cần tải: chữ đầu của từ đã ra để hiện nghĩa, chữ cuối của từ đang chờ nối.
+export function lettersFor(match) {
+  if (!match) return ''
+  const letters = new Set(match.events.flatMap(e=>e.word ? [e.word[0]] : []))
+  if (match.winner===null) letters.add(match.word.at(-1))
+  return [...letters].sort().join('')
 }
 
 export const pick = list => list[Math.floor(Math.random()*list.length)]
@@ -194,7 +216,7 @@ export function advance(match,lexicon,answer,reason='Hết giờ',rules) {
   const winner = isCoop ? (coopWords >= coopGoal ? 'coop' : coopLives <= 0 ? -1 : null) : survivor(match,players)
   const after = {...match,players,...(isCoop ? { coopLives, coopMaxLives, coopWords, coopGoal } : {})}
   passTurn(after,typeof winner === 'number' && winner >= 0 ? winner : nextSeat(match,players))
-  if (winner===null && (!answer || !(rules ? rules.hasNext(word,used) : lexicon.byLetter.get(word.at(-1))?.some(w=>!used.has(w))))) {
+  if (winner===null && (!answer || !(rules ? rules.hasNext(word,used) : hasLeft(lexicon,word.at(-1),used)))) {
     append(rules ? rules.open(used) : newWord(lexicon,used),-1)
   }
   return {...after,events,used,number,word,winner,chainStreak}
@@ -205,7 +227,7 @@ export function englishRules(lexicon) {
   const left = (letter,used) => (lexicon.byLetter.get(letter) || []).filter(w=>!used.has(w))
   return {
     valid:(match,word)=>!validate(match,lexicon,word),
-    hasNext:(word,used)=>(lexicon.byLetter.get(word.at(-1)) || []).some(w=>w!==word && !used.has(w)),
+    hasNext:(word,used)=>hasLeft(lexicon,word.at(-1),new Set(used).add(word)),
     open:used=>newWord(lexicon,used),
     bonus:word=>word.length>=7 ? {bonus:1,tag:'Từ dài'} : !lexicon.commonSet.has(word) ? {bonus:1,tag:'Từ hiếm'} : null,
     hint(match) {

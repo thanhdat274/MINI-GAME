@@ -14,8 +14,9 @@ const Memory = React.lazy(()=>import('./games/memory/Memory'))
 const Caro = React.lazy(()=>import('./games/caro/Caro'))
 import Home, { categories, padImage } from './Home'
 import Sidebar, { DesktopSidebar } from './Sidebar'
-import Guide from './hall/Guide'
-import HowToPlay from './hall/HowToPlay'
+// Bài hướng dẫn nặng nên chỉ tải khi vào game hoặc trang Hướng dẫn.
+const Guide = React.lazy(()=>import('./hall/Guide'))
+const HowToPlay = React.lazy(()=>import('./hall/HowToPlay'))
 const Leaderboard = React.lazy(()=>import('./hall/Leaderboard'))
 import './styles.css'
 import './hall/hall.css'
@@ -166,7 +167,7 @@ function App() {
     </nav></header>
     {!Game && <Update/>}
     <LoadGuard at={route}>{Game ? <>
-      {Game!==Ship && <div className="back" role="navigation" aria-label={title}><BackToLibrary/><strong className="game-caption">{title}</strong>{guideOf(route) && <HowToPlay id={guideOf(route)}/>}</div>}
+      {Game!==Ship && <div className="back" role="navigation" aria-label={title}><BackToLibrary/><strong className="game-caption">{title}</strong>{guideOf(route) && <React.Suspense fallback={<button type="button" className="how-open" disabled><b aria-hidden="true">?</b> Cách chơi</button>}><HowToPlay id={guideOf(route)}/></React.Suspense>}</div>}
       <React.Suspense fallback={<main>Đang tải trò chơi…</main>}>
         <Game key={(Game===Chain ? 'chain' : route)+player.type + player.name} player={player}/>
       </React.Suspense>

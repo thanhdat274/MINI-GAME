@@ -2,9 +2,9 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const {DatabaseSync}=require('node:sqlite')
 const chain=require('./chain')
-const {makeLexicon}=require('../../../frontend/src/games/chain/game.mjs')
+const {LETTERS,makeLexicon}=require('../../../frontend/src/games/chain/game.mjs')
 const common=require('../../../frontend/src/games/chain/common.json')
-const dict=makeLexicon(require('node:fs').readFileSync(__dirname+'/../../../frontend/src/games/chain/dictionary.txt','utf8'),common)
+const dict=makeLexicon([...LETTERS].map(letter=>require('node:fs').readFileSync(__dirname+'/../../../frontend/src/games/chain/letters/dictionary-'+letter+'.txt','utf8')).join('\n'),common)
 
 function fixture(capacity) {
   let now=100000

@@ -1,6 +1,6 @@
 // Run from the project root after npm pack tratu-core@2.2.0 --ignore-scripts
 import { execFileSync } from 'node:child_process'
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 const raw = execFileSync('tar',['-xOf','tratu-core-2.2.0.tgz','package/data/av.txt'],{encoding:'utf8',maxBuffer:32*1024*1024})
 const dict = new Map()
 for (const row of raw.normalize('NFC').split(/\r?\n/)) {
@@ -40,5 +40,9 @@ yes:vâng|yellow:vàng|you:bạn|year:năm|young:trẻ|yoga:yoga|yesterday:hôm 
 const curated = common.split(/[|\n]/).map(pair=>pair.split(':'))
 for (const [word,meaning] of curated) dict.set(word,meaning)
 writeFileSync(new URL('./common.json',import.meta.url),JSON.stringify(curated.map(([word])=>word)))
-writeFileSync(new URL('./dictionary.txt',import.meta.url),[...dict].map(([word,meaning])=>word+' '+meaning).join('\n'))
-console.log(dict.size)
+// Mỗi chữ cái một tệp để trình duyệt chỉ tải chữ đang cần.
+const letters = Map.groupBy(dict,([word])=>word[0])
+mkdirSync(new URL('./letters/',import.meta.url),{recursive:true})
+for (const [letter,list] of letters)
+  writeFileSync(new URL('./letters/dictionary-'+letter+'.txt',import.meta.url),list.map(([word,meaning])=>word+' '+meaning).join('\n'))
+console.log(dict.size,'từ. Số này phải khớp WORD_COUNT trong game.mjs.')

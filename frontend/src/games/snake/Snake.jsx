@@ -866,13 +866,14 @@ export default function Snake({ player }) {
   })
 
   // Sync HUD from engine at ~12Hz
+  const hudShown = useRef('')
   const handleTickHud = useCallback((engine) => {
     const st = engine.state
     const p = engine.getPlayer()
     const aliveSnakes = st.snakes.filter((s) => s.alive)
     const specTarget = (spectateIdRef.current != null && aliveSnakes.find(s => s.id === spectateIdRef.current)) || engine.getSpectateTarget()
 
-    setHud({
+    const next = {
       length: Math.round(p?.length || 0),
       score: Math.round(p?.score || 0),
       kills: p?.kills || 0,
@@ -892,7 +893,12 @@ export default function Snake({ player }) {
       teams: st.mode === 'team' ? { ...st.teams } : null,
       crown: st.crown && { name: st.snakes.find((s) => s.id === st.crown.holder)?.name || '', mine: st.crown.holder === st.playerId, time: Math.floor(p?.crownTime || 0) },
       respawnIn: Math.ceil(st.respawnIn || 0),
-    })
+    }
+    // Số trên màn hình chưa đổi thì khỏi vẽ lại bảng thông tin. Vật phẩm hiện đến 0,1 giây.
+    const shown = JSON.stringify(next, (k, v) => typeof v === 'number' ? Math.ceil(v * (k in POWERUP_META ? 10 : 2)) : v)
+    if (shown === hudShown.current) return
+    hudShown.current = shown
+    setHud(next)
   }, [])
 
   // Lobby actions

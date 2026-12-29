@@ -1,27 +1,41 @@
 import {useEffect,useState} from 'react'
-import {makeLexicon} from './game.mjs'
+import {LETTERS,addWords,makeLexicon} from './game.mjs'
 import common from './common.json'
-import url from './dictionary.txt?url'
 
-let cached, pending
-function load() {
-  return pending ??= fetch(url).then(response=>{
+const files = import.meta.glob('./letters/*.txt',{query:'?url',import:'default',eager:true})
+// Một từ điển dùng chung, đầy dần theo từng chữ cái được tải.
+export const lexicon = makeLexicon('',common,LETTERS)
+const loading = new Map()
+
+export function loadLetter(letter) {
+  if (!lexicon.pending.has(letter)) return Promise.resolve()
+  if (!loading.has(letter)) loading.set(letter,fetch(files['./letters/dictionary-'+letter+'.txt']).then(response=>{
     if (!response.ok) throw new Error('Không tải được từ điển')
     return response.text()
-  }).then(text=>cached=makeLexicon(text,common)).finally(()=>{pending=null})
+  }).then(text=>addWords(lexicon,text)).finally(()=>loading.delete(letter)))
+  return loading.get(letter)
 }
 
-// Phòng online có thể dùng ngôn ngữ khác với lựa chọn ở màn hình đầu.
-export function useLexicon(enabled) {
-  const [lexicon,setLexicon]=useState(cached)
+// Tải các chữ cái trong `letters` và vẽ lại khi từng chữ về tới. Mất mạng thì tự thử lại.
+export function useLexicon(letters) {
+  const [,redraw]=useState(0)
   const [failed,setFailed]=useState(false)
+  const missing=[...letters].filter(letter=>lexicon.pending.has(letter)).join('')
   useEffect(()=>{
-    if (!enabled || lexicon) return
-    if (cached) {setLexicon(cached);return}
+    if (!missing) return
     let active=true
-    setFailed(false)
-    load().then(value=>{if(active)setLexicon(value)},()=>{if(active)setFailed(true)})
-    return ()=>{active=false}
-  },[enabled,lexicon])
-  return {lexicon,failed}
+    const timers=[]
+    const load=letter=>loadLetter(letter).then(()=>{
+      if (!active) return
+      setFailed(false)
+      redraw(n=>n+1)
+    },()=>{
+      if (!active) return
+      setFailed(true)
+      timers.push(setTimeout(load,3000,letter))
+    })
+    for (const letter of missing) load(letter)
+    return ()=>{active=false;timers.forEach(clearTimeout)}
+  },[missing])
+  return {lexicon,failed:failed && !!missing}
 }
