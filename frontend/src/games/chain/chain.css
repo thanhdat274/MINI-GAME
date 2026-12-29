@@ -210,6 +210,9 @@
 .word-seat span{
   color:var(--error);
 }
+.word-seat.playing span{
+  color:#ae1944;
+}
 .wa{
   width:36px;
   height:36px;

@@ -1,4 +1,6 @@
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react'
+import Practice from './Practice'
+import { isOffline } from '../../pwa'
 import { shipRequest } from './api'
 import Setup, { BotLevels, RuleFields, describe } from './Setup'
 import Placement from './Placement'
@@ -90,6 +92,10 @@ function status(room,offline) {
 }
 
 export default function ShipGame({player}) {
+  const [practice]=useState(()=>isOffline()||new URLSearchParams(location.search).has('tap'))
+  return practice?<Practice player={player}/>:<ConnectedShip player={player}/>
+}
+function ConnectedShip({player}) {
   const key = JSON.stringify(['ship',player.type,player.name])
   const [seat,setSeat] = useState(()=>readSeat(key))
   const [match,setMatch] = useState(null)

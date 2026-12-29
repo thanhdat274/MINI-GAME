@@ -86,7 +86,7 @@ test('đoán từ: cùng từ cho mọi người, giấu đáp án, mỗi ngày 
   }
   const list = call('daily', 'list', 'An', { game: 'guess' })
   assert.deepEqual([list.items.length, list.stars], [4, 1])
-  assert.equal(call('daily', 'list', 'An').items.length, 4)
+  assert.equal(call('daily', 'list', 'An').items.length, 5)
   // Từ lạ báo nhẹ, không mất lượt; hết 6 lượt thì thua và mới thấy đáp án.
   const kind = 'guess-coThu', { day, shape } = call('daily', 'start', 'Bo', { kind })
   assert.ok(call('daily', 'act', 'Bo', { kind, day, word: shape.map(n => 'b'.repeat(n)).join(' ') }).notice)
@@ -118,6 +118,7 @@ test('bạn bè: kết bạn, tỉ số đối đầu, mời phòng và không l
   assert.equal(call('hub', 'invite', 'An', { friend: bo, game: 'caro', room: '"><x' }).status, 400)
   call('hub', 'invite', 'An', { friend: bo, game: 'caro', room: 'ABC123' })
   const pulse = call('hub', 'pulse', 'Bo')
+  assert.ok(pulse.online.some(f=>f.code===an))
   assert.deepEqual([pulse.invites[0].path, pulse.invites[0].name], ['/co-caro?phong=ABC123', 'An'])
   const home = call('hub', 'home', 'Bo')
   assert.ok(![friend, pulse, home].some(x => JSON.stringify(x).includes('cookie')))
@@ -169,6 +170,33 @@ test('Đêm hội: xếp bàn, tự lấy kết quả, sang vòng và chọn vô
   assert.equal(call('party', 'state', 'An', { code }).status, 404)
 })
 
+test('Đêm hội mở rộng: hỗ trợ UNO, Kéo co, Đuổi hình, Đặt bom, chia bàn nhóm và chơi lại', () => {
+  const { call } = setup()
+  const { code } = call('party', 'create', 'An')
+  for (const who of ['Bo', 'Cu', 'Di', 'Em']) assert.equal(call('party', 'join', who, { code }).status, 200)
+  const planned = call('party', 'plan', 'An', { code, plan: ['rebus', 'tug', 'bomb', 'prism'] })
+  assert.deepEqual(planned.plan, ['rebus', 'tug', 'bomb', 'prism'])
+  let room = call('party', 'start', 'An', { code })
+  // Vòng 1: rebus (cả 5 người chung 1 bàn).
+  assert.equal(room.rounds[0].tables.length, 1)
+  assert.equal(room.rounds[0].tables[0].seats.length, 5)
+  // Sang vòng 2: tug (cả 5 người chung 1 bàn).
+  room = call('party', 'next', 'An', { code, round: 0 })
+  assert.equal(room.rounds[1].tables.length, 1)
+  // Sang vòng 3: bomb (tối đa 4 người/bàn -> chia 2 bàn).
+  room = call('party', 'next', 'An', { code, round: 1 })
+  assert.equal(room.rounds[2].tables.length, 2)
+  // Sang vòng 4: prism (UNO -> cả 5 người chung 1 bàn).
+  room = call('party', 'next', 'An', { code, round: 2 })
+  assert.equal(room.rounds[3].tables.length, 1)
+  // Kết thúc và chơi Đêm hội mới (chỉ chủ hội mới restart được).
+  room = call('party', 'next', 'An', { code, round: 3 })
+  assert.equal(room.phase, 'done')
+  assert.equal(call('party', 'restart', 'Bo', { code }).status, 403)
+  const fresh = call('party', 'restart', 'An', { code })
+  assert.deepEqual([fresh.phase, fresh.rounds.length, fresh.members.length], ['lobby', 0, 5])
+})
+
 test('đuổi hình mỗi ngày: cùng đề, máy chủ chấm, không lộ đáp án trước', () => {
   const { call, db, time } = setup()
   const { byId } = require('../../frontend/src/games/rebus/rules.mjs')
@@ -194,4 +222,48 @@ test('đuổi hình mỗi ngày: cùng đề, máy chủ chấm, không lộ đ�
   call('daily', 'start', 'An', { kind: 'rebus' })
   const next = JSON.parse(db.prepare("SELECT state FROM daily_runs WHERE kind='rebus' AND name='An' ORDER BY day DESC LIMIT 1").get().state).queue
   if (Math.floor((day + 1) / 30) === Math.floor(day / 30)) assert.ok(!next.some(id => queue.includes(id)))
+})
+
+test('cờ thế Cờ tướng mỗi ngày: giấu đáp án, giải đúng nhận sao, đi sai thua', () => {
+  const { call } = setup()
+  const xqMates = require('./daily-xiangqi.json')
+  const open = call('daily', 'start', 'An', { kind: 'xiangqi' })
+  assert.equal(open.answer, null)
+  const { answer: [from, to] } = xqMates[open.day % xqMates.length]
+  const solved = call('daily', 'act', 'An', { kind: 'xiangqi', day: open.day, from, to })
+  assert.deepEqual([solved.over, solved.score, solved.answer], [true, 1, [from, to]])
+  assert.equal(call('daily', 'list', 'An').stars, 1)
+})
+
+test('Điểm danh 7 ngày, bỏ ngày, bấm lặp và sang chu kỳ tiếp theo',()=>{
+  const {time,call}=setup()
+  for(const [i,amount] of [1,1,2,1,2,2,5,1].entries()){
+    assert.equal(call('hub','events','An').index,i%7)
+    assert.equal(call('hub','checkin','An').added,amount)
+    assert.equal(call('hub','checkin','An').added,0)
+    assert.equal(call('hub','events','Bo').checked,false)
+    time.now+=48*HOUR
+  }
+})
+
+test('Cúp giới hạn 10 ván, chốt giải thứ Hai và nhiệm vụ bạn bè',()=>{
+  const {time,call,caro}=setup()
+  const view=()=>call('hub','events','An')
+  assert.equal(view().current,null)
+  const code=call('hub','friends','An').code
+  call('hub','add','Bo',{friend:code})
+  const match=i=>{caro('cup'+i,'An',1);caro('cup'+i,'Bo',-1);time.now++}
+  match(0)
+  assert.equal(view().shared,0)
+  call('hub','add','An',{friend:call('hub','friends','Bo').code})
+  time.now+=5*24*HOUR
+  for(let i=1;i<=11;i++) match(i)
+  assert.equal(view().shared,11)
+  assert.equal(view().current.mine.score,30)
+  assert.equal(view().added,0)
+  time.now+=48*HOUR
+  assert.equal(view().added,8)
+  assert.equal(view().added,0)
+  assert.equal(view().shared,0)
+  assert.equal(call('hub','events','Bo').prize,0)
 })

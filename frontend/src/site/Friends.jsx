@@ -39,6 +39,8 @@ export default function Friends() {
   const friends = data?.friends.filter(f => f.ok) || [], waiting = data?.friends.filter(f => !f.ok) || []
   return <main className="site">
     <h1>Bạn bè</h1>
+    <label className="friend-toggle"><input type="checkbox" defaultChecked={localStorage.getItem('friend-alerts')!=='off'}
+      onChange={e=>{localStorage.setItem('friend-alerts',e.target.checked?'on':'off');window.dispatchEvent(new Event('friend-alerts'))}}/> Báo trong game khi bạn bè online</label>
     <div className="site-grid">
       <section className="site-card">
         <h2>Mã của bạn</h2>

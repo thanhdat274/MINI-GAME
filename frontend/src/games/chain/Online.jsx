@@ -50,6 +50,7 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
   const active=game?.winner===null
   const race=game?.mode==='race'
   const team=game?.mode==='team'
+  const coop=game?.mode==='coop'
   const watching=room?.seat===-1
   const answer=race && game.answers.find(a=>a.seat===room.seat)
   const alive=!watching && !!game?.players[room.seat]?.lives
@@ -194,7 +195,7 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
         !game ? <Lobby room={room} act={act} busy={busy || offline} guest={player.type==='guest'}/> :
         <div className="chain-card chain-finish">
           <small>★ KẾT QUẢ · {vi?'TIẾNG VIỆT':'ENGLISH'}</small>
-          <h2>{team?(game.winner%2?'🔵 Đội Xanh':'🔴 Đội Đỏ'):labels[game.winner].label} thắng!</h2>
+          <h2>{coop?(game.winner==='coop'?`🎉 Cả nhóm thắng (${game.coopWords}/${game.coopGoal} từ)!`:`💔 Hết tim chung (${game.coopWords}/${game.coopGoal} từ)`):(team?(game.winner%2?'🔵 Đội Xanh':'🔴 Đội Đỏ'):labels[game.winner].label)+' thắng!'}</h2>
           <p>{room.ranked?'Đã lưu kết quả của người chơi.':'Ván giao hữu · Cần hồ sơ khác nhau để tính hạng.'}</p>
           {standings(game,labels).map((p,place)=><div className="end-row" key={p.i} style={tint(p.i)}>
             <Avatar seat={p.i}/><strong>{race?(['🥇','🥈','🥉'][place] || place+1+'.')+' ':team?p.i%2?'🔵 ':'🔴 ':''}{p.label}{p.bot?' · Máy':''}</strong><b>{p.score} từ · {p.points ?? p.score}đ</b>
@@ -205,6 +206,7 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
         </div>}
     </div> : <section className="chain-panel" aria-label="Phòng nối từ online">
       {race && <div className="race-round">⚡ Vòng {game.round}/{game.rounds} · Ai nhanh hơn được nhiều điểm hơn</div>}
+      {coop && <div className="race-round">🤝 Hợp tác: {game.coopWords}/{game.coopGoal} từ · {'♥'.repeat(game.coopLives)}{'♡'.repeat(Math.max(0,(game.coopMaxLives ?? 3)-game.coopLives))}</div>}
       <div className="word-seats" style={{'--count':labels.length}}>
         {labels.map((p,i)=><div key={i} style={tint(i)} className={'word-seat'+(!p.lives?' out':'')+((race?game.answers.some(a=>a.seat===i):game.turn===i)?' playing':'')}>
           <Avatar seat={i}/><div><strong>{team && (i%2?'🔵 ':'🔴 ')}{p.label}{p.streak>=2 && <span className="streak-pill">🔥x{p.streak}</span>}</strong>

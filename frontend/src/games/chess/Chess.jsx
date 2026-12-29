@@ -1,3 +1,5 @@
+import { launch } from '../../returnPlay'
+import { finishGame } from '../../results'
 import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { read, save } from '../../storage'
 import useGameSounds from '../../useGameSounds'
@@ -50,14 +52,14 @@ export default function Chess({ player, initialMode = '2d' }) {
   const key = JSON.stringify(['chess', player.type, player.name])
   const [saved] = useState(() => load(key))
   const [view, setView] = useState(initialMode)
-  const [mode, setMode] = useState(() => inviteCode() || hasSeat(player) ? 'online' : saved?.mode || 'bot')
+  const [mode, setMode] = useState(() => inviteCode() || (!launch('tiep') && hasSeat(player)) ? 'online' : saved?.mode || 'bot')
   const [level, setLevel] = useState(saved?.level || 'tho')
   const [choice, setChoice] = useState(saved?.side || WHITE)
   // match giữ thiết lập của ván đang chơi, tách khỏi lựa chọn trên màn hình cài đặt.
   const [match, setMatch] = useState(saved && { mode: saved.mode, level: saved.level, side: saved.side, seed: saved.seed, fair: saved.fair })
   const [game, setGame] = useState(saved?.game || null)
-  const [playing, setPlaying] = useState(false)
-  const [flipped, setFlipped] = useState(false)
+  const [playing, setPlaying] = useState(() => !!(launch('tiep') && saved && !result(saved.game)))
+  const [flipped, setFlipped] = useState(playing && match?.mode === 'bot' && match.side === BLACK)
   const [hint, setHint] = useState(null)
   const [hinting, setHinting] = useState(false)
   const [resigning, setResigning] = useState(false)
@@ -117,6 +119,7 @@ export default function Chess({ player, initialMode = '2d' }) {
     setResigning(false)
   }
   function chime(end) {
+    if (!bot) finishGame('chess', !end.winner ? 0 : end.winner === WHITE ? 1 : -1)
     sound.play(!end.winner ? 'draw' : bot && end.winner !== match.side ? 'loss' : 'win', 0.15)
   }
   function commit(from, move) {

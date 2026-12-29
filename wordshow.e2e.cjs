@@ -276,7 +276,11 @@ async function online(page){
       }else{
         await answer(artist,room().list[0][1])
         await see(artist,'Mô tả có từ cấm')
-        const clue='rất quen thuộc '+room().round
+        // “thuộc” chứa “ổ” sau khi bỏ dấu. Chọn gợi ý hợp lệ cho từng bộ từ cấm.
+        const {fold}=require('./frontend/src/games/guess/show.mjs')
+        const hint=['rất quen thuộc','rất dễ nhận ra','hãy nghĩ kỹ'].find(s=>room().list[0].every(w=>!fold(s).includes(fold(w))))
+        assert.ok(hint)
+        const clue=hint+' '+room().round
         await answer(artist,clue)
         await see(guesser,clue)
         await guesser.getByPlaceholder('Nhập đáp án').waitFor()

@@ -14,6 +14,20 @@ const play=(r,i,card,body={})=>zero.move(r,r.players[i],'play',{card,...body},0)
 const act=(r,i,action,body={})=>zero.move(r,r.players[i],action,body,0)
 const spare=['11','12','13']
 
+test('Lá rút trùng giữ nguyên thứ tự tay cũ khi đánh, giữ lá không rút thêm',()=>{
+  for(const keep of [false,true]){
+    const r=table([['08','11','12'],spare],{},{deck:['22','08']})
+    act(r,0,'draw')
+    assert.equal(r.drawn,'08')
+    assert.equal(play(r,0,'11'),'Lá không hợp lệ.')
+    if(keep) act(r,0,'draw')
+    else play(r,0,'08')
+    assert.deepEqual(r.players[0].hand,keep?['08','11','12','08']:['08','11','12'])
+    assert.deepEqual(r.deck,['22'])
+    assert.equal(r.turn,1)
+  }
+})
+
 test('Bộ bài 108 lá đúng số lượng từng loại',()=>{
   const deck=buildDeck()
   const n=x=>deck.filter(y=>y===x).length

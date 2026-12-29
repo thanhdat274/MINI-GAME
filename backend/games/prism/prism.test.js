@@ -18,6 +18,33 @@ function setup(){
 const stored=db=>JSON.parse(db.prepare('SELECT state FROM prism_rooms').get().state)
 const store=(db,r)=>db.prepare('UPDATE prism_rooms SET state=?').run(JSON.stringify(r))
 
+test('Rút lá trùng, kết nối lại, đánh lá vừa rút rồi chốt mỗi ván đúng một lần',()=>{
+  const {db,call}=setup()
+  const {code}=call(0,'create')
+  call(1,'join',{code})
+  call(0,'start')
+  const r=stored(db)
+  Object.assign(r,{turn:0,color:'0',top:'05',dir:1,debt:0,deck:['13','08']})
+  r.players[0].hand=['08']
+  r.players[1].hand=['21']
+  store(db,r)
+  const drawn=call(0,'draw',{version:r.version})
+  assert.deepEqual(drawn.playable,[false,true])
+  assert.equal(call(0,'join',{code}).drawnIndex,1)
+  call(0,'draw',{version:r.version},400)
+  const played=call(0,'play',{version:drawn.version,card:'08'})
+  assert.equal(played.turn,1)
+  const pass=call(1,'draw',{version:played.version})
+  assert.equal(pass.turn,0)
+  assert.equal(pass.drawnIndex,-1)
+  const end=call(0,'play',{version:pass.version,card:'08'})
+  assert.equal(end.phase,'round')
+  call(0,'state')
+  call(1,'state')
+  assert.deepEqual(db.prepare("SELECT player,res,online FROM plays WHERE src='prism' ORDER BY player").all()
+    .map(x=>[x.player,x.res,x.online]),[['user:P0',1,1],['user:P1',-1,1]])
+})
+
 test('Mã riêng, quyền chủ phòng, đủ 20 ghế, giấu bài, kiểm tra lượt',()=>{
   const {call,db}=setup()
   const {code,rules,mode}=call(0,'create')

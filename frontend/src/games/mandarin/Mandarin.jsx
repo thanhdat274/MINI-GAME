@@ -1,3 +1,4 @@
+import { finishGame } from '../../results'
 import React, { useEffect, useRef, useState } from 'react'
 import { read, save } from '../../storage'
 import useGameSounds from '../../useGameSounds'
@@ -143,6 +144,7 @@ function Local({ cpu, level, protect, player, sound, speed, setSpeed, playing, e
     setHistory(h => [...h, { ...next, replay }])
     if (next.done) {
       const won = winner(next)
+      finishGame('mandarin', Math.sign(won))
       if (cpu) earn(won > 0 ? 'win' : 'finish', undefined, null, { first: history[0].turn, protect, moves: replay })
       sound.play(!won ? 'draw' : cpu && won < 0 ? 'loss' : 'victory')
     }

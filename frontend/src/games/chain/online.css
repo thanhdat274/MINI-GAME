@@ -27,9 +27,9 @@
 }
 .online-scroll [role=alert]{
   text-align:center;
-  color:#972443;
-  background:#ffe7eb;
-  border:2px solid #cd5671;
+  color:light-dark(#972443,#ffb3c4);
+  background:light-dark(#ffe7eb,#3d1826);
+  border:2px solid light-dark(#cd5671,#a83c58);
   border-radius:14px;
   padding:10px 14px;
   margin:0 auto 14px;

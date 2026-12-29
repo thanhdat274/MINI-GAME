@@ -966,6 +966,12 @@
   box-shadow: none;
 }
 
+.snake-spectate-bar button:not(.primary) {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f4f6ff;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
 /* Death / Match Over Overlay */
 .snake-overlay {
   position: absolute;

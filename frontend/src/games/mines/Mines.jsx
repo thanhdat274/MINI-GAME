@@ -1,3 +1,5 @@
+import { launch, useBoardSave, localGame } from '../../returnPlay'
+import { finishGame } from '../../results'
 import React,{useEffect,useRef,useState} from 'react'
 import {read,save} from '../../storage'
 import StartScreen,{Choices} from '../../StartScreen'
@@ -23,8 +25,13 @@ function Counter({value,label}) {
 }
 
 export default function Mines({player}) {
-  const [playing,setPlaying]=useState(false)
-  const [game,setGame]=useState(()=>fresh(levels[0]))
+  const [restored] = useState(()=>launch('tiep') && localGame('mines',player))
+  const [playing,setPlaying] = useState(()=>!!restored || launch('nhanh'))
+  const [game,setGame] = useState(()=>{
+    const level = restored && levels.find(l=>l.name===restored.level.name)
+    return level ? { ...restored, level, start:Date.now()-restored.elapsed } : fresh(levels[0])
+  })
+  useBoardSave('mines',player,playing,game)
   const [clock,tick]=useState(Date.now)
   const [mark,setMark]=useState(false)
   const [zoom,setZoom]=useState(false)
@@ -45,6 +52,7 @@ export default function Mines({player}) {
   function play(i,flag) {
     const next=move(game,i,flag)
     if(next===game) return
+    if(next.status==='won'||next.status==='lost') finishGame('mines',next.status==='won'?1:-1)
     if(next.status==='won') {
       const time=Math.floor((next.end-next.start)/1000)
       if(best===null||time<Number(best)) save(key,String(time))

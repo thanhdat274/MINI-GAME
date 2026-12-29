@@ -266,6 +266,8 @@ module.exports = function snake(db, clock = Date.now) {
   const expireRooms = db.prepare('DELETE FROM snake_rooms WHERE updated<=?')
   const countRooms = db.prepare('SELECT count(*) AS n FROM snake_rooms')
 
+  const scoreCount=db.prepare('SELECT count(*) n FROM snake_scores WHERE player_id=? AND played_at>=?')
+  const sameScore=db.prepare('SELECT 1 FROM snake_scores WHERE id=?')
   const insertScore = db.prepare(`INSERT OR IGNORE INTO snake_scores(id, player_id, player_name, mode, difficulty, score, length, kills, won, played_at)
     VALUES(?,?,?,?,?,?,?,?,?,?)`)
 
@@ -406,17 +408,22 @@ module.exports = function snake(db, clock = Date.now) {
       const mode = MODES.includes(body.mode) ? body.mode : null
       const difficulty = body.difficulty === undefined ? 'medium' : (DIFFICULTIES.includes(body.difficulty) ? body.difficulty : null)
       if (!mode || !difficulty) return send({ error: 'Dữ liệu trận đấu không hợp lệ.' }, 400)
-      const score = cleanInt(body.score, -1, 0, 1000000)
-      const length = cleanInt(body.length, -1, 0, 100000)
-      const kills = cleanInt(body.kills, -1, 0, 1000)
-      if (body.score === undefined || body.length === undefined || score < 0 || length < 0 || kills < 0) {
+      const {score,length,kills=0}=body
+      if(!Number.isSafeInteger(score)||score<0||score>1000000||
+         !Number.isSafeInteger(length)||length<0||length>100000||
+         !Number.isSafeInteger(kills)||kills<0||kills>1000||
+         (body.won!==undefined && typeof body.won!=='boolean')){
         return send({ error: 'Điểm số không hợp lệ.' }, 400)
       }
       const won = body.won ? 1 : 0
       const recordId = typeof body.gameId === 'string' && body.gameId.trim() && body.gameId.length <= 64
         ? `${body.gameId.trim()}:${me.id}`
         : randomUUID()
-      const changes = runTx(() => insertScore.run(recordId, me.id, me.name, mode, difficulty, score, length, kills, won, now).changes)
+      const changes = runTx(() => {
+        if(scoreCount.get(me.id,now-60000).n>=30&&!sameScore.get(recordId))return -1
+        return insertScore.run(recordId,me.id,me.name,mode,difficulty,score,length,kills,won,now).changes
+      })
+      if(changes<0)return send({error:'Quá nhiều kết quả. Hãy đợi một phút.'},429)
       let streak = null
       if (changes) {
         try {

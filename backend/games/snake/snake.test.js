@@ -382,3 +382,11 @@ test('finish & ranking: idempotent recording, weekly vs all-time, mode filters, 
   const badRank = await call('ranking', 'Newbie', { mode: 'bogus' })
   assert.equal(badRank.httpStatus, 400)
 })
+
+test('Không ghi điểm vượt giới hạn hoặc định dạng sai',async()=>{
+  const {call}=setup()
+  for(const fields of [{score:1000001},{length:-1},{kills:2.5},{score:'10'},{won:'false'}]){
+    const r=await call('finish','An',{mode:'endless',score:10,length:15,kills:0,...fields})
+    assert.equal(r.httpStatus,400)
+  }
+})

@@ -13,12 +13,14 @@ delete process.env.VERCEL
  p.setDefaultTimeout(4500)
  let n=2, mode='regular'
  await p.route('**/api/prism/**',route=>{
-   const hand=Array.from({length:mode==='long'?24:mode==='call'?1:8},(_,i)=>['0+2','1+4','2★','3⊘','4↶','15','27','38'][i%8])
+   const hand=Array.from({length:mode==='long'?24:mode==='call'?1:8},(_,i)=>['0+2','w+4','w★','3⊘','0↶','15','27','38'][i%8])
    const players=Array.from({length:n},(_,i)=>({name:i===n-1?'Nguyễn Minh Hoàng An':'Người chơi '+(i+1),count:i?10+i:hand.length}))
-   const json={rooms:[],code:'123456',token:'mock',rules:{},match:'m',phase:'play',me:0,players,hand,playable:hand.map((_,i)=>i%2===0),turn:mode==='long'?0:n-1,dir:1,until:20000,now:0,last:'Người chơi vừa đánh +4',top:'0+4',debt:12,callBy:mode==='call'?5000:null}
+   const json={rooms:[],code:'123456',token:'mock',rules:{limit:20},canDraw:mode==='long',canShout:mode==='call',mustShout:false,catchSeats:[],color:'0',drawnIndex:-1,match:'m',phase:'play',me:0,players,hand,playable:hand.map((_,i)=>i%2===0),turn:mode==='long'?0:n-1,dir:1,until:20000,now:0,last:'Người chơi vừa đánh +4',top:'w+4',debt:12,callBy:mode==='call'?5000:null}
    return route.fulfill({json})
  })
  await p.goto('http://127.0.0.1:'+server.address().port+'/UNO')
+   await p.getByText(/Chơi online/).first().tap()
+   await p.getByText(/Vào sảnh online/).first().tap()
  await p.getByText('Tạo phòng riêng',{exact:true}).tap()
  const check=async()=>{
    const a=await p.evaluate(()=>{
@@ -29,14 +31,14 @@ delete process.env.VERCEL
      }).map(e=>e.outerHTML.slice(0,55))
    })
    assert.deepEqual(a,[],JSON.stringify([n,p.viewportSize(),a]))
-   assert.equal(await p.locator('.ps-people .active small').textContent(),'▶'+n)
+   assert.equal(await p.locator('.ps-people .active small').textContent(),'▶'+(mode==='long'?1:n))
    assert.equal(await p.locator('.ps-people b').last().textContent(),String(n+9))
  }
  for(;n<=20;n++){
    await p.locator('.ps-people span').nth(n-1).waitFor()
    for(const [width,height] of [[568,320],[640,360],[812,375],[932,430]]){
      await p.setViewportSize({width,height})
-     if(n===20&&width===568) await p.screenshot({path:'prism-check.png'})
+     if(process.env.SCREENSHOT && n===20&&width===568) await p.screenshot({path:'prism-check.png'})
      await check()
    }
  }

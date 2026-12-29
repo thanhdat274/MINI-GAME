@@ -33,9 +33,9 @@
   margin-left:5px;
   padding:1px 5px;
   border-radius:8px;
-  background:#fff0c2;
-  border:1.5px solid #201d35;
-  color:#b84500;
+  background:light-dark(#fff0c2,#4a3510);
+  border:1.5px solid var(--border);
+  color:light-dark(#b84500,#ffd27a);
   font-style:normal;
   font-size:11px;
   font-weight:800;
@@ -59,8 +59,8 @@
   line-height:1.2;
 }
 .chain .word-tag.heal{
-  background:#d8f8e4;
-  color:#146c3a;
+  background:var(--mint);
+  color:light-dark(#146c3a,#8ff2b8);
 }
 .chain .speed-banner{
   display:inline-block;
@@ -251,6 +251,7 @@
 .room-menu .invite button,.room-menu .end-row button{
   font-size:12px;
   padding:7px 10px;
+  color:var(--ink);
 }
 .room-menu .invite p,.room-menu .invite [role=status]{
   width:100%;
@@ -275,8 +276,8 @@
   margin-left:8px;
   padding:3px 9px;
   font-size:12px;
-  background:#fff2b9;
-  color:#201d35;
+  background:light-dark(#fff2b9,#463a18);
+  color:light-dark(#201d35,#ffe58f);
   box-shadow:none;
 }
 .chain span.report-word{
@@ -290,10 +291,10 @@
   font-size:13px;
   font-weight:700;
   padding:7px 9px;
-  border:1.5px solid #cd5671;
+  border:1.5px solid light-dark(#cd5671,#a83c58);
   border-radius:10px;
-  background:#ffdfe3;
-  color:#a31f3f;
+  background:light-dark(#ffdfe3,#3d1826);
+  color:light-dark(#a31f3f,#ff9bb3);
 }
 .chop-chip.off{
   opacity:.45;
@@ -303,7 +304,7 @@
   text-align:center;
   font-size:13px;
   font-weight:800;
-  color:var(--brand-deep);
+  color:var(--accent-ink);
   background:var(--accent);
   border-bottom:2px solid var(--border);
 }
@@ -338,9 +339,9 @@
 }
 .emote-feed span{
   font-size:12px;
-  background:#fff2b9;
-  color:#201d35;
-  border:1.5px solid #201d35;
+  background:light-dark(#fff2b9,#3b321a);
+  color:var(--ink);
+  border:1.5px solid var(--border);
   border-radius:12px;
   padding:2px 9px;
   animation:emote-in .25s ease-out;

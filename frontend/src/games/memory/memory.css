@@ -35,7 +35,7 @@
 .memory-result[open]{animation:result-in .3s ease-out}
 .memory-result::backdrop{background:#1f173db0;backdrop-filter:blur(4px)}
 .memory-result .dismiss{position:absolute;right:15px;top:14px;border-radius:50%;width:34px;height:34px;padding:0;font-size:21px}
-.trophy{font-size:41px;color:#8050db}
+.trophy{font-size:41px;color:var(--brand)}
 .memory-result h2{font-size:32px;letter-spacing:-1px;margin:12px 0 4px}
 .memory-result p{margin:0}
 .memory-result .library-link{width:100%;margin-top:14px}
@@ -70,6 +70,7 @@ dialog.ranking{width:min(510px,94%);padding:22px;text-align:left}
 .ranking :is(td,th):nth-child(2){text-align:left;overflow-wrap:anywhere}
 .ranking em{display:inline-block;margin-left:4px;font: bold 11px Arial;color:var(--brand-deep)}
 .ranking .mine{background:var(--accent);color:var(--accent-ink);font-weight:bold}
+.ranking .mine em{color:var(--accent-ink)}
 @media(max-width:480px){dialog.ranking{padding:14px}.ranking table{font-size:12px}.ranking td,.ranking th{padding:10px 3px}}
 .memory .sound-toggle{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0;border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:0 2px var(--shadow)}
 .memory .sound-toggle[aria-pressed=false]{background:var(--surface-soft)}

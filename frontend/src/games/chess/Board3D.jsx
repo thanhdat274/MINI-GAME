@@ -1,3 +1,4 @@
+import {lightMode} from '../../quality'
 import React, { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -71,9 +72,9 @@ function labelTexture(text) {
 }
 
 function createWorld(container, onPick) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-  renderer.shadowMap.enabled = true
+  const renderer = new THREE.WebGLRenderer({ antialias: !lightMode() })
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,lightMode()?1:2))
+  renderer.shadowMap.enabled = !lightMode()
   renderer.shadowMap.type = THREE.PCFShadowMap
   container.appendChild(renderer.domElement)
 

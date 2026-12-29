@@ -1,0 +1,9 @@
+.pwa-note{display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%;margin:0 0 16px;padding:12px 16px;border:2px solid var(--border);border-radius:16px;background:var(--surface);color:var(--ink)}
+.pwa-note p{flex:1 1 220px;margin:0;color:var(--ink)}
+.pwa-note button{flex:none;width:auto;min-height:44px;padding:8px 16px}
+.pwa-update{width:min(1050px,92%);margin:16px auto 0}
+.pwa-failed{display:block;text-align:center}
+.pwa-failed button{width:auto;min-height:44px}
+.pwa-library{width:100%;margin:0 0 12px;font-size:14px;color:var(--ink-muted)}
+.pwa-library span{color:inherit}
+.pwa-library button{width:auto;min-height:44px;padding:8px 16px}

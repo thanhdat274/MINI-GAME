@@ -22,7 +22,7 @@
 .rebus-scene{display:block;width:min(100%,400px);height:auto;border-radius:12px}
 .rebus-picture ol{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0;padding:0}
 .rebus-picture li{display:grid;justify-items:center;gap:4px;min-width:0}
-.rebus-picture li span{display:grid;place-items:center;min-width:88px;height:88px;font-size:64px;line-height:1}
+.rebus-picture li span{display:grid;place-items:center;min-width:88px;height:88px;font-size:64px;line-height:1;color:inherit}
 .rebus-icon{display:block;width:1em;height:1em}
 .rebus-picture li .sign,.rebus-picture li .unknown{min-width:46px;font:900 44px/1 inherit;font-family:inherit}
 .rebus-picture li .unknown{min-width:70px;height:70px;margin:9px 0;border:3px dashed #8750ec;border-radius:14px;color:#7444de}

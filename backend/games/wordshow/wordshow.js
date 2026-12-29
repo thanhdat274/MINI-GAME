@@ -176,10 +176,14 @@ function view(r,i,now){
 module.exports=(db,clock=Date.now)=>{
   db.exec(`CREATE TABLE IF NOT EXISTS wordshow(code TEXT PRIMARY KEY,v INTEGER,data TEXT,updated INTEGER);
     CREATE TABLE IF NOT EXISTS wordwins(code TEXT,player TEXT,name TEXT,mode TEXT,PRIMARY KEY(code,player))`)
+  const result=require('../../site/results').recorder(db)
   const get=db.prepare('SELECT data FROM wordshow WHERE code=? AND updated>?')
   const save=db.prepare('UPDATE wordshow SET data=?,v=?,updated=? WHERE code=? AND v=?')
   const record=db.prepare('INSERT OR IGNORE INTO wordwins VALUES(?,?,?,?)')
   db.exec('CREATE TABLE IF NOT EXISTS wordtime(code TEXT PRIMARY KEY, played INTEGER)')
+  // Chỉ khôi phục chiến thắng cũ có thời gian xác thực. Không suy đoán người thua.
+  db.exec(`INSERT OR IGNORE INTO game_results
+    SELECT 'guess',w.code,w.player,w.name,1,1,t.played FROM wordwins w JOIN wordtime t USING(code)`)
   return (action,body,member,send,guest)=>{
     const fail=(error,status=400)=>send({error},status)
     const me=who(body,member,guest)
@@ -197,13 +201,14 @@ module.exports=(db,clock=Date.now)=>{
       if(!Object.hasOwn(limits,body.mode)) return fail('Trò không hợp lệ.')
       db.prepare('DELETE FROM wordshow WHERE updated<=?').run(cutoff)
       const code=randomInt(10000000,100000000).toString()
-      const r={code,mode:body.mode,version:0,names:[me.name],ids:[me.id],phase:'wait'}
+      const r={code,public:body.public===true,capacity:limits[body.mode],mode:body.mode,version:0,names:[me.name],ids:[me.id],phase:'wait'}
       if(!db.prepare('INSERT OR IGNORE INTO wordshow VALUES(?,?,?,?)').run(code,0,JSON.stringify(r),now)) return fail('Hãy tạo lại phòng.')
       return send(view(r,0,now))
     }
     const row=typeof body.code==='string'&&get.get(body.code,cutoff)
     if(!row) return fail('Phòng không tồn tại hoặc đã hết hạn.',404)
     const r=JSON.parse(row.data)
+    const ended=r.phase==='end'
     let i=r.ids.indexOf(me.id)
     if(i<0&&action!=='join') return fail('Bạn không ở phòng này.',403)
     if(i<0){
@@ -212,7 +217,10 @@ module.exports=(db,clock=Date.now)=>{
       i=r.ids.push(me.id)-1
       r.names.push(me.name)
     } else if(!expire(r,now)||action==='leave'){
-      if(action==='state'||action==='join') return send(view(r,i,now))
+      if(action==='state'||action==='join'){
+        if(i===0 && r.phase!=='end') db.prepare('UPDATE wordshow SET updated=? WHERE code=? AND updated<? AND v=?').run(now,r.code,now-10000,r.version)
+        return send(view(r,i,now))
+      }
       if(action==='rematch'&&r.phase==='end'&&!r.note.includes('đã rời phòng')&&(body.version===r.version||body.match===(r.match||1))){
         r.ready??=[]
         if(!r.ready.includes(i)) r.ready.push(i)
@@ -241,6 +249,10 @@ module.exports=(db,clock=Date.now)=>{
     r.version++
     if(!save.run(JSON.stringify(r),r.version,now,r.code,r.version-1).changes) return fail('Phòng vừa thay đổi, thử lại nhé.',409)
     const game=r.match?r.code+'-'+r.match:r.code
+    if(!ended && r.phase==='end' && action!=='leave'){
+      r.ids.forEach((id,k)=>result('guess',game,{id,name:r.names[k]},
+        !r.winners.length ? 0 : r.winners.includes(k) ? 1 : -1,true,now))
+    }
     if(r.winners?.length)db.prepare('INSERT OR IGNORE INTO wordtime VALUES(?,?)').run(game,now)
     for(const seat of r.winners||[]) record.run(game,r.ids[seat],r.names[seat],r.mode)
     return send(action==='leave'?{}:view(r,i,now))

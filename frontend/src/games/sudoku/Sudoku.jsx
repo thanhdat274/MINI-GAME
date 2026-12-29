@@ -1,3 +1,4 @@
+import { launch, sudokuKey } from '../../returnPlay'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { read, save } from '../../storage'
 import { post } from '../../site'
@@ -25,7 +26,6 @@ import {
 import './sudoku.css'
 
 const SOUND_FILES = { flip, match, miss, win }
-const STATE_KEY = 'sudoku:state'
 const BEST_PREFIX = 'sudoku:best:'
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 
@@ -70,8 +70,8 @@ function createFreshState(difficulty, ranked) {
   }
 }
 
-function loadSavedState() {
-  const raw = read(STATE_KEY)
+function loadSavedState(key) {
+  const raw = read(key)
   if (!raw) return null
   try {
     const data = JSON.parse(raw)
@@ -180,8 +180,9 @@ function VictoryDialog({ open, notice, difficulty, seconds, mistakes, hints, isN
 
 export default function Sudoku({ player }) {
   const sound = useGameSounds('sudoku:sound', SOUND_FILES)
-  const initialSaved = useMemo(() => loadSavedState(), [])
-  const [screen, setScreen] = useState('lobby')
+  const stateKey = sudokuKey(player)
+  const initialSaved = useMemo(() => loadSavedState(stateKey) || loadSavedState('sudoku:state'), [stateKey])
+  const [screen, setScreen] = useState(() => launch('tiep') && initialSaved && !initialSaved.won ? 'playing' : 'lobby')
   const [notice, setNotice] = useState('')
   const [selectedDiff, setSelectedDiff] = useState(() => initialSaved?.difficulty || 'medium')
   const [savedGame, setSavedGame] = useState(() => (initialSaved && !initialSaved.won ? initialSaved : null))
@@ -214,7 +215,9 @@ export default function Sudoku({ player }) {
   // Auto-save state to localStorage when playing
   useEffect(() => {
     if (!game) return
-    save(STATE_KEY, JSON.stringify(game))
+    const serialized = JSON.stringify(game)
+    save(stateKey, serialized)
+    if (read(stateKey) === serialized && read('sudoku:state')) save('sudoku:state', '')
     setSavedGame(game.won ? null : game)
   }, [game])
 

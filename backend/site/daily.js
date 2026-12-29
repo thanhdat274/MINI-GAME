@@ -2,6 +2,7 @@
 const { createHash, randomUUID } = require('node:crypto')
 const { readFileSync } = require('node:fs')
 const { createGame, current, legalMoves, play, result } = require('../../frontend/src/games/chess/rules.mjs')
+const xq = require('../../frontend/src/games/xiangqi/rules.mjs')
 const { check, dictionary, options, starters, tail } = require('../../frontend/src/games/words/rules.mjs')
 const { DAILY, WORD_SECONDS, dayOf } = require('../../frontend/src/progress.mjs')
 const guess = require('../../frontend/src/games/guess/rules.mjs')
@@ -9,6 +10,7 @@ const rebus = require('../../frontend/src/games/rebus/rules.mjs')
 const plays = require('./plays')
 const who = require('../core/who')
 const mates = require('./daily-mates.json')
+const xqMates = require('./daily-xiangqi.json')
 const PAIRS = 8, PICTURES = 24, STAR_WORDS = 5
 
 module.exports = function daily(db, clock = Date.now) {
@@ -75,6 +77,30 @@ module.exports = function daily(db, clock = Date.now) {
         const reply = escapes[0][1]
         state.moves.push([reply.from, reply.to, reply.promo || 0])
         return {}
+      },
+      star: score => score > 0
+    },
+    xiangqi: {
+      begin: () => ({ moves: [] }),
+      game(day, state) {
+        const puzzle = xqMates[day % xqMates.length]
+        const board = Array(90).fill(0)
+        for (const [p, r, c] of puzzle.pieces) board[r * 9 + c] = p
+        let g = { handicap: 'none', giver: xq.RED, positions: [{ board, turn: xq.RED, quiet: 0 }], moves: [], resigned: 0, agreed: false }
+        for (const [from, to] of state.moves) g = xq.play(g, { from, to })
+        return g
+      },
+      view(day, state, over) {
+        const { name, pieces, answer } = xqMates[day % xqMates.length]
+        return { name, pieces, moves: state.moves, answer: over ? answer : null }
+      },
+      act(day, state, body) {
+        const before = kinds.xiangqi.game(day, state)
+        const move = { from: body.from, to: body.to }
+        const next = xq.play(before, move)
+        if (next === before) return { error: 'Nước đi không hợp lệ.' }
+        state.moves.push([move.from, move.to])
+        return { score: Number(xq.result(next)?.winner === xq.RED) }
       },
       star: score => score > 0
     },

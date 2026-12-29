@@ -4,7 +4,7 @@
 .hall h1{font-size:clamp(34px,5vw,52px);letter-spacing:-1.5px;line-height:1.15;margin:0 0 8px}
 .hall h2{font-size:22px;margin:30px 0 14px}
 .hall small{letter-spacing:0;color:var(--ink-soft)}
-.hall-cover svg{display:block;width:100%;background:#b49aff}
+.hall-cover svg{display:block;width:100%;background:light-dark(#b49aff,#4c3d82)}
 .hall-button{display:inline-block;padding:11px 18px;border:2px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:0 3px var(--shadow);font-weight:700}
 .hall-button.main{background:var(--accent);color:var(--accent-ink)}
 .hall-button:hover{transform:translateY(-2px)}
@@ -64,14 +64,14 @@
 .podium li{display:grid;justify-items:center;gap:6px;grid-row:1;font-size:14px}
 .podium .hall-name{max-width:100%}
 .podium .hall-avatar{width:46px;height:46px;border-radius:14px;font-size:24px}
-.podium div{width:100%;min-height:62px;border:2px solid var(--border);border-radius:12px 12px 0 0;background:var(--lilac);color:var(--accent-ink);display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 5px}
+.podium div{width:100%;min-height:62px;border:2px solid var(--border);border-radius:12px 12px 0 0;background:var(--lilac);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 5px}
 .podium div strong{font-size:22px;line-height:1}
 .podium data{font-weight:700}
 .podium progress{width:80%}
 .step1{grid-column:2}.step2{grid-column:1}.step3{grid-column:3}
-.podium .step1 div{background:var(--accent);min-height:92px}
+.podium .step1 div{background:var(--accent);color:var(--accent-ink);min-height:92px}
 .podium .step2 div{min-height:76px}
-.podium .step3 div{background:#ffc79c}
+.podium .step3 div{background:light-dark(#ffc79c,#8a4b2a);color:var(--ink)}
 .hall-rows{list-style:none;margin:0;padding:0}
 .podium+.hall-rows{border-top:2px solid var(--border)}
 .hall-rows li{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid var(--divider)}
@@ -83,6 +83,12 @@
 .hall-empty{text-align:center;padding:12px 6px}
 .hall-empty p{margin:0 0 14px}
 .hall-note{font-size:14px;max-width:75ch;margin-top:22px}
+.hall-tiers{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:0 0 18px;padding:0}
+.hall-tiers li{display:grid;justify-items:center;gap:2px;padding:10px 8px;border:2px solid var(--border);border-radius:14px;background:var(--surface);text-align:center}
+.hall-tiers span{font-size:24px;line-height:1}
+.hall-tiers b{font-size:14px}
+.hall-tiers small{font-size:12px}
+.hall-season{width:100%}
 .hall-levels{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;align-items:start}
 .hall-games{display:grid;gap:5px}
 .hall-games button{display:flex;align-items:center;gap:10px;text-align:left;border-color:transparent;background:none;box-shadow:none;padding:7px 9px;font-size:15px}

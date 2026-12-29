@@ -1,3 +1,4 @@
+import { finishGame } from '../../results'
 import React, { useRef, useState } from 'react'
 import { read, save } from '../../storage'
 import { seatOf } from '../../rooms'
@@ -96,6 +97,7 @@ function Match({ setup, player, mode, setMode, sound, again, quit }) {
         const winner = g.s.winner
         if (winner !== null) g.wins[winner]++
         const final = winner !== null && g.wins[winner] >= setup.wins
+        if (final) finishGame('bomb', winner === 0 ? 1 : -1)
         if (final && winner === 0 && setup.humans === 1) save('bombWins:' + setup.level, String((Number(read('bombWins:' + setup.level)) || 0) + 1))
         play(winner !== null && winner < setup.humans ? 'win' : 'lose')
         setResult({ winner, final })

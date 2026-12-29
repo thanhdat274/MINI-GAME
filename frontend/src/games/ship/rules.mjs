@@ -140,7 +140,13 @@ export function computerShot({shots,hits,sunk},{size,touch},level='normal') {
   const slip = {easy:[.8,.65],normal:[.3,.2],hard:[0,0]}[level][burning.size ? 1 : 0]
   if (Math.random()<slip) return pick(options).cell
   if (burning.size) return options[0].cell
-  if (level==='hard') return pick(options.filter(o=>o.value>=options[0].value*.92)).cell
+  if(level==='hard'){
+    // Dò theo chiều dài tàu nhỏ nhất còn lại, chỉ dùng thông tin đã bắn.
+    const stride=Math.min(...fleets[size].filter((_,i)=>!sunk.some(ship=>ship.index===i)))
+    const hunt=options.filter(o=>o.value>0&&(Math.floor(o.cell/size)+o.cell%size)%stride===0)
+    const pool=hunt.length?hunt:options
+    return pick(pool.filter(o=>o.value>=pool[0].value*.92)).cell
+  }
   // The middle level searches loosely until something is hit.
   const likely = options.filter(o=>o.value>0)
   return pick(likely.slice(0,Math.max(6,Math.ceil(likely.length/3)))).cell

@@ -9,8 +9,8 @@
 .players>div{display:flex;align-items:center;gap:12px;background:var(--surface);padding:9px 14px;border:2px solid var(--border);border-radius:15px;overflow-wrap:anywhere}
 .players .current{background:var(--accent);color:var(--accent-ink)}
 .players b{font:bold 25px Arial}
-.caro .X{color:#d92e55}
-.caro .O{color:#5a36cf}
+.caro .X{color:light-dark(#d92e55,#ff8aa8)}
+.caro .O{color:light-dark(#5a36cf,#b59bff)}
 .caro .turn{font-size:18px;color:var(--ink);font-weight:bold;margin:19px 0}
 .caro button:disabled{cursor:default}
 .caro button:not(.piece):disabled{opacity:.55}
@@ -53,7 +53,7 @@
   .catalog .gameCard footer{margin:0 10px 12px;font-size:12px}
   .catalog .gameCard button{width:28px;height:28px;font-size:18px;right:4px;top:4px}
 }
-.caro-frame{background:radial-gradient(#eaa82a99 1px,transparent 1.5px) 0 0/11px 11px,#ffda50;box-shadow:0 6px #201d35,inset 0 5px #fff6;border-radius:25px}
+.caro-frame{background:radial-gradient(#eaa82a99 1px,transparent 1.5px) 0 0/11px 11px,var(--accent);box-shadow:0 6px var(--shadow),inset 0 5px #fff6;border-radius:25px}
 .caro-board{background:#c6bfd8;box-shadow:0 3px #201d35}
 .caro-board button{position:relative;color:#201d35}
 .caro-board button.X{color:#e12e59}
@@ -72,8 +72,8 @@
 .caro .players .current{border-color:var(--brand);background:var(--surface);color:var(--ink);box-shadow:0 3px var(--shadow)}
 .caro .players strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .caro .players em{font:700 14px Arial;color:var(--ink-soft);margin-left:auto}
-.caro .players b{padding:5px 8px;font-size:20px;border-radius:10px;background:#ffe0e7}
-.caro .players .O{background:#eee3ff}
+.caro .players b{padding:5px 8px;font-size:20px;border-radius:10px;background:light-dark(#ffe0e7,#4a1c2a)}
+.caro .players .O{background:light-dark(#eee3ff,#2f2554)}
 .caro .turn{text-align:center;font-size:16px;color:var(--brand-deep);margin:18px 0}
 .room-id{border:2px dashed var(--brand);background:var(--surface-soft);border-radius:14px;padding:10px}
 .caro-result{text-align:center;padding:24px}
@@ -141,7 +141,10 @@
   .caro-heading{padding:0}
   .caro-heading>:is(small,p){display:none}
   .caro h1{font-size:28px;margin:0}
-  .caro-title{margin-bottom:10px}
+  .caro-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .caro-title{margin:0;gap:8px}
+  .caro-heading .mode-switch{margin:0;font-size:12px;padding:7px;min-height:40px}
+  .caro .bot-say{order:3}
   .caro-frame{margin:0 -10px;padding:4px 0;border-width:3px 0;border-radius:0}
   .caro-board{border-width:0;border-radius:0}
 }

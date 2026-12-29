@@ -17,7 +17,7 @@ async function copy(text) {
   if (!done) throw new Error('copy failed')
 }
 
-const gameOf = path => path==='dem-hoi' ? 'party' : path==='ban-tau' ? 'ship' : path==='co-caro' ? 'caro' : path==='dat-bom' ? 'bomb' : path==='o-an-quan' ? 'mandarin' : path==='ban-bi' ? 'marbles' : path==='keo-co' ? 'tug' : path==='ban-ga' ? 'chicken' : path==='duoi-hinh-bat-chu' ? 'rebus' : path.startsWith('co-vua') ? 'chess' : 'ludo'
+const gameOf = path => path==='dem-hoi' ? 'party' : path==='ban-tau' ? 'ship' : path==='co-caro' ? 'caro' : path==='dat-bom' ? 'bomb' : path==='o-an-quan' ? 'mandarin' : path==='ban-bi' ? 'marbles' : path==='ban-cung' ? 'archery' : path==='co-tuong' ? 'xiangqi' : path==='keo-co' ? 'tug' : path==='ban-ga' ? 'chicken' : path==='duoi-hinh-bat-chu' ? 'rebus' : path.startsWith('co-vua') ? 'chess' : 'ludo'
 
 export default function Invite({code,path='ban-tau'}) {
   const [copied,setCopied] = useState('')

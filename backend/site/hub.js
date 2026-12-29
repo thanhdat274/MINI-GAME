@@ -1,6 +1,6 @@
 // Phần chung của cả trang: hồ sơ, nhiệm vụ, bạn bè, lời mời và phòng đang chờ người.
 const { randomInt } = require('node:crypto')
-const { DAILY, GAMES, dayOf, levelOf, missionsOf, roomLink, weekStart } = require('../../frontend/src/progress.mjs')
+const { DAILY, GAMES, dayOf, levelOf, roomLink, weekStart } = require('../../frontend/src/progress.mjs')
 const { fold } = require('../core/nick')
 const plays = require('./plays')
 const who = require('../core/who')
@@ -31,10 +31,10 @@ module.exports = function hub(db, clock = Date.now) {
   const inbox = db.prepare('SELECT i.id,i.path,i.title,p.name FROM invites i JOIN people p ON p.player=i.sender WHERE i.target=? AND i.time>? ORDER BY i.id')
   const clear = db.prepare('DELETE FROM invites WHERE target=? AND id=?')
   const expire = db.prepare('DELETE FROM invites WHERE time<=?')
-  const award = db.prepare('INSERT OR IGNORE INTO site_stars VALUES(?,?,?)')
-  const earned = db.prepare('SELECT mission FROM site_stars WHERE player=? AND day=?')
   const nameOf = db.prepare('SELECT name FROM people WHERE player=?')
   const all = plays(db) // Tạo view `plays` cho các câu truy vấn bên dưới.
+  const objectives = require('./missions')(db)
+  const events = require('./events')(db)
   const lastName = db.prepare("SELECT name FROM plays WHERE player=? AND name<>'' ORDER BY finished DESC LIMIT 1")
   // Cùng một mã ván trong hai dòng nghĩa là hai người đã gặp nhau.
   const versus = db.prepare(`SELECT coalesce(sum(a.res>b.res),0) AS won,coalesce(sum(a.res<b.res),0) AS lost,coalesce(sum(a.res=b.res),0) AS even
@@ -44,6 +44,7 @@ module.exports = function hub(db, clock = Date.now) {
   const lists = Object.entries({
     ship: ['ship_rooms', 'open=1', r => [r.names[0], 1, 2, r.members, r.players]],
     chess: ['chess_rooms', "json_extract(state,'$.open')=1", r => [r.players[0].name, 1, 2, false, r.players]],
+    xiangqi: ['xiangqi_rooms', "json_extract(state,'$.open')=1", r => [r.players[0].name, 1, 2, false, r.players]],
     ludo: ['ludo_rooms', "public=1 AND json_extract(state,'$.phase')='lobby'", r => [r.slots.find(p => !p.bot && !p.left)?.name, r.slots.length, r.settings.capacity, r.settings.membersOnly, r.slots]],
     chain: ['chain_rooms', "json_extract(state,'$.privateRoom')=0 AND json_extract(state,'$.game') IS NULL", r => [r.slots[r.host]?.name, r.slots.length, r.capacity, r.membersOnly, r.slots]]
   }).filter(([, [table]]) => tables.has(table)).map(([game, [table, test, read]]) => ({ game, read,
@@ -66,16 +67,16 @@ module.exports = function hub(db, clock = Date.now) {
   }
 
   function profile(id, now) {
-    const day = dayOf(now), rows = all.today(id, now)
-    const missions = missionsOf(day).map(({ key, label, goal, value }) => {
-      const now = Math.min(goal, value(rows))
-      if (now >= goal) award.run(id, day, key)
-      return { key, label, goal, value: now }
-    })
+    const goals = objectives(id, now)
     all.rewardStreak(id, now)
-    const got = new Set(earned.all(id, day).map(row => row.mission)), xp = all.xp(id)
+    const friendCount = circle.all(id).filter(r => r.ok).length
+    const badges = all.achievements(id, now, friendCount)
+    const season = all.seasonRank(id, now)
+    const xp = all.xp(id)
     return { xp, ...levelOf(xp), stars: stars(id), streak: all.streak(id, now), playedToday: all.playedToday(id, now),
-      missions: missions.map(m => ({ ...m, done: got.has(m.key) })) }
+      achievements: { done: badges.filter(b => b.done).length, total: badges.length },
+      season: { label: season.current.label, rp: season.current.rp, tier: season.current.tier },
+      missions: goals.daily.tasks, goals }
   }
   const friendsOf = (id, now) => circle.all(id).map(row => ({
     code: row.code, name: row.name, guest: !row.player.startsWith('user:'), ok: Boolean(row.ok), sent: Boolean(row.sent),
@@ -87,7 +88,14 @@ module.exports = function hub(db, clock = Date.now) {
     const now = clock(), { id } = me
     const place = body.place === undefined ? undefined : typeof body.place === 'string' && body.place.length <= 30 ? body.place : ''
     const mine = visit(me, now, place)
-    if (action === 'pulse') return [{ invites: inbox.all(id, now - INVITE), asks: circle.all(id).filter(f => !f.ok && !f.sent).map(f => ({ name: f.name, code: f.code })) }]
+    if (action === 'events' || action === 'checkin')
+      return [{...events(id,now,action==='checkin'),stars:stars(id)}]
+    if (action === 'pulse') {
+      const friends=circle.all(id)
+      const brief=f=>({name:f.name,code:f.code})
+      return [{invites:inbox.all(id,now-INVITE),asks:friends.filter(f=>!f.ok&&!f.sent).map(brief),
+        online:friends.filter(f=>f.ok && now-f.seen<ONLINE).map(brief)}]
+    }
     if (action === 'home') {
       const day = dayOf(now)
       return [{ profile: profile(id, now), rooms: waiting(id, now),
@@ -122,9 +130,9 @@ module.exports = function hub(db, clock = Date.now) {
     }
     if (action === 'invite') {
       if (!tie?.ok) return fail('Chỉ mời được người trong danh sách bạn bè.', 403)
-      if (typeof body.room !== 'string' || !/^[0-9A-Z]{6}$/.test(body.room)) return fail('Mã phòng không hợp lệ.', 400)
+      if (typeof body.room !== 'string' || !(body.game === 'guess' ? /^\d{8}$/ : /^[0-9A-Z]{6}$/).test(body.room)) return fail('Mã phòng không hợp lệ.', 400)
       const party = body.game === 'party'
-      if (!party && (!Object.hasOwn(GAMES, body.game) || ['daily', 'memory'].includes(body.game))) return fail('Trò chơi không hợp lệ.', 400)
+      if (!party && (!Object.hasOwn(GAMES, body.game) || ['daily', 'memory', 'mines', 'stars', 'link', 'sudoku'].includes(body.game))) return fail('Trò chơi không hợp lệ.', 400)
       expire.run(now - INVITE)
       send1.run(id, other.player, party ? '/dem-hoi?phong=' + body.room : roomLink(body.game, body.room), party ? 'Đêm hội' : GAMES[body.game].name, now)
       return [{ sent: true }]
@@ -142,5 +150,5 @@ module.exports = function hub(db, clock = Date.now) {
     let reply
     try { reply = run(action, body, me); db.exec('COMMIT') } catch (err) { db.exec('ROLLBACK'); throw err }
     return send(...reply)
-  }, { visit })
+  }, { visit, objectives })
 }

@@ -1,5 +1,5 @@
 async function request(action, credentials) {
-  const response = await fetch('/api/' + action, !credentials ? {} : {
+  const response = await fetch('/api/' + action, !credentials ? { signal: AbortSignal.timeout?.(8000) } : {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(credentials)

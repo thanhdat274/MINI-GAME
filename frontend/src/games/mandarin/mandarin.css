@@ -15,7 +15,7 @@
 .oaq-seat b{min-width:34px;text-align:right;font-size:26px;font-variant-numeric:tabular-nums}
 
 /* Sân đất nung, ô kẻ phấn. */
-.oaq-frame{padding:clamp(8px,1.8vw,18px);border:3px solid;border-radius:24px;background:#b9603f;box-shadow:0 6px #201d35,inset 0 0 40px #7d38224d}
+.oaq-frame{padding:clamp(8px,1.8vw,18px);border:3px solid;border-radius:24px;background:#b9603f;box-shadow:0 6px var(--shadow),inset 0 0 40px #7d38224d}
 .oaq-board{position:relative;display:grid;grid-template:1fr 1fr/1.25fr repeat(5,1fr) 1.25fr;aspect-ratio:7.5/2.5;container-type:size;user-select:none;-webkit-user-select:none}
 .oaq .oaq-pit{position:relative;min-width:0;padding:0;margin:-1.5px;border:3px solid #fff3df;border-radius:0;background:#c56c48;box-shadow:none;color:#201d35;cursor:default;transform:none;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .oaq .oaq-pit:enabled:is(:hover,:active){transform:none}
@@ -104,7 +104,8 @@
 .oaq-caption{position:absolute;z-index:4;top:50%;left:50%;transform:translate(-50%,-50%);background:#342015ed;color:#fff4cb;padding:6px 14px;border-radius:18px;text-align:center;width:max-content;max-width:95%;font-size:14px;pointer-events:none}
 .oaq-fly{position:absolute;z-index:5;pointer-events:none;width:3cqw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 25%,white,#deceb4 60%,#82573a);box-shadow:0 2px 3px #3219;animation:oaq-pocket .34s ease-in both}
 @keyframes oaq-pocket{50%{transform:translate(calc(var(--dx)*.5),calc(var(--dy)*.5 - 4cqw)) scale(1.4)}to{transform:translate(var(--dx),calc(var(--dy) + var(--end))) scale(.5);opacity:0}}
-.oaq-lesson,.oaq-result{margin-top:14px;padding:16px;background:linear-gradient(125deg,#fff6d7,#f5dba4);border:2px solid #744520;color:#482b17;border-radius:18px;box-shadow:0 4px #704328}
+.oaq-lesson,.oaq-result{margin-top:14px;padding:16px;background:linear-gradient(125deg,light-dark(#fff6d7,#33291f),light-dark(#f5dba4,#261e18));border:2px solid light-dark(#744520,#8c6239);color:light-dark(#482b17,#f4e6d2);border-radius:18px;box-shadow:0 4px light-dark(#704328,var(--shadow))}
+.oaq-lesson p,.oaq-result p{color:inherit}
 .oaq-lesson p{clear:both;line-height:1.5;margin:10px 0 0}
 .oaq-lesson strong{line-height:40px}
 .oaq-lesson[data-step="0"] + .oaq-table .oaq-pit:nth-child(n+2):nth-child(-n+6){background-color:#eeab65;box-shadow:inset 0 0 0 3px #ffec95}
@@ -113,7 +114,7 @@
 .oaq-lesson button,.oaq-suggest{padding:8px 14px;min-height:40px;background:#185647;color:white;border-radius:14px}
 .oaq-lesson p+button{margin-top:12px}
 .oaq .oaq-suggest{display:block;margin:6px auto}
-.oaq-result h2{color:#673815}
+.oaq-result h2{color:light-dark(#673815,#ffda8a)}
 @media(max-width:480px){.oaq-caption{font-size:12px;padding:4px 9px}}
 @media(prefers-reduced-motion:reduce){.oaq-fly{display:none}}
 

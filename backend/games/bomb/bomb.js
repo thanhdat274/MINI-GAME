@@ -29,6 +29,7 @@ module.exports = function bomb(db, clock = Date.now) {
   const look = db.prepare(`SELECT 'room' AS kind,NULL AS src,NULL AS dst,state AS data,updated AS at FROM bomb_rooms WHERE code=?1 AND updated>?2
     UNION ALL SELECT 'seen',pid,NULL,conn,seen FROM bomb_seen WHERE code=?1
     UNION ALL SELECT kind,src,dst,data,at FROM bomb_mail WHERE code=?1 AND at>?3`)
+  const result = require('../../site/results').recorder(db)
   const store = db.prepare('INSERT OR REPLACE INTO bomb_rooms VALUES(?,?,?)')
   const touch = db.prepare('UPDATE bomb_rooms SET updated=? WHERE code=?')
   const seen = db.prepare('INSERT OR REPLACE INTO bomb_seen VALUES(?,?,?,?)')
@@ -114,6 +115,11 @@ module.exports = function bomb(db, clock = Date.now) {
       if (action === 'finish') {
         if (room.phase !== 'play' || body.match !== room.match) return [view(room, slot, on, now)]
         const won = Number.isInteger(body.winner) ? room.roster[body.winner] : null
+        const game = randomUUID()
+        for (const player of room.slots) {
+          if (won && room.roster.some(p => p.pid === player.pid))
+            result('bomb', game, player, won.pid === player.pid ? 1 : -1, room.slots.length > 1, now)
+        }
         stop(room, won ? { name: won.name, hero: body.winner } : null)
       } else if (room.phase !== 'lobby') return fail('Trận đang diễn ra.')
       else if (action === 'settings') {

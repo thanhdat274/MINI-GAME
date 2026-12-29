@@ -1,3 +1,4 @@
+import {lightMode} from '../../quality'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { W, H, WALL, CRATE, ITEMS, bombSpot, closingSoon } from './rules.mjs'
@@ -16,8 +17,8 @@ function texture(size, draw) {
 }
 
 export function createView(canvas, theme) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
-  renderer.shadowMap.enabled = true
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lightMode() })
+  renderer.shadowMap.enabled = !lightMode()
   const scene = new THREE.Scene(), dust = createParticles()
   scene.background = new THREE.Color(theme.sky)
   const camera = new THREE.PerspectiveCamera(23.4, (W + 1) / (H + 1), 0.1, 80)
@@ -116,7 +117,7 @@ export function createView(canvas, theme) {
   return {
     resize(width, height, ratio, rich) {
       sun.castShadow = rich
-      renderer.setPixelRatio(ratio)
+      renderer.setPixelRatio(lightMode()?Math.min(1,ratio):ratio)
       renderer.setSize(width, height, false)
       camera.aspect = width / height
       camera.updateProjectionMatrix()

@@ -6,3 +6,7 @@
 audio-originals
 *.png
 .env*
+
+!frontend/public/icon-*.png
+backups/
+.restore-*/

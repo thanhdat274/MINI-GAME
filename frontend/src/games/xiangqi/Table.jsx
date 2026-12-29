@@ -1,0 +1,105 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import moveSound from '../caro/audio/cross.mp3'
+import takeSound from '../caro/audio/ring.mp3'
+import winSound from '../caro/audio/victory.mp3'
+import lossSound from '../caro/audio/loss.mp3'
+import drawSound from '../caro/audio/draw.mp3'
+import missSound from '../memory/audio/miss.mp3'
+import checkSound from './check.wav'
+import { K, RED, BLACK, current, inCheck, legalMoves, repeatWarning } from './rules.mjs'
+import Board, { Piece } from './Board'
+
+export const sounds = { move: moveSound, take: takeSound, win: winSound, loss: lossSound, draw: drawSound, check: checkSound, miss: missSound }
+// Tiếng của nước vừa đi, thêm tiếng chiếu tướng nếu ván chưa xong.
+export function moveSounds(sound, game, over) {
+  const pos = current(game)
+  sound.play(game.moves.at(-1).captured ? 'take' : 'move')
+  if (!over && inCheck(pos.board, pos.turn)) sound.play('check', 0.12)
+}
+export const sideName = side => side === RED ? 'Đỏ' : 'Đen'
+export const FACES = [['han', 'Chữ Hán', '俥 傌 炮'], ['viet', 'Chữ Việt', 'Xe Mã Pháo']]
+export const REASONS = {
+  mate: 'Chiếu hết', stalemate: 'Hết nước đi là thua', resign: 'Đầu hàng', time: 'Hết giờ', left: 'Đối thủ rời phòng',
+  checks: 'Chiếu mãi nên bị xử thua', chase: 'Đuổi mãi một quân nên bị xử thua', repeat: 'Thế cờ lặp lại ba lần', quiet: 'Mỗi bên đi 60 nước mà không ăn quân',
+  material: 'Hai bên đều hết quân tấn công', agreed: 'Hai bên đồng ý hòa', cancel: 'Chưa đủ một nước mỗi bên'
+}
+
+// Bàn cờ, hai người chơi và bảng bên cạnh. `active`: người dùng máy này đang được đi.
+export default function Table({ game, over, flipped, active, hint, face, nameOf, noteOf, clockOf, bubbleOf, status, detail, notice, lead, onMove, children }) {
+  const [selected, setSelected] = useState(-1)
+  const [step, setStep] = useState(null) // Nước đang xem lại sau khi tàn ván.
+  const list = useRef(null)
+  const total = game.moves.length, at = over && step !== null ? Math.min(step, total) : total
+  const now = current(game), pos = game.positions[at]
+  const moves = useMemo(() => active ? legalMoves(now) : [], [now, active])
+  const warning = useMemo(() => repeatWarning(game), [game])
+  useEffect(() => { setSelected(-1); setStep(null) }, [game, active])
+  useEffect(() => {
+    const box = list.current, item = box?.querySelector('[aria-current]')
+    if (item) box.scrollTop = item.offsetTop - box.clientHeight / 2
+  }, [at, over])
+
+  const canMove = sq => active && now.board[sq] * now.turn > 0
+  function attempt(from, to) {
+    const move = moves.find(m => m.from === from && m.to === to)
+    if (move) onMove(move)
+    return !!move
+  }
+  function tap(sq) {
+    if (!active || selected >= 0 && attempt(selected, sq)) return
+    setSelected(sq !== selected && canMove(sq) ? sq : -1)
+  }
+  function drop(from, to) {
+    if (!attempt(from, to)) setSelected(from)
+  }
+
+  const checked = inCheck(pos.board, pos.turn)
+  const seat = side => {
+    const caught = game.moves.slice(0, at).map(m => m.captured).filter(piece => piece * side < 0).sort((a, b) => Math.abs(a) - Math.abs(b))
+    return <div className={'xq-seat' + (!over && now.turn === side ? ' turn' : '')}>
+      <Piece piece={side * K} face={face}/>
+      <strong>{nameOf(side)}</strong>
+      {noteOf?.(side)}
+      <div className="xq-caught" role="img" aria-label={`Đã ăn ${caught.length} quân`}>{caught.map((piece, i) => <Piece key={i} piece={piece} face={face}/>)}</div>
+      {clockOf?.(side)}
+      {bubbleOf?.(side)}
+    </div>
+  }
+  const top = flipped ? RED : BLACK
+  const jump = (to, label, icon, off) => <button type="button" aria-label={label} title={label} disabled={off} onClick={() => setStep(to)}>{icon}</button>
+  const cell = i => game.moves[i] && (over
+    ? <button type="button" aria-current={at === i + 1 ? 'step' : undefined} onClick={() => setStep(i + 1)}>{game.moves[i].text}</button>
+    : <b aria-current={at === i + 1 ? 'step' : undefined}>{game.moves[i].text}</b>)
+
+  return <div className="xq-layout">
+    <div className="xq-notice">
+      <div className={'xq-status' + (over ? ' over' : checked ? ' danger' : '')} role="status">
+        <strong>{checked && !over && 'Chiếu tướng! '}{status}</strong>
+        {detail && <p>{detail}</p>}
+        {warning && <p>Thế cờ đã lặp hai lần. Lặp thêm lần nữa thì {warning.winner ? `bên ${sideName(-warning.winner)} bị xử thua vì ${warning.reason === 'checks' ? 'chiếu mãi' : 'đuổi mãi'}` : 'hòa'}.</p>}
+      </div>
+      {notice}
+    </div>
+    <div className="xq-stage">
+      {seat(top)}
+      <div className="xq-frame">
+        <Board game={game} at={at} flipped={flipped} face={face} selected={selected} canMove={canMove}
+          targets={selected >= 0 ? moves.filter(m => m.from === selected).map(m => m.to) : []}
+          last={hint || game.moves[at - 1]} check={checked ? pos.board.indexOf(pos.turn * K) : -1} onSquare={tap} onDrop={drop}/>
+        {checked && !over && <span className="xq-shout" key={total} aria-hidden="true">Chiếu tướng!</span>}
+      </div>
+      {seat(-top)}
+    </div>
+    <aside className="xq-panel">
+      {lead}
+      {over && total > 0 && <div className="xq-steps" role="group" aria-label="Xem lại ván">
+        {jump(0, 'Về đầu ván', '⏮', !at)}{jump(at - 1, 'Lùi một nước', '◀', !at)}{jump(at + 1, 'Tới một nước', '▶', at === total)}{jump(total, 'Tới cuối ván', '⏭', at === total)}
+      </div>}
+      <ol className="xq-moves" ref={list} aria-label="Các nước đã đi" tabIndex={0}>
+        {!total && <li className="empty">Chưa có nước đi nào.</li>}
+        {game.moves.map((_, i) => i % 2 ? null : <li key={i}><i>{i / 2 + 1}.</i>{cell(i)}{cell(i + 1)}</li>)}
+      </ol>
+      <div className="xq-actions">{children}</div>
+    </aside>
+  </div>
+}

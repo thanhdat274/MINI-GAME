@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import {keyOf} from '../../rooms'
 import {post,errorText} from '../../site'
 import {read,save} from '../../storage'
 
@@ -12,9 +13,9 @@ const modes={
   pair:['💕 Tâm đầu ý hợp','2 người · Trả lời riêng 10 câu. Cùng đáp án, kể cả dấu, được 10% ăn ý.']
 }
 
-export default function Online({own,sound}){
+export default function Online({own,sound,invite}){
   const key=own('online')
-  const [code,setCode]=useState(()=>read(key)||'')
+  const [code,setCode]=useState(()=>invite||read(key)||'')
   const [room,setRoom]=useState(null)
   const [error,warn]=useState('')
   const [connection,setConnection]=useState('')
@@ -30,12 +31,16 @@ export default function Online({own,sound}){
       const data=await post('wordshow/'+action,{code,match:room?.match,version:room?.version,round:room?.round,phase:room?.phase,...extra})
       setConnection('')
       if(action==='rank'){showRank(data.rows);return}
-      if(action==='leave'){setRoom(null);setCode('');save(key,'');return}
+      if(action==='leave'){sessionStorage.removeItem(keyOf('guess'));setRoom(null);setCode('');save(key,'');return}
       save(key,data.code);setCode(data.code);setRoom(data);if(action!=='react')type('')
       sound.play('flip')
     }catch(e){if(action==='play')sound.play('miss');warn(errorText(e))}
     finally{pending.current=false;lock(false)}
   }
+  useEffect(()=>{ if(invite) request('join',{code:invite}) },[invite])
+  useEffect(()=>{
+    if(room?.code) sessionStorage.setItem(keyOf('guess'),JSON.stringify({code:room.code}))
+  },[room?.code])
   const active=!!room
   useEffect(()=>{
     if(!active)return

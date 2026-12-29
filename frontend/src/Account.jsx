@@ -1,3 +1,4 @@
+import {quality,setQuality} from './quality'
 import React, { useEffect, useRef, useState } from 'react'
 import { accountRequest, googleInfo, googleLink, googleLogin, googleUnlink } from './api'
 import GoogleButton from './GoogleButton'
@@ -57,6 +58,12 @@ export default function Account({ member, nick, onChange, close }) {
   return <dialog id="account" ref={dialog} aria-labelledby="title" onCancel={e => busy ? e.preventDefault() : close()}>
     <button id="close" disabled={busy} aria-label="Đóng" onClick={close}>×</button>
     <h2 id="title">{member ? nick : 'Tài khoản'}</h2>
+    <label className="quality-setting">Đồ họa
+      <select defaultValue={quality()} onChange={e=>setQuality(e.target.value)}>
+        <option value="auto">Tự động</option><option value="light">Tiết kiệm</option><option value="full">Đầy đủ</option>
+      </select>
+      <small>Mở lại trò 3D để áp dụng.</small>
+    </label>
     {member ? <>
       {nick !== member && <p>Tên đăng nhập: <b>{member}</b></p>}
       <a className="account-profile" href="/ho-so" onClick={close}>Trang cá nhân</a>
@@ -67,6 +74,15 @@ export default function Account({ member, nick, onChange, close }) {
         <p>Liên kết Google để lần sau vào nhanh hơn, vẫn giữ tên và thành tích của bạn.</p>
         <GoogleButton clientId={info.clientId} onCredential={linkGoogle} onError={setError}/>
       </>}
+      {info?.password!==false&&<details><summary>Đổi mật khẩu</summary>
+        <form onSubmit={e=>{e.preventDefault();const fields=Object.fromEntries(new FormData(e.currentTarget));run(()=>accountRequest('password',fields))}}>
+          <label>Mật khẩu hiện tại<input type="password" name="current" autoComplete="current-password" required/></label>
+          <label>Mật khẩu mới<input type="password" name="next" autoComplete="new-password" minLength={10} maxLength={128} required/></label>
+          <p>Đổi mật khẩu sẽ đăng xuất các thiết bị khác.</p>
+          <button disabled={busy}>Lưu mật khẩu</button>
+        </form>
+      </details>}
+      <button disabled={busy} onClick={()=>{if(confirm('Đăng xuất tất cả thiết bị, kể cả thiết bị này?'))run(()=>accountRequest('logoutall'))}}>Đăng xuất mọi thiết bị</button>
       <button id="logout" disabled={busy} onClick={submit}>Đăng xuất</button>
     </> : google ? <form onSubmit={submitName}>
       <p>Chọn tên hiển thị trong game. Người chơi khác sẽ thấy tên này. Bạn đổi được sau trong Trang cá nhân.</p>

@@ -74,3 +74,13 @@ test('Người chơi không thấy bài hay việc đánh +4 sai luật của ng
   for(const k of ['dispute','deck','pile','drawn']) assert.equal(v[k],undefined)
   assert.ok(v.players.every(p=>Object.keys(p).join()==='name,count,score'))
 })
+
+test('Máy khó không đảo chiều để trao lượt cho người chỉ còn một lá',()=>{
+  const r=arranged({},2)
+  r.players[0].hand=['01']
+  r.players[1].hand=['0↶','03']
+  assert.equal(choose(r),'03')
+  r.players[0].hand=['01','02','03']
+  r.players[2].hand=['04']
+  assert.equal(choose(r),'0↶')
+})

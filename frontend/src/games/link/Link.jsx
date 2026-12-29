@@ -1,3 +1,5 @@
+import { launch, useBoardSave, localGame } from '../../returnPlay'
+import { finishGame } from '../../results'
 import React,{useEffect,useRef,useState} from 'react'
 import {read,save} from '../../storage'
 import SoundButton from '../../SoundButton'
@@ -19,8 +21,13 @@ const messages = {
 }
 
 export default function Link({player}){
-  const [playing,setPlaying] = useState(false)
-  const [game,setGame] = useState(()=>fresh(levels[0],tall()))
+  const [restored] = useState(()=>launch('tiep') && localGame('link',player))
+  const [playing,setPlaying] = useState(()=>!!restored || launch('nhanh'))
+  const [game,setGame] = useState(()=>{
+    const level = restored && levels.find(l=>l.name===restored.level.name)
+    return level ? { ...restored, level, status:'playing' } : fresh(levels[0],tall())
+  })
+  useBoardSave('link',player,playing,game)
   const sound = useSounds()
   const {level,cols,rows,cells,status,left,score,combo,comboLeft,hints,shuffles,selected,hint,trail,event,turn} = game
   const keyOf = l=>JSON.stringify(['link-v1',player.type,player.name,l.id])
@@ -29,6 +36,7 @@ export default function Link({player}){
   // Kỷ lục trước ván này, để biết ván vừa xong có vượt qua không.
   const before = useRef(best)
   const ended = status==='won' || status==='lost'
+  useEffect(()=>{ if(ended) finishGame('link',status==='won'?1:-1) },[status])
   const paused = status==='paused'
 
   useEffect(()=>{
