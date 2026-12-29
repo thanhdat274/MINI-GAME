@@ -1,4 +1,5 @@
 import {Moderation} from './Moderation'
+import { askUser } from '../ask'
 import React,{useEffect,useState} from 'react'
 import {post,errorText} from '../site'
 import {GAMES,GAME_IDS,RANKED_GAMES} from '../progress.mjs'
@@ -52,7 +53,7 @@ export default function Admin(){
             <b>{c.title} · {GAMES[c.src]?.name}</b><p>{date(c.start)} – {date(c.end)}</p>
             <p>{c.goal} ván · {c.stars} ⭐ · {c.creator}</p>
             {c.stopped?'Đã dừng bởi '+c.operator:c.end<=data.now?'Đã kết thúc':<>
-              {c.start>data.now?'Đã lên lịch':'Đang mở'} <button disabled={busy} onClick={()=>confirm('Dừng '+c.title+'? Sao đã nhận sẽ được giữ.')&&run('stop',{id:c.id})}>Dừng</button>
+              {c.start>data.now?'Đã lên lịch':'Đang mở'} <button disabled={busy} onClick={async ()=>await askUser('Dừng '+c.title+'? Sao đã nhận sẽ được giữ.')&&run('stop',{id:c.id})}>Dừng</button>
             </>}
           </article>)}
         </section>

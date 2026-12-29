@@ -1,4 +1,5 @@
 import React,{useState} from 'react'
+import { askUser } from '../ask'
 import {post,errorText} from '../site'
 const reasons={conduct:'Ứng xử không phù hợp',spam:'Làm phiền',profile:'Hồ sơ vi phạm',cheating:'Nghi gian lận'}
 export function Report({code}){
@@ -32,7 +33,7 @@ export function Moderation({data,run,busy,date}){
         {r.bio&&<blockquote>Giới thiệu khi báo cáo · {r.bio}</blockquote>}
         {r.reviewed&&<p>{actions[r.status]} · {date(r.reviewed)}{r.until&&' · Đến '+date(r.until)}</p>}
         <div className="arena-row">{(r.status==='open'?['dismiss','limit']:r.until>data.now?['release']:[]).map(decision=>
-          <button key={decision} disabled={busy} onClick={()=>confirm(actions[decision]+' · '+r.label+'?')&&run('review',{id:r.id,decision})}>{actions[decision]}</button>)}</div>
+          <button key={decision} disabled={busy} onClick={async ()=>await askUser(actions[decision]+' · '+r.label+'?')&&run('review',{id:r.id,decision})}>{actions[decision]}</button>)}</div>
       </article>)}
     </section>
     <section className="site-card"><h2>Lỗi trong 7 ngày</h2>

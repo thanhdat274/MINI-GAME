@@ -1,4 +1,5 @@
 import { launch, useBoardSave, localGame } from '../../returnPlay'
+import { askUser } from '../../ask'
 import { finishGame } from '../../results'
 import React,{useEffect,useRef,useState} from 'react'
 import {read,save} from '../../storage'
@@ -50,7 +51,7 @@ export default function Link({player}){
       const now = performance.now()
       const passed = now-last
       last = now
-      setGame(g=>tick(g,passed))
+      if(!document.querySelector('.cv-ask')) setGame(g=>tick(g,passed))
     },200)
     const hide = ()=>{if(document.hidden) setGame(g=>g.status==='playing'?pause(g):g)}
     document.addEventListener('visibilitychange',hide)
@@ -66,14 +67,14 @@ export default function Link({player}){
     if(event==='won' && level.stage>cleared){ save(stageKey,String(level.stage)); setCleared(level.stage) }
   },[turn])
 
-  function restart(next,question='Bỏ ván đang chơi và bắt đầu ván mới?'){
-    if((status==='playing' || paused) && !window.confirm(question)) return false
+  async function restart(next,question='Bỏ ván đang chơi và bắt đầu ván mới?'){
+    if((status==='playing' || paused) && !await askUser(question)) return false
     before.current = bestOf(next)
     setGame(fresh(next,tall()))
     return true
   }
-  function leave(){
-    if(!restart(level,'Bỏ ván đang chơi để chọn lại?')) return
+  async function leave(){
+    if(!await restart(level,'Bỏ ván đang chơi để chọn lại?')) return
     setPlaying(false)
     window.scrollTo(0,0)
   }

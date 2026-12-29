@@ -1,11 +1,12 @@
 import {Report} from './Moderation'
 import './track.css'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { GAMES, WIN_EFFECTS, eloTierOf, gameTitlesOf, titleOf } from '../progress.mjs'
 import { CAST, botUnlocked, companionOf, line, setCompanion } from '../bots.mjs'
 import { previewWinEffect, setWinEffect, winEffectOf } from '../feel'
 import { errorText, post } from '../site'
-import { COLORS, FACES, FRAMES, parseAvatar } from './avatars.mjs'
+import { Avatar } from './Avatar'
+import EditProfile from './EditProfile'
 import './profile.css'
 import Goals from './Goals'
 
@@ -18,53 +19,6 @@ const midnight = time => new Date(time).setHours(0, 0, 0, 0)
 function dayText(time) {
   const days = Math.round((midnight(Date.now()) - midnight(time)) / 86400000)
   return days <= 0 ? 'Hôm nay' : days === 1 ? 'Hôm qua' : new Date(time).toLocaleDateString('vi-VN')
-}
-
-function Avatar({ value, code, small }) {
-  const [face, color, frame] = parseAvatar(value, code)
-  return <span className={'pf-face' + (small ? ' small' : '') + (frame ? ' pf-frame-' + frame : '')} style={{ background: COLORS[color] }} aria-hidden="true">{FACES[face]}</span>
-}
-
-function Edit({ data, onSaved, close }) {
-  const dialog = useRef(null)
-  const [[face, color, frame], setAvatar] = useState(() => parseAvatar(data.avatar, data.code))
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  useEffect(() => { dialog.current.showModal() }, [])
-  async function submit(event) {
-    event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    setBusy(true)
-    setError('')
-    try {
-      onSaved(await post('profile/save', { newName: form.get('newName'), bio: form.get('bio'), avatar: `${face}-${color}-${frame}` }))
-      close()
-    } catch (err) {
-      setError(errorText(err))
-      setBusy(false)
-    }
-  }
-  return <dialog ref={dialog} className="pf-edit" aria-labelledby="pf-edit-title" onCancel={e => busy ? e.preventDefault() : close()}>
-    <h2 id="pf-edit-title">Chỉnh sửa hồ sơ</h2>
-    <form onSubmit={submit}>
-      <div className="pf-preview"><Avatar value={`${face}-${color}-${frame}`}/></div>
-      <fieldset><legend>Ảnh đại diện</legend><div className="pf-pick">{FACES.map((icon, i) =>
-        <button type="button" key={icon} aria-label={'Hình ' + (i + 1)} aria-pressed={face === i} onClick={() => setAvatar([i, color, frame])}>{icon}</button>)}</div></fieldset>
-      <fieldset><legend>Màu nền</legend><div className="pf-pick colors">{COLORS.map((hex, i) =>
-        <button type="button" key={hex} aria-label={'Màu ' + (i + 1)} aria-pressed={color === i} style={{ background: hex }} onClick={() => setAvatar([face, i, frame])}/>)}</div></fieldset>
-      <fieldset><legend>Khung ảnh đại diện <small>(Bạn có ⭐ {data.stars} sao)</small></legend><div className="pf-frames">{FRAMES.map(f => {
-        const locked = data.stars < f.stars
-        return <button type="button" key={f.id} disabled={locked} aria-pressed={frame === f.id} onClick={() => setAvatar([face, color, f.id])}>
-          <span>{locked ? '🔒' : f.icon}</span><b>{f.name}</b><small>{f.stars ? (locked ? `Cần ${f.stars}⭐` : `${f.stars}⭐`) : 'Mặc định'}</small>
-        </button>
-      })}</div></fieldset>
-      <label>Tên hiển thị<input name="newName" required minLength={3} maxLength={20} autoComplete="nickname" defaultValue={data.name}/></label>
-      <p>Đổi tên không làm mất điểm và thành tích.</p>
-      <label>Giới thiệu<input name="bio" maxLength={120} defaultValue={data.bio} placeholder="Tối đa 120 ký tự"/></label>
-      {error && <p role="alert">{error}</p>}
-      <div className="row"><button type="button" disabled={busy} onClick={close}>Hủy</button><button className="primary" disabled={busy}>Lưu</button></div>
-    </form>
-  </dialog>
 }
 
 function Overview({ data, openGame, openBadges }) {
@@ -304,6 +258,7 @@ export default function Profile({ page, onSettings, onProfile }) {
     setData(await post('profile/view', { code }))
   })
   if (!data) return <main className="site pf">{error ? <p role="alert">{error}</p> : <p role="status">Đang tải…</p>}</main>
+  if (edit) return <EditProfile data={data} close={() => setEdit(false)} onSaved={next => { setData(next); onProfile(next) }}/>
   return <main className="site pf">
     <section className="pf-head">
       <div className="pf-top">
@@ -333,6 +288,5 @@ export default function Profile({ page, onSettings, onProfile }) {
       : tab === 'badges' ? <Badges data={data} pin={pin} busy={busy}/>
       : tab === 'bots' ? <Companions data={data}/>
       : tab === 'games' ? <Games data={data} game={game} setGame={setGame}/> : <People data={data}/>}
-    {edit && <Edit data={data} close={() => setEdit(false)} onSaved={next => { setData(next); onProfile(next) }}/>}
   </main>
 }

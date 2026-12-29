@@ -1,4 +1,5 @@
 import React, { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { moment } from '../../feel'
 import SoundButton from '../../SoundButton'
 import { getLegalMoves } from './rules.mjs'
@@ -215,9 +216,9 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
   const where = () => ({ round: room.round, seq: room.seq })
   const roll = () => { if (canRoll) act('roll', where()) }
   const selectPawn = pawn => { if (choices.some(m => m.pawnIdx === pawn)) act('move', { ...where(), pawn }) }
-  const leave = () => {
+  const leave = async () => {
     const playing = room?.phase === 'play' && !watching && !view?.game.finished.includes(room.seat)
-    if (!playing || window.confirm('Rời phòng lúc này sẽ tính là thua. Bạn vẫn muốn rời?')) act('leave')
+    if (!playing || await askUser('Rời phòng lúc này sẽ tính là thua. Bạn vẫn muốn rời?')) act('leave')
   }
 
   const alert = (offline || error) && <p className="ludo-alert" role="alert">{offline ? 'Mất kết nối, đang thử lại…' : error}</p>

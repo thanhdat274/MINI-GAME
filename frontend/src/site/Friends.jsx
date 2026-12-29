@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { askUser } from '../ask'
 import { GAMES } from '../progress.mjs'
 import { ROOM_GAMES, enterRoom, openRoom } from '../rooms'
 import { errorText, post } from '../site'
@@ -63,7 +64,7 @@ export default function Friends() {
       <div><b><a href={'/ho-so/' + f.code}>{f.name}</a></b><small>Cấp {f.level} · {f.online ? placeText(f.place) : 'Không online'}</small></div>
       <div className="site-versus" title="Các ván online đã đấu với nhau">Bạn <b>{f.versus.won} – {f.versus.lost}</b> {f.name}{f.versus.even > 0 && <small>{f.versus.even} hòa</small>}</div>
       <button className="primary" aria-expanded={asking === f.code} onClick={() => setAsking(asking === f.code ? '' : f.code)}>Rủ chơi</button>
-      <button disabled={busy} onClick={() => { if (window.confirm(`Xóa ${f.name} khỏi danh sách bạn bè?`)) act('remove', f.code) }}>Xóa</button>
+      <button disabled={busy} onClick={async () => { if (await askUser(`Xóa ${f.name} khỏi danh sách bạn bè?`)) act('remove', f.code) }}>Xóa</button>
       {asking === f.code && <div className="site-games" role="group" aria-label="Chọn trò">{ROOM_GAMES.map(game =>
         <button key={game} disabled={busy} onClick={() => invite(f, game)}>{GAMES[game].icon} {GAMES[game].name}</button>)}</div>}
     </li>)}</ul>

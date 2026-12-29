@@ -54,6 +54,7 @@ Game có lưu kết quả lên máy chủ, thêm: `backend/site/plays.js`, `back
 - Chữ trên giao diện là tiếng Việt, ngắn, dễ hiểu.
 - Dùng biến màu trong `styles.css` (`--surface`, `--ink`, `--accent`…) để chạy được cả giao diện sáng và tối. Nút chính dùng class `primary`.
 - Class CSS của game có tiền tố riêng (`mb-`, `link-`) để không ảnh hưởng game khác.
+- Hỏi lại người chơi bằng `askUser` trong `ask.js` (`await askUser('Bỏ ván đang chơi?')`), không dùng `confirm`, `alert` hay `prompt` của trình duyệt.
 - Dùng lại `SoundButton`, `useGameSounds`, `BackToLibrary`, `HowToPlay`. `main.jsx` đã gắn sẵn nút Về kho và Cách chơi, đừng thêm lần nữa.
 - Chơi được trên điện thoại dọc rộng 375px: không cuộn ngang, nút chạm cao khoảng 44px, bàn chơi vừa màn hình.
 - Nút chỉ có biểu tượng phải có `aria-label`. Tôn trọng `prefers-reduced-motion`.

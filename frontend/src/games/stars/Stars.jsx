@@ -1,4 +1,5 @@
 import { launch } from '../../returnPlay'
+import { askUser } from '../../ask'
 import { finishGame, gameId } from '../../results'
 import React,{useEffect,useRef,useState,useMemo} from 'react'
 import {read,save} from '../../storage'
@@ -110,8 +111,8 @@ export default function Stars({player}){
     move(Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up'))
   }
   const again = (id=mode,target=game.goal)=>setGame({...start(best,id,target),id:gameId()})
-  function reset(){
-    if(!moves || locked || window.confirm('Bắt đầu lại và bỏ ván hiện tại? Kỷ lục vẫn được giữ.')) again()
+  async function reset(){
+    if(!moves || locked || await askUser('Bắt đầu lại và bỏ ván hiện tại? Kỷ lục vẫn được giữ.')) again()
   }
   function pick(id){
     save(keyOf('mode'),id)

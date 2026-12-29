@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { read, save } from '../../storage'
 import SoundButton from '../../SoundButton'
@@ -127,16 +128,16 @@ function Match({ match, sound: button, enabled, saveKey, bestKey, bank, legs, ag
     if (isOver(s)) finish()
     return { s, events, names: solo ? null : NAMES }
   }
-  function leave() {
+  async function leave() {
     if (!done) {
       pause()
-      if (!window.confirm('Ra ngoài đổi chế độ? Ván này được giữ lại để chơi tiếp.')) return
+      if (!await askUser('Ra ngoài đổi chế độ? Ván này được giữ lại để chơi tiếp.')) return
     }
     quit()
   }
-  function restart() {
+  async function restart() {
     pause()
-    if (!window.confirm('Bỏ ván đang chơi và bắt đầu ván mới?')) return
+    if (!await askUser('Bỏ ván đang chơi và bắt đầu ván mới?')) return
     live.over = true
     save(saveKey, '')
     bank(s)

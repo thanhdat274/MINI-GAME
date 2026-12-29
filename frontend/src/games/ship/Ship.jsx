@@ -1,4 +1,5 @@
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import Practice from './Practice'
 import { isOffline } from '../../pwa'
 import { shipRequest } from './api'
@@ -208,7 +209,7 @@ function ConnectedShip({player}) {
 
   async function act(action,body) {
     if (inFlight.current) return
-    if (action==='leave' && match?.room.phase==='battle' && !window.confirm('Rời trận sẽ bị tính là thua. Bạn vẫn muốn rời?')) return
+    if (action==='leave' && match?.room.phase==='battle' && !await askUser('Rời trận sẽ bị tính là thua. Bạn vẫn muốn rời?')) return
     inFlight.current = true
     setBusy(true)
     setError('')

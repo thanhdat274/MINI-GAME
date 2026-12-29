@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import { askUser } from '../../ask'
 import {keyOf} from '../../rooms'
 import {post,errorText} from '../../site'
 import {read,save} from '../../storage'
@@ -149,7 +150,7 @@ export default function Online({own,sound,invite}){
       const text=names.join(' & ')+' · '+room.note+' 💕 Tâm đầu ý hợp'
       try{await navigator.clipboard.writeText(text);warn('Đã chép kết quả!')}catch{warn(text)}
     }}>Chia sẻ kết quả</button>}
-    <button disabled={busy} onClick={()=>{if(phase==='end'||(phase==='wait'&&(seat!==0||names.length===1))||window.confirm('Rời phòng sẽ kết thúc trận cho mọi người và bạn bị tính thua. Tiếp tục?'))request('leave')}}>Rời phòng</button>
+    <button disabled={busy} onClick={async ()=>{if(phase==='end'||(phase==='wait'&&(seat!==0||names.length===1))||await askUser('Rời phòng sẽ kết thúc trận cho mọi người và bạn bị tính thua. Tiếp tục?'))request('leave')}}>Rời phòng</button>
   </>
 }
 

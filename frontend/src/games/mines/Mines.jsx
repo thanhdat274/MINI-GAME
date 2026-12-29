@@ -1,4 +1,5 @@
 import {buzz} from '../../feel'
+import { askUser } from '../../ask'
 import { launch, useBoardSave, localGame } from '../../returnPlay'
 import { finishGame } from '../../results'
 import React,{useEffect,useRef,useState} from 'react'
@@ -93,8 +94,8 @@ export default function Mines({player}) {
     setTip(null)
     setMark(false)
   }
-  function leave() {
-    if(status==='playing'&&!window.confirm('Bỏ ván đang chơi để chọn độ khó khác?')) return
+  async function leave() {
+    if(status==='playing'&&!await askUser('Bỏ ván đang chơi để chọn độ khó khác?')) return
     reset(level)
     setPlaying(false)
     window.scrollTo(0,0)

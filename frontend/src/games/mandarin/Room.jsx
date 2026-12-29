@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
 import Invite from '../ship/Invite'
@@ -169,9 +170,9 @@ export default function Room({ sound, speed, setSpeed, earn }) {
     chosen ? 'Chọn hướng rải' : game.turn === 0 ? 'Đến lượt bạn: chọn một ô có dân' : `Đang chờ ${names[1]} đi…`
   const slow = !waiting && !over && settled && game.turn === 1 && now >= slowAt
   const agreed = room.again.includes(me)
-  const leave = () => {
+  const leave = async () => {
     const costly = !over && !waiting && room.game.turns > 1 && room.ranked
-    if (!costly || window.confirm('Rời phòng giữa ván sẽ tính là thua. Bạn vẫn muốn rời?')) act('leave')
+    if (!costly || await askUser('Rời phòng giữa ván sẽ tính là thua. Bạn vẫn muốn rời?')) act('leave')
   }
 
   return <>

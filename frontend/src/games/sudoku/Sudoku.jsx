@@ -1,4 +1,5 @@
 import { launch, sudokuKey } from '../../returnPlay'
+import { askUser } from '../../ask'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { read, save } from '../../storage'
 import { post } from '../../site'
@@ -243,7 +244,7 @@ export default function Sudoku({ player }) {
   // Bỏ ván đang chơi dở thì phải hỏi lại.
   const candidates = notesMode && !paused && !won && selected>=0 && board[selected]===0
     ? getCandidates(board,selected) : null
-  const mayDrop = text => won || !(history.length || seconds > 5) || window.confirm(text)
+  const mayDrop = async text => won || !(history.length || seconds > 5) || await askUser(text)
 
   function resumeSavedGame() {
     if (!savedGame) return
@@ -269,8 +270,8 @@ export default function Sudoku({ player }) {
     setScreen('lobby')
   }
 
-  function restartCurrent() {
-    if (!mayDrop('Xóa hết số đã điền và làm lại đề này?')) return
+  async function restartCurrent() {
+    if (!await mayDrop('Xóa hết số đã điền và làm lại đề này?')) return
     sound.play('flip')
     const firstEmpty = puzzle.findIndex(v => v === 0)
     setGame(prev => ({
@@ -506,8 +507,8 @@ export default function Sudoku({ player }) {
   if (screen === 'loading') return <main role="status">Đang tạo đề Sudoku…</main>
   if (screen === 'lobby' || !game) {
     const best = getBestTime(selectedKind, selectedDiff)
-    const start = () => {
-      if (savedGame && !window.confirm('Bỏ ván đang chơi dở để bắt đầu ván mới?')) return
+    const start = async () => {
+      if (savedGame && !await askUser('Bỏ ván đang chơi dở để bắt đầu ván mới?')) return
       startNewGame(selectedDiff, selectedKind)
     }
     return <StartScreen path="sudoku" start={start} label={savedGame ? '✦ Ván mới' : undefined}>
@@ -544,7 +545,7 @@ export default function Sudoku({ player }) {
         </dl>
 
         <div className="sudoku-aside-actions">
-          <button className="primary" onClick={() => mayDrop('Bỏ ván đang chơi dở để bắt đầu ván mới?') && startNewGame(difficulty)}>
+          <button className="primary" onClick={async () => await mayDrop('Bỏ ván đang chơi dở để bắt đầu ván mới?') && startNewGame(difficulty)}>
             ✦ Ván mới
           </button>
           <button onClick={restartCurrent}>↻ Chơi lại</button>

@@ -20,7 +20,6 @@ const shots=process.env.SHOTS
     const page=await context.newPage()
     page.setDefaultTimeout(20000)
     page.on('pageerror',e=>errors.push(e.message))
-    page.on('dialog',d=>d.accept())
     return page
   }
   const shot=(page,name)=>shots&&page.screenshot({path:shots+'/'+name+'.png'})
@@ -60,6 +59,7 @@ const shots=process.env.SHOTS
     await host.getByText('Bắt đầu ván').click()
     await Promise.all(pages.map(p=>p.locator('.tc-map').waitFor()))
     await host.getByRole('button',{name:'Tạm rời',exact:true}).click()
+    await host.locator('.cv-ask .primary').click()
     await host.locator('.game-entry').waitFor()
     await host.getByText(/Quay lại phòng/).click()
     await host.locator('.tc-map').waitFor()
@@ -101,6 +101,7 @@ const shots=process.env.SHOTS
     await shot(guest,'online-375')
     for(const page of pages){
       await page.getByRole('button',{name:'Tạm rời',exact:true}).click()
+      await page.locator('.cv-ask .primary').click()
       await page.locator('.game-entry').waitFor()
     }
     await guest.goto(link)
@@ -132,6 +133,7 @@ const shots=process.env.SHOTS
     await shot(page,'duoi-'+name)
     const owned=await page.locator('.tc-cell.owned').count()
     await page.getByRole('button',{name:/Đổi chế độ/}).click()
+    await page.locator('.cv-ask .primary').click()
     await page.getByText('▶ Chơi tiếp').click()
     assert.ok(await page.locator('.tc-cell.owned').count()>=owned)
     console.log('OK: đấu máy '+count+' người, '+name+', lưu và chơi tiếp')
@@ -212,6 +214,7 @@ const shots=process.env.SHOTS
     await page.locator('.tc-act strong').filter({hasText:/^Lượt/}).waitFor()
     assert.equal(await page.locator('.tc-cell.owned').count(),before+1)
     await page.getByRole('button',{name:/Đổi chế độ/}).click()
+    await page.locator('.cv-ask .primary').click()
     await page.getByRole('button',{name:'Ván mới',exact:true}).click()
     await page.getByRole('button',{name:/^Nhanh/}).click()
     await page.locator('.game-entry .primary').click()

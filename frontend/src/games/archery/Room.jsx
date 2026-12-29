@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
 import SoundButton from '../../SoundButton'
@@ -125,7 +126,7 @@ export default function Room({ sound, choice, back }) {
 
   async function exit() {
     if (seat) {
-      if (!window.confirm(room && !waiting && !over ? 'Rời phòng giữa trận sẽ bị tính thua. Vẫn rời?' : 'Rời phòng này?')) return
+      if (!await askUser(room && !waiting && !over ? 'Rời phòng giữa trận sẽ bị tính thua. Vẫn rời?' : 'Rời phòng này?')) return
       await act('leave')
       if (hasSeat()) return
     }

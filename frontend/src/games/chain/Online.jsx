@@ -1,4 +1,5 @@
 import {useLexicon} from './useLexicon'
+import { askUser } from '../../ask'
 import React,{useState,useEffect,useEffectEvent,useRef} from 'react'
 import {isWinner,canChop} from './game.mjs'
 import {Avatar,tint,Tiles,Message,ReportWord} from './Widgets'
@@ -184,7 +185,7 @@ export default function Online({player,sound,exit,initialCount,initialLimit,invi
       </div>
       <div className="chain-head-actions">
         <SoundButton sound={sound}/>
-        {auth ? <button type="button" disabled={busy} onClick={()=>{if (!active || watching || window.confirm('Rời phòng sẽ bỏ cuộc trong ván này.')) act('leave')}}>{watching?'Thôi xem':'Rời phòng'}</button> :
+        {auth ? <button type="button" disabled={busy} onClick={async ()=>{if (!active || watching || await askUser('Rời phòng sẽ bỏ cuộc trong ván này.')) act('leave')}}>{watching?'Thôi xem':'Rời phòng'}</button> :
           <button type="button" disabled={busy} className="mode-switch" onClick={exit}>⚙ Đổi chế độ</button>}
       </div>
     </div>

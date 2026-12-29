@@ -1,4 +1,5 @@
 import { finishGame } from '../results'
+import { askUser, showCopy } from '../ask'
 import useSounds from './memory/useSounds'
 import SoundButton from '../SoundButton'
 import React,{useEffect,useRef,useState} from 'react'
@@ -221,7 +222,7 @@ export default function Prism({player}){
       await navigator.clipboard.writeText(r.code)
       setCopied(true)
     }catch{
-      window.prompt('Sao chép mã phòng',r.code)
+      showCopy('Sao chép mã phòng',r.code)
     }
   }
   const [choice,setChoice]=useState(null)
@@ -266,8 +267,8 @@ export default function Prism({player}){
     setRoom(update(local.current,'start'))
     setEntered(true)
   }
-  function leave(){
-    if((playing||r.phase==='round')&&!window.confirm('Đang chơi dở. Bỏ trận này?')) return
+  async function leave(){
+    if((playing||r.phase==='round')&&!await askUser('Đang chơi dở. Bỏ trận này?')) return
     act('leave')
   }
   if(!entered) return <StartScreen path="UNO" start={begin} label={versus==='online'?'🌐 Vào sảnh online':undefined}>
@@ -321,7 +322,7 @@ export default function Prism({player}){
         {r.local?<button className="ps-go ps-practice" onClick={()=>act('start')}>{r.winner?'Chơi lại':'Ván tiếp theo'}</button>
           :r.phase==='round'&&(host?<div className="ps-actions">
             <button className="ps-go" disabled={busy} onClick={()=>act('start')}>Ván tiếp theo</button>
-            <button disabled={busy} onClick={()=>window.confirm('Dừng trận và về phòng chờ?')&&act('finish')}>Dừng trận</button>
+            <button disabled={busy} onClick={async ()=>await askUser('Dừng trận và về phòng chờ?')&&act('finish')}>Dừng trận</button>
           </div>:<p className="ps-wait">Chờ chủ phòng chia ván tiếp theo</p>)}
       </section>}
       {(playing||!r.local&&r.phase==='lobby')&&<div className={r.players.length>8?'ps-people ps-many':'ps-people'} style={{'--seats':Math.min(5,r.players.length)}}>

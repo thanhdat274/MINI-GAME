@@ -1,4 +1,5 @@
 import React,{useState} from 'react'
+import { askUser } from '../../ask'
 import StartScreen,{Choices} from '../../StartScreen'
 import useGameSounds from '../../useGameSounds'
 import {read,save} from '../../storage'
@@ -27,10 +28,10 @@ export default function TyPhu({player}){
   const saved=restore(read(key)),last=lastRoom(),going=resume&&saved
   const quick=mode!=='online'&&board==='quick'
   const most=mode==='local'?6:10
-  function start(){
+  async function start(){
     sound.prepare()
     if(!going&&saved&&mode!=='online'&&!quick){
-      if(!confirm('Bỏ ván đang chơi dở để tạo ván mới?'))return
+      if(!await askUser('Bỏ ván đang chơi dở để tạo ván mới?'))return
       save(key,'')
     }
     show(going?'local':mode==='online'?'online':quick?'quick':'local')

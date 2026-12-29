@@ -1,4 +1,5 @@
 import { finishGame } from '../../results'
+import { askUser } from '../../ask'
 import React, { useEffect, useRef, useState } from 'react'
 import { read, save } from '../../storage'
 import SoundButton from '../../SoundButton'
@@ -88,19 +89,19 @@ export default function Tug({ player }) {
     origin.current = performance.now() - frozen.current + 1500
     setPaused(false)
   }
-  function leave() {
+  async function leave() {
     if (game.status !== 'over') {
       pause()
-      if (!window.confirm('Bỏ trận đang chơi để đổi chế độ?')) return
+      if (!await askUser('Bỏ trận đang chơi để đổi chế độ?')) return
     }
     sound.stop()
     setPlaying(false)
     setPaused(false)
     window.scrollTo(0, 0)
   }
-  function restart() {
+  async function restart() {
     pause()
-    if (window.confirm('Bỏ trận đang chơi và bắt đầu trận mới?')) begin(again())
+    if (await askUser('Bỏ trận đang chơi và bắt đầu trận mới?')) begin(again())
   }
   function pull(team, at) {
     if (!running) return

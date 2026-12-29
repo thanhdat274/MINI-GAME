@@ -131,6 +131,16 @@ test('xem người khác, thích, kết bạn và lịch sử', async t => {
   assert.equal((await post('/profile/save', { name: 'Gấu Mây 123', type: 'guest', ...save('Tên Mới') }, guest.cookie)).name, 'Tên Mới')
 })
 
+test('avatar tự vẽ: lưu được, người khác thấy, vẫn kiểm tra khung và nội dung', async t => {
+  const { join } = await setup(t), an = await join('An Nam'), bo = await join('Bo Bo')
+  const pixels = 'k' + '.'.repeat(254) + 'a', mine = await an('/profile/save', save('An Nam', { avatar: `px:${pixels}-0` }))
+  assert.deepEqual([mine.status, mine.avatar], [200, `px:${pixels}-0`])
+  assert.equal((await bo('/profile/view', { code: mine.code })).avatar, `px:${pixels}-0`)
+  assert.equal((await an('/profile/save', save('An Nam', { avatar: `px:${pixels}-1` }))).status, 403)
+  for (const avatar of [`px:${'.'.repeat(256)}-0`, `px:${pixels}z-0`, `px:${'<'.repeat(256)}-0`])
+    assert.equal((await an('/profile/save', save('An Nam', { avatar }))).status, 400)
+})
+
 test('thành tích xuyên game: tự tính, cộng sao một lần và mở khóa khung ảnh đại diện', async t => {
   const { join } = await setup(t), an = await join('An Nam')
   // Ban đầu 0 sao: không được chọn khung cần 5 sao.

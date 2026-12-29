@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { askUser } from '../ask'
 import { GAMES, PARTY_GAMES, PARTY_PRESETS } from '../progress.mjs'
 import { closeRoom, enterRoom, openRoom, readLink } from '../rooms'
 import Invite from '../games/ship/Invite'
@@ -86,7 +87,7 @@ export default function Party() {
   </main>
 
   const host = room.me === room.host
-  const leave = () => { if (phase === 'done' || window.confirm('Rời Đêm hội?')) act('leave') }
+  const leave = async () => { if (phase === 'done' || await askUser('Rời Đêm hội?')) act('leave') }
   return <main className="site">
     <div className="site-bar"><h1>Đêm hội</h1><button disabled={busy} onClick={leave}>Rời đi</button></div>
     {error && <p role="alert">{error}</p>}
@@ -186,11 +187,11 @@ function Round({ room, host, act, busy, setError }) {
     <Tables room={room} round={round}/>
     {mine && !mine.points && <>
       <button className="site-main" disabled={busy || opening} onClick={() => sit()}>{mine.path ? 'Vào bàn' : 'Mở bàn và vào chơi'}</button>
-      {mine.path && <button disabled={busy || opening} onClick={() => { if (window.confirm('Chỉ mở bàn mới khi phòng cũ đã đóng. Mở bàn mới?')) sit(readLink(mine.path)[1]) }}>Phòng cũ đã đóng? Mở bàn mới</button>}
+      {mine.path && <button disabled={busy || opening} onClick={async () => { if (await askUser('Chỉ mở bàn mới khi phòng cũ đã đóng. Mở bàn mới?')) sit(readLink(mine.path)[1]) }}>Phòng cũ đã đóng? Mở bàn mới</button>}
       <p>Chơi xong ván đầu tiên là điểm tự cộng. Bấm “Về Đêm hội” để quay lại đây.</p>
     </>}
     {mine?.points && <p role="status">Bàn của bạn đã xong.</p>}
-    {host ? <button className={done ? 'site-main' : ''} disabled={busy} onClick={() => { if (done || window.confirm('Còn bàn chưa xong. Bàn đó có thể không được tính điểm. Vẫn sang tiếp?')) act('next', { round: n }) }}>
+    {host ? <button className={done ? 'site-main' : ''} disabled={busy} onClick={async () => { if (done || await askUser('Còn bàn chưa xong. Bàn đó có thể không được tính điểm. Vẫn sang tiếp?')) act('next', { round: n }) }}>
       {last ? 'Kết thúc và trao giải' : 'Sang vòng tiếp theo'}</button> : done && <p role="status">Chờ chủ hội sang vòng…</p>}
   </section>
 }

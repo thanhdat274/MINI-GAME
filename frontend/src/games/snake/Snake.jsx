@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { read, save } from '../../storage'
 import StartScreen, { Choices } from '../../StartScreen'
 import Canvas from './Canvas'
@@ -1012,8 +1013,8 @@ export default function Snake({ player }) {
   }
 
   // Đang chơi dở thì hỏi trước khi bỏ ván.
-  function handleChangeMode() {
-    if (!matchResult && !window.confirm(sessionRef.current?.online ? 'Rời phòng và chọn lại chế độ?' : 'Bỏ ván đang chơi để chọn lại chế độ?')) return
+  async function handleChangeMode() {
+    if (!matchResult && !await askUser(sessionRef.current?.online ? 'Rời phòng và chọn lại chế độ?' : 'Bỏ ván đang chơi để chọn lại chế độ?')) return
     handleLeaveToLobby()
   }
 
@@ -1199,6 +1200,7 @@ export default function Snake({ player }) {
         >
           <Canvas
             engineRef={engineRef}
+            sessionRef={sessionRef}
             inputRef={inputRef}
             spectateIdRef={spectateIdRef}
             effectsRef={effectsRef}

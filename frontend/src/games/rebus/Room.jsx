@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
 import Invite from '../ship/Invite'
@@ -142,8 +143,8 @@ export default function Room({ sound }) {
   const { phase, host } = room, seconds = Math.max(0, Math.ceil((endAt - now) / 1000))
   const total = phase === 'show' ? ROOM.reveal : room.settings.seconds
   const others = room.players.filter(p => !p.left && !p.away).length
-  const leave = () => {
-    if (!['play', 'show'].includes(phase) || window.confirm('Rời phòng giữa ván sẽ tính là thua. Bạn vẫn muốn rời?')) act('leave')
+  const leave = async () => {
+    if (!['play', 'show'].includes(phase) || await askUser('Rời phòng giữa ván sẽ tính là thua. Bạn vẫn muốn rời?')) act('leave')
   }
   const begin = label => host ? <button className="primary" disabled={busy || others < 2} onClick={() => act('start')}>{others < 2 ? 'Chờ thêm người…' : label}</button>
     : <p role="status">Chờ chủ phòng bắt đầu…</p>

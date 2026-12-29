@@ -12,7 +12,7 @@ Game được xếp theo danh mục khai báo ở `categories` trong `frontend/s
 
 ## Người chơi và quản trị
 
-Trang không có đăng nhập hay đăng ký. Mỗi trình duyệt được đặt một tên tự tạo và một cookie `cvGuest` (HttpOnly, một năm, gia hạn mỗi lần mở trang). Điểm, bạn bè và hồ sơ gắn với cookie này, nên xóa dữ liệu trang hoặc đổi máy là thành người chơi mới. Đổi tên ở trang cá nhân.
+Trang không có đăng nhập hay đăng ký. Mỗi trình duyệt được đặt một tên tự tạo kiểu `@heovui4309` (`frontend/src/storage.js`) và một cookie `cvGuest` (HttpOnly, một năm, gia hạn mỗi lần mở trang). Điểm, bạn bè và hồ sơ gắn với cookie này, nên xóa dữ liệu trang hoặc đổi máy là thành người chơi mới. Đổi tên ở trang cá nhân.
 
 Trang `/quan-tri` cần tài khoản nên đã ngừng dùng: không còn đường dẫn và API luôn trả 403. Mã vẫn giữ trong `backend/site/admin.js` và `frontend/src/site/Admin.jsx`. Muốn dùng lại thì phải thêm cách xác nhận người quản trị trước. Báo cáo vi phạm vẫn được lưu nhưng chưa có chỗ xử lý.
 
@@ -38,7 +38,7 @@ Dữ liệu người chơi nằm trong `players.sqlite` ở thư mục gốc. Bi
 
 ### Trang cá nhân
 
-`/ho-so` là trang của mình, `/ho-so/<mã bạn bè>` là trang người khác: thống kê từng trò, 20 ván gần nhất mỗi trò, bạn bè và lượt thích. Ai cũng đổi được tên hiển thị, ảnh đại diện và lời giới thiệu của mình.
+`/ho-so` là trang của mình, `/ho-so/<mã bạn bè>` là trang người khác: thống kê từng trò, 20 ván gần nhất mỗi trò, bạn bè và lượt thích. Ai cũng đổi được tên hiển thị, ảnh đại diện và lời giới thiệu của mình. Ảnh đại diện chọn hình có sẵn hoặc tự vẽ trên bảng 16×16 ô; tranh đang dùng lưu ở máy chủ cùng hồ sơ, 3 ô “Avatar đã lưu” chỉ nằm trên trình duyệt. Quy tắc kiểm tra chung ở `frontend/src/site/avatars.mjs`. Hạn chế một người vì hồ sơ vi phạm cũng xóa tranh tự vẽ của họ.
 
 Tên hiển thị (`profiles.nick`) tách khỏi tên tự tạo. Khóa lưu trên trình duyệt vẫn gắn với tên tự tạo, nên trong mã dùng `player.name` để làm khóa và `player.nick` để hiện lên màn hình. Kiểm thử bằng `node --test backend/site/profile.test.js`.
 

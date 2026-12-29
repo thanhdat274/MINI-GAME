@@ -64,6 +64,7 @@ test('Báo cáo, giới hạn, gỡ hạn chế và đếm lỗi',async t=>{
   const {reports}=await mod('/admin/stats')
   assert.equal(reports[0].bio,'Giới thiệu cũ')
   db.prepare("UPDATE profiles SET bio='Đã sửa' WHERE player=?").run(owner.id)
+  db.prepare('UPDATE profiles SET avatar=? WHERE player=?').run('px:'+'k'.repeat(256)+'-0',owner.id)
   const review={id:reports[0].id,decision:'limit'}
   assert.equal((await reporter('/admin/review',review)).status,403)
   assert.equal((await mod('/admin/review',review)).status,200)
@@ -74,6 +75,7 @@ test('Báo cáo, giới hạn, gỡ hạn chế và đếm lỗi',async t=>{
   assert.equal((await mod('/admin/review',{...review,decision:'release'})).status,200)
   assert.equal((await owner('/profile/view')).restrictedUntil,null)
   assert.equal((await owner('/profile/view')).bio,'Đã sửa')
+  assert.equal((await owner('/profile/view')).avatar,null) // Tranh tự vẽ bị gỡ khi hạn chế vì hồ sơ.
   for(let i=0;i<4;i++){
     assert.equal((await reporter('/profile/report',report)).status,200)
     const open=(await mod('/admin/stats')).reports.find(r=>r.status==='open')

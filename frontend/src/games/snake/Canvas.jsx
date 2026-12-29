@@ -613,6 +613,7 @@ function drawMinimap(miniCanvas, state, focusSnake, leaderId) {
 
 export default function Canvas({
   engineRef,
+  sessionRef,
   inputRef,
   spectateIdRef,
   effectsRef,
@@ -757,7 +758,8 @@ export default function Canvas({
         boost: boostActive,
       })
 
-      engine.step(dt)
+      // Chơi một mình thì dừng khi hộp hỏi đang mở, trận online vẫn chạy tiếp.
+      if (sessionRef.current?.online || !document.querySelector('.cv-ask')) engine.step(dt)
 
       const state = engine.state
       const localPlayer = engine.getPlayer()

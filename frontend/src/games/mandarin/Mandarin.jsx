@@ -1,4 +1,5 @@
 import {botTurn} from '../botTurn.mjs'
+import { askUser } from '../../ask'
 import { finishGame } from '../../results'
 import React, { useEffect, useRef, useState } from 'react'
 import { read, save } from '../../storage'
@@ -41,11 +42,11 @@ export default function Mandarin({ player }) {
     setMode(next)
     if (next === 'cpu' || next === 'local') save('oaq:mode', next)
   }
-  function leave() {
+  async function leave() {
     const question = mode === 'room'
       ? hasSeat() && 'Bạn vẫn giữ chỗ trong phòng và đối thủ sẽ phải chờ. Ra ngoài chọn chế độ khác?'
       : playing.current && 'Bỏ ván đang chơi để chọn chế độ khác?'
-    if (question && !window.confirm(question)) return
+    if (question && !await askUser(question)) return
     playing.current = false
     setStarted(false)
     window.scrollTo(0, 0)
@@ -221,7 +222,7 @@ function Local({ cpu, level, protect, player, sound, speed, setSpeed, playing, e
 
     <div className="oaq-tools">
       <button disabled={back < 0 || rolling || thinking || game.done} onClick={undo}>↶ Đi lại</button>
-      <button onClick={() => { if (!playing.current || window.confirm('Bỏ ván đang chơi và bắt đầu ván mới?')) restart() }}>↻ Ván mới</button>
+      <button onClick={async () => { if (!playing.current || await askUser('Bỏ ván đang chơi và bắt đầu ván mới?')) restart() }}>↻ Ván mới</button>
       <Speed value={speed} onChange={setSpeed}/>
     </div>
   </>

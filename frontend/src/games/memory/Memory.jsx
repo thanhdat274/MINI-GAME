@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { askUser } from '../../ask'
 import { read, save } from '../../storage'
 import './memory.css'
 import Ranking from './Ranking'
@@ -166,8 +167,8 @@ function Game({ player, size, restart, leave, theme }) {
       <small>✦ TRÍ NHỚ · 1 NGƯỜI</small>
       <h1>Lật ảnh</h1>
       <p>Lật hai thẻ mỗi lượt. Tìm đủ các cặp hình giống nhau với ít lượt nhất!</p>
-      <button className="mode-switch" onClick={() => {
-        if (start === null || won || window.confirm('Bỏ ván đang chơi để chọn lại?')) leave()
+      <button className="mode-switch" onClick={async () => {
+        if (start === null || won || await askUser('Bỏ ván đang chơi để chọn lại?')) leave()
       }}>⚙ Đổi chế độ · {size} cặp · {theme}</button>
       <Stats {...stats}/>
       <div className="memory-actions">

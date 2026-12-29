@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { read, save } from '../../storage'
 import SoundButton from '../../SoundButton'
 import BotSay from '../../site/BotSay'
@@ -39,7 +40,7 @@ export default function Duel({ player, bot, size, theme, special, first, leave, 
     return () => clearTimeout(timer)
   }, [game, done])
 
-  const quit = action => { if (!moves || done || window.confirm('Bỏ ván đang chơi?')) action() }
+  const quit = async action => { if (!moves || done || await askUser('Bỏ ván đang chơi?')) action() }
   const status = done ? best === null ? 'Hòa nhau!' : bot ? best ? 'Máy thắng ván này.' : 'Bạn thắng rồi!' : names[best] + ' thắng!'
     : specials[event] ? specials[event][1] + ': ' + specials[event][2] + '.'
     : event === 'match' ? 'Trúng cặp, ' + names[turn] + ' được lật tiếp!' : 'Lượt của ' + names[turn]

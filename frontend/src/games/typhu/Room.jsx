@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import { askUser } from '../../ask'
 import {post,errorText} from '../../site'
 import SoundButton from '../../SoundButton'
 import {keyOf,seatOf} from '../../rooms'
@@ -79,18 +80,21 @@ export default function Room({exit,sound,limit,capacity,sealed,speed}){
       error(errorText(e))
     }finally{if(action!=='state')lock(false)}
   }
-  useEffect(()=>{
-    if(init.current)return
-    init.current=true
+  async function enter(){
     const saved=seatOf('typhu')
     const invite=new URLSearchParams(location.search).get('id')
     if(saved&&(!code||saved.code===code))send('join',{code:saved.code,invite:invite??saved.invite})
     else if(code&&/^\d{6}$/.test(code)){
-      if(!saved||confirm('Rời phòng hiện tại để vào phòng được mời?')){
+      if(!saved||await askUser('Rời phòng hiện tại để vào phòng được mời?')){
         if(saved)post('typhu/away',saved).catch(()=>{})
         send('join',{code,invite})
       }else send('join',{code:saved.code,invite:saved.invite})
     }
+  }
+  useEffect(()=>{
+    if(init.current)return
+    init.current=true
+    enter()
   },[])
   useEffect(()=>{
     let querying=false,timer
@@ -127,7 +131,7 @@ export default function Room({exit,sound,limit,capacity,sealed,speed}){
   const host=room&&room.host===room.seat
   return <main className="tc">
     <header><b>{room?'Phòng '+room.code:'Cờ tỷ phú online'}</b>
-    <SoundButton sound={sound}/><button className="mode-switch" disabled={busy} onClick={()=>{if(!room){clear();exit()}else if(room.game?confirm('Tạm rời và giữ ghế? Nếu bạn là người cuối cùng, phòng sẽ đóng.'):confirm('Rời phòng chờ?'))send('away')}}>{room?(room.game?'Tạm rời':'Rời phòng'):'⚙ Đổi chế độ'}</button></header>
+    <SoundButton sound={sound}/><button className="mode-switch" disabled={busy} onClick={async ()=>{if(!room){clear();exit()}else if(room.game?await askUser('Tạm rời và giữ ghế? Nếu bạn là người cuối cùng, phòng sẽ đóng.'):await askUser('Rời phòng chờ?'))send('away')}}>{room?(room.game?'Tạm rời':'Rời phòng'):'⚙ Đổi chế độ'}</button></header>
     {offline&&<p role="status">Mất kết nối · Đang tự kết nối lại…</p>}
     {err&&<p role="alert">{err}</p>}
     {!room?<section className="tc-card">
@@ -155,7 +159,7 @@ export default function Room({exit,sound,limit,capacity,sealed,speed}){
     {room?.game&&<details className="tc-card"><summary>Link phòng và cách quay lại</summary>
       <Invite path="co-ty-phu" code={room.code} invite={room.invite}/>
       <p>Mở lại link trên cùng trình duyệt để về đúng ghế. Nếu tất cả mất kết nối, phòng chờ 3 phút. Khi người cuối cùng chủ động rời, phòng đóng ngay.</p>
-      <button disabled={busy} onClick={()=>{if(confirm('Bỏ ghế vĩnh viễn trong ván này?'))send('leave')}}>Bỏ cuộc và rời phòng</button>
+      <button disabled={busy} onClick={async ()=>{if(await askUser('Bỏ ghế vĩnh viễn trong ván này?'))send('leave')}}>Bỏ cuộc và rời phòng</button>
     </details>}
   </main>
 }

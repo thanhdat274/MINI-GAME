@@ -1,4 +1,5 @@
 import {botTurn} from '../botTurn.mjs'
+import { askUser } from '../../ask'
 import { launch, localKey, localGame } from '../../returnPlay'
 import React, {useState,useEffect,useMemo,useRef} from 'react'
 import {emptyGame, place, computerMove, hint, losingMove} from './rules.mjs'
@@ -176,11 +177,11 @@ export default function Caro({player}) {
     setStarted(false)
     window.scrollTo(0,0)
   }
-  function leave() {
+  async function leave() {
     const question = mode===2
       ? hasSeat(player) && 'Bạn vẫn giữ chỗ trong phòng và đối thủ sẽ phải chờ. Ra ngoài chọn chế độ khác?'
       : playing.current && 'Bỏ ván đang chơi để chọn chế độ khác?'
-    if (!question || window.confirm(question)) exit()
+    if (!question || await askUser(question)) exit()
   }
   if (!started) return <StartScreen path="co-caro" start={()=>setStarted(true)} label={mode===2 ? '🌐 Vào sảnh online' : undefined}>
     <Choices title="Chế độ chơi" options={modes} value={mode} onChange={setMode}/>

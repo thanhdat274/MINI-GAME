@@ -1,4 +1,5 @@
 import { goTo } from './navigation.js'
+import { askUser } from './ask'
 // Mở hoặc vào phòng của bất kỳ trò nào từ trang chung. Trang của trò đọc ghế trong sessionStorage rồi tự vào phòng.
 import { GAMES, roomLink } from './progress.mjs'
 import { defaults } from './games/ship/rules.mjs'
@@ -40,7 +41,7 @@ async function free(game, code, quiet) {
   const seat = seatOf(game)
   if (!seat || seat.code === code) return true
   const state = await post(apiOf(game) + '/state', seat).catch(err => { if ([403,404,410].includes(err.status)) return null; throw err })
-  if (state && state.phase !== 'end' && !quiet && !window.confirm(`Bạn đang ở một phòng ${GAMES[game].name} khác. Rời phòng đó?`)) return false
+  if (state && state.phase !== 'end' && !quiet && !await askUser(`Bạn đang ở một phòng ${GAMES[game].name} khác. Rời phòng đó?`)) return false
   if (state) await post(apiOf(game) + '/leave', { ...seat, version: state.version }).catch(err => { if (![403,404,410].includes(err.status)) throw err })
   sessionStorage.removeItem(keyOf(game))
   return true

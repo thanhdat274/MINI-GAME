@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { CAST, byLevel } from '../../bots.mjs'
 import { finishGame } from '../../results'
 import { read, save } from '../../storage'
@@ -84,14 +85,14 @@ export default function Archery({ player }) {
     if (round.current === run) setShared(next)
   }
   const busy = !match.done && (match.n > 0 || flight)
-  function leave() {
-    if (busy && !window.confirm('Bỏ trận đang chơi để đổi chế độ?')) return
+  async function leave() {
+    if (busy && !await askUser('Bỏ trận đang chơi để đổi chế độ?')) return
     sound.stop()
     setFlight(null)
     setPlaying(false)
     window.scrollTo(0, 0)
   }
-  function again() { if (!busy || window.confirm('Bỏ trận đang chơi và bắt đầu trận mới?')) begin() }
+  async function again() { if (!busy || await askUser('Bỏ trận đang chơi và bắt đầu trận mới?')) begin() }
 
   function fire(shot, mine = true) {
     if (flight) return

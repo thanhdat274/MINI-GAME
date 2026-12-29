@@ -1,4 +1,5 @@
 import { finishGame } from '../../results'
+import { askUser } from '../../ask'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import SoundButton from '../../SoundButton'
 import StartScreen, { Choices } from '../../StartScreen'
@@ -101,11 +102,11 @@ export default function Marbles({ player }) {
     setPlaying(true)
   }
 
-  function leave() {
+  async function leave() {
     const question = mode === 'online'
       ? hasSeat() && 'Bạn vẫn giữ chỗ trong phòng và đối thủ sẽ phải chờ. Ra ngoài chọn chế độ khác?'
       : !game.done && (game.turns > 0 || playback) && 'Bỏ ván đang chơi để chọn chế độ khác?'
-    if (question && !window.confirm(question)) return
+    if (question && !await askUser(question)) return
     clearTimeout(botTimer.current)
     setPlayback(null)
     setPlaying(false)

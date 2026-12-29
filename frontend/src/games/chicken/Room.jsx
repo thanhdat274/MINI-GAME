@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
 import SoundButton from '../../SoundButton'
@@ -106,7 +107,7 @@ function Room({ seat, sound, gone, leave }) {
   }
   async function quit() {
     const game = live.current?.game
-    if (!window.confirm(!game ? 'Rời phòng để chọn chế độ khác?' : game.host ? 'Rời trận đang chơi? Trận dừng ở đây và tính điểm đến lúc này.' : 'Rời trận đang chơi? Trận này sẽ không được tính cho bạn.')) return
+    if (!await askUser(!game ? 'Rời phòng để chọn chế độ khác?' : game.host ? 'Rời trận đang chơi? Trận dừng ở đây và tính điểm đến lúc này.' : 'Rời trận đang chơi? Trận này sẽ không được tính cho bạn.')) return
     if (game?.host) await net.current.call('finish', finalOf(live.current)).catch(() => {})
     leave()
   }

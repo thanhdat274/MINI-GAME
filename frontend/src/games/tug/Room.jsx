@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
 import SoundButton from '../../SoundButton'
@@ -178,7 +179,7 @@ function Room({ seat, sound, gone, leave }) {
     return () => window.removeEventListener('keydown', down)
   }, [fighting, sound.enabled])
 
-  const quit = () => { if (window.confirm(fighting && playing(room) ? 'Rời trận đang đấu? Bạn sẽ bị tính thua nếu trận có tính điểm.' : 'Rời phòng để chọn chế độ khác?')) leave() }
+  const quit = async () => { if (await askUser(fighting && playing(room) ? 'Rời trận đang đấu? Bạn sẽ bị tính thua nếu trận có tính điểm.' : 'Rời phòng để chọn chế độ khác?')) leave() }
   const bar = <div className="tug-bar">
     <button className="mode-switch" onClick={quit}>⚙ Đổi chế độ</button>
     <SoundButton sound={sound}/>

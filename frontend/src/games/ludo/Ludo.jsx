@@ -1,6 +1,7 @@
 import { launch, saveView, viewOf } from '../../returnPlay'
+import { askUser } from '../../ask'
 import { finishGame } from '../../results'
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { read, save } from '../../storage'
 import useGameSounds from '../../useGameSounds'
 import { CAST, botNamed } from '../../bots.mjs'
@@ -108,9 +109,12 @@ export default function Ludo({ player }) {
     setState(createGame(players, options))
   }
 
-  const openSetup = () => {
-    if (state.phase !== 'over' && !window.confirm('Dừng ván này để đổi chế độ? Ván được lưu, bạn chơi tiếp lúc nào cũng được.')) return
-    setSaved(state.phase === 'over' ? null : state)
+  const latest = useRef(null) // Máy vẫn đi tiếp trong lúc hộp hỏi đang mở.
+  latest.current = state
+  const openSetup = async () => {
+    if (state.phase !== 'over' && !await askUser('Dừng ván này để đổi chế độ? Ván được lưu, bạn chơi tiếp lúc nào cũng được.')) return
+    const now = latest.current
+    setSaved(now.phase === 'over' ? null : now)
     play.stop()
     setState(null)
   }

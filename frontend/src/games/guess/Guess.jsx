@@ -1,4 +1,5 @@
 import { finishGame } from '../../results'
+import { askUser } from '../../ask'
 import React, { useEffect, useRef, useState } from 'react'
 import { read, save } from '../../storage'
 import { errorText, post } from '../../site'
@@ -61,8 +62,8 @@ export default function Guess({ player }) {
     window.addEventListener('popstate', onHash)
     return () => window.removeEventListener('popstate', onHash)
   }, [])
-  function leave() {
-    if (playing.current && !window.confirm('Bỏ ván đang chơi để chọn chế độ khác?')) return
+  async function leave() {
+    if (playing.current && !await askUser('Bỏ ván đang chơi để chọn chế độ khác?')) return
     playing.current = false
     setStarted(false)
     window.scrollTo(0, 0)
@@ -290,6 +291,7 @@ function Blitz({ level, sound, own, playing }) {
   useEffect(() => {
     if (phase !== 'play') return
     const id = setInterval(() => setLeft(t => {
+      if (document.querySelector('.cv-ask')) return t
       if (t <= 1) { setPhase('done'); return 0 }
       return t - 1
     }), 1000)

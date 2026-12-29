@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { Board, Players, Result } from './Table'
 import { place } from './rules.mjs'
 import Ranking from './Ranking'
@@ -125,8 +126,8 @@ export default function Room({player, exit, sound, block}) {
     const timer = setInterval(()=>tick(n=>n+1),5000)
     return ()=>clearInterval(timer)
   }, [canWait])
-  function leave() {
-    if (room.names.length === 2 && !room.game.done && !room.left && !window.confirm(room.game.cells.filter(Boolean).length > 1 ? 'Rời phòng bây giờ sẽ bị tính thua. Rời phòng?' : 'Rời phòng khi ván chưa xong?')) return
+  async function leave() {
+    if (room.names.length === 2 && !room.game.done && !room.left && !await askUser(room.game.cells.filter(Boolean).length > 1 ? 'Rời phòng bây giờ sẽ bị tính thua. Rời phòng?' : 'Rời phòng khi ván chưa xong?')) return
     act('leave')
   }
 

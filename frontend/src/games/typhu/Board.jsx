@@ -1,4 +1,5 @@
 import {calmMode} from '../../feedback.mjs'
+import { askUser } from '../../ask'
 import React,{memo,useCallback,useEffect,useMemo,useRef,useState} from 'react'
 import {read,save} from '../../storage'
 import Deals from './Deals'
@@ -299,7 +300,7 @@ export default function City({room,busy=false,send,sound}){
     if(phase==='debt')return <>
       <button ref={primary} className="primary" data-kbd="Enter" onClick={()=>move('cover')}>Tự xoay tiền</button>
       <button type="button" onClick={()=>{whose(seat);open('land');sideRef.current?.scrollIntoView({behavior:'smooth',block:'start'})}}>Quản lý đất</button>
-      <button onClick={()=>{if(confirm('Phá sản và rời ván?'))move('quit')}}>Phá sản</button>
+      <button onClick={async ()=>{if(await askUser('Phá sản và rời ván?'))move('quit')}}>Phá sản</button>
     </>
     return <>
       <button ref={primary} className="primary" data-kbd="B" disabled={p.cash<here.price} onClick={()=>move('buy')}>Mua · {here.price}</button>

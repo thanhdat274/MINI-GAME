@@ -1,4 +1,5 @@
 import {outputFor} from '../../feedback.mjs'
+import { askUser } from '../../ask'
 import { goTo } from '../../navigation.js'
 import React, {useState,useRef,useEffect,useEffectEvent} from 'react'
 import BotSay from '../../site/BotSay'
@@ -349,7 +350,7 @@ export default function Chain({player}) {
       </div>
       <div className="chain-head-actions">
         <SoundButton sound={sound}/>
-        <button type="button" className="mode-switch" onClick={()=>{if(!active || window.confirm('Bỏ ván đang chơi để chọn chế độ khác?')){sound.stop();setGame(null)}}}>⚙ Đổi chế độ</button>
+        <button type="button" className="mode-switch" onClick={async ()=>{if(!active || await askUser('Bỏ ván đang chơi để chọn chế độ khác?')){sound.stop();setGame(null)}}}>⚙ Đổi chế độ</button>
       </div>
     </div>
     <section className="chain-panel" aria-label="Bàn chơi Nối từ">
