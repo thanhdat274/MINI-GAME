@@ -13,9 +13,9 @@ const ABSENT=70000
 // Thời gian cho mỗi bước. Máy và người vắng mặt đi nhanh để cả bàn không phải chờ.
 // Bàn đông thì mỗi bước ngắn lại: từ 6 người, rồi từ 8 người.
 const PACES=[
-  {from:8,roll:15000,deal:15000,debt:40000,auction:8000,bid:5000,robot:900,robotBid:400},
-  {from:6,roll:20000,deal:20000,debt:45000,auction:10000,bid:8000,robot:1300,robotBid:600},
-  {from:0,roll:30000,deal:30000,debt:60000,auction:12000,bid:8000,robot:1600,robotBid:700}
+  {from:8,roll:15000,deal:15000,visit:15000,debt:40000,auction:8000,bid:5000,robot:900,robotBid:400},
+  {from:6,roll:20000,deal:20000,visit:20000,debt:45000,auction:10000,bid:8000,robot:1300,robotBid:600},
+  {from:0,roll:30000,deal:30000,visit:30000,debt:60000,auction:12000,bid:8000,robot:1600,robotBid:700}
 ]
 const SEALED=10000 // Đấu giá kín: mỗi lô một lượt trả giá.
 const paceOf=r=>PACES.find(p=>r.players.length>=p.from)

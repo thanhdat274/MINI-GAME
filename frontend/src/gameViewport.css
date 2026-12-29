@@ -130,15 +130,44 @@
   #root .bomb-match .bomb-bar button {height:35px; padding:0 6px; font-size:13px}
   #root .ship-boards {flex-direction:row; align-items:start; gap:8px; width:min(100%,180dvh)}
   #root .ship-boards figure {flex:1 1 0; padding:6px}
-  #root .tc-game {grid-template-columns:minmax(0,min(58%,100dvh - 14px)) minmax(0,1fr)}
+  #root:has(> main.tc .tc-game) > header nav {height:44px}
+  #root:has(> main.tc .tc-game) > .back {margin:4px auto 2px; gap:6px}
+  #root:has(> main.tc .tc-game) > .back :is(.library-link,button) {min-height:34px; padding:4px 10px; font-size:12.5px}
+  #root:has(> main.tc .tc-game) > main.tc {width:98%; margin:2px auto 12px}
+  #root:has(> main.tc .tc-game) > main.tc > header {margin:2px 0 4px}
+  #root:has(> main.tc .tc-game) > main.tc > header b {font-size:15px}
+  #root:has(> main.tc .tc-game) > main.tc > header button {min-height:34px; padding:4px 9px; font-size:12.5px}
+  #root .tc-game {grid-template-columns:minmax(0,min(52%,100dvh + 16px)) minmax(0,1fr); gap:6px 8px; align-items:start}
   #root .tc-game .tc-stage {display:contents}
-  #root .tc-game .tc-view-wrap {grid-area:1/1/5/2}
-  #root .tc-view-wrap .tc-canvas {height:calc(100dvh - 110px)}
-  #root .tc-world .tc-news {font-size:12px; gap:4px}
-  #root .tc-game .tc-list {grid-area:1/2; min-width:0}
-  #root .tc-game .tc-bar {grid-area:3/2}
-  #root .tc-game .tc-act {grid-area:2/2}
-  #root .tc-game .tc-side {grid-area:4/2}
+  #root .tc-game .tc-view-wrap {grid-area:1/1/5/2; position:sticky; top:6px}
+  #root .tc-view-wrap .tc-canvas {height:calc(100dvh - 58px); min-height:240px; border-radius:12px}
+  #root .tc-world .tc-news {min-height:26px; padding:2px 4px; font-size:11.5px; gap:5px; justify-content:space-between}
+  #root .tc-world .tc-news > span {overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  #root .tc-world .tc-lens {display:none}
+  #root .tc-game .tc-list {grid-area:1/2; min-width:0; gap:4px; padding:1px 0; scrollbar-width:none}
+  #root .tc-game .tc-list::-webkit-scrollbar {display:none}
+  #root .tc-game .tc-player {flex:1 0 92px; padding:4px 6px; border-left-width:5px; border-radius:9px; font-size:11px; line-height:1.22}
+  #root .tc-game .tc-player strong {font-size:13px}
+  #root .tc-game .tc-player small {font-size:10px}
+  #root .tc-game .tc-player em {font-size:13px; right:4px; bottom:2px}
+  #root .tc-game .tc-act {grid-area:2/2; position:static; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:4px 6px; padding:6px 8px; border-width:2px; border-radius:12px; box-shadow:none}
+  #root .tc-game .tc-act > div, #root .tc-game .tc-act > fieldset, #root .tc-game .tc-act > .tc-rank, #root .tc-game .tc-act > .tc-why, #root .tc-game .tc-act > .tc-build-pill, #root .tc-game .tc-act > .tc-trade-pill {grid-column:1/-1}
+  #root .tc-game .tc-act > div {min-width:0}
+  #root .tc-game .tc-act strong {font-size:14px}
+  #root .tc-game .tc-act small {font-size:11px; min-height:1.2em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #root .tc-game .tc-act fieldset {min-height:38px; gap:4px}
+  #root .tc-game .tc-act button {min-height:38px; padding:4px 8px; font-size:13.5px; border-radius:10px}
+  #root .tc-game .tc-auto {min-height:32px; gap:5px; padding:0 4px; border:1.5px solid var(--divider); border-radius:9px; background:var(--surface-subtle); font-size:11.5px; justify-content:center}
+  #root .tc-game .tc-act:not(:has(.tc-money-pill)) .tc-auto {grid-column:1/-1}
+  #root .tc-game .tc-auto input {width:16px; height:16px}
+  #root .tc-game .tc-money-pill {min-height:32px; margin:0; padding:3px 6px; font-size:11.5px; border-radius:9px; box-shadow:none}
+  #root .tc-game .tc-build-pill, #root .tc-game .tc-trade-pill {min-height:32px; margin:0; padding:3px 8px; font-size:12px; border-radius:9px}
+  #root .tc-game .tc-hints {display:none}
+  #root .tc-game .tc-bar {grid-area:3/2; width:100%; margin:0; padding:3px 6px; gap:4px; border:1.5px solid var(--border); border-radius:10px; background:var(--surface); font-size:11.5px}
+  #root .tc-game .tc-bar button {min-height:30px; padding:2px 7px; border-radius:8px; box-shadow:none; font-size:11.5px}
+  #root .tc-game .tc-views button {min-width:38px}
+  #root .tc-game .tc-side {grid-area:4/2; gap:6px}
+  #root .tc-game .tc-tabs button {min-height:32px; padding:4px 6px; font-size:12px}
   #root .rebus-climb {grid-template-columns:minmax(0,1fr)}
   #root .rebus-stage:has(.rebus-board) {display:grid; grid-template-columns:minmax(0,35%) minmax(0,1fr); gap:6px 12px}
   #root .rebus-stage .rebus-board {grid-area:1/2/5/3; min-width:0}

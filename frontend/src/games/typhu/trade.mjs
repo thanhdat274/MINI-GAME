@@ -1,4 +1,4 @@
-import { mapFor, settle, note, transferFee, district } from './city.mjs'
+import { mapFor, settle, note, transferFee, built } from './city.mjs'
 import { agrees, pitch } from './bot.mjs'
 
 // cash dương: người gửi trả thêm cho người nhận. cash âm: người gửi xin thêm.
@@ -9,7 +9,7 @@ export function valid(g,t) {
   const active = i => Number.isInteger(i) && g.players[i] && !g.players[i].out
   if (!active(from) || !active(to) || from===to || !Number.isSafeInteger(cash) || !Number.isSafeInteger(card)) return false
   if (g.players[from].free<card || g.players[to].free< -card) return false
-  const map = mapFor(g.players.length)
+  const map = mapFor(g)
   // Đất thế chấp vẫn đổi được như ngoài đời, chỉ cấm khi trong nhóm còn nhà.
   const owns = (ids,owner) => Array.isArray(ids) && new Set(ids).size===ids.length && ids.every(i =>
     Number.isInteger(i) && g.land[i]?.id===owner && !built(g,map,i))
@@ -18,13 +18,13 @@ export function valid(g,t) {
   return affords(from,cash+fees(g,map,take)) && affords(to,fees(g,map,give)-cash) &&
     (give.length>0 || cash>0 || card>0) && (take.length>0 || cash<0 || card<0)
 }
-export const built = (g,map,i) => map[i].type==='Đất' && district(map,i).some(j=>g.land[j]?.level)
+export { built }
 
 export function prune(r,now) {
   r.trades = !r.game || r.game.phase==='end' ? [] : (r.trades||[]).filter(t=>t.expires>now && valid(r.game,t))
 }
 function swap(r,t) {
-  const g = r.game, map = mapFor(g.players.length), card = t.card||0
+  const g = r.game, map = mapFor(g), card = t.card||0
   g.players[t.from].cash -= t.cash+fees(g,map,t.take)
   g.players[t.to].cash += t.cash-fees(g,map,t.give)
   g.players[t.from].free -= card

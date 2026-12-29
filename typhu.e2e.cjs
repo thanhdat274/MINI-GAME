@@ -24,7 +24,7 @@ const shots=process.env.SHOTS
   }
   const shot=(page,name)=>shots&&page.screenshot({path:shots+'/'+name+'.png'})
   const fits=async page=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0)
-  const act='.tc-act button:enabled'
+  const act='.tc-act fieldset button:enabled'
   // Bấm nút chính của người đang được đi, cho đến khi đạt điều kiện.
   async function until(pages,done,limit=45000){
     const end=Date.now()+limit
@@ -116,7 +116,7 @@ const shots=process.env.SHOTS
     await shot(page,'batdau-'+name)
     await page.locator('.game-entry .primary').click()
     await page.locator('.tc-map').waitFor()
-    assert.equal(await page.locator('.tc-cell').count(),count>8?80:count>6?64:count>4?48:40)
+    assert.equal(await page.locator('.tc-cell').count(),count<=4?40:[52,56,60,64,72,80][count-5])
     assert.equal(await page.locator('.game-entry').count(),0)
     await fits(page)
     let bought=0

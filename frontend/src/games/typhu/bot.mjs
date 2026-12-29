@@ -1,4 +1,4 @@
-import { bidders, current, district, options, owns, pledge, play, timeoutSale, transferFee } from './city.mjs'
+import { bidders, built, current, district, landPrice, options, owns, pledge, play, timeoutSale, transferFee } from './city.mjs'
 import { mapFor } from './map.mjs'
 
 // Giá trị của một ô với một người: đủ nhóm thì quý hơn nhiều, chặn đối thủ đủ nhóm cũng có giá.
@@ -20,9 +20,12 @@ export function raise(g,map,id) {
   const sell = mine.filter(i=>can(i,'sell')).sort((a,b)=>map[a].price-map[b].price)[0]
   if (loan!==undefined && (sell===undefined || !owns(g,map,loan,id))) return ['loan',loan]
   if (sell!==undefined) return ['sell',sell]
+  // Hết cách khác mới bán đứt đất, và chỉ khi bán xong thì đủ trả nợ.
+  const dump = mine.filter(i=>can(i,'dump')).sort((a,b)=>worth(g,map,a,id)-worth(g,map,b,id))
+  if (dump.length && g.players[id].cash+dump.reduce((n,i)=>n+landPrice(map[i],g.land[i]),0)>=0) return ['dump',dump[0]]
 }
 export function think(g,id) {
-  const map = mapFor(g.players.length), p = g.players[id]
+  const map = mapFor(g), p = g.players[id]
   if (g.phase==='auction') {
     const {lot,price,bids} = g.sale, cap = Math.min(worth(g,map,lot,id)*.95,p.cash-60)
     if (bids) {
@@ -43,6 +46,7 @@ export function think(g,id) {
   const build = mine.filter(i=>p.cash>=map[i].house+buildKeep && options(g,map,i,id).includes('build'))
     .sort((a,b)=>g.land[a].level-g.land[b].level || map[b].price-map[a].price)[0]
   if (build!==undefined) return ['build',build]
+  if (g.phase==='visit') return ['pass']
   const redeem = mine.filter(i=>p.cash>=pledge(map[i])+redeemKeep && options(g,map,i,id).includes('redeem'))[0]
   if (redeem!==undefined) return ['redeem',redeem]
   // Đầu ván ra tù sớm để mua đất, cuối ván ngồi lại cho an toàn.
@@ -68,7 +72,7 @@ export function timeout(g,rand=Math.random) {
 // Nút Tự xoay tiền: cầm cố, bán nhà đến khi đủ trả, không tự phá sản.
 export function cover(g,id) {
   if (g.phase!=='debt' || id!==current(g)) return false
-  const map = mapFor(g.players.length)
+  const map = mapFor(g)
   let done = false
   for (let next; g.phase==='debt' && id===current(g) && (next = raise(g,map,id));) { play(g,id,...next); done = true }
   return done
@@ -97,7 +101,7 @@ function resale(g,map,i,id) {
 }
 // Máy nhận đề nghị khi không lỗ, và đòi thêm nếu lô bán đi giúp đối thủ đủ nhóm.
 export function agrees(g,t,id=t.to) {
-  const map = mapFor(g.players.length), mine = id===t.to
+  const map = mapFor(g), mine = id===t.to
   const get = mine ? t.give : t.take, lose = mine ? t.take : t.give, peer = mine ? t.from : t.to
   // Thẻ ra tù đáng gần bằng tiền nộp. Nhận đất thế chấp thì trừ phí 10%.
   const card = (mine ? 1 : -1)*(t.card||0), tax = get.reduce((n,i)=>n+(g.land[i].loan ? transferFee(map[i]) : 0),0)
@@ -113,14 +117,14 @@ export function agrees(g,t,id=t.to) {
 }
 // Máy chủ động hỏi mua hoặc đổi 1-1 (+ xu chênh lệch) lô cuối để đủ nhóm.
 export function pitch(g,id,skip=()=>false) {
-  const map = mapFor(g.players.length)
+  const map = mapFor(g)
   const spare = lots(g,id).filter(k=>map[k].type==='Đất' && !g.land[k].loan &&
-    !owns(g,map,k,id) && !district(map,k).some(j=>g.land[j]?.level))
+    !owns(g,map,k,id) && !built(g,map,k))
   for (const i of map.keys()) {
     const l = g.land[i]
     if (map[i].type!=='Đất' || !l || l.id===id || l.loan || skip(i)) continue
     const group = district(map,i)
-    if (group.some(j=>g.land[j]?.level) || !group.every(j=>j===i || g.land[j]?.id===id)) continue
+    if (built(g,map,i) || !group.every(j=>j===i || g.land[j]?.id===id)) continue
     // Ưu tiên đề nghị đổi 1-1 (+ xu chênh lệch hợp lý) nếu mình có lô giúp đối thủ ghép nhóm.
     const candidates = spare.filter(k=>map[k].group!==map[i].group)
       .sort((a,b)=>worth(g,map,b,l.id)-worth(g,map,a,l.id))

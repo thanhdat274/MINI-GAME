@@ -11,7 +11,7 @@ const bots=['Máy Mai','Máy Lan','Máy Cúc','Máy Trúc','Máy Sen','Máy Đà
 export function restore(text){
   try{
     const saved=JSON.parse(text),{game,players}=saved.r
-    if(game.phase!=='end'&&game.players.length===players.length&&mapFor(players.length)[game.players[0].pos])return saved
+    if(game.phase!=='end'&&game.players.length===players.length&&mapFor(game)[game.players[0].pos])return saved
   }catch{}
   return null
 }
@@ -64,7 +64,7 @@ export default function Local({setup,saved,saveKey,sound,exit}){
   }
   const room={seat,names:players.map(p=>p.name),bots:players.map(p=>!!p.bot),online:players.map(()=>true),game:g,
     trades:r.trades.filter(t=>t.from===seat||t.to===seat),host:seat,local:true,pace,shared:mode==='local'}
-  const handoffReason=asked?'Trả lời đề nghị thương lượng':g.phase==='auction'?'Lượt trả giá đấu giá':g.phase==='debt'?'Xoay tiền trả nợ':g.phase==='deal'?'Quyết định mua đất':'Gieo xúc xắc'
+  const handoffReason=asked?'Trả lời đề nghị thương lượng':g.phase==='auction'?'Lượt trả giá đấu giá':g.phase==='debt'?'Xoay tiền trả nợ':g.phase==='deal'?'Quyết định mua đất':g.phase==='visit'?'Nâng cấp nhà':'Gieo xúc xắc'
   return <main className="tc">
     <header><b>Cờ tỷ phú</b><SoundButton sound={sound}/>
       <button className="mode-switch" onClick={async ()=>{if(g.phase==='end'||await askUser('Rời ván? Ván được lưu để chơi tiếp sau.'))exit()}}>⚙ Đổi chế độ</button></header>

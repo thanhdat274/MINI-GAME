@@ -66,7 +66,14 @@ function paint(c,px,p){
       const y=flat?-.3:-.42
       lines.forEach((l,k)=>write(l,y+k*.19,.19,w))
       if(!band)write(icons[a.type],flat?.12:.1,flat?.3:.38,.6)
-      write(String(own.price),flat?.36:.44,.23,w,800)
+      c.save();if(own.owner!==undefined&&!flat)c.translate(.03,0);write(String(own.price),flat?.36:.44,own.owner!==undefined&&!flat?.2:.23,own.owner!==undefined&&!flat?.6:w,800);c.restore()
+      // Số của chủ đất, trùng số trên quân cờ và bảng người chơi.
+      if(own.owner!==undefined){
+        const bx=flat?-.5:-.36,by=flat?.36:.44
+        c.beginPath();c.arc(bx,by,.115,0,7);c.fillStyle=colors[own.owner];c.fill();c.lineWidth=.03;c.strokeStyle='#141934';c.stroke()
+        c.fillStyle='#141934';c.save();c.translate(bx,by+.008);c.scale(.0085,.0085);c.font='900 20px Arial';c.fillText(own.owner+1,0,0);c.restore()
+        c.fillStyle='#17243a'
+      }
     }
     c.restore()
     if(own.buildable){c.beginPath();c.arc(r.x+r.w-.14,r.y+.14,.08,0,7);c.fillStyle='#1ec961';c.fill();c.lineWidth=.03;c.strokeStyle='#fff';c.stroke()}
@@ -113,7 +120,7 @@ function build(host,props,onFail){
   top.rotation.x=-Math.PI/2;top.position.y=TOP;top.receiveShadow=true
   scene.add(top)
 
-  const {map,bands}=props.current
+  const {map,bands,colors}=props.current
   const near=(x,z)=>{
     const k=(SIZE/2-.7*s)/Math.max(Math.abs(x),Math.abs(z)),i=cellAt((x*k+SIZE/2)/s,(z*k+SIZE/2)/s,side)
     for(let d=0;d<4;d++)for(const j of [i+d,i-d]){const a=map[(j+map.length)%map.length];if(a.type==='Đất')return bands[a.group]}
@@ -254,16 +261,16 @@ function build(host,props,onFail){
       const p=props.current,{cells,at,on,picked,view,dice:values}=p
       const sign=view+JSON.stringify(cells)
       if(sign!==drawn){drawn=sign;paint(ctx,px,p);face.needsUpdate=true}
-      const levels=cells.map(c=>c.level||0).join()
+      const levels=cells.map(c=>c.owner+'-'+c.level).join()
       if(levels!==boxes){
         boxes=levels
         cells.forEach((c,i)=>{
-          const old=houses.get(i),level=c.level||0
-          if((old?.level||0)===level)return
+          const old=houses.get(i),level=c.level||0,key=c.owner===undefined||map[i].type!=='Đất'?'':c.owner+'-'+level
+          if((old?.key||'')===key)return
           if(old){ring.remove(old.mesh);old.mesh.geometry.dispose();houses.delete(i)}
-          if(!level)return
-          const b=bandOf(i,side),mesh=buildings(level,b.along).mesh(material)
-          mesh.position.set(b.x,0,b.y);ring.add(mesh);houses.set(i,{mesh,level})
+          if(!key)return
+          const b=bandOf(i,side),mesh=buildings(level,b.along,colors[c.owner]).mesh(material)
+          mesh.position.set(b.x,0,b.y);ring.add(mesh);houses.set(i,{mesh,key})
         })
       }
       const r=cellRect(picked,side),w=.07

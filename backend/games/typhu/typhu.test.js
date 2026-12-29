@@ -137,7 +137,7 @@ test('Ghi kết quả một lần mỗi người: bỏ cuộc thua, hết vòng 
   call(2,'leave')
   assert.deepEqual(scores(),[['P2',-1,1]])
   advance(1000)
-  change(g=>{g.phase='end';g.players[0].cash=2000})
+  change(g=>{g.phase='end';g.players[0].cash=3000})
   // Rời sau khi hết ván không đổi kết quả đã chốt.
   call(1,'trade',{});call(1,'away');call(1,'join')
   advance(1000);call(0,'away');call(0,'join')
@@ -370,4 +370,19 @@ test('Chốt ván 10 người tốn ít câu SQL, đủ kết quả, điểm h�
   const today=dayOf(10000000)
   assert.equal(real.prepare("SELECT count(*) n FROM site_stars WHERE player=? AND mission LIKE 'streak%'").get(id).n,streakStars(streakOf([today,today-1],today)))
   log.length=0;call(4);assert.ok(log.length<=2)
+})
+test('Nâng nhà khi về đất mình trong phòng online: có giờ chờ, hết giờ thì bỏ qua, không tự tiêu tiền',()=>{
+  const {call,change,advance}=table()
+  call(0,'create');call(1,'join');call(0,'start',{version:2})
+  const visit=()=>change(g=>{g.turn=0;g.players[0].pos=3;g.land[3]={id:0,level:0};g.phase='visit'})
+  visit()
+  const stage=call(0).game.stage
+  assert.notEqual(call(1,'play',{move:'pass',stage}).status,200)
+  const up=call(0,'play',{move:'build',value:3,stage})
+  assert.deepEqual([up.status,up.game.land[3].level,up.game.phase],[200,1,'roll'])
+  visit()
+  const {cash}=call(0).game.players[0]
+  advance(61000)
+  const v=call(1).game
+  assert.deepEqual([v.land[3].level,v.players[0].cash,v.turn],[0,cash,1])
 })

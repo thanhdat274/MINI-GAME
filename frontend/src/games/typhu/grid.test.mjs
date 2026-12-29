@@ -6,7 +6,7 @@ import {cellRect,cellAt,stand,bandOf} from './grid.mjs'
 import {SIDES,FACE,figure,buildings} from './scenery.mjs'
 
 const inside=(p,r)=>p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h
-for(const n of [4,6,8,10])test('bàn '+n+' người: chạm đúng ô, quân và nhà nằm trong ô',()=>{
+for(const n of [4,5,6,7,8,9,10])test('bàn '+n+' người: chạm đúng ô, quân và nhà nằm trong ô',()=>{
   const size=mapFor(n).length,side=size/4
   for(let i=0;i<size;i++){
     const r=cellRect(i,side)

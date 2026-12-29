@@ -35,7 +35,7 @@ test('Đổi hai lô, trả giá kèm xu, không lộ cho người ngoài, khôn
   const accept={op:'accept',id:next.id}
   const {game}=call(0,'trade',accept)
   assert.deepEqual([game.land[a].id,game.land[b].id,game.land[c].id],[1,1,0])
-  assert.deepEqual(game.players.map(p=>p.cash),[1550,1450,1500])
+  assert.deepEqual(game.players.map(p=>p.cash),[2550,2450,2500])
   assert.equal(call(0,'trade',accept).status,409)
 })
 test('Hủy, hết hạn, thiếu tiền, lô trùng, sai chủ và nhà trong nhóm',()=>{
@@ -63,7 +63,7 @@ test('Đổi thẻ ra tù và phí 10% khi nhận đất đang thế chấp',()=
   assert.equal(call(0,'trade',{...sell,card:.5}).status,409)
   const {id}=call(0,'trade',sell).trades[0]
   let {game}=call(1,'trade',{op:'accept',id})
-  assert.deepEqual(game.players.map(p=>[p.cash,p.free]),[[1540,0],[1460,1],[1500,0]])
+  assert.deepEqual(game.players.map(p=>[p.cash,p.free]),[[2540,0],[2460,1],[2500,0]])
   const fee=Math.ceil(price/20)
   change(g=>{g.land[a].loan=true;g.players[1].cash=50+fee-1})
   const land={op:'offer',to:1,give:[a],take:[],cash:-50}
@@ -71,7 +71,7 @@ test('Đổi thẻ ra tù và phí 10% khi nhận đất đang thế chấp',()=
   change(g=>{g.players[1].cash=50+fee})
   const next=call(0,'trade',land).trades[0]
   game=call(1,'trade',{op:'accept',id:next.id}).game
-  assert.deepEqual([game.land[a].id,game.land[a].loan,game.players[1].cash,game.players[0].cash],[1,true,0,1590])
+  assert.deepEqual([game.land[a].id,game.land[a].loan,game.players[1].cash,game.players[0].cash],[1,true,0,2590])
   // Đổi nhiều hơn 1 thẻ ra tù hiển thị đúng số lượng trong nhật ký.
   change(g=>{g.players[0].free=2;g.players[1].cash=200})
   const two=call(0,'trade',{op:'offer',to:1,give:[],take:[],cash:-80,card:2}).trades[0]

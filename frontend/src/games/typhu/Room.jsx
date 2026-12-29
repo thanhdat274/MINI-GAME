@@ -6,7 +6,7 @@ import {keyOf,seatOf} from '../../rooms'
 import {read,save} from '../../storage'
 import City,{colors} from './Board'
 import Invite from '../ship/Invite'
-import {current,sizeFor} from './city.mjs'
+import {current,sizeFor,rentRule} from './city.mjs'
 import {pause} from './pace.mjs'
 import {retryDelay} from '../../later'
 
@@ -146,7 +146,8 @@ export default function Room({exit,sound,limit,capacity,sealed,speed}){
       </form>
     </section>:!room.game?<section className="tc-card">
       <h2>Đang chờ · {room.names.length}/{room.capacity}</h2>
-      <p>{sizeFor(room.names.length)} ô theo số người hiện tại · {room.limit?room.limit+' vòng':'Đấu đến cùng'}{room.sealed?' · Đấu giá kín':''}{room.speed&&sizeFor(room.names.length)>=64?' · Xúc xắc tốc độ':''}</p>
+      <p>{sizeFor(room.names.length)} ô theo số người hiện tại · {room.limit?room.limit+' vòng':'Đấu đến cùng'}{room.sealed?' · Đấu giá kín':''}{room.speed&&sizeFor(room.names.length)>=60?' · Xúc xắc tốc độ':''}</p>
+      {room.names.length>=2&&<small>{rentRule(room.names.length,room.speed,room.limit)}</small>}
       {room.names.map((name,j)=><div className="tc-seat" key={j} style={{background:colors[j]}}>{j+1}. {name}{j===room.seat?' (bạn)':''}{j===room.host?' ♛':''}{room.bots[j]?' 🤖':!room.online[j]?' · Mất kết nối':''}</div>)}
       {host&&<div className="tc-row">
         <button disabled={busy||room.names.length>=room.capacity} onClick={()=>send('bot',{op:'add'})}>+ Thêm máy</button>

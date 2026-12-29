@@ -251,11 +251,13 @@ export function figure(j,color){
   m.at(0,0,0,Math.PI/4,m=>figures[j%figures.length](m,color))
   return m
 }
-export function buildings(level,along){
+// Nhà và khách sạn, mái theo màu chủ. Đất chưa xây thì cắm cờ của chủ.
+export function buildings(level,along,color){
   const m=new Mass(),turn=along==='y'?Math.PI/2:0
   m.at(0,0,0,turn,m=>{
-    if(level===5){m.box(.7,.42,.29,'#e2372f',0,0,0);m.roof(.78,.18,.38,'#a81f1f',0,.42,0);for(const a of [-.2,0,.2]){m.box(.1,.09,.3,'#ffe9a6',a,.08,0);m.box(.1,.09,.3,'#ffe9a6',a,.25,0)}}
-    else for(let k=0;k<level;k++){const x=(k-(level-1)/2)*.235;m.box(.18,.2,.25,'#35c467',x,0,0);m.roof(.215,.15,.32,'#177a3b',x,.2,0)}
+    if(!level){m.at(.32,0,0,Math.PI/4-turn,m=>{m.tube(.07,.09,.05,'#2b3147',0,0,0,12);m.tube(.02,.02,.46,'#2b3147',0,.04,0,6);m.box(.36,.25,.03,'#fff',.18,.26,-.01);m.box(.31,.2,.04,color,.18,.285,0)})}
+    else if(level===5){m.box(.7,.46,.29,'#e2372f',0,0,0);m.roof(.8,.22,.4,color,0,.46,0);for(const a of [-.2,0,.2]){m.box(.1,.09,.3,'#ffe9a6',a,.08,0);m.box(.1,.09,.3,'#ffe9a6',a,.25,0)}}
+    else for(let k=0;k<level;k++){const x=(k-(level-1)/2)*.235;m.box(.18,.24,.26,'#fff8e6',x,0,0);m.box(.07,.13,.28,'#7a4a2c',x,0,0);m.roof(.22,.19,.36,color,x,.24,0)}
   })
   return m
 }

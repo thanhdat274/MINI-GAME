@@ -3,7 +3,11 @@
 const boards = {
   40: ['aKaTGbCbb','cUccGdKdd','eCeeGffUf','ggKgGChTh'],
   48: ['aKaTbGbcCcc','dUddGeKefCf','gCggGhUhiKi','jKjjGkCklTl'],
+  52: ['aKaTbGbbcCcc','dCddGeUeeKff','gKggThGhhCii','jCjjGkUkkKll'],
+  56: ['aKaGbTbbGccCc','dCddGeUeeTfKf','gKgGhThhGiiCi','jCjjGkUkkTlKl'],
+  60: ['aKaGbTbbGccUCc','dCddGeUeeTfKff','gKgGhThhGiiUCi','jCjjGkUkkTlKll'],
   64: ['aKabTbGbcCccUdd','eGeeKfUffTgCgGg','hGhChiUiiTjKjGj','kkClllGTmKmmUnn'],
+  72: ['aKaGbTbbCccUcGdKd','eCeGfTffKggUgGhCh','iKiGjTjjCkkUkGlKl','mCmGnTnnKooUoGpCp'],
   80: ['aKaGbTbbCccUcGdCdKd','eCeGfTffKggUgGhKhCh','iKiGjTjjCkkUkGlClKl','mCmmGnTnnKooUoGKpCp']
 }
 const places = 'Sa Pa|Bắc Hà|Lào Cai|Hà Giang|Đồng Văn|Cao Bằng|Ba Bể|Mộc Châu|Mai Châu|Hà Nội|Tây Hồ|Hạ Long|Cát Bà|Hải Phòng|Ninh Bình|Tam Cốc|Sầm Sơn|Vinh|Cửa Lò|Đồng Hới|Huế|Lăng Cô|Đà Nẵng|Hội An|Tam Kỳ|Lý Sơn|Quy Nhơn|Tuy Hòa|Nha Trang|Cam Ranh|Đà Lạt|Bảo Lộc|Buôn Ma Thuột|Pleiku|Kon Tum|Phan Rang|Mũi Né|Phan Thiết|Vũng Tàu|Biên Hòa|Sài Gòn|Thủ Đức|Cần Thơ|Mỹ Tho|Bến Tre|Sóc Trăng|Cà Mau|Phú Quốc'.split('|')
@@ -23,13 +27,18 @@ const deeds = [
 const houseCost = row => row<5 ? 50 : row<11 ? 100 : row<17 ? 150 : 200
 export const names = { G:'Ga', U:'Tiện ích', C:'Cơ hội', K:'Khí vận', T:'Thuế' }
 
-export const sizeFor = n => n<=4 ? 40 : n<=6 ? 48 : n<=8 ? 64 : 80
-// Bàn dài hơn thì lâu mới về Xuất phát, nên thưởng và vốn đầu tăng theo số ô.
-export const salaryFor = size => size*5
-export const startCashFor = size => ({40:1500,48:1700,64:2000,80:2200})[size] ?? 1500
+export const sizeFor = n => n<=4 ? 40 : [52,56,60,64,72,80][n-5] ?? 80
+// Bàn dài hơn thì lâu mới về Xuất phát, nên vốn đầu tăng theo số ô.
+export const startCashFor = size => ({40:2500,48:2700,52:2700,56:2800,60:2900,64:3000,72:3100,80:3200})[size] ?? 2500
+export const salaryFor = () => 800
 
 const cache = {}
-export function mapFor(n) { return cache[sizeFor(n)] ||= build(sizeFor(n)) }
+// Ván cũ chưa lưu cỡ bàn, giữ nguyên vị trí các lô đã mua.
+export function mapFor(input) {
+  const n = typeof input==='number' ? input : input.players.length
+  const size = typeof input==='number' ? sizeFor(n) : input.boardSize ?? (n<=4 ? 40 : n<=6 ? 48 : n<=8 ? 64 : 80)
+  return cache[size] ||= build(size)
+}
 function build(size) {
   const plots = boards[size].join('').match(/[a-p]/g).length
   const seen = { G:0, U:0, T:0 }, groups = {}
@@ -66,10 +75,55 @@ export const cards = {
     ['Du lịch đến lô đất đắt nhất bàn','last'],
     ['Thẻ ra tù miễn phí, giữ lại để dùng','free'],
     ['Bảo trì: 25 mỗi nhà, 100 mỗi khách sạn','repair',[25,100]],
-    ['Khao cả bàn: tặng mỗi người 50','each',-50],
+    ['Khao cả bàn: tặng mỗi người tối đa 50 xu','each',-50],
     ['Đến ô tiện ích gần nhất, có chủ thì trả 10 lần xúc xắc','utility'],
     ['Đi tàu đến ga đầu tiên của bàn','first'],
-    ['Dạo chơi đến lô đất ngay sau Thăm tù','side']
+    ['Dạo chơi đến lô đất ngay sau Thăm tù','side'],
+    // --- Thẻ Cơ hội mở rộng ---
+    ['Bay thẳng tới lô đất trống gần nhất','vacant'],
+    ['Săn đất giá hời: tới lô trống rẻ nhất bàn','cheap'],
+    ['Ghé Bãi đỗ xe nghỉ chân một nhịp','park'],
+    ['Thuận gió tiến thêm 2 ô','ahead',2],
+    ['Bắt xe khách đi nhanh thêm 4 ô','ahead',4],
+    ['Quên ví, quay lại 2 ô','back',2],
+    ['Gặp may đầu ngõ: được gieo thêm 1 lượt','bonus'],
+    ['Chuyến tàu tốc hành: thêm 1 lượt gieo nữa','bonus'],
+    ['Kỹ sư tình nguyện: nâng cấp miễn phí 1 lô đất','upgrade'],
+    ['Mùa lễ hội: thu thêm 25 xu cho mỗi lô đất bạn sở hữu','perlot',25],
+    ['Phí chỉnh trang đô thị: nộp 20 xu cho mỗi lô đất bạn sở hữu','perlot',-20],
+    ['Đầu tư cổ phiếu thắng lớn','cash',200],
+    ['Bán đồ cổ được giá','cash',120],
+    ['Trúng thưởng quay số siêu thị','cash',80],
+    ['Quên đóng tiền điện nước đúng hạn','cash',-40],
+    ['Bị phạt đậu xe sai quy định','cash',-60],
+    ['Tài trợ giải chạy cộng đồng','cash',-80],
+    ['Thuế đột xuất 10% tiền mặt, tối đa 180 xu','taxpct',-10],
+    ['Người giàu nhất bàn mời hợp tác, tặng bạn 60 xu','peer',60],
+    ['Đuổi kịp đối thủ: tiến tới vị trí người nhiều xu nhất','leader'],
+    ['Theo đoàn diễu hành, tiến tới lô đất kế tiếp','next','Đất'],
+    ['Vé tàu đêm, tới ga kế tiếp với giá thuê thường','next','Ga'],
+    ['Tham quan nhà máy, tới tiện ích kế tiếp với giá thuê thường','next','Tiện ích'],
+    ['Đi nhờ xe giao hàng, tiến 5 ô','ahead',5],
+    ['Đua thuyền trên sông, tiến 6 ô','ahead',6],
+    ['Mở đường hầm xuyên núi, tiến 8 ô','ahead',8],
+    ['Lỡ chuyến phà, lùi 4 ô','back',4],
+    ['Quay lại lấy hành lý, lùi 5 ô','back',5],
+    ['Đường ngập, lùi 6 ô','back',6],
+    ['Giao hàng thần tốc, nhận 15 xu mỗi chấm vừa gieo','pip',15],
+    ['Taxi tính cước 8 xu mỗi chấm vừa gieo','pip',-8],
+    ['Hội đua xe, tổng từ 8 nhận 120 xu, thấp hơn mất 40','high',[120,-40]],
+    ['Vòng quay chẵn lẻ, tổng chẵn nhận 100 xu, lẻ mất 30','even',[100,-30]],
+    ['Trúng vé đôi, gieo đôi nhận 220 xu, còn lại nhận 20','pair',[220,20]],
+    ['Cho thuê biển quảng cáo, nhận 45 xu mỗi ga','asset',['Ga',45]],
+    ['Đổi đầu máy, trả 25 xu mỗi ga','asset',['Ga',-25]],
+    ['Bán điện mặt trời, nhận 60 xu mỗi tiện ích','asset',['Tiện ích',60]],
+    ['Mở phố đi bộ, nhận 70 xu mỗi nhóm màu sở hữu đủ, chưa đủ nhóm nhận 30','sets',70],
+    ['Bán bản đồ du lịch, nhận 20 xu mỗi màu đất bạn có','colors',20],
+    ['Đoàn phim thuê phòng, nhận 80 xu mỗi khách sạn, chưa có nhận 30','hotels',80],
+    ['Môi giới thành công, mỗi đối thủ trả bạn tối đa 15 xu','each',15],
+    ['Công chiếu phim, mỗi đối thủ mua vé tối đa 20 xu','each',20],
+    ['Người nhiều xu nhất trong các đối thủ mua tranh của bạn với giá 90 xu','peer',90],
+    ['Nhà tài trợ trả nợ giúp, chuộc miễn phí 1 tài sản','redeem1']
   ],
   'Khí vận': [
     ['Lên đường về Xuất phát','to',0],
@@ -83,10 +137,55 @@ export const cards = {
     ['Bão lũ, sửa nhà','cash',-100],
     ['Vào tù ngay, không nhận thưởng','jail'],
     ['Thẻ ra tù miễn phí, giữ lại để dùng','free'],
-    ['Sinh nhật: mỗi người tặng bạn 10','each',10],
+    ['Sinh nhật: mỗi người tặng bạn tối đa 10 xu','each',10],
     ['Sửa đường: 40 mỗi nhà, 115 mỗi khách sạn','repair',[40,115]],
     ['Bảo hiểm đến hạn','cash',100],
     ['Tiền công tư vấn','cash',25],
-    ['Giải nhì cuộc thi nấu ăn','cash',10]
+    ['Giải nhì cuộc thi nấu ăn','cash',10],
+    // --- Thẻ Khí vận mở rộng ---
+    ['Lãi tiết kiệm ngân hàng (+10% tiền mặt, 30–300 xu)','taxpct',10],
+    ['Cổ tức quỹ cộng đồng (+15% tiền mặt, 30–300 xu)','taxpct',15],
+    ['Ân xá thế chấp: chuộc miễn phí 1 lô đang thế chấp','redeem1'],
+    ['Chương trình nhà ở xanh: nâng miễn phí 1 cấp nhà','upgrade'],
+    ['Tết sum vầy: mỗi người lì xì bạn tối đa 15 xu','each',15],
+    ['Tổ chức tiệc xóm: tặng mỗi người tối đa 30 xu','each',-30],
+    ['Quỹ tương trợ: gửi tặng người ít xu nhất 40 xu','peer',-40],
+    ['Hỗ trợ doanh nghiệp nhỏ: nhận 30 xu cho mỗi lô đất bạn sở hữu','perlot',30],
+    ['Phí bảo vệ môi trường: nộp 15 xu cho mỗi lô đất bạn sở hữu','perlot',-15],
+    ['Trúng vé số kiến thiết','cash',250],
+    ['Nhận thưởng nhân viên xuất sắc','cash',120],
+    ['Bán đặc sản địa phương đắt khách','cash',75],
+    ['Hoàn tiền mua sắm cuối năm','cash',40],
+    ['Đóng quỹ khuyến học địa phương','cash',-35],
+    ['Nộp phí bảo hiểm y tế gia đình','cash',-75],
+    ['Đóng góp tu sửa đường làng','cash',-60],
+    ['Sửa mái ngói mùa mưa: 20 mỗi nhà, 80 mỗi khách sạn','repair',[20,80]],
+    ['Dạo mát ghé Bãi đỗ xe thư giãn','park'],
+    ['Đi tàu thăm quê ở ga đầu tiên của bàn','first'],
+    ['Kiểm tra lại sổ sách, lùi 1 ô','back',1],
+    ['Quỹ an sinh, dưới 500 xu nhận 180 xu, còn lại nhận 30','relief',[180,30]],
+    ['Học bổng vượt khó, dưới 500 xu nhận 150 xu, còn lại nhận 40','relief',[150,40]],
+    ['Hỗ trợ lãi vay, nhận 40 xu mỗi tài sản thế chấp, không vay nhận 35','loans',40],
+    ['Gia hạn hồ sơ vay, trả 15 xu mỗi tài sản thế chấp, không vay trả 10 xu lưu hồ sơ','loans',-15],
+    ['Trợ cấp khu dân cư, nhận 55 xu mỗi nhóm màu sở hữu đủ, chưa đủ nhóm nhận 30','sets',55],
+    ['Lắp đèn đường, trả 30 xu mỗi nhóm màu sở hữu đủ, chưa đủ nhóm trả 10','sets',-30],
+    ['Ngày hội văn hóa, nhận 15 xu mỗi màu đất bạn có','colors',15],
+    ['Đo đạc địa chính, trả 10 xu mỗi màu đất bạn có','colors',-10],
+    ['Khách quốc tế đến đông, nhận 60 xu mỗi khách sạn, chưa có nhận 30','hotels',60],
+    ['Thay thang máy, trả 45 xu mỗi khách sạn, chưa có trả 10 xu khảo sát','hotels',-45],
+    ['Bù giá nước sạch, nhận 50 xu mỗi tiện ích','asset',['Tiện ích',50]],
+    ['Kiểm định đồng hồ, trả 30 xu mỗi tiện ích','asset',['Tiện ích',-30]],
+    ['Chợ Tết trước sân ga, nhận 35 xu mỗi ga','asset',['Ga',35]],
+    ['Gặt lúa thuê, nhận 10 xu mỗi chấm vừa gieo','pip',10],
+    ['Gửi quà về quê, trả 5 xu mỗi chấm vừa gieo','pip',-5],
+    ['Bốc thăm đầu năm, tổng chẵn nhận 30 xu, lẻ nhận 90','even',[30,90]],
+    ['Ngày hội song sinh, gieo đôi nhận 180 xu, còn lại nhận 30','pair',[180,30]],
+    ['Mưa thuận gió hòa, tổng từ 8 nhận 100 xu, thấp hơn nhận 25','high',[100,25]],
+    ['Mừng tân gia, mỗi đối thủ tặng bạn tối đa 20 xu','each',20],
+    ['Chia bánh trung thu, tặng mỗi đối thủ tối đa 10 xu','each',-10],
+    ['Tiếp sức đến trường, tặng đối thủ ít xu nhất 60 xu','peer',-60],
+    ['Đi chợ phiên, tiến tới lô đất kế tiếp','next','Đất'],
+    ['Được hàng xóm trông nhà, gieo thêm 1 lượt','bonus'],
+    ['Chống dột trước mùa bão, trả 10 xu mỗi nhà và 50 mỗi khách sạn','repair',[10,50]]
   ]
 }
