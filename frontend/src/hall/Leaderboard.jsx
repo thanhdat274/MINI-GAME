@@ -17,6 +17,7 @@ const games = {
   marbles: { name: 'Bắn bi', cover: 'marbles', path: 'ban-bi' },
   archery: { name: 'Bắn cung', cover: 'archery', path: 'ban-cung' },
   ludo: { name: 'Cờ cá ngựa', cover: 'ludo', path: 'ca-ngua' },
+  typhu: { name: 'Cờ tỷ phú', cover: 'typhu', path: 'co-ty-phu' },
   ship: { name: 'Bắn tàu', cover: 'ship', path: 'ban-tau' },
   'chain-vi': { name: 'Nối từ tiếng Việt', cover: 'words', path: 'noi-tu-viet' },
   'chain-en': { name: 'Nối từ tiếng Anh', cover: 'words', path: 'noi-tu' },
@@ -108,7 +109,7 @@ function Season() {
       {rows.length ? <><Podium rows={rows} value={badge}/><Rows rows={rows.slice(3)} value={badge}/></>
         : <Empty path="">Chưa có trận đấu hạng nào trong mùa này. Chơi phòng online để lên hạng!</Empty>}
     </section>
-    <p className="hall-note">Đấu hạng tính theo mọi trận online ở các trò đối kháng (Cờ caro, Cờ vua, Cờ tướng, Bắn tàu, Nối từ, UNO, Cá ngựa, Kéo co, Đuổi hình, Đặt bom, Bắn bi, Ô ăn quan, Bắn cung). Sang tháng mới, bậc hạng mùa trước sẽ tự động thưởng thêm ⭐ sao vào hồ sơ của bạn.</p>
+    <p className="hall-note">Đấu hạng tính theo mọi trận online ở các trò đối kháng (Cờ caro, Cờ vua, Cờ tướng, Bắn tàu, Nối từ, UNO, Cá ngựa, Kéo co, Đuổi hình, Đặt bom, Bắn bi, Ô ăn quan, Bắn cung, Cờ tỷ phú). Cờ tỷ phú chia điểm theo thứ hạng. Sang tháng mới, bậc hạng mùa trước sẽ tự động thưởng thêm ⭐ sao vào hồ sơ của bạn.</p>
   </>
 }
 
@@ -160,7 +161,7 @@ function Levels() {
       </section>
     </div>
     <p className="hall-note">{game === 'memory' ? `Xong một bàn Lật ảnh được ${XP.pair} kinh nghiệm cho mỗi cặp hình.`
-      : `Mỗi ván thắng được ${XP.win} kinh nghiệm, hòa ${XP.draw}, thua ${XP.loss}. Cấp độ không bị giảm.${['chess', 'xiangqi', 'mandarin', 'marbles', 'archery', 'rebus', 'tug'].includes(game) ? ` ${games[game].name} chỉ tính ván trong phòng online.` : ''}`}</p>
+      : `Mỗi ván thắng được ${XP.win} kinh nghiệm, hòa ${XP.draw}, thua ${XP.loss}. Cấp độ không bị giảm.${['chess', 'xiangqi', 'mandarin', 'marbles', 'archery', 'rebus', 'tug', 'typhu'].includes(game) ? ` ${games[game].name} chỉ tính ván trong phòng online.` : ''}`}</p>
   </>
 }
 

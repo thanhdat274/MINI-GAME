@@ -156,3 +156,26 @@ test('Dò mìn, 2048 và Nối hình có bảng điểm chung từ ván trên m�
   assert.equal(board('link').rows[0].value,1)
   assert.equal(get('levels/mines').status,200)
 })
+
+test('Cờ tỷ phú online có điểm, cấp độ và chuỗi thắng',()=>{
+  const {db,board,get} = fixture()
+  const add = db.prepare("INSERT INTO game_results VALUES('typhu',?,?,?,?,1,?)")
+  add.run('a','user:An','An',1,now)
+  add.run('a','user:Bo','Bo',-1,now)
+  add.run('b','user:An','An',1,now+1)
+  assert.deepEqual(board('typhu').rows.map(r=>[r.name,r.value,r.wins]),[['An',6,2]])
+  assert.equal(get('levels/typhu').data.length,2)
+  assert.equal(get('records').data.streak.typhu[0].value,2)
+  assert.equal(get('season').data.rows[0].rp,50)
+})
+test('Mùa giải dùng điểm hạng riêng khi có',()=>{
+  const {db,get} = fixture()
+  const add = db.prepare("INSERT INTO game_results VALUES('typhu',?,?,?,?,1,?)")
+  add.run('a','user:An','An',1,now)
+  add.run('a','user:Bo','Bo',-1,now)
+  add.run('cu','user:Bo','Bo',1,now)
+  db.prepare("INSERT INTO game_ranks VALUES('typhu','a','user:An',0),('typhu','a','user:Bo',13)").run()
+  assert.deepEqual(get('season').data.rows.map(r=>[r.name,r.rp,r.wins]),[['Bo',38,1],['An',0,1]])
+  // Sảnh và trang chủ dùng chung công thức này.
+  assert.deepEqual(db.prepare(`SELECT player,sum(${require('./plays').rpExpr}) rp FROM plays GROUP BY player ORDER BY player`).all().map(r=>r.rp),[0,38])
+})

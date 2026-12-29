@@ -12,6 +12,7 @@ module.exports = function createHandler(db) {
   const xiangqi = require('./games/xiangqi/xiangqi')(db)
   const ludo = require('./games/ludo/ludo')(db)
   const mandarin = require('./games/mandarin/mandarin')(db)
+  const typhu = require('./games/typhu/typhu')(db)
   const marbles = require('./games/marbles/marbles')(db)
   const archery = require('./games/archery/archery')(db)
   const snake = require('./games/snake/snake')(db)
@@ -35,7 +36,7 @@ module.exports = function createHandler(db) {
       const sid = req.headers.cookie?.match(/(?:^|; *)cv=([a-f0-9]+)/)?.[1]
       const { name: member, nick, avatar } = sessions.who(sid)
       let guest = req.headers.cookie?.match(/(?:^|; *)cvGuest=([a-f0-9-]{36})(?:;|$)/)?.[1]
-      if (!guest && !member && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(mandarin|marbles|archery|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|snake|rebus|bomb|prism|tug|chicken|xiangqi)\//.test(req.url))) {
+      if (!guest && !member && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(mandarin|typhu|marbles|archery|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|snake|rebus|bomb|prism|tug|chicken|xiangqi)\//.test(req.url))) {
         guest = randomUUID()
         res.setHeader('Set-Cookie','cvGuest='+guest+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
       }
@@ -43,6 +44,7 @@ module.exports = function createHandler(db) {
       if (req.method === 'GET' && req.url === '/google') return send(google.info(member))
       if (req.method === 'GET' && req.url.startsWith('/hall/')) return hall(req.url.slice(6),member,send,guest)
       const isMandarin = req.url.startsWith('/mandarin/')
+      const isTyphu = req.url.startsWith('/typhu/')
       const isMarbles = req.url.startsWith('/marbles/')
       const isArchery = req.url.startsWith('/archery/')
       const isMemory = req.url.startsWith('/memory/')
@@ -73,7 +75,7 @@ module.exports = function createHandler(db) {
         return snake('ranking',{mode:req.url.split('/').at(-1)},member,send,guest)
       if (isMemory && req.method === 'GET') return memory(req,res,send,sessions.get(sid))
       const [, shared, sharedAction] = req.url.match(/^\/(monitor|admin|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|rebus)\/([a-z]+)$/) || []
-      if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isShip || isChain || isChess || isMandarin || isMarbles || isArchery || isSnake || isBomb || isTug || isChicken || isPrism || isXiangqi || shared || ['/login', '/register', '/logoutall', '/password', '/google', '/google/link', '/google/unlink', '/logout'].includes(req.url))) return send({}, 404)
+      if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isShip || isChain || isChess || isMandarin || isTyphu || isMarbles || isArchery || isSnake || isBomb || isTug || isChicken || isPrism || isXiangqi || shared || ['/login', '/register', '/logoutall', '/password', '/google', '/google/link', '/google/unlink', '/logout'].includes(req.url))) return send({}, 404)
       if (req.url === '/logout'||req.url==='/logoutall') {
         if(req.url==='/logoutall'&&member)db.prepare('DELETE FROM sessions WHERE name=?').run(member)
         sessions.delete(sid)
@@ -107,6 +109,7 @@ module.exports = function createHandler(db) {
       if (isChess) return chess(req.url.slice(7),data,member,send,guest)
       if (isXiangqi) return xiangqi(req.url.slice(9),data,member,send,guest)
       if (isMandarin) return mandarin(req.url.slice(10),data,member,send,guest)
+      if (isTyphu) return typhu(req.url.slice(7),data,member,send,guest)
       if (isMarbles) return marbles(req.url.slice(9),data,member,send,guest)
       if (isArchery) return archery(req.url.slice(9),data,member,send,guest)
       if (isShip) return ship(req.url.slice(6),data,member,send,guest)

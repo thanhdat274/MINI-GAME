@@ -54,6 +54,7 @@ const games = new Map([
   ['/ban-ga',[React.lazy(()=>import('./games/chicken/Chicken')),'Bắn gà vũ trụ']],
   ['/ban-cung',[React.lazy(()=>import('./games/archery/Archery')),'Bắn cung']],
   ['/ran-san-moi',[Snake,'Rắn săn mồi online']],
+  ['/co-ty-phu',[React.lazy(()=>import('./games/typhu/TyPhu')),'Cờ tỷ phú']],
   ['/noi-hinh',[React.lazy(()=>import('./games/link/Link')),'Nối hình']],
   ['/do-min',[React.lazy(()=>import('./games/mines/Mines')),'Dò mìn']],
   ['/2048',[Stars,'2048']],

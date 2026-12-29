@@ -22,6 +22,7 @@ export const GAMES = {
   memory: { name: 'Lật ảnh', icon: '🃏', path: 'lat-anh' },
   caro: { name: 'Cờ caro', icon: '❌', path: 'co-caro' },
   mandarin: { name: 'Ô ăn quan', icon: '🪨', path: 'o-an-quan' },
+  typhu: { name:'Cờ tỷ phú', icon:'🏘️', path:'co-ty-phu' },
   marbles: { name: 'Bắn bi', icon: '🔮', path: 'ban-bi' },
   archery: { name: 'Bắn cung', icon: '🏹', path: 'ban-cung' },
   chain: { name: 'Nối từ', icon: '💬', path: 'noi-tu' },
@@ -109,7 +110,7 @@ export const PARTY_POINTS = { win: 3, draw: 1, bye: 1 }
 
 // Hệ thống đấu hạng & mùa giải (theo tháng giờ Việt Nam UTC+7).
 export const RANK_POINTS = { win: 25, draw: 8, loss: -10 }
-export const RANKED_GAMES = ['caro', 'chess', 'xiangqi', 'ship', 'chain', 'prism', 'ludo', 'tug', 'rebus', 'bomb', 'marbles', 'mandarin', 'archery']
+export const RANKED_GAMES = ['caro', 'chess', 'xiangqi', 'ship', 'chain', 'prism', 'ludo', 'tug', 'rebus', 'bomb', 'marbles', 'mandarin', 'archery', 'typhu']
 export const RANK_TIERS = [
   { id: 'bronze', name: 'Đồng', icon: '🥉', min: 0, stars: 1 },
   { id: 'silver', name: 'Bạc', icon: '🥈', min: 60, stars: 2 },
@@ -167,7 +168,8 @@ export const GAME_TITLES = [
   { game: 'tug', wins: 5, icon: '🪢', name: 'Lực sĩ kéo co' },
   { game: 'bomb', wins: 5, icon: '💥', name: 'Chuyên gia đặt bom' },
   { game: 'chicken', wins: 5, icon: '🐔', name: 'Phi công diệt gà' },
-  { game: 'mandarin', wins: 5, icon: '🪨', name: 'Nghệ nhân Ô ăn quan' }
+  { game: 'mandarin', wins: 5, icon: '🪨', name: 'Nghệ nhân Ô ăn quan' },
+  { game: 'typhu', wins: 5, icon: '🏘️', name: 'Trùm địa ốc' }
 ]
 export function gameTitlesOf(games = []) {
   const byGame = new Map(games.map(g => [g.game ?? g.src, Number(g.wins) || 0]))

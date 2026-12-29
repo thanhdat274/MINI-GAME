@@ -419,6 +419,30 @@ export const guides = [
     play: [['2048','Chơi ngay']]
   },
   {
+    id:'co-ty-phu',name:'Cờ tỷ phú',cover:'typhu',people:'1–10 người',
+    goal:'Mua đất, xây nhà và thu tiền thuê dọc Việt Nam. Người cuối cùng chưa phá sản là người thắng.',
+    steps:[
+      'Chọn Đấu máy, Cùng máy hoặc Online rồi chọn số người. Bàn 40, 48, 64 hoặc 80 ô ứng với 2–4, 5–6, 7–8 hoặc 9–10 người. Phòng thiếu người thì chủ phòng thêm máy.',
+      'Mỗi người có 1.500 xu, bàn lớn có 1.700, 2.000 hoặc 2.200. Gieo hai xúc xắc rồi đi theo chiều kim đồng hồ. Qua Xuất phát nhận 200 xu, bàn lớn nhận 240, 320 hoặc 400. Gieo đôi được đi tiếp, ba lần đôi liên tiếp thì vào tù.',
+      'Dừng ở đất, ga hoặc tiện ích còn trống thì được mua theo giá ghi trên ô. Không mua thì ngân hàng đấu giá cho mọi người, mỗi lần trả thêm ít nhất 10 xu. Nếu chọn Đấu giá kín thì mỗi người chỉ trả một lần, cao nhất được mua.',
+      'Chọn Xúc xắc tốc độ ở bàn 64 hoặc 80 ô thì có thêm một viên. Mặt 1, 2, 3 cộng vào số bước, mặt ⏩ đưa bạn tới lô trống gần nhất.',
+      'Dừng ở đất của người khác thì tự trả tiền thuê. Đủ nhóm màu thì đất trống thu gấp đôi và được xây nhà. Phải xây đều trong nhóm, sau 4 nhà là khách sạn. Ga thu 25, 50, 100, 200 theo số ga đang có, bàn lớn có thêm ga thì tăng tiếp 50 mỗi ga. Tiện ích thu tổng xúc xắc nhân 4, 10, 15 hoặc 20 theo số công ty. Bàn 40 ô chỉ có 32 nhà và 12 khách sạn, bàn lớn có nhiều hơn; hết thì phải chờ người khác bán lại.',
+      'Bật Tự gieo khi đến lượt để không phải bấm gieo mỗi vòng. Khi ở tù hoặc có đề nghị thương lượng thì bạn vẫn tự bấm.',
+      'Bấm vào một ô để xem bảng giá thuê, xây, bán nhà, thế chấp hoặc chuộc. Làm được cả khi chưa đến lượt, trừ lúc đấu giá.',
+      'Thế chấp nhận nửa giá đất và ngừng thu thuê, chuộc trả thêm 10%. Bán nhà nhận nửa giá xây.',
+      'Ô Cơ hội và Khí vận cho bạn rút một trong 16 thẻ, có thể được tiền, mất tiền, phải di chuyển hoặc vào tù.',
+      'Trong tù thì nộp 50 xu, dùng thẻ ra tù hoặc gieo đôi. Lần gieo thứ ba không được đôi thì phải nộp 50 xu rồi đi.',
+      'Thương lượng để mua bán, đổi đất, xu hoặc thẻ ra tù với người khác. Nhận đất đang thế chấp phải trả ngân hàng 10% khoản vay. Máy trả lời ngay, luôn giữ lại ít nhất 150 xu. Nhóm còn nhà thì phải bán hết nhà trước.',
+      'Thiếu tiền thì bán nhà, thế chấp hoặc bấm Tự xoay tiền. Không trả nổi là phá sản. Nợ người chơi thì tài sản về chủ nợ, nợ ngân hàng thì đất được đấu giá từng lô.',
+      'Bàn Nhanh · 2 người, 20 ô. Mỗi người có 700 xu và 2 vé, gieo một xúc xắc. Dùng 1 vé để đi thêm 1 ô. Về đất mình được xây tối đa 2 lần, mỗi lần 80 xu.'
+    ],
+    figure:<Grid rows={['ABC']} label="Ví dụ ba lô cùng vùng" draw={c=><>{square(c==='C'?'#fff8e4':'#ff826a')}<text x="12" y="16" textAnchor="middle" fontSize="9" fill={ink}>{c==='C'?120:c==='A'?90:110}</text></>}/>,
+    caption:'Bàn Nhanh · Hai lô đỏ giá 100 và 140 thu 90 và 110 xu mỗi lần. Lô trắng giá 120 còn trống.',
+    extras:[],tips:['Giữ khoảng 200 xu phòng khi trả thuê.','Đổi đất để đủ nhóm màu sớm rồi xây đến 3 nhà, tiền thuê tăng mạnh nhất ở mức này.'],
+    score:'Đến cùng thì người cuối cùng còn lại thắng. Chọn 16 hoặc 30 vòng thì so tổng tài sản gồm tiền mặt, giá đất và nhà, trừ khoản thế chấp. Ván online có từ hai người thật được tính vào bảng xếp hạng, thắng 5 ván mở danh hiệu Trùm địa ốc. Điểm hạng chia đều theo thứ hạng giữa người thật, từ +25 cho hạng nhất tới -10 cho hạng chót. Bỏ cuộc luôn bị -10. Ván dưới 10 vòng không được cộng, và mỗi ngày chỉ 3 ván đầu với cùng một nhóm được tính. Bàn Nhanh · Âm tiền mặt là thua ngay.',
+    play:[['co-ty-phu','Chơi ngay']]
+  },
+  {
     id: 'noi-hinh', name: 'Nối hình', cover: 'link', people: '1 người',
     goal: 'Nối hết các cặp hình giống nhau trước khi hết giờ.',
     steps: [

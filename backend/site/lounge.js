@@ -1,7 +1,7 @@
 // Sảnh chung: phòng đang chờ, trận đang diễn ra, tìm phòng theo mã và gợi ý kết bạn. Chỉ đọc, không lưu gì.
 const plays = require('./plays')
 const who = require('../core/who')
-const { GAMES, RANKED_GAMES, RANK_POINTS, rankOf, seasonOf } = require('../../frontend/src/progress.mjs')
+const { GAMES, RANKED_GAMES, rankOf, seasonOf } = require('../../frontend/src/progress.mjs')
 const SECOND = 1000, MINUTE = 60000, HOUR = 60 * MINUTE, DAY = 24 * HOUR
 const ONLINE = 50 * SECOND, WATCHING = 90 * SECOND, SHOWN = 60, SUGGESTED = 10, SEARCHED = 20
 
@@ -10,6 +10,9 @@ const stay = room => room.slots.filter(p => p && !p.left)
 // Mỗi trò: đọc trạng thái phòng thành cùng một dạng, trả về null khi phòng không nên hiện.
 // `fresh`: phòng im lặng lâu hơn mức này coi như không còn ai, [đang chờ, đang chơi].
 const readers = {
+  typhu: { fresh: [30 * SECOND, 10 * MINUTE], read: r => r.game?.phase !== 'end' && {
+    host:r.players[r.host].name, hostId:r.players[r.host].id, count:r.players.filter(p=>!p.left).length,
+    capacity:r.capacity, playing:!!r.game, locked:!r.public, people:r.players.filter(p=>!p.left&&!p.bot) } },
   prism: { fresh: [30 * SECOND, 60 * SECOND], read: r => r.format === 2 && r.players.length && {
     host: r.players[0].name, count: r.players.length, capacity: r.rules.limit,
     playing: r.phase !== 'lobby', locked: !r.public, people: r.players } },
@@ -57,7 +60,7 @@ module.exports = function lounge(db, clock = Date.now) {
   // Trang chủ hỏi liên tục và mỗi câu SQL là một lần gọi mạng khi dùng Turso, nên gộp mọi trò và RP mùa vào một câu.
   // ?1 là giờ hiện tại, ?2 là mốc còn online, ?3 là đầu mùa hiện tại, ?4 là cuối mùa hiện tại.
   const rankedIn = RANKED_GAMES.map(g => `'${g}'`).join(',')
-  const rpExpr = `CASE WHEN res=1 THEN ${RANK_POINTS.win} WHEN res=0 THEN ${RANK_POINTS.draw} ELSE ${RANK_POINTS.loss} END`
+  const { rpExpr } = plays
   const live = db.prepare([
     `SELECT 'online' AS game,NULL AS code,NULL AS state,count(*) AS updated FROM people WHERE seen>?2`,
     `SELECT 'rp',player,NULL,max(0,sum(${rpExpr})) FROM plays WHERE online AND src IN (${rankedIn}) AND finished>=?3 AND finished<?4 GROUP BY player`,

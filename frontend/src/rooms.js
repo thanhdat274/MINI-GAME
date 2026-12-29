@@ -6,6 +6,7 @@ import { DEFAULT_ROOM } from './games/ludo/online.mjs'
 import { getPlayer, post } from './site'
 
 const rooms = {
+  typhu: ['typhu', {}],
   prism: ['prism', {}],
   guess: ['wordshow', { mode: 'bomb' }],
   caro: ['caro', {}],
@@ -73,7 +74,7 @@ export async function enterRoom(game, code, quiet) {
 }
 // Tìm trận: ghép với người đang chờ, chưa có ai thì mở phòng công khai.
 export async function quickRoom(game) {
-  if (game === 'prism' || game === 'guess') {
+  if (game === 'typhu' || game === 'prism' || game === 'guess') {
     const { waiting } = await post('lounge/rooms')
     const found = waiting.find(r => r.game === game && !r.locked && !r.mine)
     if (found) return enterRoom(game, found.code)
