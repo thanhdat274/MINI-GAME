@@ -119,6 +119,20 @@ p,.row{margin:10px 0}
 #account .quality-setting{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0;font-weight:600}
 #account .quality-setting select{flex:1;min-height:44px}
 #account .quality-setting small{width:100%;font-weight:400}
+#account .feedback-settings{display:grid;gap:4px;margin:0 0 14px;padding:12px;border-radius:12px;background:#292936}
+#account .feedback-settings label{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-height:40px;margin:0}
+#account .feedback-settings input{accent-color:#ae9aff;margin:0;padding:0}
+#account .feedback-settings input[type=checkbox]{width:20px;height:20px}
+#account .feedback-settings input[type=range]{width:100%;min-width:0;height:32px}
+#account .feedback-settings span{margin-left:auto;font-variant-numeric:tabular-nums}
+html:is(.cv-light,.cv-calm) :is(.star-slide,.star-pop,.ps .ps-card,.ps-table .ps-card:disabled,.sudoku-cell.hinted,.snake-combo-badge,.rebus-picture,.rebus-pop span,.rebus-cells.shake,.tug-man,.caro-board .latest :is(path,circle),.caro-board .winning,.oaq-dan,.live .letter-tiles b,.fresh .word-bubble,dialog[open]){animation:none!important}
+html:is(.cv-light,.cv-calm) .rebus-confetti{display:none}
+html:is(.cv-light,.cv-calm) .chain .chain-entry input.shake{animation-duration:1ms!important}
+#account .feedback-settings small{color:#cccbdc;line-height:1.45}
+html:is(.cv-light,.cv-calm) :is(.urgent,.gs-hot,.gs-fire,.gs-bomb.burning span,.ludo-pulse-ring,.ludo-dice-face.shaking,.ludo-target,.smoke,.snake-zone-warn,.tc-pawns .hop i){animation:none!important}
+html:is(.cv-light,.cv-calm) .link-grid .link-hint{animation:none;outline:3px solid var(--brand);outline-offset:-3px}
+html:is(.cv-light,.cv-calm) :is(button,a,.gameCard,.entry-cover,.launchpad){transition-duration:0s!important}
+html.cv-light :is(.snake-glass,.snake-overlay,.ga-boss,.ga-end),html.cv-light dialog::backdrop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #account details summary{cursor:pointer;padding:12px 0}
 #account details form{display:grid;gap:12px}
 .special-event{margin:18px 0;background:var(--surface-soft)}

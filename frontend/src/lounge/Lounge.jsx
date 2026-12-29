@@ -1,10 +1,24 @@
 import { goTo } from '../navigation.js'
+import { pollVisible } from '../later.js'
 import React, { useEffect, useRef, useState } from 'react'
 import { GAMES } from '../progress.mjs'
 import { ROOM_GAMES, enterRoom, quickRoom, seatOf, watchRoom } from '../rooms'
 import { errorText, post } from '../site'
 import GameIcon from './icons'
 import './lounge.css'
+
+function invitation(text) {
+  const raw=text.trim()
+  if (/^(?:[0-9a-z]{6}|\d{8})$/i.test(raw)) return {code:raw.toUpperCase()}
+  try {
+    const url=new URL(raw,location.origin)
+    if (!['http:','https:'].includes(url.protocol)) return
+    const path=url.pathname.slice(1).replace(/-[23]d$/,'')
+    const game=path==='dem-hoi'?'party':ROOM_GAMES.find(id=>GAMES[id].path===path)
+    const code=(url.searchParams.get('phong')||url.searchParams.get('room')||'').toUpperCase()
+    if (game && /^(?:[0-9A-Z]{6}|\d{8})$/.test(code)) return {game,code,id:game==='typhu'?url.searchParams.get('id'):null}
+  } catch { return }
+}
 
 // Sảnh ở trang chủ: tìm trận, vào bằng mã, phòng chờ và trận đang diễn ra.
 export default function Lounge({ player }) {
@@ -19,19 +33,10 @@ export default function Lounge({ player }) {
   const [offline, setOffline] = useState('')
   const running = useRef(false)
   useEffect(() => {
-    let active = true, timer
-    const load = async () => {
-      if (!document.hidden) {
-        try {
-          const next = await post('lounge/rooms')
-          if (active) { setData(next); setOffline('') }
-        } catch (err) { if (active) setOffline(errorText(err)) }
-      }
-      if (active) timer = setTimeout(load, matchMedia('(max-width: 760px)').matches && !running.current ? 10000 : 5000)
-    }
-    load()
-    return () => { active = false; clearTimeout(timer) }
-  }, [])
+    setData(null)
+    return pollVisible(()=>post('lounge/rooms'),next=>{setData(next);setOffline('')},
+      matchMedia('(max-width: 760px)').matches ? 10000 : 5000,err=>setOffline(errorText(err)))
+  }, [player.type,player.name])
   async function run(task) {
     if (running.current) return
     running.current = true
@@ -48,10 +53,11 @@ export default function Lounge({ player }) {
     }
     return quickRoom(game)
   }
-  const enterCode = () => run(async () => {
-    const found = await post('lounge/code', { code })
+  const invite=invitation(code)
+  const enterCode = () => invite && run(async () => {
+    const found = await post('lounge/code', {game:invite.game,code:invite.code})
     if (found.game === 'party') goTo('/dem-hoi?phong=' + found.code)
-    else await enterRoom(found.game, found.code)
+    else await enterRoom(found.game, found.code, false, invite.id)
   })
   const rooms = (data?.[tab] || []).filter(r => !only || r.game === only)
   const tabs = [['waiting', 'Phòng chờ'], ['playing', 'Đang diễn ra']]
@@ -80,9 +86,9 @@ export default function Lounge({ player }) {
       </div>
       <form className="lounge-code" onSubmit={e => { e.preventDefault(); enterCode() }}>
         <label htmlFor="lounge-code">Có mã phòng?</label>
-        <input id="lounge-code" autoComplete="off" placeholder="6 ký tự hoặc 8 số" value={code} onChange={e => setCode(e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 8))}/>
-        <button disabled={busy || !/^(?:[0-9A-Z]{6}|\d{8})$/.test(code)}>Vào phòng</button>
-        <small>Đoán từ dùng 8 số. Các trò khác và Đêm hội dùng 6 ký tự.</small>
+        <input id="lounge-code" autoComplete="off" maxLength={1024} placeholder="Mã hoặc link mời" value={code} onChange={e => {setCode(e.target.value);setError('')}}/>
+        <button disabled={busy || !invite}>Vào phòng</button>
+        <small>{invite?.game ? (GAMES[invite.game]?.name || 'Đêm hội')+' · '+invite.code : 'Dán link mời hoặc nhập mã 6 ký tự. Đoán từ dùng 8 số.'}</small>
       </form>
     </div>
     {error && <p role="alert">{error}</p>}
@@ -93,6 +99,7 @@ export default function Lounge({ player }) {
         <select aria-label="Lọc theo trò" value={only} onChange={e => setOnly(e.target.value)}><option value="">Tất cả trò</option>
           {ROOM_GAMES.map(id => <option key={id} value={id}>{GAMES[id].name}</option>)}</select>
       </div>
+      {offline && rooms.length>0 && <p role="status">Đang kết nối lại. Danh sách phòng có thể đã thay đổi.</p>}
       {rooms.length > 0 ? <ul>{rooms.map((room, i) => <li key={room.code ? room.game + room.code : 'kin' + i} className={room.locked ? 'locked' : ''}>
         <GameIcon game={room.game}/>
         <div><strong>{GAMES[room.game].name}</strong><small>{room.locked ? 'Cần mã để vào' : (room.hostTier ? room.hostTier.icon + ' ' : '') + room.host}</small></div>

@@ -1,0 +1,149 @@
+/* Trang chọn chế độ và thanh điều hướng trên điện thoại. */
+@media (max-width: 740px), (orientation: landscape) and (max-height: 540px) {
+  #root:has(> main) > header:has(+ .back, + .game-entry) nav {height:56px}
+  #root > .back {margin:8px auto; gap:6px; width:min(96%,920px)}
+  #root .game-entry {width:min(95%,720px); padding:12px; gap:12px; margin:10px auto 24px}
+  .game-entry .entry-info {min-width:0; overflow-wrap:anywhere}
+  .game-entry .entry-info h1 {font-size:clamp(23px,5vw,30px); margin:5px 0}
+  .game-entry .entry-info p {font-size:14px; line-height:1.35; margin-bottom:10px}
+  .game-entry .entry-choices {margin-bottom:12px}
+  .game-entry .entry-choices > div {gap:6px}
+  .game-entry .entry-choices button {padding:6px 4px; font-size:14px; min-height:44px}
+  .game-entry .entry-info > button.primary {margin-top:8px}
+  #root > main :is(input[type=text],input:not([type]),textarea) {font-size:16px}
+  #root > main dialog:not(.side) {max-height:94dvh; max-width:96vw; overflow-y:auto}
+  #root > main:not(.game-entry) {scroll-margin-block:8px}
+}
+@media (orientation:portrait) and (max-width:740px) {
+  #root .game-entry {grid-template-columns:minmax(0,1fr); max-width:500px; text-align:center}
+  .game-entry.with-choices .entry-cover {width:clamp(100px,32vw,150px); margin:auto}
+  #root > main:is(.memory,.sudoku,.marbles,.caro,.guess,.rebus,.oaq,.ludo-page,.chess-page,.xq-page,.archery,.chain) {
+    width:96%; margin-top:10px
+  }
+  #root > .memory section {margin-top:8px}
+  #root > .memory .memory-stats {margin:10px 0}
+  #root > .sudoku .sudoku-panel {margin-top:8px; padding:8px}
+  .sudoku-panel :is(.sudoku-tools,.sudoku-numpad) {margin-top:8px}
+  #root .star-game .star-play {width:min(100%,max(230px,100dvh - 245px))}
+  #root .ship-placing {gap:8px}
+  #root main.ps-live {gap:8px; padding:8px}
+  #root .ps-live .ps-table {padding:8px; gap:6px}
+  #root .ps-live .ps-turn {padding:6px}
+  #root .ps-live .ps-dock {padding:6px; gap:4px}
+  #root .ship-area {width:min(100%,max(270px,100dvh - 250px))}
+  #root .chain .word-feed {min-height:145px; max-height:38dvh}
+  #root .ac-view {height:clamp(265px,54dvh,520px)}
+  #root .tc-view-wrap .tc-canvas {height:clamp(235px,100dvh - 335px,105vw)}
+}
+@media (orientation:portrait) and (max-width:375px) {
+  #root .star-game > section {grid-template-columns:minmax(0,1fr)}
+  #root .star-game > section .star-actions {grid-row:auto; grid-column:1}
+  #root .star-game .star-power {justify-content:center}
+  #root .star-game > section small {grid-row:auto}
+  #root .xpMenu button {padding-inline:3px; font-size:13px}
+}
+
+/* Dành chiều cao cho sân chơi, đưa bảng phụ sang bên khi đủ rộng. */
+@media (orientation:landscape) and (max-height:540px) and (min-width:480px) {
+  #root .game-entry {grid-template-columns:minmax(112px,26%) minmax(0,1fr); align-items:start; max-width:920px; text-align:left}
+  #root .game-entry .entry-cover {grid-area:1/1; position:sticky; top:12px; width:100%; margin:0}
+  #root .game-entry .entry-info {display:contents}
+  #root .game-entry .entry-settings {grid-area:1/2; min-width:0}
+  #root .game-entry .entry-info > button.primary {
+    grid-area:1/1; align-self:start; position:sticky; top:min(158px,calc(15vw + 24px));
+    margin-top:calc(60% + 14px); min-height:44px; padding:8px 4px; font-size:14px
+  }
+  #root .game-entry .entry-choices > div[role=group] {grid-template-columns:repeat(min(4,var(--columns)),minmax(0,1fr))}
+  #root > main:is(.caro,.ludo-page,.chess-page,.xq-page,.link-game,.memory,.sudoku,.star-game,.marbles,.archery,.oaq,.chain,.rebus,.guess,.snake-page) {
+    width:96%; max-width:940px; margin:8px auto 24px
+  }
+  #root .snake-arena-shell:not(.is-fullscreen) {height:calc(100dvh - 12px); min-height:0}
+  #root .ac-view {height:calc(100dvh - 20px)}
+  #root .mb-stage {width:min(100%,(100dvh - 26px)*4/3); margin:auto}
+  #root .oaq-table {max-width:min(100%,135dvh); margin:auto}
+  #root .oaq-board {aspect-ratio:7.5/2.8}
+  #root .ship-placing {width:min(100%,760px); grid-template-columns:minmax(0, min(60%,100dvh - 16px)) minmax(0,1fr); align-items:center; gap:10px}
+  #root .ship-placing .ship-area {width:100%; grid-area:1/1/4/2}
+  .ship-placing .ship-actions {flex-wrap:wrap; justify-content:center}
+  #root .tc-game {gap:8px; align-items:start}
+  #root .tc-game .tc-act {position:static; padding:6px}
+  #root .tc-game .tc-player {flex-basis:110px; padding:4px}
+  #root .tc-game .tc-bar {flex-wrap:wrap}
+  #root .ludo-layout, #root .chess-layout {
+    grid-template-columns:minmax(0,min(58%,100dvh - 14px)) minmax(0,1fr); gap:12px
+  }
+  #root .ludo-layout > *, #root .chess-layout > * {min-width:0}
+  #root .xq-notice {position:static}
+  #root .xq-layout {display:grid; grid-template:"stage notice" auto "stage panel" 1fr / minmax(0,min(56%,82dvh)) minmax(0,1fr); gap:8px 12px}
+  #root .caro:has(.caro-frame) {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,min(59%,100dvh - 12px)); gap:10px; align-items:start}
+  #root .caro .caro-frame {grid-area:1/2/3/3; padding:5px; min-width:0; width:100%}
+  #root .caro .caro-heading {align-self:start}
+  #root .caro h1 {font-size:26px}
+  #root .caro .players {grid-template-columns:minmax(0,1fr)}
+  #root .link-game, #root .star-game, #root .memory {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,min(57%,100dvh - 18px)); gap:12px; align-items:start
+  }
+  #root .link-game .link-board {width:100%; min-width:0}
+  #root .memory section {width:100%; margin:0; padding:9px}
+  #root .memory .memory-stats {margin:8px 0}
+  #root .star-game .star-play {margin:0 auto; width:min(100%,(100dvh - 76px)*var(--cols)/var(--rows)); align-self:start}
+  #root .star-play .star-actions {gap:5px; margin-top:9px}
+  #root .star-play .star-actions button {padding:7px 3px}
+  #root .star-play small {font-size:12px; letter-spacing:0}
+  #root .star-game section .star-actions {flex-wrap:wrap}
+  #root .star-game section .star-actions button {padding:8px 4px}
+  #root main.xpMine.cols9 {
+    width:min(96%,100dvh + 230px); display:grid; align-items:start;
+    grid-template-columns:minmax(0,1fr) minmax(0,calc(100dvh - 20px)); gap:4px
+  }
+  #root .xpMine.cols9 .xpPanel {display:contents}
+  #root .xpMine.cols9 .xpScroll {grid-area:1/2/6/3; width:100%}
+  #root .xpMine.cols9 .xpMenu {justify-content:center}
+  #root .xpMine.cols9 .xpMenu button {padding-inline:4px; font-size:14px}
+  #root .xpMine.cols9 .xpScore > svg {width:60px}
+  #root .xpMine.cols9 .xpFoot {padding:4px}
+  #root .xpMine.cols9 .xpScore {margin-bottom:4px; padding:2px}
+  #root .sudoku {display:flex; flex-direction:column; gap:14px}
+  #root .sudoku > aside {flex:auto; width:100%; order:2}
+  #root .sudoku-panel {
+    flex:auto; width:100%; display:grid; gap:8px; margin:0; padding:7px;
+    grid-template-columns:minmax(0,min(55%,100dvh - 32px)) minmax(0,1fr);
+    align-items:center
+  }
+  #root .sudoku-board-wrap {grid-area:1/1/6/2}
+  #root .sudoku-panel > :not(.sudoku-board-wrap) {grid-column:2; margin:0; min-width:0}
+  #root .sudoku-tools {gap:3px}
+  #root .sudoku-tools button {padding:5px 1px; font-size:11px}
+  #root .sudoku-numpad {grid-template-columns:repeat(auto-fit,minmax(42px,1fr)); gap:4px}
+  #root .sudoku-numpad button {padding:4px 1px; min-height:42px}
+  #root .chain .word-feed {min-height:120px; max-height:42dvh; padding:8px}
+  #root .chain .word-seats, #root .chain .chain-entry {padding:7px}
+  #root .rebus-picture {min-height:88px; padding:6px}
+  #root .rebus-picture li span:not(.sign,.unknown) {min-width:52px; height:56px; font-size:48px}
+  #root .guess-round {padding:10px}
+  #root .guess-picture {font-size:64px}
+  #root .guess-round > .guess-row {margin:6px 0 10px}
+  #root .guess-round > .guess-row .guess-tile {max-width:48px}
+  #root .guess-chips button {width:46px; height:46px; font-size:26px}
+  #root .bomb.bomb-match {--pad:clamp(100px,32dvh,150px)}
+  #root .bomb-match .bomb-bar {gap:4px}
+  #root .bomb-match .bomb-bar button {height:35px; padding:0 6px; font-size:13px}
+  #root .ship-boards {flex-direction:row; align-items:start; gap:8px; width:min(100%,180dvh)}
+  #root .ship-boards figure {flex:1 1 0; padding:6px}
+  #root .tc-game {grid-template-columns:minmax(0,min(58%,100dvh - 14px)) minmax(0,1fr)}
+  #root .tc-game .tc-stage {display:contents}
+  #root .tc-game .tc-view-wrap {grid-area:1/1/5/2}
+  #root .tc-view-wrap .tc-canvas {height:calc(100dvh - 110px)}
+  #root .tc-world .tc-news {font-size:12px; gap:4px}
+  #root .tc-game .tc-list {grid-area:1/2; min-width:0}
+  #root .tc-game .tc-bar {grid-area:3/2}
+  #root .tc-game .tc-act {grid-area:2/2}
+  #root .tc-game .tc-side {grid-area:4/2}
+  #root .rebus-climb {grid-template-columns:minmax(0,1fr)}
+  #root .rebus-stage:has(.rebus-board) {display:grid; grid-template-columns:minmax(0,35%) minmax(0,1fr); gap:6px 12px}
+  #root .rebus-stage .rebus-board {grid-area:1/2/5/3; min-width:0}
+  #root .rebus-stage .rebus-helps, #root .rebus-stage .rebus-note {grid-column:1/-1}
+  #root .rebus-stage .rebus-tiles button {min-width:36px; height:40px; padding:0 6px}
+  #root .rebus-stage .rebus-cells button {min-width:30px; height:38px; padding:0 4px}
+  #root .rebus-stage .rebus-type {flex-wrap:wrap}
+}

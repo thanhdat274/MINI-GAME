@@ -70,3 +70,59 @@ test('Sự kiện chỉ tính trò khác nhau, đổi chủ đề và không c�
   assert.notEqual(next.title,title)
   assert.deepEqual(next.played,[])
 })
+
+test('22 trò thuộc đúng một nhóm và có ba mốc thưởng riêng, kể cả lịch sử đã chơi',()=>{
+  const {GAME_GROUPS,GAME_IDS}=require('../../frontend/src/progress.mjs')
+  const ids=Object.values(GAME_GROUPS).flat()
+  assert.equal(ids.length,22)
+  assert.deepEqual(new Set(ids),new Set(GAME_IDS))
+  const tasks=Array.from({length:9},(_,i)=>missionsOf(i)).flat()
+  for(const [key,games] of Object.entries(GAME_GROUPS)){
+    const task=tasks.find(t=>t.key===key)
+    for(const src of games)assert.equal(task.value([{src}]),1,src)
+  }
+  const {plays,add,stars,db}=fixture()
+  for(const [i,src] of ids.entries()){
+    for(let n=0;n<10;n++)add(src,start+n*day)
+    if(i===20)assert.equal(plays.achievements('a',start+10*day).find(b=>b.id==='collection_22').done,false)
+  }
+  const badges=plays.achievements('a',start+10*day)
+  assert.equal(badges.find(b=>b.id==='collection_22').done,true)
+  for(const src of ids){
+    const game=badges.filter(b=>b.game===src)
+    assert.equal(game.length,3)
+    assert.ok(game.every(b=>b.done && b.value===b.goal))
+  }
+  assert.equal(db.prepare("SELECT count(*) n FROM site_stars WHERE mission GLOB 'ach:game_*'").get().n,88)
+  const before=stars('a')
+  plays.achievements('a',start+11*day)
+  assert.equal(stars('a'),before)
+  assert.ok(plays.achievements('b',start+11*day).every(b=>!b.done))
+})
+
+test('Nhiệm vụ chơi lại tính ngày Việt Nam, không buộc liên tiếp, không nhân đôi theo số trò',()=>{
+  const {at,add,db,plays}=fixture()
+  const count=()=>db.prepare("SELECT count(*) n FROM site_stars WHERE mission LIKE 'return:%'").get().n
+  add('daily',start)
+  assert.equal(at(start).comeback.value,0)
+  for(let n=0;n<3;n++)add('typhu',start+day-1,-1)
+  assert.equal(at(start+day-1).comeback.value,1)
+  add('chicken',start+day)
+  const task=at(start+day).comeback
+  assert.equal(task.game,'typhu')
+  assert.equal(task.playedToday,false)
+  assert.equal(count(),0)
+  add('typhu',start+3*day,-1)
+  add('chicken',start+3*day)
+  assert.equal(at(start+3*day).comeback.done,true)
+  assert.equal(count(),2)
+  const badges=()=>plays.achievements('a',start+7*day).filter(b=>b.game==='typhu')
+  assert.deepEqual(badges().map(b=>b.value),[3,2,0])
+  add('typhu',start+6*day)
+  assert.deepEqual(badges().map(b=>b.value),[3,3,1])
+  assert.equal(at(start+7*day).comeback.value,0)
+  add('typhu',start+7*day)
+  add('typhu',start+8*day)
+  assert.equal(at(start+14*day).comeback.done,false)
+  assert.equal(count(),4)
+})

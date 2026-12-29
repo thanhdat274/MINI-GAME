@@ -72,6 +72,7 @@ export function Board({ id, board, open = [], gone = [], misses, disabled, waiti
       <input type="text" aria-label="Gõ đáp án" placeholder={waiting ? 'Chờ câu tiếp theo…' : 'Hoặc gõ, không cần dấu'} maxLength="80" autoComplete="off" autoCapitalize="off" autoCorrect="off"
         spellCheck={false} enterKeyHint="send" value={text} onChange={e => setText(e.target.value)}/>
       <button disabled={off || !text.trim()} onMouseDown={keep}>Trả lời</button>
+      <button type="button" disabled={off || !Object.keys(placed).length} onMouseDown={keep} onClick={()=>drop(Math.max(...Object.keys(placed).map(Number)))} aria-label="Bỏ ô đã ghép ngoài cùng bên phải">⌫</button>
       <button type="button" disabled={off || !Object.keys(placed).length} onMouseDown={keep} onClick={() => setPicks({})}>Xóa ô</button>
     </form>
   </div>

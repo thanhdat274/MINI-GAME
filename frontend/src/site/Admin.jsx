@@ -1,7 +1,7 @@
 import {Moderation} from './Moderation'
 import React,{useEffect,useState} from 'react'
 import {post,errorText} from '../site'
-import {GAMES,RANKED_GAMES} from '../progress.mjs'
+import {GAMES,GAME_IDS,RANKED_GAMES} from '../progress.mjs'
 import './admin.css'
 
 const vn=ms=>new Date(ms+7*3600000).toISOString().slice(0,16)
@@ -63,7 +63,37 @@ export default function Admin(){
             <tbody>{data.games.map(g=><tr key={g.src}><td>{GAMES[g.src]?.name||g.src}</td><td>{g.players}</td><td>{g.games}</td><td>{g.online}</td></tr>)}</tbody></table>}
         </section>
       </div>
+      {data.retention && <Retention data={data}/>}
       <Moderation data={data} run={run} busy={busy} date={date}/>
     </>}
   </main>
+}
+
+function Retention({data}) {
+  const [metric,setMetric]=useState('players')
+  const rows=new Map(data.retention.map(row=>[row.src,row]))
+  const score=id=>{
+    const r=rows.get(id)
+    return !r ? -1 : metric==='players' ? r.players : r[metric]/r.players
+  }
+  const format=t=>new Date(t).toLocaleDateString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})
+  return <section className="site-card retention">
+    <h2>Người chơi quay lại</h2>
+    <p>Tính từ ngày đầu mỗi người hoàn thành ván trong khoảng {format(data.baseline)} – {format(data.baseline+6*86400000)} theo giờ Việt Nam, gồm cả khách và người chơi cũ.</p>
+    <p>Mỗi tỷ lệ tính trên số người của từng trò. Ván thứ hai tính trong cùng ngày. Hai mốc sau tính đúng ngày thứ 1 và thứ 7 sau đó, trong cùng trò.</p>
+    <label>Xếp theo <select value={metric} onChange={e=>setMetric(e.target.value)}>
+      <option value="players">Số người</option><option value="replay">Ván thứ hai</option>
+      <option value="tomorrow">Sau 1 ngày</option><option value="week">Sau 7 ngày</option>
+    </select></label>
+    <ul>{[...GAME_IDS].sort((a,b)=>score(b)-score(a)).map(id=>{
+      const row=rows.get(id)
+      return <li key={id}><b>{GAMES[id].icon} {GAMES[id].name}</b>
+        {!row ? <small>Chưa có dữ liệu</small> : <>
+          <small>{row.players} người</small>
+          <div>{[['replay','Ván thứ hai'],['tomorrow','Sau 1 ngày'],['week','Sau 7 ngày']].map(([key,label])=>
+            <span key={key}>{label}<strong>{Math.round(row[key]*100/row.players)}%</strong>
+              <progress value={row[key]} max={row.players} aria-label={label}/> {row[key]}/{row.players}</span>)}</div>
+        </>}</li>
+    })}</ul>
+  </section>
 }

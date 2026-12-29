@@ -7,7 +7,7 @@ import Invite from '../ship/Invite'
 import { Arena, PullButton, teams, tones, track, useFit, words } from './parts'
 import { beatAt, levels } from './rules.mjs'
 import { TEAM, WAIT, fill, hitName, replay, streakOf, tap } from './online.mjs'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 
 export const inviteCode = () => (location.pathname+location.search).match(/^\/keo-co\?phong=(\d{6})$/)?.[1]
 export const hasSeat = () => Boolean(seatOf('tug'))
@@ -118,20 +118,23 @@ function Room({ seat, sound, gone, leave }) {
 
   // Hỏi máy chủ đều đặn, xong lần này mới tới lần sau.
   useEffect(() => {
+    let failures = 0
     let timer, stopped = false
     async function loop() {
       const r = live.current
       if (r?.phase === 'play' && playing(r)) mine.current.hits = fill(mine.current.hits, performance.now() - origin.current)
       try {
         await call('sync', mine.current)
+        failures = 0
         if (stopped) return
         setTrouble(false)
       } catch (err) {
         if (stopped) return
         if ([403, 404].includes(err.status)) return gone(err.message)
+        failures++
         setTrouble(true)
       }
-      timer = later(loop, live.current?.phase === 'play' ? 700 : 1500)
+      timer = later(loop, retryDelay(live.current?.phase === 'play' ? 700 : 1500, failures))
     }
     loop()
     return () => { stopped = true; timer?.() }

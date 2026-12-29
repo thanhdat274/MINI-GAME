@@ -19,7 +19,7 @@ export default function Rebus({ player }) {
   const [started, setStarted] = useState(mode === 'room')
   const [level, setLevel] = useState(null)
   const playing = useRef(false) // Lượt tính giờ đang dở thì hỏi trước khi bỏ.
-  const sound = useSounds()
+  const sound = useSounds('rebus')
 
   function enter() {
     if (mode === 'daily') goTo('/thu-thach/rebus')

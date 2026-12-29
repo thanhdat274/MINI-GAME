@@ -30,6 +30,7 @@ import { setPlayer } from './site'
 import './site/site.css'
 import './site/events.css'
 import './sidebar.css'
+import {useGameViewport} from './useGameViewport'
 
 const Admin=React.lazy(()=>import('./site/Admin'))
 const Arena = React.lazy(()=>import('./site/Arena'))
@@ -101,6 +102,7 @@ function App() {
   const [, section, page] = route.split('?')[0].split('/')
   const [Page, pageTitle] = pages.get(section) || []
   const [Game, title] = games.get(route.split('?')[0]) || [null,pageTitle || (section === 'the-loai' && categories.find(c => c.id === page)?.name) || 'Kho game']
+  useGameViewport(Game)
   useEffect(() => {
     function navigate() {
       setRoute(currentRoute())
@@ -138,7 +140,12 @@ function App() {
   }, [me, Game])
   // Đăng nhập xong thì đọc thêm tên hiển thị.
   const change = name => name ? accountInfo().then(setMe, () => setMe({ name })) : setMe({})
-  useEffect(() => { if (me) syncResults() }, [me])
+  useEffect(() => {
+    if (!me) return
+    syncResults()
+    window.addEventListener('online',syncResults)
+    return ()=>window.removeEventListener('online',syncResults)
+  }, [me])
   useEffect(() => {
     if (me && Game) remember({type:member?'user':'guest',name:member || guestName}, section==='noi-tu-viet'?'noi-tu':section)
   }, [me,Game,member,section])

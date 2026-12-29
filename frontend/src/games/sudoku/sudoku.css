@@ -620,3 +620,5 @@
 .sudoku-daily-tools button {
   min-height: 44px;
 }
+.sudoku-numpad button.possible-digit{background:var(--accent);color:var(--accent-ink);border-style:solid}
+.sudoku-numpad .possible-digit .num-left{color:inherit}

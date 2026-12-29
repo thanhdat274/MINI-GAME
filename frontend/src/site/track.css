@@ -1,0 +1,30 @@
+.pf .return-quest,.pf .badge-scope,.home .next-reward{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pf .return-quest,.home .next-reward{padding:14px 18px;border:2px solid var(--border);border-radius:16px;background:var(--surface-soft);color:var(--ink)}
+.pf .return-quest{margin-bottom:18px}
+.pf .return-quest.complete,.home .next-reward{background:var(--mint)}
+.pf .return-quest>i{font-size:29px;font-style:normal}
+.pf .return-quest>div,.home .next-reward span{flex:1 1 210px;min-width:0}
+.pf .return-quest p{margin:4px 0 8px;font-size:14px}
+.pf .return-quest>div>div{display:flex;align-items:center;gap:12px;font-weight:700;font-size:14px}
+.pf .return-quest progress{flex:1;min-width:0;max-width:240px;accent-color:#6940cf}
+.pf :is(.return-quest,.badge-scope) a{padding:12px 14px;font-size:15px;background:var(--accent);color:var(--accent-ink);border:2px solid var(--border);border-radius:12px;font-weight:bold}
+.pf .badge-scope select{flex:1 1 230px;min-width:0;max-width:100%;padding:10px;border:2px solid var(--border);border-radius:12px;color:var(--ink);background:var(--surface);font:inherit;min-height:44px}
+.pf .pf-badges strong{flex-wrap:wrap}
+.pf .reward-wallet>div:first-child{flex-wrap:wrap;gap:6px}
+.pf .reward-wallet>div:first-child small{display:block}
+@media(max-width:480px){
+  .pf .return-quest{gap:8px;padding:12px}
+  .pf .return-quest>i{display:none}
+  .pf :is(.return-quest,.badge-scope) a{width:100%;text-align:center}
+}
+.home .home-rewards .next-reward{grid-column:1/-1;gap:8px 16px}
+.home .next-reward span{color:var(--ink);font-size:14px}
+.home .next-reward strong{margin-left:auto;white-space:nowrap}
+@media(max-width:540px){.home .next-reward span{flex-basis:100%;order:2}}
+.pf-recent a{color:inherit;display:inline-flex;align-items:center;min-height:44px}
+.pf-replay,.pf-form>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pf-replay{justify-content:space-between;padding:12px;background:var(--surface-soft);border-radius:14px;font-size:14px}
+.pf-replay a{background:var(--mint);color:var(--ink);padding:12px 16px;border-radius:12px;font-weight:bold}
+.pf-form>div{margin:6px 0}
+.pf-form b{border:1px solid currentColor;border-radius:8px;padding:3px 5px}
+.pf-form .win{background:var(--mint)}

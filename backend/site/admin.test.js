@@ -114,3 +114,25 @@ test('Thưởng mùa chỉ tính thắng có đối thủ và không cộng hai 
   assert.equal(next.season.progress,0)
   assert.equal(new Date(next.season.start+25200000).getUTCHours(),0)
 })
+test('Tỷ lệ quay lại dùng cùng trò, đúng ngày và loại ngày chưa đủ thời gian theo dõi',async t=>{
+  const {db,join}=await setup(t)
+  const manager=await join('Quản trị')
+  db.prepare('INSERT INTO admins VALUES(?)').run('Quản trị')
+  const {GAME_IDS,dayStart}=require('../../frontend/src/progress.mjs')
+  const day=86400000,start=dayStart(Date.now())-14*day
+  const add=db.prepare('INSERT INTO game_results VALUES(?,?,?,?,1,0,?)')
+  for(const src of GAME_IDS){
+    for(const d of [0,1,7])add.run(src,'a'+d,'a','A',start+d*day)
+    add.run(src,'second','a','A',start+day-1)
+    add.run(src,'b','b','B',start+6*day)
+    add.run(src,'late','c','C',start+7*day)
+    add.run(src,'today','b','B',start+14*day)
+  }
+  add.run('stars','last','b','B',start+14*day-1)
+  const result=await manager('/admin/stats')
+  assert.equal(result.baseline,start)
+  assert.equal(result.retention.length,GAME_IDS.length)
+  for(const row of result.retention){
+    assert.deepEqual(row,{src:row.src,players:2,replay:1,tomorrow:1,week:row.src==='stars'?2:1})
+  }
+})

@@ -40,7 +40,8 @@ function build(db) {
     r AS (SELECT player,xp,rank() OVER (ORDER BY xp DESC) AS position FROM w)
     SELECT * FROM r WHERE position<=5 OR player=? ORDER BY position,player LIMIT 12`)
   const today = db.prepare('SELECT src,res,online FROM plays WHERE player=? AND finished>=?')
-  const summaryRows = db.prepare(`SELECT src,count(*) AS games,sum(res=1) AS wins,sum(online) AS online,sum(${xpOf}) AS xp FROM plays WHERE player=? GROUP BY src`)
+  const summaryRows = db.prepare(`SELECT src,count(*) AS games,count(DISTINCT (finished+25200000)/86400000) AS days,sum(res=1) AS wins,sum(online) AS online,sum(${xpOf}) AS xp FROM plays WHERE player=? GROUP BY src`)
+  const grantBadges = db.prepare("INSERT OR IGNORE INTO site_stars(player,day,mission) SELECT ?,0,value FROM json_each(?)")
   const achDone = db.prepare('SELECT mission FROM site_stars WHERE player=? AND day=0')
   const rankedIn = RANKED_GAMES.map(g => `'${g}'`).join(',')
   const seasonPlayer = db.prepare(`SELECT src,finished>=?2 AS cur,count(*) AS games,sum(res=1) AS wins,sum(res=-1) AS losses,sum(${rpExpr}) AS rp
@@ -110,16 +111,19 @@ function build(db) {
       best = Math.max(best, run)
       previous = day
     }
-    const list = achievementsOf({ games, winningGames, onlineGames, masters, wins, online, distinct, maxLevel, streak: best, friends, dailyCount })
+    const byGame = new Map(rows.map(r=>[r.src ?? r.game,r]))
+    const pending = []
+    const list = achievementsOf({ byGame, games, winningGames, onlineGames, masters, wins, online, distinct, maxLevel, streak: best, friends, dailyCount })
     const got = new Set(achDone.all(player).map(r => r.mission))
     for (const a of list) {
       if (got.has('ach:' + a.id + ':1')) { a.done = true; a.value = a.goal }
       if (!a.done) continue
       for (let n = 1; n <= a.stars; n++) {
         const key = `ach:${a.id}:${n}`
-        if (!got.has(key)) streakStar.run(player, 0, key)
+        if (!got.has(key)) pending.push(key)
       }
     }
+    if (pending.length) grantBadges.run(player,JSON.stringify(pending))
     return list
   }
   return {

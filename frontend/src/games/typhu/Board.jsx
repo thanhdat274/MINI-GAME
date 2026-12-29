@@ -1,3 +1,4 @@
+import {calmMode} from '../../feedback.mjs'
 import React,{memo,useCallback,useEffect,useMemo,useRef,useState} from 'react'
 import {read,save} from '../../storage'
 import Deals from './Deals'
@@ -26,7 +27,7 @@ function useWalk(players,size,rolls,{first,step}){
   const [shown,set]=useState(()=>players.map(p=>p.pos)),seen=useRef(rolls)
   useEffect(()=>{
     if(players.every((p,i)=>p.pos===shown[i]))return
-    const still=matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden
+    const still=calmMode()||document.hidden
     const timer=setTimeout(()=>{
       seen.current=rolls
       set(old=>old.map((v,i)=>{

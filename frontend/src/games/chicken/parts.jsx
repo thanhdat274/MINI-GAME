@@ -1,3 +1,5 @@
+import {pixelRatio} from '../../pixels.mjs'
+import {lightMode} from '../../quality'
 import React, { useEffect, useRef, useState } from 'react'
 import { feel } from '../../feel'
 import { ALL_WAVES, H, LEGS, LEVELS, MAX_POWER, MODES, W, WEAPONS, bossesOf, isOver, timesOf, waveTitle } from './rules.mjs'
@@ -134,7 +136,7 @@ export function Stage({ frame, controls, sound, children }) {
     let id, last = 0
     const fit = () => {
       const { clientWidth: w, clientHeight: h } = stage.current || {}
-      if (w && h) view.resize(w, h, Math.min(2, devicePixelRatio || 1))
+      if (w && h) view.resize(w, h, pixelRatio(w,h,devicePixelRatio || 1,lightMode()))
     }
     fit()
     const observer = new ResizeObserver(fit)
@@ -188,7 +190,7 @@ export function Hud({ s, names, seat, faces }) {
     <div className="ga-score"><small>Điểm</small><b>{number(s.score)}</b><span>Đợt {s.wave + 1}{times > 1 && <em>×{times}</em>}</span></div>
     {s.ships.map((p, id) => <div key={id} className={'ga-pilot' + (p.alive ? '' : ' out')} style={{ '--ship': PILOTS[id] }}>
       {names && <strong>{names[id]}{seat === id && ' (bạn)'}</strong>}
-      <span aria-label={p.lives + ' mạng'}>❤️ {Math.max(0, p.lives)}</span>
+      <span aria-label={p.lives + ' mạng'}>{p.alive && p.lives===1 ? '⚠️ 1' : '❤️ '+Math.max(0,p.lives)}</span>
       <span aria-label={`${WEAPONS[p.weapon].name}, sức mạnh ${p.power} trên ${MAX_POWER}`}>{GUNS[p.weapon]} <i className="ga-pips">{'●'.repeat(p.power)}<u>{'●'.repeat(MAX_POWER - p.power)}</u></i></span>
       <span className="ga-meter"><span aria-label={p.rockets + ' tên lửa'}>🚀 {p.rockets}</span> 🍗 <progress max={LEGS} value={p.legs} aria-label={`${p.legs} trên ${LEGS} đùi gà`}/></span>
       {faces?.[id]}
@@ -201,7 +203,7 @@ export function RocketButton({ p, controls, id, side }) {
   // Tàu bay vào góc này thì nút mờ đi để vẫn thấy tàu.
   const near = p.y > H - 140 && (side === 'left' ? p.x < 130 : p.x > W - 130)
   return <button type="button" className={'ga-rocket ' + side + (ready ? ' ready' : '') + (near ? ' near' : '')} aria-label={ready ? `Phóng tên lửa, còn ${p.rockets}` : `Hết tên lửa, đã nhặt ${p.legs} trên ${LEGS} đùi gà`} aria-disabled={!ready}
-    style={{ '--fill': p.legs / LEGS * 100 + '%' }} onPointerDown={e => { e.preventDefault(); controls.rocket(id) }} onClick={e => { if (!e.detail) controls.rocket(id) }}>🚀{ready && <b>{p.rockets}</b>}</button>
+    style={{ '--fill': p.legs / LEGS * 100 + '%' }} onPointerDown={e => { e.preventDefault(); controls.rocket(id) }} onClick={e => { if (!e.detail) controls.rocket(id) }}>🚀{ready ? <b>{p.rockets}</b> : p.alive && <b title="Còn thiếu để nạp tên lửa">{LEGS-p.legs}🍗</b>}</button>
 }
 
 // Tên đợt, máu trùm và số đếm, nằm trên bàn chơi.

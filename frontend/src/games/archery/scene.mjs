@@ -187,7 +187,7 @@ export function createScene(box, range, { calm = false } = {}) {
   }
 
   const state = { x: 0, y: 0, draw: 0, by: 0, armed: false, wind: 0, targetX: 0, looks: PLAIN }
-  let flight = null, zoom = 0, hold = null, stopped = false, frame = 0, last = 0, slow = 0, seen = 0, odd = false
+  let flight = null, zoom = 0, hold = null, stopped = false, frame = 0, last = 0, slow = 0, seen = 0
   const look = new THREE.Vector3(), ease = t => t * t * (3 - 2 * t)
 
   function resize() {
@@ -267,9 +267,8 @@ export function createScene(box, range, { calm = false } = {}) {
     if (stopped) return
     frame = requestAnimationFrame(tick)
     const gap = Math.min(0.1, (now - last) / 1000)
-    odd = !odd
-    // Đứng yên thì vẽ một nửa số khung hình để đỡ tốn pin.
-    if (odd && !flight && !state.draw && !hold && zoom < 0.01 && range !== 'move' && !state.armed) return
+    // Giới hạn cảnh tĩnh ở 20 FPS, kể cả trên màn hình 120 Hz.
+    if (last && now - last < 49 && !flight && !state.draw && !hold && zoom < 0.01 && range !== 'move' && !state.armed) return
     last = now
     api.onFrame(now, gap)
     target.position.x = state.targetX

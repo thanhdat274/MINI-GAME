@@ -100,11 +100,17 @@ export default function Archery({ player }) {
     if (mode === 'solo') round.current.shots[match.n] = shot
     setFlight({ ...next, shot, by: match.turn, mine })
   }
+  function correction(hit) {
+    if (hit.x === null || hit.score >= 10) return ''
+    const horizontal = Math.abs(hit.x) >= Math.abs(hit.y)
+    const direction = horizontal ? (hit.x > 0 ? 'trái' : 'phải') : (hit.y > 0 ? 'xuống' : 'lên')
+    return ' Chỉnh ' + direction + (hit.score >= 8 ? ' một chút.' : '.')
+  }
   function landed() {
     const { match: next, hit, by, ended } = flight
     setFlight(null)
     setMatch(next)
-    setNews(ended ? endNews(next, ended, names) : hit.x === null ? names[by] + ' hết giờ, mất một mũi.' : `${names[by]}: ${hit.score ? hit.score + ' điểm' : 'trượt bia'}.`)
+    setNews((ended ? endNews(next, ended, names) : hit.x === null ? names[by] + ' hết giờ, mất một mũi.' : `${names[by]}: ${hit.score ? hit.score + ' điểm' : 'trượt bia'}.`) + (by === 0 && !next.done && mode !== 'local' && match.range !== 'move' ? correction(hit) : ''))
     if (mode === 'bot') {
       if (next.done) setSay({ mood: next.winner ? 'win' : 'lose', beat: next.n })
       else if (hit.score >= 10 || hit.score < 5) setSay({ mood: (hit.score >= 10) === Boolean(by) ? 'good' : 'bad', beat: next.n })

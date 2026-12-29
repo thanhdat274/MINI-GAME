@@ -1,4 +1,6 @@
 import {quality,setQuality} from './quality'
+import {volumeOf,setVolume,motionSetting,setReduced} from './feedback.mjs'
+import {canBuzz,buzzOn,setBuzz} from './feel'
 import React, { useEffect, useRef, useState } from 'react'
 import { accountRequest, googleInfo, googleLink, googleLogin, googleUnlink } from './api'
 import GoogleButton from './GoogleButton'
@@ -6,6 +8,7 @@ import { guestName } from './storage'
 
 export default function Account({ member, nick, onChange, close }) {
   const dialog = useRef(null)
+  const [volume,showVolume]=useState(volumeOf)
   const [register, setRegister] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -62,8 +65,16 @@ export default function Account({ member, nick, onChange, close }) {
       <select defaultValue={quality()} onChange={e=>setQuality(e.target.value)}>
         <option value="auto">Tự động</option><option value="light">Tiết kiệm</option><option value="full">Đầy đủ</option>
       </select>
-      <small>Mở lại trò 3D để áp dụng.</small>
     </label>
+    <div className="feedback-settings">
+      <label>Âm lượng chung <span>{volume}%</span>
+        <input type="range" aria-label="Âm lượng chung" min="0" max="100" value={volume}
+          onChange={e=>{setVolume(e.target.valueAsNumber);showVolume(volumeOf())}}/>
+      </label>
+      <label><input type="checkbox" defaultChecked={motionSetting()} onChange={e=>setReduced(e.target.checked)}/> Giảm chuyển động</label>
+      {canBuzz && <label><input type="checkbox" defaultChecked={buzzOn()} onChange={e=>setBuzz(e.target.checked)}/> Rung khi chơi</label>}
+      <small>Áp dụng cho mọi trò trên thiết bị này. Mở lại trò để cập nhật đầy đủ đồ họa và chuyển động.</small>
+    </div>
     {member ? <>
       {nick !== member && <p>Tên đăng nhập: <b>{member}</b></p>}
       <a className="account-profile" href="/ho-so" onClick={close}>Trang cá nhân</a>

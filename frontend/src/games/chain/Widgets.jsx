@@ -34,7 +34,7 @@ function Message({event,players,lexicon,latest,mine=0,vi=false}) {
       <div className="word-by"><strong>{label}</strong>{number && <b>#{number}</b>}</div>
       {reason ? <div className="lost-life">{reason} · {eliminated?'Rời ván':'−1 ♥'}</div> :
         vi ? <div className="vi-phrase">{word.split(' ')[0]} <span>{word.split(' ')[1]}</span></div> :
-        <><Tiles word={word} highlight={latest}/><div className="gloss">{lexicon.words.get(word)}</div></>}
+        <><Tiles word={word} highlight={latest}/><div className="gloss">{lexicon?.words.get(word)}</div></>}
       {(tag || healed) && <div className="word-tags">
         {tag && <span className="word-tag">{tag} +{gain ?? 1+(bonus||0)}</span>}
         {healed && <span className="word-tag heal">💚 +1 ♥</span>}

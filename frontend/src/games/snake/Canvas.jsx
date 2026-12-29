@@ -1,3 +1,6 @@
+import {pixelRatio} from '../../pixels.mjs'
+import {lightMode} from '../../quality'
+import {calmMode} from '../../feedback.mjs'
 import React, { useEffect, useRef } from 'react'
 import { getSkin, getSegmentColor } from './skins.mjs'
 import { TEAMS } from './engine.mjs'
@@ -636,7 +639,7 @@ export default function Canvas({
       width = Math.max(1, rect.width)
       height = Math.max(1, rect.height)
       const maxDpr = isTouchDevice() ? 1.5 : 2
-      dpr = Math.min(window.devicePixelRatio || 1, maxDpr)
+      dpr = pixelRatio(width,height,Math.min(window.devicePixelRatio || 1,maxDpr),lightMode())
       canvas.width = Math.round(width * dpr)
       canvas.height = Math.round(height * dpr)
     }
@@ -712,8 +715,9 @@ export default function Canvas({
     let hudAccum = 0
     let miniFrame = 0
     let avgFrameMs = 16.6
-    let lowQuality = false
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const saving = lightMode()
+    let lowQuality = saving
+    const calm = calmMode()
 
     function frame(now) {
       rafId = requestAnimationFrame(frame)
@@ -725,7 +729,7 @@ export default function Canvas({
       // Adaptive performance scaling for lower-end mobile devices
       avgFrameMs = avgFrameMs * 0.92 + Math.min(50, rawMs) * 0.08
       if (!lowQuality && avgFrameMs > 23) lowQuality = true
-      else if (lowQuality && avgFrameMs < 18) lowQuality = false
+      else if (!saving && lowQuality && avgFrameMs < 18) lowQuality = false
 
       const engine = engineRef.current
       if (!engine) return
@@ -760,7 +764,7 @@ export default function Canvas({
       let focusSnake = localPlayer && localPlayer.alive ? localPlayer : null
       if (!focusSnake) {
         const specId = spectateIdRef?.current
-        if (specId) {
+        if (specId != null) {
           focusSnake = state.snakes.find((s) => s.id === specId && s.alive) || null
         }
         if (!focusSnake) {

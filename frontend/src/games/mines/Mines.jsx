@@ -1,3 +1,4 @@
+import {buzz} from '../../feel'
 import { launch, useBoardSave, localGame } from '../../returnPlay'
 import { finishGame } from '../../results'
 import React,{useEffect,useRef,useState} from 'react'
@@ -47,7 +48,7 @@ export default function Mines({player}) {
   const [clock,tick]=useState(Date.now)
   const [mark,setMark]=useState(false)
   const [tip,setTip]=useState(null)
-  const sound=useSounds()
+  const sound=useSounds('mines')
   const [zoom,setZoom]=useState(false)
   const [pressed,press]=useState(false)
   const hold=useRef(), held=useRef(false)
@@ -145,7 +146,7 @@ export default function Mines({player}) {
               if(e.pointerType!=='mouse') hold.current=setTimeout(()=>{
                 held.current=true
                 press(false)
-                navigator.vibrate?.(25)
+                buzz(25)
                 play(i,true)
               },450)
             }}
@@ -158,7 +159,7 @@ export default function Mines({player}) {
       </div></div>
     </div>
     <div className="xpFoot" role="status">
-      <strong>{won?'Bạn thắng! '+seconds+' giây':lost?'Trúng mìn! Bấm mặt buồn để chơi lại.':tip?tip.text:mark?'Chế độ cắm cờ':status==='ready'?'Lượt mở đầu luôn an toàn':'Đang chơi'}</strong>
+      <strong>{won?'Bạn thắng! '+seconds+' giây':lost?'Trúng mìn! Bấm mặt buồn để chơi lại.':tip?tip.text:mark?'Chế độ cắm cờ':status==='ready'?'Lượt mở đầu luôn an toàn':'Còn '+(cells.length-level.mines-cells.filter(c=>c.open).length)+' ô an toàn'}</strong>
       <div>Kỷ lục {level.name.toLowerCase()} · {best===null?'—':best+' giây'}</div>
       {won&&hints?'Ván có dùng gợi ý không tính kỷ lục':'Nhấn giữ hoặc chuột phải để cắm cờ. Đủ cờ quanh một số thì bấm số đó để mở nhanh.'}
     </div>

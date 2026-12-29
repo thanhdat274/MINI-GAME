@@ -1,12 +1,12 @@
+import {outputFor} from '../../feedback.mjs'
 import { goTo } from '../../navigation.js'
 import React, {useState,useRef,useEffect,useEffectEvent} from 'react'
 import BotSay from '../../site/BotSay'
 import { CAST, botNamed } from '../../bots.mjs'
-import {makeLexicon,createMatch,advance,validate,botWord,pick,turnLimit,reroll,canChop,englishRules,NOT_FOUND} from './game.mjs'
+import {createMatch,advance,validate,botWord,pick,turnLimit,reroll,canChop,englishRules,NOT_FOUND} from './game.mjs'
 import {dictionary as makeViDict, tail as viTail, check as viCheck, choose as viChoose, matchRules, starters as openingVi} from '../words/rules.mjs'
 import viText from '../words/words.txt?raw'
-import common from './common.json'
-import url from './dictionary.txt?url'
+import {useLexicon} from './useLexicon'
 import StartScreen, {Choices} from '../../StartScreen'
 import SoundButton from '../../SoundButton'
 import BackToLibrary from '../../BackToLibrary'
@@ -52,7 +52,7 @@ function viBotWord(match, difficulty = 'normal') {
   return viChoose(viDict, [...match.used], difficulty) || null
 }
 
-let cached, audioCtx
+let audioCtx
 
 function playFx(type, enabled) {
   if (!enabled || typeof window === 'undefined') return
@@ -70,7 +70,7 @@ function playFx(type, enabled) {
       if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, start + dur)
       g.gain.setValueAtTime(gain, start)
       g.gain.exponentialRampToValueAtTime(0.001, start + dur)
-      osc.connect(g).connect(audioCtx.destination)
+      osc.connect(g).connect(outputFor(audioCtx))
       osc.start(start)
       osc.stop(start + dur)
     }
@@ -115,8 +115,7 @@ export default function Chain({player}) {
   const initialLang = routePath === '/noi-tu-viet' || params.get('lang') === 'vi' ? 'vi' : 'en'
   const [lang,setLang] = useState(initialLang)
   const [online,setOnline] = useState(()=>!!storedSeat(player) || !!invite || params.has('lang'))
-  const [lexicon,setLexicon] = useState(cached)
-  const [failed,setFailed] = useState(false)
+  const {lexicon,failed}=useLexicon(lang==='en' && !online)
   const [count,setCount] = useState(4)
   const [mode,setMode] = useState('bot')
   const local = mode==='local'
@@ -152,6 +151,8 @@ export default function Chain({player}) {
   const current=players[seat]
   const prompt=game ? (vi ? viTail(game.word) : game.word.at(-1)) : ''
   const events=game?.events || []
+  const typed=draft.trim().toLowerCase().normalize('NFC')
+  const duplicate=active && !current.bot && typed && game.used.has(vi && !typed.includes(' ') ? prompt+' '+typed : typed)
 
   useEffect(()=>{
     const [p, q = ''] = (location.pathname+location.search).split('?')
@@ -161,16 +162,6 @@ export default function Chain({player}) {
     if (sp.get('room') || sp.has('lang')) setOnline(true)
   },[(location.pathname+location.search)])
 
-  useEffect(()=>{
-    if (cached) return
-    fetch(url).then(r=>{
-      if (!r.ok) throw new Error()
-      return r.text()
-    }).then(text=>{
-      cached=makeLexicon(text,common)
-      setLexicon(cached)
-    }).catch(()=>setFailed(true))
-  },[])
 
   function switchLang(nextLang) {
     if (nextLang === lang || game) return
@@ -315,8 +306,8 @@ export default function Chain({player}) {
     change(next)
   }
 
-  if ((online || game) && !vi && !lexicon) return <main className="chain"><div className="chain-loading">{failed?'Không tải được từ điển. Hãy tải lại trang.':'Đang tải từ điển Anh – Việt…'}</div></main>
-  if (online) return <Online player={player} lexicon={lexicon} sound={sound} initialCount={count} initialLimit={limit}
+  if (game && !vi && !lexicon) return <main className="chain"><div className="chain-loading">{failed?'Không tải được từ điển. Hãy tải lại trang.':'Đang tải từ điển Anh – Việt…'}</div></main>
+  if (online) return <Online player={player} sound={sound} initialCount={count} initialLimit={limit}
     invite={invite} language={params.get('lang')==='vi' ? 'vi' : lang}
     exit={()=>{setOnline(false);if(params.size) goTo('/noi-tu')}}/>
 
@@ -384,14 +375,14 @@ export default function Chain({player}) {
       </div>
       {active && <form className="chain-entry" onSubmit={submit}>
         {speedNotice && <div className="speed-banner" role="status">{speedNotice}</div>}
-        <div role="status">{current.bot ? current.name+' đang nghĩ…' : error || hint || (vi ? current.label+' · Nối sau tiếng “'+prompt+'”' : current.label+' · Nhập từ bắt đầu bằng '+prompt.toUpperCase())}
+        <div role="status">{current.bot ? current.name+' đang nghĩ…' : error || (duplicate && 'Từ này đã dùng rồi. Thử từ khác nhé!') || hint || (vi ? current.label+' · Nối sau tiếng “'+prompt+'”' : current.label+' · Nhập từ bắt đầu bằng '+prompt.toUpperCase())}
           {!current.bot && error && missing && <ReportWord key={missing} language={lang} word={missing}/>}</div>
         <div className="entry-row">
           <input ref={input} className={(vi ? 'vi-input' : '') + (shake ? ' shake' : '')} onAnimationEnd={()=>setShake(false)} aria-label={vi ? 'Tiếng nối tiếp' : 'Từ tiếng Anh'}
             placeholder={vi ? prompt+' …' : prompt.toUpperCase()+'…'} value={draft} maxLength={vi ? 28 : 16}
             autoComplete="off" autoCapitalize="off" spellCheck={false} disabled={current.bot}
             onChange={e=>{setDraft(vi ? e.target.value : e.target.value.trim());setError('');setMissing('')}}/>
-          <button className="gold-button" disabled={current.bot || !draft.trim()}>Gửi ↑</button>
+          <button className="gold-button" disabled={current.bot || !draft.trim() || !!duplicate}>Gửi ↑</button>
           <button type="button" className="power-btn" title="Gợi ý (1 lần/ván)" disabled={current.bot || !current.hints || !!hint} onClick={useHint}>💡 {current.hints ?? 0}</button>
           <button type="button" className="power-btn" title="Đổi từ không mất tim (1 lần/ván)" disabled={current.bot || !current.rerolls} onClick={useReroll}>🎲 {current.rerolls ?? 0}</button>
           {vi && <span className={'chop-chip'+(canChop(game) ? '' : ' off')} title="Chặt đẹp: ra từ không thể nối tiếp (mở sau vòng đầu)">⚔️ {current.chops ?? 0}</span>}

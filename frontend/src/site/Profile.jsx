@@ -1,4 +1,5 @@
 import {Report} from './Moderation'
+import './track.css'
 import React, { useEffect, useRef, useState } from 'react'
 import { GAMES, WIN_EFFECTS, eloTierOf, gameTitlesOf, titleOf } from '../progress.mjs'
 import { CAST, botUnlocked, companionOf, line, setCompanion } from '../bots.mjs'
@@ -104,7 +105,7 @@ function Overview({ data, openGame, openBadges }) {
           : <p>Chơi ván đầu tiên để mở khóa huy hiệu và nhận thêm sao.</p>}
         <button className="site-button" onClick={openBadges}>Xem tất cả thành tích</button></section>
       <section className="site-card"><h2>Hoạt động gần nhất</h2>
-        {data.games.length ? <ul className="pf-recent">{data.games.slice(0, 5).map(g => <li key={g.game}><i aria-hidden="true">{GAMES[g.game].icon}</i><b>{GAMES[g.game].name}</b><small>{dayText(g.last)}</small></li>)}</ul>
+        {data.games.length ? <ul className="pf-recent">{data.games.slice(0, 5).map(g => <li key={g.game}><i aria-hidden="true">{GAMES[g.game].icon}</i><b><a href={'/'+GAMES[g.game].path}>{GAMES[g.game].name} →</a></b><small>{dayText(g.last)}</small></li>)}</ul>
           : <p>Chưa chơi ván nào.</p>}</section>
     </div>
   </div>
@@ -115,8 +116,13 @@ function Badges({ data, pin, busy }) {
   const unlocked = list.filter(b => b.done)
   const starsEarned = unlocked.reduce((sum, b) => sum + b.stars, 0)
   const [filter,setFilter] = useState('all')
-  const sorted = [...unlocked, ...list.filter(b => !b.done).sort((a,b)=>b.value/b.goal-a.value/a.goal)]
-    .filter(b=>filter==='all' || b.done===(filter==='done'))
+  const [scope,setScope] = useState('')
+  const [limit,setLimit] = useState(6)
+  const group = list.filter(b=>!scope || (scope==='common' ? !b.game : b.game===scope))
+  const sorted = group.filter(b=>filter==='all' || b.done===(filter==='done'))
+    .sort((a,b)=>Number(b.id===data.badge)-Number(a.id===data.badge) ||
+      Number(b.done)-Number(a.done) || b.value/b.goal-a.value/a.goal)
+  const game=GAMES[scope]
   const titles = gameTitlesOf(data.games)
   const [effect, setEffect] = useState(() => winEffectOf(data.stars).id)
   function pickEffect(id) {
@@ -143,11 +149,22 @@ function Badges({ data, pin, busy }) {
     <section className="site-card" id="badges-list">
       <h2>🏅 Thành tích xuyên game <small>{unlocked.length}/{list.length} đã mở · +{starsEarned}⭐</small></h2>
       <p>Hoàn thành thành tích để nhận thêm ⭐ sao, mở khóa khung ảnh đại diện, hiệu ứng và nhân vật.</p>
-      <div className="reward-filter" role="group" aria-label="Lọc huy hiệu">
-        {['all','done','pending'].map((id,i)=><button key={id} aria-pressed={filter===id} onClick={()=>setFilter(id)}>{['Tất cả','Đã mở','Đang làm'][i]}</button>)}
+      <div className="badge-scope">
+        <select aria-label="Huy hiệu theo trò" value={scope} onChange={e=>{setScope(e.target.value);setLimit(6);setFilter('all')}}>
+          <option value="">Toàn kho</option>
+          <option value="common">Thành tích chung</option>
+          {PLAYED.map(id=>{
+            const goals=list.filter(b=>b.game===id)
+            return <option value={id} key={id}>{GAMES[id].icon} {GAMES[id].name} · {goals.filter(b=>b.done).length}/{goals.length}</option>
+          })}
+        </select>
+        {game && <a href={'/'+game.path}>Chơi ngay →</a>}
       </div>
-      {!sorted.length && <p>{filter==='done'?'Hoàn thành một nhiệm vụ thành tích để mở huy hiệu đầu tiên.':'Bạn đã mở tất cả huy hiệu!'}</p>}
-      <ul className="pf-badges">{sorted.map(b => <li key={b.id} className={b.done ? 'done' : ''}>
+      <div className="reward-filter" role="group" aria-label="Lọc huy hiệu">
+        {['all','done','pending'].map((id,i)=><button key={id} aria-pressed={filter===id} onClick={()=>{setFilter(id);setLimit(6)}}>{['Tất cả','Đã mở','Đang làm'][i]}</button>)}
+      </div>
+      {!sorted.length && <p>{filter==='done'?'Chưa mở huy hiệu nào trong nhóm này.':'Đã mở tất cả huy hiệu trong nhóm này!'}</p>}
+      <ul className="pf-badges">{sorted.slice(0,limit).map(b => <li key={b.id} className={b.done ? 'done' : ''}>
         <i aria-hidden="true">{b.icon}</i>
         <div>
           <strong>{b.name} <small>+{b.stars}⭐</small></strong>
@@ -156,6 +173,7 @@ function Badges({ data, pin, busy }) {
           {b.done && data.mine && <button className="badge-pin" disabled={busy} aria-pressed={data.badge===b.id} onClick={()=>pin(data.badge===b.id?'':b.id)}>{data.badge===b.id?'Bỏ ghim':'Ghim lên hồ sơ'}</button>}
         </div>
       </li>)}</ul>
+      {limit<sorted.length && <button className="jump-badges" onClick={()=>setLimit(limit+6)}>Xem thêm · còn {sorted.length-limit} huy hiệu</button>}
     </section>
   </>
 }
@@ -202,11 +220,23 @@ function Games({ data, game, setGame }) {
   }, [data.code, now?.game])
   if (!now) return <section className="site-card"><p>Chưa có ván nào được lưu.</p></section>
   const share = n => n / now.games * 100
+  const recent=list?.slice(0,5)
+  const next=data.achievements?.filter(b=>b.game===now.game && !b.done)
+    .sort((a,b)=>b.value/b.goal-a.value/a.goal)[0]
   return <>
     <section className="site-card">
       <div className="pf-tabs icons" role="group" aria-label="Chọn trò">{data.games.map(g =>
         <button key={g.game} aria-label={GAMES[g.game].name} title={GAMES[g.game].name} aria-pressed={g === now} onClick={() => setGame(g.game)}>{GAMES[g.game].icon}</button>)}</div>
       <h2><i aria-hidden="true">{GAMES[now.game].icon}</i>{GAMES[now.game].name} <small>Cấp {now.level}</small></h2>
+      <div className="pf-replay">
+        <div>
+          {recent?.length>0 && <div className="pf-form">{recent.length} ván gần nhất, mới nhất trước
+            <div>{recent.map((r,i)=><b className={RESULT[r.res][1]} key={i}>{RESULT[r.res][0]}</b>)}</div>
+          </div>}
+          {data.mine && next && <div>{next.desc} · <strong>{next.value}/{next.goal}</strong> · +{next.stars} ⭐</div>}
+        </div>
+        <a href={'/'+GAMES[now.game].path}>Chơi ngay →</a>
+      </div>
       <div className="pf-stat">
         <div>
           <p><strong>{Math.round(share(now.wins))}%</strong> tỉ lệ thắng</p>

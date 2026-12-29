@@ -53,6 +53,7 @@ export default function Table({ game, over, flipped, active, hint, face, nameOf,
     if (!attempt(from, to)) setSelected(from)
   }
 
+  const targets = selected >= 0 ? moves.filter(m => m.from === selected).map(m => m.to) : []
   const checked = inCheck(pos.board, pos.turn)
   const seat = side => {
     const caught = game.moves.slice(0, at).map(m => m.captured).filter(piece => piece * side < 0).sort((a, b) => Math.abs(a) - Math.abs(b))
@@ -75,6 +76,7 @@ export default function Table({ game, over, flipped, active, hint, face, nameOf,
     <div className="xq-notice">
       <div className={'xq-status' + (over ? ' over' : checked ? ' danger' : '')} role="status">
         <strong>{checked && !over && 'Chiếu tướng! '}{status}</strong>
+        {active && selected>=0 && <small>{targets.length ? targets.length+' ô có thể đi · '+targets.filter(to=>pos.board[to]).length+' ô bắt quân' : 'Quân này chưa có nước hợp lệ'}</small>}
         {detail && <p>{detail}</p>}
         {warning && <p>Thế cờ đã lặp hai lần. Lặp thêm lần nữa thì {warning.winner ? `bên ${sideName(-warning.winner)} bị xử thua vì ${warning.reason === 'checks' ? 'chiếu mãi' : 'đuổi mãi'}` : 'hòa'}.</p>}
       </div>
@@ -84,7 +86,7 @@ export default function Table({ game, over, flipped, active, hint, face, nameOf,
       {seat(top)}
       <div className="xq-frame">
         <Board game={game} at={at} flipped={flipped} face={face} selected={selected} canMove={canMove}
-          targets={selected >= 0 ? moves.filter(m => m.from === selected).map(m => m.to) : []}
+          targets={targets}
           last={hint || game.moves[at - 1]} check={checked ? pos.board.indexOf(pos.turn * K) : -1} onSquare={tap} onDrop={drop}/>
         {checked && !over && <span className="xq-shout" key={total} aria-hidden="true">Chiếu tướng!</span>}
       </div>

@@ -162,6 +162,11 @@ function Local({ cpu, level, protect, player, sound, speed, setSpeed, playing, e
     setNews('')
   }
   const go = (at, way) => { if (active.includes(at)) begin(at, wayOf(at, way)) }
+  function gainFor(way) {
+    const frames=[]
+    play(game,chosen,wayOf(chosen,way),frames)
+    return frames.reduce((n,f)=>n+(f.gain||0),0)
+  }
   function suggest() {
     const [at, dir] = computerMove(game, 'hard', { budget: 100 })
     const frames = []
@@ -208,7 +213,8 @@ function Local({ cpu, level, protect, player, sound, speed, setSpeed, playing, e
       <p>{game.turns} lượt · {won ? 'Cách biệt ' + Math.abs(points(game.taken[0]) - points(game.taken[1])) + ' điểm' : 'Hai bên bằng điểm'}</p>
       <button className="primary" onClick={() => restart()}>Đấu lại ngay</button>
     </section> : <Ways chosen={chosen} go={go}/>}
-    <p className="oaq-status" role="status">{status}{news && !rolling && <small>{news}</small>}</p>
+    <p className="oaq-status" role="status">{status}{news && !rolling && <small>{news}</small>}
+      {cpu && active.includes(chosen) && <small>Ăn ngay · ← Trái {gainFor('left')} điểm · Phải {gainFor('right')} điểm →</small>}</p>
     {cpu && !game.done && <button className="oaq-suggest" disabled={!active.length} onClick={suggest}>✧ Gợi ý nước đi</button>}
     {!game.done && <Hint/>}
     <BotSay bot={bot} mood={mood} beat={Math.floor(history.length / 6)}/>

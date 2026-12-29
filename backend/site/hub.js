@@ -71,12 +71,14 @@ module.exports = function hub(db, clock = Date.now) {
     all.rewardStreak(id, now)
     const friendCount = circle.all(id).filter(r => r.ok).length
     const badges = all.achievements(id, now, friendCount)
+    const next = badges.filter(b=>b.game && b.kind!=='days' && !b.done && b.value>0)
+      .sort((a,b)=>(a.goal-a.value)-(b.goal-b.value))[0]
     const season = all.seasonRank(id, now)
     const xp = all.xp(id)
     return { xp, ...levelOf(xp), stars: stars(id), streak: all.streak(id, now), playedToday: all.playedToday(id, now),
       achievements: { done: badges.filter(b => b.done).length, total: badges.length },
       season: { label: season.current.label, rp: season.current.rp, tier: season.current.tier },
-      missions: goals.daily.tasks, goals }
+      missions: goals.daily.tasks, goals, next }
   }
   const friendsOf = (id, now) => circle.all(id).map(row => ({
     code: row.code, name: row.name, guest: !row.player.startsWith('user:'), ok: Boolean(row.ok), sent: Boolean(row.sent),

@@ -514,8 +514,8 @@ function Build({ now, over, move, busy, sound }) {
       <button key={i} className={'guess-tile' + (over ? ' ok' : c ? ' typed' : '')} disabled={over || !c || free < 0} aria-label={c ? `Ô ${i + 1}: ${c}, chạm để bỏ` : `Ô ${i + 1} trống`}
         onClick={() => setSlots(slots.with(i, null))}>{c}</button>)}</div>
     {!over && <>
-      <div className="guess-chips">{now.tray.map((c, i) => <button key={i} disabled={slots.includes(i)} onClick={() => put(i)}>{c}</button>)}</div>
-      <p className="guess-help" role="status">{wrong ? 'Gần đúng rồi! Chữ đúng chỗ được giữ lại, thử tiếp nhé.' : 'Chạm các chữ theo thứ tự.'}</p>
+      <div className="guess-chips" onKeyDown={e=>{if(e.key==='Escape' && !busy && free>=0)setSlots(Array(size).fill(null))}}>{now.tray.map((c, i) => <button key={i} disabled={slots.includes(i)} onClick={() => put(i)}>{c}</button>)}</div>
+      <p className="guess-help" role="status">{free>=0 && slots.some(i=>i!==null) && !busy && <button type="button" onClick={()=>{setSlots(Array(size).fill(null));setWrong(false)}}>Xếp lại</button>} {wrong ? 'Gần đúng rồi! Chữ đúng chỗ được giữ lại, thử tiếp nhé.' : 'Chạm các chữ theo thứ tự.'}</p>
     </>}
   </>
 }

@@ -29,6 +29,7 @@ const HINTS = 3
 function Local({restored,cpu,player,sound,level,block,opponent,playing}) {
   const [hints,setHints] = useState(()=>restored?.hints ?? HINTS)
   const [tip,setTip] = useState(-1)
+  const [practice,setPractice] = useState(null)
   const [at,setAt] = useState(null) // Đang xem lại tới nước thứ mấy.
   const [seed,setSeed] = useState(()=>restored?.seed || newSeed())
   const [saved,setSaved] = useState('')
@@ -38,6 +39,7 @@ function Local({restored,cpu,player,sound,level,block,opponent,playing}) {
     setHints(HINTS)
     setTip(-1)
     setAt(null)
+    setPractice(null)
     setSeed(newSeed())
     setSaved('')
   }
@@ -87,7 +89,7 @@ function Local({restored,cpu,player,sound,level,block,opponent,playing}) {
     const found = losingMove(history)
     setAt(found ? found.at : history.length-1)
   }
-  const shown = at===null ? game : history[at]
+  const shown = practice?.at(-1) ?? (at===null ? game : history[at])
   // Đứng ở ngay trước hoặc sau nước thua thì chỉ luôn nước nên đi.
   const better = verdict && verdict.better>=0 && (at===verdict.at || at===verdict.at-1) ? verdict.better : -1
   const cell = i => 'hàng '+(Math.floor(i/15)+1)+', cột '+(i%15+1)
@@ -103,17 +105,26 @@ function Local({restored,cpu,player,sound,level,block,opponent,playing}) {
     thinking ? name('O')+' đang nghĩ…' : 'Lượt của '+name(game.turn)+' · '+game.turn
   return <>
     <aside>
-      <Players game={game} names={shownNames}/>
+      <Players game={shown} names={shownNames}/>
       <BotSay bot={bot} mood={mood} beat={game.done ? 0 : Math.floor(turns/8)}/>
-      <p className="turn" role="status">{status}</p>
+      <p className="turn" role="status">{practice ? shown.done ? 'Hết lượt thử' : 'Thử nước đi · Lượt '+shown.turn : at!==null ? 'Xem lại · Nước '+at+'/'+turns : status}</p>
       <div className="row">
         <button disabled={history.length===1 || game.done} onClick={()=>{setTip(-1); setHistory(history.slice(0,cpu && !thinking ? -2 : -1))}}>↶ Đi lại</button>
         <button disabled={!hints || thinking || game.done || tip>=0} onClick={()=>{setTip(hint(game)); setHints(hints-1)}}>💡 Gợi ý ({hints})</button>
         <button className="primary" onClick={restart}>↻ Chơi lại</button>
       </div>
       {game.done && at===null && <button onClick={review}>🔎 Xem lại ván</button>}
-      {at!==null && <div className="caro-review">
+      {practice && <div className="caro-review">
+        <p>Thử cả hai bên từ nước {at}. Kết quả gốc được giữ nguyên.</p>
+        <div className="row">
+          <button disabled={practice.length===1} onClick={()=>setPractice(practice.slice(0,-1))}>Lùi một nước</button>
+          <button onClick={()=>setPractice(null)}>Về ván gốc</button>
+        </div>
+      </div>}
+      {at!==null && !practice && <div className="caro-review">
         <b>Nước {at} / {turns}</b>
+        <button disabled={at===turns} onClick={()=>setPractice([history[at]])}>Thử từ đây</button>
+        {verdict && at===verdict.at && at>0 && <button onClick={()=>{setAt(at-1); setPractice([history[at-1]])}}>Thử thay nước thua</button>}
         <input type="range" min="0" max={turns} value={at} aria-label="Chọn nước đi để xem" onChange={e=>setAt(+e.target.value)}/>
         <div className="row">
           <button aria-label="Nước trước" disabled={!at} onClick={()=>setAt(at-1)}>◀</button>
@@ -127,7 +138,12 @@ function Local({restored,cpu,player,sound,level,block,opponent,playing}) {
       {game.done && <p role="status">{notice}</p>}
       <Ranking mode={mode}/>
     </aside>
-    <Board game={shown} tip={at===null ? tip : better} sound={sound} mark={cpu ? 'X' : null} disabled={thinking || at!==null} onMove={i=>{
+    <Board game={shown} tip={practice ? -1 : at===null ? tip : better} sound={sound} mark={cpu ? 'X' : null} disabled={thinking || (at!==null && !practice)} onMove={i=>{
+      if (practice) {
+        const next=place(shown,i)
+        if (next) setPractice([...practice,next])
+        return
+      }
       const next = place(game,i)
       setTip(-1)
       if (next) setHistory([...history,next])

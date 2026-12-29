@@ -113,6 +113,8 @@ test('chạy được trên Turso, mỗi lần tải sảnh chỉ một câu SQL
   const out = call('lounge', 'rooms', 'Bo')
   assert.deepEqual([sent, out.online, out.waiting.map(r => r.code)], [1, 2, [code]])
   assert.equal(call('lounge', 'code', 'Bo', { code }).game, 'caro')
+  assert.equal(call('lounge','code','Bo',{code,game:'caro'}).game,'caro')
+  assert.equal(call('lounge','code','Bo',{code,game:'ship'}).status,404)
   assert.equal(call('lounge', 'code', 'Bo', { code: 'ZZZZZZ' }).status, 404)
   assert.deepEqual(names(call('lounge', 'suggest', 'Bo')), ['An'])
   assert.deepEqual(names(call('lounge', 'search', 'Bo', { text: 'an' })), ['An'])

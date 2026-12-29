@@ -241,6 +241,8 @@ export default function Sudoku({ player }) {
   }
 
   // Bỏ ván đang chơi dở thì phải hỏi lại.
+  const candidates = notesMode && !paused && !won && selected>=0 && board[selected]===0
+    ? getCandidates(board,selected) : null
   const mayDrop = text => won || !(history.length || seconds > 5) || window.confirm(text)
 
   function resumeSavedGame() {
@@ -687,9 +689,9 @@ export default function Sudoku({ player }) {
               <button
                 key={d}
                 type="button"
-                className={`${done ? 'done' : ''} ${notesMode ? 'notes-active' : ''}`.trim()}
+                className={`${done ? 'done' : ''} ${notesMode ? 'notes-active' : ''}${candidates?.includes(d) ? ' possible-digit' : ''}`.trim()}
                 disabled={paused || won}
-                aria-label={`Số ${d}, còn ${Math.max(0, left)} ô`}
+                aria-label={`Số ${d}, còn ${Math.max(0, left)} ô${candidates?.includes(d)?', có thể ghi chú':''}`}
                 onClick={() => enterDigit(d)}
               >
                 <span className="num-digit">{d}</span>

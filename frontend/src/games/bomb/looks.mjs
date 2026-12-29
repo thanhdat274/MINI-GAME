@@ -1,3 +1,4 @@
+import {calmMode} from '../../feedback.mjs'
 // Màu sắc dùng chung cho bản 2D và 3D.
 export const HEROES = [
   { name: 'Mèo', icon: '🐱', color: '#ff9d3c', dark: '#c4611a', ears: 'cat' },
@@ -11,9 +12,9 @@ export const THEMES = {
   lava: { name: 'Núi lửa', icon: '🌋', map: 'lava', rule: 'Dung nham lan dần', a: '#5b4a5e', b: '#514155', wall: '#38303f', wallDark: '#1f1926', crate: '#b8683d', crateDark: '#713a1e', sky: '#3a1f33', rim: '#2a212f', fire: ['#fff3a0', '#ff8a1e', '#e82c1c'] }
 }
 
-const saving = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 // Hạt nổ: vị trí theo ô, z là độ cao.
 export function createParticles() {
+  const saving=calmMode()
   const list = []
   const spray = (x, y, color, n, power) => {
     for (let i = 0; i < (saving ? n / 4 : n) && list.length < 400; i++) {

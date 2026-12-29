@@ -1,3 +1,4 @@
+import {outputFor} from '../../feedback.mjs'
 // Âm thanh tổng hợp bằng Web Audio API: tiếng bi thủy tinh chạm "cách!", tiếng búng bi, ăn bi và thắng cuộc.
 import { useCallback, useState } from 'react'
 import { read, save } from '../../storage'
@@ -21,7 +22,7 @@ function tone(c, freq, start, dur, vol, type = 'sine', endFreq = freq) {
   gain.gain.linearRampToValueAtTime(vol, start + 0.004)
   gain.gain.exponentialRampToValueAtTime(0.0001, start + dur)
   osc.connect(gain)
-  gain.connect(c.destination)
+  gain.connect(outputFor(c))
   osc.start(start)
   osc.stop(start + dur + 0.01)
 }

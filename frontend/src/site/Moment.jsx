@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import {calmMode} from '../feedback.mjs'
 
 const COUNT = 18
 // Lớp hiệu ứng phủ lên mọi thứ, kể cả hộp kết quả, và không chặn thao tác.
@@ -8,7 +9,7 @@ export default function Moment() {
   useEffect(() => {
     let id = 0, timer
     const open = ({ detail }) => {
-      if (document.documentElement.classList.contains('cv-light')||matchMedia('(prefers-reduced-motion:reduce)').matches) return
+      if (document.hidden || calmMode()) return
       clearTimeout(timer)
       setShown({ ...detail, id: ++id })
       timer = setTimeout(() => setShown(null), 1500)

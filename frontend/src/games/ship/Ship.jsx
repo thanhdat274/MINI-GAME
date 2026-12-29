@@ -28,7 +28,7 @@ import radar from './audio/radar.wav'
 import shield from './audio/shield.wav'
 import victory from '../caro/audio/victory.mp3'
 import loss from '../caro/audio/loss.mp3'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 import './ship.css'
 
 const files = {fire,miss,hit,sunk,radar,shield,victory,loss}
@@ -161,12 +161,14 @@ function ConnectedShip({player}) {
   }
 
   useEffect(()=>{
+    let failures = 0
     if (!seat) return
     let active = true, timer
     async function refresh() {
       if (!inFlight.current) {
         try {
           const state = await shipRequest('state',seat)
+          failures = 0
           if (!active) return
           setOffline(false)
           receive(state)
@@ -177,10 +179,11 @@ function ConnectedShip({player}) {
             setError('Phòng đã đóng. Bạn có thể tạo hoặc vào phòng khác.')
             return
           }
+          failures++
           setOffline(true)
         }
       }
-      if (active) timer = later(refresh,850)
+      if (active) timer = later(refresh, retryDelay(850, failures))
     }
     refresh()
     return ()=>{active=false;timer?.()}

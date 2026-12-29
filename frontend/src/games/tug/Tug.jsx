@@ -221,7 +221,7 @@ export default function Tug({ player }) {
       <Arena game={game} shown={shown} you={bot ? [0, 0] : null} side={sideName}/>
       {(paused || status !== 'play') && <div className="tug-end" role="alert">
         <h2>{paused ? 'Đang tạm dừng' : title}</h2>
-        {!paused && <p>Tỉ số {wins[0]} – {wins[1]}</p>}
+        {!paused && <p>Tỉ số {wins[0]} – {wins[1]} · {bot ? "Bạn" : "Đỏ"} chuẩn {game.perfects[0]}/{game.beat} nhịp{!bot && " · Xanh chuẩn "+game.perfects[1]+"/"+game.beat}</p>}
         {!paused && inCup && status === 'over' && <p>{cup.step >= foes.length ? '🏆 Vô địch giải làng!' : cup.lost >= LIVES ? 'Bạn dừng bước ở giải này.' : 'Trận tới: ' + foes[cup.step].name}</p>}
         <button onClick={paused ? resume : () => begin(status === 'over' ? again() : nextRound(game))}>
           {paused ? '▶ Tiếp tục' : status === 'over' ? inCup ? cup.step >= foes.length || cup.lost >= LIVES ? 'Giải mới' : 'Vào trận' : 'Chơi lại' : 'Hiệp ' + (game.round + 1) + ' →'}</button>

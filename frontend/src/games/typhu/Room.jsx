@@ -7,6 +7,7 @@ import City,{colors} from './Board'
 import Invite from '../ship/Invite'
 import {current,sizeFor} from './city.mjs'
 import {pause} from './pace.mjs'
+import {retryDelay} from '../../later'
 
 // Giờ của máy chủ đổi sang giờ của máy này để đồng hồ tự đếm.
 const ends=seconds=>seconds?Date.now()+seconds*1000:0
@@ -27,6 +28,7 @@ export default function Room({exit,sound,limit,capacity,sealed,speed}){
   const init=useRef(false),live=useRef(null),retry=useRef(null),changed=useRef(0)
   const storage='typhu:last:'+keyOf('typhu')
   const [offline,disconnected]=useState(false)
+  const failures=useRef(0)
   function clear(){
     live.current=null
     sessionStorage.removeItem(keyOf('typhu'))
@@ -54,6 +56,7 @@ export default function Room({exit,sound,limit,capacity,sealed,speed}){
         save(storage,JSON.stringify({code:r.code,invite:r.invite}))
         history.replaceState(history.state,'',roomPath(r))
       }
+      failures.current=0
       disconnected(false)
       set(r)
       if(action==='state')error(old=>old.startsWith('Không kết nối')?'':old)
@@ -61,10 +64,12 @@ export default function Room({exit,sound,limit,capacity,sealed,speed}){
     }catch(e){
       if(action==='state'&&before!==live.current)return
       if(!e.status||e.status>=500){
+        failures.current++
         disconnected(true)
         if(action==='join')retry.current=data
         return
       }
+      failures.current=0
       disconnected(false)
       if([403,404].includes(e.status)){
         input("")
@@ -98,7 +103,8 @@ export default function Room({exit,sound,limit,capacity,sealed,speed}){
       else if(live.current)await send('state')
       querying=false
       const g=live.current?.game,now=Date.now()
-      if(!gone)timer=setTimeout(refresh,retry.current||!live.current?1200:pause({phase:g?.phase,mine:!!g&&current(g)===live.current.seat,hidden:document.hidden,changed:now-changed.current,took:now-from}))
+      const wait=retry.current||!live.current?1200:pause({phase:g?.phase,mine:!!g&&current(g)===live.current.seat,hidden:document.hidden,changed:now-changed.current,took:now-from})
+      if(!gone)timer=setTimeout(refresh,Math.max(wait,retryDelay(wait,failures.current)))
     }
     let gone=false
     const wake=()=>{if(!document.hidden)refresh()}

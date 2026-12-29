@@ -11,7 +11,7 @@ import Profile from './Profile'
 import Ranking from './Ranking'
 import Result from './Result'
 import Table from './Table'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 
 const POLL_MS = 550
 const MAX_BACKLOG = 12 // beyond this the page jumps to the current position
@@ -115,6 +115,7 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
   const lost = useEffectEvent(message => { remember(null); setError(message) })
 
   useEffect(() => {
+    let failures = 0
     if (!auth) return
     let running = true
     let timer
@@ -123,6 +124,7 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
       if (!sending.current) {
         try {
           const data = await ludoRequest('state', { ...auth, version })
+          failures = 0
           if (!running) return
           setOffline(false)
           // A reply that crossed one of our own actions is out of date
@@ -130,10 +132,11 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
         } catch (err) {
           if (!running) return
           if ([403, 404].includes(err.status)) return lost(err.message)
+          failures++
           setOffline(true)
         }
       }
-      if (running) timer = later(poll, POLL_MS)
+      if (running) timer = later(poll, retryDelay(POLL_MS, failures))
     }
     poll()
     return () => { running = false; timer?.() }

@@ -778,3 +778,5 @@
 .ludo-start-block .ludo-chip { min-height: 44px; }
 .ludo-topbar .mode-switch { margin: 0; }
 .ludo-left { margin: 8px 0 0; text-align: center; font-weight: 700; }
+.pawn-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pawn-options button{min-height:44px;padding:6px 3px;background:var(--accent);color:var(--accent-ink);font-size:14px}

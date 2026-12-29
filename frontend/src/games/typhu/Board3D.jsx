@@ -1,3 +1,4 @@
+import {calmMode} from '../../feedback.mjs'
 import React,{useEffect,useRef} from 'react'
 import * as THREE from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -7,7 +8,7 @@ import {cellRect,cellAt,bandOf,stand} from './grid.mjs'
 import {SIDES,FACE,surroundings,park,town,figure,buildings,train} from './scenery.mjs'
 
 const SIZE=12,TOP=.0,FOV=30
-const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches
+const calm=()=>calmMode()
 const solid=()=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78,flatShading:true})
 function texture(w,h,draw){
   const canvas=document.createElement('canvas')

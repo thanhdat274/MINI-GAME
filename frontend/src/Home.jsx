@@ -6,7 +6,7 @@ import { read, save } from './storage'
 import logo from './logo'
 import './home.css'
 import Install from './Install'
-import Live, { MissionLink, useHomeProgress } from './site/Live'
+import Live, { MissionLink, NextReward, useHomeProgress } from './site/Live'
 import Lounge from './lounge/Lounge'
 
 export const padImage = 'data:image/svg+xml,' + encodeURIComponent(
@@ -556,7 +556,7 @@ export const catalog = [
   {id:'chess',group:'co',path:'co-vua',name:'Cờ vua',detail:'1–2 người · Bàn 2D và 3D · Đấu máy & Online',Cover:Chess3DCover},
   {id:'xiangqi',group:'co',path:'co-tuong',name:'Cờ tướng',detail:'1–2 người · Đấu máy, đấu online',Cover:XiangqiCover},
   {id:'sudoku',group:'giai-do',path:'sudoku',name:'Sudoku',detail:'1 người · Nhiều mức, ghi chú & gợi ý',Cover:SudokuCover}
-]
+].map(game=>({...game,Cover:React.memo(game.Cover)}))
 
 function Launchpad({player}) {
   const [saved] = useState(() => unfinished(player))
@@ -654,6 +654,7 @@ export default function Home({ player, section, page }) {
       <MissionLink profile={progress.data?.profile}/>
       <a className="event-link" href="/su-kien"><span className="mission-medal">🎁</span>
         <span><b>Sự kiện & điểm danh</b><small>Quà 7 ngày · Cúp cuối tuần</small></span><strong>→</strong></a>
+      <NextReward profile={progress.data?.profile}/>
     </div><Lounge player={player}/></>}
     <div id="library">
       <h2>Kho trò chơi</h2>

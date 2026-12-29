@@ -1,3 +1,4 @@
+import {outputFor} from '../../feedback.mjs'
 // Âm thanh và nhạc nền tạo trực tiếp bằng Web Audio, không cần tệp. Giai điệu soạn riêng cho game này.
 const N = [0, 2, 3, 5, 7, 9, 10] // Điệu thứ Dorian cho cảm giác trôi trong không gian.
 const pitch = (step, base) => base * 2 ** ((Math.floor(step / 7) * 12 + N[(step % 7 + 7) % 7]) / 12)
@@ -19,7 +20,7 @@ export function createSound() {
     if (!ctx) {
       ctx = new AudioContext()
       out = ctx.createDynamicsCompressor()
-      out.connect(ctx.destination)
+      out.connect(outputFor(ctx))
     }
     if (ctx.state === 'suspended') ctx.resume().catch(() => {})
     return ctx

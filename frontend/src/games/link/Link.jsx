@@ -5,7 +5,7 @@ import {read,save} from '../../storage'
 import SoundButton from '../../SoundButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import useSounds from '../memory/useSounds'
-import {choose,fresh,icons,levels,rulesOf,stages,pause,takeHint,takeShuffle,tick} from './rules.mjs'
+import {COMBO,choose,fresh,icons,levels,rulesOf,stages,pause,takeHint,takeShuffle,tick} from './rules.mjs'
 import './link.css'
 
 // Phần lề quanh bàn, tính theo ô, để thấy đường nối đi vòng ra ngoài.
@@ -29,7 +29,7 @@ export default function Link({player}){
     return level ? { ...restored, level, status:'playing' } : fresh(levels[0],tall())
   })
   useBoardSave('link',player,playing,game)
-  const sound = useSounds()
+  const sound = useSounds('link')
   const {level,cols,rows,cells,status,left,score,combo,comboLeft,hints,shuffles,selected,hint,trail,event,turn} = game
   const keyOf = l=>JSON.stringify(['link-v1',player.type,player.name,l.id])
   const stageKey = JSON.stringify(['link-stage',player.type,player.name])
@@ -117,6 +117,7 @@ export default function Link({player}){
         event==='match' && combo>1 && comboLeft>0?'Liên tiếp ×'+Math.min(5,combo)+'!':messages[event] || 'Còn '+cells.filter(v=>v!==null).length+' hình.'}</p>
     </section>
     <div className="link-board">
+      {!ended && !paused && comboLeft>0 && <progress className="combo-window" aria-label="Thời gian nối liên tiếp" value={comboLeft} max={COMBO}/>}
       <div className="link-grid" inert={paused || ended}>{cells.map((kind,i)=>kind===null?<span key={i}/>:
         <button key={i} aria-pressed={selected===i}
           aria-label={icons[kind][1]+(game.marks?.[i]==='lock'?' bị khóa':game.marks?.[i]==='ice'?' đóng băng':'')+', hàng '+(Math.floor(i/cols)+1)+', cột '+(i%cols+1)}

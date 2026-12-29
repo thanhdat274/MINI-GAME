@@ -4,7 +4,7 @@ import { keyOf, seatOf } from '../../rooms'
 import Invite from '../ship/Invite'
 import { Answer, Board, Confetti, Picture, useStage } from './Play'
 import { DEFAULT_ROOM, ROOM, levels } from './rules.mjs'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 
 export const inviteCode = () => (location.pathname+location.search).match(/^\/duoi-hinh-bat-chu\?phong=(\d{6})$/)?.[1]
 const POLL = 1000
@@ -55,19 +55,22 @@ export default function Room({ sound }) {
     setOffline(false)
   }
   useEffect(() => {
+    let failures = 0
     if (!seat) return
     let active = true, timer
     async function refresh() {
       const mine = turn.current
       if (!sending.current) try {
         const state = await post('rebus/state', { code: seat.code })
+        failures = 0
         if (active && mine === turn.current) receive(state)
       } catch (err) {
         if (!active) return
         if ([403, 404].includes(err.status)) { forget(); return setError('Phòng đã đóng hoặc bạn đã rời phòng.') }
+        failures++
         setOffline(true)
       }
-      if (active) timer = later(refresh, POLL)
+      if (active) timer = later(refresh, retryDelay(POLL, failures))
     }
     refresh()
     const clock = setInterval(() => setNow(Date.now()), 250)

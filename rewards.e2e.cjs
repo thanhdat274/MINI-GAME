@@ -20,10 +20,23 @@ delete process.env.VERCEL
       const response=await p.request.post(base+'/api/results/finish',{data:{type:'guest',name:'Tester',src,game:'badge-fixture-'+src,res:1}})
       assert.ok(response.ok(),await response.text())
     }
+    for(const i of [2,3]){
+      const response=await p.request.post(base+'/api/results/finish',{data:{type:'guest',name:'Tester',src:'stars',game:'another-game-'+i,res:1}})
+      assert.ok(response.ok(),await response.text())
+    }
+    await p.reload()
+    await p.locator('.next-reward').waitFor()
     await p.locator('.mission-link').click()
     await p.locator('.reward-wallet').waitFor()
     const stars=await p.locator('.reward-wallet strong').innerText()
     assert.equal(await p.locator('.quest-list li').count(),6)
+    assert.equal(await p.locator('.return-quest progress').getAttribute('value'),'1')
+    const scope=p.getByLabel('Huy hiệu theo trò')
+    await scope.selectOption('stars')
+    assert.equal(await p.locator('.pf-badges li').count(),3)
+    assert.equal(await p.locator('.pf-badges li.done').count(),1)
+    assert.equal(await p.locator('.badge-scope a').getAttribute('href'),'/2048')
+    await scope.selectOption('')
     for(const width of [320,390,768,1366]){
       await p.setViewportSize({width,height:844})
       await p.locator('.reward-wallet').scrollIntoViewIfNeeded()
@@ -32,7 +45,9 @@ delete process.env.VERCEL
     }
     await p.setViewportSize({width:360,height:800})
     await p.emulateMedia({colorScheme:'dark'})
-    await p.locator('.jump-badges').click()
+    await p.getByRole('button',{name:/^Xem huy hiệu/}).click()
+    await p.getByRole('button',{name:/^Xem thêm · còn/}).click()
+    assert.ok(await p.locator('.pf-badges li').count()>6)
     if(process.env.SCREENSHOT) await p.screenshot({path:process.env.TEMP+'/choivuiQA401.jpg'})
     await p.locator('.reward-filter button').nth(1).click()
     await p.locator('.badge-pin').first().click()
@@ -44,6 +59,10 @@ delete process.env.VERCEL
     await p.locator('.featured-badge').waitFor({state:'hidden'})
     await p.locator('.reward-filter button').last().click()
     assert.equal(await p.locator('.badge-pin').count(),0)
+    await p.getByRole('button',{name:'Games',exact:true}).click()
+    await p.getByRole('button',{name:'2048',exact:true}).click()
+    await p.locator('.pf-form b').nth(2).waitFor()
+    assert.equal(await p.locator('.pf-replay a').getAttribute('href'),'/2048')
     assert.deepEqual(errors,[])
     console.log('Rewards, filters, pin, reload and four widths passed')
   } finally {await browser.close();server.close()}

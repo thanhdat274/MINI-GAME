@@ -3,7 +3,7 @@ import {keyOf} from '../../rooms'
 import {post,errorText} from '../../site'
 import {read,save} from '../../storage'
 import {useCountdown} from '../../useCountdown'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 
 const modes={
   bomb:['💣 Bom chữ','2–8 người · Bom nổ ngẫu nhiên sau 20–45 giây. Nhập từ hai tiếng có chứa tiếng yêu cầu. Không lặp từ. Bom nổ trừ một trong ba tim.'],
@@ -51,19 +51,21 @@ export default function Online({own,sound,invite}){
   const active=!!room
   useEffect(()=>{
     if(!active)return
-    let cancelled=false,timer
+    let cancelled=false,timer,failures=0
     const poll=async()=>{
       if(!pending.current)try{
         const data=await post('wordshow/state',{code})
         if(cancelled)return
+        failures=0
         setConnection('')
         if(!pending.current)setRoom(prev=>prev&&prev.code===code&&prev.version<=data.version?data:prev)
       }catch(e){
         if(cancelled)return
+        failures++
         setConnection(errorText(e))
         if([403,404].includes(e.status)){keep();setRoom(null);setCode('');save(key,'');return}
       }
-      if(!cancelled)timer=later(poll,room.phase==='end'?1900:650)
+      if(!cancelled)timer=later(poll,retryDelay(room.phase==='end'?1900:650,failures))
     }
     timer=later(poll,1200)
     return ()=>{cancelled=true;timer?.()}

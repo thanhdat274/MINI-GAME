@@ -80,6 +80,9 @@ export default function Deals({room,map,send,busy,bands=defaultBands}){
         <div className={diff>0?'pos':diff<0?'neg':''}><small>Chênh lệch</small><b>{diff>0?'+':''}{diff} xu</b></div>
         <div><small>Bạn nhận</small><b>{takeVal} xu</b></div>
       </div>
+      <p role="status">Sau giao dịch bạn còn <b>{g.players[seat].cash-cash-due} xu</b>
+        {cash+due>g.players[seat].cash && ' · Không đủ xu trả cả phí'}
+        {owed-cash>g.players[other]?.cash && ' · Đối tác không đủ xu'}</p>
       {due>0&&<p>Đất đang thế chấp · Bạn trả ngân hàng thêm {due} xu phí 10%.</p>}
       <p>Chọn đất, xu hoặc thẻ ở cả hai bên. Nhóm còn nhà 🏠 thì phải bán hết nhà trước khi đổi.</p>
       <button className="primary" disabled={busy||!valid} onClick={async()=>{if(await send('trade',{op:'offer',...draft}))edit(null)}}>Gửi đề nghị</button>

@@ -1,6 +1,6 @@
 import { launch } from '../../returnPlay'
 import { finishGame, gameId } from '../../results'
-import React,{useEffect,useRef,useState} from 'react'
+import React,{useEffect,useRef,useState,useMemo} from 'react'
 import {read,save} from '../../storage'
 import StartScreen,{Choices} from '../../StartScreen'
 import SoundButton from '../../SoundButton'
@@ -30,13 +30,14 @@ export default function Stars({player}){
   const [game,setGame] = useState(()=>load(mode))
   const [playing,setPlaying] = useState(()=>launch('nhanh') || (launch('tiep') && game.moves>0))
   const [resume,setResume] = useState(true)
-  const sound = useSounds()
+  const sound = useSounds('stars')
   const origin = useRef(null)
   const key = keyOf(mode), rule = modeOf(mode), {cols,rows} = rule
   const {cells,score,best,moves,stars,previous,flash,left} = game
   const goal = game.goal ?? rule.goal, limit = mode==='moves' && targets.find(t=>t.goal===goal).limit
   const ending = outcome(game,mode), won = ending==='won', over = ending==='over', locked = Boolean(ending)
   const stuck = !canMove(cells,cols)
+  const previews=useMemo(()=>directions.map(d=>slide(cells,d,cols)),[cells,cols])
   const strict = Boolean(rule.seconds || limit) // Đua giờ và đếm lượt không cho hoàn tác.
   const latest = useRef(game)
   const trail = useRef(null) // các ô vừa trượt từ đâu tới, chỉ để vẽ
@@ -176,8 +177,8 @@ export default function Stars({player}){
           <button onClick={reset}>Ván mới</button>
         </section>}
       </div>
-      <div className="star-actions">{directions.map((d,i)=><button key={d} disabled={locked}
-        aria-label={['Trái','Lên','Xuống','Phải'][i]} onClick={()=>move(d)}>{'←↑↓→'[i]}</button>)}</div>
+      <div className="star-actions">{directions.map((d,i)=><button key={d} disabled={locked || !previews[i]} title={!strict && previews[i]?.gain ? 'Gộp được '+previews[i].gain+' điểm' : undefined}
+        aria-label={['Trái','Lên','Xuống','Phải'][i]} onClick={()=>move(d)}>{'←↑↓→'[i]}{!strict && previews[i]?.gain>0 && <sup className="merge-gain">+{previews[i].gain}</sup>}</button>)}</div>
       <BotSay companion mood={won ? 'win' : over ? 'lose' : moves === 0 ? 'start' : Math.max(...cells) >= 128 ? 'good' : 'play'} beat={Math.floor(moves / 12)}/>
       <small>Vuốt, kéo chuột hoặc dùng phím mũi tên / WASD</small>
     </div>

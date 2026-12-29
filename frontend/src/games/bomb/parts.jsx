@@ -1,3 +1,6 @@
+import {pixelRatio} from '../../pixels.mjs'
+import {lightMode} from '../../quality'
+import {buzz} from '../../feel'
 // Phần dùng chung của ván trên máy và ván online: điều khiển, khung vẽ 2D/3D, bảng thông tin.
 import React, { useEffect, useRef } from 'react'
 import SoundButton from '../../SoundButton'
@@ -137,7 +140,7 @@ export function Hud({ s, wins, goal, me = -1 }) {
     <i aria-hidden="true">{p.alive ? HEROES[p.id].icon : '💀'}</i>
     <div><b>{s.teams ? p.id < 2 ? '🔵 ' : '🔴 ' : ''}{p.name}{p.id === me && ' (bạn)'}</b>
       {goal > 0 && <small aria-label={`Thắng ${wins[p.id]} trên ${goal}`}>{'★'.repeat(wins[p.id]) + '☆'.repeat(Math.max(0, goal - wins[p.id]))}</small>}
-      <em>{ITEMS.bomb}{p.cap} {ITEMS.fire}{p.range} {ITEMS.shoe}{Math.round((p.speed - 3.6) / 0.4) + 1}{p.shield && ' ' + ITEMS.shield}{p.kick && ' ' + ITEMS.kick}{p.pierce && ' ' + ITEMS.pierce}</em></div>
+      <em><span title="Bom còn đặt được / sức chứa" style={{color:'inherit'}}>{ITEMS.bomb}{Math.max(0,p.cap-s.bombs.filter(b=>b.owner===p.id).length)}/{p.cap}</span> {ITEMS.fire}{p.range} {ITEMS.shoe}{Math.round((p.speed - 3.6) / 0.4) + 1}{p.shield && ' ' + ITEMS.shield}{p.kick && ' ' + ITEMS.kick}{p.pierce && ' ' + ITEMS.pierce}</em></div>
   </div>)}
     {s.mobs && <div style={{ '--hero': '#b3261e' }}><i aria-hidden="true">👹</i><div><b>Còn {s.mobs.length} quái vật</b>
       <em>{Object.keys(MOBS).map(k => [k, s.mobs.filter(m => m.kind === k).length]).filter(x => x[1]).map(([k, n]) => MOBS[k].icon + n).join(' ')}</em></div></div>}</div>
@@ -171,7 +174,7 @@ export function Stage({ mode, theme, onFail, frame, children }) {
       const verdict = still ? null : tune(dt)
       if (verdict === 'fit') fit()
       if (verdict === 'slow') return onFail()
-      if (events.some(e => e.type === 'boom' || e.type === 'die') && matchMedia('(pointer:coarse)').matches && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(events.some(e => e.type === 'die') ? 90 : 25)
+      if (events.some(e => e.type === 'boom' || e.type === 'die') && matchMedia('(pointer:coarse)').matches && navigator.userActivation?.hasBeenActive) buzz(events.some(e => e.type === 'die') ? 90 : 25)
       view.react(events)
       view.draw(s, still ? 0 : dt)
     }
@@ -188,7 +191,7 @@ export function Stage({ mode, theme, onFail, frame, children }) {
         if (!stage.current) return // Ván vừa đóng.
         const { clientWidth: w, clientHeight: h } = stage.current
         const [ratio, rich] = QUALITY[quality[mode]]
-        if (w && h) view.resize(w, h, Math.min(ratio, devicePixelRatio || 1), rich)
+        if (w && h) view.resize(w, h, pixelRatio(w,h,Math.min(ratio, devicePixelRatio || 1),lightMode()), rich && !lightMode())
       }
       fit()
       observer = new ResizeObserver(fit)

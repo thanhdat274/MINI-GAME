@@ -1,4 +1,6 @@
 import { finishGame } from '../results'
+import useSounds from './memory/useSounds'
+import SoundButton from '../SoundButton'
 import React,{useEffect,useRef,useState} from 'react'
 import {post,errorText} from '../site'
 import qrcode from 'qrcode-generator'
@@ -7,7 +9,7 @@ import {practice,update,levels} from './prismBot.mjs'
 import {open as alwaysOpen,switchMode,values,TARGET} from './prismRules.mjs'
 import StartScreen,{Choices} from '../StartScreen'
 import { useCountdown } from '../useCountdown'
-import { later } from '../later'
+import { later, retryDelay } from '../later'
 
 const paints=['#c82348','#1d5fd6','#047857','#f2b90c']
 const colorNames=['Đỏ','Xanh dương','Xanh lá','Vàng']
@@ -107,6 +109,7 @@ function readSeat(key){
   try{return JSON.parse(sessionStorage.getItem(key))}catch{return null}
 }
 export default function Prism({player}){
+  const sound=useSounds('prism')
   const key='prism:'+JSON.stringify([player.type,player.name])
   const invite=new URLSearchParams(location.search).get('phong')?.match(/^\d{6}$/)?.[0]
   const [code,setCode]=useState(invite||'')
@@ -142,11 +145,12 @@ export default function Prism({player}){
       return ()=>clearInterval(timer)
     }
     if(!seat&&!entered) return
-    let done=false,timer
+    let done=false,timer,failures=0
     async function sync(){
       const id=seq.current
       try{
         const data=await post(seat?'prism/state':'prism/list',seat)
+        failures=0
         if(!done && id===seq.current){
           if(seat) setRoom(data)
           else setRooms(data.rooms)
@@ -154,17 +158,21 @@ export default function Prism({player}){
         }
       }catch(e){
         if(!done && id===seq.current){
+          failures++
           if(seat && [403,404].includes(e.status)) sit(null)
           setError(errorText(e))
         }
       }
-      if(!done) timer=later(sync,seat?650:4000)
+      if(!done) timer=later(sync,retryDelay(seat?650:4000,failures))
     }
     sync()
     return ()=>{done=true;timer?.()}
   },[seat,entered])
   async function act(action,body={}){
     if(busy) return
+    const feedback=()=>{
+      if(action==='play'||action==='draw') sound.play('flip')
+    }
     ++seq.current
     if(local.current){
       if(action==='leave'){
@@ -172,13 +180,17 @@ export default function Prism({player}){
         setSeat(null)
         setRoom(null)
         setEntered(false)
-      }else setRoom(update(local.current,action,body))
+      }else {
+        setRoom(update(local.current,action,body))
+        feedback()
+      }
       return
     }
     setBusy(true)
     setError('')
     try{
       const data=await post('prism/'+action,{...seat,version:room?.version,match:room?.match,...body})
+      feedback()
       if(action==='leave') sit(null)
       else{
         if(!seat) sit({code:data.code,token:data.token})
@@ -214,6 +226,18 @@ export default function Prism({player}){
   }
   const [choice,setChoice]=useState(null)
   const choosing=playing&&choice&&choice.match===r.match&&choice.turn===r.until&&r.hand.includes(choice.card)
+  const handRef=useRef(null)
+  const playableCount=playing ? r.playable.filter(Boolean).length : 0
+  useEffect(()=>{
+    const hand=handRef.current
+    if(!mine || !hand || room.drawnIndex>=0 || !playableCount) return
+    const cards=Array.from(hand.children).filter((_,i)=>room.playable[i])
+    const bounds=hand.getBoundingClientRect()
+    if(!cards.some(card=>{
+      const box=card.getBoundingClientRect()
+      return box.left>=bounds.left && box.right<=bounds.right
+    })) cards[0]?.scrollIntoView({block:'nearest',inline:'center'})
+  },[mine,room?.match,room?.turn,room?.until,playableCount])
   const lastCard=useRef(null)
   useEffect(()=>{
     if(room?.drawnIndex>=0) lastCard.current?.scrollIntoView({block:'nearest',inline:'center'})
@@ -262,6 +286,7 @@ export default function Prism({player}){
   return <main className={playing?(mine?'ps ps-live ps-mine':'ps ps-live'):'ps'}>
     <div className="ps-row">
       <div className="ps-brand">
+        <SoundButton sound={sound}/>
         <strong>✦ UNO</strong>
         {r?<span className="ps-chip">{r.local?'Đấu máy · '+levels[r.level]+' · '+modeNames[r.mode]:(r.public?'Công khai':'Riêng tư')+' · '+r.code}</span>:<span className="ps-chip">Sảnh online · 2–20 người</span>}
       </div>
@@ -381,9 +406,9 @@ export default function Prism({player}){
         <section className="ps-dock" aria-label="Bài của bạn">
           <div className="ps-dock-head">
             <span>Bài của bạn · {r.hand.length} lá</span>
-            <span className="ps-dock-hint">{r.canShout?'Nhớ hô UNO trước khi đánh lá áp chót':mine?'Chọn lá sáng viền để đánh':r.playable.includes(true)?'Có thể chen ngang!':'Đang chờ tới lượt…'}</span>
+            <span className="ps-dock-hint">{r.canShout?'Nhớ hô UNO trước khi đánh lá áp chót':mine?(playableCount ? playableCount+' lá đánh được' : 'Không có lá hợp lệ'):r.playable.includes(true)?'Có thể chen ngang!':'Đang chờ tới lượt…'}</span>
           </div>
-          <div className="ps-hand" key={r.match}>{r.hand.map((x,i)=><Card key={i} ref={i===r.drawnIndex?lastCard:null} x={x} i={i} disabled={busy||!r.playable[i]} onClick={()=>play(x)}/>)}</div>
+          <div className="ps-hand" ref={handRef} key={r.match}>{r.hand.map((x,i)=><Card key={i} ref={i===r.drawnIndex?lastCard:null} x={x} i={i} disabled={busy||!r.playable[i]} onClick={()=>play(x)}/>)}</div>
         </section>
       </>}
     </>}

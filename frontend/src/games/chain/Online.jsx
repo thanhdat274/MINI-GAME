@@ -1,3 +1,4 @@
+import {useLexicon} from './useLexicon'
 import React,{useState,useEffect,useEffectEvent,useRef} from 'react'
 import {isWinner,canChop} from './game.mjs'
 import {Avatar,tint,Tiles,Message,ReportWord} from './Widgets'
@@ -5,7 +6,7 @@ import SoundButton from '../../SoundButton'
 import './online.css'
 import Ranking from './Ranking'
 import {Entry,Lobby} from './Lobby'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 import './room-theme.css'
 
 const seatKey = player=>JSON.stringify(['chain-room',player.type,player.name])
@@ -30,7 +31,7 @@ function standings(game,labels) {
   return rows.sort((a,b)=>b.won-a.won || (game.mode==='race' ? b.points-a.points : 0))
 }
 
-export default function Online({player,sound,lexicon,exit,initialCount,initialLimit,invite='',language='en'}) {
+export default function Online({player,sound,exit,initialCount,initialLimit,invite='',language='en'}) {
   const [auth,setAuth]=useState(()=>storedSeat(player))
   const [room,setRoom]=useState(null)
   const [settings,setSettings]=useState({capacity:initialCount,limit:initialLimit,lives:2,language,mode:'classic',privateRoom:true,membersOnly:false,speedUp:true})
@@ -47,6 +48,7 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
   const field=useRef(null)
   const game=room?.game
   const vi=room?.language==='vi'
+  const {lexicon}=useLexicon(!!room && !vi)
   const prompt=game && (vi?game.word.split(' ')[1]:game.word.at(-1))
   const active=game?.winner===null
   const race=game?.mode==='race'
@@ -98,13 +100,14 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
 
   useEffect(()=>{
     if (!auth) return
-    let running=true,timer
+    let running=true,timer,failures=0
     async function poll() {
       const version=latest.current?.version
       if (!sending.current) {
         try {
           const data=await api('state',{...auth,version})
           if (!running) return
+          failures=0
           setOffline(false)
           if (!data.unchanged) receive(data)
           else if (version===latest.current?.version) {
@@ -113,6 +116,7 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
           }
         } catch(err) {
           if (!running) return
+          failures++
           if ([403,404].includes(err.status)) {
             remember(null)
             setError(err.message)
@@ -121,7 +125,7 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
           setOffline(true)
         }
       }
-      if (running) timer=later(poll,550)
+      if (running) timer=later(poll,retryDelay(550,failures))
     }
     poll()
     return ()=>{running=false;timer?.()}

@@ -3,7 +3,7 @@ import { Board, Players, Result } from './Table'
 import { place } from './rules.mjs'
 import Ranking from './Ranking'
 import Invite from '../ship/Invite'
-import { later } from '../../later'
+import { later, retryDelay } from '../../later'
 
 async function request(action, body) {
   const res = await fetch('/api/caro/' + action, {
@@ -51,12 +51,14 @@ export default function Room({player, exit, sound, block}) {
   }
 
   useEffect(() => {
+    let failures = 0
     if (!seat) return
     let active = true, timer
     async function refresh() {
       if (!inFlight.current) {
         try {
           const state = await request('state',seat)
+          failures = 0
           if (!active) return
           setOffline(false)
           setSlowAt(Date.now()+state.slowIn)
@@ -68,10 +70,11 @@ export default function Room({player, exit, sound, block}) {
             setError('Phòng đã đóng. Bạn có thể tạo hoặc vào phòng khác.')
             return
           }
+          failures++
           setOffline(true)
         }
       }
-      if (active) timer = later(refresh,850)
+      if (active) timer = later(refresh, retryDelay(850, failures))
     }
     refresh()
     return () => { active = false; timer?.() }

@@ -61,12 +61,14 @@ module.exports = function lounge(db, clock = Date.now) {
   // ?1 là giờ hiện tại, ?2 là mốc còn online, ?3 là đầu mùa hiện tại, ?4 là cuối mùa hiện tại.
   const rankedIn = RANKED_GAMES.map(g => `'${g}'`).join(',')
   const { rpExpr } = plays
-  const live = db.prepare([
+  const liveFor = selected => db.prepare([
     `SELECT 'online' AS game,NULL AS code,NULL AS state,count(*) AS updated FROM people WHERE seen>?2`,
     `SELECT 'rp',player,NULL,max(0,sum(${rpExpr})) FROM plays WHERE online AND src IN (${rankedIn}) AND finished>=?3 AND finished<?4 GROUP BY player`,
-    ...lists.map(({ game, fresh, table, field }) =>
+    ...selected.map(({ game, fresh, table, field }) =>
       `SELECT * FROM (SELECT '${game}',code,${field} AS state,updated FROM ${table} WHERE updated>?1-${Math.max(...fresh)} ORDER BY updated DESC LIMIT 100)`)
   ].join(' UNION ALL '))
+  const live=liveFor(lists)
+  const byGame=new Map()
   const place = db.prepare([...lists.map(({ game, table }) => `SELECT '${game}' AS game FROM ${table} WHERE code=?1 AND updated>?2-${HOUR}`),
     ...(tables.has('parties') ? [`SELECT 'party' AS game FROM parties WHERE code=?1 AND updated>?2-${6 * HOUR}`] : [])].join(' UNION ALL '))
   const known = `(SELECT CASE WHEN sender=?1 THEN target ELSE sender END FROM friends WHERE sender=?1 OR target=?1)`
@@ -82,7 +84,9 @@ module.exports = function lounge(db, clock = Date.now) {
 
   function rooms(id, now, match) {
     const s = seasonOf(now)
-    const rows = live.all(now, now - ONLINE, s.start, s.end), online = rows.find(r => r.game === 'online').updated
+    if (match && !byGame.has(match.game)) byGame.set(match.game,liveFor(lists.filter(r=>r.game===match.game)))
+    const query=match ? byGame.get(match.game) : live
+    const rows = query.all(now, now - ONLINE, s.start, s.end), online = rows.find(r => r.game === 'online').updated
     const rpMap = new Map(rows.filter(r => r.game === 'rp').map(r => [r.code, Number(r.updated) || 0]))
     const myRp = rpMap.get(id) || 0
     const found = rows.filter(r => r.game !== 'online' && r.game !== 'rp').flatMap(({ game, code, state, updated }) => {
@@ -136,7 +140,7 @@ module.exports = function lounge(db, clock = Date.now) {
     }
     if (action === 'code') {
       const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : ''
-      const matches = /^(?:[0-9A-Z]{6}|\d{8})$/.test(code) ? place.all(code, now) : []
+      const matches = /^(?:[0-9A-Z]{6}|\d{8})$/.test(code) ? place.all(code, now).filter(r=>!body.game || r.game===body.game) : []
       if (matches.length > 1) return send({ error: 'Mã trùng giữa nhiều trò. Hãy vào từ trang của trò hoặc dùng liên kết mời.' }, 409)
       const game = matches[0]?.game
       return game ? send({ game, code }) : send({ error: 'Không tìm thấy phòng. Kiểm tra lại mã.' }, 404)
