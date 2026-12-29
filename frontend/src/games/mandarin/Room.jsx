@@ -4,6 +4,7 @@ import { keyOf, seatOf } from '../../rooms'
 import Invite from '../ship/Invite'
 import { Hint, Speed, Table, Ways, tell, useFilm, wayOf } from './Table'
 import { moves, points, turned, winner } from './rules.mjs'
+import { later } from '../../later'
 
 export const inviteCode = () => (location.pathname+location.search).match(/^\/o-an-quan\?phong=(\d{6})$/)?.[1]
 export const hasSeat = () => Boolean(seatOf('mandarin'))
@@ -66,10 +67,10 @@ export default function Room({ sound, speed, setSpeed, earn }) {
         }
         setNow(Date.now())
       }
-      if (active) timer = setTimeout(refresh, POLL)
+      if (active) timer = later(refresh, POLL)
     }
     refresh()
-    return () => { active = false; clearTimeout(timer) }
+    return () => { active = false; timer?.() }
   }, [seat])
 
   // Đuổi theo máy chủ: diễn lại từng nước còn thiếu, thiếu quá nhiều hoặc sang ván mới thì nhảy thẳng tới.

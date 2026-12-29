@@ -123,7 +123,7 @@
 }
 
 .ludo-warn {
-  color: #e63e64;
+  color: var(--error);
   font-weight: 700;
   margin-top: 8px;
 }
@@ -160,6 +160,7 @@
   border-radius: 12px;
   border: 2.5px solid var(--border);
   background: var(--surface);
+  color: var(--ink);
   font-weight: 800;
   cursor: pointer;
 }
@@ -222,10 +223,10 @@
   width: 100%;
   aspect-ratio: 1 / 1;
   border-radius: 20px;
-  border: 3px solid #201d35;
+  border: 3px solid var(--border);
   overflow: hidden;
-  background: #eef2ff;
-  box-shadow: 0 6px 0 #201d35;
+  background: light-dark(#eef2ff, #1d1b2f);
+  box-shadow: 0 6px 0 var(--shadow);
   cursor: grab;
 }
 
@@ -290,17 +291,18 @@
   width: 100%;
   padding: 12px;
   border-radius: 12px;
-  border: 2.5px solid #201d35;
+  border: 2.5px solid var(--border);
   background: #22b573;
   color: #fff;
   font-size: 1.05rem;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 3px 0 #201d35;
+  box-shadow: 0 3px 0 var(--shadow);
 }
 
 .ludo-roll-btn:disabled {
-  background: #b7c2cc;
+  background: light-dark(#b7c2cc, #3d3954);
+  color: light-dark(#201d35, #a49eb8);
   cursor: not-allowed;
   box-shadow: none;
 }
@@ -352,6 +354,14 @@
 
 .ludo-win-box h2 {
   margin: 0 0 6px;
+}
+
+.ludo-win-box p {
+  color: inherit;
+}
+
+.ludo-win-box button:not(.ludo-start-btn) {
+  color: var(--ink);
 }
 
 .ludo-pawn-2d:focus-visible {
@@ -437,8 +447,12 @@
   flex-basis: 100%;
   height: 8px;
   border-radius: 99px;
-  background: #e8e4f2;
+  background: light-dark(#e8e4f2, #383354);
   overflow: hidden;
+}
+
+.ludo-score-row.active .ludo-progress {
+  background: rgba(32, 29, 53, 0.18);
 }
 
 .ludo-progress i {
@@ -516,6 +530,9 @@
 @media (max-width: 520px) {
   .ludo-top-actions { width: 100%; justify-content: space-between; gap: 6px; }
 
+  .ludo-top-actions { flex-wrap: wrap; justify-content: flex-start; }
+  .ludo-top-actions .mode-switch { padding: 8px 10px; font-size: 0.82rem; white-space: nowrap; }
+
   .ludo-switch-btn,
   .ludo-reset-btn,
   .ludo-cam-btn {
@@ -552,10 +569,10 @@
 .ludo-alert {
   margin: 0 0 12px;
   padding: 9px 12px;
-  border: 2px solid #b3203f;
+  border: 2px solid light-dark(#b3203f, #ff6b8b);
   border-radius: 10px;
-  background: #ffe3e8;
-  color: #8a1230;
+  background: light-dark(#ffe3e8, #441928);
+  color: light-dark(#8a1230, #ffd1dc);
   font-weight: 700;
 }
 
@@ -569,7 +586,7 @@
   min-width: 0;
   margin: 0;
   padding: 9px 12px;
-  border: 2.5px solid #201d35;
+  border: 2.5px solid var(--border);
   border-radius: 12px;
   font-weight: 800;
 }
@@ -626,7 +643,7 @@
   width: 38px;
   height: 38px;
   padding: 0;
-  border: 2.5px solid #201d35;
+  border: 2.5px solid var(--border);
   border-radius: 50%;
   box-shadow: none;
 }
@@ -642,7 +659,7 @@
   align-items: center;
 }
 
-.ludo-page .ship-invite svg { display: block; width: 100%; border: 3px solid #201d35; border-radius: 14px; }
+.ludo-page .ship-invite svg { display: block; width: 100%; border: 3px solid var(--border); border-radius: 14px; }
 .ludo-page .ship-invite div { display: grid; gap: 8px; }
 .ludo-page .ship-invite strong { font-size: 29px; letter-spacing: 3px; user-select: all; }
 .ludo-page .ship-invite p { grid-column: 1 / -1; margin: 0; }
@@ -659,6 +676,7 @@
 .ludo-clock i { background: #22b573; }
 .ludo-clock.low i { background: #e63e64; }
 .ludo-away { background: var(--accent); color: var(--accent-ink); }
+.ludo-away p { color: inherit; }
 .ludo-away button { margin-top: 10px; }
 
 .ludo-social { margin-top: 4px; }
@@ -734,7 +752,7 @@
 
 .ludo-streak li { padding: 6px 0; border: 2px solid var(--border); border-radius: 9px; background: var(--surface); font-weight: 800; }
 .ludo-streak li.done { background: var(--accent); color: var(--accent-ink); }
-.ludo-streak small { display: block; font-size: 0.7rem; }
+.ludo-streak small { display: block; font-size: 0.7rem; color: inherit; }
 
 .ludo-missions li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
 
@@ -742,7 +760,7 @@
 .ludo-hats button { padding: 9px 4px; border: 2px solid var(--border); border-radius: 12px; background: var(--surface); font-size: 0.85rem; }
 .ludo-hats button.active { background: var(--accent); color: var(--accent-ink); }
 .ludo-hats button:disabled { opacity: 0.55; }
-.ludo-hats b, .ludo-hats small { display: block; }
+.ludo-hats b, .ludo-hats small { display: block; color: inherit; }
 .ludo-hats b { font-size: 1.7rem; }
 
 .ludo-gain { font-weight: 700; }
@@ -751,3 +769,12 @@
   .ludo-page .ship-invite { grid-template-columns: 118px minmax(0, 1fr); }
   .ludo-page .ship-invite button { padding-inline: 6px; font-size: 0.85rem; }
 }
+
+/* Màn hình bắt đầu */
+.ludo-start-block { margin: 0 0 16px; text-align: left; }
+.ludo-start-block h2 { margin: 0 0 8px; font-size: 15px; }
+.ludo-start-block summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.ludo-start-block .ludo-choice { margin-bottom: 12px; }
+.ludo-start-block .ludo-chip { min-height: 44px; }
+.ludo-topbar .mode-switch { margin: 0; }
+.ludo-left { margin: 8px 0 0; text-align: center; font-weight: 700; }

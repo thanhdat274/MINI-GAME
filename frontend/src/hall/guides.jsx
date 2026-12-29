@@ -12,6 +12,19 @@ function Grid({ rows, label, draw }) {
 }
 const square = fill => <rect width="24" height="24" fill={fill} stroke={ink} strokeOpacity=".25"/>
 
+// Bàn cờ tướng thu nhỏ: quân đứng trên giao điểm.
+function Points({ label }) {
+  const at = n => 14 + n * 28
+  const disc = (x, y, color, word, back = '#fff3d9') => <g><circle cx={at(x)} cy={at(y)} r="12" fill={back} stroke={color} strokeWidth="2"/>
+    <text x={at(x)} y={at(y) + 4} textAnchor="middle" fontSize="11" fontWeight="bold" fill={color}>{word}</text></g>
+  return <svg viewBox="0 0 140 140" role="img" aria-label={label} style={{ maxWidth: 224 }}>
+    <rect width="140" height="140" rx="8" fill="#edc88f" stroke={ink} strokeWidth="2.5"/>
+    <path d={[0, 1, 2, 3, 4].map(n => `M14 ${at(n)}H126M${at(n)} 14V126`).join('')} stroke="#6b3f1d" strokeWidth="1.5"/>
+    {[[0, 1], [0, 3], [4, 1], [4, 3], [1, 4], [3, 4]].map(([x, y]) => <circle key={x + '-' + y} cx={at(x)} cy={at(y)} r="6" fill="#0b8f66" stroke={ink} strokeWidth="1.5"/>)}
+    {[1, 3].map(x => <path key={x} d={`M${at(x) - 6} 8l12 12m0-12l-12 12`} stroke="#c0182b" strokeWidth="3" strokeLinecap="round"/>)}
+    {disc(2, 2, '#c0182b', 'Mã')}{disc(2, 1, '#fff3d9', 'Tốt', '#2c2942')}
+  </svg>
+}
 const caro = (cell, x, y) => <>
   {square(y === 3 && x > 0 && x < 6 ? '#ffe894' : '#fffcf3')}
   {cell === 'x' && <path d="M7 7l10 10m0-10L7 17" stroke="#e63e64" strokeWidth="3.5" strokeLinecap="round"/>}
@@ -101,7 +114,10 @@ export const guides = [
       <rect width="60" height="82" rx="9" fill={fill}/><text x="30" y="54" textAnchor="middle" fontSize="34" fill="white">{'55⊘'[i]}</text>
     </g>)}</svg>,
     caption:'5 đỏ, rồi 5 xanh vì cùng số, rồi ⊘ xanh vì cùng màu.',
-    extras:[{title:'Lá mở đầu',items:[
+    extras:[{title:'Ván nhanh',items:[
+      ['Chia bài','mỗi người 5 lá, 10 giây mỗi lượt, được cộng dồn +2 và +4.'],
+      ['Kết thúc','ai hết bài trước thì thắng. Sau 4 phút chưa ai hết bài thì người còn ít điểm trên tay nhất thắng.']
+    ]},{title:'Lá mở đầu',items:[
       ['+2','người đi đầu rút 2 lá và mất lượt.'],
       ['⊘','người đi đầu mất lượt.'],
       ['↶','người chia đi trước, rồi chơi theo chiều ngược lại.'],
@@ -109,6 +125,7 @@ export const guides = [
       ['+4','trả lại bộ bài và lật lá khác.']
     ]},{title:'Chơi với bạn bè',items:[
       ['Luật nhà','chủ phòng bật tắt từng luật trước trận: cộng dồn, chồng lẫn +2 và +4, 7 đổi bài, 0 chuyền bài, chen ngang, rút tới khi đánh được, bắt buộc đánh, không về bằng lá chức năng.'],
+      ['Bỏ ván','rời phòng hoặc mất kết nối quá 1 phút khi đang đánh với người khác thì tính là thua ván đó.'],
       ['Người và máy','chung tối đa 20 ghế. Một bộ 108 lá đủ cho 10 người, đông hơn thì trộn thêm bộ.']
     ]}],
     tips:['Giữ ★ cho lúc không ghép được màu hoặc số, nhưng đừng để dồn cuối ván vì mỗi lá tính 50 điểm.'],
@@ -135,13 +152,68 @@ export const guides = [
     caption: 'Chờ đến hình thứ ba, khi vòng chạm nút, rồi mới bấm.',
     extras: [{ title: 'Chế độ chơi', items: [
       ['🤖 Đấu máy', 'bạn và 2 đồng đội máy đấu với 3 máy, có ba độ khó. Bạn bấm Chuẩn liên tiếp thì đồng đội kéo đều hơn. Cả đội cùng Chuẩn thì có “Hò dô!”, lực nhân 1,5. Máy tính bấm phím cách.'],
+      ['🏆 Giải làng', 'lần lượt gặp 5 đội, đội sau mạnh hơn đội trước. Được thua một trận, thua trận thứ hai là dừng giải.'],
       ['👥 Cùng máy', 'hai người đấu 1 với 1, mỗi người một nút. Máy tính dùng phím A và L.'],
       ['🌐 Chơi online', '2–8 người, mỗi người một máy, chia hai đội tối đa 4 người. Tìm trận nhanh, hoặc tạo phòng rồi gửi mã, link. Đội ít người hơn được máy vào kéo cho bằng. Khăn dịch chậm hơn tay bấm một chút vì phải chờ kết quả của mọi người. Rớt mạng thì máy kéo thay tới hết hiệp, cả đội rời trận thì đội kia thắng.'],
       ['⏱ Hiệp phụ', 'hết giờ mà khăn ở đúng giữa thì kéo thêm tối đa 15 giây, vẫn bằng thì hiệp hòa. Phòng online dừng ở hiệp 5.']
+    ] }, { title: 'Nhịp đặc biệt (Đủ kiểu và Giải làng)', items: [
+      ['Nhịp đôi', 'bấm hai lần liền nhau. Cả hai lần đều Chuẩn thì mới được Chuẩn.'],
+      ['Nhịp giữ', 'bấm đúng nhịp, giữ một chút rồi thả.'],
+      ['Mạnh hơn', 'hai loại nhịp này kéo mạnh gấp rưỡi cho cả hai đội.'],
+      ['Bung sức', 'bấm Chuẩn 6 lần thì đầy thanh. Dùng để kéo gấp đôi trong 3 nhịp.']
     ] }],
     tips: ['Nghe tiếng trống và giữ nhịp đều, đừng bấm nhanh.', 'Lỡ một nhịp thì bỏ qua và chờ nhịp sau, bấm vội dễ trượt chân.'],
     score: 'Số trận thắng máy được lưu trên thiết bị theo từng độ khó. Trận online có người thật ở cả hai đội mới tính bảng xếp hạng: thắng 3 điểm, hòa 1 điểm, rời trận giữa chừng tính thua.',
     play: [['keo-co', 'Chơi ngay']]
+  },
+  {
+    id: 'ban-cung', name: 'Bắn cung', cover: 'archery', people: '1–4 người',
+    goal: 'Giương cung, canh gió rồi thả tên. Trúng càng gần tâm càng nhiều điểm.',
+    steps: [
+      'Nhấn giữ trên sân để kéo cung, thanh lực xanh là đã kéo hết.',
+      'Vẫn giữ và kéo tay để đưa chấm ngắm tới chỗ muốn bắn. Trên máy tính có thể dùng phím mũi tên và giữ phím Cách.',
+      'Thả tay để bắn. Thả khi chưa đủ lực thì chỉ hạ cung, không mất mũi. Muốn thôi thì kéo vào ô Hạ cung rồi thả.',
+      'Hai người lần lượt bắn từng mũi, mỗi mũi 20 giây. Đủ 3 mũi mỗi người là hết một hiệp.',
+      'Hiệp sau, người đang kém điểm bắn trước.'
+    ],
+    figure: <svg viewBox="0 0 300 150" role="img" aria-label="Bia mười vòng: vàng 10 và 9, đỏ 8 và 7, xanh 6 và 5, đen 4 và 3, trắng 2 và 1">
+      <g stroke="#201d35" strokeWidth="1.500">{['#ffffff','#ffffff','#23212e','#23212e','#39a8ea','#39a8ea','#ee3b42','#ee3b42','#ffd93b','#ffd93b'].map((fill,i) =>
+        <circle key={i} cx="80" cy="75" r={(10-i)*6.8} fill={fill} stroke={i===3 ? '#fff' : '#201d35'}/>)}</g>
+      {[['#ffd93b','10 – 9'],['#ee3b42','8 – 7'],['#39a8ea','6 – 5'],['#23212e','4 – 3'],['#ffffff','2 – 1']].map(([fill,text],i) => <g key={text}>
+        <circle cx="184" cy={19+i*28} r="9" fill={fill} stroke="#8b86a5" strokeWidth="2"/><text x="204" y={25+i*28} fontSize="16" fontWeight="bold" fill="currentColor">{text}</text></g>)}
+    </svg>,
+    caption: 'Tên chạm vạch thì được tính điểm vòng cao hơn. X là vòng nhỏ giữa tâm, cũng 10 điểm. M là trượt.',
+    extras: [{
+      title: '🏅 Sự nghiệp',
+      items: [
+        ['10 chặng', 'Từ sân làng tới chung kết Olympic. Thắng chặng trước mới mở chặng sau, đối thủ mỗi lúc một giỏi.'],
+        ['Sao', 'Thắng được 1 sao. Trung bình mỗi mũi từ 8 điểm được 2 sao, từ 9 điểm được 3 sao.']
+      ]
+    }, {
+      title: 'Hai cách tính thắng',
+      items: [
+        ['Đấu hiệp (Olympic)', 'Ai nhiều điểm hơn trong hiệp được 2 điểm hiệp, hòa mỗi người 1. Chạm 6 điểm trước là thắng.'],
+        ['Cộng điểm', 'Bắn 5 hiệp, 15 mũi mỗi người. Tổng điểm cao hơn là thắng.'],
+        ['Mũi phân định', 'Sau 5 hiệp vẫn bằng nhau thì mỗi người bắn một mũi. Bằng điểm nữa thì ai gần tâm hơn thắng.']
+      ]
+    }, {
+      title: 'Đấu đội 2 – 2 online',
+      items: [
+        ['Lượt bắn', 'Hai đội lần lượt bắn từng mũi, hai đồng đội thay phiên nhau. Mỗi hiệp mỗi đội 4 mũi.'],
+        ['Tính thắng', 'Đấu hiệp chạm 5 điểm là thắng, Cộng điểm bắn đủ 16 mũi mỗi đội. Sau 4 hiệp vẫn hòa thì mỗi người bắn một mũi phân định.'],
+        ['Thiếu người', 'Chủ phòng bấm bắt đầu thì máy ngồi vào chỗ trống. Ai rời giữa trận tính thua và máy bắn thay.']
+      ]
+    }, {
+      title: 'Bốn cự ly',
+      items: [
+        ['18 m', 'Trong nhà, không có gió, hợp để làm quen.'],
+        ['50 m và 70 m', 'Ngoài trời, có gió. Sân 70 m gió mạnh hơn và tay rung hơn.'],
+        ['Bia chạy', 'Bia chạy qua lại, phải ngắm đón trước hướng chạy.']
+      ]
+    }],
+    tips: ['Gió thổi sang phải thì ngắm lệch sang trái, gió càng mạnh lệch càng nhiều.', 'Kéo hết cung rồi chờ khoảng một giây cho tay vững. Giữ quá lâu tay sẽ mỏi và rung mạnh.'],
+    score: 'Tính điểm một mình tối đa 150, thành tích tốt nhất ở mỗi cự ly lên bảng Kỷ lục chung. Trận online thắng được 3 điểm xếp hạng, đấu đội cần có người thật ở cả hai bên. Rời giữa trận hoặc bỏ lỡ 3 mũi liền tính thua. Mẫu cung và tên ở Cửa hàng chỉ để đẹp, không bắn mạnh hơn.',
+    play: [['ban-cung', 'Chơi ngay']]
   },
   {
     id: 'ban-bi', name: 'Bắn bi', cover: 'marbles', people: '1–2 người',
@@ -159,7 +231,8 @@ export const guides = [
       title: 'Chế độ chơi & Vượt màn',
       items: [
         ['🤖 Đấu máy & 👥 Cùng máy', 'Chơi với máy 3 mức độ hoặc hai người luân phiên trên cùng thiết bị.'],
-        ['⭐ Vượt màn (10 màn)', 'Thử thách dọn sạch sân với gạch chắn và bãi cát trong giới hạn lượt để nhận sao và mở khóa Bi cái mới.'],
+        ['⭐ Vượt màn (35 màn)', 'Thử thách dọn sạch sân với gạch chắn và bãi cát trong giới hạn lượt để nhận sao và mở khóa Bi cái mới.'],
+        ['📅 Màn mỗi ngày', 'Mỗi ngày một sân mới, ai cũng gặp cùng một màn. Chơi lại bao nhiêu lần cũng được, máy giữ kết quả tốt nhất của bạn.'],
         ['🌐 Phòng online', 'Tìm trận nhanh, tạo phòng riêng 6 số hoặc gửi link/mã QR cho bạn bè. Chỉ ván online giữa hai người khác nhau mới tính điểm xếp hạng.']
       ]
     }],
@@ -188,7 +261,7 @@ export const guides = [
     caption: 'Cá + heo = cá heo, loài vật thông minh ở biển.',
     extras: [
       { title: 'Bốn cách chơi', items: [
-        ['Vượt ải', 'Có 180 câu chia ba bậc Dễ, Vừa, Khó. Luôn có 3 câu chưa giải được mở sẵn, nên bí câu này thì làm câu khác.'],
+        ['Vượt ải', 'Có 240 câu chia ba bậc Dễ, Vừa, Khó. Luôn có 3 câu chưa giải được mở sẵn, nên bí câu này thì làm câu khác.'],
         ['Tính giờ', 'Bắt đầu với 90 giây. Đúng cộng 6 giây, bỏ qua mất 5 giây. Đúng liên tiếp được cộng thêm điểm.'],
         ['Phòng online', 'Từ 2 đến 8 người cùng nhìn một hình. Chủ phòng chọn số câu, thời gian, độ khó, rồi gửi link hoặc mã 6 số.'],
         ['Mỗi ngày', 'Năm câu giống nhau cho mọi người, mỗi người một lượt. Mỗi câu đoán được 3 lần, đúng ngay được 10 điểm, sau đó 7 rồi 4 điểm. Có xếp hạng riêng từng ngày.']
@@ -218,7 +291,7 @@ export const guides = [
       'Lửa phá thùng gỗ và có thể làm rơi vật phẩm. Cột cứng chặn được lửa.',
       'Dính lửa là bị loại, kể cả lửa từ bom của bạn. Lửa chạm quả bom khác thì quả đó nổ ngay.',
       'Sau 2 phút, tường rơi dần từ ngoài vào giữa. Ô sắp có tường rơi nhấp nháy đỏ.',
-      'Chơi online: tạo phòng, gửi link hoặc mã 6 số cho bạn bè, tối đa 4 người. Chủ phòng nên giữ trang mở vì trận chạy trên máy chủ phòng.'
+      'Chơi online: tạo phòng, gửi link hoặc mã 6 số cho bạn bè, tối đa 4 người. Chủ phòng nên giữ trang mở vì trận chạy trên máy chủ phòng. Rời giữa trận với người khác thì tính là thua.'
     ],
     figure: <Grid rows={['..F..','.#F#.','FFBFC','.#F#.','..F..']} label="Lửa lan bốn hướng từ quả bom" draw={c => <>
       {square({F:'#ffb52e',B:'#ffb52e','#':'#8b7bd8',C:'#e5a35a'}[c] || '#a5e07a')}
@@ -226,9 +299,62 @@ export const guides = [
       {c==='C' && <path d="M6 6L18 18M18 6L6 18" stroke={ink} strokeWidth="2"/>}
     </>}/>,
     caption: 'Lửa lan từ quả bom theo bốn hướng và phá thùng gỗ. Đứng chéo sau cột tím là an toàn.',
+    extras: [
+      { title: 'Chế độ chơi', items: [
+        ['🤖 Đấu máy', 'từ 1 đến 3 máy, ai nấy đánh.'],
+        ['🤝 Đội 2–2', 'bạn và một máy đấu với hai máy. Bom của bạn không làm đồng đội bị thương, nhưng vẫn làm bạn bị thương.'],
+        ['👹 Phiêu lưu', 'hạ hết quái vật để qua màn. Dơi bay qua được thùng, người đá và rồng phải trúng bom nhiều lần.'],
+        ['👥 Cùng máy', 'hai người trên một bàn phím, có thể thêm máy hoặc cùng đội đấu 2 máy.']
+      ] },
+      { title: 'Luật riêng của từng bản đồ', items: [
+        ['🍭 Vườn kẹo', 'bước vào cổng dịch chuyển là sang cổng bên kia.'],
+        ['❄️ Băng tuyết', 'mặt băng trơn nên đi quá đà, bù lại ai cũng đẩy được bom.'],
+        ['🌋 Núi lửa', 'dung nham lan dần. Ô sắp bị phủ được báo trước vài giây.']
+      ] },
+      { title: 'Vật phẩm', items: [
+        ['🔥 💣 👟', 'lửa dài hơn, đặt được nhiều bom hơn, chạy nhanh hơn.'],
+        ['🛡️ Khiên', 'đỡ một lần dính lửa.'],
+        ['🥾 Giày đá', 'đi vào quả bom để đá nó trượt đi.'],
+        ['⚡ Xuyên', 'lửa đi xuyên qua thùng gỗ.'],
+        ['⏰ Đóng băng', 'mọi đối thủ đứng yên 2,5 giây.']
+      ] }
+    ],
     tips: ['Luôn nhìn đường thoát trước khi đặt bom.', 'Đặt bom ở miệng ngõ cụt để nhốt đối thủ.', 'Có 🥾 thì đi thẳng vào quả bom để đá nó trượt đi.'],
     score: 'Mỗi ván thắng được một sao. Đủ số sao đã chọn là thắng cả trận. Số trận thắng máy được lưu trên thiết bị theo từng độ khó, chưa tính vào bảng xếp hạng.',
     play: [['dat-bom', 'Chơi ngay']]
+  },
+  {
+    id: 'ban-ga', name: 'Bắn gà vũ trụ', cover: 'chicken', people: '1–2 người, cùng máy hoặc online',
+    goal: 'Lái tàu bắn tan đàn gà vũ trụ trước khi hết mạng.',
+    steps: [
+      'Máy tính: bay bằng W A S D hoặc phím mũi tên, giữ Space để bắn, E để phóng tên lửa. Dùng chuột thì tàu đi theo con trỏ, giữ chuột trái để bắn, chuột phải phóng tên lửa.',
+      'Điện thoại: kéo ngón tay ở bất cứ đâu trên bàn chơi, tàu đi theo và tự bắn. Bấm nút 🚀 để phóng tên lửa.',
+      'Tránh trứng gà thả xuống và đừng đâm vào gà hay thiên thạch. Mỗi lần trúng mất một mạng và giảm một nấc sức mạnh.',
+      'Nhặt đùi gà rơi ra. Cứ 25 đùi gà được một tên lửa: nổ giữa màn hình, xóa hết trứng và làm đau cả đàn gà.',
+      'Hộp quà cho loại súng khác. Trúng loại đang dùng hoặc hộp mũi tên vàng thì súng mạnh thêm một nấc.',
+      'Cứ năm đợt gặp một trùm. Chiến dịch có 20 đợt qua bốn vùng, Vô tận thì khó dần cho đến khi hết mạng.',
+      'Hai người thì chung điểm. Ai hết mạng được cứu khi đồng đội qua đợt.',
+      'Chơi online: tìm trận nhanh, hoặc tạo phòng rồi gửi link, mã 6 số. Chủ phòng nên giữ trang mở vì trận chạy trên máy chủ phòng.'
+    ],
+    figure: <Grid rows={['g.g.g','.g.g.','e...e','..s..']} label="Tàu ở dưới bắn lên đàn gà" draw={c => <>
+      {square('#232a6b')}
+      {c==='g' && <text x="12" y="18" textAnchor="middle" fontSize="16">🐔</text>}
+      {c==='e' && <ellipse cx="12" cy="12" rx="4.5" ry="6" fill="#fff" stroke={ink} strokeWidth="1.5"/>}
+      {c==='s' && <path d="M12 3l4 9 5 6v3l-9-2-9 2v-3l5-6z" fill="#7fc0ff" stroke={ink} strokeWidth="1.5"/>}
+    </>}/>,
+    caption: 'Tàu ở dưới, đàn gà ở trên thả trứng xuống. Len vào khoảng trống giữa các quả trứng.',
+    extras: [{ title: 'Ba loại súng', items: [
+      ['🔹 Súng ion', 'Bắn thẳng và nhanh.'], ['✳️ Súng chùm', 'Tỏa rộng, hợp khi gà bay khắp nơi.'], ['⚡ Tia xuyên', 'Bắn chậm nhưng xuyên qua cả hàng gà.']] },
+    { title: '🔧 Xưởng tàu', items: [
+      ['Cách nâng cấp', 'Đùi gà nhặt được trong ván được cộng vào kho. Mở Xưởng tàu ở màn hình bắt đầu để mua, mỗi món có ba bậc giá 80, 200 và 450 đùi gà.'],
+      ['❤️ Vỏ tàu', 'Được che chắn lâu hơn khi hồi sinh, bậc 2 và 3 thêm 1 mạng.'],
+      ['🔫 Nòng súng', 'Vào ván với súng mạnh sẵn, trúng đạn vẫn giữ một phần.'],
+      ['🚀 Khoang tên lửa', 'Mỗi bậc thêm 1 tên lửa đầu ván.'],
+      ['🧲 Nam châm', 'Hút đùi gà và quà từ xa hơn.'],
+      ['Chơi online', 'Không dùng nâng cấp, để hai người ngang sức.']] }],
+    tips: ['Hạ gà liên tiếp để nhân điểm, trúng đòn là mất chuỗi.', 'Để dành tên lửa cho trùm hoặc lúc trứng phủ kín màn hình.', 'Gà đeo khăn xanh, khăn đỏ thì trâu hơn. Gà đội mũ kính thả trứng nổ.', 'Có đợt gà lao thẳng vào chỗ bạn đứng, thấy gà tách đàn là né ngay.'],
+    score: 'Ván một mình và ván online được ghi vào bảng xếp hạng khi qua ít nhất một đợt. Phá đảo Chiến dịch hoặc qua 10 đợt Vô tận tính là thắng. Ván cùng máy chỉ lưu kỷ lục trên thiết bị.',
+    play: [['ban-ga', 'Chơi ngay']]
   },
   {
     id: 'ran-san-moi', name: 'Rắn săn mồi online', cover: 'snake', people: '1–16 người',
@@ -242,10 +368,12 @@ export const guides = [
     figure: <SnakeFigure/>,
     caption: 'Lách đầu cắt ngang đường đối thủ để hạ gục và ăn trọn dải mồi rơi ra.',
     extras: [
-      { title: 'Ba chế độ chơi', items: [
+      { title: 'Năm luật chơi', items: [
         ['♾️ Vô tận (Endless)', 'Chơi tự do không giới hạn thời gian, ăn mồi và phá kỷ lục điểm số cùng chiều dài.'],
         ['🔥 Sinh tồn vòng bo (Battle Royale)', 'Vòng an toàn thu hẹp dần theo thời gian. Ra ngoài vòng đỏ sẽ mất chiều dài nhanh chóng — người sống sót cuối cùng chiến thắng.'],
-        ['⏱️ Đua điểm 3 phút (Timed)', 'Tất cả cùng tranh tài trong 3 phút; hết giờ ai có điểm cao nhất sẽ giành ngôi vô địch.']
+        ['⏱️ Đua điểm 3 phút (Timed)', 'Tất cả cùng tranh tài trong 3 phút; hết giờ ai có điểm cao nhất sẽ giành ngôi vô địch, bằng nhau hoàn toàn thì hòa. Chơi online, bị hạ thì hồi sinh và giữ lại nửa số điểm.'],
+        ['🤝 Đấu đội (chỉ đấu máy)', 'Đội Xanh gặp đội Đỏ trong 3 phút, cộng điểm của cả đội. Bị hạ thì được hồi sinh.'],
+        ['👑 Giữ vương miện (chỉ đấu máy)', 'Nhặt vương miện rồi giữ cho đủ 45 giây. Bị hạ thì vương miện rơi ra cho rắn khác nhặt.']
       ] },
       { title: 'Vật phẩm trên bản đồ', items: [
         ['🧲 Nam châm', 'Tự động hút toàn bộ hạt mồi xung quanh trong bán kính rộng.'],
@@ -280,8 +408,14 @@ export const guides = [
       <text x="12" y="17" fontSize="15" textAnchor="middle" fill={ink}>{c}</text>
     </>}/>,
     caption: 'Vuốt trái để gộp bốn ô 2 thành hai ô 4. Bạn nhận 8 điểm và 1 sao trước khi ô mới xuất hiện.',
+    extras: [{ title: 'Bốn chế độ', items: [
+      ['Cổ điển', 'bàn 4×5, đích 2048.'],
+      ['Bàn 5×5', 'rộng hơn, đích 4096.'],
+      ['3 phút', 'ghi càng nhiều điểm càng tốt, có ô 512 là thắng.'],
+      ['Đếm lượt', 'tạo ô 128 trong 95 lượt, 256 trong 190 lượt hoặc 512 trong 370 lượt.']
+    ] }],
     tips: ['Giữ số lớn nhất ở một góc.', 'Dùng sao trước khi gộp nhiều cặp nếu đã đủ 3 sao.'],
-    score: 'Điểm tăng bằng tổng các số vừa tạo khi gộp. Trình duyệt tự lưu ván và kỷ lục của bạn trên thiết bị này.',
+    score: 'Điểm tăng bằng tổng các số vừa tạo khi gộp. Trình duyệt tự lưu ván và kỷ lục của từng chế độ trên thiết bị này. Ván thắng được cộng điểm vào bảng xếp hạng chung.',
     play: [['2048','Chơi ngay']]
   },
   {
@@ -299,8 +433,14 @@ export const guides = [
       {y===0 && x<3 && <path d={['M12 24V12H24','M0 12H24','M0 12H12V24'][x]} fill="none" stroke="#e63e64" strokeWidth="3"/>}
     </>}/>,
     caption: 'B chặn ở giữa, nhưng hai hình A vẫn nối được bằng đường vòng rẽ hai lần.',
+    extras: [{ title: 'Qua màn', items: [
+      ['20 màn', 'qua màn trước mới mở màn sau, màn sau khó hơn.'],
+      ['Dồn hình', 'sau mỗi cặp, các hình còn lại dồn về một phía hoặc tách ra hai bên.'],
+      ['🔒 Hình khóa', 'nối một cặp nằm sát bên để mở khóa.'],
+      ['🧊 Hình băng', 'nối lần đầu chỉ làm tan băng, nối thêm lần nữa mới xóa được.']
+    ] }],
     tips: ['Xóa các cặp nằm cạnh nhau và ở mép bàn trước để mở đường.', 'Tìm sẵn cặp tiếp theo để giữ chuỗi điểm.'],
-    score: 'Mỗi cặp được 10 điểm. Nối tiếp trong 5 giây để nhân điểm, tối đa ×5. Khi thắng, mỗi giây còn lại cộng 5 điểm. Kỷ lục được lưu trên thiết bị theo từng độ khó.',
+    score: 'Mỗi cặp được 10 điểm. Nối tiếp trong 5 giây để nhân điểm, tối đa ×5. Khi thắng, mỗi giây còn lại cộng 5 điểm. Kỷ lục được lưu trên thiết bị theo từng độ khó. Ván thắng được cộng điểm vào bảng xếp hạng chung.',
     play: [['noi-hinh', 'Chơi ngay']]
   },
   {
@@ -316,8 +456,15 @@ export const guides = [
       {square('#ddd')}<text x="12" y="18" textAnchor="middle" fill={c==='1'?'blue':'red'}>{c}</text>
     </>}/>,
     caption: 'Cả tám ô đều tiếp giáp với quả mìn ở giữa.',
-    tips: ['Nếu đã xác định đủ mìn quanh một số, bạn có thể mở các ô còn lại quanh số đó.'],
-    score: 'Thời gian thắng nhanh nhất được lưu trên thiết bị theo từng độ khó.',
+    extras: [{ title: 'Loại bàn và trợ giúp', items: [
+      ['Không cần đoán', 'bàn luôn suy luận ra được từ đầu tới cuối.'],
+      ['Cổ điển', 'mìn rải ngẫu nhiên nên có lúc phải đoán.'],
+      ['Mở nhanh', 'đủ cờ quanh một số thì bấm số đó để mở hết các ô còn lại. Cắm cờ sai là trúng mìn.'],
+      ['💡 Gợi ý', 'chỉ ra ô chắc chắn an toàn hoặc chắc chắn có mìn. Ván có dùng gợi ý không tính kỷ lục.'],
+      ['📅 Bàn chung mỗi ngày', 'ai cũng gặp cùng một bàn 9×12 có 18 mìn, mỗi người một lượt.']
+    ] }],
+    tips: ['Bắt đầu từ các số 1 ở góc và ở mép, vì chúng ít ô kề nhất.'],
+    score: 'Thời gian thắng nhanh nhất được lưu trên thiết bị theo từng độ khó. Ván thắng được cộng điểm vào bảng xếp hạng chung.',
     play: [['do-min', 'Chơi ngay']]
   },
   {
@@ -327,19 +474,25 @@ export const guides = [
       'Chọn độ khó rồi bấm Bắt đầu chơi. Các số cho sẵn được giữ cố định.',
       'Chạm một ô trống, đối chiếu hàng, cột và khối của ô đó rồi chọn số.',
       'Bật Ghi chú để đánh dấu các số có thể điền. Tắt Ghi chú trước khi nhập đáp án.',
-      'Dùng Gợi ý khi bí. Điền đúng cả 81 ô để hoàn thành.'
+      'Dùng Gợi ý khi bí. Điền đúng mọi ô để hoàn thành.'
     ],
     figure: <Grid rows={['123','456','78?']} label="Khối 3×3 còn thiếu số 9" draw={(c) => <>
       <rect width="24" height="24" fill={c === '?' ? '#ffda50' : '#eee6ff'}/>
       <text x="12" y="17" fontSize="15" textAnchor="middle" fill={ink}>{c}</text>
     </>}/>,
     caption: 'Khối đã có số 1 đến 8, ô cuối phải là 9.',
+    extras: [{ title: 'Kiểu bàn', items: [
+      ['9×9', 'luật thường.'],
+      ['6×6', 'dành cho người mới: số từ 1 đến 6, mỗi khối có 2 hàng và 3 cột.'],
+      ['Sudoku X', 'hai đường chéo lớn cũng phải đủ số từ 1 đến 9.'],
+      ['📅 Đề chung mỗi ngày', 'ai cũng giải cùng một đề, mỗi người một lượt, nhanh hơn thì xếp trên.']
+    ] }],
     tips: ['Bắt đầu từ hàng hoặc cột còn ít ô trống.', 'Loại dần các số đã có trong cùng hàng, cột và khối.'],
-    score: 'Mỗi đề do máy chủ cấp chỉ tính điểm một lần. Dễ được 1 điểm, Trung bình 2, Khó 3 và Chuyên gia 4. Ván ngoại tuyến chỉ lưu thành tích trên máy.',
+    score: 'Mỗi đề do máy chủ cấp chỉ tính điểm một lần, giải lại đề đã xong thì không tính kỷ lục. Dễ được 1 điểm, Trung bình 2, Khó 3 và Chuyên gia 4. Ván ngoại tuyến chỉ lưu thành tích trên máy.',
     play: [['sudoku', 'Chơi ngay']]
   },
   {
-    id: 'co-vua', name: 'Cờ vua', cover: 'chess2d', people: '1–2 người',
+    id: 'co-vua', name: 'Cờ vua', cover: 'chess', people: '1–2 người',
     goal: 'Chiếu hết vua đối thủ: vua đang bị tấn công và không còn cách nào thoát.',
     steps: [
       'Quân trắng đi trước, sau đó hai bên thay phiên, mỗi lượt một nước.',
@@ -366,7 +519,50 @@ export const guides = [
     ],
     tips: ['Đưa mã và tượng ra sớm, chiếm bốn ô giữa bàn.', 'Trước khi đi, xem nước vừa rồi của đối thủ đang đe dọa quân nào.'],
     score: 'Chỉ ván trong phòng online được xếp hạng. Ai cũng bắt đầu từ 1200 Elo; thắng người mạnh hơn thì được cộng nhiều hơn.',
-    play: [['co-vua-2d', 'Chơi bàn 2D'], ['co-vua-3d', 'Chơi bàn 3D']]
+    play: [['co-vua', 'Chơi ngay']]
+  },
+  {
+    id: 'co-tuong', name: 'Cờ tướng', cover: 'xiangqi', people: '1–2 người',
+    goal: 'Chiếu bí tướng đối thủ, hoặc làm đối thủ không còn nước nào để đi.',
+    steps: [
+      'Quân đứng trên giao điểm. Bên Đỏ đi trước, sau đó hai bên thay phiên, mỗi lượt một nước. Đi vào chỗ có quân đối thủ là ăn quân đó.',
+      'Tướng đi một bước thẳng, sĩ đi một bước chéo, cả hai chỉ ở trong cung. Hai tướng không được đối mặt trên cùng một cột trống.',
+      'Tượng đi chéo đúng hai bước, không qua sông, bị cản khi có quân nằm giữa đường.',
+      'Xe đi thẳng bao xa cũng được. Pháo đi như xe, nhưng muốn ăn thì phải nhảy qua đúng một quân.',
+      'Mã đi một bước thẳng rồi một bước chéo ra ngoài. Có quân sát bên theo hướng bước thẳng thì mã bị cản.',
+      'Tốt tiến từng bước một. Qua sông rồi thì được đi ngang, không bao giờ lùi.'
+    ],
+    figure: <Points label="Mã ở giữa đi được sáu chỗ, hai chỗ phía trên bị cản vì có tốt đứng sát trên đầu mã"/>,
+    caption: 'Tốt đen đứng sát trên đầu nên mã không nhảy lên hai chỗ có dấu ×.',
+    extras: [
+      { title: 'Khi nào thua', items: [
+        ['Chiếu bí', 'tướng đang bị chiếu và không còn cách nào thoát.'],
+        ['Hết nước đi', 'tới lượt mà không còn nước hợp lệ nào cũng là thua, khác với cờ vua.'],
+        ['Chiếu mãi', 'thế cờ lặp lại ba lần vì một bên chiếu liên tục thì bên chiếu thua.'],
+        ['Đuổi mãi', 'đuổi bắt liên tục một quân không được bảo vệ tới khi thế cờ lặp lại ba lần thì bên đuổi thua.'],
+        ['Hết giờ', 'trong phòng online. Nếu đối thủ không còn quân qua sông được thì hòa.']
+      ] },
+      { title: 'Khi nào hòa', items: [
+        ['Lặp lại', 'thế cờ lặp lại ba lần mà không bên nào phạm luật, hoặc cả hai cùng phạm.'],
+        ['Hết quân tấn công', 'cả hai bên chỉ còn tướng, sĩ, tượng.'],
+        ['60 nước', 'mỗi bên đi 60 nước liền mà không ai ăn quân.'],
+        ['Xin hòa', 'đối thủ đồng ý. Trong phòng online, đối thủ đi tiếp nghĩa là từ chối.']
+      ] },
+      { title: 'Cờ thế', items: [
+        ['Mục tiêu', 'bạn cầm Đỏ, đi trước và phải chiếu hết trong 2 hoặc 3 nước. Nước nào của Đen cũng là nước đỡ tốt nhất.'],
+        ['Đi sai', 'quân trở về chỗ cũ, trò chơi báo Đen đỡ bằng nước nào để bạn thử lại.'],
+        ['Dấu ★ và ✓', '★ là tự giải đúng ngay lần đầu, ✓ là đã giải nhưng có đi sai hoặc xem gợi ý.']
+      ] },
+      { title: 'Cách ghi nước đi', items: [
+        ['Tên quân', 'Tg là tướng, S sĩ, T tượng, X xe, P pháo, M mã, B tốt (binh).'],
+        ['P2-5', 'pháo 2 bình 5: pháo ở cột 2 đi ngang sang cột 5. Mỗi bên đếm cột từ phải sang trái theo phía mình.'],
+        ['Tấn, thoái', 'tiến ghi dấu chấm (M2.3), lùi ghi dấu gạch chéo (X1/2). Xe, pháo, tướng, tốt ghi số bước; mã, sĩ, tượng ghi cột đến.'],
+        ['Trước, sau', 'chữ t và s sau tên quân, dùng khi hai quân giống nhau đứng cùng một cột.']
+      ] }
+    ],
+    tips: ['Đưa xe ra sớm, xe là quân mạnh nhất.', 'Trước khi đi, xem quân vừa rời chỗ có mở đường cho pháo hay xe đối thủ chiếu tướng không.', 'Muốn cân sức với người mới thì chọn chấp mã hoặc chấp xe.'],
+    score: 'Chỉ ván trong phòng online được xếp hạng. Ai cũng bắt đầu từ 1200 Elo; thắng người mạnh hơn thì được cộng nhiều hơn.',
+    play: [['co-tuong', 'Chơi ngay']]
   },
   {
     id: 'co-caro', name: 'Cờ caro', cover: 'caro', people: '1–2 người',
@@ -374,11 +570,19 @@ export const guides = [
     steps: [
       'Bàn có 15 × 15 ô. X đi trước.',
       'Hai bên thay phiên đặt một quân vào ô trống. Quân đã đặt không di chuyển nữa.',
-      'Có từ 5 quân liền nhau là thắng, kể cả khi bị chặn hai đầu.',
+      'Có từ 5 quân liền nhau là thắng, kể cả khi bị chặn hai đầu, trừ khi bật luật Chặn hai đầu.',
       'Kín bàn mà chưa ai thắng thì hòa.'
     ],
     figure: <Grid label="Năm quân X liền nhau theo hàng ngang" draw={caro} rows={['.......', '..o.o..', '...o...', '.xxxxxo', '..o....', '.......']}/>,
     caption: 'X thắng dù một đầu đã bị chặn.',
+    extras: [{ title: 'Luật và trợ giúp', items: [
+      ['Chặn hai đầu', 'khi bật luật này, đúng 5 quân mà bị đối thủ chặn cả hai đầu thì chưa thắng. Mép bàn không tính là bị chặn.'],
+      ['💡 Gợi ý', 'mỗi ván đấu máy có 3 lần.'],
+      ['🔎 Xem lại ván', 'xem từng nước sau khi hết ván, có chỉ ra nước làm bên thua mất ván và nước nên đi thay.']
+    ] }, { title: 'Phòng online', items: [
+      ['Đi trước', 'mỗi ván chơi lại thì đổi người đi trước.'],
+      ['Bỏ ván', 'rời phòng giữa ván thì tính là thua. Đối thủ vắng quá 2 phút thì bạn được nhận thắng.']
+    ] }],
     tips: ['Đối thủ có 3 quân liền mà hai đầu còn trống thì chặn ngay.', 'Tạo hai đường cùng lúc: đối thủ chỉ chặn được một.'],
     score: 'Thắng 3 điểm, hòa 1 điểm.',
     play: [['co-caro', 'Chơi ngay']]
@@ -406,7 +610,7 @@ export const guides = [
     play: [['o-an-quan', 'Chơi ngay']]
   },
   {
-    id: 'ca-ngua', name: 'Cờ cá ngựa', cover: 'ludo2d', people: '2–4 người',
+    id: 'ca-ngua', name: 'Cờ cá ngựa', cover: 'ludo', people: '2–4 người',
     goal: 'Đưa tất cả ngựa của bạn đi hết một vòng bàn và vào chuồng trước các đối thủ.',
     steps: [
       'Tung xúc xắc. Ra 1 hoặc 6 thì được đưa một ngựa ra ô xuất phát.',
@@ -417,13 +621,16 @@ export const guides = [
     ],
     figure: <div className="guide-dice"><Dice n={1}/><Dice n={6}/></div>,
     caption: 'Hai mặt cho phép xuất quân.',
-    extras: [{ title: 'Ô đặc biệt (khi bật trong cài đặt)', items: [
+    extras: [{ title: '⚡ Ván nhanh, khoảng 3–5 phút', items: [
+      ['Xuất phát', 'mỗi người 2 ngựa, một con đứng sẵn ở ô xuất phát. Ra quân bằng 1, 5 hoặc 6.'],
+      ['Thắng', 'ngựa đầu tiên về chuồng là thắng. Hết 25 lượt mỗi người thì ai đi xa nhất thắng.']
+    ] }, { title: 'Ô đặc biệt (khi bật trong cài đặt)', items: [
       ['⚡ Ô tia chớp', 'dừng đúng ô này thì được tung thêm, vẫn tính vào giới hạn hai lượt thưởng liền nhau.'],
       ['🛡️ Ô khiên', 'ngựa đứng ở đây không bị đá. Ngựa khác không dừng được ở ô khiên đang có ngựa.']
     ] }],
     tips: ['Ngựa đã đi xa mà bị đá thì mất nhiều nhất, nên ưu tiên đưa vào chuồng.', 'Đừng dừng ngay trước mũi ngựa đối thủ trong tầm 6 ô.'],
     score: 'Chỉ ván online được tính. Thắng ván có từ hai người được 3 điểm; thắng máy Dễ, Vừa, Khó được 1, 2, 3 điểm.',
-    play: [['ca-ngua-2d', 'Chơi bàn 2D'], ['ca-ngua-3d', 'Chơi bàn 3D']]
+    play: [['ca-ngua', 'Chơi ngay']]
   },
   {
     id: 'ban-tau', name: 'Bắn tàu', cover: 'ship', people: '1–2 người',
@@ -501,6 +708,7 @@ export const guides = [
       extras: [{title:'Gameshow',items:[
         ['🌐 Phòng online','Tạo phòng, gửi mã 8 số cho bạn bè rồi bắt đầu. Chơi Bom chữ, Vẽ và đoán, Từ cấm, Cướp đáp án, Đua đoán từ, Gián điệp hoặc Tâm đầu ý hợp.'],
         ['💣 Bom chữ','2–8 người, mỗi người 3 tim. Nhập từ hai tiếng có chứa tiếng yêu cầu, đúng dấu và chưa dùng để chuyền bom. Bom nổ sau 20–45 giây. Người cuối còn tim thắng.'],
+        ['🚪 Rời giữa trận','Người rời thua trận đó. Ở Gián điệp và Tâm đầu ý hợp, quá 90 giây chưa chọn thì trò chơi tự đi tiếp.'],
         ['🎧 Chơi đơn','Đảo chữ trong 30 giây, nghe tiếng động, khám phá 8 chủ đề hoặc mở 16 ô hình. Mỗi ô mở trừ 5 điểm.'],
         ['🎁 Quà mỗi ngày','Mở Điểm danh để nhận xu. Vào Túi đồ để mua vật phẩm, thay avatar và xem các từ đã giải.'],
         ['🗺️ Vượt ải','Giải 4 câu mỗi chặng, giữ tim để đạt 3 sao. Sinh tồn có 15 câu và phần thưởng sau mỗi 5 câu.'],
@@ -519,7 +727,7 @@ export const guides = [
     play: [['doan-tu', 'Chơi ngay']]
   },
   {
-    id: 'lat-anh', name: 'Lật ảnh', cover: 'memory', people: '1 người',
+    id: 'lat-anh', name: 'Lật ảnh', cover: 'memory', people: '1–2 người',
     goal: 'Tìm đủ các cặp hình giống nhau với ít lượt lật nhất.',
     steps: [
       'Chọn số cặp hình, từ 4 đến 18 cặp.',
@@ -528,8 +736,14 @@ export const guides = [
     ],
     figure: <Cards/>,
     caption: 'Hai thẻ giống nhau là một cặp.',
+    extras: [{ title: 'Đấu máy và Cùng máy', items: [
+      ['Lượt chơi', 'lật trúng cặp thì được đi tiếp, trượt thì sang lượt người kia. Hết thẻ, ai nhiều điểm hơn thắng.'],
+      ['👁️ Mắt thần', 'soi 4 thẻ trong chốc lát.'],
+      ['🌀 Lốc xoáy', 'đảo các thẻ chưa mở.'],
+      ['⭐ Sao vàng', 'cặp kế tiếp trong lượt được 2 điểm.']
+    ] }],
     tips: ['Lật thẻ mới trước, thẻ đã nhớ sau: nếu trùng thì ghép được ngay.', 'Đi theo hàng để dễ nhớ vị trí.'],
-    score: 'Hoàn thành một bàn được 1 điểm mỗi cặp trên bảng chung. Mỗi số cặp có kỷ lục riêng. Ít lượt hơn xếp trên, bằng lượt thì ai nhanh hơn xếp trên.',
+    score: 'Chơi Một mình, hoàn thành một bàn được 1 điểm mỗi cặp trên bảng chung. Mỗi số cặp có kỷ lục riêng. Ít lượt hơn xếp trên, bằng lượt thì ai nhanh hơn xếp trên.',
     play: [['lat-anh', 'Chơi ngay']]
   }
 ]

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { W, H, EMPTY, WALL, CRATE, FUSE, FIRE, ROUND_TIME, SPIRAL, at, cellOf, createRound, placeBomb, move, step } from './rules.mjs'
+import { GLIDE, LAVA, MOBS, createStage, portalTo, portals, stages, W, H, EMPTY, WALL, CRATE, FUSE, FIRE, ROUND_TIME, SPIRAL, at, cellOf, createRound, placeBomb, move, step } from './rules.mjs'
 
 const DT = 1 / 60
 function arena(count = 2) {
@@ -96,4 +96,72 @@ test('máy khó thắng máy dễ nhiều hơn', () => {
     if (s.winner === 0) hard++
   }
   assert.ok(hard >= 20)
+})
+
+test('băng trơn: thả phím vẫn trượt, đẩy được bom không cần giày', () => {
+  const s = arena(), p = s.players[0]
+  s.map = 'ice'
+  run(s, 0.2, [{ dir: 'right' }]); const x = p.x
+  run(s, 2)
+  assert.ok(Math.abs(p.x - x - GLIDE) < 0.15, String(p.x - x))
+  const q = s.players[1]
+  s.bombs.push({ id: 9, cell: at(5, 0), owner: q.id, range: 1, fuse: 99, slide: null, wait: 0 })
+  Object.assign(p, { x: 4, y: 0 }); run(s, 1, [{ dir: 'right' }])
+  assert.ok(s.bombs[0].cell > at(6, 0))
+})
+
+test('cổng dịch chuyển: vào một bên ra bên kia, không bị hút ngược', () => {
+  const s = createRound([{ bot: null }, { bot: null }], 3, { map: 'portal' }), p = s.players[0], [a, b] = portals(s)[0]
+  assert.equal(portalTo(s, a), b)
+  s.grid = s.grid.map(c => c === CRATE ? EMPTY : c)
+  Object.assign(p, { x: a % W, y: Math.floor(a / W) })
+  run(s, DT); assert.equal(cellOf(p), b)
+  run(s, 0.3); assert.equal(cellOf(p), b)
+  Object.assign(p, { x: a % W, y: Math.floor(a / W), ported: -1 })
+  s.grid[b] = WALL; run(s, 0.1); assert.equal(cellOf(p), a)
+})
+
+test('dung nham lan dần, báo trước rồi mới phủ', () => {
+  const s = arena()
+  s.map = 'lava'
+  run(s, 15.1); assert.equal(s.warm.length, 2); assert.ok(!s.grid.includes(LAVA))
+  Object.assign(s.players[0], { x: s.warm[0].cell % W, y: Math.floor(s.warm[0].cell / W) })
+  run(s, 3); assert.equal(s.players[0].alive, false); assert.equal(s.winner, 1)
+})
+
+test('xuyên thùng, đóng băng và đấu đội', () => {
+  const s = createRound([{}, {}, {}, {}].map(() => ({ bot: null })), 5, { teams: true }), [p, mate, foe] = s.players
+  s.grid = s.grid.map(c => c === CRATE ? EMPTY : c)
+  s.grid[at(1, 0)] = s.grid[at(2, 0)] = CRATE; s.loot = {}
+  s.items = [{ cell: 0, type: 'pierce' }]; run(s, DT)
+  s.items = [{ cell: 0, type: 'freeze' }]; run(s, DT)
+  assert.ok(foe.frozen > s.time && !mate.frozen)
+  const x = foe.x; run(s, 0.5, [{}, {}, { dir: 'left' }]); assert.equal(foe.x, x)
+  Object.assign(mate, { x: 0, y: 2 }); placeBomb(s, p); Object.assign(p, { x: 6, y: 6 }); run(s, FUSE + 0.1)
+  assert.deepEqual([s.grid[at(1, 0)], s.grid[at(2, 0)], mate.alive], [EMPTY, EMPTY, true])
+  foe.alive = s.players[3].alive = false; run(s, DT)
+  assert.deepEqual([s.over, s.winner], [true, 0])
+})
+
+test('phiêu lưu: quái chạm là thua, diệt hết là qua màn', () => {
+  for (const stage of stages) {
+    const s = createStage({ bot: null }, stage, stage.id * 7, 'portal')
+    assert.equal(s.mobs.length, Object.values(stage.mobs).reduce((a, b) => a + b))
+    assert.ok(s.mobs.every(m => MOBS[m.kind] && m.x + m.y >= 8))
+    run(s, 5); assert.ok(s.mobs.every(m => s.grid[cellOf(m)] !== WALL))
+  }
+  const s = createStage({ bot: null }, stages[0], 4), p = s.players[0]
+  s.mobs = [{ ...s.mobs[0], x: 2, y: 0, frozen: 99, hp: 1 }]
+  placeBomb(s, p); Object.assign(p, { x: 0, y: 1 }); s.grid[at(0, 1)] = EMPTY; p.safeUntil = 99
+  run(s, FUSE + 0.1); assert.deepEqual([s.over, s.winner], [true, 0])
+  const t = createStage({ bot: null }, stages[0], 4)
+  Object.assign(t.mobs[0], { x: 0.3, y: 0, goal: null }); run(t, 0.1); assert.equal(t.winner, null); assert.ok(t.over)
+})
+
+test('máy chơi được trên mọi bản đồ', () => {
+  for (const map of ['portal', 'ice', 'lava']) for (let seed = 1; seed < 8; seed++) {
+    const s = createRound(Array(4).fill({ bot: 'hard' }), seed, { map, teams: seed % 2 === 0 })
+    run(s, 200)
+    assert.ok(s.over, map + seed)
+  }
 })

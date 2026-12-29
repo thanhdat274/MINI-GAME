@@ -1,13 +1,23 @@
 // Luật Đặt bom mê cung. Không phụ thuộc giao diện nên bản 2D và 3D dùng chung một ván.
 export const W = 13, H = 11
-export const EMPTY = 0, WALL = 1, CRATE = 2
+export const EMPTY = 0, WALL = 1, CRATE = 2, LAVA = 3
 export const FUSE = 2.4, FIRE = 0.45, ROUND_TIME = 120, CLOSE_EVERY = 0.35
-export const ITEMS = { fire: '🔥', bomb: '💣', shoe: '👟', shield: '🛡️', kick: '🥾' }
+export const ITEMS = { fire: '🔥', bomb: '💣', shoe: '👟', shield: '🛡️', kick: '🥾', pierce: '⚡', freeze: '⏰' }
 export const LIMITS = { range: 7, cap: 6, speed: 6 }
 export const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }
 const CORNERS = [[0, 0], [W - 1, H - 1], [W - 1, 0], [0, H - 1]]
 const SLIDE = 0.1 // giây cho mỗi ô khi bom bị đá
 const EPS = 1e-6
+// Mỗi bản đồ một luật riêng: 'portal' cổng dịch chuyển, 'ice' băng trơn, 'lava' dung nham lan.
+const PORTALS = [[[2, 5], [10, 5]], [[6, 0], [6, 10]]].map(pair => pair.map(([x, y]) => y * 13 + x))
+export const GLIDE = 1.5, FREEZE = 2.5 // số ô trượt thêm trên băng, số giây bị đóng băng
+const LAVA_FROM = 15, LAVA_EVERY = 5, LAVA_WARN = 2.5, LAVA_MAX = 24
+export const portals = s => s.map === 'portal' ? PORTALS.filter(pair => pair.every(c => s.grid[c] === EMPTY)) : []
+export function portalTo(s, cell) {
+  if (s.map !== 'portal') return null
+  const pair = portals(s).find(p => p.includes(cell))
+  return pair ? pair[0] === cell ? pair[1] : pair[0] : null
+}
 
 export const at = (x, y) => y * W + x
 export const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H
@@ -35,20 +45,23 @@ export const SPIRAL = (() => {
 })()
 
 // players: [{ name, bot: null | 'easy' | 'medium' | 'hard' }]
-export function createRound(players, seed = 1) {
-  const s = { seed: seed >>> 0, time: 0, grid: [], loot: {}, items: [], bombs: [], fires: [], closed: 0, over: false, winner: null, events: [], nextId: 1 }
+// map: luật bản đồ. teams: hai người đầu đấu hai người sau, chỉ khi đủ 4 người.
+export function createRound(players, seed = 1, { map = null, teams = false } = {}) {
+  const s = { seed: seed >>> 0, time: 0, grid: [], loot: {}, items: [], bombs: [], fires: [], closed: 0, over: false, winner: null, events: [], nextId: 1, map, teams: teams && players.length === 4, warm: [] }
   const free = new Set(CORNERS.flatMap(([x, y]) => [[x, y], [x ? x - 1 : 1, y], [x, y ? y - 1 : 1], [x ? x - 2 : 2, y], [x, y ? y - 2 : 2]].map(c => at(...c))))
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const cell = at(x, y)
     s.grid[cell] = x % 2 && y % 2 ? WALL : !free.has(cell) && random(s) < 0.76 ? CRATE : EMPTY
     if (s.grid[cell] === CRATE && random(s) < 0.45) {
       const n = random(s)
-      s.loot[cell] = n < 0.3 ? 'fire' : n < 0.6 ? 'bomb' : n < 0.8 ? 'shoe' : n < 0.91 ? 'shield' : 'kick'
+      s.loot[cell] = n < 0.28 ? 'fire' : n < 0.55 ? 'bomb' : n < 0.73 ? 'shoe' : n < 0.83 ? 'shield' : n < 0.91 ? 'kick' : n < 0.96 ? 'pierce' : 'freeze'
     }
   }
+  if (map === 'portal') for (const cell of PORTALS.flat()) { s.grid[cell] = EMPTY; delete s.loot[cell] }
   s.players = players.map((p, id) => ({
     ...p, id, x: CORNERS[id][0], y: CORNERS[id][1], face: CORNERS[id][1] ? 'up' : 'down', moving: false,
-    alive: true, speed: 3.6, range: 2, cap: 1, shield: false, kick: false, safeUntil: 0, kills: 0, goal: null, think: 0
+    alive: true, speed: 3.6, range: 2, cap: 1, shield: false, kick: false, safeUntil: 0, kills: 0, goal: null, think: 0,
+    pierce: false, frozen: 0, glide: 0, ported: -1
   }))
   return s
 }
@@ -56,13 +69,15 @@ export function createRound(players, seed = 1) {
 const bombAt = (s, cell) => s.bombs.find(b => b.cell === cell)
 const blocked = (s, x, y) => !inside(x, y) || s.grid[at(x, y)] !== EMPTY || Boolean(bombAt(s, at(x, y)))
 
-export function blastCells(s, cell, range) {
+export const ally = (s, a, b) => a === b || Boolean(s.teams) && a >> 1 === b >> 1
+
+export function blastCells(s, cell, range, pierce = false) {
   const cx = cell % W, cy = Math.floor(cell / W), out = [cell]
   for (const [dx, dy] of Object.values(DIRS)) for (let n = 1; n <= range; n++) {
     const x = cx + dx * n, y = cy + dy * n
     if (!inside(x, y) || s.grid[at(x, y)] === WALL) break
     out.push(at(x, y))
-    if (s.grid[at(x, y)] === CRATE) break
+    if (s.grid[at(x, y)] === CRATE && !pierce) break
   }
   return out
 }
@@ -70,7 +85,7 @@ export function blastCells(s, cell, range) {
 export function placeBomb(s, p) {
   const cell = cellOf(p)
   if (!p.alive || s.over || s.grid[cell] !== EMPTY || bombAt(s, cell) || s.bombs.filter(b => b.owner === p.id).length >= p.cap) return false
-  s.bombs.push({ id: s.nextId++, cell, owner: p.id, range: p.range, fuse: FUSE, slide: null, wait: 0 })
+  s.bombs.push({ id: s.nextId++, cell, owner: p.id, range: p.range, fuse: FUSE, slide: null, wait: 0, pierce: p.pierce })
   s.events.push({ type: 'place', cell })
   return true
 }
@@ -102,7 +117,7 @@ export function move(s, p, dir, dist) {
       if (!open(near + sign, p[cross])) {
         const x = dx ? near + sign : p.x, y = dy ? near + sign : p.y
         const b = inside(x, y) && bombAt(s, at(x, y))
-        if (b && p.kick && !b.slide) { b.slide = [dx, dy]; b.wait = 0; s.events.push({ type: 'kick' }) }
+        if (b && (p.kick || s.map === 'ice') && !b.slide) { b.slide = [dx, dy]; b.wait = 0; s.events.push({ type: 'kick' }) }
         break
       }
       target = near + sign
@@ -129,7 +144,7 @@ function explode(s) {
   if (!queue.length) return
   const gone = new Set(queue), crates = new Set()
   for (const b of queue) {
-    const cells = blastCells(s, b.cell, b.range)
+    const cells = blastCells(s, b.cell, b.range, b.pierce)
     for (const cell of cells) {
       if (s.grid[cell] === CRATE) crates.add(cell)
       s.fires = s.fires.filter(f => f.cell !== cell)
@@ -179,19 +194,57 @@ function close(s) {
   }
 }
 
+// Dung nham: báo trước vài giây rồi phủ kín ô, không ai đi qua được nữa.
+function lava(s, dt) {
+  if (s.map !== 'lava') return
+  for (const w of s.warm) w.left -= dt
+  if (s.ghost) return
+  for (const { cell } of s.warm.filter(w => w.left <= 0)) {
+    if (s.grid[cell] !== EMPTY) continue
+    s.grid[cell] = LAVA
+    s.bombs = s.bombs.filter(b => b.cell !== cell)
+    s.items = s.items.filter(i => i.cell !== cell)
+    s.events.push({ type: 'lava', cell })
+    for (const p of s.players) if (p.alive && cellOf(p) === cell) kill(s, p, null)
+  }
+  s.warm = s.warm.filter(w => w.left > 0)
+  s.lavaAt ??= LAVA_FROM
+  if (s.time < s.lavaAt) return
+  s.lavaAt = s.time + LAVA_EVERY
+  const hot = s.grid.flatMap((c, i) => c === LAVA ? [i] : [])
+  if (hot.length >= LAVA_MAX) return
+  const free = s.grid.flatMap((c, i) => c === EMPTY && !s.warm.some(w => w.cell === i) ? [i] : [])
+  const near = free.filter(c => hot.some(h => Math.abs(h % W - c % W) + Math.abs(Math.floor(h / W) - Math.floor(c / W)) === 1))
+  const from = near.length && random(s) < 0.7 ? near : free
+  for (let n = 0; n < 2 && from.length; n++) s.warm.push({ cell: from.splice(Math.floor(random(s) * from.length), 1)[0], left: LAVA_WARN })
+}
+
+function teleport(s, p) {
+  const cell = cellOf(p), to = portalTo(s, cell)
+  if (to === null) { p.ported = -1; return }
+  if (p.ported === cell || Math.abs(p.x - Math.round(p.x)) + Math.abs(p.y - Math.round(p.y)) > 0.15 || bombAt(s, to)) return
+  Object.assign(p, { x: to % W, y: Math.floor(to / W), ported: to, goal: null })
+  s.events.push({ type: 'warp', id: p.id, cell: to })
+}
+
 // inputs[id] = { dir, bomb }, hoặc danh sách khi phím từ mạng tới dồn (rỗng là chưa tới). Người chơi máy tự tính.
 export function step(s, inputs, dt) {
   if (s.over) return s
   s.time += dt
   for (const p of s.players) {
     if (!p.alive) continue
-    if (p.bot) driveBot(s, p, dt)
+    if (s.time < p.frozen) p.moving = false
+    else if (p.bot) driveBot(s, p, dt)
     else {
       for (const input of [inputs[p.id] || {}].flat()) {
         if (input.bomb) placeBomb(s, p)
-        p.moving = Boolean(input.dir) && move(s, p, input.dir, p.speed * dt)
+        const slip = !input.dir && s.map === 'ice' && p.glide > 0
+        const dir = input.dir || (slip ? p.face : null)
+        p.moving = Boolean(dir) && move(s, p, dir, p.speed * dt)
+        p.glide = !p.moving ? 0 : slip ? p.glide - p.speed * dt : GLIDE
       }
     }
+    teleport(s, p)
     const i = s.items.findIndex(item => item.cell === cellOf(p))
     if (i >= 0) {
       const [{ type, cell }] = s.items.splice(i, 1)
@@ -200,6 +253,11 @@ export function step(s, inputs, dt) {
       if (type === 'shoe') p.speed = Math.min(LIMITS.speed, p.speed + 0.4)
       if (type === 'shield') p.shield = true
       if (type === 'kick') p.kick = true
+      if (type === 'pierce') p.pierce = true
+      if (type === 'freeze') {
+        for (const foe of s.players) if (!ally(s, foe.id, p.id)) foe.frozen = s.time + FREEZE
+        for (const m of s.mobs || []) m.frozen = s.time + FREEZE
+      }
       s.events.push({ type: 'item', id: p.id, item: type, cell })
     }
   }
@@ -208,7 +266,7 @@ export function step(s, inputs, dt) {
   for (const b of s.bombs) { b.fuse -= dt; slide(s, b, dt) }
   explode(s)
   for (const p of s.players) {
-    const fire = p.alive && s.time >= p.safeUntil && s.fires.find(f => f.cell === cellOf(p))
+    const fire = p.alive && s.time >= p.safeUntil && s.fires.find(f => f.cell === cellOf(p) && (f.owner === p.id || !ally(s, f.owner, p.id)))
     if (!fire) continue
     if (p.shield && !s.ghost) {
       p.shield = false
@@ -216,9 +274,12 @@ export function step(s, inputs, dt) {
       s.events.push({ type: 'shield', id: p.id })
     } else kill(s, p, fire.owner)
   }
+  driveMobs(s, dt)
   close(s)
+  lava(s, dt)
   const alive = s.players.filter(p => p.alive)
-  if (alive.length <= 1 && !s.ghost) {
+  if (s.mobs ? !alive.length || !s.mobs.length : alive.every(p => ally(s, p.id, alive[0].id))) {
+    if (s.ghost) return s
     s.over = true
     s.winner = alive[0]?.id ?? null
   }
@@ -234,7 +295,7 @@ const LEVELS = {
 
 // Mỗi ô: các khoảng [bắt đầu, kết thúc] có lửa hoặc tường rơi, tính từ hiện tại.
 export function dangerMap(s, extra) {
-  const bombs = [...s.bombs, ...(extra ? [extra] : [])].map(b => ({ cell: b.cell, t: b.fuse, cells: blastCells(s, b.cell, b.range) }))
+  const bombs = [...s.bombs, ...(extra ? [extra] : [])].map(b => ({ cell: b.cell, t: b.fuse, cells: blastCells(s, b.cell, b.range, b.pierce) }))
   for (let changed = true; changed;) {
     changed = false
     for (const a of bombs) for (const b of bombs) if (b.t > a.t && a.cells.includes(b.cell)) { b.t = a.t; changed = true }
@@ -243,6 +304,7 @@ export function dangerMap(s, extra) {
   const add = (cell, from, to) => map.has(cell) ? map.get(cell).push([from, to]) : map.set(cell, [[from, to]])
   for (const f of s.fires) add(f.cell, 0, f.left)
   for (const b of bombs) for (const cell of b.cells) add(cell, b.t, b.t + FIRE)
+  for (const w of s.warm || []) add(w.cell, Math.max(0, w.left), Infinity)
   if (s.time > ROUND_TIME - 6) for (let i = s.closed; i < SPIRAL.length; i++) {
     const t = ROUND_TIME + i * CLOSE_EVERY - s.time
     if (t > 5) break
@@ -259,17 +321,98 @@ export function explore(s, p, danger, extraCell = -1) {
     const sp = p.speed * (LEVELS[p.bot]?.speed || 1), t = (node.d + 1) / sp
     // Ở trong ô từ nửa bước trước đến nửa bước sau khi tới giữa ô.
     if (danger.get(cell)?.some(([from, to]) => t - 0.5 / sp < to + 0.08 && t + 0.5 / sp > from - 0.12)) continue
-    const next = { cell, d: node.d + 1, prev: node }
-    seen.set(cell, next)
+    // Bước vào cổng là sang cổng bên kia, nên phải xét chỗ sẽ tới.
+    const far = portalTo(s, cell), end = far === null || bombAt(s, far) || far === extraCell ? cell : far
+    if (seen.has(end) || end !== cell && danger.has(end)) continue
+    const next = { cell: end, via: cell, d: node.d + 1, prev: node }
+    seen.set(cell, next).set(end, next)
     queue.push(next)
   }
   return queue
 }
+/* ---------- Phiêu lưu: diệt hết quái vật ---------- */
+// hp: số lần trúng lửa. fly: bay qua thùng. chase: tầm nhìn đuổi theo người chơi, tính bằng ô.
+export const MOBS = {
+  slime: { icon: '🟢', name: 'Nhớt xanh', speed: 1.3, hp: 1 },
+  bat: { icon: '🦇', name: 'Dơi', speed: 2.1, hp: 1, fly: true },
+  ghoul: { icon: '👹', name: 'Quỷ lùn', speed: 2.2, hp: 1, chase: 5 },
+  rock: { icon: '🗿', name: 'Người đá', speed: 1.4, hp: 2, chase: 3 },
+  boss: { icon: '🐲', name: 'Rồng con', speed: 2.4, hp: 4, chase: 30 }
+}
+export const stages = [
+  ['garden', { slime: 3 }], ['garden', { slime: 4, bat: 1 }], ['snow', { slime: 3, bat: 2 }], ['snow', { slime: 2, ghoul: 2 }],
+  ['lava', { slime: 3, ghoul: 2 }], ['lava', { bat: 3, rock: 2 }], ['garden', { ghoul: 3, rock: 2 }], ['snow', { bat: 3, ghoul: 3, rock: 1 }],
+  ['lava', { slime: 2, bat: 2, ghoul: 2, rock: 2 }], ['garden', { bat: 2, ghoul: 1, boss: 1 }]
+].map(([theme, mobs], i) => ({ id: i + 1, theme, mobs }))
+
+export function createStage(player, stage, seed, map) {
+  const s = createRound([player], seed, { map })
+  Object.assign(s.players[0], { range: 2 + Math.floor((stage.id - 1) / 3), cap: 1 + Math.floor(stage.id / 3), shield: stage.id > 5 })
+  const kinds = Object.entries(stage.mobs).flatMap(([kind, n]) => Array(n).fill(kind))
+  // Quái đứng xa góc xuất phát, mỗi con được dọn sẵn một khoảng nhỏ để đi lại.
+  const spots = s.grid.flatMap((c, i) => c !== WALL && i % W + Math.floor(i / W) >= 8 && !PORTALS.flat().includes(i) ? [i] : [])
+  s.mobs = kinds.map((kind, id) => {
+    const [cell] = spots.splice(Math.floor(random(s) * spots.length), 1)
+    for (const c of [cell, ...neighbours(cell)]) if (s.grid[c] === CRATE) { s.grid[c] = EMPTY; delete s.loot[c] }
+    return { id, kind, x: cell % W, y: Math.floor(cell / W), goal: null, from: cell, hp: MOBS[kind].hp, safeUntil: 0, frozen: 0 }
+  })
+  return s
+}
+const neighbours = cell => Object.values(DIRS).flatMap(([dx, dy]) =>
+  inside(cell % W + dx, Math.floor(cell / W) + dy) ? [at(cell % W + dx, Math.floor(cell / W) + dy)] : [])
+
+function chaseStep(s, start, reach, open) {
+  const goals = new Set(s.players.filter(p => p.alive).map(cellOf)), seen = new Map([[start, null]]), queue = [[start, 0]]
+  for (const [cell, d] of queue) {
+    if (goals.has(cell) && d) {
+      let now = cell
+      while (seen.get(now) !== start) now = seen.get(now)
+      return now
+    }
+    if (d < reach) for (const c of neighbours(cell)) if (!seen.has(c) && open(c)) { seen.set(c, cell); queue.push([c, d + 1]) }
+  }
+  return null
+}
+
+function driveMobs(s, dt) {
+  if (!s.mobs) return
+  for (const m of s.mobs) {
+    const type = MOBS[m.kind]
+    const open = c => !bombAt(s, c) && (s.grid[c] === EMPTY || type.fly && s.grid[c] === CRATE)
+    if (s.time >= m.frozen) {
+      const here = cellOf(m)
+      if (m.goal === null) {
+        const ways = neighbours(here).filter(open), on = ways.filter(c => c !== m.from)
+        const list = on.length ? on : ways
+        m.goal = (type.chase && chaseStep(s, here, type.chase, open)) ?? list[Math.floor(random(s) * list.length)] ?? null
+        m.from = here
+      } else if (here !== m.goal && !open(m.goal)) m.goal = m.from
+      if (m.goal !== null) {
+        const dx = m.goal % W - m.x, dy = Math.floor(m.goal / W) - m.y, left = Math.abs(dx) + Math.abs(dy), go = Math.min(left, type.speed * dt)
+        if (left > EPS) { m.x += Math.sign(dx) * Math.min(Math.abs(dx), go); m.y += Math.sign(dy) * Math.min(Math.abs(dy), go) }
+        if (left - go < EPS) m.goal = null
+      }
+    }
+    const fire = s.time >= m.safeUntil && s.fires.find(f => f.cell === cellOf(m))
+    if (fire) {
+      m.hp--
+      m.safeUntil = s.time + 1
+      if (m.hp <= 0) { s.players[fire.owner].kills++; s.events.push({ type: 'mob', x: m.x, y: m.y }) }
+    }
+    if (m.hp <= 0 || s.time < m.frozen) continue
+    for (const p of s.players) {
+      if (!p.alive || s.time < p.safeUntil || Math.hypot(p.x - m.x, p.y - m.y) > 0.6) continue
+      if (p.shield) { p.shield = false; p.safeUntil = s.time + 1.5; s.events.push({ type: 'shield', id: p.id }) } else kill(s, p, null)
+    }
+  }
+  s.mobs = s.mobs.filter(m => m.hp > 0 && (s.grid[cellOf(m)] !== WALL && s.grid[cellOf(m)] !== LAVA))
+}
+
 const isSafe = (danger, cell) => !danger.has(cell)
 
 function firstStep(node) {
   while (node.prev?.prev) node = node.prev
-  return node.cell
+  return node.via ?? node.cell
 }
 
 function driveBot(s, p, dt) {
@@ -295,15 +438,15 @@ function decide(s, p, level) {
   }
   p.think = level.wait * (0.5 + random(s))
   if (random(s) < level.lazy) return
-  const foes = s.players.filter(f => f.alive && f.id !== p.id)
+  const foes = s.players.filter(f => f.alive && !ally(s, f.id, p.id))
   const canBomb = s.bombs.filter(b => b.owner === p.id).length < p.cap
   const worth = cell => {
-    const cells = blastCells(s, cell, p.range)
+    const cells = blastCells(s, cell, p.range, p.pierce)
     return cells.filter(c => s.grid[c] === CRATE).length + foes.filter(f => cells.includes(cellOf(f))).length * level.hunt
   }
   let hereWorth = canBomb ? worth(here) : 0
   if (canBomb) {
-    const mine = { cell: here, fuse: FUSE, range: p.range }
+    const mine = { cell: here, fuse: FUSE, range: p.range, pierce: p.pierce }
     const after = dangerMap(s, mine)
     const escapes = explore(s, p, after, here).some(n => n.d && isSafe(after, n.cell))
     if (!escapes) hereWorth = 0

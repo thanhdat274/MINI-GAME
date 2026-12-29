@@ -7,6 +7,7 @@ import {dictionary as makeViDict, tail as viTail, check as viCheck, choose as vi
 import viText from '../words/words.txt?raw'
 import common from './common.json'
 import url from './dictionary.txt?url'
+import StartScreen, {Choices} from '../../StartScreen'
 import SoundButton from '../../SoundButton'
 import BackToLibrary from '../../BackToLibrary'
 import useGameSounds from '../../useGameSounds'
@@ -30,8 +31,6 @@ function speech(game) {
   const bot = botNamed(game.players[spoke]?.name)
   return bot && {bot,mood:game.events.length<4 ? 'start' : 'bad',beat:game.events.length<4 ? 0 : game.events.length}
 }
-const sampleEn = [{seat:-1,word:'now',number:1},{seat:0,word:'women',number:2},{seat:1,word:'nebula',number:3}]
-const sampleVi = [{seat:-1,word:'học sinh',number:1},{seat:0,word:'sinh nhật',number:2},{seat:1,word:'nhật ký',number:3}]
 const openingEn = ['now','river','school','water','moon','green','apple','sun','hello','book','star','heart']
 
 const viDict = makeViDict(viText)
@@ -92,17 +91,19 @@ function playFx(type, enabled) {
 function Summary({game,replay,exit,payload}) {
   const ref=useRef(null)
   useEffect(()=>{ref.current.showModal()},[])
-  const winner=game.players[game.winner]
-  return <dialog ref={ref} className={'chain-end'+(winner.bot?'':' human-win')} onCancel={exit} aria-label="Kết quả Nối từ">
+  const isCoop = game.mode === 'coop'
+  const winner = !isCoop ? game.players[game.winner] : null
+  const humanWin = isCoop ? game.winner === 'coop' : !winner?.bot
+  return <dialog ref={ref} className={'chain-end'+(humanWin?' human-win':'')} onCancel={exit} aria-label="Kết quả Nối từ">
     <small>★ KẾT QUẢ</small>
-    {!winner.bot && <div className="win-sparkles" aria-hidden="true">✨ 🎉 ✨</div>}
-    <h2>{winner.label} thắng!</h2>
+    {humanWin && <div className="win-sparkles" aria-hidden="true">✨ 🎉 ✨</div>}
+    <h2>{isCoop ? (game.winner === 'coop' ? `🤝 Cả nhóm thắng (${game.coopWords}/${game.coopGoal} từ)!` : `💔 Hết tim chung (${game.coopWords}/${game.coopGoal} từ)`) : winner.label + ' thắng!'}</h2>
     {game.players.map((p,i)=><div className="end-row" key={i} style={tint(i)}>
       <Avatar seat={i}/><strong>{p.label}</strong><b>{p.score} từ · {p.points ?? p.score}đ{p.bestStreak >= 3 ? ` · 🔥${p.bestStreak}` : ''}</b>
     </div>)}
-    <SaveResult payload={payload}/>
+    {!isCoop && <SaveResult payload={payload}/>}
     <button className="gold-button" onClick={replay}>↻ Chơi lại</button>
-    <button onClick={exit}>Đổi chế độ</button>
+    <button onClick={exit}>⚙ Đổi chế độ</button>
     <BackToLibrary/>
   </dialog>
 }
@@ -117,13 +118,15 @@ export default function Chain({player}) {
   const [lexicon,setLexicon] = useState(cached)
   const [failed,setFailed] = useState(false)
   const [count,setCount] = useState(4)
-  const [local,setLocal] = useState(false)
+  const [mode,setMode] = useState('bot')
+  const local = mode==='local'
   const [guests,setGuests] = useState(()=>Array(7).fill(''))
   const [seed,setSeed] = useState('')
   const [limit,setLimit] = useState(15)
   const [difficulty,setDifficulty] = useState('normal')
   const [speedUp,setSpeedUp] = useState(true)
-  const [survival,setSurvival] = useState(false)
+  const [style,setStyle] = useState('classic')
+  const survival = style==='survival', coop = style==='coop'
   const [game,setGame] = useState(null)
   const [draft,setDraft] = useState('')
   const [error,setError] = useState('')
@@ -148,7 +151,7 @@ export default function Chain({player}) {
   const seat=game?.turn ?? 0
   const current=players[seat]
   const prompt=game ? (vi ? viTail(game.word) : game.word.at(-1)) : ''
-  const events=game?.events || (vi ? sampleVi : sampleEn)
+  const events=game?.events || []
 
   useEffect(()=>{
     const [p, q = ''] = (location.pathname+location.search).split('?')
@@ -203,13 +206,13 @@ export default function Chain({player}) {
     if (sound.enabled) sound.prepare()
     const pool = vi ? openingVi : openingEn
     const starter = game ? pick(pool.filter(w=>w!==game.events[0].word)) : pick(pool)
-    change(createMatch(players, starter, startLives))
+    change(createMatch(players, starter, coop ? 3 : startLives, coop ? 'coop' : 'classic'))
   }
 
   function move(answer,reason) {
     if (!active) return
     const next=advance(game,lexicon,answer,reason,vi ? viRules : undefined)
-    if (next.winner!==null) sound.play(players[next.winner].bot?'loss':'victory')
+    if (next.winner!==null) sound.play(next.mode==='coop' ? (next.winner==='coop'?'victory':'loss') : (players[next.winner].bot?'loss':'victory'))
     else {
       sound.play(answer?'matchTone':'miss')
       if (answer) {
@@ -312,10 +315,40 @@ export default function Chain({player}) {
     change(next)
   }
 
-  if (!vi && !lexicon) return <main className="chain"><div className="chain-loading">{failed?'Không tải được từ điển. Hãy tải lại trang.':'Đang tải từ điển Anh – Việt…'}</div></main>
+  if ((online || game) && !vi && !lexicon) return <main className="chain"><div className="chain-loading">{failed?'Không tải được từ điển. Hãy tải lại trang.':'Đang tải từ điển Anh – Việt…'}</div></main>
   if (online) return <Online player={player} lexicon={lexicon} sound={sound} initialCount={count} initialLimit={limit}
     invite={invite} language={params.get('lang')==='vi' ? 'vi' : lang}
     exit={()=>{setOnline(false);if(params.size) goTo('/noi-tu')}}/>
+
+  if (!game) return <StartScreen path="noi-tu" guide={vi ? 'noi-tu-viet' : 'noi-tu-anh'}
+    disabled={mode!=='online' && !vi && !lexicon} start={mode==='online' ? ()=>setOnline(true) : start}
+    label={mode==='online' ? '🌐 Vào sảnh online' : !vi && !lexicon ? failed ? 'Không tải được từ điển. Hãy tải lại trang.' : 'Đang tải từ điển Anh – Việt…' : undefined}>
+    <Choices title="Ngôn ngữ" value={lang} onChange={switchLang} options={[['vi','🇻🇳 Tiếng Việt','Nối tiếng cuối'],['en','🇬🇧 English','Nối chữ cái cuối']]}/>
+    <Choices title="Chế độ chơi" value={mode} onChange={setMode} options={[['bot','Đấu máy'],['local','Cùng máy'],['online','Online','Tìm trận, mời bạn']]}/>
+    {mode!=='online' && <>
+      {mode==='bot' && <Choices title="Độ khó" value={difficulty} onChange={setDifficulty} options={[['easy','Dễ'],['normal','Vừa'],['hard','Khó']]}/>}
+      <Choices title="Kiểu ván" value={style} onChange={setStyle} options={[['classic','Thường','Mỗi người 2 tim'],['survival','💀 Sinh tồn','Mỗi người 1 tim'],['coop','🤝 Hợp tác','Cùng nối 20 từ']]}/>
+      <div className="entry-choices chain-entry-options">
+        <label>Số người <select value={count} onChange={e=>setCount(+e.target.value)}>
+          {[2,3,4,5,6,8].map(n=><option key={n} value={n}>{n} người</option>)}
+        </select></label>
+        <label>Mỗi lượt <select value={limit} onChange={e=>setLimit(+e.target.value)}>
+          {[10,15,30,60].map(n=><option key={n} value={n}>{n} giây</option>)}
+        </select></label>
+        <label><input type="checkbox" checked={speedUp} onChange={e=>setSpeedUp(e.target.checked)}/> ⚡ Tăng tốc theo chuỗi</label>
+      </div>
+      {local && <div className="entry-choices"><h2>Tên người chơi</h2><div style={{'--columns':2}}>{guests.slice(0,count-1).map((value,i)=>
+        <input className="entry-name" key={i} aria-label={'Tên người '+(i+2)} placeholder={'Người '+(i+2)} value={value} maxLength={20}
+          onChange={e=>{setError('');setGuests(guests.map((v,j)=>i===j?e.target.value:v))}}/>)}</div></div>}
+      {error && <p role="alert">{error}</p>}
+    </>}
+    <div className="chain-entry-more">
+      <Ranking language={lang}/>
+      <details><summary>{(vi ? viDict.words.size : lexicon?.words.size || 0).toLocaleString('vi-VN')} từ · Nguồn từ điển</summary>
+        <p>{vi ? 'Từ điển tiếng Việt 2 tiếng lọc từ VNTK (MIT), thêm từ đời thường, chuẩn hóa dấu thanh.' : 'Trích nghĩa ngắn từ tratu-core 2.2.0 (Hieu Dong, ISC), có bổ sung và hiệu chỉnh. Một số từ có thể thiếu hoặc có nhiều nghĩa.'}</p>
+      </details>
+    </div>
+  </StartScreen>
 
   return <main className="chain" onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="chain-head">
@@ -324,20 +357,12 @@ export default function Chain({player}) {
         <h1>Nối từ <span>{vi ? 'VI' : 'EN'}</span></h1>
       </div>
       <div className="chain-head-actions">
-        {!game && <div className="lang-switch" role="group" aria-label="Ngôn ngữ chơi">
-          <button type="button" aria-pressed={!vi} onClick={()=>switchLang('en')}>🇬🇧 English</button>
-          <button type="button" aria-pressed={vi} onClick={()=>switchLang('vi')}>🇻🇳 Tiếng Việt</button>
-        </div>}
         <SoundButton sound={sound}/>
-        {game && <button type="button" onClick={()=>{if(!active || window.confirm('Bỏ ván đang chơi để chọn chế độ khác?')){sound.stop();setGame(null)}}}>⚙ Đổi chế độ</button>}
+        <button type="button" className="mode-switch" onClick={()=>{if(!active || window.confirm('Bỏ ván đang chơi để chọn chế độ khác?')){sound.stop();setGame(null)}}}>⚙ Đổi chế độ</button>
       </div>
     </div>
-    {!game && <div className="chain-modes" role="group" aria-label="Chế độ chơi">
-      <button type="button" aria-pressed={!local} onClick={()=>setLocal(false)}>Đấu máy</button>
-      <button type="button" aria-pressed={local} onClick={()=>setLocal(true)}>Cùng máy</button>
-      <button type="button" aria-pressed={false} onClick={()=>setOnline(true)}>Phòng online</button>
-    </div>}
     <section className="chain-panel" aria-label="Bàn chơi Nối từ">
+      {game?.mode==='coop' && <div className="race-round">🤝 Hợp tác: {game.coopWords}/{game.coopGoal} từ · {'♥'.repeat(game.coopLives)}{'♡'.repeat(Math.max(0,(game.coopMaxLives ?? 3)-game.coopLives))}</div>}
       <div className="word-seats" style={{'--count':count}}>
         {players.map((p,i)=><div key={i} style={tint(i)} className={'word-seat'+(!p.lives?' out':'')+(game && i===seat?' playing':'')}>
           <Avatar seat={i}/>
@@ -345,7 +370,6 @@ export default function Chain({player}) {
         </div>)}
       </div>
       <div ref={feed} className="word-feed" role="log" aria-label="Lịch sử nối từ">
-        {!game && <p className="chain-example">{vi ? 'VÍ DỤ · NỐI TIẾNG CUỐI' : 'VÍ DỤ · NỐI CHỮ CÁI CUỐI'}</p>}
         {events.map((event,i)=><Message event={event} players={players} lexicon={lexicon} vi={vi} key={i} latest={i===events.length-1}/>)}
         {active && !local && speech(game) && <BotSay {...speech(game)}/>}
         {active && <div className={'word-message live'+(seat===0?' own':'')} style={tint(seat)}>
@@ -358,37 +382,7 @@ export default function Chain({player}) {
           </div>
         </div>}
       </div>
-      {!game ? <div className="chain-setup">
-        <div className="chain-options">
-          <label>Số người<select value={count} onChange={e=>setCount(+e.target.value)}>
-            {[2,3,4,5,6,8].map(n=><option key={n} value={n}>{n} người</option>)}
-          </select></label>
-          <label>Mỗi lượt<select value={limit} onChange={e=>setLimit(+e.target.value)}>
-            {[10,15,30,60].map(n=><option key={n} value={n}>{n} giây</option>)}
-          </select></label>
-          {!local && <label>Độ khó<select value={difficulty} onChange={e=>setDifficulty(e.target.value)}>
-            <option value="easy">Dễ</option>
-            <option value="normal">Vừa</option>
-            <option value="hard">Khó</option>
-          </select></label>}
-          <button type="button" className="gold-button" onClick={start}>▶ Bắt đầu chơi</button>
-        </div>
-        <div className="chain-meta-bar">
-          <div className="chain-toggles">
-            <label className="chain-toggle"><input type="checkbox" checked={speedUp} onChange={e=>setSpeedUp(e.target.checked)}/><span>⚡ Tăng tốc</span></label>
-            <label className="chain-toggle"><input type="checkbox" checked={survival} onChange={e=>setSurvival(e.target.checked)}/><span>💀 Sinh tồn (1 tim)</span></label>
-          </div>
-          <Ranking language={lang}/>
-        </div>
-        {local && <div className="chain-guests">{guests.slice(0,count-1).map((value,i)=>
-          <input key={i} aria-label={'Tên người '+(i+2)} placeholder={'Người '+(i+2)} value={value} maxLength={20}
-            onChange={e=>{setError('');setGuests(guests.map((v,j)=>i===j?e.target.value:v))}}/>)}</div>}
-        {local && error && <p role="alert">{error}</p>}
-        <p>{vi ? 'Nối tiếng cuối thành từ 2 tiếng có nghĩa, không lặp từ.' : 'Nối chữ cái cuối thành từ tiếng Anh hợp lệ, không lặp từ.'} Hết giờ hoặc bỏ lượt mất 1 tim. Người cuối cùng còn tim sẽ thắng.{vi && ' ⚔️ Chặt đẹp: sau vòng đầu, ra từ khiến người sau hết đường nối thì họ mất 1 tim, bạn được +3 điểm (1 lần/ván).'}</p>
-        <details><summary>{(vi ? viDict.words.size : lexicon?.words.size || 0).toLocaleString('vi-VN')} từ · Nguồn từ điển</summary>
-          <p>{vi ? 'Từ điển tiếng Việt 2 tiếng lọc từ VNTK (MIT), thêm từ đời thường, chuẩn hóa dấu thanh.' : 'Trích nghĩa ngắn từ tratu-core 2.2.0 (Hieu Dong, ISC), có bổ sung và hiệu chỉnh. Một số từ có thể thiếu hoặc có nhiều nghĩa.'}</p>
-        </details>
-      </div> : active && <form className="chain-entry" onSubmit={submit}>
+      {active && <form className="chain-entry" onSubmit={submit}>
         {speedNotice && <div className="speed-banner" role="status">{speedNotice}</div>}
         <div role="status">{current.bot ? current.name+' đang nghĩ…' : error || hint || (vi ? current.label+' · Nối sau tiếng “'+prompt+'”' : current.label+' · Nhập từ bắt đầu bằng '+prompt.toUpperCase())}
           {!current.bot && error && missing && <ReportWord key={missing} language={lang} word={missing}/>}</div>

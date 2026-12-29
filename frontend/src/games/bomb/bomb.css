@@ -45,7 +45,7 @@
   .bomb-pad i{position:absolute;font-style:normal;font-size:28px;width:44px;height:44px;display:grid;place-items:center;pointer-events:none}
   .bomb-pad i:nth-child(1){top:4px;left:57px}.bomb-pad i:nth-child(2){left:4px;top:57px}
   .bomb-pad i:nth-child(3){right:4px;top:57px}.bomb-pad i:nth-child(4){bottom:4px;left:57px}
-  .bomb-touch button{width:112px;height:112px;border-radius:50%;font-size:50px;background:var(--accent);touch-action:none}
+  .bomb-touch button{width:112px;height:112px;border-radius:50%;font-size:50px;background:var(--accent);color:var(--accent-ink);touch-action:none}
 }
 @media(max-width:740px){
   .bomb{margin:8px auto 20px}
@@ -120,3 +120,11 @@
   .bomb-match .bomb-pad{grid-area:2/1;place-self:end start}
   .bomb-match .bomb-touch button{grid-area:2/3;place-self:end}
 }
+
+.bomb-stages{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
+.bomb-stages button{position:relative;min-height:46px;margin:0;padding:4px;font-weight:bold}
+.bomb-stages button[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:2px}
+.bomb-stages button:disabled{opacity:.5}
+.bomb-stages small{position:absolute;top:1px;right:5px;font-size:12px}
+.bomb-bar .mode-switch{margin:0}
+@media(max-width:740px){.bomb-bar{flex-wrap:wrap}}

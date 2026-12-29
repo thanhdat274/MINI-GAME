@@ -1,27 +1,34 @@
 import React, { useEffect, useState } from 'react'
 import { Cover } from './Guide'
 import { levelOf, XP } from './levels.mjs'
+import { RANK_TIERS, rankOf } from '../progress.mjs'
 
 const games = {
+  chicken: { name: 'Bắn gà vũ trụ', cover: 'chicken', path: 'ban-ga' },
   tug: { name: 'Kéo co', cover: 'tug', path: 'keo-co' },
   rebus: { name: 'Đuổi hình bắt chữ', cover: 'rebus', path: 'duoi-hinh-bat-chu' },
   snake: { name: 'Rắn săn mồi', cover: 'snake', path: 'ran-san-moi' },
   sudoku: { name: 'Sudoku', cover: 'sudoku', path: 'sudoku' },
   guess: { name: 'Đoán từ', cover: 'guess', path: 'doan-tu' },
-  chess: { name: 'Cờ vua', cover: 'chess2d', path: 'co-vua-2d' },
+  chess: { name: 'Cờ vua', cover: 'chess', path: 'co-vua' },
+  xiangqi: { name: 'Cờ tướng', cover: 'xiangqi', path: 'co-tuong' },
   caro: { name: 'Cờ caro', cover: 'caro', path: 'co-caro' },
   mandarin: { name: 'Ô ăn quan', cover: 'mandarin', path: 'o-an-quan' },
   marbles: { name: 'Bắn bi', cover: 'marbles', path: 'ban-bi' },
-  ludo: { name: 'Cờ cá ngựa', cover: 'ludo2d', path: 'ca-ngua-2d' },
+  archery: { name: 'Bắn cung', cover: 'archery', path: 'ban-cung' },
+  ludo: { name: 'Cờ cá ngựa', cover: 'ludo', path: 'ca-ngua' },
   ship: { name: 'Bắn tàu', cover: 'ship', path: 'ban-tau' },
   'chain-vi': { name: 'Nối từ tiếng Việt', cover: 'words', path: 'noi-tu-viet' },
   'chain-en': { name: 'Nối từ tiếng Anh', cover: 'words', path: 'noi-tu' },
-  memory: { name: 'Lật ảnh', cover: 'memory', path: 'lat-anh' }
+  memory: { name: 'Lật ảnh', cover: 'memory', path: 'lat-anh' },
+  mines: { name: 'Dò mìn', cover: 'mines', path: 'do-min' },
+  stars: { name: '2048', cover: 'stars', path: '2048' },
+  link: { name: 'Nối hình', cover: 'link', path: 'noi-hinh' }
 }
-const tabs = [['', 'Điểm'], ['cap-do', 'Cấp độ'], ['ky-luc', 'Kỷ lục']]
+const tabs = [['', 'Điểm'], ['mua-giai', 'Mùa giải'], ['cap-do', 'Cấp độ'], ['ky-luc', 'Kỷ lục']]
 
 export default function Leaderboard({ page = '' }) {
-  const Tab = { 'cap-do': Levels, 'ky-luc': Records }[page] || Points
+  const Tab = { 'mua-giai': Season, 'cap-do': Levels, 'ky-luc': Records }[page] || Points
   return <main className="hall">
     <h1>Bảng xếp hạng</h1>
     <nav className="hall-tabs" aria-label="Loại bảng xếp hạng">{tabs.map(([path, label]) =>
@@ -82,6 +89,29 @@ function left(until) {
   return hours >= 24 ? `${Math.floor(hours / 24)} ngày ${hours % 24} giờ` : hours + ' giờ'
 }
 
+function Season() {
+  const [data, notice] = useHall('season')
+  if (notice) return notice
+  const { season, rows } = data
+  const badge = row => {
+    const tier = rankOf(row.rp)
+    return <data value={row.rp} title={`${row.wins} thắng, ${row.losses} thua`}>{tier.icon} {tier.name} · {row.rp} RP</data>
+  }
+  return <>
+    <div className="hall-bar">
+      <p><b>🏆 {season.label}</b> · Còn {left(season.end)}</p>
+    </div>
+    <ul className="hall-tiers" aria-label="Các bậc hạng">{RANK_TIERS.map(t =>
+      <li key={t.id}><span>{t.icon}</span><b>{t.name}</b><small>{t.min}+ RP · +{t.stars}⭐</small></li>)}</ul>
+    <section className="hall-board hall-season">
+      <h2>Bảng đấu hạng {season.label}<small>Thắng +25 · Hòa +8 · Thua -10 RP</small></h2>
+      {rows.length ? <><Podium rows={rows} value={badge}/><Rows rows={rows.slice(3)} value={badge}/></>
+        : <Empty path="">Chưa có trận đấu hạng nào trong mùa này. Chơi phòng online để lên hạng!</Empty>}
+    </section>
+    <p className="hall-note">Đấu hạng tính theo mọi trận online ở các trò đối kháng (Cờ caro, Cờ vua, Cờ tướng, Bắn tàu, Nối từ, UNO, Cá ngựa, Kéo co, Đuổi hình, Đặt bom, Bắn bi, Ô ăn quan, Bắn cung). Sang tháng mới, bậc hạng mùa trước sẽ tự động thưởng thêm ⭐ sao vào hồ sơ của bạn.</p>
+  </>
+}
+
 function Points() {
   const [period, setPeriod] = useState('week')
   const [data, notice] = useHall('points/' + period)
@@ -99,7 +129,7 @@ function Points() {
           : <Empty path={path}>{period === 'week' ? 'Tuần này chưa ai có điểm.' : 'Chưa ai có điểm.'}</Empty>}
       </section>
     })}</div>}
-    <p className="hall-note">Lật ảnh cộng 1 điểm mỗi cặp khi hoàn thành. Sudoku cộng 1–4 điểm theo độ khó. Đoán từ cộng điểm Từ hôm nay và 1 điểm mỗi lần thắng Gameshow online. Đuổi hình bắt chữ cộng điểm ghi được trong phòng online. Ván hai người trên cùng máy không tính vào đây. Cờ vua xếp theo Elo ở mục Tất cả và theo điểm phòng online trong tuần.</p>
+    <p className="hall-note">Lật ảnh cộng 1 điểm mỗi cặp khi hoàn thành. Sudoku cộng 1–4 điểm theo độ khó. Đoán từ cộng điểm Từ hôm nay và 1 điểm mỗi lần thắng Gameshow online. Đuổi hình bắt chữ cộng điểm ghi được trong phòng online. Dò mìn, 2048 và Nối hình cộng 3 điểm mỗi ván thắng. Bắn gà vũ trụ tính thắng khi phá đảo Chiến dịch hoặc qua 10 đợt Vô tận. Ván hai người trên cùng máy không tính vào đây. Cờ vua và Cờ tướng xếp theo Elo ở mục Tất cả và theo điểm phòng online trong tuần.</p>
   </>
 }
 
@@ -130,27 +160,31 @@ function Levels() {
       </section>
     </div>
     <p className="hall-note">{game === 'memory' ? `Xong một bàn Lật ảnh được ${XP.pair} kinh nghiệm cho mỗi cặp hình.`
-      : `Mỗi ván thắng được ${XP.win} kinh nghiệm, hòa ${XP.draw}, thua ${XP.loss}. Cấp độ không bị giảm.${['chess', 'mandarin', 'marbles', 'rebus', 'tug'].includes(game) ? ` ${games[game].name} chỉ tính ván trong phòng online.` : ''}`}</p>
+      : `Mỗi ván thắng được ${XP.win} kinh nghiệm, hòa ${XP.draw}, thua ${XP.loss}. Cấp độ không bị giảm.${['chess', 'xiangqi', 'mandarin', 'marbles', 'archery', 'rebus', 'tug'].includes(game) ? ` ${games[game].name} chỉ tính ván trong phòng online.` : ''}`}</p>
   </>
 }
 
 const clock = seconds => Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
 const records = [
   { key: 'streak', title: 'Chuỗi thắng dài nhất', unit: row => row.value + ' ván',
-    options: Object.entries(games).filter(([key]) => !['guess','sudoku','memory'].includes(key)).map(([key, { name }]) => [key, name.replace('Nối từ tiếng', 'Nối từ')]) },
+    options: Object.entries(games).filter(([key]) => !['guess','sudoku','memory','mines','stars','link'].includes(key)).map(([key, { name }]) => [key, name.replace('Nối từ tiếng', 'Nối từ')]) },
   { key: 'memory', title: 'Lật ảnh ít lượt nhất', cover: 'memory', path: 'lat-anh', unit: row => `${row.value} lượt, ${clock(row.detail)}`,
     options: [4, 6, 8, 10, 12, 15, 18].map(n => [String(n), n + ' cặp']) },
   { key: 'words', title: 'Nối nhiều từ nhất một ván', cover: 'words', path: 'noi-tu-viet', unit: row => row.value + ' từ', options: [['vi', 'Tiếng Việt'], ['en', 'Tiếng Anh']] },
   { key: 'ship', title: 'Xạ thủ Bắn tàu', cover: 'ship', path: 'ban-tau', unit: (row, option) => option === 'combo' ? row.value + ' phát liền' : row.value + '% trúng',
     options: [['combo', 'Combo dài nhất'], ['accuracy', 'Chính xác nhất']] },
-  { key: 'ludo', title: 'Đá nhiều ngựa nhất một ván', cover: 'ludo2d', path: 'ca-ngua-2d', unit: row => row.value + ' lần', options: [['kicks', '']] }
+  { key: 'archery', title: 'Bắn cung điểm cao nhất', cover: 'archery', path: 'ban-cung', unit: row => `${row.value}/150, ${Math.abs(row.detail)} X`,
+    options: [['r18', '18 m'], ['r50', '50 m'], ['r70', '70 m'], ['move', 'Bia chạy']] },
+  { key: 'ludo', title: 'Đá nhiều ngựa nhất một ván', cover: 'ludo', path: 'ca-ngua', unit: row => row.value + ' lần', options: [['kicks', '']] },
+  { key: 'chicken', title: 'Điểm cao Bắn gà', cover: 'chicken', path: 'ban-ga', unit: row => `${row.value.toLocaleString('vi-VN')} điểm, ${-row.detail} đợt`,
+    options: [['easy', 'Dễ'], ['medium', 'Vừa'], ['hard', 'Khó']] }
 ]
 
 function Records() {
   const [data, notice] = useHall('records')
   return notice || <>
     <div className="hall-boards">{records.map(({ key, ...record }) => <Record key={key} {...record} data={data[key]}/>)}</div>
-    <p className="hall-note">Mỗi người giữ một thành tích tốt nhất. Độ chính xác chỉ tính trận thắng có từ 10 phát bắn.</p>
+    <p className="hall-note">Mỗi người giữ một thành tích tốt nhất. Độ chính xác chỉ tính trận thắng có từ 10 phát bắn. Bắn cung tính 15 mũi ở chế độ Tính điểm, bằng điểm thì xét số mũi trúng vòng X.</p>
   </>
 }
 

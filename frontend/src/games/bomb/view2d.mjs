@@ -1,5 +1,7 @@
-import { W, H, WALL, CRATE, ITEMS, bombSpot, closingSoon } from './rules.mjs'
+import { W, H, WALL, CRATE, LAVA, ITEMS, MOBS, portals, bombSpot, closingSoon } from './rules.mjs'
 import { HEROES, createParticles } from './looks.mjs'
+
+const PORTAL = ['#9b3dff', '#0a84d6']
 
 export function createView(canvas, theme) {
   const ctx = canvas.getContext('2d'), dust = createParticles()
@@ -82,6 +84,16 @@ export function createView(canvas, theme) {
         ctx.fillStyle = `rgba(255,40,60,${0.3 + Math.sin(clock * 16) * 0.2})`
         ctx.fillRect(c % W * u, Math.floor(c / W) * u, u, u)
       }
+      for (let c = 0; c < W * H; c++) if (s.grid[c] === LAVA) {
+        const x = c % W, y = Math.floor(c / W)
+        ctx.fillStyle = '#ff5a1e'; ctx.fillRect(x * u, y * u, u + 1, u + 1)
+        disc((x + 0.35 + Math.sin(clock * 2 + c) * 0.08) * u, (y + 0.4) * u, u * 0.15, '#ffd23e'); disc((x + 0.7) * u, (y + 0.7 + Math.cos(clock * 2 + c) * 0.06) * u, u * 0.1, '#ffb52e')
+      }
+      for (const w of s.warm || []) { ctx.fillStyle = `rgba(255,110,20,${0.45 + Math.sin(clock * 14) * 0.25})`; ctx.fillRect(w.cell % W * u, Math.floor(w.cell / W) * u, u, u) }
+      portals(s).forEach((pair, n) => pair.forEach(c => {
+        const x = (c % W + 0.5) * u, y = (Math.floor(c / W) + 0.5) * u
+        for (const [k, r] of [0.42, 0.29, 0.15].entries()) disc(x, y, u * (r + Math.sin(clock * 4 + k) * 0.03), [PORTAL[n], '#ffffff', PORTAL[n]][k])
+      }))
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
       for (const i of s.items) {
         const x = (i.cell % W + 0.5) * u, y = (Math.floor(i.cell / W) + 0.5 + Math.sin(clock * 4 + i.cell) * 0.05) * u
@@ -113,6 +125,13 @@ export function createView(canvas, theme) {
         }
         for (const p of s.players) if (p.alive && Math.round(p.y) === y && (s.time >= p.safeUntil || Math.sin(clock * 30) > 0)) hero(p)
       }
+      for (const m of s.mobs || []) if (s.time >= m.safeUntil || Math.sin(clock * 30) > 0) {
+        const x = (m.x + 0.5) * u, y = (m.y + 0.5 - Math.abs(Math.sin(clock * 6 + m.id)) * 0.06) * u, big = m.kind === 'boss' ? 1.25 : 0.8
+        disc(x, (m.y + 0.86) * u, u * 0.3, '#0003', u * 0.1)
+        ctx.fillStyle = '#201d35'; ctx.font = `${u * big}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`; ctx.fillText(MOBS[m.kind].icon, x, y)
+        if (MOBS[m.kind].hp > 1) { box(x - u * 0.35, y - u * 0.62, u * 0.7, u * 0.12, 3, '#201d35'); box(x - u * 0.33, y - u * 0.6, u * 0.66 * m.hp / MOBS[m.kind].hp, u * 0.08, 2, '#ff5a6e') }
+      }
+      for (const o of [...s.players.filter(p => p.alive), ...s.mobs || []]) if (s.time < o.frozen) box((o.x + 0.06) * u, (o.y - 0.1) * u, u * 0.88, u * 1.05, u * 0.2, '#9fe6ffaa')
       for (const [id, t] of dead) if (t < 1) { hero(s.players[id], Math.max(0.01, t)); dead.set(id, t + dt * 1.4) }
       for (const p of dust.list) { ctx.globalAlpha = Math.min(1, p.life * 3); const r = p.size * u; box((p.x + 0.5) * u - r, (p.y + 0.5 - p.z * 0.6) * u - r, r * 2, r * 2, r * 0.4, p.color) }
       ctx.globalAlpha = 1

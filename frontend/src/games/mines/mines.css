@@ -7,7 +7,7 @@ main.xpMine {
   box-shadow:0 10px 25px #13245440; user-select:none; text-align:left
 }
 .xpMine button,.xpMine button:enabled:is(:active,:hover) {
-  display:grid;place-items:center;padding:0;transform:none;border-radius:0;box-shadow:none;
+  display:grid;place-items:center;padding:0;transform:none;border-radius:0;box-shadow:none;color:#111;
   background:#c0c0c0;border:3px solid;border-color:white #808080 #808080 white
 }
 .xpTitle,.xpMenu,.xpScore {display:flex;align-items:center}
@@ -17,7 +17,7 @@ main.xpMine {
 .xpMenu {padding:3px;flex-wrap:wrap}
 .xpMine .xpMenu button,.xpMine .xpMenu button:enabled:is(:hover,:active) {display:flex;background:transparent;border:1px solid transparent;padding:6px clamp(4px,2cqw,14px);min-height:40px;font:clamp(14px,4cqw,17px) Tahoma,sans-serif}
 .xpMine .xpMenu button[aria-pressed=true],.xpMine .xpMenu button:enabled:hover {background:#c1d9fa;border-color:#316ac5}
-.xpMenu button:last-child {margin-left:auto}
+.xpMenu .sound-toggle {margin-left:auto}
 .xpPanel {background:silver;border:3px outset white;padding:9px}
 .xpScore,.xpScroll {border:4px solid;border-color:#808080 white white #808080}
 .xpScore {justify-content:space-between;padding:5px;margin-bottom:9px}
@@ -56,7 +56,6 @@ main.xpMine.cols9 {--tile:clamp(44px,(100dvh - 320px)/9,66px)}
   main.xpMine {max-width:calc(100% - 12px)}
   .xpPanel {padding:5px}
   .xpMenu {justify-content:space-between}
-  .xpMenu button:last-child {margin-left:0}
 }
 @media(min-width:920px) and (pointer:fine) {
   /* Reserve space for site navigation, window controls and the status bar. */
@@ -79,3 +78,9 @@ main.xpMine.cols9 {--tile:clamp(44px,(100dvh - 320px)/9,66px)}
   .xpFoot div::after {content:"\A";white-space:pre}
   .xpFoot {font-size:13px}
 }
+.xpMine .xpGrid button.xpTip,.xpMine .xpGrid button.xpTip:hover {background:#8df08d}
+.xpMine .xpGrid button.xpFrom,.xpMine .xpGrid button.xpFrom:hover {background:#ffe37a}
+.xpMine .xpMenu .sound-toggle svg {width:21px}
+.xpDaily {color:#111;color-scheme:light;font:14px Tahoma,Arial,sans-serif;background:#ece9d8;border:3px solid #0757eb;border-radius:9px;container-type:inline-size;max-width:430px;margin:14px auto;user-select:none}
+.xpDaily .xpMenu {justify-content:space-between;padding-left:8px;min-height:46px}
+.xpMine .xpMenu span[role=status] {color:#111}

@@ -7,6 +7,7 @@ import Table, { REASONS } from './Table'
 import Review from './Review.jsx'
 import Ranking from './Ranking'
 import { createGame, current, play, WHITE, BLACK } from './rules.mjs'
+import { later } from '../../later'
 
 const MINUTES = { 5: 3, 10: 5, 30: 10 }
 const seatKey = player => JSON.stringify(['chessRoom', player.type, player.name])
@@ -14,7 +15,7 @@ function readSeat(player) {
   try { return JSON.parse(sessionStorage.getItem(seatKey(player))) } catch { return null }
 }
 export const hasSeat = player => !!readSeat(player)
-export const inviteCode = () => (location.pathname+location.search).match(/^\/co-vua-[23]d\?phong=(\d{6})$/)?.[1]
+export const inviteCode = () => (location.pathname+location.search).match(/^\/co-vua(?:-[23]d)?\?phong=(\d{6})$/)?.[1]
 
 // Chỉ đi thêm các nước mới để quân cờ trượt từ thế cũ, dựng lại từ đầu khi ván đã khác.
 const same = (m, [from, to, promo]) => m.from === from && m.to === to && m.promo === promo
@@ -85,10 +86,10 @@ export default function Room({ player, sound, view, setView, look, looks, onFini
           setOffline(true)
         }
       }
-      if (active) timer = setTimeout(refresh, 850)
+      if (active) timer = later(refresh, 850)
     }
     refresh()
-    return () => { active = false; clearTimeout(timer) }
+    return () => { active = false; timer?.() }
   }, [seat])
 
   async function act(action, extra) {
@@ -189,7 +190,7 @@ export default function Room({ player, sound, view, setView, look, looks, onFini
       <h1>{room.open ? 'Chơi nhanh' : 'Phòng cờ vua'}</h1>
       <p role="status">{offline ? 'Mất kết nối. Đang thử lại…' : room.open ? 'Đang tìm đối thủ… Giữ trang này mở để được ghép.' : 'Đang chờ đối thủ vào phòng…'}</p>
       {room.open && <p>Bạn cũng có thể mời thẳng một người bằng mã này:</p>}
-      <Invite code={room.code} path={'co-vua-' + view}/>
+      <Invite code={room.code} path="co-vua"/>
       <p>Mỗi bên có {room.minutes} phút, cộng {room.bonus} giây sau mỗi nước. Đồng hồ chạy ngay khi đối thủ vào, màu quân được bốc ngẫu nhiên.</p>
       <button type="button" disabled={busy} onClick={() => act('leave')}>{room.open ? 'Thôi tìm' : 'Hủy phòng'}</button>
       {error && <p className="chess-alert" role="alert">{error}</p>}

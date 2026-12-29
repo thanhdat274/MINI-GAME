@@ -23,6 +23,59 @@ async function setup(t) {
 }
 const save = (newName, more) => ({ newName, avatar: '3-1', bio: '', ...more })
 
+test('Ghim huy hiệu đã mở, không sửa trang người khác và không nhận sao hai lần', async t => {
+  const {join}=await setup(t)
+  const an=await join('Anh An'), bo=await join('Anh Bo')
+  assert.equal((await an('/profile/pin',{badge:'first_win'})).status,403)
+  await an('/results/finish',{src:'stars',game:'winning-game',res:1})
+  const view=await an('/profile/view')
+  const pin=await an('/profile/pin',{badge:'first_win'})
+  assert.equal(pin.badge,'first_win')
+  assert.equal(pin.stars,view.stars)
+  const other=await bo('/profile/view',{code:view.code})
+  assert.equal(other.badge,'first_win')
+  assert.equal(other.goals,undefined)
+  assert.equal((await bo('/profile/pin',{code:view.code,badge:''})).status,403)
+  assert.equal((await an('/profile/pin',{badge:''})).badge,'')
+})
+
+test('Kết quả cùng máy đồng bộ XP, lịch sử, chống ghi trùng và tách tài khoản', async t => {
+  const { db, join } = await setup(t)
+  const an = await join('An Nam'), bo = await join('Bo Bo')
+  const sources = ['stars','link','mines','guess','prism','bomb','chess','marbles','mandarin','ludo','tug','rebus']
+  for (const src of sources) {
+    const row = { src, game: 'same-game', res: 1, online: true, xp: 999 }
+    assert.equal((await an('/results/finish', row)).status, 200)
+    await an('/results/finish', { ...row, res: -1 })
+    const { list } = await an('/profile/history', { game: src })
+    assert.deepEqual(list.map(x => [x.res,x.online]), [[1,0]])
+  }
+  for (const row of [{src:'fake',res:1},{src:'stars',res:99},{src:'stars',res:1,game:''}])
+    assert.equal((await an('/results/finish',{game:'same-game',...row})).status,400)
+  db.prepare("INSERT INTO snake_scores VALUES('s1','user:An Nam','An Nam','royale','online',680,72,5,1,?)").run(Date.now())
+  const profile = await an('/profile/view')
+  assert.equal(profile.xp, (sources.length+1)*30)
+  assert.equal(profile.games.find(g=>g.game==='snake').games,1)
+  assert.equal(profile.games.find(g=>g.game==='snake').online,1)
+  assert.equal((await bo('/profile/view')).xp,0)
+  await bo('/results/finish',{src:'stars',game:'same-game',res:-1})
+  assert.equal((await bo('/profile/view')).xp,10)
+})
+
+test('Sảnh chung nhận mã UNO và Gameshow, giữ kín mã riêng', async t => {
+  const { join } = await setup(t)
+  const an = await join('An Nam'), bo = await join('Bo Bo')
+  for (const [api, game] of [['prism','prism'],['wordshow','guess']]) {
+    const room = await an('/'+api+'/create',{ mode:'bomb' })
+    const lookup = await bo('/lounge/code',{code:room.code})
+    assert.equal(lookup.game,game)
+    assert.ok(!(await bo('/lounge/rooms')).waiting.some(r=>r.code===room.code))
+    const open = await an('/'+api+'/create',{ mode:'bomb', public:true })
+    assert.ok((await bo('/lounge/rooms')).waiting.some(r=>r.code===open.code && r.game===game))
+    assert.equal((await bo('/'+api+'/join',{code:open.code})).status,200)
+  }
+})
+
 test('đổi tên hiển thị: giữ điểm, đổi tên ở phòng và bảng xếp hạng', async t => {
   const { db, join, post } = await setup(t), an = await join('An Nam')
   db.prepare("INSERT INTO tug_scores VALUES('v1','user:An Nam','An Nam',1,1000),('v1','guest:x','Khách',-1,1000)").run()
@@ -75,4 +128,63 @@ test('xem người khác, thích, kết bạn và lịch sử', async t => {
   const guest = await post('/profile/view', { name: 'Gấu Mây 123', type: 'guest' })
   assert.deepEqual([guest.status, guest.guest, guest.name], [200, true, 'Gấu Mây 123'])
   assert.equal((await post('/profile/save', { name: 'Gấu Mây 123', type: 'guest', ...save('Tên Mới') }, guest.cookie)).status, 401)
+})
+
+test('thành tích xuyên game: tự tính, cộng sao một lần và mở khóa khung ảnh đại diện', async t => {
+  const { join } = await setup(t), an = await join('An Nam')
+  // Ban đầu 0 sao: không được chọn khung cần 5 sao.
+  assert.equal((await an('/profile/save', save('An Nam', { avatar: '3-1-1' }))).status, 403)
+  assert.equal((await an('/profile/save', save('An Nam', { avatar: '3-1-0' }))).status, 200)
+  // Thắng 10 ván trên 8 trò khác nhau để mở first_win (+1), wins_10 (+2), explorer_3 (+1), explorer_8 (+2) = 6 sao.
+  const games = ['stars', 'link', 'mines', 'guess', 'prism', 'bomb', 'chess', 'marbles']
+  for (let i = 0; i < 10; i++) {
+    assert.equal((await an('/results/finish', { src: games[i % games.length], game: 'match-test-' + i, res: 1 })).status, 200)
+  }
+  const view1 = await an('/profile/view'), view2 = await an('/profile/view')
+  const doneIds = view1.achievements.filter(a => a.done).map(a => a.id)
+  assert.ok(doneIds.includes('first_win') && doneIds.includes('wins_10') && doneIds.includes('explorer_3') && doneIds.includes('explorer_8'))
+  assert.ok(view1.stars >= 6)
+  assert.equal(view1.stars, view2.stars) // Không cộng trùng sao.
+  // Đủ 5 sao -> chọn được khung 1 (Vàng rực), chưa đủ 15 sao -> bị chặn khung 2.
+  assert.equal((await an('/profile/save', save('An Nam', { avatar: '3-1-1' }))).avatar, '3-1-1')
+  assert.equal((await an('/profile/save', save('An Nam', { avatar: '3-1-2' }))).status, 403)
+})
+
+test('đấu hạng và mùa giải: tính RP online, lên bậc và thưởng sao mùa trước', async t => {
+  const { db, join } = await setup(t), an = await join('An Nam'), now = Date.now()
+  const { prevSeasonOf } = require('../../frontend/src/progress.mjs')
+  const prev = prevSeasonOf(now)
+  // 3 trận thắng online mùa trước (75 RP -> Bạc, thưởng 2 sao) + 3 trận thắng online mùa này (75 RP -> Bạc).
+  for (let i = 0; i < 3; i++) {
+    db.prepare('INSERT INTO game_results VALUES(?,?,?,?,?,?,?)').run('prism', 'prev-' + i, 'user:An Nam', 'An Nam', 1, 1, prev.start + 10000 + i)
+    db.prepare('INSERT INTO game_results VALUES(?,?,?,?,?,?,?)').run('prism', 'cur-' + i, 'user:An Nam', 'An Nam', 1, 1, now - 1000 - i)
+  }
+  const v1 = await an('/profile/view'), v2 = await an('/profile/view')
+  assert.equal(v1.season.current.rp, 75)
+  assert.equal(v1.season.current.tier.id, 'silver')
+  assert.equal(v1.season.previous.tier.id, 'silver')
+  const store=await an('/profile/shop')
+  assert.equal(store.items.filter(i=>i.id.startsWith('cup-')).length,2)
+  const item='cup-'+v1.season.current.id
+  assert.equal((await an('/profile/equip',{item})).wearing.id,item)
+  assert.equal(v1.stars, v2.stars) // Thưởng mùa trước chỉ cộng 1 lần.
+  assert.ok(v1.stars >= 2)
+})
+
+test('Mua đồ trừ sao đúng một lần, bảo toàn sao tích lũy và kho cá nhân',async t=>{
+  const {db,join}=await setup(t)
+  const an=await join('Minh An'),bo=await join('Minh Bo')
+  const {code}=await an('/profile/view')
+  assert.equal((await an('/profile/buy',{item:'leaf',price:0})).status,403)
+  for(let n=0;n<5;n++) db.prepare('INSERT INTO site_stars VALUES(?,?,?)').run('user:Minh An',1,'gift'+n)
+  const buy=()=>an('/profile/buy',{item:'leaf',price:0})
+  const [one,two]=await Promise.all([buy(),buy()])
+  assert.equal(one.balance,3)
+  assert.equal(two.balance,3)
+  assert.equal(one.stars,5)
+  assert.equal((await bo('/profile/view',{code})).wearing.id,'leaf')
+  assert.equal((await bo('/profile/equip',{item:'leaf'})).status,403)
+  assert.equal((await an('/profile/buy',{item:'wave'})).status,403)
+  assert.equal((await an('/profile/equip',{item:''})).wearing,undefined)
+  assert.equal((await an('/profile/equip',{item:'leaf'})).balance,3)
 })

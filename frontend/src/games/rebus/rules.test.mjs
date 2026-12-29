@@ -5,8 +5,8 @@ import { iconsUsed, sceneNames, sceneOf } from './puzzles.mjs'
 import { AHEAD, DEFAULT_ROOM, ROOM, autoOpen, blitzPoints, blitzQueue, board, byId, cleanProgress, cleanSettings, extraTiles, fold, isRight, levels, openIds, openOrder,
   packOf, puzzles, roomPoints, roomQueue, starsFor, totalStars, unitAt, unitsOf } from './rules.mjs'
 
-test('Kho câu đố đủ 60 câu mỗi bậc, không trùng đáp án và không thiếu mảnh', () => {
-  for (const l of levels) assert.equal(packOf(l.id).length, 60)
+test('Kho câu đố đủ 80 câu mỗi bậc, không trùng đáp án và không thiếu mảnh', () => {
+  for (const l of levels) assert.equal(packOf(l.id).length, 80)
   assert.equal(new Set(puzzles.map(p => fold(p.answer))).size, puzzles.length)
   assert.equal(byId.size, puzzles.length)
   for (const p of puzzles) {

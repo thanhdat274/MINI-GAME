@@ -76,3 +76,14 @@ test('tìm trận ghép vào phòng công khai đang chờ', () => {
   t.now += 20000
   assert.notEqual(call('quick', 'Cu').code, a.code)
 })
+
+test('rời giữa trận tính là thua, trận hai người thì người ở lại thắng', () => {
+  const { t, call } = setup(), a = call('create', 'An'), b = call('join', 'Bo', { code: a.code })
+  call('settings', 'An', { ...seat(a), settings: { bots: 0 } })
+  assert.equal(call('start', 'An', seat(a)).phase, 'play')
+  t.now += 6000
+  call('leave', 'Bo', seat(b))
+  const s = call('sync', 'An', seat(a))
+  assert.equal(s.phase, 'lobby')
+  assert.deepEqual([s.last.name, s.last.left], ['An', 'Bo'])
+})

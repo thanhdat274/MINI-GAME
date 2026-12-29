@@ -5,7 +5,7 @@ body:has(.ship-players) header{display:none}
 .ship :is(.ship-missions,.ship-me,.ship-skins) span{color:inherit}
 .ship [role=alert]{color:var(--error);font-weight:bold}
 .ship h1,.ship h2{margin:0;letter-spacing:-.5px;font-size:24px}
-.ship button{border-color:var(--ship-border)}
+.ship button{border-color:var(--ship-border);color:var(--ink)}
 .ship button:enabled:hover{background:var(--surface-soft)}
 .ship button.main{background:var(--violet);color:white}
 .ship button.main:enabled:hover{background:#6636cd}
@@ -89,7 +89,7 @@ body:has(.ship-players) header{display:none}
 .ship-versus span{font-size:22px;font-weight:900}
 .ship-versus .ship-avatar{width:80px;height:80px}
 .ship .ship-versus [role=timer]{font-size:17px}
-.ship-versus b{margin-left:8px;font-size:30px;color:var(--violet);font-variant-numeric:tabular-nums}
+.ship-versus b{margin-left:8px;font-size:30px;color:var(--brand);font-variant-numeric:tabular-nums}
 .ship-avatar{width:36px;height:36px;border:2px solid var(--ink);border-radius:10px;flex:none}
 
 .ship-players{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(620px,100%)}
@@ -130,13 +130,14 @@ body:has(.ship-players) header{display:none}
 .ship-placing{display:grid;justify-items:center;gap:14px;width:min(462px,100%);text-align:center}
 .ship-area{width:min(100%,max(280px,100dvh - 312px))}
 .ship-boards{flex-wrap:wrap;scroll-margin-top:10px;display:flex;justify-content:center;gap:18px;width:100%}
-.ship-boards figure{flex:1 1 0;min-width:0;margin:0;padding:10px 12px 12px;border:3px solid;border-radius:22px;box-shadow:0 5px;background:var(--lilac)}
+.ship-boards figure{flex:1 1 0;min-width:0;margin:0;padding:10px 12px 12px;border:3px solid var(--ship-border);border-radius:22px;box-shadow:0 5px var(--shadow);background:var(--lilac)}
 .ship-boards figcaption{text-align:center;margin-bottom:8px;font-size:16px;font-weight:bold}
 .ship-fleet{display:flex;justify-content:center;gap:9px;margin:0 0 8px;padding:0;list-style:none}
 .ship-fleet li{position:relative;width:calc(var(--length)*13px);height:13px}
 .ship-fleet .down{opacity:.6}
 .ship-fleet .down:after{content:'';position:absolute;inset:5px -3px auto;height:3px;background:#c4164b}
 .ship-boards .turn{background:radial-gradient(#eaa82a99 1px,transparent 1.5px) 0 0/11px 11px,var(--yellow);color:var(--accent-ink)}
+.ship .ship-boards .turn .ship-fog{color:inherit}
 .ship-board{position:relative;aspect-ratio:1;background:var(--water) 0 0/100% 100%;border:2px solid var(--ink);user-select:none}
 .ship-board:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#201d3524 1px,transparent 1px) 0 0/calc(100%/var(--size)) 100%,linear-gradient(#201d3524 1px,transparent 1px) 0 0/100% calc(100%/var(--size))}
 .ship-spot{position:absolute;pointer-events:none}
@@ -160,11 +161,11 @@ body:has(.ship-players) header{display:none}
 .ship .ship-cells button:enabled{cursor:crosshair}
 .ship .ship-cells button:enabled:hover{background:#ffda50aa;transform:none}
 .ship .ship-cells .aimed,.ship .ship-cells .aimed:enabled:hover{background:
-  linear-gradient(var(--ink) 0 0) 50% 0/3px 32% no-repeat,linear-gradient(var(--ink) 0 0) 50% 100%/3px 32% no-repeat,
-  linear-gradient(var(--ink) 0 0) 0 50%/32% 3px no-repeat,linear-gradient(var(--ink) 0 0) 100% 50%/32% 3px no-repeat,
-  radial-gradient(circle,#c4164b 0 14%,transparent 16%),var(--yellow);box-shadow:inset 0 0 0 2px var(--ink)}
+  linear-gradient(var(--accent-ink) 0 0) 50% 0/3px 32% no-repeat,linear-gradient(var(--accent-ink) 0 0) 50% 100%/3px 32% no-repeat,
+  linear-gradient(var(--accent-ink) 0 0) 0 50%/32% 3px no-repeat,linear-gradient(var(--accent-ink) 0 0) 100% 50%/32% 3px no-repeat,
+  radial-gradient(circle,#c4164b 0 14%,transparent 16%),var(--yellow);box-shadow:inset 0 0 0 2px var(--accent-ink)}
 .ship .ship-cells button:focus-visible{outline-offset:-3px}
-.ship .ship-cells .in-reach,.ship .ship-cells .in-reach:enabled:hover{background:#ffda50b0;box-shadow:inset 0 0 0 1px var(--ink)}
+.ship .ship-cells .in-reach,.ship .ship-cells .in-reach:enabled:hover{background:#ffda50b0;box-shadow:inset 0 0 0 1px var(--accent-ink)}
 .ship-scan{z-index:1;border:2px dashed #5627c9;background:#7444eb24}
 .ship-scan b{position:absolute;left:2px;top:2px;min-width:20px;padding:1px 4px;background:var(--violet);color:white;border:2px solid var(--ink);border-radius:8px;font-size:13px;line-height:1.2;text-align:center}
 .ship-scan.empty{border-color:#554e69;background:#201d3522}
@@ -184,6 +185,7 @@ body:has(.ship-players) header{display:none}
 .ship .ship-result h2{font-size:32px}
 .ship .ship-result.won{background:radial-gradient(#eaa82a99 1px,transparent 1.5px) 0 0/11px 11px,var(--yellow);color:var(--accent-ink)}
 .ship .ship-result.won p{color:inherit}
+.ship .ship-result.won [role=alert]{color:#8a1033}
 .ship-gain{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0;padding:0;list-style:none}
 .ship-gain li{padding:5px 12px;background:var(--violet);color:white;border:2px solid var(--ship-border);border-radius:14px;font-size:14px;font-weight:bold}
 .ship-stats{width:100%;table-layout:fixed;border-collapse:collapse;background:var(--surface);color:var(--ink);border:2px solid var(--ship-border);font-size:14px;font-variant-numeric:tabular-nums}
@@ -256,3 +258,13 @@ body:has(.ship-players) header{display:none}
   .ship-clock{padding:5px 6px;font-size:13px}
   .ship-skills{padding:9px}
 }
+
+/* Màn hình bắt đầu */
+.ship.ship-entry-bar{padding-bottom:0}
+.ship-bar .mode-switch,.ship-setup-col .mode-switch{margin:0;justify-self:start}
+.ship.ship-entry-rules,.ship.ship-entry-me{display:block;width:auto;margin:0 0 14px;padding:0;text-align:left}
+.ship-entry-rules summary{padding:12px 0;font-weight:700;cursor:pointer}
+.entry-choices .ship-stage-grid{--columns:5}
+.game-entry .entry-choices>.ship-stage-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.entry-choices .ship-stage-grid small{white-space:nowrap}
+.game-entry .ship-stage-note{margin-top:10px}

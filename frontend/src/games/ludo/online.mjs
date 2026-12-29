@@ -21,7 +21,7 @@ export function cleanSettings(value) {
   if (![2, 4].includes(pawns) || !['easy', 'medium', 'hard'].includes(botLevel)) return null
   if (flags.some(key => typeof options[key] !== 'boolean')) return null
   const { strictHome, fullRank, special } = options
-  return { capacity, limit, privateRoom, membersOnly, options: { pawns, strictHome, fullRank, special, botLevel } }
+  return { capacity, limit, privateRoom, membersOnly, options: { pawns, strictHome, fullRank, special, botLevel, quick: options.quick === true } }
 }
 
 // There is nothing to choose: one move, or several identical pawns waiting in the yard

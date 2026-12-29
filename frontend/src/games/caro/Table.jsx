@@ -13,7 +13,7 @@ export function Players({game,names,mark}) {
     </div>)}</div>
 }
 
-export function Board({game,onMove,disabled,sound,mark}) {
+export function Board({game,onMove,disabled,sound,mark,tip=-1}) {
   const previous = useRef(game)
   // Trên điện thoại ô nhỏ hơn đầu ngón tay: chạm lần đầu để ngắm, lần hai mới đặt quân.
   const [touch] = useState(()=>matchMedia('(pointer:coarse)').matches)
@@ -49,7 +49,7 @@ export function Board({game,onMove,disabled,sound,mark}) {
       {game.cells.map((piece,i)=><button key={i}
         disabled={Boolean(piece) || game.done || disabled}
         aria-label={'Hàng '+(Math.floor(i/width)+1)+', cột '+(i%width+1)+(piece?', '+piece:'')}
-        className={'piece '+(piece || (target===i ? game.turn+' aim' : target>=0 && (i%width===target%width || Math.floor(i/width)===Math.floor(target/width)) ? 'aim-line' : ''))+(game.last===i?' latest':'')+(game.line.includes(i)?' winning':'')}
+        className={'piece '+(piece || (target===i ? game.turn+' aim' : target>=0 && (i%width===target%width || Math.floor(i/width)===Math.floor(target/width)) ? 'aim-line' : ''))+(game.last===i?' latest':'')+(tip===i?' tip':'')+(game.line.includes(i)?' winning':'')}
         onClick={()=>choose(i)}>
         {piece || target===i ? <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" aria-hidden="true">
           {(piece || game.turn)==='X' ? <><path pathLength="1" d="M7 7L25 25"/><path pathLength="1" d="M25 7L7 25"/></> :
@@ -66,21 +66,20 @@ export function Board({game,onMove,disabled,sound,mark}) {
   </div>
 }
 
-export function Result({game,title,mode,children,error,sound}) {
+export function Result({game,title,mode,children,error,sound,winner=game.line.length ? game.cells[game.last] : ''}) {
   const dialog = useRef(null)
   useEffect(()=>{
     const timer = setTimeout(()=>dialog.current?.showModal(),720)
     return ()=>clearTimeout(timer)
   },[])
-  const winner = game.cells[game.last]
   return <dialog className="caro-result" ref={dialog} aria-labelledby="caro-end">
     <SoundButton sound={sound}/>
     <button aria-label="Đóng kết quả" className="close-result" onClick={()=>dialog.current.close()}>×</button>
-    <div className="award" aria-hidden="true">{!game.line.length ? '🤝' : title==='Bạn thua!' ? '💪' : '🏆'}</div>
+    <div className="award" aria-hidden="true">{!winner ? '🤝' : title==='Bạn thua!' ? '💪' : '🏆'}</div>
     <small>{mode}</small>
     <h2 id="caro-end">{title}</h2>
     <dl>
-      <div><dt>Quân thắng</dt><dd className={game.line.length ? winner : ''}>{game.line.length ? winner : '—'}</dd></div>
+      <div><dt>Quân thắng</dt><dd className={winner}>{winner || '—'}</dd></div>
       <div><dt>Số nước đi</dt><dd>{game.cells.filter(Boolean).length}</dd></div>
     </dl>
     {error && <p role="alert">{error}</p>}

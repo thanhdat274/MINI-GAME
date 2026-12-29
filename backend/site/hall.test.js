@@ -7,9 +7,9 @@ const lastWeek = now-7*86400000
 
 function fixture() {
   const db = new DatabaseSync(':memory:')
-  for (const game of ['memory','caro','ship','chain','chess','ludo','mandarin','snake']) require(`../games/${game}/${game}`)(db)
+  for (const game of ['memory','caro','ship','chain','chess','ludo','mandarin','archery','snake']) require(`../games/${game}/${game}`)(db)
   db.exec('CREATE TABLE IF NOT EXISTS chess_ratings(player TEXT PRIMARY KEY,name TEXT,rating INTEGER,wins INTEGER,losses INTEGER,draws INTEGER)')
-  for (const path of ['games/sudoku/sudoku','games/wordshow/wordshow','site/daily']) require('../'+path)(db)
+  for (const path of ['games/sudoku/sudoku','games/wordshow/wordshow','site/daily','site/results']) require('../'+path)(db)
   const hall = require('./hall')(db,()=>now)
   let n = 0
   const add = (table,row) => {
@@ -117,4 +117,42 @@ test('Rắn săn mồi hiện trên bảng điểm, cấp độ và chuỗi th�
   assert.equal(board('snake', 'week').rows[0].value, 1100)
   assert.equal(get('levels/snake').data[0].value, 60)
   assert.deepEqual(get('records').data.streak.snake.map(r => [r.name, r.value]), [['An', 2]])
+})
+
+test('Bắn gà vũ trụ có điểm, cấp độ và kỷ lục theo độ khó',()=>{
+  const db = new DatabaseSync(':memory:')
+  for (const path of ['games/memory/memory','games/caro/caro','games/ship/ship','games/chain/chain','games/chess/chess','games/ludo/ludo','games/mandarin/mandarin','games/chicken/chicken','games/sudoku/sudoku','games/wordshow/wordshow','site/daily','site/results']) require('../'+path)(db)
+  const add = db.prepare('INSERT INTO chicken_scores VALUES(?,?,?,?,?,?,?,?,?,?,?)')
+  add.run('1','user:An','An','campaign','easy',0,900,20,300,1,now)
+  add.run('2','user:An','An','campaign','easy',0,1200,9,90,-1,now)
+  add.run('2','user:Bo','Bo','endless','easy',1,1200,12,90,1,now)
+  const hall = require('./hall')(db,()=>now), get = path=>{ let reply; hall(path,'An',data=>{reply=data},'g'); return reply }
+  assert.deepEqual(get('points/all').boards.find(b=>b.board==='chicken').rows.map(r=>[r.name,r.value]),[['Bo',3],['An',3]])
+  assert.equal(get('levels/chicken').find(r=>r.name==='An').value,40)
+  assert.deepEqual(get('records').chicken.easy.map(r=>[r.name,r.value,r.detail]),[['Bo',1200,-12],['An',1200,-9]])
+  assert.deepEqual(get('records').chicken.hard,[])
+})
+
+test('Kỷ lục Bắn cung xếp theo điểm rồi tới số mũi trúng vòng X', () => {
+  const { db, get } = fixture()
+  for (const [name, range, score, inners] of [['An','r70',120,3],['Binh','r70',120,5],['Chi','r70',131,0],['An','r18',99,1]])
+    db.prepare('INSERT INTO archery_records VALUES(?,?,?,?,?,?)').run('user:'+name,range,name,score,inners,now)
+  const { archery } = get('records').data
+  assert.deepEqual(archery.r70.map(r => [r.name,r.value,Math.abs(r.detail),r.position,r.mine]), [['Chi',131,0,1,0],['Binh',120,5,2,0],['An',120,3,3,1]])
+  assert.equal(archery.r18.length, 1)
+  assert.equal(archery.move.length, 0)
+})
+
+test('Dò mìn, 2048 và Nối hình có bảng điểm chung từ ván trên máy',()=>{
+  const {db,board,get} = fixture()
+  const add = db.prepare('INSERT INTO game_results VALUES(?,?,?,?,?,0,?)')
+  add.run('mines','a','user:An','An',1,now)
+  add.run('mines','b','user:An','An',-1,now)
+  add.run('stars','c','user:Binh','Binh',1,lastWeek)
+  add.run('link','d','user:An','An',0,now)
+  assert.deepEqual(board('mines').rows.map(r=>[r.name,r.value,r.wins,r.losses]),[['An',3,1,1]])
+  assert.equal(board('stars').rows[0].value,3)
+  assert.equal(board('stars','week').rows.length,0)
+  assert.equal(board('link').rows[0].value,1)
+  assert.equal(get('levels/mines').status,200)
 })

@@ -45,7 +45,7 @@ test('Rời phòng ngay khi hết giờ một câu vẫn kết thúc trận',()=
   pass(31000)
   call('leave',1)
   assert.equal(call('state').phase,'end')
-  assert.equal(call('rank').rows.length,0)
+  assert.deepEqual(call('rank').rows.map(r=>r.name),['P0']) // Người bỏ trận thua, người ở lại thắng.
 })
 test('PvP hết 5 câu không ai đoán thì hòa',()=>{
   const {call,pass}=setup('pvp')
@@ -153,4 +153,53 @@ test('Phục thù đồng thời không nhân đôi chiến thắng hoặc giữ
   assert.equal(game.ready,undefined)
   assert.equal(call('rank').rows[0].wins,1)
   call('rematch',2,null,{version,match},409)
+})
+
+test('bỏ trận: thua người ở lại, trận ba người thì hai người kia không thắng không thua',()=>{
+  for(const [count,winners] of [[2,[0]],[3,[]]]){
+    const {call,pass}=setup('bomb',count)
+    pass(6000)
+    call('leave',count-1)
+    assert.deepEqual(call('state').winners,winners)
+  }
+  const {call}=setup('bomb') // Vừa vào đã ra thì không ai mất gì.
+  call('leave',1)
+  assert.deepEqual(call('state').winners,[])
+})
+test('hết trận có người rời thì báo cho người ở lại và không phục thù được',()=>{
+  const {call,pass}=setup('pvp')
+  pass(150000)
+  assert.equal(call('state').phase,'end')
+  call('leave',1);call('leave',1)
+  assert.equal(call('state').note.match(/đã rời phòng/g).length,1)
+  call('rematch',0,null,{},400)
+})
+test('Gián điệp và Tâm đầu ý hợp tự chạy tiếp khi có người vắng',()=>{
+  const spy=setup('spy',3)
+  spy.call('play',0,'thứ gì đó')
+  spy.pass(90000)
+  assert.deepEqual(spy.call('state').clues,['thứ gì đó','(bỏ lượt)'])
+  spy.pass(90000)
+  assert.equal(spy.call('state').phase,'vote')
+  const target=spy.raw().spy
+  for(const i of [0,1,2])if(i!==target)spy.call('play',i,String(target))
+  spy.pass(90000)
+  assert.equal(spy.call('state').winners.length,2)
+
+  const pair=setup('pair')
+  pair.call('play',0,'phở')
+  pair.pass(90000)
+  assert.deepEqual(pair.call('state').history[0].slice(1),['phở','(bỏ trống)',false])
+  pair.pass(90000)
+  assert.equal(pair.call('state').points[0],0) // Hai người cùng bỏ trống không tính là ăn ý.
+  pair.pass(900000)
+  assert.equal(pair.call('state').phase,'end')
+})
+test('phục thù giữ phòng công khai và số chỗ',()=>{
+  const {call,pass,raw}=setup('pvp')
+  pass(150000);call('state')
+  call('rematch',0);call('rematch',1)
+  assert.equal(raw().capacity,2)
+  assert.equal(raw().public,false)
+  assert.equal(raw().match,2)
 })

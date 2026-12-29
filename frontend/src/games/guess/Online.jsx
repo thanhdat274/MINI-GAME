@@ -1,6 +1,9 @@
 import React,{useEffect,useRef,useState} from 'react'
+import {keyOf} from '../../rooms'
 import {post,errorText} from '../../site'
 import {read,save} from '../../storage'
+import {useCountdown} from '../../useCountdown'
+import { later } from '../../later'
 
 const modes={
   bomb:['💣 Bom chữ','2–8 người · Bom nổ ngẫu nhiên sau 20–45 giây. Nhập từ hai tiếng có chứa tiếng yêu cầu. Không lặp từ. Bom nổ trừ một trong ba tim.'],
@@ -8,13 +11,18 @@ const modes={
   taboo:['🚫 Từ cấm','2–8 người · Mô tả trong 60 giây, tránh đáp án và 3 từ cấm. Đoán đúng được 1 điểm. Từ 3 người, người mô tả cũng được 1 điểm.'],
   steal:['⚡ Cướp đáp án','2 người · 6 câu. Mỗi lượt 20 giây, sai thì đối thủ có 5 giây cướp điểm.'],
   pvp:['⚔️ Đua đoán từ','2 người · 5 câu, 30 giây mỗi câu. Gõ đúng dấu trước để ghi điểm.'],
-  spy:['🕵️ Gián điệp','3–10 người · Lần lượt mô tả từ riêng rồi bỏ phiếu. Gián điệp thắng nếu không bị nhiều phiếu nhất hoặc hòa phiếu.'],
-  pair:['💕 Tâm đầu ý hợp','2 người · Trả lời riêng 10 câu. Cùng đáp án, kể cả dấu, được 10% ăn ý.']
+  spy:['🕵️ Gián điệp','3–10 người · Lần lượt mô tả từ riêng rồi bỏ phiếu, mỗi lượt 90 giây. Gián điệp thắng nếu không bị nhiều phiếu nhất hoặc hòa phiếu.'],
+  pair:['💕 Tâm đầu ý hợp','2 người · Trả lời riêng 10 câu, mỗi câu 90 giây. Cùng đáp án, kể cả dấu, được 10% ăn ý.']
 }
 
-export default function Online({own,sound}){
+// Trình duyệt chặn bộ nhớ (chế độ riêng tư) thì vẫn chơi được, chỉ là không nhớ ghế.
+const keep=code=>{
+  try{code?sessionStorage.setItem(keyOf('guess'),JSON.stringify({code})):sessionStorage.removeItem(keyOf('guess'))}catch{}
+}
+
+export default function Online({own,sound,invite}){
   const key=own('online')
-  const [code,setCode]=useState(()=>read(key)||'')
+  const [code,setCode]=useState(()=>invite||read(key)||'')
   const [room,setRoom]=useState(null)
   const [error,warn]=useState('')
   const [connection,setConnection]=useState('')
@@ -30,12 +38,16 @@ export default function Online({own,sound}){
       const data=await post('wordshow/'+action,{code,match:room?.match,version:room?.version,round:room?.round,phase:room?.phase,...extra})
       setConnection('')
       if(action==='rank'){showRank(data.rows);return}
-      if(action==='leave'){setRoom(null);setCode('');save(key,'');return}
+      if(action==='leave'){keep();setRoom(null);setCode('');save(key,'');return}
       save(key,data.code);setCode(data.code);setRoom(data);if(action!=='react')type('')
       sound.play('flip')
     }catch(e){if(action==='play')sound.play('miss');warn(errorText(e))}
     finally{pending.current=false;lock(false)}
   }
+  useEffect(()=>{ if(invite) request('join',{code:invite}) },[invite])
+  useEffect(()=>{
+    if(room?.code) keep(room.code)
+  },[room?.code])
   const active=!!room
   useEffect(()=>{
     if(!active)return
@@ -49,18 +61,19 @@ export default function Online({own,sound}){
       }catch(e){
         if(cancelled)return
         setConnection(errorText(e))
-        if([403,404].includes(e.status)){setRoom(null);setCode('');save(key,'');return}
+        if([403,404].includes(e.status)){keep();setRoom(null);setCode('');save(key,'');return}
       }
-      if(!cancelled)timer=setTimeout(poll,room.phase==='end'?1900:650)
+      if(!cancelled)timer=later(poll,room.phase==='end'?1900:650)
     }
-    timer=setTimeout(poll,1200)
-    return ()=>{cancelled=true;clearTimeout(timer)}
+    timer=later(poll,1200)
+    return ()=>{cancelled=true;timer?.()}
   },[active,code,room?.phase])
   useEffect(()=>{
     if(room?.phase==='end') sound.play(room.winners.includes(room.seat)||room.mode==='pair'?'win':'loss',.3)
     else if(room?.mode==='bomb'&&room.round>1&&room.phase==='play') sound.play('miss')
   },[room?.phase,room?.round])
-  const urgent=room?.hot||room?.left<=5
+  const left=useCountdown(room?.ms,room)
+  const urgent=room?.phase==='play'&&(room.hot||left!==null&&left<=5)
   useEffect(()=>{
     if(!urgent)return
     sound.play('flip')
@@ -105,7 +118,7 @@ export default function Online({own,sound}){
     </>}
     {phase==='play'&&<>
       {room.react&&<p key={room.react.at} className="gs-reaction">{names[room.react.i]} {room.react.emoji}</p>}
-      {['paint','taboo','steal'].includes(mode)&&<h3 className={urgent?'gs-hot':''}>{room.stolen?'Cướp điểm! ':''}{names[turn]} · {room.left}s</h3>}
+      {['paint','taboo','steal'].includes(mode)&&<h3 className={urgent?'gs-hot':''}>{room.stolen?'Cướp điểm! ':''}{names[turn]} · {left}s</h3>}
       {room.card&&<p>Từ của bạn · <b>{room.card[0]}</b>{mode==='taboo'&&<strong> 🚫 {room.card.slice(1).join(' · ')}</strong>}</p>}
       {mode==='taboo'&&<p>{room.shared||'Đang chờ mô tả…'}</p>}
       {mode==='paint'&&<Sketch key={room.round} artist={seat===turn} shared={room.shared} busy={busy} send={value=>request('play',{value})}/>}
@@ -115,12 +128,13 @@ export default function Online({own,sound}){
         <b>Từ chứa tiếng — {room.prompt}</b></div>
         {!!room.used.length&&<small>{room.used.join(' · ')}</small>}
       </div>}
-      {mode!=='bomb'&&room.prompt&&<div className="gs-line"><b>{mode==='pair'?'Câu '+room.round+'/10':'Câu '+room.round+' · '+room.left+'s'} — {room.prompt}</b></div>}
-      {mode==='spy'&&<p>Đến lượt <b>{names[turn]}</b></p>}
+      {mode!=='bomb'&&room.prompt&&<div className="gs-line"><b>{mode==='pair'?'Câu '+room.round+'/10'+(left===null?'':' · '+left+'s'):'Câu '+room.round+' · '+left+'s'} — {room.prompt}</b></div>}
+      {mode==='spy'&&<p>Đến lượt <b>{names[turn]}</b>{left!==null&&' · '+left+'s'}</p>}
       {room.sent&&<p>Đã gửi · Chờ người còn lại…</p>}
     </>}
     {room.secret&&<p>Từ riêng của bạn · <b>{room.secret}</b></p>}
     {room.clues?.map((s,i)=><div className="gs-line" key={i}>{names[i]} — {s}</div>)}
+    {phase==='vote'&&left!==null&&<p>Bỏ phiếu · còn {left}s</p>}
     {phase==='vote'&&(room.sent?<p>Đã bỏ phiếu.</p>:names.map((n,i)=>i!==seat&&<button key={i} disabled={busy} onClick={()=>request('play',{value:String(i)})}>Chọn {n}</button>))}
     {can&&<form onSubmit={e=>{e.preventDefault();request('play',{value})}}>
       <input placeholder={mode==='spy'||room.card?'Mô tả từ của bạn':'Nhập đáp án'} aria-label="Câu trả lời" value={value} maxLength={80} onChange={e=>type(e.target.value)}/>
@@ -133,15 +147,15 @@ export default function Online({own,sound}){
       const text=names.join(' & ')+' · '+room.note+' 💕 Tâm đầu ý hợp'
       try{await navigator.clipboard.writeText(text);warn('Đã chép kết quả!')}catch{warn(text)}
     }}>Chia sẻ kết quả</button>}
-    <button disabled={busy} onClick={()=>{if(phase==='end'||(phase==='wait'&&(seat!==0||names.length===1))||window.confirm('Rời phòng sẽ kết thúc trận cho mọi người. Tiếp tục?'))request('leave')}}>Rời phòng</button>
+    <button disabled={busy} onClick={()=>{if(phase==='end'||(phase==='wait'&&(seat!==0||names.length===1))||window.confirm('Rời phòng sẽ kết thúc trận cho mọi người và bạn bị tính thua. Tiếp tục?'))request('leave')}}>Rời phòng</button>
   </>
 }
 
 function Sketch({artist,shared,busy,send}){
   const [path,set]=useState(()=>artist&&shared?shared:[])
-  const drawing=useRef(false)
+  const drawing=useRef(null)
   function point(e,start){
-    if(!artist||(!start&&!drawing.current))return
+    if(!artist||(!start&&drawing.current!==e.pointerId))return
     const rect=e.currentTarget.getBoundingClientRect()
     const clamp=n=>Math.max(0,Math.min(254,Math.round(n*254)))
     const p=1+clamp((e.clientX-rect.left)/rect.width)*255+clamp((e.clientY-rect.top)/rect.height)
@@ -154,8 +168,8 @@ function Sketch({artist,shared,busy,send}){
   const data=artist?path:shared||[]
   return <>
     <svg viewBox="0 0 255 255" className="gs-sketch" style={{touchAction:artist?'none':'auto'}}
-      onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);drawing.current=true;point(e,true)}}
-      onPointerMove={e=>point(e,false)} onLostPointerCapture={()=>drawing.current=false}>
+      onPointerDown={e=>{if(!artist||drawing.current!==null)return;e.currentTarget.setPointerCapture(e.pointerId);drawing.current=e.pointerId;point(e,true)}}
+      onPointerMove={e=>point(e,false)} onLostPointerCapture={e=>{if(drawing.current===e.pointerId)drawing.current=null}}>
       <path fill="none" stroke="#32215f" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"
         d={data.map((p,i)=>p?(data[i-1]?'L':'M')+Math.floor((p-1)/255)+' '+(p-1)%255:'').join(' ')}/>
     </svg>

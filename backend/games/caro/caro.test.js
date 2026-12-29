@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { emptyGame, place, computerMove } = require('../../../frontend/src/games/caro/rules.mjs')
+const { emptyGame, place, computerMove, hint, losingMove } = require('../../../frontend/src/games/caro/rules.mjs')
 const {DatabaseSync} = require('node:sqlite')
 const db = new DatabaseSync(':memory:')
 const caro = require('./caro')(db)
@@ -65,6 +65,9 @@ test('only two seats, authenticated turns, no stale or duplicate moves',()=>{
   assert.equal(next.game.cells[10],'X')
   assert.equal(call('move',{...o,version:next.version,index:10}).status,409)
   call('leave',x)
+  assert.equal(call('state',o).left,'X')
+  assert.equal(call('move',{...o,version:call('state',o).version,index:11}).status,409)
+  call('leave',o)
   assert.equal(call('state',o).status,404)
 })
 
@@ -75,8 +78,9 @@ test('room saves both seats once, separates rematches and ignores self play',()=
   const o=call('join',{code:x.code,name:'B'},'b')
   let version=o.version
   function win() {
+    const first=call('state',x).mark==='X'?[x,o]:[o,x]
     for (const index of [0,15,1,16,2,17,3,18,4]) {
-      const seat=index<15?x:o
+      const seat=first[index<15?0:1]
       version=call('move',{...seat,index,version}).version
     }
     call('state',x)
@@ -88,7 +92,7 @@ test('room saves both seats once, separates rematches and ignores self play',()=
   call('again',x)
   version=call('again',o).version
   win()
-  assert.deepEqual(rank().map(r=>r.games),[2,2])
+  assert.deepEqual(rank().map(r=>[r.games,r.wins,r.losses]),[[2,1,1],[2,1,1]])
   assert.deepEqual(call('ranking',{mode:'local'},'a'),[])
   const self=call('create',{name:'A'},'a')
   assert.equal(call('join',{code:self.code,name:'A'},'a').ranked,false)
@@ -131,4 +135,62 @@ test('ranking includes personal results outside the top ten',()=>{
   const rows=api('ranking',{mode:'all'},'last',data=>data)
   assert.equal(rows.find(r=>r.mine).position,13)
   assert.equal(rows.filter(r=>r.position>10).length,1)
+})
+
+test('luật chặn hai đầu: 5 quân bị chặn hai đầu chưa thắng, 6 quân hoặc hở một đầu thì thắng',()=>{
+  const build = (block,o) => {
+    const game = emptyGame(block)
+    for (const i of [61,62,63,64]) game.cells[i]='X'
+    for (const i of o) game.cells[i]='O'
+    return game
+  }
+  assert.equal(place(build(false,[60,66]),65).done,true)
+  assert.equal(place(build(true,[66]),65).done,true)
+  assert.equal(place(build(true,[61-1,66]),65).done,false)
+  const flip = game => ({...game,turn:'O',cells:game.cells.map(c=>c==='X'?'O':c==='O'?'X':'')})
+  assert.equal(computerMove(flip(build(false,[60,66])),'hard','a'.repeat(32)),65)
+  assert.notEqual(computerMove(flip(build(true,[60,66])),'hard','a'.repeat(32)),65)
+})
+test('gợi ý thắng ngay khi có thể và chỉ ra nước thua',()=>{
+  const history=[emptyGame()]
+  // O bỏ mặc ba quân hở hai đầu của X.
+  for (const i of [112,0,113,14,114,210,111,224,110]) history.push(place(history.at(-1),i))
+  assert.equal(history.at(-1).done,true)
+  assert.ok([110,115].includes(hint(history[8])))
+  const found=losingMove(history)
+  assert.equal(found.at,6)
+  assert.ok(found.better>=0)
+})
+
+test('bỏ ván giữa chừng hoặc để đối thủ đợi quá lâu thì thua, ván sau đổi người đi trước',()=>{
+  let now=1e12
+  const api=require('./caro')(new DatabaseSync(':memory:'),()=>now)
+  const call=(action,body,guest)=>api(action,body,null,(data,status=200)=>({...data,status,rows:Array.isArray(data)?data:null}),guest)
+  const open=()=>{
+    const x=call('create',{name:'A'},'a'),o=call('join',{code:x.code,name:'B'},'b')
+    return {x,o,move:(seat,index)=>call('move',{...seat,index,version:call('state',seat).version})}
+  }
+  const table=()=>call('ranking',{mode:'room'},'a').rows.map(r=>[r.name,r.wins,r.losses])
+
+  let {x,o,move}=open()
+  move(x,0)
+  call('leave',x) // Mới một nước: bỏ ván không tính điểm.
+  assert.equal(call('state',o).forfeit,false)
+  assert.deepEqual(table(),[])
+
+  ;({x,o,move}=open())
+  move(x,0);move(o,1)
+  call('leave',x)
+  assert.equal(call('state',o).forfeit,true)
+  assert.deepEqual(table(),[['B',1,0],['A',0,1]])
+  assert.equal(call('again',o).status,409)
+
+  ;({x,o,move}=open())
+  move(x,0);move(o,1);move(x,2)
+  now+=119000
+  assert.equal(call('claim',x).status,409)
+  now+=1000
+  assert.equal(call('claim',o).status,409) // Chính người đang tới lượt không nhận thắng được.
+  assert.equal(call('claim',x).left,'O')
+  assert.deepEqual(table(),[['A',1,1],['B',1,1]])
 })

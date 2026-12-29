@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { GAMES, PARTY_GAMES } from '../progress.mjs'
+import { GAMES, PARTY_GAMES, PARTY_PRESETS } from '../progress.mjs'
 import { closeRoom, enterRoom, openRoom, readLink } from '../rooms'
 import Invite from '../games/ship/Invite'
 import { errorText, post } from '../site'
 import { moment } from '../feel'
+import { sharePartyPoster } from './poster'
 import { partyCode, setPartyCode } from './partyCode'
 
 const invited = () => (location.pathname+location.search).match(/^\/dem-hoi\?phong=(\d{6})$/)?.[1]
@@ -70,6 +71,7 @@ export default function Party() {
 
   if (!room) return <main className="site">
     <h1>Đêm hội</h1>
+    <a href="/dau-truong">Cúp loại trực tiếp và bang hội →</a>
     <p>Cả nhóm 2–8 người chơi liền 3 đến 5 trò. Thắng một bàn được 3 điểm, ai nhiều điểm nhất là vô địch.</p>
     {code ? <p role="status">Đang vào…</p> : <div className="site-grid">
       <section className="site-card"><h2>Mở Đêm hội mới</h2><p>Bạn là chủ hội: chọn trò, mời bạn và bấm sang vòng.</p>
@@ -88,7 +90,7 @@ export default function Party() {
   return <main className="site">
     <div className="site-bar"><h1>Đêm hội</h1><button disabled={busy} onClick={leave}>Rời đi</button></div>
     {error && <p role="alert">{error}</p>}
-    {phase === 'done' && <p className="site-score" role="status">🏆 {room.champions.length ? 'Vô địch: ' + room.champions.map(i => room.members[i].name).join(', ') : 'Đêm hội đã kết thúc.'}</p>}
+    {phase === 'done' && <Podium {...{ room, host, act, busy }}/>}
     <div className="site-grid">
       <Members room={room}/>
       {phase === 'lobby' && <Lobby {...{ room, host, act, busy }}/>}
@@ -96,6 +98,42 @@ export default function Party() {
       {room.rounds.length > (phase === 'play' ? 1 : 0) && <Past room={room}/>}
     </div>
   </main>
+}
+
+function Podium({ room, host, act, busy }) {
+  const [copied, setCopied] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const ranked = room.members.map((m, i) => ({ ...m, i })).sort((a, b) => b.points - a.points || (b.wins || 0) - (a.wins || 0))
+  const medals = ['🥇', '🥈', '🥉']
+  const mvp = ranked[0], runner = ranked[1]
+  const highlight = !mvp ? '' : mvp.wins >= room.rounds.length && room.rounds.length >= 3
+    ? `🔥 ${mvp.name} toàn thắng cả ${room.rounds.length} vòng!`
+    : runner && mvp.points - runner.points <= 1 && mvp.points > 0
+      ? `⚡ Cuộc đua nghẹt thở: ${mvp.name} hơn ${runner.name} đúng ${mvp.points - runner.points} điểm!`
+      : mvp.wins > 0 ? `🌟 MVP ${mvp.name} dẫn đầu với ${mvp.wins} vòng thắng và ${mvp.points} điểm.` : ''
+  async function share() {
+    const lines = [
+      `🎉 Tổng kết Đêm hội Chơi Vui (${room.rounds.map(r => GAMES[r.game].name).join(' → ')})`,
+      ...ranked.slice(0, 5).map((m, i) => `${medals[i] || (i + 1) + '.'} ${m.name}: ${m.points} điểm (${m.wins || 0} thắng)`)
+    ].join('\n')
+    try { await navigator.clipboard.writeText(lines); setCopied(true); setTimeout(() => setCopied(false), 2500) } catch {}
+  }
+  async function downloadImage() {
+    setSaving(true)
+    try { await sharePartyPoster(room) } catch {} finally { setSaving(false) }
+  }
+  return <section className="site-card site-podium" aria-label="Tổng kết Đêm hội">
+    <h2>🏆 {room.champions.length ? 'Vô địch: ' + room.champions.map(i => room.members[i].name).join(', ') : 'Đêm hội đã kết thúc'}</h2>
+    {highlight && <p><b>{highlight}</b></p>}
+    <ol className="site-podium-list">{ranked.slice(0, 3).map((m, i) => <li key={m.i} className={'rank-' + (i + 1)}>
+      <span>{medals[i]}</span><b>{m.name}</b><small>{m.points} điểm · {m.wins || 0} thắng</small>
+    </li>)}</ol>
+    <div className="row">
+      <button onClick={downloadImage} disabled={saving}>{saving ? 'Đang tạo ảnh…' : '🖼️ Tải ảnh kết quả'}</button>
+      <button onClick={share}>{copied ? '✅ Đã chép kết quả' : '📋 Chép bảng tổng kết'}</button>
+      {host && <button className="primary" disabled={busy} onClick={() => act('restart')}>🔄 Chơi Đêm hội mới</button>}
+    </div>
+  </section>
 }
 
 function Members({ room }) {
@@ -111,10 +149,12 @@ function Lobby({ room, host, act, busy }) {
   const { plan } = room
   return <>
     <section className="site-card"><h2>Các trò sẽ chơi</h2>
+      {host && <div className="site-presets" role="group" aria-label="Gói gợi ý">{PARTY_PRESETS.map(p =>
+        <button key={p.id} disabled={busy} onClick={() => act('plan', { plan: p.plan })}>{p.icon} {p.name}</button>)}</div>}
       <ol className="site-plan">{plan.map((game, i) => <li key={i}>{GAMES[game].icon} {GAMES[game].name}
         {host && plan.length > 3 && <button aria-label={'Bỏ ' + GAMES[game].name} disabled={busy} onClick={() => act('plan', { plan: plan.filter((_, n) => n !== i) })}>×</button>}</li>)}</ol>
       {host && plan.length < 5 && <div className="site-games" role="group" aria-label="Thêm trò">{PARTY_GAMES.map(game =>
-        <button key={game} disabled={busy} onClick={() => act('plan', { plan: [...plan, game] })}>+ {GAMES[game].name}</button>)}</div>}
+        <button key={game} disabled={busy} onClick={() => act('plan', { plan: [...plan, game] })}>+ {GAMES[game].icon} {GAMES[game].name}</button>)}</div>}
       {host && <p>Chọn từ 3 đến 5 trò. Để bỏ một trò, hãy thêm trò khác trước.</p>}
       {host ? <button className="site-main" disabled={busy || room.members.length < 2} onClick={() => act('start')}>{room.members.length < 2 ? 'Chờ thêm người…' : 'Bắt đầu'}</button>
         : <p role="status">Chờ chủ hội bắt đầu…</p>}

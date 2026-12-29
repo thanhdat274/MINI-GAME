@@ -11,7 +11,7 @@ let english
 const emotes = ['😂','😱','🔥','👏','😭','🤔']
 const defaults={language:'en',mode:'classic',lives:2,privateRoom:true,membersOnly:false,speedUp:true}
 function validSettings(s) {
-  return [2,3,4,6,8,12].includes(s.capacity) && ['classic','team','race'].includes(s.mode) &&
+  return [2,3,4,6,8,12].includes(s.capacity) && ['classic','team','race','coop'].includes(s.mode) &&
     (s.mode!=='team' || (s.capacity>=4 && s.capacity%2===0)) && [10,15,20,30,60].includes(s.limit) &&
     [1,2,3].includes(s.lives) && ['vi','en'].includes(s.language) &&
     typeof s.privateRoom==='boolean' && typeof s.membersOnly==='boolean' &&

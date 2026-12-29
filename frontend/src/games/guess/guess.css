@@ -23,7 +23,7 @@
 .guess-dist-bar{background:var(--surface-soft);border-radius:6px;overflow:hidden}
 .guess-dist-bar i{display:block;padding:2px 6px;background:#7444eb;color:white;border-radius:6px;text-align:right;font-size:12px}
 .guess-blitz-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 10px;padding:10px 14px;border:2.5px solid var(--border);border-radius:16px;background:var(--surface);font-size:16px}
-.guess-blitz-bar .urgent{color:#d93025;animation:guess-shake .5s infinite}
+.guess-blitz-bar .urgent{color:light-dark(#d93025,#ff6b6b);animation:guess-shake .5s infinite}
 .guess-blitz-bar .combo{padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700}
 .guess-round{position:relative;overflow:hidden;padding:18px clamp(10px,3vw,22px);border:2.5px solid var(--border);border-radius:22px;background:var(--surface);box-shadow:0 5px var(--shadow);text-align:center}
 .guess-reveal-note{margin:0 0 10px;padding:6px 12px;display:inline-block;border-radius:999px;background:var(--surface-soft);font-size:14px;color:var(--ink)}
@@ -79,12 +79,12 @@
 .guess-keys .tones [aria-pressed=true]{background:var(--lilac)}
 .guess-keys small{letter-spacing:0;font-size:12px;color:var(--ink)}
 .guess-keys .wide button{flex:1 1 auto;padding:0 8px;font-size:15px;text-transform:none}
-.guess-keys .wide .send{background:#7444eb;color:white;border-color:#201d35}
+.guess-keys .wide .send{background:#7444eb;color:white;border-color:var(--border)}
 .guess-keys button:disabled{opacity:.45;cursor:default}
 .guess-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:14px 0 0;padding:0;list-style:none;font-size:14px}
 .guess-legend li{display:flex;align-items:center;gap:6px}
 .guess-legend i{display:grid;place-items:center;width:20px;height:20px;border:1.5px solid;border-radius:5px;font-size:12px;font-weight:700}
-.guess-main{display:block;width:100%;margin:14px 0;background:#7444eb;color:white;border-color:#201d35}
+.guess-main{display:block;width:100%;margin:14px 0;background:#7444eb;color:white;border-color:var(--border)}
 .guess-count{text-align:center}
 .guess-rank{margin-top:22px}
 .guess-rank h2{font-size:20px;margin:0}

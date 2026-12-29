@@ -2,8 +2,12 @@ import { COLORS, TRACK_LEN, HOME_STEPS, PAWNS_PER_PLAYER, BOLT_CELLS, SHIELD_CEL
 
 export const DOOR_PROGRESS = TRACK_LEN - 2 // 50 steps from start to reach own door
 
+export const QUICK_PAWNS = 2
+export const QUICK_ROUNDS = 25 // turns per player, then whoever got furthest wins
+
 export const DEFAULT_OPTIONS = {
-  pawns: PAWNS_PER_PLAYER, // 4, or 2 for a quick match
+  quick: false,            // 2 horses, one already out, first horse home wins, limited turns
+  pawns: PAWNS_PER_PLAYER, // 4 or 2
   strictHome: false,       // pawns must fill the top steps (6-5-4-3)
   fullRank: false,         // keep playing until only one player is left
   special: false,          // bolt and shield cells
@@ -12,6 +16,7 @@ export const DEFAULT_OPTIONS = {
 
 export function createGame(playersConfig, options = {}) {
   const rules = { ...DEFAULT_OPTIONS, ...options }
+  if (rules.quick) Object.assign(rules, { pawns: QUICK_PAWNS, strictHome: false, fullRank: false })
   // playersConfig: array of { colorIdx, name, isBot }
   const players = playersConfig.map((cfg, idx) => ({
     id: idx,
@@ -21,7 +26,9 @@ export function createGame(playersConfig, options = {}) {
     isBot: Boolean(cfg.isBot),
     hat: cfg.hat || '', // emoji worn by this player's horses
     stats: { kicks: 0, kicked: 0, sixes: 0 },
-    pawns: Array.from({ length: rules.pawns }, (_, pIdx) => ({
+    pawns: Array.from({ length: rules.pawns }, (_, pIdx) => rules.quick && !pIdx ? {
+      id: 0, zone: 'track', pos: COLORS[cfg.colorIdx].start, progress: 0, step: 0
+    } : ({
       id: pIdx,
       zone: 'yard', // 'yard' | 'track' | 'home'
       pos: -1,      // 0..51 when on track
@@ -36,11 +43,25 @@ export function createGame(playersConfig, options = {}) {
     finished: [], // player indexes in finishing order
     skipped: false, // the last roll had no legal move
     turn: 0,
+    turnsLeft: rules.quick ? QUICK_ROUNDS * players.length : null,
     dice: null,
     phase: 'roll', // 'roll' | 'move' | 'over'
     winner: null,
     consecutiveSixes: 0,
     message: `Lượt của ${players[0].name} — Hãy tung xúc xắc!`
+  }
+}
+
+export const deploysOn = options => (options.quick ? [1, 5, 6] : [1, 6])
+
+// A quick match also ends when the turns run out
+function countTurn(before, after) {
+  if (!before.turnsLeft || after.phase === 'over' || after.turn === before.turn) return after
+  if (before.turnsLeft > 1) return { ...after, turnsLeft: before.turnsLeft - 1 }
+  const order = standings(after)
+  return {
+    ...after, turnsLeft: 0, phase: 'over', winner: order[0], finished: [order[0]], skipped: false,
+    message: `⏱ Hết lượt! ${after.players[order[0]].name} đi được xa nhất và chiến thắng!`
   }
 }
 
@@ -60,6 +81,7 @@ function nextTurnAfter(state, finished) {
 }
 
 function isDone(player, options) {
+  if (options.quick) return player.pawns.some(p => p.zone === 'home')
   // Steps are unique, so "all at or above this step" means the top steps are filled
   const minStep = options.strictHome ? HOME_STEPS - player.pawns.length + 1 : 1
   return player.pawns.every(p => p.zone === 'home' && p.step >= minStep)
@@ -75,7 +97,7 @@ export function movePath(state, move) {
   })
   const path = []
   if (move.type === 'deploy') path.push(track(0))
-  if (move.type === 'advance') {
+  if (move.type === 'advance' || (move.type === 'enter_home' && move.targetProgress)) {
     for (let p = pawn.progress + 1; p <= move.targetProgress; p++) path.push(track(p))
   }
   if (move.targetZone === 'home') {
@@ -125,9 +147,9 @@ export function getLegalMoves(state, dice) {
   for (let qi = 0; qi < player.pawns.length; qi++) {
     const pawn = player.pawns[qi]
 
-    // 1. Deploy from yard on 1 or 6
+    // 1. Deploy from yard on 1 or 6 (also 5 in a quick match)
     if (pawn.zone === 'yard') {
-      if (dice === 1 || dice === 6) {
+      if (deploysOn(state.options).includes(dice)) {
         const startPos = COLORS[player.colorIdx].start
         const occ = findPawnAtTrack(state, startPos)
         if (!occ || occ.playerIdx !== state.turn) {
@@ -168,18 +190,25 @@ export function getLegalMoves(state, dice) {
       }
 
       const nextProgress = pawn.progress + dice
-      if (nextProgress > DOOR_PROGRESS) continue // Must stop at door first
+      const over = nextProgress - DOOR_PROGRESS
+      if (over > 0 && !state.options.quick) continue // Must stop at door first
 
       // Check intermediate cells for any blocking pawn
       let blocked = false
-      for (let d = 1; d < dice; d++) {
+      for (let d = 1; d < dice + (over > 0) && pawn.progress + d <= DOOR_PROGRESS; d++) {
         const midPos = trackPosFor(player.colorIdx, pawn.progress + d)
         if (findPawnAtTrack(state, midPos)) {
           blocked = true
           break
         }
       }
+      for (let s = 1; s <= over; s++) blocked ||= hasOwnPawnAtHome(player, s)
       if (blocked) continue
+
+      if (over > 0) {
+        moves.push({ pawnIdx: qi, type: 'enter_home', targetZone: 'home', targetProgress: DOOR_PROGRESS, targetStep: over, kick: null })
+        continue
+      }
 
       const destPos = trackPosFor(player.colorIdx, nextProgress)
       const occ = findPawnAtTrack(state, destPos)
@@ -234,7 +263,7 @@ export function applyRoll(state, dice) {
   if (moves.length === 0) {
     const nextTurn = nextTurnAfter(state, state.finished)
     const nextPlayer = state.players[nextTurn]
-    return {
+    return countTurn(state, {
       ...state,
       players,
       skipped: true,
@@ -243,7 +272,7 @@ export function applyRoll(state, dice) {
       phase: 'roll',
       consecutiveSixes: 0,
       message: `${player.name} tung được ${dice} — Không có nước đi. Đến lượt ${nextPlayer.name}!`
-    }
+    })
   }
 
   return {
@@ -305,7 +334,7 @@ export function applyMove(state, move) {
       skipped: false,
       phase: 'over',
       winner,
-      message: `🏆 ${players[winner].name} đã đưa đủ ${activePlayer.pawns.length} quân về chuồng và chiến thắng!`
+      message: `🏆 ${players[winner].name} ${state.options.quick ? 'đưa ngựa về chuồng đầu tiên' : `đã đưa đủ ${activePlayer.pawns.length} quân về chuồng`} và chiến thắng!`
     }
   }
 
@@ -335,7 +364,7 @@ export function applyMove(state, move) {
     msg += ` Đến lượt ${nextPlayer.name}.`
   }
 
-  return {
+  return countTurn(state, {
     ...state,
     players,
     finished,
@@ -345,7 +374,7 @@ export function applyMove(state, move) {
     phase: 'roll',
     consecutiveSixes: bonusTurn ? state.consecutiveSixes + 1 : 0,
     message: msg
-  }
+  })
 }
 
 // A player who leaves an online match is replaced by the computer, or hands the win to `winner`

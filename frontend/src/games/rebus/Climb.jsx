@@ -1,3 +1,4 @@
+import { finishGame } from '../../results'
 import React, { useMemo, useState } from 'react'
 import { read, save } from '../../storage'
 import { Answer, Board, Confetti, Picture, Stars, useStage } from './Play'
@@ -27,6 +28,7 @@ export default function Climb({ player, sound, level }) {
 
   function go(next) { setId(next); setMisses(0); setFresh('') }
   function finish(stars) {
+    finishGame('rebus', stars ? 1 : -1)
     const next = { ...done, [id]: stars }
     setDone(next)
     save(doneKey, JSON.stringify(next))

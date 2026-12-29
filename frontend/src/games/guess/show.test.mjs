@@ -42,3 +42,14 @@ test('Thưởng đúng một lần khi thắng ván thứ ba trong ngày',()=>{
   assert.deepEqual(p,{coins:50,xp:400,date:'Mon',count:4})
   assert.deepEqual(reward(p,20,'Tue'),{coins:55,xp:420,date:'Tue',count:1})
 })
+
+test('từ cấm so theo tiếng, không bắt nhầm chữ nằm trong tiếng khác', async () => {
+  const { mentions } = await import('./show.mjs')
+  assert.equal(mentions('món này rất ngon', 'ổ'), false)
+  assert.equal(mentions('con chó nhà tôi', 'hồ'), false)
+  assert.equal(mentions('da mặt mịn màng', 'đá'), false)
+  assert.equal(mentions('bánh miễn phí', 'bánh mì'), false)
+  assert.equal(mentions('cho thêm đá!', 'đá'), true)
+  assert.equal(mentions('uong voi da', 'đá'), true)
+  for (const s of ['ăn bánh mì', 'ăn banh mi đi', 'ăn bánhmì', 'ăn bánh-mì']) assert.equal(mentions(s, 'bánh mì'), true, s)
+})

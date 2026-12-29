@@ -71,13 +71,19 @@ export function Arena({ game: { rope, last, beat, cheer, status }, shown, you, s
   </svg>
 }
 
-export function PullButton({ team, disabled, label, hint, hit, word, pull }) {
+export function PullButton({ team, disabled, label, hint, hit, word, pull, release, kind = 'tap', held }) {
   return <div className={'tug-side tug-team' + team}>
     <button type="button" className="tug-pull" disabled={disabled} aria-label={label}
-      onPointerDown={e => { if (e.button === 0) pull(e.timeStamp) }}
+      data-kind={kind} data-held={held || undefined}
+      onPointerDown={e => {
+        if (e.button !== 0) return
+        if (release) e.currentTarget.setPointerCapture(e.pointerId)
+        pull(e.timeStamp)
+      }}
+      onPointerUp={e => release?.(e.timeStamp)} onPointerCancel={e => release?.(e.timeStamp)}
       onClick={e => { if (!e.detail) pull(e.timeStamp) }}
       onContextMenu={e => e.preventDefault()}>
-      KÉO<small>{hint}</small>
+      {{ tap: 'KÉO', double: '2 LẦN', hold: 'GIỮ' }[kind]}<small>{hint}</small>
       <i aria-hidden="true"/>
     </button>
     <p className={'tug-word tug-mark-' + hit}>{word}</p>

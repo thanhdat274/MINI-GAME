@@ -3,6 +3,9 @@ import { DAILY, WORD_SECONDS, scoreText } from '../progress.mjs'
 import { createGame, current, legalMoves, play, inCheck, P, Q, WHITE } from '../games/chess/rules.mjs'
 import Board2D from '../games/chess/Board2D'
 import '../games/chess/chess.css'
+import XiangqiBoard from '../games/xiangqi/Board'
+import { RED as XQ_RED, legalMoves as xqLegal, play as xqPlay, inCheck as xqCheck, K as XQ_K } from '../games/xiangqi/rules.mjs'
+import '../games/xiangqi/xiangqi.css'
 import useGameSounds from '../useGameSounds'
 import SoundButton from '../SoundButton'
 import X from '../games/caro/audio/cross.mp3'
@@ -13,6 +16,8 @@ import { dateText, sharePoster } from './poster'
 
 // Bộ hình khá nặng nên chỉ tải khi mở thử thách này.
 const Rebus = React.lazy(() => import('../games/rebus/DailyRebus'))
+const DailyMines = React.lazy(() => import('../games/mines/DailyMines'))
+const DailySudoku = React.lazy(() => import('../games/sudoku/DailySudoku'))
 const files = { move: X, match: X, victory, loss }
 const pictures = [...'🐶🐱🐭🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐥🐧🦉🐝🦋🐢🐳🐙🐬🦀']
 
@@ -42,7 +47,7 @@ function Overview() {
         <h2><i aria-hidden="true">{DAILY[item.kind].icon}</i>{DAILY[item.kind].name}</h2>
         <p>{DAILY[item.kind].about}</p>
         {item.over ? <p className="site-score">{scoreText(item.kind, item)}</p>
-          : <a className="site-button" href={'/thu-thach/' + item.kind}>{item.started ? 'Làm tiếp' : 'Bắt đầu'}</a>}
+          : <a className="site-button" href={'/thu-thach/' + item.kind + '?choi'}>{item.started ? 'Làm tiếp' : 'Bắt đầu'}</a>}
         {item.over && <a href={'/thu-thach/' + item.kind}>Xem lại bài làm</a>}
         <Ranking kind={item.kind} rows={item.ranking}/>
       </section>)}
@@ -66,8 +71,18 @@ function Play({ kind }) {
   const [busy, setBusy] = useState(false)
   const sound = useGameSounds('daily:sound', files)
   const receive = data => setRun({ ...data, began: performance.now() - data.elapsed })
-  const start = () => { setError(''); post('daily/start', { kind }).then(receive, err => setError(errorText(err))) }
-  useEffect(start, [])
+  const [ask, setAsk] = useState(false)
+  const start = () => { setAsk(false); setError(''); post('daily/start', { kind }).then(receive, err => setError(errorText(err))) }
+  // Mở thẳng từ link thì hỏi trước, vì vào là tính giờ và chỉ có một lượt.
+  const open = () => {
+    if (new URLSearchParams(location.search).has('choi')) return start()
+    setError('')
+    post('daily/list').then(({ items }) => {
+      const item = items.find(i => i.kind === kind)
+      item?.started || item?.over ? start() : setAsk(true)
+    }, err => setError(errorText(err)))
+  }
+  useEffect(open, [])
   async function act(move) {
     if (busy) return null
     setBusy(true)
@@ -75,25 +90,58 @@ function Play({ kind }) {
     try {
       const next = await post('daily/act', { kind, day: run.day, ...move })
       if (next.notice) setError(next.notice)
-      if (next.over && !run.over) sound.play(['mate', 'rebus'].includes(kind) && !next.score ? 'loss' : 'victory', 0.2)
+      if (next.over && !run.over) sound.play(next.hit != null || ['mate', 'xiangqi', 'rebus'].includes(kind) && !next.score ? 'loss' : 'victory', 0.2)
       else if (!next.notice) sound.play('move')
       receive(next)
       return next
     } catch (err) { setError(errorText(err)); return null }
     finally { setBusy(false) }
   }
-  const View = { mate: Mate, memory: Pairs, words: Words, rebus: Rebus }[kind]
+  const View = { mate: Mate, xiangqi: XiangqiMate, memory: Pairs, words: Words, rebus: Rebus, mines: DailyMines, sudoku: DailySudoku }[kind]
   return <main className="site site-play" onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="site-bar"><a className="library-link" href="/thu-thach">← Thử thách</a><SoundButton sound={sound}/></div>
     <h1>{DAILY[kind].name}</h1>
-    {!run && !error && <p role="status">Đang tải…</p>}
+    {!run && !error && !ask && <p role="status">Đang tải…</p>}
+    {ask && <section className="site-card">
+      <p>{DAILY[kind].about}</p>
+      <p>Mỗi người chỉ có một lượt hôm nay. Đồng hồ chạy ngay khi bạn bấm bắt đầu.</p>
+      <button className="site-main" onClick={start}>▶ Bắt đầu chơi</button></section>}
     {run && <>
       {run.over && <p className="site-score" role="status">{scoreText(kind, run)}</p>}
       <Suspense fallback={<p role="status">Đang tải…</p>}><View run={run} act={act} busy={busy}/></Suspense>
       {run.over && <a className="site-button" href="/thu-thach">Xem xếp hạng hôm nay</a>}
     </>}
-    {error && <p role="alert">{error} {!run && <button onClick={start}>Thử lại</button>}</p>}
+    {error && <p role="alert">{error} {!run && <button onClick={open}>Thử lại</button>}</p>}
   </main>
+}
+
+function XiangqiMate({ run, act, busy }) {
+  const [selected, setSelected] = useState(-1)
+  const [face, setFace] = useState('han')
+  const board = Array(90).fill(0)
+  for (const [p, r, c] of run.pieces) board[r * 9 + c] = p
+  let game = { handicap: 'none', giver: XQ_RED, positions: [{ board, turn: XQ_RED, quiet: 0 }], moves: [], resigned: 0, agreed: false }
+  for (const [from, to] of run.moves) game = xqPlay(game, { from, to })
+  const pos = game.positions[game.positions.length - 1]
+  const moves = run.over || busy ? [] : xqLegal(pos)
+  const canMove = sq => !run.over && !busy && pos.board[sq] > 0
+  const targets = selected >= 0 ? moves.filter(m => m.from === selected).map(m => m.to) : []
+  function send(from, to) {
+    if (!moves.some(m => m.from === from && m.to === to)) return false
+    setSelected(-1)
+    act({ from, to })
+    return true
+  }
+  const last = game.moves.at(-1) || (run.answer && !run.score ? { from: run.answer[0], to: run.answer[1] } : null)
+  const checked = xqCheck(pos.board, pos.turn) ? pos.board.indexOf(pos.turn * XQ_K) : -1
+  return <>
+    <div className="site-bar"><p><b>{run.name}</b> · {run.over ? (run.score ? 'Chiếu bí chuẩn xác!' : 'Đáp án được khoanh trên bàn.') : 'Đỏ đi trước — tìm 1 nước chiếu bí!'}</p>
+      <button type="button" onClick={() => setFace(face === 'han' ? 'viet' : 'han')}>{face === 'han' ? 'Chữ Việt' : 'Chữ Hán'}</button></div>
+    <div className="site-board"><XiangqiBoard game={game} at={game.moves.length} flipped={false} face={face}
+      targets={targets} selected={selected} canMove={canMove} last={last} check={checked}
+      onSquare={sq => { if (selected >= 0 && send(selected, sq)) return; setSelected(sq !== selected && canMove(sq) ? sq : -1) }}
+      onDrop={(from, to) => { if (!send(from, to)) setSelected(from) }}/></div>
+  </>
 }
 
 function Mate({ run, act, busy }) {

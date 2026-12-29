@@ -22,8 +22,9 @@ export const freshPlayer = (p,lives) =>
 
 // Teams are the even seats against the odd seats.
 export const teamOf = seat => seat%2
-export const isWinner = (match,seat) => match.winner!==null &&
-  (match.mode==='team' ? teamOf(seat)===teamOf(match.winner) : match.winner===seat)
+export const isWinner = (match,seat) => match.winner!==null && (
+  match.mode==='coop' ? match.winner==='coop' :
+  match.mode==='team' ? teamOf(seat)===teamOf(match.winner) : match.winner===seat)
 
 export function nextSeat(match,players=match.players) {
   const n = players.length
@@ -46,13 +47,15 @@ export function passTurn(match,turn) {
 }
 
 // Chopping opens after the first round, so nobody can win on the opening word.
-export const canChop = match => !!match.players[match.turn]?.chops &&
+export const canChop = match => match.mode!=='coop' && !!match.players[match.turn]?.chops &&
   match.number>Math.max(4,match.players.length)
 
-export function createMatch(players,opening='now',lives=2,mode='classic') {
+export function createMatch(players,opening='now',lives=2,mode='classic',coopGoal=20) {
+  const shared = mode==='coop' ? Math.max(lives, 3) : 0
   return {
     mode,last:mode==='team'?[0,players.length-1]:null,
-    players:players.map(p=>freshPlayer(p,lives)),
+    ...(mode==='coop' ? { coopLives: shared, coopMaxLives: shared, coopWords: 0, coopGoal } : {}),
+    players:players.map(p=>freshPlayer(p,mode==='coop'?shared:lives)),
     events:[{word:opening,seat:-1,number:1}],
     word:opening,number:1,turn:0,winner:null,used:new Set([opening]),chainStreak:0
   }
@@ -118,7 +121,8 @@ export function advance(match,lexicon,answer,reason='Hết giờ',rules) {
   const players = match.players.map(p=>({...p}))
   const events = [...match.events]
   const used = new Set(match.used)
-  let {word,number,chainStreak=0} = match
+  let {word,number,chainStreak=0,coopLives=0,coopMaxLives=0,coopWords=0,coopGoal=20} = match
+  const isCoop = match.mode === 'coop'
   function append(value,seat,extra) {
     word = value
     used.add(word)
@@ -133,6 +137,7 @@ export function advance(match,lexicon,answer,reason='Hết giờ',rules) {
     p.streak = (p.streak || 0) + 1
     p.bestStreak = Math.max(p.bestStreak || 0, p.streak)
     chainStreak++
+    if (isCoop) coopWords++
     let bonus = 0, tag = ''
     if (rules?.bonus) {
       const res = rules.bonus(value, used)
@@ -145,7 +150,7 @@ export function advance(match,lexicon,answer,reason='Hết giờ',rules) {
       bonus = 1
       tag = 'Từ hiếm'
     }
-    if (rules?.chop && canChop(match) && !rules.hasNext(value,used)) {
+    if (!isCoop && rules?.chop && canChop(match) && !rules.hasNext(value,used)) {
       chopped = true
       p.chops--
       bonus = 2
@@ -153,7 +158,12 @@ export function advance(match,lexicon,answer,reason='Hết giờ',rules) {
     }
     p.points = (p.points || 0) + 1 + bonus
     let healed = false
-    if (p.streak > 0 && p.streak % 5 === 0 && p.lives < (p.maxLives ?? 2)) {
+    if (isCoop) {
+      if (chainStreak > 0 && chainStreak % 10 === 0 && coopLives < coopMaxLives) {
+        coopLives++
+        healed = true
+      }
+    } else if (p.streak > 0 && p.streak % 5 === 0 && p.lives < (p.maxLives ?? 2)) {
       p.lives++
       healed = true
     }
@@ -163,10 +173,17 @@ export function advance(match,lexicon,answer,reason='Hết giờ',rules) {
     if (healed) extra.healed = true
     append(value,turn,extra)
   } else {
-    players[turn].lives--
-    players[turn].streak = 0
-    chainStreak = 0
-    events.push({seat:turn,reason,eliminated:!players[turn].lives})
+    if (isCoop) {
+      coopLives = Math.max(0, coopLives - 1)
+      players[turn].streak = 0
+      chainStreak = 0
+      events.push({seat:turn,reason,eliminated:!coopLives})
+    } else {
+      players[turn].lives--
+      players[turn].streak = 0
+      chainStreak = 0
+      events.push({seat:turn,reason,eliminated:!players[turn].lives})
+    }
   }
   if (chopped) {
     const seat = nextSeat(match,players)
@@ -174,9 +191,9 @@ export function advance(match,lexicon,answer,reason='Hết giờ',rules) {
     players[seat].streak = 0
     events.push({seat,reason:'Bị chặt',chopped:true,eliminated:!players[seat].lives})
   }
-  const winner = survivor(match,players)
-  const after = {...match,players}
-  passTurn(after,winner ?? nextSeat(match,players))
+  const winner = isCoop ? (coopWords >= coopGoal ? 'coop' : coopLives <= 0 ? -1 : null) : survivor(match,players)
+  const after = {...match,players,...(isCoop ? { coopLives, coopMaxLives, coopWords, coopGoal } : {})}
+  passTurn(after,typeof winner === 'number' && winner >= 0 ? winner : nextSeat(match,players))
   if (winner===null && (!answer || !(rules ? rules.hasNext(word,used) : lexicon.byLetter.get(word.at(-1))?.some(w=>!used.has(w))))) {
     append(rules ? rules.open(used) : newWord(lexicon,used),-1)
   }

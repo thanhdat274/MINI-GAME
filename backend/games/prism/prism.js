@@ -6,6 +6,7 @@ const {botMove,botWatch,schedule,publicView,levels}=require('../../../frontend/s
 const FORMAT=2 // Tăng khi đổi cách lưu phòng; phòng kiểu cũ coi như đã hết hạn.
 module.exports=(db,clock=Date.now)=>{
   db.exec('CREATE TABLE IF NOT EXISTS prism_rooms(code TEXT PRIMARY KEY,state TEXT,updated INTEGER)')
+  const result=require('../../site/results').recorder(db)
   const lookup=db.prepare('SELECT state FROM prism_rooms WHERE code=? AND updated>?')
   const save=db.prepare('INSERT OR REPLACE INTO prism_rooms VALUES(?,?,?)')
   const open=db.prepare("SELECT code,json_extract(state,'$.players[0].name') AS host,json_array_length(state,'$.players') AS n,json_extract(state,'$.rules.limit') AS capacity FROM prism_rooms WHERE updated>? AND json_extract(state,'$.format')="+FORMAT+" AND json_extract(state,'$.public')=1 AND json_extract(state,'$.phase')='lobby' AND n<capacity ORDER BY updated DESC LIMIT 40")
@@ -24,6 +25,7 @@ module.exports=(db,clock=Date.now)=>{
       if(r?.format!==FORMAT) return bad('Không tìm thấy phòng.',404)
       r.rules=pickRules(r.rules)
     }
+    const playing=r.phase==='play'
     r.level??=1
     let me=r.players.find(p=>!p.bot&&p.id===user.id)
     let changed=false
@@ -39,10 +41,14 @@ module.exports=(db,clock=Date.now)=>{
     } else if(!me||me.token!==b.token) return bad('Ghế đã hết hạn.',403)
     const touch=now-me.seen>=5000
     me.seen=now
+    const rivals=r.players.filter(p=>!p.bot).length // Đếm trước khi có ai rời, kẻo thắng người vừa bỏ ván lại thành thắng máy.
     for(let i=r.players.length-1;i>=0;i--){
       if(r.players[i].bot) continue
       if((action==='leave' && r.players[i]===me)||now-r.players[i].seen>60000){
+        // Bỏ ván đang đấu với người khác thì tính thua, để thoát phòng không né được ván sắp thua.
+        if(r.phase==='play'&&rivals>1) result('prism',r.match,r.players[i],-1,true,now)
         game.remove(r,i)
+        if(playing&&r.players.length===1&&!r.players[0].bot) result('prism',r.match,r.players[0],1,true,now)
         changed=true
       }
     }
@@ -50,6 +56,7 @@ module.exports=(db,clock=Date.now)=>{
       db.prepare('DELETE FROM prism_rooms WHERE code=?').run(code)
       return [{}]
     }
+    if(game.expire(r,now)) changed=true
     // Hô và bắt lỗi độc lập với lượt đánh, không gia hạn đồng hồ hay đổi phiên bản lượt.
     let called=false
     if(r.phase==='play'&&b.match===r.match){
@@ -102,6 +109,11 @@ module.exports=(db,clock=Date.now)=>{
       r.version++
       schedule(r,now)
       if(action==='start') r.botAt+=1500 // Kịp đọc ai chia bài và lá mở đầu.
+    }
+    if(playing && r.phase!=='play' && Number.isInteger(r.result?.seat)){
+      r.players.forEach((p,i)=>{
+        if(!p.bot) result('prism',r.match,p,i===r.result.seat?1:-1,rivals>1,now)
+      })
     }
     if(changed||touch||called) save.run(code,JSON.stringify(r),now)
     if(action==='leave') return [{}]

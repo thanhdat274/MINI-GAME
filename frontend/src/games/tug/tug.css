@@ -93,3 +93,18 @@
 .tug-names li{max-width:100%;padding:3px 9px;border-radius:99px;background:var(--team);color:white;font-size:13px;font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:560px) and (orientation:portrait){.tug-names ul{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}.tug-names li{padding:3px 7px;font-size:12px}.tug-names li:only-child{grid-column:1/-1}}
 @media(max-height:520px) and (orientation:landscape){.tug:has(>.tug-card){display:block;padding-bottom:16px}.tug>p,.tug-names{grid-column:1/-1;margin:0}.tug-online .tug-arena{width:min(100%,calc((100dvh - 160px)*2.42))}}
+
+/* Nhịp đặc biệt và Bung sức */
+.tug .tug-pull[data-kind=hold]{background:#7a35c9}
+.tug .tug-pull[data-kind=double]{background:#b35300}
+.tug .tug-pull[data-held]{box-shadow:inset 0 0 0 10px #ffda50}
+.tug-next{margin:0 0 6px;min-height:1.4em;font-size:13px;text-align:center;color:var(--ink)}
+.tug-burst{position:relative;overflow:hidden;width:min(220px,96%);min-height:46px;margin:6px 0 0;padding:6px 10px;font-size:15px;touch-action:manipulation}
+.tug-burst span{position:relative}
+.tug-burst i{position:absolute;inset:0;background:#ffda50;transform-origin:left;transition:transform .2s}
+.tug .tug-burst{color:#201d35;background:#fff7d4}
+.tug .tug-burst:disabled{opacity:.8}
+.tug-cup{display:grid;gap:6px;margin:12px 0;padding:0;list-style:none}
+.tug-cup li{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:12px;background:var(--surface-soft);font-size:14px}
+.tug-cup .now{outline:3px solid var(--accent)}
+@media(max-height:520px) and (orientation:landscape){.tug-burst{width:140px;font-size:13px}}

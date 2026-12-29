@@ -8,7 +8,7 @@ export default function Moment() {
   useEffect(() => {
     let id = 0, timer
     const open = ({ detail }) => {
-      if (matchMedia('(prefers-reduced-motion:reduce)').matches) return
+      if (document.documentElement.classList.contains('cv-light')||matchMedia('(prefers-reduced-motion:reduce)').matches) return
       clearTimeout(timer)
       setShown({ ...detail, id: ++id })
       timer = setTimeout(() => setShown(null), 1500)

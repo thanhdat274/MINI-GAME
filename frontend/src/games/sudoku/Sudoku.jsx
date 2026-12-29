@@ -1,33 +1,22 @@
+import { launch, sudokuKey } from '../../returnPlay'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { read, save } from '../../storage'
 import { post } from '../../site'
 import useGameSounds from '../../useGameSounds'
 import SoundButton from '../../SoundButton'
 import BackToLibrary from '../../BackToLibrary'
+import StartScreen, { Choices } from '../../StartScreen'
 import flip from '../memory/audio/flip.mp3'
 import match from '../memory/audio/match.mp3'
 import miss from '../memory/audio/miss.mp3'
 import win from '../memory/audio/win.mp3'
-import {
-  DIFFICULTIES,
-  DIFFICULTY_MAP,
-  clearPeerNotes,
-  createEmptyNotes,
-  generatePuzzle,
-  solveBoard,
-  getCandidates,
-  getConflicts,
-  getHint,
-  getRemainingCounts,
-  isSolved,
-  toggleNote,
-} from './engine'
+import { DIFFICULTIES, DIFFICULTY_MAP, ENGINES, KINDS, KIND_MAP, cluesOf } from './engine'
 import './sudoku.css'
 
 const SOUND_FILES = { flip, match, miss, win }
-const STATE_KEY = 'sudoku:state'
 const BEST_PREFIX = 'sudoku:best:'
-const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+// Kỷ lục của bàn 9×9 giữ khóa cũ để không mất.
+const bestKey = (kind, difficulty) => BEST_PREFIX + (kind === 'classic' ? '' : kind + ':') + difficulty
 
 function formatTime(totalSeconds) {
   const s = Math.max(0, Math.floor(totalSeconds || 0))
@@ -36,32 +25,34 @@ function formatTime(totalSeconds) {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
 }
 
-function getBestTime(difficulty) {
-  const raw = read(BEST_PREFIX + difficulty)
+function getBestTime(kind, difficulty) {
+  const raw = read(bestKey(kind, difficulty))
   const num = Number(raw)
   return Number.isFinite(num) && num > 0 ? num : null
 }
 
-function saveBestTime(difficulty, seconds) {
-  const prev = getBestTime(difficulty)
+function saveBestTime(kind, difficulty, seconds) {
+  const prev = getBestTime(kind, difficulty)
   if (!prev || seconds < prev) {
-    save(BEST_PREFIX + difficulty, String(seconds))
+    save(bestKey(kind, difficulty), String(seconds))
     return true
   }
   return false
 }
 
-function createFreshState(difficulty, ranked) {
+function createFreshState(kind, difficulty, ranked) {
+  const engine = ENGINES[kind]
   const diff = DIFFICULTY_MAP[difficulty] ? difficulty : 'medium'
-  const { puzzle, solution } = ranked ? { puzzle: ranked.puzzle, solution: solveBoard(ranked.puzzle) } : generatePuzzle(diff)
+  const { puzzle, solution } = ranked ? { puzzle: ranked.puzzle, solution: engine.solveBoard(ranked.puzzle) } : engine.generatePuzzle(diff)
   const firstEmpty = puzzle.findIndex(v => v === 0)
   return {
+    kind,
     ticket: ranked?.game,
     difficulty: diff,
     puzzle,
     solution,
     board: [...puzzle],
-    notes: createEmptyNotes(),
+    notes: engine.createEmptyNotes(),
     selected: firstEmpty >= 0 ? firstEmpty : 0,
     mistakes: 0,
     hints: 0,
@@ -70,53 +61,43 @@ function createFreshState(difficulty, ranked) {
   }
 }
 
-function loadSavedState() {
-  const raw = read(STATE_KEY)
+function loadSavedState(key) {
+  const raw = read(key)
   if (!raw) return null
   try {
     const data = JSON.parse(raw)
+    const kind = data?.kind || 'classic', cells = KIND_MAP[kind]?.size ** 2
     if (
-      !data ||
+      !data || !cells ||
       !DIFFICULTY_MAP[data.difficulty] ||
-      !Array.isArray(data.puzzle) || data.puzzle.length !== 81 ||
-      !Array.isArray(data.solution) || data.solution.length !== 81 ||
-      !Array.isArray(data.board) || data.board.length !== 81 ||
-      !Array.isArray(data.notes) || data.notes.length !== 81
+      !Array.isArray(data.puzzle) || data.puzzle.length !== cells ||
+      !Array.isArray(data.solution) || data.solution.length !== cells ||
+      !Array.isArray(data.board) || data.board.length !== cells ||
+      !Array.isArray(data.notes) || data.notes.length !== cells
     ) {
       return null
     }
     return {
+      kind,
       ticket: data.ticket,
       difficulty: data.difficulty,
       puzzle: data.puzzle,
       solution: data.solution,
       board: data.board,
       notes: data.notes.map(cell => (Array.isArray(cell) ? cell : [])),
-      selected: typeof data.selected === 'number' && data.selected >= 0 && data.selected < 81 ? data.selected : 0,
+      selected: typeof data.selected === 'number' && data.selected >= 0 && data.selected < cells ? data.selected : 0,
       mistakes: Number.isFinite(data.mistakes) ? data.mistakes : 0,
       hints: Number.isFinite(data.hints) ? data.hints : 0,
       seconds: Number.isFinite(data.seconds) ? data.seconds : 0,
       won: Boolean(data.won),
+      replay: Boolean(data.replay),
     }
   } catch {
     return null
   }
 }
 
-function isPeer(a, b) {
-  if (a < 0 || b < 0 || a === b) return false
-  const r1 = Math.floor(a / 9)
-  const c1 = a % 9
-  const r2 = Math.floor(b / 9)
-  const c2 = b % 9
-  return (
-    r1 === r2 ||
-    c1 === c2 ||
-    (Math.floor(r1 / 3) === Math.floor(r2 / 3) && Math.floor(c1 / 3) === Math.floor(c2 / 3))
-  )
-}
-
-function VictoryDialog({ open, notice, difficulty, seconds, mistakes, hints, isNewRecord, bestTime, onNewGame, onClose }) {
+function VictoryDialog({ open, notice, kind, difficulty, seconds, mistakes, hints, isNewRecord, bestTime, onNewGame, onClose }) {
   const dialogRef = useRef(null)
 
   useEffect(() => {
@@ -135,7 +116,7 @@ function VictoryDialog({ open, notice, difficulty, seconds, mistakes, hints, isN
     }
   }, [open])
 
-  const diffLabel = DIFFICULTY_MAP[difficulty]?.label || 'Trung bình'
+  const diffLabel = KIND_MAP[kind].label + ' · ' + (DIFFICULTY_MAP[difficulty]?.label || 'Trung bình')
 
   return (
     <dialog ref={dialogRef} className="sudoku-result" aria-labelledby="sudoku-win-title" onClose={onClose}>
@@ -146,8 +127,8 @@ function VictoryDialog({ open, notice, difficulty, seconds, mistakes, hints, isN
       <h2 id="sudoku-win-title">Hoàn thành!</h2>
       <p>
         {isNewRecord
-          ? `Kỷ lục mới ở mức ${diffLabel}!`
-          : `Bạn đã giải xong bảng Sudoku mức ${diffLabel}.`}
+          ? `Kỷ lục mới ở ${diffLabel}!`
+          : `Bạn đã giải xong bảng Sudoku ${diffLabel}.`}
       </p>
       <p role="status">{notice}</p>
       <dl className="sudoku-stats">
@@ -180,9 +161,11 @@ function VictoryDialog({ open, notice, difficulty, seconds, mistakes, hints, isN
 
 export default function Sudoku({ player }) {
   const sound = useGameSounds('sudoku:sound', SOUND_FILES)
-  const initialSaved = useMemo(() => loadSavedState(), [])
-  const [screen, setScreen] = useState('lobby')
+  const stateKey = sudokuKey(player)
+  const initialSaved = useMemo(() => loadSavedState(stateKey) || loadSavedState('sudoku:state'), [stateKey])
+  const [screen, setScreen] = useState(() => launch('tiep') && initialSaved && !initialSaved.won ? 'playing' : 'lobby')
   const [notice, setNotice] = useState('')
+  const [selectedKind, setSelectedKind] = useState(() => initialSaved?.kind || 'classic')
   const [selectedDiff, setSelectedDiff] = useState(() => initialSaved?.difficulty || 'medium')
   const [savedGame, setSavedGame] = useState(() => (initialSaved && !initialSaved.won ? initialSaved : null))
   const [game, setGame] = useState(() => initialSaved || null)
@@ -192,10 +175,15 @@ export default function Sudoku({ player }) {
   const [hintInfo, setHintInfo] = useState(null)
   const [showVictory, setShowVictory] = useState(false)
   const [isNewRecord, setIsNewRecord] = useState(false)
-  const [bestTime, setBestTime] = useState(() => getBestTime(initialSaved?.difficulty || 'medium'))
+  const [bestTime, setBestTime] = useState(() => getBestTime(initialSaved?.kind || 'classic', initialSaved?.difficulty || 'medium'))
 
   const playerName = player?.name || 'Bạn'
   const difficulty = game?.difficulty || selectedDiff
+  const kind = game?.kind || selectedKind
+  const engine = ENGINES[kind], size = engine.size
+  const { boxRows, boxCols, diagonal } = KIND_MAP[kind]
+  const digits = Array.from({ length: size }, (_, i) => i + 1)
+  const { clearPeerNotes, createEmptyNotes, getCandidates, getConflicts, getHint, getRemainingCounts, isPeer, isSolved, toggleNote } = engine
   const puzzle = game?.puzzle || []
   const solution = game?.solution || []
   const board = game?.board || []
@@ -208,13 +196,15 @@ export default function Sudoku({ player }) {
 
   // Sync best time when difficulty changes
   useEffect(() => {
-    setBestTime(getBestTime(difficulty))
-  }, [difficulty])
+    setBestTime(getBestTime(kind, difficulty))
+  }, [kind, difficulty])
 
   // Auto-save state to localStorage when playing
   useEffect(() => {
     if (!game) return
-    save(STATE_KEY, JSON.stringify(game))
+    const serialized = JSON.stringify(game)
+    save(stateKey, serialized)
+    if (read(stateKey) === serialized && read('sudoku:state')) save('sudoku:state', '')
     setSavedGame(game.won ? null : game)
   }, [game])
 
@@ -227,17 +217,18 @@ export default function Sudoku({ player }) {
     return () => clearInterval(timer)
   }, [screen, Boolean(game), paused, won])
 
-  const conflicts = useMemo(() => (board.length === 81 ? getConflicts(board) : new Set()), [board])
-  const remaining = useMemo(() => (board.length === 81 ? getRemainingCounts(board) : {}), [board])
-  const selectedVal = board.length === 81 && selected >= 0 ? board[selected] : 0
+  const conflicts = useMemo(() => (board.length === size * size ? getConflicts(board) : new Set()), [board])
+  const remaining = useMemo(() => (board.length === size * size ? getRemainingCounts(board) : {}), [board])
+  const selectedVal = board.length === size * size && selected >= 0 ? board[selected] : 0
 
-  async function startNewGame(nextDifficulty = selectedDiff) {
+  async function startNewGame(nextDifficulty = selectedDiff, nextKind = kind) {
     sound.play('flip')
     setScreen('loading')
     setShowVictory(false)
     setNotice('')
-    const ranked = await post('sudoku/start', { difficulty: nextDifficulty }).catch(() => null)
-    const fresh = createFreshState(nextDifficulty, ranked)
+    // Chỉ bàn 9×9 thường được máy chủ ra đề và tính điểm xếp hạng.
+    const ranked = nextKind === 'classic' ? await post('sudoku/start', { difficulty: nextDifficulty }).catch(() => null) : null
+    const fresh = createFreshState(nextKind, nextDifficulty, ranked)
     setSelectedDiff(fresh.difficulty)
     setGame(fresh)
     setHistory([])
@@ -245,9 +236,12 @@ export default function Sudoku({ player }) {
     setPaused(false)
     setShowVictory(false)
     setIsNewRecord(false)
-    setBestTime(getBestTime(fresh.difficulty))
+    setBestTime(getBestTime(fresh.kind, fresh.difficulty))
     setScreen('playing')
   }
+
+  // Bỏ ván đang chơi dở thì phải hỏi lại.
+  const mayDrop = text => won || !(history.length || seconds > 5) || window.confirm(text)
 
   function resumeSavedGame() {
     if (!savedGame) return
@@ -259,11 +253,13 @@ export default function Sudoku({ player }) {
     setPaused(false)
     setShowVictory(false)
     setIsNewRecord(false)
-    setBestTime(getBestTime(savedGame.difficulty))
+    setBestTime(getBestTime(savedGame.kind, savedGame.difficulty))
     setScreen('playing')
   }
 
   function returnToLobby() {
+    setSelectedKind(kind)
+    setSelectedDiff(difficulty)
     sound.play('flip')
     setPaused(false)
     setShowVictory(false)
@@ -272,6 +268,7 @@ export default function Sudoku({ player }) {
   }
 
   function restartCurrent() {
+    if (!mayDrop('Xóa hết số đã điền và làm lại đề này?')) return
     sound.play('flip')
     const firstEmpty = puzzle.findIndex(v => v === 0)
     setGame(prev => ({
@@ -281,7 +278,9 @@ export default function Sudoku({ player }) {
       selected: firstEmpty >= 0 ? firstEmpty : 0,
       mistakes: 0,
       hints: 0,
-      seconds: 0,
+      // Làm lại giữa chừng thì đồng hồ chạy tiếp; giải lại đề đã biết đáp án thì không tính điểm hay kỷ lục.
+      seconds: prev.won ? 0 : prev.seconds,
+      replay: prev.won || prev.replay,
       won: false,
     }))
     setHistory([])
@@ -296,16 +295,17 @@ export default function Sudoku({ player }) {
   }
 
   function handleWin(finalSeconds, diff, solved) {
-    if (game.ticket) {
+    if (game.replay) setNotice('Bạn đã giải đề này trước đó nên lần này không tính điểm và kỷ lục.')
+    else if (game.ticket) {
       setNotice('Đang lưu điểm…')
       post('sudoku/finish', { game: game.ticket, board: solved.join('') })
         .then(({ points }) => setNotice('Đã ghi ' + points + ' điểm vào bảng xếp hạng.'))
         .catch(() => setNotice('Chưa lưu được điểm lên bảng xếp hạng.'))
-    } else setNotice('Ván ngoại tuyến chỉ lưu kỷ lục trên máy.')
+    } else setNotice(kind === 'classic' ? 'Ván ngoại tuyến chỉ lưu kỷ lục trên máy.' : 'Bàn 6×6 và Sudoku X chỉ lưu kỷ lục trên máy.')
     sound.play('win', 0.15)
-    const record = saveBestTime(diff, finalSeconds)
+    const record = !game.replay && saveBestTime(kind, diff, finalSeconds)
     setIsNewRecord(record)
-    setBestTime(getBestTime(diff))
+    setBestTime(getBestTime(kind, diff))
     setShowVictory(true)
   }
 
@@ -442,7 +442,7 @@ export default function Sudoku({ player }) {
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return
 
-      if (key >= '1' && key <= '9') {
+      if (key >= '1' && key <= String(size)) {
         e.preventDefault()
         enterDigit(Number(key))
         return
@@ -488,9 +488,9 @@ export default function Sudoku({ player }) {
         e.preventDefault()
         setGame(prev => {
           const cur = prev.selected >= 0 ? prev.selected : 0
-          const r = (Math.floor(cur / 9) + dr + 9) % 9
-          const c = (cur % 9 + dc + 9) % 9
-          return { ...prev, selected: r * 9 + c }
+          const r = (Math.floor(cur / size) + dr + size) % size
+          const c = (cur % size + dc + size) % size
+          return { ...prev, selected: r * size + c }
         })
       }
     }
@@ -499,66 +499,24 @@ export default function Sudoku({ player }) {
     return () => window.removeEventListener('keydown', onKeyDown)
   })
 
-  const diffLabel = DIFFICULTY_MAP[difficulty]?.label || 'Trung bình'
+  const diffLabel = KIND_MAP[kind].label + ' · ' + (DIFFICULTY_MAP[difficulty]?.label || 'Trung bình')
 
   if (screen === 'loading') return <main role="status">Đang tạo đề Sudoku…</main>
   if (screen === 'lobby' || !game) {
-    const savedLabel = savedGame ? DIFFICULTY_MAP[savedGame.difficulty]?.label || 'Trung bình' : ''
-    return (
-      <main className="sudoku-lobby" onClickCapture={sound.enabled ? sound.prepare : undefined}>
-        <section className="sudoku-lobby-card" aria-label="Chọn chế độ chơi Sudoku">
-          <div className="sudoku-lobby-head">
-            <div>
-              <small>✦ LOGIC · 1 NGƯỜI</small>
-              <h1>Sudoku</h1>
-            </div>
-            <SoundButton sound={sound} />
-          </div>
-          <p className="sudoku-lobby-desc">
-            Điền số 1–9 sao cho mỗi hàng, cột và ô vuông 3×3 đều đủ chín chữ số không trùng nhau. Chọn mức độ để bắt đầu!
-          </p>
-
-          <span className="sudoku-lobby-label">Chọn mức độ chơi</span>
-          <div className="sudoku-lobby-grid" role="group" aria-label="Độ khó">
-            {DIFFICULTIES.map(d => {
-              const best = getBestTime(d.id)
-              return (
-                <button
-                  key={d.id}
-                  type="button"
-                  className="sudoku-diff-card"
-                  aria-pressed={d.id === selectedDiff}
-                  onClick={() => {
-                    sound.play('flip')
-                    setSelectedDiff(d.id)
-                  }}
-                >
-                  <strong>{d.label}</strong>
-                  <span className="sudoku-diff-meta">
-                    {d.clues} ô có sẵn{best ? ` · 🏆 ${formatTime(best)}` : ''}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-
-          <div className="sudoku-lobby-actions">
-            <button type="button" className="sudoku-start-btn" onClick={() => startNewGame(selectedDiff)}>
-              ▶ Bắt đầu chơi
-            </button>
-            {savedGame && (
-              <button type="button" className="sudoku-resume-btn" onClick={resumeSavedGame}>
-                ↻ Tiếp tục ván đang chơi ({savedLabel} · {formatTime(savedGame.seconds)})
-              </button>
-            )}
-          </div>
-
-          <div className="sudoku-lobby-footer">
-            <BackToLibrary />
-          </div>
-        </section>
-      </main>
-    )
+    const best = getBestTime(selectedKind, selectedDiff)
+    const start = () => {
+      if (savedGame && !window.confirm('Bỏ ván đang chơi dở để bắt đầu ván mới?')) return
+      startNewGame(selectedDiff, selectedKind)
+    }
+    return <StartScreen path="sudoku" start={start} label={savedGame ? '✦ Ván mới' : undefined}>
+      {savedGame && <button type="button" className="primary" onClick={resumeSavedGame}>
+        ▶ Chơi tiếp · {KIND_MAP[savedGame.kind].label} {DIFFICULTY_MAP[savedGame.difficulty].label} · {formatTime(savedGame.seconds)}</button>}
+      <Choices title="Kiểu bàn" value={selectedKind} onChange={setSelectedKind} options={KINDS.map(k => [k.id, k.label, k.note])}/>
+      <Choices title="Độ khó" value={selectedDiff} onChange={setSelectedDiff} columns={2}
+        options={DIFFICULTIES.map(d => [d.id, d.label, cluesOf(selectedKind, d.id) + ' ô có sẵn'])}/>
+      <p className="entry-note">🏆 {best ? 'Kỷ lục: ' + formatTime(best) : 'Chưa có kỷ lục ở mức này'}</p>
+      <p className="entry-note"><a href="/thu-thach/sudoku">📅 Đề chung hôm nay, mỗi người một lượt</a></p>
+    </StartScreen>
   }
 
   return (
@@ -566,19 +524,7 @@ export default function Sudoku({ player }) {
       <aside>
         <small>✦ LOGIC · 1 NGƯỜI</small>
         <h1>Sudoku</h1>
-        <p>Điền số 1–9 sao cho mỗi hàng, cột và ô vuông 3×3 đều đủ chín chữ số không trùng nhau.</p>
-
-        <div className="sudoku-levels" role="group" aria-label="Độ khó">
-          {DIFFICULTIES.map(d => (
-            <button
-              key={d.id}
-              aria-pressed={d.id === difficulty}
-              onClick={() => d.id !== difficulty && startNewGame(d.id)}
-            >
-              {d.label}
-            </button>
-          ))}
-        </div>
+        <p>Điền số 1–{size} sao cho mỗi hàng, cột và khối {boxRows}×{boxCols}{diagonal ? ', cả hai đường chéo,' : ''} đều đủ các số, không trùng nhau.</p>
 
         <dl className="sudoku-stats">
           <div>
@@ -596,14 +542,14 @@ export default function Sudoku({ player }) {
         </dl>
 
         <div className="sudoku-aside-actions">
-          <button className="primary" onClick={() => startNewGame(difficulty)}>
+          <button className="primary" onClick={() => mayDrop('Bỏ ván đang chơi dở để bắt đầu ván mới?') && startNewGame(difficulty)}>
             ✦ Ván mới
           </button>
           <button onClick={restartCurrent}>↻ Chơi lại</button>
         </div>
 
-        <button type="button" className="sudoku-change-btn" onClick={returnToLobby}>
-          ← Chọn mức khác
+        <button type="button" className="mode-switch" onClick={returnToLobby}>
+          ⚙ Đổi chế độ
         </button>
 
         <div className="sudoku-best">
@@ -612,7 +558,7 @@ export default function Sudoku({ player }) {
         </div>
 
         <p className="sudoku-shortcuts">
-          Phím tắt: <kbd>↑↓←→</kbd> / <kbd>WASD</kbd> di chuyển · <kbd>1–9</kbd> điền số · <kbd>N</kbd> ghi chú ·{' '}
+          Phím tắt: <kbd>↑↓←→</kbd> / <kbd>WASD</kbd> di chuyển · <kbd>1–{size}</kbd> điền số · <kbd>N</kbd> ghi chú ·{' '}
           <kbd>H</kbd> gợi ý · <kbd>Z</kbd> hoàn tác · <kbd>Del</kbd> xóa.
         </p>
       </aside>
@@ -634,10 +580,10 @@ export default function Sudoku({ player }) {
         </div>
 
         <div className="sudoku-board-wrap">
-          <div className="sudoku-grid" role="grid" aria-label="Lưới Sudoku 9x9">
+          <div className="sudoku-grid" role="grid" aria-label={`Lưới Sudoku ${size}×${size}`} style={{ '--size': size, '--note-cols': boxCols }}>
             {board.map((val, idx) => {
-              const r = Math.floor(idx / 9)
-              const c = idx % 9
+              const r = Math.floor(idx / size)
+              const c = idx % size
               const given = puzzle[idx] !== 0
               const isSelected = idx === selected
               const peer = isPeer(idx, selected)
@@ -646,10 +592,11 @@ export default function Sudoku({ player }) {
               const isHinted = hintInfo?.index === idx
 
               const classes = ['sudoku-cell']
-              if (c === 2 || c === 5) classes.push('box-right')
-              if (r === 2 || r === 5) classes.push('box-bottom')
-              if (c === 8) classes.push('col-last')
-              if (r === 8) classes.push('row-last')
+              if (c < size - 1 && (c + 1) % boxCols === 0) classes.push('box-right')
+              if (r < size - 1 && (r + 1) % boxRows === 0) classes.push('box-bottom')
+              if (c === size - 1) classes.push('col-last')
+              if (r === size - 1) classes.push('row-last')
+              if (diagonal && (r === c || r + c === size - 1)) classes.push('diagonal')
               if (given) classes.push('given')
               else if (val !== 0) classes.push('entered')
               if (peer) classes.push('peer')
@@ -674,7 +621,7 @@ export default function Sudoku({ player }) {
                     val
                   ) : cellNotes.length > 0 ? (
                     <span className="sudoku-notes" aria-hidden="true">
-                      {DIGITS.map(d => (
+                      {digits.map(d => (
                         <span key={d} className={selectedVal === d ? 'note-match' : ''}>
                           {cellNotes.includes(d) ? d : ''}
                         </span>
@@ -732,8 +679,8 @@ export default function Sudoku({ player }) {
           </button>
         </div>
 
-        <div className="sudoku-numpad" role="group" aria-label="Bàn phím số">
-          {DIGITS.map(d => {
+        <div className="sudoku-numpad" role="group" aria-label="Bàn phím số" style={{ '--size': size }}>
+          {digits.map(d => {
             const left = remaining[d] ?? 0
             const done = left <= 0
             return (
@@ -756,6 +703,7 @@ export default function Sudoku({ player }) {
       <VictoryDialog
         notice={notice}
         open={showVictory}
+        kind={kind}
         difficulty={difficulty}
         seconds={seconds}
         mistakes={mistakes}

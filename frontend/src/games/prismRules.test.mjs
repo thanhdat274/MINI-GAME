@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {engine,buildDeck,standard,friendly,checkRules,switchMode,handPoints,packsFor} from './prismRules.mjs'
+import {engine,buildDeck,standard,friendly,quick,checkRules,switchMode,handPoints,packsFor} from './prismRules.mjs'
 
 const zero=engine(()=>0,()=>'m')
 const real=engine(n=>Math.floor(Math.random()*n),()=>'m')
@@ -13,6 +13,20 @@ const counts=r=>r.players.map(p=>p.hand.length)
 const play=(r,i,card,body={})=>zero.move(r,r.players[i],'play',{card,...body},0)
 const act=(r,i,action,body={})=>zero.move(r,r.players[i],action,body,0)
 const spare=['11','12','13']
+
+test('Lá rút trùng giữ nguyên thứ tự tay cũ khi đánh, giữ lá không rút thêm',()=>{
+  for(const keep of [false,true]){
+    const r=table([['08','11','12'],spare],{},{deck:['22','08']})
+    act(r,0,'draw')
+    assert.equal(r.drawn,'08')
+    assert.equal(play(r,0,'11'),'Lá không hợp lệ.')
+    if(keep) act(r,0,'draw')
+    else play(r,0,'08')
+    assert.deepEqual(r.players[0].hand,keep?['08','11','12','08']:['08','11','12'])
+    assert.deepEqual(r.deck,['22'])
+    assert.equal(r.turn,1)
+  }
+})
 
 test('Bộ bài 108 lá đúng số lượng từng loại',()=>{
   const deck=buildDeck()
@@ -243,4 +257,25 @@ test('Rời bàn giữa ván giữ đúng lượt và không mất lá',()=>{
   assert.equal(r.players[r.turn].name,'P3')
   zero.remove(r,0)
   assert.deepEqual([r.phase,r.winner],['lobby','P3'])
+})
+
+test('Ván nhanh: khóa luật, hết giờ thì ít điểm trên tay nhất thắng',()=>{
+  const room={mode:'friends',rules:{...friendly,limit:4,zero:false}}
+  switchMode(room,'quick')
+  assert.deepEqual(room.rules,{...quick,limit:4})
+  assert.ok(checkRules('quick',room.rules,4))
+  assert.ok(!checkRules('quick',{...room.rules,cards:7},4))
+  switchMode(room,'friends')
+  assert.equal(room.rules.zero,false)
+  switchMode(room,'quick')
+  switchMode(room,'standard')
+  assert.deepEqual(room.rules,{...standard,limit:4})
+  const g=engine(n=>0,()=>'m')
+  const r={phase:'play',mode:'quick',rules:{...quick},turn:0,dir:1,debt:2,deck:[],pile:[],top:'05',color:'0',endAt:1000,round:1,
+    players:[['w+4'],['01','02'],['13']].map((hand,i)=>({name:'P'+i,hand,score:0}))}
+  assert.equal(g.expire(r,999),false)
+  assert.equal(g.expire(r,1000),true)
+  assert.equal(r.result.seat,2) // Cùng 3 điểm thì ít lá hơn thắng
+  assert.equal(r.winner,'P2')
+  assert.equal(r.phase,'lobby')
 })

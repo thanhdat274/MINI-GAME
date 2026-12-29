@@ -7,6 +7,7 @@ import Invite from '../ship/Invite'
 import { Arena, PullButton, teams, tones, track, useFit, words } from './parts'
 import { beatAt, levels } from './rules.mjs'
 import { TEAM, WAIT, fill, hitName, replay, streakOf, tap } from './online.mjs'
+import { later } from '../../later'
 
 export const inviteCode = () => (location.pathname+location.search).match(/^\/keo-co\?phong=(\d{6})$/)?.[1]
 export const hasSeat = () => Boolean(seatOf('tug'))
@@ -20,7 +21,10 @@ export default function Online({ sound, back }) {
   const [error, setError] = useState('')
   const key = useRef(keyOf('tug')).current
   const joined = useRef(false)
-  const sit = next => { next ? sessionStorage.setItem(key, JSON.stringify(next)) : sessionStorage.removeItem(key); setSeat(next) }
+  const sit = next => {
+    try { next ? sessionStorage.setItem(key, JSON.stringify(next)) : sessionStorage.removeItem(key) } catch {}
+    setSeat(next)
+  }
   async function enter(action, body) {
     if (busy) return
     sound.prepare()
@@ -61,6 +65,8 @@ export default function Online({ sound, back }) {
 }
 
 function Room({ seat, sound, gone, leave }) {
+  const speaker = useRef(sound) // vòng hỏi máy chủ sống lâu, phải theo đúng nút tắt tiếng
+  speaker.current = sound
   const [room, setRoom] = useState(null)
   const [trouble, setTrouble] = useState(false)
   const [error, setError] = useState('')
@@ -94,7 +100,7 @@ function Room({ seat, sound, gone, leave }) {
     if (before?.phase === 'play') {
       const team = before.roster.find(p => p.pid === before.me)?.team
       const winner = next.phase === 'lobby' ? next.last?.winner : next.round !== before.round ? next.prev : undefined
-      if (winner !== undefined && winner !== null) sound.play(winner !== (team ?? winner) || winner === 'draw' ? 'miss' : next.phase === 'lobby' ? 'win' : 'match')
+      if (winner !== undefined && winner !== null) speaker.current.play(winner !== (team ?? winner) || winner === 'draw' ? 'miss' : next.phase === 'lobby' ? 'win' : 'match')
     }
     setRoom(next)
   }
@@ -125,10 +131,10 @@ function Room({ seat, sound, gone, leave }) {
         if ([403, 404].includes(err.status)) return gone(err.message)
         setTrouble(true)
       }
-      timer = setTimeout(loop, live.current?.phase === 'play' ? 700 : 1500)
+      timer = later(loop, live.current?.phase === 'play' ? 700 : 1500)
     }
     loop()
-    return () => { stopped = true; clearTimeout(timer) }
+    return () => { stopped = true; timer?.() }
   }, [])
 
   const fighting = room?.phase === 'play'

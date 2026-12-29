@@ -85,7 +85,7 @@ function pointDanger(px, py, bot, snakes, safeRadius, predictEnemy) {
 
   for (let i = 0; i < snakes.length; i++) {
     const other = snakes[i]
-    if (!other.alive || other.id === bot.id) continue
+    if (!other.alive || other.id === bot.id || (bot.team && other.team === bot.team)) continue
 
     // Coarse bounding check using head + max extent
     const headDx = px - other.x
@@ -217,6 +217,22 @@ export function computeBotInput(bot, state, difficulty = 'medium', _dt = 1 / 60,
     }
   }
 
+  // Vương miện: chưa ai giữ thì chạy tới nhặt, có người giữ thì đuổi theo chặn đầu.
+  const crown = state.crown
+  if (crown && crown.holder !== bot.id) {
+    const holder = snakes.find((s) => s.id === crown.holder)
+    const goal = holder
+      ? { x: holder.x + Math.cos(holder.angle) * 150, y: holder.y + Math.sin(holder.angle) * 150 }
+      : crown
+    const dist = Math.hypot(goal.x - bot.x, goal.y - bot.y)
+    const reach = cfg.visionRadius * (holder ? 1.4 : 2.4)
+    if (dist < reach && Math.hypot(goal.x, goal.y) < safeRadius - 80) {
+      bestTargetScore = (holder ? 30 + cfg.cutoffAggression * 60 : 160) / (dist + 45)
+      bestTarget = goal
+      bestTargetIsHighValue = true
+    }
+  }
+
   const food = state.food || []
   for (let i = 0; i < food.length; i++) {
     const f = food[i]
@@ -240,7 +256,7 @@ export function computeBotInput(bot, state, difficulty = 'medium', _dt = 1 / 60,
   if (cfg.cutoffAggression > 0 && (bot.length > 18 || (bot.powerups && bot.powerups.turbo > 0))) {
     for (let i = 0; i < snakes.length; i++) {
       const rival = snakes[i]
-      if (!rival.alive || rival.id === bot.id) continue
+      if (!rival.alive || rival.id === bot.id || (bot.team && rival.team === bot.team)) continue
       const dx = rival.x - bot.x
       const dy = rival.y - bot.y
       const dist = Math.hypot(dx, dy)

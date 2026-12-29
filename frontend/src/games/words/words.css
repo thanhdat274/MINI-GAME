@@ -28,6 +28,7 @@
 .word-input input{margin:0;flex:1;font-size:18px;color:var(--ink)}
 .word-input button{font-size:17px}
 .word-feedback{margin:12px 0 18px;text-align:left;font-size:14px;min-height:20px;overflow-wrap:anywhere}
+.word-actions button{color:var(--ink)}
 .word-actions button:last-child{background:var(--surface-soft);color:var(--ink)}
 .word-players>div{flex:1;min-width:0;padding:12px;background:var(--surface);color:var(--ink);border:2px solid var(--border);border-radius:16px;box-shadow:0 3px var(--shadow)}
 .word-players .current{background:var(--surface-soft)}

@@ -18,8 +18,8 @@ module.exports = function party(db, clock = Date.now) {
 
   // Chia bàn cho một vòng. Trò hai người xếp vòng tròn để ít gặp lại người cũ.
   function seat(game, ids, round) {
-    if (game === 'chain') return [ids]
-    if (game === 'ludo') {
+    if (['chain', 'tug', 'rebus', 'prism'].includes(game)) return [ids]
+    if (['ludo', 'bomb'].includes(game)) {
       const tables = Array.from({ length: Math.ceil(ids.length / 4) }, () => [])
       ids.forEach((id, i) => tables[i % tables.length].push(id))
       return tables
@@ -43,7 +43,7 @@ module.exports = function party(db, clock = Date.now) {
       const games = Map.groupBy(results.all(round.game, round.since, JSON.stringify(table.ids)), row => row.game)
       const rows = [...games.values()].find(rows => rows.length === table.ids.length) || (force && [...games.values()].find(rows => rows.length > 1))
       if (!rows && !force) continue
-      const many = ['ludo', 'chain'].includes(round.game)
+      const many = ['ludo', 'chain', 'tug', 'rebus', 'bomb', 'prism'].includes(round.game)
       table.points = Object.fromEntries(table.ids.map(id => {
         const row = rows && rows.find(r => r.player === id)
         return [id, !row ? 0 : row.res === 1 ? PARTY_POINTS.win : row.res === 0 || many ? PARTY_POINTS.draw : 0]
@@ -53,12 +53,13 @@ module.exports = function party(db, clock = Date.now) {
     return changed
   }
   const totals = room => room.members.map(m => room.rounds.reduce((sum, round) => sum + round.tables.reduce((n, t) => n + (t.points?.[m.id] || 0), 0), 0))
+  const winCounts = room => room.members.map(m => room.rounds.reduce((sum, round) => sum + round.tables.reduce((n, t) => n + (t.points?.[m.id] === PARTY_POINTS.win ? 1 : 0), 0), 0))
 
   function view(room, id, now) {
-    const index = key => room.members.findIndex(m => m.id === key), points = totals(room)
+    const index = key => room.members.findIndex(m => m.id === key), points = totals(room), wins = winCounts(room)
     const best = Math.max(...points)
     return { code: room.code, phase: room.phase, plan: room.plan, me: index(id), host: index(room.host), version: room.version,
-      members: room.members.map((m, i) => ({ name: m.name, guest: !m.id.startsWith('user:'), left: Boolean(m.left), away: !m.left && now - m.seen > AWAY, points: points[i] })),
+      members: room.members.map((m, i) => ({ name: m.name, guest: !m.id.startsWith('user:'), left: Boolean(m.left), away: !m.left && now - m.seen > AWAY, points: points[i], wins: wins[i] })),
       champions: room.phase === 'done' && best > 0 ? points.flatMap((p, i) => p === best ? [i] : []) : [],
       rounds: room.rounds.map(round => ({ game: round.game, tables: round.tables.map(t => ({ seats: t.ids.map(index), path: t.code && roomLink(round.game, t.code),
         points: t.points && t.ids.map(key => t.points[key]) })) })) }
@@ -120,6 +121,14 @@ module.exports = function party(db, clock = Date.now) {
         }
         changed = true
       }
+    } else if (action === 'restart' && hostNeeded()) {
+      if (room.phase !== 'done') error = 'Đêm hội chưa kết thúc.'
+      else {
+        room.phase = 'lobby'
+        room.rounds = []
+        room.members = room.members.filter(m => !m.left)
+        changed = true
+      }
     } else if (action === 'leave') {
       if (room.phase === 'lobby') room.members = room.members.filter(m => m !== me)
       else me.left = true
@@ -127,7 +136,7 @@ module.exports = function party(db, clock = Date.now) {
       if (!rest.length) { db.prepare('DELETE FROM parties WHERE code=?').run(room.code); return [{ left: true }] }
       if (room.host === id) room.host = rest[0].id
       changed = true
-    } else if (!['join', 'state', 'plan', 'start', 'next'].includes(action)) { error = 'Yêu cầu không hợp lệ.'; status = 400 }
+    } else if (!['join', 'state', 'plan', 'start', 'next', 'restart'].includes(action)) { error = 'Yêu cầu không hợp lệ.'; status = 400 }
     if (changed) { room.version++; store.run(room.code, JSON.stringify(room), now) }
     if (action === 'leave') return [{ left: true }]
     return error ? fail(error, status) : [view(room, id, now)]

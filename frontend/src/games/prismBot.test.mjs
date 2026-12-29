@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {practice,update,levels,choose,botWatch} from './prismBot.mjs'
-import {standard,friendly,packsFor} from './prismRules.mjs'
+import {standard,friendly,quick,packsFor,QUICK_MS} from './prismRules.mjs'
 
 const everything={...friendly,mix:true,untilPlayable:true,force:true,numberOut:true}
 function playRound(r,now){
@@ -73,4 +73,24 @@ test('Người chơi không thấy bài hay việc đánh +4 sai luật của ng
   const v=update(r,'none',{},0)
   for(const k of ['dispute','deck','pile','drawn']) assert.equal(v[k],undefined)
   assert.ok(v.players.every(p=>Object.keys(p).join()==='name,count,score'))
+})
+
+test('Máy khó không đảo chiều để trao lượt cho người chỉ còn một lá',()=>{
+  const r=arranged({},2)
+  r.players[0].hand=['01']
+  r.players[1].hand=['0↶','03']
+  assert.equal(choose(r),'03')
+  r.players[0].hand=['01','02','03']
+  r.players[2].hand=['04']
+  assert.equal(choose(r),'0↶')
+})
+test('Ván nhanh luôn có người thắng trong 4 phút, đấu lại thì tính giờ lại',()=>{
+  for(let i=0;i<10;i++){
+    const r=practice({mode:'quick',level:1,rules:{...quick,limit:4}})
+    const [v,end]=playRound(r,0)
+    assert.equal(v.phase,'lobby')
+    assert.ok(v.winner)
+    assert.ok(end<=QUICK_MS+700)
+    assert.equal(update(r,'start',{},end+5000).endAt,end+5000+QUICK_MS)
+  }
 })

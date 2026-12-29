@@ -282,6 +282,31 @@ test('timed mode: countdown, respawn allowed, and highest-score winner at 0', as
   assert.equal(ended.winner.score, 520)
 })
 
+test('bỏ trận Sinh tồn lúc còn sống thì người ở lại thắng', async () => {
+  const { call } = setup()
+  const p1 = await call('create', 'An', { mode: 'royale' })
+  const p2 = await call('join', 'Bo', { code: p1.code })
+  await call('start', null, { code: p1.code, seat: p1.seat })
+  await call('leave', null, { code: p1.code, seat: p2.seat })
+  const snap = await call('sync', null, { code: p1.code, seat: p1.seat, snake: { x: 0, y: 0, alive: true } })
+  assert.equal(snap.status, 'ended')
+  assert.equal(snap.winner.seat, p1.seat)
+})
+
+test('hết giờ mà bằng nhau hoàn toàn thì hòa', async () => {
+  const { call, wait } = setup()
+  const p1 = await call('create', 'An', { mode: 'timed' })
+  const p2 = await call('join', 'Bo', { code: p1.code })
+  await call('start', null, { code: p1.code, seat: p1.seat })
+  let last
+  for (let i = 0; i < 19; i++) {
+    for (const p of [p1, p2]) last = await call('sync', null, { code: p1.code, seat: p.seat, snake: { x: 0, y: 0, score: 40, length: 20, kills: 0, alive: true } })
+    wait(10000)
+  }
+  assert.equal(last.status, 'ended')
+  assert.equal(last.winner, null)
+})
+
 test('stale player pruning (>12s) and leave deletes empty room', async () => {
   const { call, wait, db } = setup()
   const p1 = await call('quick', 'An', { mode: 'endless' })
@@ -381,4 +406,32 @@ test('finish & ranking: idempotent recording, weekly vs all-time, mode filters, 
   // Invalid ranking mode returns 400.
   const badRank = await call('ranking', 'Newbie', { mode: 'bogus' })
   assert.equal(badRank.httpStatus, 400)
+})
+
+test('Không ghi điểm vượt giới hạn hoặc định dạng sai',async()=>{
+  const {call}=setup()
+  for(const fields of [{score:1000001},{length:-1},{kills:2.5},{score:'10'},{won:'false'}]){
+    const r=await call('finish','An',{mode:'endless',score:10,length:15,kills:0,...fields})
+    assert.equal(r.httpStatus,400)
+  }
+})
+
+test('máy hạ gục thì bảng tin ghi tên máy, không ghi mã nội bộ', async () => {
+  const { call } = setup()
+  const p1 = await call('quick', 'An', { mode: 'endless' })
+  const p2 = await call('quick', 'Cá Mập', { mode: 'endless' })
+  const die = (seat, diedBy) => call('sync', null, { code: p1.code, seat, snake: { x: 5, y: 5, alive: false, segments: [[5, 5]] }, diedBy })
+  const s = await die(p1.seat, 'bot:Cá Mập 42')
+  assert.equal(s.killFeed.at(-1).killer, 'Cá Mập')
+  // Người chơi trùng tên với máy không được cộng nhầm điểm hạ gục.
+  assert.equal(s.players.find(p => p.seat === p2.seat).kills, 0)
+  assert.equal((await die(p2.seat, 'bot_2')).killFeed.at(-1).killer, 'Máy')
+})
+
+test('Sinh tồn tìm trận nhanh phải chờ đủ người rồi mới bắt đầu', async () => {
+  const { call } = setup()
+  const p1 = await call('quick', 'An', { mode: 'royale' })
+  assert.equal(p1.room.status, 'waiting')
+  const p2 = await call('quick', 'Bo', { mode: 'royale' })
+  assert.equal(p2.code, p1.code)
 })

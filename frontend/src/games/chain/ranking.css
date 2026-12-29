@@ -9,6 +9,7 @@
   width:100%;
   margin:0;
   background:var(--surface-soft);
+  color:var(--ink);
 }
 .chain-ranks{
   width:min(540px,94%);

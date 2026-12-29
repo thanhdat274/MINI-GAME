@@ -1,141 +1,3 @@
-/* Lobby / setup screen */
-.sudoku-lobby {
-  display: block;
-  max-width: 680px;
-  margin: 26px auto 48px;
-}
-
-.sudoku-lobby-card {
-  background: var(--surface);
-  border: 3px solid var(--border);
-  border-radius: 26px;
-  padding: clamp(20px, 3.5vw, 34px);
-  box-shadow: 0 6px var(--shadow);
-}
-
-.sudoku-lobby-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.sudoku-lobby-head h1 {
-  font-size: clamp(38px, 5vw, 56px);
-  letter-spacing: -2px;
-  margin: 6px 0 8px;
-}
-
-.sudoku-lobby-desc {
-  margin: 0 0 22px;
-  font-size: 15px;
-  color: var(--ink-muted);
-}
-
-.sudoku-lobby-label {
-  display: block;
-  font-size: 14px;
-  font-weight: 900;
-  margin-bottom: 10px;
-  color: var(--ink);
-}
-
-.sudoku-lobby-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 22px;
-}
-
-.sudoku-diff-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 14px 16px;
-  text-align: left;
-  background: var(--surface-subtle);
-  border-radius: 16px;
-}
-
-.sudoku-diff-card strong {
-  font-size: 17px;
-  color: inherit;
-}
-
-.sudoku-diff-meta {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-soft);
-}
-
-.sudoku-diff-card[aria-pressed='true'] {
-  background: var(--brand);
-  color: #ffffff;
-  border-color: var(--border);
-}
-
-.sudoku-diff-card[aria-pressed='true'] .sudoku-diff-meta {
-  color: #ffffffd9;
-}
-
-.sudoku-lobby-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.sudoku-start-btn {
-  width: 100%;
-  padding: 14px 18px;
-  font-size: 17px;
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.sudoku-resume-btn {
-  width: 100%;
-  padding: 13px 16px;
-  font-size: 15px;
-  background: var(--surface-soft);
-  color: var(--ink);
-}
-
-.sudoku-lobby-footer {
-  margin-top: 18px;
-  display: flex;
-  justify-content: center;
-}
-
-.sudoku-lobby-footer .library-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: bold;
-  color: var(--ink-muted);
-  text-decoration: none;
-}
-
-.sudoku-lobby-footer .library-link:hover {
-  color: var(--brand);
-}
-
-.sudoku-change-btn {
-  width: 100%;
-  margin-bottom: 14px;
-  background: var(--surface-soft);
-}
-
-@media (max-width: 480px) {
-  .sudoku-lobby {
-    margin: 14px auto 34px;
-  }
-
-  .sudoku-lobby-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 .sudoku {
   margin: 22px auto 44px;
   gap: 32px;
@@ -160,24 +22,6 @@
 .sudoku aside > p {
   margin: 0 0 18px;
   font-size: 15px;
-}
-
-.sudoku-levels {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.sudoku-levels button {
-  padding: 10px 8px;
-  font-size: 14px;
-}
-
-.sudoku-levels button[aria-pressed='true'] {
-  background: var(--brand);
-  color: #ffffff;
-  border-color: var(--border);
 }
 
 .sudoku-stats {
@@ -216,6 +60,11 @@
 
 .sudoku-stats .stat-error dd {
   color: var(--error);
+}
+
+.sudoku .mode-switch {
+  width: 100%;
+  margin: 0 0 14px;
 }
 
 .sudoku-aside-actions {
@@ -317,7 +166,7 @@
   background: var(--surface-subtle);
 }
 
-/* 9x9 Grid */
+/* Bàn 9×9 hoặc 6×6 */
 .sudoku-board-wrap {
   position: relative;
   width: min(100%, 490px);
@@ -326,7 +175,7 @@
 
 .sudoku-grid {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--size, 9), minmax(0, 1fr));
   aspect-ratio: 1;
   background: var(--surface);
   border: 3px solid var(--border);
@@ -386,6 +235,10 @@
 }
 
 /* Cell states */
+.sudoku-cell.diagonal {
+  background: light-dark(#fff3cf, #3a3355);
+}
+
 .sudoku-cell.peer {
   background: var(--surface-subtle);
 }
@@ -423,6 +276,11 @@
   color: var(--accent-ink);
 }
 
+.sudoku-cell.same-num.entered,
+.sudoku-cell.hinted.entered {
+  color: light-dark(var(--brand), #ffffff);
+}
+
 .sudoku-cell.conflict {
   background: light-dark(#ffe0e9, #4c1a2c);
   color: var(--error);
@@ -442,8 +300,8 @@
 /* 3x3 Pencil Notes */
 .sudoku-notes {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
+  grid-template-columns: repeat(var(--note-cols, 3), 1fr);
+  grid-auto-rows: 1fr;
   width: 100%;
   height: 100%;
   padding: 2px;
@@ -574,7 +432,7 @@
 /* Number pad 1-9 */
 .sudoku-numpad {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--size, 9), minmax(0, 1fr));
   gap: 6px;
   width: min(100%, 490px);
   margin: 12px auto 0;
@@ -700,16 +558,7 @@
     margin-bottom: 12px;
   }
 
-  .sudoku-levels {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-    margin-bottom: 12px;
-  }
 
-  .sudoku-levels button {
-    padding: 8px 4px;
-    font-size: 13px;
-  }
 
   .sudoku-stats {
     padding: 10px 0;
@@ -758,4 +607,16 @@
     animation: none;
     transition: none;
   }
+}
+
+/* Đề chung mỗi ngày */
+.sudoku-daily-tools {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.sudoku-daily-tools button {
+  min-height: 44px;
 }

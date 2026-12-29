@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 import { getSkin, getSegmentColor } from './skins.mjs'
+import { TEAMS } from './engine.mjs'
 
 const POWERUP_META = {
   magnet: { color: '#c084fc', glow: 'rgba(192, 132, 252, 0.55)', label: '🧲' },
@@ -315,6 +316,42 @@ function drawEyes(ctx, head, angle, baseRadius, skin) {
   }
 }
 
+function drawCrown(ctx, crown, time) {
+  if (!crown || crown.holder) return
+  const y = crown.y + Math.sin(time * 3) * 6
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(crown.x, crown.y, 46 + Math.sin(time * 4) * 6, 0, Math.PI * 2)
+  ctx.fillStyle = 'rgba(250, 204, 21, 0.18)'
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.8)'
+  ctx.lineWidth = 3
+  ctx.stroke()
+  ctx.font = '44px Arial, sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText('👑', crown.x, y)
+  ctx.restore()
+}
+
+// Mũi tên quanh đầu rắn chỉ hướng vương miện khi nó ở ngoài màn hình.
+function drawCrownPointer(ctx, crown, snake, minX, maxX, minY, maxY) {
+  if (!crown || !snake || !snake.alive || crown.holder === snake.id) return
+  if (crown.x > minX + 160 && crown.x < maxX - 160 && crown.y > minY + 160 && crown.y < maxY - 160) return
+  const a = Math.atan2(crown.y - snake.y, crown.x - snake.x)
+  ctx.save()
+  ctx.translate(snake.x + Math.cos(a) * 95, snake.y + Math.sin(a) * 95)
+  ctx.rotate(a)
+  ctx.beginPath()
+  ctx.moveTo(18, 0)
+  ctx.lineTo(-10, -13)
+  ctx.lineTo(-10, 13)
+  ctx.closePath()
+  ctx.fillStyle = '#facc15'
+  ctx.fill()
+  ctx.restore()
+}
+
 function drawSnake(ctx, snake, isLeader, time, minX, maxX, minY, maxY, lowQuality, activeEmote) {
   if (!snake.alive || !snake.segments || snake.segments.length === 0) return
 
@@ -425,6 +462,15 @@ function drawSnake(ctx, snake, isLeader, time, minX, maxX, minY, maxY, lowQualit
     ctx.stroke()
   }
 
+  // Vòng màu đội quanh đầu
+  if (snake.team) {
+    ctx.beginPath()
+    ctx.arc(head.x, head.y, baseR * 1.5, 0, Math.PI * 2)
+    ctx.strokeStyle = TEAMS[snake.team].color
+    ctx.lineWidth = 4
+    ctx.stroke()
+  }
+
   // Nameplate + #1 Crown
   ctx.globalAlpha = 1
   const labelY = head.y - baseR - 14
@@ -435,7 +481,7 @@ function drawSnake(ctx, snake, isLeader, time, minX, maxX, minY, maxY, lowQualit
   ctx.lineWidth = 3.5
   ctx.strokeStyle = 'rgba(6, 9, 20, 0.85)'
   ctx.strokeText(displayName, head.x, labelY)
-  ctx.fillStyle = snake.isPlayer ? '#ffea85' : isLeader ? '#fde047' : '#e8ecff'
+  ctx.fillStyle = snake.team ? (snake.isPlayer ? '#ffea85' : TEAMS[snake.team].color) : snake.isPlayer ? '#ffea85' : isLeader ? '#fde047' : '#e8ecff'
   ctx.fillText(displayName, head.x, labelY)
 
   // Quick Emote Speech Bubble above nameplate
@@ -534,6 +580,14 @@ function drawMinimap(miniCanvas, state, focusSnake, leaderId) {
     ctx.fill()
   }
 
+  if (state.crown) {
+    ctx.beginPath()
+    ctx.arc(half + state.crown.x * scale, half + state.crown.y * scale, 6, 0, Math.PI * 2)
+    ctx.strokeStyle = '#facc15'
+    ctx.lineWidth = 2
+    ctx.stroke()
+  }
+
   for (let i = 0; i < state.snakes.length; i++) {
     const s = state.snakes[i]
     if (!s.alive) continue
@@ -544,7 +598,7 @@ function drawMinimap(miniCanvas, state, focusSnake, leaderId) {
 
     ctx.beginPath()
     ctx.arc(sx, sy, isFocus ? 4.2 : isLead ? 3.5 : 2.3, 0, Math.PI * 2)
-    ctx.fillStyle = isFocus ? '#38bdf8' : isLead ? '#facc15' : '#f472b6'
+    ctx.fillStyle = s.team ? TEAMS[s.team].color : isFocus ? '#38bdf8' : isLead ? '#facc15' : '#f472b6'
     ctx.fill()
     if (isFocus) {
       ctx.strokeStyle = '#ffffff'
@@ -623,12 +677,12 @@ export default function Canvas({
     }
 
     function onKeyDown(e) {
-      if (e.target && e.target.closest('input,textarea,select,[contenteditable]')) return
+      if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input,textarea,select,[contenteditable]') ||
+          document.querySelector('dialog[open],[role="dialog"]')) return
       const k = e.key.toLowerCase()
-      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', ' '].includes(k)) {
-        e.preventDefault()
-        notifyMoved()
-      }
+      if (!['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', ' '].includes(k)) return
+      e.preventDefault()
+      notifyMoved()
       keysRef.current.add(k)
       if (k === ' ') inputRef.current.keyBoost = true
     }
@@ -639,6 +693,14 @@ export default function Canvas({
       if (k === ' ') inputRef.current.keyBoost = false
     }
 
+    function release() {
+      keysRef.current.clear()
+      inputRef.current.keyBoost = false
+      inputRef.current.mouseBoost = false
+    }
+    const hidden = () => { if (document.hidden) release() }
+    window.addEventListener('blur', release)
+    document.addEventListener('visibilitychange', hidden)
     canvas.addEventListener('mousemove', onMouseMove)
     canvas.addEventListener('mousedown', onMouseDown)
     window.addEventListener('mouseup', onMouseUp)
@@ -651,6 +713,7 @@ export default function Canvas({
     let miniFrame = 0
     let avgFrameMs = 16.6
     let lowQuality = false
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
     function frame(now) {
       rafId = requestAnimationFrame(frame)
@@ -731,7 +794,7 @@ export default function Canvas({
       const fx = effectsRef.current
       let shakeX = 0
       let shakeY = 0
-      if (fx && fx.shake && fx.shake.life > 0) {
+      if (!calm && fx && fx.shake && fx.shake.life > 0) {
         fx.shake.life -= dt
         const ratio = clamp(fx.shake.life / fx.shake.maxLife, 0, 1)
         const mag = fx.shake.intensity * ratio
@@ -754,7 +817,7 @@ export default function Canvas({
       }
 
       // Emit boost trail particles (scaled down in lowQuality mode)
-      if (fx) {
+      if (fx && !calm) {
         const spawnChance = lowQuality ? 0.16 : 0.42
         const maxParticles = lowQuality ? 100 : 240
         for (let i = 0; i < state.snakes.length; i++) {
@@ -827,7 +890,8 @@ export default function Canvas({
         ctx.globalAlpha = 1
       }
 
-      const leaderId = state.leaderboard && state.leaderboard[0] ? state.leaderboard[0].id : null
+      const leaderId = state.crown ? state.crown.holder : state.leaderboard && state.leaderboard[0] ? state.leaderboard[0].id : null
+      drawCrown(ctx, state.crown, time)
       for (let i = 0; i < state.snakes.length; i++) {
         const s = state.snakes[i]
         if (s.isPlayer) continue
@@ -836,6 +900,8 @@ export default function Canvas({
       if (localPlayer && localPlayer.alive) {
         drawSnake(ctx, localPlayer, localPlayer.id === leaderId, time, minX, maxX, minY, maxY, lowQuality, emoteBySnake.get(localPlayer.id))
       }
+
+      drawCrownPointer(ctx, state.crown, localPlayer, minX, maxX, minY, maxY)
 
       if (fx && fx.popups.length > 0) {
         ctx.textAlign = 'center'
@@ -863,7 +929,7 @@ export default function Canvas({
       ctx.restore()
 
       // Subtle screen-space wind streaks while boosting
-      if (focusBoosting && !lowQuality) {
+      if (focusBoosting && !lowQuality && !calm) {
         ctx.save()
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
         drawSpeedLines(ctx, width, height, time)
@@ -893,6 +959,9 @@ export default function Canvas({
       canvas.removeEventListener('mousemove', onMouseMove)
       canvas.removeEventListener('mousedown', onMouseDown)
       window.removeEventListener('mouseup', onMouseUp)
+      window.removeEventListener('blur', release)
+      document.removeEventListener('visibilitychange', hidden)
+      release()
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
     }

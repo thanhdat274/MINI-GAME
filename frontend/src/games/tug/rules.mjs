@@ -14,6 +14,29 @@ export const levels = [
   { id: 'hard', name: 'Khó', note: 'Hiếm khi sai', perfect: .82, good: .15 }
 ]
 
+// Giải làng: thắng lần lượt từng đội, thua quá LIVES trận là dừng.
+export const LIVES = 2
+export const foes = [
+  ['Xóm Tre', 'Mới tập kéo', .28, .4], ['Xóm Chợ', 'Khỏe nhưng hay lệch nhịp', .45, .38], ['Đội Bến Thuyền', 'Tay chèo dẻo dai', .6, .28],
+  ['Đội Lò Rèn', 'Lực rất đều', .72, .21], ['Vô địch huyện', 'Gần như không sai', .84, .13]
+].map(([name, note, perfect, good], i) => ({ id: 'cup' + i, name, note, perfect, good }))
+const skill = id => [...levels, ...foes].find(l => l.id === id)
+// Sau một trận: { step, lost }. step bằng số đội là đã vô địch.
+export const cupNext = ({ step, lost }, won) => won ? { step: step + 1, lost } : { step, lost: lost + 1 }
+
+// Nhịp đặc biệt: 'double' bấm hai lần, 'hold' giữ rồi thả. Động tác sau rơi vào HOLD sau nhịp.
+export const HOLD = 240
+export const POWER = 1.5     // Nhịp đặc biệt kéo mạnh hơn cho cả hai bên
+export const CHARGE = 6     // Số lần Chuẩn để đầy thanh Bung sức
+export const BURST = 3       // Bung sức kéo gấp đôi trong bấy nhiêu nhịp
+export function kindAt(game, n) {
+  if (!game.special || n < 5 || n % 4 !== 1) return 'tap'
+  let h = Math.imul(game.special + game.round * 7919 + n * 104729, 2654435761)
+  h ^= h >>> 15
+  return h & 1 ? 'hold' : 'double'
+}
+const settleAt = game => beatTime(game.beat) + (kindAt(game, game.beat) === 'tap' ? SETTLE : HOLD + GOOD)
+
 // Nhịp đầu ở giây thứ 3, sau đó nhanh dần từ 1 giây tới 0,6 giây.
 export const gap = n => Math.max(600, 1000 - 8 * n)
 const times = [3000]
@@ -22,15 +45,16 @@ export const beatTime = n => times[n]
 export const END = times[0] - gap(0) + LIMIT
 
 const round = () => ({
-  status: 'play', beat: 0, rope: 0, streak: [0, 0], cheer: [false, false], winner: null
+  status: 'play', beat: 0, rope: 0, streak: [0, 0], cheer: [false, false], winner: null, half: [null, null], charge: [0, 0], burst: [0, 0]
 })
-export function fresh(mode, level) {
+// special: số bất kỳ khác 0 để có nhịp đặc biệt và Bung sức, 0 là chỉ có nhịp thường.
+export function fresh(mode, level, special = 0) {
   const size = mode === 'bot' ? 3 : 1
   const blank = () => [0, 1].map(() => Array(size).fill(null))
-  return { mode, level, size, round: 1, wins: [0, 0], hits: blank(), last: blank(), ...round() }
+  return { mode, level, special, size, round: 1, wins: [0, 0], hits: blank(), last: blank(), ...round() }
 }
 export function nextRound(game) {
-  const { hits, last } = fresh(game.mode, game.level)
+  const { hits, last } = fresh(game.mode, game.level, game.special)
   return { ...game, ...round(), round: game.round + 1, hits, last }
 }
 
@@ -47,8 +71,30 @@ export function press(game, team, time) {
   const { beat, hits } = game
   const off = time - beatTime(beat)
   if (game.status !== 'play' || hits[team][0] || off < -gap(Math.max(0, beat - 1))) return game
-  const hit = judge(off)
-  return { ...game, hits: hits.map((list, t) => t === team ? [hit, ...list.slice(1)] : list) }
+  const kind = kindAt(game, beat)
+  if (kind === 'tap') return mark(game, team, judge(off))
+  if (game.half[team] === null) {
+    const hit = judge(off)
+    return hit === 'slip' ? mark(game, team, hit) : { ...game, half: game.half.map((v, t) => t === team ? hit : v) }
+  }
+  return kind === 'double' ? finish(game, team, off) : game
+}
+function mark(game, team, hit) {
+  return { ...game, hits: game.hits.map((list, t) => t === team ? [hit, ...list.slice(1)] : list) }
+}
+// Cả hai động tác đều Chuẩn mới được Chuẩn.
+function finish(game, team, off) {
+  const hit = judge(off - HOLD)
+  return mark(game, team, hit === 'perfect' ? game.half[team] : hit)
+}
+// Thả tay ở nhịp giữ.
+export function release(game, team, time) {
+  if (game.status !== 'play' || game.half[team] === null || game.hits[team][0] || kindAt(game, game.beat) !== 'hold') return game
+  return finish(game, team, time - beatTime(game.beat))
+}
+export function burst(game, team) {
+  if (game.status !== 'play' || !game.special || game.charge[team] < CHARGE || game.burst[team]) return game
+  return { ...game, charge: game.charge.map((n, t) => t === team ? 0 : n), burst: game.burst.map((n, t) => t === team ? BURST : n) }
 }
 
 export function roll({ perfect, good }, random) {
@@ -64,17 +110,22 @@ function settle(game, random) {
     return hit === 'perfect' ? n + 1 : hit === 'good' ? n : 0
   })
   const last = game.hits.map((list, t) => list.map((hit, i) => {
-    if (game.mode === 'bot' && (t || i)) return roll(t ? levels.find(l => l.id === game.level) : mate(streak[0]), random)
+    if (game.mode === 'bot' && (t || i)) return roll(t ? skill(game.level) : mate(streak[0]), random)
     return hit || 'miss'
   }))
-  return { ...resolve(game, last), streak }
+  if (!game.special) return { ...resolve(game, last), streak }
+  if (game.mode === 'bot') game = burst(game, 1) // Máy bung sức ngay khi đầy.
+  const power = kindAt(game, game.beat) === 'tap' ? 1 : POWER
+  const next = resolve(game, last, game.burst.map(n => power * (n ? 2 : 1)))
+  return { ...next, streak, half: [null, null], burst: game.burst.map(n => Math.max(0, n - 1)),
+    charge: game.charge.map((n, t) => game.burst[t] ? n : Math.min(CHARGE, n + (last[t][0] === 'perfect' ? 1 : 0))) }
 }
 
 // Kéo khăn theo kết quả một nhịp của mọi người: last[đội][người].
-export function resolve(game, last) {
+export function resolve(game, last, boost = [1, 1]) {
   const cheer = last.map(list => list.length > 1 && list.every(hit => hit === 'perfect'))
   const [red, blue] = last.map((list, t) =>
-    list.reduce((sum, hit) => sum + (force[hit] || 0), 0) / list.length * (cheer[t] ? 1.5 : 1))
+    list.reduce((sum, hit) => sum + (force[hit] || 0), 0) / list.length * (cheer[t] ? 1.5 : 1) * boost[t])
   const rope = Math.max(-EDGE, Math.min(EDGE, Math.round((game.rope + (blue - red) * PULL) * 100) / 100))
   const beat = game.beat + 1
   const next = { ...game, beat, rope, last, cheer, hits: last.map(list => list.map(() => null)) }
@@ -87,6 +138,6 @@ export function resolve(game, last) {
 
 // Chốt mọi nhịp đã qua. Không có gì mới thì trả lại đúng ván cũ.
 export function advance(game, time, random = Math.random) {
-  while (game.status === 'play' && time >= beatTime(game.beat) + SETTLE) game = settle(game, random)
+  while (game.status === 'play' && time >= settleAt(game)) game = settle(game, random)
   return game
 }

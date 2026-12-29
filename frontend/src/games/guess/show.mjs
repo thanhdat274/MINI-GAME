@@ -2,6 +2,15 @@ import { la, choi } from './words.mjs'
 import { judge } from './rules.mjs'
 
 export const fold = s => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d').replace(/\s/g,'')
+const syllables = s => s.toLowerCase().normalize('NFC').split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+// Câu có nhắc tới từ này không, so theo từng tiếng: "chó" không bị coi là có "hồ".
+// Bỏ dấu để lách vẫn bị bắt: từ nhiều tiếng xét từng tiếng, từ một tiếng chỉ xét khi cả câu gõ không dấu.
+export function mentions(text, word) {
+  const said = syllables(text), want = syllables(word)
+  const bare = said.every(t => t === fold(t))
+  const same = (t, w) => t === w || (want.length > 1 || bare) && t === fold(w)
+  return said.some((t, i) => same(t, want.join('')) || want.every((w, k) => said[i + k] !== undefined && same(said[i + k], w)))
+}
 const parse = s => s.trim().split('\n').map(line => line.split('|'))
 export const packs = {
   emoji: parse(`

@@ -1,6 +1,7 @@
 // Đồng bộ ván online. Chủ phòng chạy ván thật; khách gửi phím và đoán trước chuyển động của mình,
 // rồi khớp lại mỗi khi nhận trạng thái thật. Gói nào cũng tự đủ nên mất hay đến trễ đều không sao.
-import { DIRS, createRound, step } from './rules.mjs'
+import { THEMES } from './looks.mjs'
+import { DIRS, ally, createRound, step } from './rules.mjs'
 
 export const DT = 1 / 60
 // Ván chạy 60 nhịp/giây nhưng màn hình có thể 90 hay 120 hình/giây. Nhớ quãng vừa đi trong nhịp cuối
@@ -22,18 +23,18 @@ export const encode = ({ dir, bomb }) => String(FACES.indexOf(dir) + 1 + (bomb ?
 const decode = c => ({ dir: FACES[c % 5 - 1] || null, bomb: c >= 5 })
 
 export const pack = s => ({
-  a: [s.seed, round4(s.time), s.closed, s.over ? 1 : 0, s.winner, s.nextId], g: s.grid.join(''),
+  a: [s.seed, round4(s.time), s.closed, s.over ? 1 : 0, s.winner, s.nextId, s.map, s.teams ? 1 : 0], h: s.warm.map(w => [w.cell, round4(w.left)]), g: s.grid.join(''),
   i: s.items.map(i => [i.cell, i.type]), f: s.fires.map(f => [f.cell, f.owner, round4(f.left)]),
-  b: s.bombs.map(b => [b.id, b.cell, b.owner, b.range, round4(b.fuse), b.slide, round4(b.wait)]),
-  p: s.players.map(p => [round4(p.x), round4(p.y), FACES.indexOf(p.face), +p.moving, +p.alive, round4(p.speed), p.range, p.cap, +p.shield, +p.kick, round4(p.safeUntil), p.kills, p.goal, round4(p.think), p.bot])
+  b: s.bombs.map(b => [b.id, b.cell, b.owner, b.range, round4(b.fuse), b.slide, round4(b.wait), +Boolean(b.pierce)]),
+  p: s.players.map(p => [round4(p.x), round4(p.y), FACES.indexOf(p.face), +p.moving, +p.alive, round4(p.speed), p.range, p.cap, +p.shield, +p.kick, round4(p.safeUntil), p.kills, p.goal, round4(p.think), p.bot, +p.pierce, round4(p.frozen), round4(p.glide), p.ported])
 })
 export const unpack = (d, names) => ({
-  seed: d.a[0], time: d.a[1], closed: d.a[2], over: Boolean(d.a[3]), winner: d.a[4], nextId: d.a[5], grid: Array.from(d.g, Number), loot: {}, events: [],
+  seed: d.a[0], time: d.a[1], closed: d.a[2], over: Boolean(d.a[3]), winner: d.a[4], nextId: d.a[5], map: d.a[6] ?? null, teams: Boolean(d.a[7]), warm: (d.h || []).map(([cell, left]) => ({ cell, left })), grid: Array.from(d.g, Number), loot: {}, events: [],
   items: d.i.map(([cell, type]) => ({ cell, type })), fires: d.f.map(([cell, owner, left]) => ({ cell, owner, left })),
-  bombs: d.b.map(([id, cell, owner, range, fuse, slide, wait]) => ({ id, cell, owner, range, fuse, slide, wait })),
-  players: d.p.map(([x, y, face, moving, alive, speed, range, cap, shield, kick, safeUntil, kills, goal, think, bot], id) => ({
+  bombs: d.b.map(([id, cell, owner, range, fuse, slide, wait, pierce]) => ({ id, cell, owner, range, fuse, slide, wait, pierce: Boolean(pierce) })),
+  players: d.p.map(([x, y, face, moving, alive, speed, range, cap, shield, kick, safeUntil, kills, goal, think, bot, pierce, frozen = 0, glide = 0, ported = -1], id) => ({
     id, name: names[id], x, y, face: FACES[face], moving: Boolean(moving), alive: Boolean(alive), speed, range, cap,
-    shield: Boolean(shield), kick: Boolean(kick), safeUntil, kills, goal, think, bot }))
+    shield: Boolean(shield), kick: Boolean(kick), safeUntil, kills, goal, think, bot, pierce: Boolean(pierce), frozen, glide, ported }))
 })
 
 export function createHost({ roster, settings, match, me, seed = () => Math.floor(Math.random() * 2 ** 32) }) {
@@ -51,7 +52,7 @@ export function createHost({ roster, settings, match, me, seed = () => Math.floo
         g.after += DT
         if (g.after > 1.1 && !g.result) {
           const { winner } = g.s
-          if (winner !== null) g.wins[winner]++
+          if (winner !== null) g.wins = g.wins.map((n, id) => ally(g.s, id, winner) ? n + 1 : n)
           g.result = { winner, final: winner !== null && g.wins[winner] >= settings.wins }
         }
         if (g.after > 1.1 + PAUSE) { if (g.result.final) g.finished = true; else next() }
@@ -105,7 +106,7 @@ export function createHost({ roster, settings, match, me, seed = () => Math.floo
     return out
   }
   function next() {
-    Object.assign(g, { s: createRound(roster.map(p => ({ name: p.name, bot: p.pid ? null : settings.level })), seed()), round: g.round + 1, count: 3, after: 0, result: null })
+    Object.assign(g, { s: createRound(roster.map(p => ({ name: p.name, bot: p.pid ? null : settings.level })), seed(), { map: THEMES[settings.theme]?.map, teams: settings.teams }), round: g.round + 1, count: 3, after: 0, result: null })
     for (const seat of seats.values()) Object.assign(seat, { queue: [], last: 0, credit: 30, low: 0, floor: Infinity, extra: 0 })
   }
   next()

@@ -5,6 +5,7 @@ import SoundButton from '../../SoundButton'
 import './online.css'
 import Ranking from './Ranking'
 import {Entry,Lobby} from './Lobby'
+import { later } from '../../later'
 import './room-theme.css'
 
 const seatKey = player=>JSON.stringify(['chain-room',player.type,player.name])
@@ -50,6 +51,7 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
   const active=game?.winner===null
   const race=game?.mode==='race'
   const team=game?.mode==='team'
+  const coop=game?.mode==='coop'
   const watching=room?.seat===-1
   const answer=race && game.answers.find(a=>a.seat===room.seat)
   const alive=!watching && !!game?.players[room.seat]?.lives
@@ -119,10 +121,10 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
           setOffline(true)
         }
       }
-      if (running) timer=setTimeout(poll,550)
+      if (running) timer=later(poll,550)
     }
     poll()
-    return ()=>{running=false;clearTimeout(timer)}
+    return ()=>{running=false;timer?.()}
   },[auth])
 
   useEffect(()=>{
@@ -179,13 +181,9 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
       <div className="chain-head-actions">
         <SoundButton sound={sound}/>
         {auth ? <button type="button" disabled={busy} onClick={()=>{if (!active || watching || window.confirm('Rời phòng sẽ bỏ cuộc trong ván này.')) act('leave')}}>{watching?'Thôi xem':'Rời phòng'}</button> :
-          <button type="button" disabled={busy} onClick={exit}>← Chơi trên máy</button>}
+          <button type="button" disabled={busy} className="mode-switch" onClick={exit}>⚙ Đổi chế độ</button>}
       </div>
     </div>
-    {!auth && !active && <div className="chain-modes" role="group" aria-label="Chế độ chơi">
-      <button type="button" aria-pressed={false} disabled={busy} onClick={exit}>Đấu máy / Cùng máy</button>
-      <button type="button" aria-pressed={true}>Phòng online</button>
-    </div>}
     {!active ? <div className="online-scroll">
       {notice && <p role="alert">{notice}</p>}
       {!room ? auth ? <div className="chain-card"><p>Đang kết nối lại…</p>
@@ -194,7 +192,7 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
         !game ? <Lobby room={room} act={act} busy={busy || offline} guest={player.type==='guest'}/> :
         <div className="chain-card chain-finish">
           <small>★ KẾT QUẢ · {vi?'TIẾNG VIỆT':'ENGLISH'}</small>
-          <h2>{team?(game.winner%2?'🔵 Đội Xanh':'🔴 Đội Đỏ'):labels[game.winner].label} thắng!</h2>
+          <h2>{coop?(game.winner==='coop'?`🎉 Cả nhóm thắng (${game.coopWords}/${game.coopGoal} từ)!`:`💔 Hết tim chung (${game.coopWords}/${game.coopGoal} từ)`):(team?(game.winner%2?'🔵 Đội Xanh':'🔴 Đội Đỏ'):labels[game.winner].label)+' thắng!'}</h2>
           <p>{room.ranked?'Đã lưu kết quả của người chơi.':'Ván giao hữu · Cần hồ sơ khác nhau để tính hạng.'}</p>
           {standings(game,labels).map((p,place)=><div className="end-row" key={p.i} style={tint(p.i)}>
             <Avatar seat={p.i}/><strong>{race?(['🥇','🥈','🥉'][place] || place+1+'.')+' ':team?p.i%2?'🔵 ':'🔴 ':''}{p.label}{p.bot?' · Máy':''}</strong><b>{p.score} từ · {p.points ?? p.score}đ</b>
@@ -205,6 +203,7 @@ export default function Online({player,sound,lexicon,exit,initialCount,initialLi
         </div>}
     </div> : <section className="chain-panel" aria-label="Phòng nối từ online">
       {race && <div className="race-round">⚡ Vòng {game.round}/{game.rounds} · Ai nhanh hơn được nhiều điểm hơn</div>}
+      {coop && <div className="race-round">🤝 Hợp tác: {game.coopWords}/{game.coopGoal} từ · {'♥'.repeat(game.coopLives)}{'♡'.repeat(Math.max(0,(game.coopMaxLives ?? 3)-game.coopLives))}</div>}
       <div className="word-seats" style={{'--count':labels.length}}>
         {labels.map((p,i)=><div key={i} style={tint(i)} className={'word-seat'+(!p.lives?' out':'')+((race?game.answers.some(a=>a.seat===i):game.turn===i)?' playing':'')}>
           <Avatar seat={i}/><div><strong>{team && (i%2?'🔵 ':'🔴 ')}{p.label}{p.streak>=2 && <span className="streak-pill">🔥x{p.streak}</span>}</strong>

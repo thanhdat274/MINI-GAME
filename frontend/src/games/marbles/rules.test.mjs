@@ -53,3 +53,19 @@ test('máy tính được cú bắn hợp lệ và ăn được bi ở mức kh�
   assert.ok(res)
   assert.ok(res.eaten >= 1, 'Bot mức khó phải tìm ra cú bắn ăn được bi trên bàn mở màn')
 })
+
+test('mọi màn và màn mỗi ngày: bi nằm trong vòng, không chồng nhau, không đè gạch', async () => {
+  const { LEVELS, dailyLevel } = await import('./levels.mjs')
+  const days = Array.from({ length: 90 }, (_, i) => dailyLevel(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)))
+  assert.equal(LEVELS.length, 35)
+  assert.deepEqual(dailyLevel('2027-01-05'), dailyLevel('2027-01-05'))
+  assert.notDeepEqual(days[0].targets, days[1].targets)
+  for (const lv of [...LEVELS, ...days]) {
+    assert.ok(lv.targets.length >= 3 && lv.par > 0 && lv.maxShots > lv.par, String(lv.id))
+    lv.targets.forEach((t, i) => {
+      assert.ok(Math.hypot(t.x - 400, t.y - 300) < 155, `màn ${lv.id} viên ${i} ngoài vòng`)
+      for (const u of lv.targets.slice(i + 1)) assert.ok(Math.hypot(t.x - u.x, t.y - u.y) >= 27.9, `màn ${lv.id} chồng bi`)
+      for (const o of lv.obstacles || []) assert.ok(t.x < o.x - 13 || t.x > o.x + o.w + 13 || t.y < o.y - 13 || t.y > o.y + o.h + 13, `màn ${lv.id} bi đè gạch`)
+    })
+  }
+})

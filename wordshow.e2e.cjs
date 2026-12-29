@@ -204,8 +204,9 @@ async function online(page){
     await fit(a)
   }
   async function leave(){
+    // Có người rời là nút Phục thù của người khác biến mất, nên chờ tất cả thấy nút rồi mới rời.
+    await Promise.all(group.map(p=>see(p,'Phục thù')))
     await Promise.all(group.map(async p=>{
-      await see(p,'Phục thù')
       await click(p,'Rời phòng')
       await see(p,'Vào phòng')
     }))
@@ -276,7 +277,11 @@ async function online(page){
       }else{
         await answer(artist,room().list[0][1])
         await see(artist,'Mô tả có từ cấm')
-        const clue='rất quen thuộc '+room().round
+        // “thuộc” chứa “ổ” sau khi bỏ dấu. Chọn gợi ý hợp lệ cho từng bộ từ cấm.
+        const {fold}=require('./frontend/src/games/guess/show.mjs')
+        const hint=['rất quen thuộc','rất dễ nhận ra','hãy nghĩ kỹ'].find(s=>room().list[0].every(w=>!fold(s).includes(fold(w))))
+        assert.ok(hint)
+        const clue=hint+' '+room().round
         await answer(artist,clue)
         await see(guesser,clue)
         await guesser.getByPlaceholder('Nhập đáp án').waitFor()
@@ -319,6 +324,6 @@ async function online(page){
     }))
   }
   await leave()
-  assert.equal(room().note,'100% ăn ý')
+  assert.match(room().note,/^100% ăn ý · .*đã rời phòng/) // Người rời được báo cho người ở lại.
   console.log('PASS duel, pair')
 }

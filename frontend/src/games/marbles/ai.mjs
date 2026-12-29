@@ -18,7 +18,8 @@ function candidatePositions(game) {
   return spots
 }
 
-export function chooseShot(game, level = 'medium', rng = Math.random) {
+// Thử lần lượt từng cú bắn. Dừng được giữa chừng để máy nghĩ mà không làm đứng màn hình.
+function* search(game, level, rng) {
   const alive = game.targets.filter(t => !t.out)
   if (!alive.length) return null
 
@@ -57,6 +58,7 @@ export function chooseShot(game, level = 'medium', rng = Math.random) {
           for (const power of powers) {
             const shot = { x: pos.x, y: pos.y, angle: a0 + off, power }
             const res = simulateShot(game, shot)
+            yield
             if (!res) continue
 
             // Chấm điểm kết quả mô phỏng
@@ -98,4 +100,26 @@ export function chooseShot(game, level = 'medium', rng = Math.random) {
     angle: best.angle + (rng() * 2 - 1) * j.angle,
     power: Math.min(1, Math.max(0.18, best.power + (rng() * 2 - 1) * j.power))
   }
+}
+
+export function chooseShot(game, level = 'medium', rng = Math.random) {
+  const steps = search(game, level, rng)
+  let step
+  do step = steps.next(); while (!step.done)
+  return step.value
+}
+
+// Nghĩ từng đoạn ngắn xen giữa các khung hình rồi gọi done(shot). Trả về hàm huỷ.
+export function thinkShot(game, level, done, slice = 7) {
+  const steps = search(game, level, Math.random)
+  let timer
+  function run() {
+    const until = performance.now() + slice
+    let step
+    do step = steps.next(); while (!step.done && performance.now() < until)
+    if (step.done) done(step.value)
+    else timer = setTimeout(run, 0)
+  }
+  run()
+  return () => clearTimeout(timer)
 }

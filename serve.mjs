@@ -9,7 +9,7 @@ import gate from './backend/gate.js'
 const root = new URL('./frontend/dist/', import.meta.url)
 if (!existsSync(new URL('index.html', root))) throw new Error('Chưa có frontend/dist. Hãy chạy: npm --prefix frontend run build')
 const types = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain; charset=utf-8',
+  '.webmanifest':'application/manifest+json', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.wav': 'audio/wav'
 }
 const files = new Map()
@@ -20,6 +20,7 @@ function add(url, name, cache) {
   files.set(url, { type, cache, body, zip: /^(text|application)|svg/.test(type) ? gzipSync(body) : null })
 }
 add('/', 'index.html', 'no-cache')
+for(const file of ['manifest.webmanifest','sw.js','icon-192.png','icon-512.png']) add('/'+file,file,'no-cache')
 // Tên tệp có mã băm nên trình duyệt giữ mãi được.
 for (const name of readdirSync(new URL('assets/', root))) add('/assets/' + name, 'assets/' + name, 'public, max-age=31536000, immutable')
 

@@ -15,7 +15,8 @@ function clean(input, old) {
   const pick = (value, list, fallback) => list.includes(value) ? value : fallback
   return {
     theme: pick(s.theme, THEMES, old.theme), level: pick(s.level, LEVELS, old.level),
-    wins: pick(s.wins, [1, 2, 3], old.wins), bots: pick(s.bots, [0, 1, 2, 3], old.bots)
+    wins: pick(s.wins, [1, 2, 3], old.wins), bots: pick(s.bots, [0, 1, 2, 3], old.bots),
+    teams: pick(s.teams, [true, false], old.teams || false)
   }
 }
 
@@ -29,6 +30,7 @@ module.exports = function bomb(db, clock = Date.now) {
   const look = db.prepare(`SELECT 'room' AS kind,NULL AS src,NULL AS dst,state AS data,updated AS at FROM bomb_rooms WHERE code=?1 AND updated>?2
     UNION ALL SELECT 'seen',pid,NULL,conn,seen FROM bomb_seen WHERE code=?1
     UNION ALL SELECT kind,src,dst,data,at FROM bomb_mail WHERE code=?1 AND at>?3`)
+  const result = require('../../site/results').recorder(db)
   const store = db.prepare('INSERT OR REPLACE INTO bomb_rooms VALUES(?,?,?)')
   const touch = db.prepare('UPDATE bomb_rooms SET updated=? WHERE code=?')
   const seen = db.prepare('INSERT OR REPLACE INTO bomb_seen VALUES(?,?,?,?)')
@@ -102,6 +104,19 @@ module.exports = function bomb(db, clock = Date.now) {
     if (!slot) return fail('Bạn không còn trong phòng này.', 403)
 
     if (action === 'leave') {
+      // Bỏ trận đang đấu với người khác thì tính thua, để thoát phòng không né được trận sắp thua.
+      const playing = room.phase === 'play' && room.roster.some(p => p.pid === slot.pid)
+      const rivals = playing ? room.slots.filter(p => p !== slot && room.roster.some(r => r.pid === p.pid)) : []
+      if (rivals.length && now - (room.started ?? now) > 5000) {
+        const game = randomUUID()
+        result('bomb', game, slot, -1, true, now)
+        // Đấu tay đôi, không có máy: người ở lại thắng luôn.
+        if (room.roster.length === 2) {
+          result('bomb', game, rivals[0], 1, true, now)
+          const hero = room.roster.findIndex(p => p.pid === rivals[0].pid)
+          stop(room, { name: rivals[0].name, hero, left: slot.name })
+        }
+      }
       room.slots = room.slots.filter(p => p !== slot)
       if (!room.slots.length) { wipe(code); return [{}] }
       if (room.host === slot.pid) {
@@ -114,6 +129,11 @@ module.exports = function bomb(db, clock = Date.now) {
       if (action === 'finish') {
         if (room.phase !== 'play' || body.match !== room.match) return [view(room, slot, on, now)]
         const won = Number.isInteger(body.winner) ? room.roster[body.winner] : null
+        const game = randomUUID()
+        for (const player of room.slots) {
+          if (won && room.roster.some(p => p.pid === player.pid))
+            result('bomb', game, player, (room.settings.teams && room.roster.length === 4 ? room.roster[body.winner ^ 1].pid === player.pid : false) || won.pid === player.pid ? 1 : -1, room.roster.filter(p => p.pid).length > 1, now)
+        }
         stop(room, won ? { name: won.name, hero: body.winner } : null)
       } else if (room.phase !== 'lobby') return fail('Trận đang diễn ra.')
       else if (action === 'settings') {
@@ -126,7 +146,7 @@ module.exports = function bomb(db, clock = Date.now) {
         const roster = room.slots.map(p => ({ pid: p.pid, name: p.name }))
         for (let n = 0; n < room.settings.bots && roster.length < SEATS; n++) roster.push({ pid: null, name: 'Máy ' + HEROES[roster.length] })
         if (roster.length < 2) return fail('Cần thêm bạn bè hoặc máy để bắt đầu.')
-        Object.assign(room, { phase: 'play', match: room.match + 1, roster, last: null })
+        Object.assign(room, { phase: 'play', match: room.match + 1, roster, last: null, started: now })
       }
     } else if (!['create', 'join'].includes(action)) return fail('Yêu cầu không hợp lệ.', 400)
     room.version++

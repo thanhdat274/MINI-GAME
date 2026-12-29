@@ -62,6 +62,26 @@ Phương tiện hai bánh, không cần xăng / 🚗 xe|🦶 đạp
 Giữ cho đồ ăn tươi lâu / 🗄️ tủ|🥶 lạnh
 Thức uống giải khát có vị chua / 💧 nước|🍋 chanh
 Thú biển to, hay nằm phơi nắng trên đá / 🦁 sư tử|🌊 biển
+Phòng để nấu ăn / 🏠 nhà|🍳 bếp
+Tấm chắn trong suốt, nhìn xuyên ra ngoài được / 🚪 cửa|🪟 kính
+Thức uống vỉa hè mát lạnh, rất rẻ / 🍵 trà|🪨 đá
+Cả tổ chỉ có một con, chuyên đẻ trứng / 🐝 ong|👑 chúa
+Ở Đà Nẵng, được đôi bàn tay khổng lồ nâng lên / 🌉 cầu|🥇 vàng
+Mặc vào mùa đông, mềm và rất ấm / 👕 áo|🪶 lông
+Mọc buổi sáng, lặn buổi chiều / 😀 mặt|🌤️ trời
+Chở khách trong thành phố, chạy trên ray, không xả khói / 🚢 tàu|⚡ điện
+Cắm sạc là chạy, không cần xăng / 🚗 xe|⚡ điện
+Phương tiện phổ biến nhất trên đường phố Việt Nam / 🚗 xe|💻 máy
+Lọ Lem ngồi trên đó để đi dự tiệc / 🚗 xe|🐴 ngựa
+Thức uống có ga, nhiều đường / 💧 nước|🍬 ngọt
+Bật bình lên rồi chờ một lúc mới có để tắm / 💧 nước|🥵 nóng
+Hay đem luộc hoặc muối, to hơn của gà / 🥚 trứng|🦆 vịt
+Món cắm nến trong tiệc sinh nhật / 🍰 bánh|🍦 kem
+Đặc sản chiên giòn bên Hồ Tây / 🍰 bánh|🦐 tôm
+Món loãng, nóng, hay nấu cho người ốm / 🥣 cháo|🐔 gà
+Thời tiết xấu đến mức học sinh được nghỉ học / 🌧️ mưa|🌪️ bão
+Nằm giữa lá cờ Việt Nam / ⭐ sao|🥇 vàng
+Món ăn nhanh vỏ giòn rụm / 🐔 gà|🍳 rán
 `
 const medium = `
 Nhiều vệt sáng rơi cùng lúc trên trời đêm / 🌧️ mưa|⭐ sao|🧊 băng
@@ -124,6 +144,26 @@ Doraemon là nhân vật như thế nào / 🐱 mèo|💻 máy
 Cuộc thi nấu ăn trên truyền hình / 👑 vua|🗣️ đầu|🍳 bếp
 Râu trắng, áo đỏ, chuyên tặng quà / 👴 ông già|🎄 noel
 Ngày mọi người được phép nói dối cho vui / 🐟 cá|📅 tháng|4️⃣ tư
+Mọc muộn nhất và hay gây đau / 🦷 răng|🎓 khôn
+Xắn lên khi chuẩn bị rửa bát / ✋ tay|👕 áo
+Vèo một cái đã tới nơi / 🏃 nhanh|≈ như|💨 gió
+Làm việc nặng cả ngày không biết mệt / 💪 khỏe|≈ như|🐃 trâu
+Thái độ hoặc bàn tay không chút hơi ấm / 🥶 lạnh|≈ như|🧊 băng
+Khung cảnh tuyệt vời, tưởng không có thật / 💃 đẹp|≈ như|💭 mơ
+Gõ vào thì đau cả tay / 💪 cứng|≈ như|🪨 đá
+Chỉ nhấm nháp vài miếng đã no / 😋 ăn|≈ như|🐱 mèo
+Khen người có tấm lòng nhân hậu / 🍎 trái|❤️ tim|🥇 vàng
+Gấp từ trang vở rồi phóng đi / 💻 máy|🕊️ bay|📄 giấy
+Giải thưởng cho cầu thủ hay nhất năm / 🍎 quả|⚽ bóng|🥇 vàng
+Trẻ con gọi vật sáng nhất ban ngày như thế / 👴 ông|😀 mặt|🌤️ trời
+Nơi trồng rau giữ ấm quanh năm, vách trong suốt / 🏠 nhà|🪟 kính
+Nghề thiết kế các tòa nhà / 🐜 kiến|🎋 trúc
+Cặp tượng hay canh trước cổng / 🦁 sư tử|🪨 đá
+Thức uống pha ra có màu đỏ sẫm / 🩷 hồng|🍵 trà
+Đặc sản ngọt, phải trèo cây tìm tổ mới có / 🍯 mật|🐝 ong|🌳 rừng
+Đêm rằm ra sân là thấy / 🌙 trăng|⭕ tròn
+Hải sản chỉ phơi đúng một ngày, nướng lên rất thơm / 🦑 mực|1️⃣ một|☀️ nắng
+Thứ được chấm trong cuộc thi hoa hậu / 🎨 sắc|💃 đẹp
 `
 const hard = `
 Hiểu biết hạn hẹp mà tưởng mình tài giỏi / 🐸 ếch|🪑 ngồi|⬇️ đáy|🕳️ giếng
@@ -186,6 +226,26 @@ Vô ơn với người từng giúp mình / 😋 ăn|🥣 cháo|⚽ đá|🍚 b�
 Chúc người đi xa mạnh khỏe, vượt gian khó / 🦶 chân|💪 cứng|🪨 đá|🧸 mềm
 Lớp trước lui về, lớp trẻ nối tiếp / 🎋 tre|👴 già|🎍 măng|🌱 mọc
 Đã ký tên thì phải chịu trách nhiệm / 🖊️ bút|⬇️ sa|🐔 gà|💀 chết
+Đã mạnh lại còn được tiếp sức / 🐯 hổ|🌱 mọc|➕ thêm|🪽 cánh
+Phát biểu oang oang, không giữ ý / 😋 ăn|… to|💬 nói|… lớn
+Bỗng dưng có được, chẳng tốn công / ⬆️ trên|🌤️ trời|… rơi|⬇️ xuống
+Đoàn kết thì làm được việc lớn / 3️⃣ ba|🌳 cây|🤝 chụm|… lại|➡️ nên|… hòn|⛰️ núi|⬆️ cao
+Chỉ bọn côn đồ hung ác / 🗣️ đầu|🐃 trâu|😀 mặt|🐴 ngựa
+Trông còn rất non nớt, trẻ con / 😀 mặt|… búng|➡️ ra|🥛 sữa
+Đến sau thì chỉ còn phần kém hơn / 🐃 trâu|🚶 chậm|… uống|💧 nước|… đục
+Mua bán sòng phẳng, trả ngay tại chỗ / 💵 tiền|🤝 trao|🥣 cháo|… múc
+Cứ đẻ rồi sẽ có cách nuôi / 🌤️ trời|👶 sinh|🐘 voi|👶 sinh|🌿 cỏ
+Tình thế nguy cấp, phải làm thật gấp / 💧 nước|🥵 sôi|🔥 lửa|🤕 bỏng / dầu sôi lửa bỏng
+Ra ngoài nhiều thì mở mang hiểu biết / 🚶 đi|1️⃣ một|☀️ ngày|… đàng|📚 học|1️⃣ một|🧺 sàng|🎓 khôn
+Dạy phải ý tứ khi vào mâm cơm / 😋 ăn|👀 trông|🍲 nồi|🪑 ngồi|👀 trông|➡️ hướng
+Được hưởng thành quả thì biết ơn lớp người đi trước / … uống|💧 nước|🤔 nhớ|🏞️ nguồn
+Người đủ đầy giúp đỡ người khó khăn / 🌿 lá|💪 lành|🤲 đùm|🌿 lá|✂️ rách
+Nhường nhịn, không chấp nhặt chuyện nhỏ / 9️⃣ chín|🗑️ bỏ|🔨 làm|🔟 mười
+Buôn bán lãi rất to / 1️⃣ một|💵 vốn|4️⃣ bốn|💰 lời
+Khởi nghiệp mà không có đồng nào / 2️⃣ hai|… bàn|✋ tay|⚪ trắng
+Khó khăn mới biết ai bản lĩnh / 🔥 lửa|🔍 thử|🥇 vàng|😭 gian nan|🔍 thử|💪 sức
+Phát biểu phải kèm bằng cớ rõ ràng / 💬 nói|🤲 có|📚 sách|🗣️ mách|🤲 có|📄 chứng
+Theo đuổi điều hão huyền, chẳng bao giờ được / 🔍 mò|🌙 trăng|⬇️ đáy|💧 nước
 `
 
 // Cảnh vẽ thay cho hàng hình rời. Khung 320 × 180, mỗi hình: [ký hiệu, x, y, cỡ, xoay].

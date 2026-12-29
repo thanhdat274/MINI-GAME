@@ -118,3 +118,16 @@ test('chạy được trên Turso, mỗi lần tải sảnh chỉ một câu SQL
   assert.deepEqual(names(call('lounge', 'search', 'Bo', { text: 'an' })), ['An'])
   assert.equal(call('caro', 'quick', 'Bo').code, code)
 })
+
+test('Ghép theo RP bỏ qua phòng riêng, phòng của mình và giới hạn chênh lệch',()=>{
+  const {call,caro}=setup()
+  const room=call('caro','quick','An')
+  const match=(name,strict)=>call('lounge','match',name,{game:'caro',strict})
+  assert.equal(match('An',false).code,undefined)
+  assert.equal(match('Bo',true).code,room.code)
+  for(let i=0;i<4;i++) caro('rp'+i,'An')
+  assert.equal(match('Bo',true).code,undefined)
+  assert.equal(match('Bo',false).gap,100)
+  for(let i=0;i<3;i++) caro('bo'+i,'Bo')
+  assert.equal(match('Bo',true).gap,25)
+})

@@ -32,8 +32,9 @@ nav{height:78px}
 #logo{font-size:clamp(18px,4vw,29px);letter-spacing:-1px;font-weight:1000;white-space:nowrap}
 img{vertical-align:middle}
 span{color:var(--brand)}
-button,input{font:inherit;color:inherit;border:2px solid var(--border);border-radius:14px;background:var(--surface);padding:12px;font-weight:bold;min-width:0}
-button{cursor:pointer;box-shadow:0 3px var(--shadow)}
+button,input{font:inherit;color:var(--ink);border:2px solid var(--border);border-radius:14px;background:var(--surface);padding:12px;font-weight:bold;min-width:0}
+/* manipulation: bấm nhanh hai lần trên điện thoại không bị phóng to trang */
+button{cursor:pointer;touch-action:manipulation;box-shadow:0 3px var(--shadow)}
 button:enabled:hover{transform:translateY(-2px)}
 button:enabled:active{transform:translateY(2px)}
 .nav-actions{display:flex;align-items:center;gap:8px;min-width:0;max-width:58%}
@@ -96,7 +97,7 @@ p,.row{margin:10px 0}
 .entry-info h1{margin:8px 0;font-size:clamp(30px,4vw,44px)}
 .entry-info p{line-height:1.5;margin:0 0 20px}
 .entry-info .primary{width:100%;min-height:52px}
-.ship .ship-bots button[aria-pressed=true]{background:#ffda50;color:#201d35;box-shadow:inset 0 0 0 2px #201d35}
+.ship .ship-bots button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);box-shadow:inset 0 0 0 2px var(--accent-ink)}
 .ship .ship-bots>.main{margin-top:10px}
 @media(max-width:620px){.game-entry{grid-template-columns:1fr;max-width:420px;margin:12px auto;text-align:center}.entry-cover{width:min(100%,290px);margin:auto}}
 .game-entry.with-choices{align-items:start;max-width:920px;grid-template-columns:1fr 1.4fr}
@@ -114,3 +115,25 @@ p,.row{margin:10px 0}
 .mode-switch{min-height:44px;margin:0 0 14px;padding:8px 14px;font-size:14px}
 @media(max-width:620px){.game-entry.with-choices{grid-template-columns:1fr;padding:14px;gap:12px}.with-choices .entry-cover{width:150px}}
 .game-entry .primary:enabled:hover{transform:none;filter:brightness(1.04)}
+#account{max-height:92dvh;overflow-y:auto}
+#account .quality-setting{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0;font-weight:600}
+#account .quality-setting select{flex:1;min-height:44px}
+#account .quality-setting small{width:100%;font-weight:400}
+#account details summary{cursor:pointer;padding:12px 0}
+#account details form{display:grid;gap:12px}
+.special-event{margin:18px 0;background:var(--surface-soft)}
+.cv-light .gameCard,.cv-light .entry-cover,.cv-light .launchpad{animation:none;transition:none;filter:none}
+@media(max-width:400px){
+.game-entry .entry-choices>div{grid-template-columns:repeat(min(3,var(--columns)),minmax(0,1fr))}
+.game-entry .entry-info p{margin-bottom:12px}
+.game-entry .entry-choices button{min-height:46px;overflow-wrap:anywhere}
+.game-entry .entry-info .primary{min-height:48px}
+}
+@media(max-height:460px) and (orientation:landscape){
+.game-entry{grid-template-columns:minmax(0,.75fr) minmax(0,1.35fr);align-items:start;gap:14px;margin:8px auto;padding:12px}
+.entry-info h1{font-size:26px}
+.entry-info p{font-size:14px;margin-bottom:10px}
+}
+@media(max-width:400px){
+  .game-entry .entry-choices>div:has(>button:nth-child(4)):not(:has(>button:nth-child(6))){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
