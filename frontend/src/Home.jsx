@@ -290,22 +290,122 @@ function BombCover() {
 }
 
 function ChickenCover() {
-  const bird=(x,y,tip,size=1)=><g key={x} transform={`translate(${x} ${y}) scale(${size})`}>
-    <path d="M-15 0Q-28-18-38-10-32 0-34 8-26 12-15 10zM15 0Q28-18 38-10 32 0 34 8 26 12 15 10z" fill="#fff"/>
-    {tip && <path d="M-29-13Q-34-15-38-10-32 0-34 8-28 0-29-13zM29-13Q34-15 38-10 32 0 34 8 28 0 29-13z" fill={tip}/>}
-    <path d="M-8-19q-5-10 3-8 5-9 10 0 8-2 3 8z" fill="#f0364b"/>
-    <path d="M-19 2c0-14 8-22 19-22s19 8 19 22-8 18-19 18-19-4-19-18z" fill="#fff"/>
-    <path d="M-6 1H6L0 10z" fill="#ffb020"/><circle cx="-7" cy="-6" r="2.5" fill="#201d35" stroke="none"/><circle cx="7" cy="-6" r="2.5" fill="#201d35" stroke="none"/>
+  const bird = (x, y, tip, size = 1, key) => <g key={key} transform={`translate(${x} ${y}) scale(${size})`}>
+    <path d="M-13 1C-24 -12 -36 -11 -39 -3C-35 2 -36 6 -30 9C-23 11 -16 9 -12 7Z" fill="url(#ck-wing)" stroke="#232b4f" strokeWidth="1.2"/>
+    <path d="M13 1C24 -12 36 -11 39 -3C35 2 36 6 30 9C23 11 16 9 12 7Z" fill="url(#ck-wing)" stroke="#232b4f" strokeWidth="1.2"/>
+    {tip && <>
+      <path d="M-28 -8C-34 -10 -38 -7 -39 -3C-35 2 -36 6 -30 9C-28 3 -28 -3 -28 -8Z" fill={tip}/>
+      <path d="M28 -8C34 -10 38 -7 39 -3C35 2 36 6 30 9C28 3 28 -3 28 -8Z" fill={tip}/>
+    </>}
+    <path d="M-8 -18C-12 -25 -8 -30 -3 -25C-2 -32 4 -32 5 -25C10 -30 14 -25 9 -18Z" fill="url(#ck-comb)" stroke="#6e071a" strokeWidth="1"/>
+    <ellipse cx="0" cy="4" rx="17" ry="16" fill="url(#ck-body)" stroke="#232b4f" strokeWidth="1.3"/>
+    {tip && <path d="M-15 6Q0 15 15 6L13 14Q0 22 -13 14Z" fill={tip} stroke="#1a2244" strokeWidth="1"/>}
+    <ellipse cx="0" cy="-7" rx="12" ry="11.5" fill="url(#ck-body)" stroke="#232b4f" strokeWidth="1.2"/>
+    <circle cx="-4.8" cy="-8.5" r="3.6" fill="#fff" stroke="#232b4f" strokeWidth="1"/>
+    <circle cx="4.8" cy="-8.5" r="3.6" fill="#fff" stroke="#232b4f" strokeWidth="1"/>
+    <circle cx="-4" cy="-8" r="1.8" fill="#131936"/>
+    <circle cx="4" cy="-8" r="1.8" fill="#131936"/>
+    <circle cx="-4.7" cy="-9" r=".8" fill="#fff"/>
+    <circle cx="3.3" cy="-9" r=".8" fill="#fff"/>
+    <path d="M-9 -12.5L-1.5 -10M9 -12.5L1.5 -10" stroke="#232b4f" strokeWidth="2.1" strokeLinecap="round"/>
+    <path d="M-6 -2Q0 -5.5 6 -2L0 6.5Z" fill="url(#ck-beak)" stroke="#853800" strokeWidth="1"/>
   </g>
-  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#12163f'}}>
-    <circle cx="216" cy="118" r="60" fill="#8a4fd0" opacity=".3"/><circle cx="40" cy="40" r="56" fill="#3f6fe0" opacity=".25"/>
-    <g fill="#fff"><circle cx="22" cy="20" r="2"/><circle cx="92" cy="12" r="1.5"/><circle cx="246" cy="78" r="2"/><circle cx="14" cy="92" r="1.5"/><circle cx="84" cy="96" r="2"/><circle cx="186" cy="142" r="1.5"/><circle cx="60" cy="140" r="1.5"/></g>
-    <g stroke="#201d35" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="214" cy="112" r="20" fill="#f7cf8d"/><path d="M184 122q-10 10 8 6 34-8 52-28 6-10-9-4" fill="none" stroke="#e8cda3" strokeWidth="6"/>
-      {bird(54,42)}{bird(130,36,'#3f9bff',1.1)}{bird(206,42,'#ff5464')}
-      <ellipse cx="54" cy="84" rx="6" ry="8" fill="#fff"/><ellipse cx="178" cy="78" rx="6" ry="8" fill="#fff"/>
-      <path d="M130 92V72M112 104V90M148 104V90" stroke="#4fe6ff" strokeWidth="5"/>
-      <path d="M124 122L98 142V150L122 146zM136 122L162 142V150L138 146z" fill="#3f9bff"/><path d="M130 98q13 16 11 50h-22q-2-34 11-50z" fill="#fff"/><ellipse cx="130" cy="126" rx="5" ry="8" fill="#7fdcff"/>
+  return <svg viewBox="0 0 260 156" aria-hidden="true" style={{backgroundColor:'#05091f'}}>
+    <defs>
+      <linearGradient id="ck-bg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#04081c"/>
+        <stop offset="55%" stopColor="#0f1745"/>
+        <stop offset="100%" stopColor="#1b1448"/>
+      </linearGradient>
+      <radialGradient id="ck-neb1" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="#3d6bff" stopOpacity=".5"/>
+        <stop offset="100%" stopColor="#3d6bff" stopOpacity="0"/>
+      </radialGradient>
+      <radialGradient id="ck-neb2" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="#c44dff" stopOpacity=".45"/>
+        <stop offset="100%" stopColor="#c44dff" stopOpacity="0"/>
+      </radialGradient>
+      <radialGradient id="ck-planet" cx="35%" cy="32%" r="68%">
+        <stop offset="0%" stopColor="#ffe5ad"/>
+        <stop offset="55%" stopColor="#cf824f"/>
+        <stop offset="100%" stopColor="#3b1929"/>
+      </radialGradient>
+      <radialGradient id="ck-body" cx="35%" cy="28%" r="72%">
+        <stop offset="0%" stopColor="#ffffff"/>
+        <stop offset="60%" stopColor="#ecf2ff"/>
+        <stop offset="100%" stopColor="#9aa8cc"/>
+      </radialGradient>
+      <linearGradient id="ck-wing" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#ffffff"/>
+        <stop offset="100%" stopColor="#b2c0de"/>
+      </linearGradient>
+      <radialGradient id="ck-comb" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stopColor="#ff8599"/>
+        <stop offset="50%" stopColor="#eb1e40"/>
+        <stop offset="100%" stopColor="#85071c"/>
+      </radialGradient>
+      <linearGradient id="ck-beak" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#ffe873"/>
+        <stop offset="100%" stopColor="#e67300"/>
+      </linearGradient>
+      <linearGradient id="ck-hull" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stopColor="#8a99bf"/>
+        <stop offset="45%" stopColor="#ffffff"/>
+        <stop offset="100%" stopColor="#65749c"/>
+      </linearGradient>
+      <linearGradient id="ck-shipwing" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#72d4ff"/>
+        <stop offset="50%" stopColor="#1e78f5"/>
+        <stop offset="100%" stopColor="#0d3c94"/>
+      </linearGradient>
+      <radialGradient id="ck-glass" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stopColor="#d9fbff"/>
+        <stop offset="55%" stopColor="#2eb8ff"/>
+        <stop offset="100%" stopColor="#0a2459"/>
+      </radialGradient>
+      <linearGradient id="ck-flame" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#ffffff"/>
+        <stop offset="45%" stopColor="#4ee8ff"/>
+        <stop offset="100%" stopColor="#1e78ff" stopOpacity="0"/>
+      </linearGradient>
+      <radialGradient id="ck-egg" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stopColor="#ffffff"/>
+        <stop offset="70%" stopColor="#eceef7"/>
+        <stop offset="100%" stopColor="#8d99bd"/>
+      </radialGradient>
+    </defs>
+    <rect width="260" height="156" fill="url(#ck-bg)"/>
+    <circle cx="46" cy="40" r="76" fill="url(#ck-neb1)"/>
+    <circle cx="216" cy="116" r="82" fill="url(#ck-neb2)"/>
+    <g fill="#fff">
+      <circle cx="20" cy="18" r="1.4" opacity=".8"/><circle cx="90" cy="12" r="1.1" opacity=".7"/>
+      <circle cx="246" cy="68" r="1.5" opacity=".9"/><circle cx="15" cy="94" r="1.1" opacity=".6"/>
+      <circle cx="84" cy="96" r="1.6" opacity=".85"/><circle cx="182" cy="140" r="1.2" opacity=".7"/>
+      <circle cx="58" cy="138" r="1.2" opacity=".65"/><circle cx="156" cy="18" r="1.3" opacity=".8" fill="#ffe5a3"/>
+      <circle cx="236" cy="24" r="1.2" opacity=".75" fill="#9ee2ff"/>
+    </g>
+    <g transform="translate(216 112)">
+      <ellipse rx="36" ry="9" transform="rotate(-22)" fill="none" stroke="#c7a278" strokeWidth="4" opacity=".5"/>
+      <circle r="21" fill="url(#ck-planet)"/>
+      <path d="M-32 13A36 9 -22 0 0 32 -13" fill="none" stroke="#f2d6ab" strokeWidth="4.5" strokeLinecap="round" opacity=".82"/>
+    </g>
+    {bird(52, 46, null, 0.88, 'b1')}
+    {bird(130, 38, '#2b88ff', 1.02, 'b2')}
+    {bird(208, 46, '#ff3d5c', 0.88, 'b3')}
+    <ellipse cx="52" cy="86" rx="5.5" ry="7.2" fill="url(#ck-egg)" stroke="#1b2242" strokeWidth="1"/>
+    <ellipse cx="182" cy="80" rx="5.5" ry="7.2" fill="url(#ck-egg)" stroke="#1b2242" strokeWidth="1"/>
+    <g strokeLinecap="round">
+      <path d="M130 92V66M110 105V86M150 105V86" stroke="#2ce6ff" strokeWidth="8" opacity=".32"/>
+      <path d="M130 92V66M110 105V86M150 105V86" stroke="#4ff0ff" strokeWidth="4"/>
+      <path d="M130 90V68M110 103V88M150 103V88" stroke="#ffffff" strokeWidth="1.8"/>
+    </g>
+    <g transform="translate(130 124)">
+      <path d="M-9 20Q-6 36 -3 20ZM3 20Q6 36 9 20Z" fill="url(#ck-flame)"/>
+      <path d="M-6 -2L-31 15V22L-9 18ZM6 -2L31 15V22L9 18Z" fill="url(#ck-shipwing)" stroke="#121a3d" strokeWidth="1.2"/>
+      <path d="M0 -28C9 -15 11 4 10 20H-10C-11 4 -9 -15 0 -28Z" fill="url(#ck-hull)" stroke="#121a3d" strokeWidth="1.3"/>
+      <path d="M0 -28C5 -20 7.5 -14 8 -10Q0 -7 -8 -10C-7.5 -14 -5 -20 0 -28Z" fill="url(#ck-shipwing)"/>
+      <ellipse cx="0" cy="0" rx="4.8" ry="7.8" fill="url(#ck-glass)" stroke="#1b294f" strokeWidth="1.2"/>
+      <ellipse cx="-1.5" cy="-2.8" rx="1.5" ry="3" fill="#fff" opacity=".82"/>
     </g>
   </svg>
 }
