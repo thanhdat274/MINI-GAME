@@ -66,7 +66,6 @@ export default function Lounge({ player }) {
     if (room.locked) return <span className="lounge-note">Phòng riêng</span>
     if (room.mine) return room.game === 'guess' || room.game === 'prism' || seatOf(room.game)?.code === room.code ? <button className="primary" disabled={busy} onClick={() => run(() => enterRoom(room.game, room.code))}>Về phòng</button> : <span className="lounge-note">Phòng của bạn</span>
     if (room.playing && !room.watch) return <span className="lounge-note">Đang đấu</span>
-    if (room.membersOnly && player.type === 'guest') return <span className="lounge-note">Cần tài khoản</span>
     return room.playing ? <button disabled={busy} onClick={() => run(() => watchRoom(room.game, room.code))}>Xem</button>
       : <button className="primary" disabled={busy} onClick={() => run(() => enterRoom(room.game, room.code))}>Vào</button>
   }

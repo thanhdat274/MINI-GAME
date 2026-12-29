@@ -58,7 +58,7 @@ module.exports = function memory(db) {
     }
     if (req.url !== '/memory/finish') return send({},404)
     const {id,moves} = body
-    const expired = () => send({error:'Ván chơi hoặc phiên đăng nhập đã hết hạn.'},409)
+    const expired = () => send({error:'Ván chơi đã hết hạn.'},409)
     const saved = typeof id === 'string' && find.get(id,Date.now()-lifetime)
     const game = saved && JSON.parse(saved.state)
     if (!game || game.player !== player) return expired()

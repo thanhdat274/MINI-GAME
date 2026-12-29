@@ -32,7 +32,6 @@ import './site/events.css'
 import './sidebar.css'
 import {useGameViewport} from './useGameViewport'
 
-const Admin=React.lazy(()=>import('./site/Admin'))
 const Arena = React.lazy(()=>import('./site/Arena'))
 const Shop = React.lazy(()=>import('./site/Shop'))
 const Daily = React.lazy(()=>import('./site/Daily'))
@@ -85,7 +84,6 @@ const pages = new Map([
   ['huong-dan',[Guide,'Hướng dẫn chơi']],
   ['bang-xep-hang',[Leaderboard,'Bảng xếp hạng']],
   ['thu-thach',[Daily,'Thử thách']],
-  ['quan-tri',[Admin,'Quản trị']],
   ['dau-truong',[Arena,'Đấu trường']],
   ['cua-hang',[Shop,'Cửa hàng']],
   ['su-kien',[Events,'Sự kiện']],
@@ -95,7 +93,6 @@ const pages = new Map([
 
 function App() {
   const [me, setMe] = useState()
-  const member = me && me.name
   const [open, setOpen] = useState(false)
   const [menu, setMenu] = useState(false)
   const [route, setRoute] = useState(currentRoute)
@@ -115,31 +112,29 @@ function App() {
     document.title = title + ' • Chơi Vui'
   }, [title])
   useEffect(() => {
-    // Mất mạng thì dùng tài khoản lần trước, để kỷ lục và ván đang lưu không chuyển sang tên khách.
+    // Mất mạng thì dùng tên hiển thị và ảnh đại diện lần trước.
     accountInfo().then(setMe).catch(() => {
       let last
-      try { last = JSON.parse(read('cvMe')) } catch { /* Dữ liệu hỏng thì coi như khách. */ }
+      try { last = JSON.parse(read('cvMe')) } catch { /* Dữ liệu hỏng thì dùng tên tự tạo. */ }
       setOffline(true)
-      setMe({ ...last, offline: true })
+      setMe({ nick: last?.nick, avatar: last?.avatar, offline: true })
     })
   }, [])
   useEffect(() => {
     if (!me) return
-    if (!me.offline) return save('cvMe', JSON.stringify({ name: me.name, nick: me.nick, avatar: me.avatar }))
-    // Có mạng lại thì hỏi máy chủ. Đang trong ván mà tên khác thì chờ ra ngoài mới đổi.
+    if (!me.offline) return save('cvMe', JSON.stringify({ nick: me.nick, avatar: me.avatar }))
+    // Có mạng lại thì hỏi máy chủ.
     let active = true
     const again = () => { if (!document.hidden) accountInfo().then(next => {
       if (!active) return
       setOffline(false)
-      if (!Game || next.name === me.name) setMe(next)
+      setMe(next)
     }, () => {}) }
     const firstRetry = setTimeout(again, 3000)
     const timer = setInterval(again, 15000)
     window.addEventListener('online', again)
     return () => { active = false; clearTimeout(firstRetry); clearInterval(timer); window.removeEventListener('online', again) }
-  }, [me, Game])
-  // Đăng nhập xong thì đọc thêm tên hiển thị.
-  const change = name => name ? accountInfo().then(setMe, () => setMe({ name })) : setMe({})
+  }, [me])
   useEffect(() => {
     if (!me) return
     syncResults()
@@ -147,13 +142,14 @@ function App() {
     return ()=>window.removeEventListener('online',syncResults)
   }, [me])
   useEffect(() => {
-    if (me && Game) remember({type:member?'user':'guest',name:member || guestName}, section==='noi-tu-viet'?'noi-tu':section)
-  }, [me,Game,member,section])
+    if (me && Game) remember({type:'guest',name:guestName}, section==='noi-tu-viet'?'noi-tu':section)
+  }, [me,Game,section])
   if (!me) return <p>Đang tải…</p>
-  const player = { name: member || guestName, type: member ? 'user' : 'guest', nick: me.nick || member || guestName }
+  // Tên tự tạo là mã của người chơi trên trình duyệt này, nick là tên hiển thị sau khi đổi trong hồ sơ.
+  const player = { name: guestName, type: 'guest', nick: me.nick || guestName }
   setPlayer(player) // Trước khi các trang con gọi máy chủ.
-  const side = { links: [...pages].filter(([path])=>path!=='quan-tri'||me.admin).map(([path,[,label]]) => [path,label]), section, page, name: player.nick, member,
-    onAccount: () => { setMenu(false); setOpen(true) } }
+  const side = { links: [...pages].map(([path,[,label]]) => [path,label]), section, page, name: player.nick,
+    onSettings: () => { setMenu(false); setOpen(true) } }
   return <>
     <DesktopSidebar {...side}/>
     <header><nav>
@@ -164,7 +160,7 @@ function App() {
       <div className="nav-actions">
         <ThemeToggle/>
         <button id="profile" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-          {member ? player.nick : guestName + ' · Đăng nhập'}
+          {player.nick}
         </button>
       </div>
     </nav></header>
@@ -174,11 +170,11 @@ function App() {
       <React.Suspense fallback={<main>Đang tải trò chơi…</main>}>
         <Game key={(Game===Chain ? 'chain' : route)+player.type + player.name} player={player}/>
       </React.Suspense>
-    </> : Page ? <React.Suspense fallback={<main>Đang tải…</main>}><Page key={section+player.type+player.name+(section === 'ho-so' ? route : '')} page={page} player={player} onAccount={side.onAccount} onProfile={({ name, avatar }) => setMe(old => ({ ...old, nick: name, avatar }))}/></React.Suspense> : <Home key={player.type + player.name} player={player} section={section} page={page}/>}</LoadGuard>
+    </> : Page ? <React.Suspense fallback={<main>Đang tải…</main>}><Page key={section+player.type+player.name+(section === 'ho-so' ? route : '')} page={page} player={player} onSettings={side.onSettings} onProfile={({ name, avatar }) => setMe(old => ({ ...old, nick: name, avatar }))}/></React.Suspense> : <Home key={player.type + player.name} player={player} section={section} page={page}/>}</LoadGuard>
     <Pulse key={player.type + player.name + 'pulse'} section={section}/>
     <Moment/>
     {menu && <Sidebar {...side} close={() => setMenu(false)}/>}
-    {open && <Account member={member} nick={player.nick} onChange={change} close={() => setOpen(false)}/>}
+    {open && <Account nick={player.nick} close={() => setOpen(false)}/>}
   </>
 }
 

@@ -129,7 +129,7 @@ export default function Tug({ player }) {
     if (!running) return
     let frame, drummed = -1
     function loop() {
-      if (document.querySelector('dialog[open]')) return pause() // Đang mở Cách chơi hoặc tài khoản.
+      if (document.querySelector('dialog[open]')) return pause() // Đang mở Cách chơi hoặc Cài đặt.
       const time = performance.now() - origin.current
       update(advance(live.current, time))
       if (live.current.status !== 'play') return

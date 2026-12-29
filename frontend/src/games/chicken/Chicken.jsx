@@ -117,7 +117,7 @@ function Match({ match, sound: button, enabled, saveKey, bestKey, bank, legs, ag
     } catch (err) { setRank('Chưa ghi được bảng xếp hạng. ' + errorText(err)) }
   }
   function frame(dt) {
-    if (!halt.current && document.querySelector('dialog[open]')) pause() // Đang mở Cách chơi hoặc tài khoản.
+    if (!halt.current && document.querySelector('dialog[open]')) pause() // Đang mở Cách chơi hoặc Cài đặt.
     if (halt.current || live.over) return { s, events: [], names: solo ? null : NAMES, still: halt.current }
     if (live.count > 0) { live.count = Math.max(0, live.count - dt); return { s, events: [], names: solo ? null : NAMES, still: true } }
     live.left += dt

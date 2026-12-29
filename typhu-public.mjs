@@ -2,7 +2,6 @@
 process.env.DB_PATH=':memory:'
 delete process.env.TURSO_DATABASE_URL
 delete process.env.TURSO_AUTH_TOKEN
-delete process.env.GOOGLE_CLIENT_ID
 process.env.TRUST_PROXY='1'
 const {server}=await import('./serve.mjs')
 const [serve]=server.listeners('request')

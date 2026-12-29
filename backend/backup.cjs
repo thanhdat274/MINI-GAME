@@ -10,7 +10,7 @@ async function digest(file){
 function inspect(file,restore=false){
   const db=new DatabaseSync(file,{readOnly:!restore})
   try{
-    if(restore)db.exec('DELETE FROM sessions; PRAGMA wal_checkpoint(TRUNCATE)')
+    if(restore)db.exec('CREATE TABLE IF NOT EXISTS sessions(id); DELETE FROM sessions; PRAGMA wal_checkpoint(TRUNCATE)')
     if(db.prepare('PRAGMA integrity_check').get().integrity_check!=='ok')throw Error('SQLite hỏng')
     db.prepare('SELECT name FROM users LIMIT 1').get()
   }finally{db.close()}

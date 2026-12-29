@@ -65,7 +65,7 @@ export default function Ranking({language='en',mode='all'}) {
           <table>
             <thead><tr><th>#</th><th>Người chơi</th><th>Thắng</th><th>Thua</th><th>Số từ</th></tr></thead>
             <tbody>{rows.map((r,i)=><tr key={i} className={r.mine?'me':''}>
-              <td>{r.position}</td><td>{r.name}{!!r.guest && <em>Khách</em>}{!!r.mine && <em>Bạn</em>}</td>
+              <td>{r.position}</td><td>{r.name}{!!r.mine && <em>Bạn</em>}</td>
               <td>{r.wins}</td><td>{r.losses}</td><td>{r.words}</td>
             </tr>)}</tbody>
           </table>

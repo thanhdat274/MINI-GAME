@@ -16,7 +16,7 @@ export function Listen({id}){
   const [error,warn]=useState('')
   useEffect(()=>()=>{ctx.current?.close()},[])
   function play(){
-    if(!volumeOf())return warn('Hãy tăng âm lượng chung trong Tài khoản để nghe gợi ý.')
+    if(!volumeOf())return warn('Hãy tăng âm lượng chung trong Cài đặt để nghe gợi ý.')
     warn('')
     try{
       ctx.current?.close()

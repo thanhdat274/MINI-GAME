@@ -165,7 +165,7 @@ module.exports = function ludoRooms(db, clock = Date.now, dice = () => randomInt
       gain:room.slots.find(p=>p.token===token)?.gain || null}
   }
 
-  function run(action,body,player,isMember,now) {
+  function run(action,body,player,now) {
     const fail = (error,status=409) => [{error},status]
     const enter = room => {
       const token = randomUUID()
@@ -189,15 +189,14 @@ module.exports = function ludoRooms(db, clock = Date.now, dice = () => randomInt
       const rooms = listed.all(now-absentAfter).map(row=>JSON.parse(row.state))
         .filter(room=>room.phase!=='over' && people(room).some(p=>now-p.seen<absentAfter))
       if (action==='list') return [rooms.map(room=>({code:room.code,name:people(room)[0].name,count:room.slots.filter(p=>!p.left).length,
-        capacity:room.settings.capacity,options:room.settings.options,membersOnly:room.settings.membersOnly,playing:playing(room)}))]
-      const room = rooms.find(r=>open(r) && (!r.settings.membersOnly || isMember) && !r.slots.some(p=>p.id===player.id))
+        capacity:room.settings.capacity,options:room.settings.options,playing:playing(room)}))]
+      const room = rooms.find(r=>open(r) && !r.slots.some(p=>p.id===player.id))
       if (room) return enter(room)
     }
     if (action==='create' || action==='quick') {
       const settings = cleanSettings(body.settings)
       if (!settings) return fail('Luật phòng không hợp lệ.',400)
       if (action==='quick') settings.privateRoom = false
-      if (settings.membersOnly && !isMember) return fail('Hãy đăng nhập để tạo phòng chặn khách.')
       return make(settings)
     }
 
@@ -212,7 +211,6 @@ module.exports = function ludoRooms(db, clock = Date.now, dice = () => randomInt
     }
     const refuse = (error,status) => { done(); return fail(error,status) }
     if (action==='join' || action==='watch') {
-      if (room.settings.membersOnly && !isMember) return refuse('Phòng này chỉ dành cho tài khoản đã đăng nhập.',403)
       if (!people(room).length) return refuse('Phòng đã đóng.',404)
       if (action==='join') {
         if (room.phase!=='lobby') return refuse('Phòng đang chơi. Bấm “Xem” để vào xem trước.')
@@ -314,7 +312,6 @@ module.exports = function ludoRooms(db, clock = Date.now, dice = () => randomInt
       const settings = cleanSettings(body.settings)
       if (!settings) return refuse('Luật phòng không hợp lệ.',400)
       if (settings.capacity<room.slots.length) return refuse('Số ghế không thể ít hơn số người trong phòng.')
-      if (settings.membersOnly && people(room).some(p=>!p.id.startsWith('user:'))) return refuse('Phòng còn khách chưa đăng nhập.')
       room.settings = settings
     } else if (action==='addBot') {
       if (!open(room)) return refuse('Phòng đã đủ người.')
@@ -349,7 +346,7 @@ module.exports = function ludoRooms(db, clock = Date.now, dice = () => randomInt
     db.exec('BEGIN IMMEDIATE')
     let result
     try {
-      result = run(action,body,player,!!member,clock())
+      result = run(action,body,player,clock())
       db.exec('COMMIT')
     } catch (error) {
       db.exec('ROLLBACK')

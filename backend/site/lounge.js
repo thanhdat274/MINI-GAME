@@ -32,11 +32,11 @@ const readers = {
   xiangqi: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.over && r.left === false && { host: r.players[0].name, count: r.players.length, capacity: 2,
     playing: r.players.length > 1, locked: !r.open && !r.lobby, people: r.players } },
   ship: { fresh: [MINUTE, MINUTE], read: r => !r.bot && r.phase !== 'done' && { host: r.names[0], count: r.names.length, capacity: 2,
-    playing: r.phase !== 'lobby', locked: r.private, membersOnly: r.members, people: r.players } },
+    playing: r.phase !== 'lobby', locked: r.private, people: r.players } },
   ludo: { fresh: [90 * SECOND, 90 * SECOND], read: r => { const host = stay(r).find(p => !p.bot); return host && r.phase !== 'over' && { host: host.name, hostId: host.id, count: stay(r).length,
-    capacity: r.settings.capacity, playing: r.phase === 'play', locked: r.settings.privateRoom, membersOnly: r.settings.membersOnly, people: r.slots, watchers: r.watchers } } },
+    capacity: r.settings.capacity, playing: r.phase === 'play', locked: r.settings.privateRoom, people: r.slots, watchers: r.watchers } } },
   chain: { fresh: [10 * MINUTE, 2 * MINUTE], read: r => { const host = r.slots[r.host]; return host && !(r.game && r.game.winner !== null) && { host: host.name, hostId: host.id, count: stay(r).length,
-    capacity: r.capacity, playing: Boolean(r.game), locked: r.privateRoom, membersOnly: r.membersOnly, people: r.slots, watchers: r.watchers } } },
+    capacity: r.capacity, playing: Boolean(r.game), locked: r.privateRoom, people: r.slots, watchers: r.watchers } } },
   snake: { fresh: [30 * SECOND, 30 * SECOND], read: r => { const active = (r.players || []).filter(p => p && !p.left); const host = active.find(p => p.seat === r.hostSeat) || active[0]; return host && r.status !== 'ended' && { host: host.name, hostId: host.id, count: active.length,
     capacity: 8, playing: r.status === 'playing', locked: !r.public, people: active } } },
   rebus: { fresh: [30 * SECOND, 30 * SECOND], read: r => { const host = r.players.find(p => p.id === r.host && !p.left); return host && r.phase !== 'over' && { host: host.name, hostId: host.id,
@@ -97,11 +97,11 @@ module.exports = function lounge(db, clock = Date.now) {
       const hostId = room.hostId || people.find(p => p?.id && !p.left && !p.bot)?.id, hostRp = hostId ? (rpMap.get(hostId) || 0) : 0
       const rpDiff = Math.abs(hostRp - myRp)
       // Phòng riêng chỉ cho biết là có, không lộ mã và tên người chơi.
-      return [{ game, count, capacity, playing, locked, mine, updated, rpDiff, ...(!locked && { code, host, hostTier: rankOf(hostRp), membersOnly: Boolean(room.membersOnly),
+      return [{ game, count, capacity, playing, locked, mine, updated, rpDiff, ...(!locked && { code, host, hostTier: rankOf(hostRp),
         watch: playing && !mine && WATCHABLE.includes(game), viewers: (room.watchers || []).filter(w => now - w.seen < WATCHING).length }) }]
     })
     if(match){
-      const best=found.filter(r=>r.game===match.game && !r.locked && !r.mine && !r.playing && (!r.membersOnly || match.member) && (!match.strict || r.rpDiff<=60))
+      const best=found.filter(r=>r.game===match.game && !r.locked && !r.mine && !r.playing && (!match.strict || r.rpDiff<=60))
         .sort((a,b)=>a.rpDiff-b.rpDiff || a.updated-b.updated)[0]
       return {code:best?.code, rp:myRp, gap:best?.rpDiff}
     }
@@ -130,7 +130,7 @@ module.exports = function lounge(db, clock = Date.now) {
   return (action, body, member, send, guest) => {
     const me = who(body, member, guest), now = clock()
     if (me.error) return send({ error: me.error }, me.status)
-    if (action === 'match' && Object.hasOwn(readers,body.game)) return send(rooms(me.id,now,{game:body.game,strict:body.strict===true,member:!!member}))
+    if (action === 'match' && Object.hasOwn(readers,body.game)) return send(rooms(me.id,now,{game:body.game,strict:body.strict===true}))
     if (action === 'rooms') return send(rooms(me.id, now))
     if (action === 'suggest') return send({ people: suggest(me.id, now) })
     if (action === 'search') {

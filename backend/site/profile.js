@@ -58,7 +58,6 @@ module.exports = function profile(db, hub, clock = Date.now) {
     const earned = stars(target.player)
     return {
       mine, restrictedUntil:mine?safety.limited(id,now):undefined, code: target.code, name: target.name, guest: !target.player.startsWith('user:'), online: now - target.seen < ONLINE,
-      ...mine && target.player.startsWith('user:') && { login: target.player.slice(5) },
       avatar: row.avatar, bio: row.bio, joined: Math.min(row.joined, ...games.map(g => g.first)),
       friends: count.friends, likes: count.likes, liked: Boolean(count.liked), tie: !tie ? null : tie.ok ? 'friend' : tie.sender === id ? 'sent' : 'asked',
       xp: total, ...levelOf(total), stars: earned, balance: mine ? earned-spent.get(id).n : undefined, streak: all.streak(target.player, now),
@@ -68,7 +67,7 @@ module.exports = function profile(db, hub, clock = Date.now) {
     }
   }
 
-  function run(action, body, me, member) {
+  function run(action, body, me) {
     const fail = (error, status = 409) => [{ error }, status]
     const now = clock(), { id } = me, self = hub.visit(me, now)
     const target = body.code === undefined || body.code === self.code ? self : typeof body.code === 'string' && byCode.get(body.code)
@@ -99,7 +98,6 @@ module.exports = function profile(db, hub, clock = Date.now) {
       const card = ({ seen, ...row }) => ({ ...row, online: now - seen < ONLINE })
       return [{ friends: friends.all(target.player).map(card), fans: fans.all(target.player).map(card) }]
     }
-    if (!member) return fail('Hãy đăng nhập để dùng phần này.', 401)
     if (action === 'like') {
       if (target === self) return fail('Bạn không tự thích mình được.')
       if (body.on === true) like.run(id, target.player, now)
@@ -112,8 +110,8 @@ module.exports = function profile(db, hub, clock = Date.now) {
       if (bio.length > 120) return fail('Lời giới thiệu tối đa 120 ký tự.', 400)
       if (!validAvatar(body.avatar)) return fail('Ảnh đại diện không hợp lệ.', 400)
       if (!frameAllowed(body.avatar, stars(id))) return fail('Bạn chưa đủ sao để dùng khung này.', 403)
-      if (taken(nick, member)) return fail('Tên này đã có người dùng.')
-      const plain = nick === member
+      if (taken(nick, id)) return fail('Tên này đã có người dùng.')
+      const plain = nick === body.name // Dùng lại đúng tên tự tạo thì không cần lưu tên riêng.
       change.run(plain ? null : nick, plain ? null : nicks.fold(nick), body.avatar, bio, id)
       if (nick !== self.name) {
         rename.run(nick, id)
@@ -129,7 +127,7 @@ module.exports = function profile(db, hub, clock = Date.now) {
     if (me.error) return send({ error: me.error }, me.status)
     db.exec('BEGIN IMMEDIATE')
     let reply
-    try { reply = run(action, body, me, member); db.exec('COMMIT') } catch (err) { db.exec('ROLLBACK'); throw err }
+    try { reply = run(action, body, me); db.exec('COMMIT') } catch (err) { db.exec('ROLLBACK'); throw err }
     return send(...reply)
   }
 }

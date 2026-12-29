@@ -34,7 +34,7 @@ function standings(game,labels) {
 export default function Online({player,sound,exit,initialCount,initialLimit,invite='',language='en'}) {
   const [auth,setAuth]=useState(()=>storedSeat(player))
   const [room,setRoom]=useState(null)
-  const [settings,setSettings]=useState({capacity:initialCount,limit:initialLimit,lives:2,language,mode:'classic',privateRoom:true,membersOnly:false,speedUp:true})
+  const [settings,setSettings]=useState({capacity:initialCount,limit:initialLimit,lives:2,language,mode:'classic',privateRoom:true,speedUp:true})
   const [busy,setBusy]=useState(false)
   const [offline,setOffline]=useState(false)
   const [error,setError]=useState('')
@@ -192,8 +192,8 @@ export default function Online({player,sound,exit,initialCount,initialLimit,invi
       {notice && <p role="alert">{notice}</p>}
       {!room ? auth ? <div className="chain-card"><p>Đang kết nối lại…</p>
         <button onClick={()=>remember(null)}>Quay lại chọn phòng</button></div> :
-        <Entry value={settings} change={setSettings} act={act} api={api} initialCode={invite} guest={player.type==='guest'} busy={busy}/> :
-        !game ? <Lobby room={room} act={act} busy={busy || offline} guest={player.type==='guest'}/> :
+        <Entry value={settings} change={setSettings} act={act} api={api} initialCode={invite} busy={busy}/> :
+        !game ? <Lobby room={room} act={act} busy={busy || offline}/> :
         <div className="chain-card chain-finish">
           <small>★ KẾT QUẢ · {vi?'TIẾNG VIỆT':'ENGLISH'}</small>
           <h2>{coop?(game.winner==='coop'?`🎉 Cả nhóm thắng (${game.coopWords}/${game.coopGoal} từ)!`:`💔 Hết tim chung (${game.coopWords}/${game.coopGoal} từ)`):(team?(game.winner%2?'🔵 Đội Xanh':'🔴 Đội Đỏ'):labels[game.winner].label)+' thắng!'}</h2>

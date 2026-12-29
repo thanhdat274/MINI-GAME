@@ -10,25 +10,18 @@ Trang chủ hiển thị kho trò chơi. Chọn Lật ảnh để vào `/lat-anh
 
 Game được xếp theo danh mục khai báo ở `categories` trong `frontend/src/Home.jsx`. `/the-loai` hiện toàn bộ kho, `/the-loai/<id>` (ví dụ `/the-loai/giai-do`) hiện một danh mục. Các trang và danh mục nằm trong thanh bên trái (`Sidebar.jsx`): cố định trên máy tính, thu vào nút ☰ khi màn hình rộng từ 1150px trở xuống.
 
-## Quản trị và bảo vệ tài khoản
+## Người chơi và quản trị
 
-Trang `/quan-tri` chỉ hiện trong menu của tài khoản được cấp quyền. Máy chủ kiểm tra phiên và quyền ở mỗi yêu cầu. Mặc định không có quản trị viên. Trên máy chủ, chọn đúng cơ sở dữ liệu bằng cấu hình của ứng dụng, xác nhận chủ tài khoản rồi chạy lệnh với tên đăng nhập đã đăng ký. Không dùng biệt danh hiển thị.
+Trang không có đăng nhập hay đăng ký. Mỗi trình duyệt được đặt một tên tự tạo và một cookie `cvGuest` (HttpOnly, một năm, gia hạn mỗi lần mở trang). Điểm, bạn bè và hồ sơ gắn với cookie này, nên xóa dữ liệu trang hoặc đổi máy là thành người chơi mới. Đổi tên ở trang cá nhân.
 
-```sh
-node backend/admin.cjs grant "Tên đăng nhập"
-node backend/admin.cjs revoke "Tên đăng nhập"
-```
+Trang `/quan-tri` cần tài khoản nên đã ngừng dùng: không còn đường dẫn và API luôn trả 403. Mã vẫn giữ trong `backend/site/admin.js` và `frontend/src/site/Admin.jsx`. Muốn dùng lại thì phải thêm cách xác nhận người quản trị trước. Báo cáo vi phạm vẫn được lưu nhưng chưa có chỗ xử lý.
 
-Dòng đầu cấp quyền, dòng sau thu hồi. Tải lại trang để cập nhật menu. Trang thống kê đếm người chơi theo mã tài khoản hoặc khách, gồm cả người dùng chung thiết bị. Hồ sơ online là hồ sơ hoạt động trong 50 giây gần nhất. Số lượt gửi bất thường gồm kết quả cục bộ đổi kết quả cho cùng mã ván hoặc vượt giới hạn gửi, không dùng làm bằng chứng tự động khóa tài khoản.
-
-Sự kiện bổ sung dùng giờ Việt Nam, tối đa 31 ngày, 1–100 ván và 1–20 sao. Chỉ chấp nhận ván online có ít nhất hai người khác nhau. Không cho phép hai sự kiện bổ sung của cùng trò trùng thời gian. Người chơi mở trang Sự kiện trong thời hạn để nhận sao một lần. Dừng sự kiện vẫn giữ sao đã trao. Nhật ký hiển thị người tạo và người dừng.
-
-Trong hộp Tài khoản, người chơi có mật khẩu có thể thay mật khẩu và thu hồi phiên khác. Mọi tài khoản đã đăng nhập đều có thể đăng xuất trên tất cả thiết bị. Tùy chọn Đồ họa tiết kiệm giảm độ phân giải 3D, tắt khử răng cưa, bóng động và hiệu ứng ăn mừng. Chế độ tự động chọn tiết kiệm khi trình duyệt báo tối đa 4 GB bộ nhớ hoặc 4 luồng xử lý.
+Hộp Cài đặt có đồ họa, âm lượng, giảm chuyển động và rung. Đồ họa tiết kiệm giảm độ phân giải 3D, tắt khử răng cưa, bóng động và hiệu ứng ăn mừng. Chế độ tự động chọn tiết kiệm khi trình duyệt báo tối đa 4 GB bộ nhớ hoặc 4 luồng xử lý.
 
 ## Kiểm thử cục bộ
 
 - `node load.local.cjs` dùng SQLite trong bộ nhớ, mở máy chủ riêng trên loopback, tạo 40 khách và 200 kết quả mẫu rồi đo 480 yêu cầu trên 6 API. Không dùng dữ liệu thật hoặc địa chỉ máy chủ bên ngoài.
-- Sau khi build, chạy `node display.e2e.cjs` để kiểm tra chiều rộng màn hình mở trò và `node admin.e2e.cjs` để kiểm tra trang quản trị, quyền và phiên đăng nhập bằng Playwright với Chrome.
+- Sau khi build, chạy `node display.e2e.cjs` để kiểm tra chiều rộng màn hình mở trò và `node admin.e2e.cjs` để kiểm tra hộp Cài đặt, trang cá nhân và báo cáo bằng Playwright với Chrome.
 
 ## Backend
 
@@ -36,30 +29,18 @@ Trong hộp Tài khoản, người chơi có mật khẩu có thể thay mật k
 
 - `backend/games/<trò>/`: phòng, điểm và kiểm thử của từng trò. UNO nằm trong `prism`.
 - `backend/site/`: phần chung của trang như sảnh, bảng xếp hạng, thử thách ngày, bạn bè, Đêm hội, trang cá nhân.
-- `backend/core/`: cơ sở dữ liệu, phiên đăng nhập, Google, tên người chơi.
+- `backend/core/`: cơ sở dữ liệu, tên người chơi.
 - `server.js`, `request.js`, `gate.js` ở ngoài cùng là chỗ khởi động và nối đường dẫn API.
 
 Chạy mọi kiểm thử backend bằng `node --test "backend/**/*.test.js"`.
 
-Tài khoản nằm trong `players.sqlite` ở thư mục gốc. Biến môi trường `DB_PATH` cho phép chọn tệp khác. Phiên đăng nhập lưu trong cùng tệp và hết hạn sau 24 giờ.
-
-### Đăng nhập bằng Google
-
-Tùy chọn. Chưa đặt `GOOGLE_CLIENT_ID` thì nút Google tự ẩn, đăng nhập bằng mật khẩu vẫn như cũ.
-
-1. Vào [Google Cloud Console](https://console.cloud.google.com/apis/credentials), tạo OAuth client ID loại Web application.
-2. Ở Authorized JavaScript origins, thêm `http://localhost`, `http://localhost:3319` và tên miền thật (ví dụ `https://ten-mien.vercel.app`). Không cần redirect URI hay client secret.
-3. Đặt `GOOGLE_CLIENT_ID` trong `.env` ở máy và trong Environment Variables của Vercel, rồi khởi động lại hoặc Deploy lại.
-
-Thử ở máy bằng http://localhost:3319, không dùng địa chỉ 127.0.0.1. Chơi qua Wi-Fi bằng `lan.mjs` không có nút này vì Google không nhận địa chỉ IP trong mạng nhà.
-
-Máy chủ tự kiểm tra ID token trong `backend/core/google.js` và chỉ lưu mã `sub` của Google, không lưu email. Lần đầu người chơi tự chọn tên. Tên đã có chủ thì phải chọn tên khác; tài khoản mật khẩu cũ không tự gộp với Google, mà chủ tài khoản đăng nhập rồi bấm nút Google trong hộp Tài khoản để liên kết. Mỗi Google gắn với một tài khoản. Hủy liên kết được khi tài khoản có mật khẩu. Kiểm thử bằng `node --test backend/core/google.test.js`.
+Dữ liệu người chơi nằm trong `players.sqlite` ở thư mục gốc. Biến môi trường `DB_PATH` cho phép chọn tệp khác.
 
 ### Trang cá nhân
 
-`/ho-so` là trang của mình, `/ho-so/<mã bạn bè>` là trang người khác: thống kê từng trò, 20 ván gần nhất mỗi trò, bạn bè và lượt thích. Tài khoản đổi được tên hiển thị, ảnh đại diện và lời giới thiệu; khách chỉ xem.
+`/ho-so` là trang của mình, `/ho-so/<mã bạn bè>` là trang người khác: thống kê từng trò, 20 ván gần nhất mỗi trò, bạn bè và lượt thích. Ai cũng đổi được tên hiển thị, ảnh đại diện và lời giới thiệu của mình.
 
-Tên hiển thị (`profiles.nick`) tách khỏi tên đăng nhập. Điểm, phiên và khóa lưu trên trình duyệt vẫn gắn với tên đăng nhập, nên trong mã dùng `player.name` để làm khóa và `player.nick` để hiện lên màn hình. Kiểm thử bằng `node --test backend/site/profile.test.js`.
+Tên hiển thị (`profiles.nick`) tách khỏi tên tự tạo. Khóa lưu trên trình duyệt vẫn gắn với tên tự tạo, nên trong mã dùng `player.name` để làm khóa và `player.nick` để hiện lên màn hình. Kiểm thử bằng `node --test backend/site/profile.test.js`.
 
 ## Frontend
 
@@ -88,7 +69,7 @@ Tờ luật không nói về ván hai người và hơn 10 người. Hai ngườ
 
 1. Tạo cơ sở dữ liệu ở Turso, vùng Singapore (`aws-ap-southeast-1`), rồi lấy URL và tạo token.
 2. Ở Vercel, nhập repo này, để Root Directory là thư mục gốc.
-3. Thêm hai biến môi trường `TURSO_DATABASE_URL` và `TURSO_AUTH_TOKEN`, rồi Deploy. Muốn có đăng nhập Google thì thêm `GOOGLE_CLIENT_ID`. Thiếu hai biến Turso thì API báo lỗi 503 thay vì ghi vào chỗ tạm.
+3. Thêm hai biến môi trường `TURSO_DATABASE_URL` và `TURSO_AUTH_TOKEN`, rồi Deploy. Thiếu hai biến Turso thì API báo lỗi 503 thay vì ghi vào chỗ tạm.
 
 Các bảng được tạo tự động. Dữ liệu trong `players.sqlite` ở máy không tự chuyển lên. Kiểm thử bằng `node --test backend/core/db.test.js` (dùng Turso giả, không cần mạng).
 
@@ -96,12 +77,12 @@ Khi viết thêm mã backend: không giữ trạng thái người chơi trong bi
 
 ### Máy chủ riêng
 
-`serve.mjs` chạy cả trang và API trên một cổng. Phải đặt nó sau một proxy có HTTPS, vì mật khẩu và cookie không được đi qua HTTP trần.
+`serve.mjs` chạy cả trang và API trên một cổng. Phải đặt nó sau một proxy có HTTPS, vì cookie không được đi qua HTTP trần.
 
-- Có `Dockerfile` dựng sẵn. Cần gắn ổ đĩa lâu dài vào `/data`, nếu không tài khoản và xếp hạng sẽ mất mỗi lần triển khai lại.
+- Có `Dockerfile` dựng sẵn. Cần gắn ổ đĩa lâu dài vào `/data`, nếu không hồ sơ và xếp hạng sẽ mất mỗi lần triển khai lại.
 - Chỉ chạy một máy duy nhất: dữ liệu nằm trong một tệp SQLite.
 - Không dùng Docker: `yarn build` rồi `yarn start`. Biến môi trường: `PORT` (8080), `HOST` (127.0.0.1), `DB_PATH`, `TRUST_PROXY`.
-- Chỉ đặt `TRUST_PROXY=1` khi có proxy phía trước; `Dockerfile` đã đặt sẵn. Khi đó cookie có cờ `Secure` và giới hạn thử mật khẩu (20 lần mỗi 10 phút) tính theo địa chỉ người dùng.
+- Chỉ đặt `TRUST_PROXY=1` khi có proxy phía trước; `Dockerfile` đã đặt sẵn. Khi đó cookie có cờ `Secure`.
 - Kiểm tra sức khỏe tại `/healthz`. Kiểm thử bằng `node --test serve.test.mjs` sau khi build.
 - Sao lưu bằng `sqlite3 players.sqlite ".backup ban-sao.sqlite"`.
 
@@ -110,15 +91,15 @@ Khi viết thêm mã backend: không giữ trạng thái người chơi trong bi
 Cần HTTPS hoặc localhost, nên bản chơi qua Wi-Fi bằng `lan.mjs` không cài và không chơi ngoại tuyến được. Android và máy tính có nút **Cài Chơi Vui** ở trang chủ; iPhone, iPad có hướng dẫn thêm vào màn hình chính.
 
 - `frontend/public/sw.js` chỉ lưu giao diện và tệp tĩnh, không lưu `/api`. Lúc build, `vite.config.js` điền mã bản và danh sách tệp vào đó. Vite dev không bật service worker.
-- Vào trang vài giây thì các trò được tải ngầm (khoảng 5 MB, bỏ qua khi máy bật tiết kiệm dữ liệu). Sau đó chơi một mình, đấu máy và cùng máy được khi mất mạng. Phòng online, bảng xếp hạng, nhiệm vụ và đăng nhập vẫn cần mạng.
-- Khi mất mạng, trang nhớ tài khoản lần trước. Trò dùng hàng đợi kết quả sẽ gửi lại khi kết nối được. Bắn tàu có ván tập 8×8 với máy, tự lưu trên thiết bị, không tính hạng. Mở lại bằng `/ban-tau?tap`. Có thể bấm Tải trò chơi ngoại tuyến để tải chủ động khi bật tiết kiệm dữ liệu.
+- Vào trang vài giây thì các trò được tải ngầm (khoảng 5 MB, bỏ qua khi máy bật tiết kiệm dữ liệu). Sau đó chơi một mình, đấu máy và cùng máy được khi mất mạng. Phòng online, bảng xếp hạng, và nhiệm vụ vẫn cần mạng.
+- Khi mất mạng, trang nhớ tên người chơi lần trước. Trò dùng hàng đợi kết quả sẽ gửi lại khi kết nối được. Bắn tàu có ván tập 8×8 với máy, tự lưu trên thiết bị, không tính hạng. Mở lại bằng `/ban-tau?tap`. Có thể bấm Tải trò chơi ngoại tuyến để tải chủ động khi bật tiết kiệm dữ liệu.
 - Có bản mới thì trang hiện nút **Tải lại** ở ngoài ván, không tự tải lại. Bản liền trước vẫn được giữ cho các tab đang mở.
 
 Kiểm thử sau khi build: `node pwa.e2e.cjs` (cần Playwright và Chrome).
 
 ## Thêm trò chơi
 
-Tạo thư mục riêng trong `frontend/src/games/` theo mẫu `memory/`. Component game nhận `player` gồm `name` và `type` (guest hoặc user) từ `main.jsx`. Quy tắc chung, gồm màn hình bắt đầu và các chỗ phải đăng ký game, nằm trong `CLAUDE.md`. Giữ logic tài khoản trong `Account.jsx` và các lệnh gọi API trong `api.js`.
+Tạo thư mục riêng trong `frontend/src/games/` theo mẫu `memory/`. Component game nhận `player` gồm `name` và `type` (luôn là `guest`) từ `main.jsx`. Quy tắc chung, gồm màn hình bắt đầu và các chỗ phải đăng ký game, nằm trong `CLAUDE.md`. Giữ phần cài đặt trong `Account.jsx` và các lệnh gọi API trong `api.js`.
 
 Tên khách và kỷ lục lưu trên trình duyệt. Mỗi game nên dùng khóa riêng gồm tên game, loại người chơi, tên người chơi và mức độ.
 
@@ -161,7 +142,7 @@ Chạy `npm run build`, `node backend/bundle.mjs` và `node --test "backend/**/*
 - `/ban-bi`: thêm Màn mỗi ngày, tạo từ ngày bằng `dailyLevel` trong `levels.mjs`. `/ran-san-moi`: thêm Đấu đội và Giữ vương miện khi đấu máy.
 - Kết quả Dò mìn, 2048 và Nối hình do trình duyệt báo lên, máy chủ không chơi lại được ván nên không chặn được hết gian lận.
 - `/o-an-quan`: Ô ăn quan, đấu máy ba mức, hai người cùng máy, hoặc phòng online (mã 6 số, link mời, tìm trận). Chỉ ván online giữa hai người chơi khác nhau mới vào bảng xếp hạng; rời giữa ván hoặc để đối thủ chờ quá 2 phút rồi bị nhận thắng thì tính thua. Phòng ở `backend/games/mandarin/mandarin.js`, máy chủ tự kiểm từng nước. Luật và máy ở `frontend/src/games/mandarin/rules.mjs`; `play` ghi từng bước để `Board.jsx` diễn lại. Kiểm thử bằng `node --test frontend/src/games/mandarin/rules.test.mjs backend/games/mandarin/mandarin.test.js`.
-- `/ban-be`: kết bạn bằng mã 6 số hoặc tên tài khoản, xem ai đang online, tỉ số đối đầu và rủ vào phòng bằng một nút. Mã người chơi thật không bao giờ được gửi ra trình duyệt, vì mã của khách chứa khóa đăng nhập.
+- `/ban-be`: kết bạn bằng mã 6 số hoặc tên hiển thị, xem ai đang online, tỉ số đối đầu và rủ vào phòng bằng một nút. Mã người chơi thật không bao giờ được gửi ra trình duyệt, vì mã của khách chính là giá trị cookie nhận diện.
 - `/dem-hoi`: chủ hội chọn 3 đến 5 trò. Ván đầu tiên của mỗi bàn được cộng điểm, hết các vòng thì trao giải.
 - `frontend/src/bots.mjs` khai báo nhân vật máy và lời thoại; `frontend/src/feel.js` lo rung và hiệu ứng lớn.
 
@@ -215,7 +196,7 @@ Máy chủ lưu kết quả ván hoàn thành vào bảng SQLite `caro_scores`. 
 Mở `/ban-tau`. Chơi nhanh ghép với phòng công khai cùng chế độ đang chờ, ưu tiên phòng cùng luật. Có thể tạo phòng rồi gửi link, mã QR hoặc mã 6 số, hoặc đấu với máy mức Dễ, Vừa, Khó. Hai người trên hai thiết bị dùng `yarn lan` như Cờ caro.
 
 - Bàn 10 × 10 có 5 tàu dài 5, 4, 3, 3, 2 ô. Bàn 8 × 8 có 4 tàu dài 4, 3, 3, 2 ô. Khi tắt Tàu được chạm nhau, các tàu phải cách nhau một ô, kể cả theo đường chéo.
-- Chủ phòng đổi được luật đến khi có đối thủ. Chặn vãng lai chỉ nhận người có tài khoản và mặc định tắt.
+- Chủ phòng đổi được luật đến khi có đối thủ.
 - Có 60 giây để xếp tàu. Hết giờ, trò chơi dùng cách xếp hiện tại hoặc xếp ngẫu nhiên nếu mất kết nối.
 - Hết giờ ba lượt liên tiếp, rời trận hoặc mất kết nối quá 75 giây thì thua. Trước khi vào trận bắn, rời phòng chỉ hủy trận.
 - Thắng người được 3 điểm; thắng máy Dễ, Vừa, Khó được 1, 3, 5 điểm. Hai bên dùng cùng hồ sơ thì không tính điểm.
@@ -279,7 +260,7 @@ Mở `/ca-ngua`, chọn bàn 2D hoặc 3D ở màn hình bắt đầu. Link cũ 
 ### Phòng online
 
 - **Chơi nhanh** vào phòng công khai còn ghế, không có thì mở phòng mới. **Tạo phòng** cho mã 6 số, link mời và mã QR. Phòng có 2–4 ghế, trống ghế nào thì chủ phòng thêm máy vào.
-- Mỗi người tự chọn màu ngựa. Chủ phòng chọn luật, thời gian mỗi lượt (10, 20 hoặc 30 giây), phòng riêng hay công khai, và có nhận khách chưa đăng nhập không.
+- Mỗi người tự chọn màu ngựa. Chủ phòng chọn luật, thời gian mỗi lượt (10, 20 hoặc 30 giây), phòng riêng hay công khai.
 - Máy chủ tung xúc xắc và kiểm tra nước đi. Người chơi bản 2D và 3D vào chung một phòng được.
 - Hết giờ thì máy đi hộ lượt đó. Bỏ hai lượt liền thì máy đi hộ đến khi bấm **Tôi đã quay lại**. Tải lại cùng tab để nối lại ghế.
 - Rời giữa ván thì tính thua và máy đi thay. Nếu chỉ còn một người thì người đó thắng. Rời trong 20 sự kiện đầu (mỗi lần tung hoặc đi là một sự kiện) làm ván bị hủy, không tính hạng.

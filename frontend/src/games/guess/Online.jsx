@@ -90,7 +90,7 @@ export default function Online({own,sound,invite}){
       <button disabled={busy||code.length!==8}>Vào phòng</button>
     </form>
     {notice}
-    <small>Dùng tài khoản hoặc trình duyệt riêng cho từng người. Mã phòng gần nhất được lưu để vào lại.</small>
+    <small>Mỗi người dùng một trình duyệt riêng. Mã phòng gần nhất được lưu để vào lại.</small>
     {Object.entries(modes).map(([id,[title,desc]])=><div className="gs-line" key={id}>
       <b>{title}</b><p>{desc}</p><button disabled={busy} onClick={()=>request('create',{mode:id})}>Tạo phòng</button>
     </div>)}

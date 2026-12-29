@@ -59,7 +59,7 @@ function Edit({ data, onSaved, close }) {
         </button>
       })}</div></fieldset>
       <label>Tên hiển thị<input name="newName" required minLength={3} maxLength={20} autoComplete="nickname" defaultValue={data.name}/></label>
-      <p>Bạn vẫn đăng nhập bằng <b>{data.login}</b>. Điểm và thành tích giữ nguyên.</p>
+      <p>Đổi tên không làm mất điểm và thành tích.</p>
       <label>Giới thiệu<input name="bio" maxLength={120} defaultValue={data.bio} placeholder="Tối đa 120 ký tự"/></label>
       {error && <p role="alert">{error}</p>}
       <div className="row"><button type="button" disabled={busy} onClick={close}>Hủy</button><button className="primary" disabled={busy}>Lưu</button></div>
@@ -272,7 +272,7 @@ function People({ data }) {
   </section>
 }
 
-export default function Profile({ page, player, onAccount, onProfile }) {
+export default function Profile({ page, onSettings, onProfile }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -280,7 +280,7 @@ export default function Profile({ page, player, onAccount, onProfile }) {
   const [tab, setTab] = useState(()=>new URLSearchParams(location.search).get('muc')==='badges'?'badges':'home')
   const [game, setGame] = useState('')
   const [edit, setEdit] = useState(false)
-  const code = page || undefined, member = player.type === 'user'
+  const code = page || undefined
   useEffect(() => {
     let active = true
     post('profile/view', { code }).then(next => active && setData(next), err => active && setError(errorText(err)))
@@ -297,7 +297,7 @@ export default function Profile({ page, player, onAccount, onProfile }) {
     setData(await post('profile/pin',{badge}))
     setNotice(badge?'Đã ghim huy hiệu lên hồ sơ.':'Đã bỏ ghim huy hiệu.')
   })
-  const like = () => member ? act(async () => setData(await post('profile/like', { code, on: !data.liked }))) : onAccount()
+  const like = () => act(async () => setData(await post('profile/like', { code, on: !data.liked })))
   const befriend = () => act(async () => {
     const { notice } = await post('hub/add', { friend: data.code })
     setNotice(notice || '')
@@ -312,7 +312,7 @@ export default function Profile({ page, player, onAccount, onProfile }) {
           <h1>{data.name}</h1>
           {data.wearing && <span className="profile-charm" data-item={data.wearing.id}>{data.wearing.icon} {data.wearing.name}</span>}
           {pinned && <span className="featured-badge">{pinned.icon} {pinned.name}</span>}
-          <p>{data.guest ? 'Khách' : 'Tham gia ' + new Date(data.joined).toLocaleDateString('vi-VN')}{!data.mine && data.online && ' · Đang online'}</p>
+          <p>Tham gia {new Date(data.joined).toLocaleDateString('vi-VN')}{!data.mine && data.online && ' · Đang online'}</p>
           {data.bio && <p className="pf-bio">{data.bio}</p>}
           <div className="pf-chips">
             <button onClick={() => setTab('people')}>👥 {data.friends} bạn bè</button>
@@ -322,8 +322,7 @@ export default function Profile({ page, player, onAccount, onProfile }) {
               : <button className="primary" disabled={busy} onClick={befriend}>{data.tie === 'asked' ? 'Đồng ý kết bạn' : 'Kết bạn'}</button>)}
           </div>
         </div>
-        {data.mine && (member ? <div className="pf-actions"><button onClick={() => setEdit(true)}>✏️ Chỉnh sửa hồ sơ</button><button onClick={onAccount}>Tài khoản</button></div>
-          : <div className="pf-actions"><button className="primary" onClick={onAccount}>Đăng nhập để sửa hồ sơ</button></div>)}
+        {data.mine && <div className="pf-actions"><button onClick={() => setEdit(true)}>✏️ Chỉnh sửa hồ sơ</button><button onClick={onSettings}>Cài đặt</button></div>}
       </div>
       {data.mine?(data.restrictedUntil&&<p role="status">Tạm hạn chế tương tác đến {new Date(data.restrictedUntil).toLocaleString('vi-VN')}.</p>):<Report key={data.code} code={data.code}/>}
       <div className="pf-tabs main" role="group" aria-label="Mục hồ sơ">{TABS.map(([id, label]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>

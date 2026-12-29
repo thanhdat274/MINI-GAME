@@ -35,7 +35,7 @@ export default function Mandarin({ player }) {
   const [speed, setSpeed] = useState(() => pick(speeds, 'oaq:speed', 'normal'))
   const sound = useGameSounds('oaq:sound', files)
   const playing = useRef(false) // Ván trên máy đang dở thì hỏi trước khi bỏ.
-  const { state, earn, equip, status, sync } = useRewards(player)
+  const { state, earn, equip } = useRewards(player)
   const pace = next => { setSpeed(next); save('oaq:speed', next) }
   const choose = next => {
     setMode(next)
@@ -66,7 +66,7 @@ export default function Mandarin({ player }) {
   return <main className="oaq" data-style={state.style} onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="oaq-top"><h1>Ô ăn quan</h1><SoundButton sound={sound}/></div>
     <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {modes[mode]}{mode === 'cpu' && ' · ' + levels[level]}</button>
-    <Rewards state={state} equip={equip} status={status} sync={sync}/>
+    <Rewards state={state} equip={equip}/>
     {mode === 'daily' ? <Daily key={state.day} day={state.day} sound={sound} earn={earn} solved={state.done.includes('puzzle')}/> :
       mode === 'learn' ? <Lesson sound={sound} exit={() => { choose('cpu'); leave() }}/> :
       mode === 'room' ? <Room earn={earn} sound={sound} speed={speed} setSpeed={pace}/>

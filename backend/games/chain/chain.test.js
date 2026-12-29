@@ -126,11 +126,10 @@ test('private codes, public discovery, guest restrictions and host settings',()=
   const call=(action,body={},name='Host',expected=200)=>api(action,body,name,(data,status=200)=>{
     assert.equal(status,expected,data.error);return data
   },'visitor')
-  const settings={language:'vi',capacity:12,lives:3,limit:20,privateRoom:true,membersOnly:true}
+  const settings={language:'vi',capacity:12,lives:3,limit:20,privateRoom:true}
   const host=call('create',settings)
   assert.match(host.code,/^[A-Z0-9]{6}$/)
   assert.deepEqual(call('list'),[])
-  call('join',{code:host.code,name:'Guest'},null,403)
   const changed=call('settings',{...host,...settings,privateRoom:false})
   assert.equal(call('list')[0].code,host.code)
   const guest=call('join',{code:host.code.toLowerCase()},'Other')

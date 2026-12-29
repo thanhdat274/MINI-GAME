@@ -57,8 +57,7 @@ function Lobby({room,busy,error,act}) {
   return <section className="ship-panel">
     <h1>Chờ đối thủ</h1>
     <Invite code={room.code}/>
-    <p>{room.private ? 'Phòng riêng tư, chỉ vào được bằng link hoặc mã.' : 'Gửi lời mời cho bạn bè, hoặc chờ người bấm Chơi nhanh.'}
-      {room.members && ' Chỉ nhận người có tài khoản.'}</p>
+    <p>{room.private ? 'Phòng riêng tư, chỉ vào được bằng link hoặc mã.' : 'Gửi lời mời cho bạn bè, hoặc chờ người bấm Chơi nhanh.'}</p>
     <div className="ship-rules-title"><h2>Luật</h2><span>Đổi được đến khi có đối thủ</span></div>
     <RuleFields rules={room.rules} disabled={busy} onChange={rules=>act('rules',{rules})}/>
     <BotLevels busy={busy} start={level=>act('bot',{level})}/>
@@ -191,8 +190,7 @@ function ConnectedShip({player}) {
 
   useEffect(()=>{current.current = seat},[seat])
 
-  // An invitation link goes straight into the room. It stays in the address until a room is entered,
-  // so a guest who has to sign in first is taken there afterwards.
+  // An invitation link goes straight into the room. It stays in the address until a room is entered.
   const accept = useEffectEvent(()=>{
     const code = inviteCode()
     if (!code) return
@@ -224,7 +222,7 @@ function ConnectedShip({player}) {
         receive(state)
       } else {
         const computer = action==='computer'
-        let state = await shipRequest(computer ? 'create' : action,{...player,...body,...(computer && {private:true,members:false})})
+        let state = await shipRequest(computer ? 'create' : action,{...player,...body,...(computer && {private:true})})
         const auth = {code:state.code,token:state.token}
         if (computer) state = await shipRequest('bot',{...auth,level:body.level})
         try { sessionStorage.setItem(key,JSON.stringify(auth)) } catch {}
@@ -258,7 +256,7 @@ function ConnectedShip({player}) {
       {['countdown','placing','battle'].includes(phase) && <button disabled={busy} className={room.bot ? 'mode-switch' : undefined} onClick={()=>act('leave')}>{room.bot ? '⚙ Đổi chế độ' : 'Rời trận'}</button>}
     </div>
     {!room ? seat ? <section className="ship-panel"><h1>Đang kết nối lại…</h1><button className="wide" onClick={forget}>Bỏ phòng này</button></section> :
-      <OnlineSetup player={player} busy={busy} error={error} act={act} back={()=>{setError('');setLobby(false)}}/> :
+      <OnlineSetup busy={busy} error={error} act={act} back={()=>{setError('');setLobby(false)}}/> :
       phase==='lobby' ? <Lobby room={room} busy={busy} error={error || (offline ? 'Mất kết nối, đang thử lại…' : '')} act={act}/> :
       phase==='countdown' ? <Versus room={room} deadline={deadline}/> : null}
     {playing && <>

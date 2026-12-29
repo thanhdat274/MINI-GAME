@@ -15,9 +15,9 @@ const rooms = {
   archery: ['archery', { range: 'r70', rule: 'set' }],
   chess: ['chessRoom', { minutes: 10 }],
   xiangqi: ['xiangqi-room', { minutes: 10 }],
-  ship: ['ship', { rules: defaults, members: false, private: true }],
+  ship: ['ship', { rules: defaults, private: true }],
   ludo: ['ludo-room', { settings: DEFAULT_ROOM }],
-  chain: ['chain-room', { capacity: 8, limit: 20, language: 'vi', mode: 'classic', lives: 2, privateRoom: true, membersOnly: false, speedUp: true }],
+  chain: ['chain-room', { capacity: 8, limit: 20, language: 'vi', mode: 'classic', lives: 2, privateRoom: true, speedUp: true }],
   snake: ['snake-room', { mode: 'endless' }],
   bomb: ['bomb-room', {}],
   rebus: ['rebus-room', { settings: {} }],
@@ -93,7 +93,7 @@ export async function quickRoom(game) {
   let room
   if (game === 'chain') {
     room = await post('chain/create', { ...rooms.chain[1], privateRoom: false })
-  } else room = await post(game + '/quick', game === 'ship' ? { rules: defaults, members: false } : rooms[game][1])
+  } else room = await post(game + '/quick', game === 'ship' ? { rules: defaults } : rooms[game][1])
   sit(game, room)
 }
 export async function watchRoom(game, code) {

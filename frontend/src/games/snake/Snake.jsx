@@ -336,7 +336,6 @@ function LeaderboardView() {
                       <td>{r.position === 1 ? '🥇' : r.position === 2 ? '🥈' : r.position === 3 ? '🥉' : r.position}</td>
                       <td>
                         {r.name}
-                        {r.guest ? <span className="snake-rank-tag">Khách</span> : null}
                         {r.mine ? <span className="snake-rank-tag">Bạn</span> : null}
                       </td>
                       <td><b>{r.score}</b></td>

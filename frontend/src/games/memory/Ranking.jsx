@@ -40,7 +40,7 @@ export default function Ranking({ size }) {
           <tbody>{rows.map((row,i) =>
             <tr key={i} className={row.mine ? 'mine' : ''}>
               <td>{row.position}</td>
-              <td>{row.name}{!!row.guest && <em>Khách</em>}{!!row.mine && <em>Bạn</em>}</td>
+              <td>{row.name}{!!row.mine && <em>Bạn</em>}</td>
               <td>{row.turns}</td><td>{clock(row.seconds)}</td>
             </tr>)}</tbody>
         </table>}
