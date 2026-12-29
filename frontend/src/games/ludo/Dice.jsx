@@ -15,7 +15,7 @@ export default function Dice({ value, rolling }) {
   const [face, setFace] = useState(value)
 
   useEffect(() => {
-    if (!rolling) return
+    if (!rolling || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const timer = setInterval(() => setFace(f => (f % 6) + 1), 70)
     return () => clearInterval(timer)
   }, [rolling])

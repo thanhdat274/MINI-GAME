@@ -192,7 +192,7 @@ Mở `/co-caro`. X đi trước trên bàn 15 × 15, bên nào có ít nhất 5 
 - Đấu máy có ba mức Dễ, Trung bình và Khó. Độ khó được lưu trên trình duyệt. Cùng máy cho phép hai người chơi luân phiên.
 - Mức Khó nằm trong `frontend/src/games/caro/hard.mjs`. Máy chủ đi lại ván để kiểm tra kết quả, nên máy phải ra cùng một nước với cùng seed: giới hạn bằng số nút, không bằng thời gian.
 - Trên màn hình cảm ứng, chạm lần đầu để ngắm, chạm lại hoặc bấm Đặt quân ở đây để đi. Tắt được bằng ô Ngắm trước khi đặt.
-- Phòng chơi dùng mã 6 chữ số. Chọn Tạo phòng mới, gửi mã cho người thứ hai. Hai bên cần dùng cùng máy chủ. Tải lại trong cùng tab để nối lại. Bấm Rời và đóng phòng để kết thúc cho cả hai.
+- Phòng chơi dùng mã 6 chữ số. Chọn Tạo phòng mới, gửi mã cho người thứ hai. Hai bên cần dùng cùng máy chủ. Tải lại trong cùng tab để nối lại. Rời phòng giữa ván thì thua ván đó; đối thủ vắng quá 2 phút thì người còn lại được nhận thắng. Mỗi ván chơi lại đổi người đi trước.
 - Phòng lưu trong SQLite, hết hạn sau 60 phút không có nước đi hoặc thao tác tạo, tham gia hay mời chơi lại. Các phiên máy chủ cùng dùng một tệp SQLite có thể truy cập cùng phòng.
 
 ### Hai thiết bị cùng Wi-Fi

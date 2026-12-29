@@ -12,6 +12,7 @@ const TILE_TOP = 0.1
 const DICE_REST = 0.62
 const TILT = 0.84
 const TOP = 1.5
+const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function gridToWorld(col, row) {
   return { x: col - 7, z: row - 7 }
@@ -384,8 +385,9 @@ export default function Board3D(props) {
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016
       last = now
       let busy = false
+      const calm = isCalm()
       if (view.goal !== null) {
-        const ease = 1 - Math.exp(-dt * 7)
+        const ease = calm ? 1 : 1 - Math.exp(-dt * 7)
         view.pitch += (view.goal - view.pitch) * ease
         view.yaw -= view.yaw * ease
         if (Math.abs(view.goal - view.pitch) + Math.abs(view.yaw) < 0.001) {
@@ -400,23 +402,23 @@ export default function Board3D(props) {
       // Aim slightly towards the viewer so the near edge stays in frame
       camera.lookAt(0, 0, Math.cos(view.pitch) * 1.2 * Math.cos(view.yaw))
 
-      const pulse = 1 + Math.sin(now / 160) * 0.12
+      const pulse = calm ? 1 : 1 + Math.sin(now / 160) * 0.12
       for (const { group, tween, heading } of world.pawns.values()) {
         if (tween.t < 1) {
-          tween.t = Math.min(1, tween.t + (dt * 1000) / tween.ms)
+          tween.t = calm ? 1 : Math.min(1, tween.t + (dt * 1000) / tween.ms)
           group.position.lerpVectors(tween.from, tween.to, tween.t)
           group.position.y += Math.sin(tween.t * Math.PI) * tween.arc
           busy = true
         }
         // Turn the short way round
         const turn = Math.atan2(Math.sin(heading - group.rotation.y), Math.cos(heading - group.rotation.y))
-        if (Math.abs(turn) < 0.002) group.rotation.y = heading
+        if (calm || Math.abs(turn) < 0.002) group.rotation.y = heading
         else {
           group.rotation.y += turn * (1 - Math.exp(-dt * 16))
           busy = true
         }
         group.userData.marks[0].scale.setScalar(pulse)
-        if (group.userData.marks[0].visible) busy = true
+        if (group.userData.marks[0].visible && !calm) busy = true
       }
       for (const target of targets) target.scale.setScalar(pulse)
 
@@ -424,7 +426,7 @@ export default function Board3D(props) {
         busy = true
         const { start, ms, value } = world.roll
         world.roll.start ??= now
-        const p = Math.min(1, (now - (start ?? now)) / ms)
+        const p = calm ? 1 : Math.min(1, (now - (start ?? now)) / ms)
         const left = (1 - p) ** 2
         spin.setFromAxisAngle(axis, left * Math.PI * 7)
         diceMesh.quaternion.copy(FACE_UP[value]).premultiply(spin)

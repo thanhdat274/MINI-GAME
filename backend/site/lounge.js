@@ -16,7 +16,7 @@ const readers = {
   guess: { fresh: [30 * SECOND, 90 * SECOND], read: r => r.phase !== 'end' && {
     host: r.names[0], count: r.ids.length, capacity: r.capacity || 2,
     playing: r.phase !== 'wait', locked: !r.public, people: r.ids.map(id => ({id})) } },
-  caro: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.game.done && { host: r.names[0], count: r.names.length, capacity: 2,
+  caro: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.game.done && !r.left && { host: r.names[0], count: r.names.length, capacity: 2,
     playing: r.names.length > 1, locked: !r.lobby, people: r.players || [] } },
   mandarin: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.game.done && r.left === null && { host: r.players[0].name, count: r.players.length, capacity: 2,
     playing: r.players.length > 1, locked: !r.lobby, people: r.players } },

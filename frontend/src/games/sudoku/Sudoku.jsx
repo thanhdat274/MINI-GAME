@@ -90,6 +90,7 @@ function loadSavedState(key) {
       hints: Number.isFinite(data.hints) ? data.hints : 0,
       seconds: Number.isFinite(data.seconds) ? data.seconds : 0,
       won: Boolean(data.won),
+      replay: Boolean(data.replay),
     }
   } catch {
     return null
@@ -239,6 +240,9 @@ export default function Sudoku({ player }) {
     setScreen('playing')
   }
 
+  // Bỏ ván đang chơi dở thì phải hỏi lại.
+  const mayDrop = text => won || !(history.length || seconds > 5) || window.confirm(text)
+
   function resumeSavedGame() {
     if (!savedGame) return
     sound.play('flip')
@@ -264,6 +268,7 @@ export default function Sudoku({ player }) {
   }
 
   function restartCurrent() {
+    if (!mayDrop('Xóa hết số đã điền và làm lại đề này?')) return
     sound.play('flip')
     const firstEmpty = puzzle.findIndex(v => v === 0)
     setGame(prev => ({
@@ -273,7 +278,9 @@ export default function Sudoku({ player }) {
       selected: firstEmpty >= 0 ? firstEmpty : 0,
       mistakes: 0,
       hints: 0,
-      seconds: 0,
+      // Làm lại giữa chừng thì đồng hồ chạy tiếp; giải lại đề đã biết đáp án thì không tính điểm hay kỷ lục.
+      seconds: prev.won ? 0 : prev.seconds,
+      replay: prev.won || prev.replay,
       won: false,
     }))
     setHistory([])
@@ -288,14 +295,15 @@ export default function Sudoku({ player }) {
   }
 
   function handleWin(finalSeconds, diff, solved) {
-    if (game.ticket) {
+    if (game.replay) setNotice('Bạn đã giải đề này trước đó nên lần này không tính điểm và kỷ lục.')
+    else if (game.ticket) {
       setNotice('Đang lưu điểm…')
       post('sudoku/finish', { game: game.ticket, board: solved.join('') })
         .then(({ points }) => setNotice('Đã ghi ' + points + ' điểm vào bảng xếp hạng.'))
         .catch(() => setNotice('Chưa lưu được điểm lên bảng xếp hạng.'))
     } else setNotice(kind === 'classic' ? 'Ván ngoại tuyến chỉ lưu kỷ lục trên máy.' : 'Bàn 6×6 và Sudoku X chỉ lưu kỷ lục trên máy.')
     sound.play('win', 0.15)
-    const record = saveBestTime(kind, diff, finalSeconds)
+    const record = !game.replay && saveBestTime(kind, diff, finalSeconds)
     setIsNewRecord(record)
     setBestTime(getBestTime(kind, diff))
     setShowVictory(true)
@@ -534,7 +542,7 @@ export default function Sudoku({ player }) {
         </dl>
 
         <div className="sudoku-aside-actions">
-          <button className="primary" onClick={() => startNewGame(difficulty)}>
+          <button className="primary" onClick={() => mayDrop('Bỏ ván đang chơi dở để bắt đầu ván mới?') && startNewGame(difficulty)}>
             ✦ Ván mới
           </button>
           <button onClick={restartCurrent}>↻ Chơi lại</button>

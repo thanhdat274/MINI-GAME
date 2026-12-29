@@ -212,3 +212,13 @@ test('Người và máy chung bàn chơi nhiều ván tới người thắng tr�
   assert.ok(Math.max(...r.players.map(p=>p.score))>=500)
   assert.equal(call(0,'start').round,1)
 })
+
+test('Bỏ ván đang đấu tính thua, người còn lại duy nhất được tính thắng',()=>{
+  const {db,call}=setup()
+  const {code}=call(0,'create')
+  call(1,'join',{code})
+  call(0,'start')
+  call(1,'leave')
+  assert.deepEqual(db.prepare("SELECT player,res,online FROM plays WHERE src='prism' ORDER BY player").all()
+    .map(x=>[x.player,x.res,x.online]),[['user:P0',1,1],['user:P1',-1,1]])
+})

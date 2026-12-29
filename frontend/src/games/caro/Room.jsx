@@ -40,6 +40,8 @@ export default function Room({player, exit, sound, block}) {
   const [offline,setOffline] = useState(false)
   const [pending,setPending] = useState(null) // quân mình vừa đặt, hiện ngay trong lúc chờ máy chủ
   const inFlight = useRef(false)
+  const [slowAt,setSlowAt] = useState(Infinity) // lúc được nhận thắng vì đối thủ không đi
+  const [,tick] = useState(0)
 
   function forget() {
     try { sessionStorage.removeItem(key) } catch {}
@@ -57,6 +59,7 @@ export default function Room({player, exit, sound, block}) {
           const state = await request('state',seat)
           if (!active) return
           setOffline(false)
+          setSlowAt(Date.now()+state.slowIn)
           setRoom(prev => !prev || prev.version < state.version ? state : prev)
         } catch (err) {
           if (!active) return
@@ -101,6 +104,7 @@ export default function Room({player, exit, sound, block}) {
         try { sessionStorage.setItem(key,JSON.stringify(auth)) } catch {}
         setSeat(auth)
       }
+      setSlowAt(Date.now()+state.slowIn)
       setRoom(prev => !prev || prev.version <= state.version ? state : prev)
     } catch (err) {
       if (seat && [403,404].includes(err.status)) forget()
@@ -110,6 +114,17 @@ export default function Room({player, exit, sound, block}) {
       setBusy(false)
       inFlight.current = false
     }
+  }
+
+  const canWait = Boolean(room) && room.names.length === 2 && !room.game.done && !room.left && room.game.turn !== room.mark
+  useEffect(() => {
+    if (!canWait) return
+    const timer = setInterval(()=>tick(n=>n+1),5000)
+    return ()=>clearInterval(timer)
+  }, [canWait])
+  function leave() {
+    if (room.names.length === 2 && !room.game.done && !room.left && !window.confirm(room.game.cells.filter(Boolean).length > 1 ? 'Rời phòng bây giờ sẽ bị tính thua. Rời phòng?' : 'Rời phòng khi ván chưa xong?')) return
+    act('leave')
   }
 
   if (!room) return <div className="room-entry">
@@ -131,11 +146,13 @@ export default function Room({player, exit, sound, block}) {
     <Ranking mode="room"/>
   </div>
 
-  const {names,mark,again} = room
+  const {names,mark,again,left} = room
   const game = pending || room.game
   const waiting = names.length < 2
   const mine = game.turn === mark
+  const slow = canWait && !offline && Date.now() >= slowAt
   const message = offline ? 'Đang kết nối lại…' : waiting ? 'Đang chờ người thứ hai…' :
+    left && !game.done ? (left === mark ? 'Bạn thua vì đi quá lâu.' : 'Đối thủ đã bỏ ván.'+(room.forfeit ? ' Bạn thắng!' : '')) :
     game.done ? (!game.line.length ? 'Hòa cờ!' : game.cells[game.last] === mark ? 'Bạn thắng!' : 'Đối thủ thắng!') :
     mine ? 'Đến lượt bạn · ' + mark : 'Chờ đối thủ đi quân ' + game.turn
 
@@ -149,16 +166,20 @@ export default function Room({player, exit, sound, block}) {
       <p className="turn" role="status">{message}</p>
       {game.block && <p>Luật chặn hai đầu: đúng 5 quân mà bị chặn cả hai đầu thì chưa thắng.</p>}
       {error && <p role="alert">{error}</p>}
-      {game.done && !pending && rematch}
+      {game.done && !left && !pending && rematch}
+      {slow && <><p>Đối thủ đã hơn 2 phút chưa đi.</p><button className="primary claim" disabled={busy} onClick={()=>act('claim')}>{game.cells.filter(Boolean).length > 1 ? 'Nhận thắng' : 'Kết thúc ván'}</button></>}
       {!waiting && !room.ranked && <p>Ván giao hữu. Cần hai hồ sơ khác nhau trong phòng mới để tính điểm.</p>}
       <Ranking mode="room"/>
-      <button className="leave" disabled={busy} onClick={()=>act('leave')}>Rời và đóng phòng</button>
+      <button className="leave" disabled={busy} onClick={leave}>Rời phòng</button>
     </aside>
-    <Board game={game} sound={sound} mark={mark} disabled={busy || offline || waiting || !mine} onMove={index=>act('move',index)}/>
+    <Board game={game} sound={sound} mark={mark} disabled={busy || offline || waiting || !mine || Boolean(left)} onMove={index=>act('move',index)}/>
+    {left && room.forfeit && <Result sound={sound} game={game} title={left === mark ? 'Bạn thua!' : 'Bạn thắng!'} winner={left === 'X' ? 'O' : 'X'} mode={'Phòng '+room.code} error={error}>
+      <p>{left === mark ? 'Bạn đi quá lâu nên đối thủ đã nhận thắng.' : 'Đối thủ đã bỏ ván.'}{room.ranked ? ' Đã lưu kết quả.' : ''}</p>
+      <button className="primary" disabled={busy} onClick={leave}>Rời phòng</button></Result>}
     {game.done && !pending && <Result sound={sound} game={game} title={game.line.length && !mine ? 'Bạn thắng!' : game.line.length ? 'Bạn thua!' : 'Hòa cờ!'}
       mode={'Phòng '+room.code} error={error}>
       <p>{room.ranked ? 'Đã lưu kết quả cho cả hai người.' : 'Ván giao hữu · Không tính điểm'}</p>
       <Ranking mode="room"/>
-      {rematch}</Result>}
+      {left ? <p>Đối thủ đã rời phòng.</p> : rematch}</Result>}
   </>
 }

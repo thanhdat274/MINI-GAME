@@ -204,8 +204,9 @@ async function online(page){
     await fit(a)
   }
   async function leave(){
+    // Có người rời là nút Phục thù của người khác biến mất, nên chờ tất cả thấy nút rồi mới rời.
+    await Promise.all(group.map(p=>see(p,'Phục thù')))
     await Promise.all(group.map(async p=>{
-      await see(p,'Phục thù')
       await click(p,'Rời phòng')
       await see(p,'Vào phòng')
     }))
@@ -323,6 +324,6 @@ async function online(page){
     }))
   }
   await leave()
-  assert.equal(room().note,'100% ăn ý')
+  assert.match(room().note,/^100% ăn ý · .*đã rời phòng/) // Người rời được báo cho người ở lại.
   console.log('PASS duel, pair')
 }

@@ -1,5 +1,6 @@
 const { randomInt, randomUUID } = require('node:crypto')
 const who = require('../../core/who')
+const { BOT_NAMES } = require('../../../frontend/src/games/snake/bots.mjs')
 
 const MODES = ['endless', 'royale', 'timed']
 // Đấu đội và Giữ vương miện chỉ chơi với máy, không có phòng online.
@@ -173,20 +174,26 @@ function pruneStale(room, now) {
   return false
 }
 
+// Bằng nhau cả điểm, độ dài lẫn số lần hạ gục thì hòa, không xử thắng cho người vào phòng trước.
+function champion(players) {
+  const [top, next] = [...players].sort((a, b) => b.score - a.score || b.length - a.length || b.kills - a.kills)
+  if (!top || (next && next.score === top.score && next.length === top.length && next.kills === top.kills)) return null
+  return top
+}
+
 function evaluateMatchEnd(room, now) {
   if (room.status !== 'playing') return
   if (room.mode === 'timed') {
     if (computeTimeLeft(room, now) <= 0) {
       room.status = 'ended'
-      const sorted = [...room.players].sort((a, b) => b.score - a.score || b.length - a.length || b.kills - a.kills)
-      const top = sorted[0]
+      const top = champion(room.players)
       room.winner = top ? { seat: top.seat, name: top.name, score: top.score, length: top.length, kills: top.kills } : null
     }
   } else if (room.mode === 'royale') {
     const alive = room.players.filter(p => p.alive)
     if (room.hadMultiple && alive.length <= 1) {
       room.status = 'ended'
-      const top = alive[0] || [...room.players].sort((a, b) => b.score - a.score || b.kills - a.kills)[0] || null
+      const top = alive[0] || champion(room.players)
       room.winner = top ? { seat: top.seat, name: top.name, score: top.score, length: top.length, kills: top.kills } : null
     } else if (!room.hadMultiple && !room.bots && alive.length === 0 && room.players.length > 0) {
       room.status = 'ended'
@@ -464,7 +471,8 @@ module.exports = function snake(db, clock = Date.now) {
           if (room.players.some(p => p.id === me.id)) continue
           return joinExistingRoom(room, me, body.skin, now)
         }
-        return createNewRoom(me, { ...body, mode, public: true }, now, true)
+        // Sinh tồn không cho vào giữa trận, nên phải chờ ở phòng thì hai người tìm trận mới gặp nhau.
+        return createNewRoom(me, { ...body, mode, public: true }, now, mode !== 'royale')
       })
       return send(...result)
     }
@@ -488,7 +496,9 @@ module.exports = function snake(db, clock = Date.now) {
         const me = room.players.find(p => p.seat === body.seat)
         if (!me) return [{ error: 'Bạn không thuộc phòng này.' }, 403]
         if (room.hostSeat !== me.seat) return [{ error: 'Chỉ chủ phòng mới có thể bắt đầu trận.' }, 403]
-        if (room.status === 'playing') return [{ code: room.code, seat: me.seat, room: snapshot(room, now) }]
+        // Sinh tồn một người với rắn máy: máy chủ không biết ván đã xong nên phải cho mở ván mới.
+        const alone = room.mode === 'royale' && !room.players.some(p => p !== me && p.alive)
+        if (room.status === 'playing' && !alone) return [{ code: room.code, seat: me.seat, room: snapshot(room, now) }]
         startMatch(room, now)
         persistRoom(room, now)
         return [{ code: room.code, seat: me.seat, room: snapshot(room, now) }]
@@ -551,7 +561,11 @@ module.exports = function snake(db, clock = Date.now) {
         if (!me) return [{ error: 'Bạn không thuộc phòng này.' }, 403]
 
         me.lastSeen = now
-        const s = body.snake && typeof body.snake === 'object' ? body.snake : null
+        // Chủ phòng vừa mở ván mới mà máy này còn gửi con rắn của ván cũ: bỏ qua, nếu không rắn mới chết ngay.
+        const stale = body.match !== undefined && body.match !== room.startedAt
+        const s = !stale && body.snake && typeof body.snake === 'object' ? body.snake : null
+        // Hồi sinh bị rớt mạng thì máy chủ vẫn tưởng đã chết. Sinh tồn thì chết là hết.
+        if (s && s.alive === true && room.status === 'playing' && room.mode !== 'royale') me.alive = true
         const wasAlive = me.alive
 
         if (s) {
@@ -569,24 +583,26 @@ module.exports = function snake(db, clock = Date.now) {
         }
 
         // Handle eaten food orbs.
-        if (Array.isArray(body.eaten) && body.eaten.length) {
+        if (!stale && Array.isArray(body.eaten) && body.eaten.length) {
           const eatenSet = new Set(body.eaten.slice(0, 64))
           room.food = room.food.filter(f => !eatenSet.has(f.id))
         }
 
         // Handle picked-up power-ups.
-        if (Array.isArray(body.powerups) && body.powerups.length) {
+        if (!stale && Array.isArray(body.powerups) && body.powerups.length) {
           const puSet = new Set(body.powerups.slice(0, 16))
           room.powerups = room.powerups.filter(p => !puSet.has(p.id))
         }
 
         // Handle player death, kill credit, kill feed, and death loot orbs.
-        const diedNow = wasAlive && ((s && s.alive === false) || typeof body.diedBy === 'string')
+        const diedNow = !stale && wasAlive && ((s && s.alive === false) || typeof body.diedBy === 'string')
         if (diedNow) {
           me.alive = false
           me.boosting = false
-          const diedBy = typeof body.diedBy === 'string' ? body.diedBy.trim().slice(0, 32) : ''
-          const killer = diedBy
+          const sent = typeof body.diedBy === 'string' ? body.diedBy.trim().slice(0, 32) : ''
+          const bot = sent.startsWith('bot:') || sent.startsWith('bot_')
+          const diedBy = !bot ? sent : BOT_NAMES.find(name => sent.startsWith('bot:' + name)) || 'Máy'
+          const killer = diedBy && !bot
             ? room.players.find(p => p.seat !== me.seat && (p.seat === diedBy || p.name === diedBy))
             : null
           if (killer) {

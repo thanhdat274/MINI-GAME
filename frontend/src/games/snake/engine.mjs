@@ -589,7 +589,8 @@ export function createSnakeEngine(initialOptions = {}) {
     if (victim.isPlayer) {
       state.playerStats.causeOfDeath = cause
       state.playerStats.killerName = killer ? killer.name : null
-      state.pendingSync.diedBy = killer ? killer.id : cause
+      // Mã của máy chỉ có nghĩa trên trình duyệt này nên gửi tên để người khác đọc được.
+      state.pendingSync.diedBy = !killer ? cause : killer.isBot ? 'bot:' + killer.name : killer.id
       state.pendingSync.loot.push(...loot)
     }
 
@@ -1071,6 +1072,8 @@ export function createSnakeEngine(initialOptions = {}) {
       isPlayer: true,
     })
     if (existing) {
+      // Đua online: hồi sinh giữ nửa điểm, giống cách máy chủ tính. Để 0 thì lần gửi sau sẽ xóa mất điểm.
+      if (opts.online && state.mode === 'timed') fresh.score = Math.floor(existing.score * 0.5)
       const idx = state.snakes.indexOf(existing)
       state.snakes[idx] = fresh
     } else {
@@ -1283,6 +1286,15 @@ export function createSnakeEngine(initialOptions = {}) {
       }
     },
 
+    // Gửi hỏng thì giữ lại để gửi lần sau, nếu không mồi đã ăn hiện lại và mất điểm hạ gục.
+    restoreSync({ eaten = [], powerups = [], diedBy = null, loot = [] }) {
+      const wait = state.pendingSync
+      wait.eatenFoodIds.unshift(...eaten)
+      wait.eatenPowerupIds.unshift(...powerups)
+      wait.diedBy ??= diedBy
+      wait.loot.unshift(...loot)
+    },
+
     applyRemoteSnapshot(snapshot, localIdOrSeat = state.playerId) {
       if (!snapshot || typeof snapshot !== 'object') return
 
@@ -1300,13 +1312,13 @@ export function createSnakeEngine(initialOptions = {}) {
         }
       }
       if (Array.isArray(snapshot.killFeed)) {
-        state.killFeed = snapshot.killFeed.slice(0, 8).map((kf) => ({
+        state.killFeed = snapshot.killFeed.map((kf) => ({
           id: kf.id || genId('kf'),
           killerName: kf.killerName ?? kf.killer ?? null,
           victimName: kf.victimName ?? kf.victim ?? '',
           cause: kf.cause ?? kf.reason ?? 'snake',
           time: kf.time ?? kf.at ?? state.elapsed,
-        }))
+        })).slice(-8).reverse() // Máy chủ xếp cũ trước, màn hình cần tin mới nhất lên đầu.
       }
 
       // Sync food list from server

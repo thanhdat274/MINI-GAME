@@ -69,6 +69,8 @@ function getInviteCode() {
 function storedSeat() {
   try { return JSON.parse(sessionStorage.getItem('snake:seat')) } catch { return null }
 }
+// Sinh tồn: đã chết thì phải đợi hết trận, không được vào lại bằng con rắn mới.
+const isOut = (room, seat) => room?.status === 'playing' && room.mode === 'royale' && room.players?.find((p) => p.seat === seat)?.alive === false
 function storeSeat(seat) {
   try {
     if (seat) sessionStorage.setItem('snake:seat', JSON.stringify(seat))
@@ -533,6 +535,7 @@ export default function Snake({ player }) {
       code: code || null,
       seat: seat || null,
       mode,
+      match: initialSnapshot?.startedAt,
       difficulty: diff || 'medium',
       gameId: makeGameId(),
       submitted: false,
@@ -605,7 +608,8 @@ export default function Snake({ player }) {
             const rank = engineRef.current?.getPlayerRank() || 1
             // Đấu đội và Giữ vương miện: vài giây sau tự hồi sinh, trận vẫn tiếp tục.
             if (RESPAWN_MODES.includes(mode)) return
-            submitScoreOnce(engineRef.current, false)
+            // Đua online chết còn hồi sinh được, nên chỉ ghi kết quả khi hết giờ hoặc khi bỏ đi.
+            if (!(online && mode === 'timed')) submitScoreOnce(engineRef.current, false)
             setMatchResult({
               won: false,
               title: 'Bạn đã bị hạ gục!',
@@ -633,19 +637,20 @@ export default function Snake({ player }) {
           const winnerId = ev.winner?.id ?? ev.winner?.seat
           const won = mode === 'team' ? ev.winner?.team === p?.team : winnerId != null
             ? String(winnerId) === String(playerId)
-            : (rank === 1 && (p?.alive || mode === 'timed'))
+            : (!online && rank === 1 && (p?.alive || mode === 'timed'))
+          const draw = online && !ev.winner && (st?.snakes.length || 0) > 1
           if (won) sound.playVictory()
           submitScoreOnce(engineRef.current, won)
           setMatchResult({
             won,
-            title: won ? '🏆 Chiến thắng!' : mode === 'team' ? (ev.winner?.team ? 'Đội bạn thua rồi' : 'Hai đội hòa nhau') : 'Kết thúc trận đấu',
+            title: won ? '🏆 Chiến thắng!' : mode === 'team' ? (ev.winner?.team ? 'Đội bạn thua rồi' : 'Hai đội hòa nhau') : draw ? 'Hòa nhau!' : 'Kết thúc trận đấu',
             cause: mode === 'team'
               ? `Đội Xanh ${Math.round(st.teams.blue)} – ${Math.round(st.teams.red)} Đội Đỏ`
               : mode === 'crown' && ev.winner?.name
               ? `${ev.winner.name} giữ vương miện lâu nhất. Bạn giữ ${Math.floor(p?.crownTime || 0)} giây.`
               : ev.winner?.name
               ? `Nhà vô địch: ${ev.winner.name} (${Math.round(ev.winner.score || 0)} điểm)`
-              : formatCause(ev.reason, null),
+              : draw ? 'Hai người dẫn đầu bằng nhau.' : formatCause(ev.reason, null),
             length: Math.round(p?.length || 0),
             score: Math.round(p?.score || 0),
             kills: p?.kills || 0,
@@ -682,7 +687,7 @@ export default function Snake({ player }) {
       : syncRoom(seat).then((room) => ({ ...seat, room })))
       .then((res) => {
         setRoomInfo(res)
-        if (res.room?.status === 'playing') {
+        if (res.room?.status === 'playing' && !isOut(res.room, res.seat)) {
           startEngineMatch({
             mode: res.room.mode || 'endless',
             online: true,
@@ -720,23 +725,11 @@ export default function Snake({ player }) {
         const snap = await syncRoom({
           code: roomInfo.code,
           seat: roomInfo.seat,
-          snake: {
-            x: 0,
-            y: 0,
-            angle: 0,
-            length: 15,
-            score: 0,
-            kills: 0,
-            boosting: false,
-            alive: true,
-            skin: skinId,
-            shield: false,
-            segments: [],
-          },
+          snake: { skin: skinId },
         })
         if (!active) return
         setRoomInfo((prev) => (prev ? { ...prev, room: snap } : prev))
-        if (snap.status === 'playing') {
+        if (snap.status === 'playing' && !isOut(snap, roomInfo.seat)) {
           startEngineMatch({
             mode: snap.mode || 'endless',
             online: true,
@@ -782,20 +775,37 @@ export default function Snake({ player }) {
 
       if (!inFlight) {
         inFlight = true
+        const payload = engine.serializeLocalSnake()
         try {
-          const payload = engine.serializeLocalSnake()
           const snap = await syncRoom({
             code: sess.code,
             seat: sess.seat,
+            match: sess.match,
             ...payload,
           })
           if (!active) return
           setRoomInfo((prev) => (prev ? { ...prev, room: snap } : prev))
-          engine.applyRemoteSnapshot(normalizeSnapshot(snap), sess.seat)
+          // Vừa hồi sinh hoặc mở ván mới trong lúc chờ trả lời thì gói này đã cũ.
+          if (engineRef.current === engine && snap.startedAt !== sess.match) {
+            if (snap.status === 'playing') startEngineMatch({
+              mode: snap.mode || sess.mode, online: true, botCount: snap.bots ? 5 : 0,
+              code: sess.code, seat: sess.seat, initialSnapshot: snap,
+            })
+          } else if (engineRef.current === engine) engine.applyRemoteSnapshot(normalizeSnapshot(snap), sess.seat)
         } catch (err) {
           if (active && (err.status === 404 || err.status === 403)) {
-            setError('Mất kết nối phòng online.')
-          }
+            // Mất ghế thì không còn trận để chơi tiếp: đưa về sảnh thay vì để rắn chạy một mình.
+            engineRef.current = null
+            sessionRef.current = null
+            storeSeat(null)
+            setRoomInfo(null)
+            setMatchResult(null)
+            setSpectating(false)
+            sound.setBoostHum(false)
+            setError(err.status === 403 ? 'Bạn mất kết nối quá lâu nên đã rời phòng.' : 'Phòng đã đóng.')
+            setTab('online')
+            setScreen('lobby')
+          } else engine.restoreSync(payload)
         } finally {
           inFlight = false
         }
@@ -818,6 +828,7 @@ export default function Snake({ player }) {
       sound.setBoostHum(false)
       const sess = sessionRef.current
       if (sess?.online && sess.code && sess.seat) {
+        if (engineRef.current?.getPlayer()?.alive === false) submitScoreOnce(engineRef.current, false)
         storeSeat(null)
         leaveRoom({ code: sess.code, seat: sess.seat }).catch(() => {})
       }
@@ -1011,6 +1022,8 @@ export default function Snake({ player }) {
     if (code && seat) {
       leaveRoom({ code, seat }).catch(() => {})
     }
+    // Bỏ đi lúc đang chết trong Đua online: ghi lại điểm vì không chờ tới hết giờ nữa.
+    if (sessionRef.current?.online && engineRef.current?.getPlayer()?.alive === false) submitScoreOnce(engineRef.current, false)
     engineRef.current = null
     sessionRef.current = null
     setRoomInfo(null)
@@ -1041,6 +1054,7 @@ export default function Snake({ player }) {
       try {
         const res = await startRoom({ code: sess.code, seat: sess.seat })
         setRoomInfo(res)
+        if (isOut(res.room, res.seat)) return setScreen('waiting')
         startEngineMatch({
           mode: res.room?.mode || sess.mode,
           online: true,
@@ -1050,7 +1064,7 @@ export default function Snake({ player }) {
           initialSnapshot: res.room,
         })
       } catch (err) {
-        setError(err.message || 'Chờ chủ phòng bắt đầu ván mới.')
+        if (err.status !== 403) setError(err.message || 'Chờ chủ phòng bắt đầu ván mới.')
         setScreen('waiting')
       }
       return
@@ -1541,7 +1555,9 @@ export default function Snake({ player }) {
 
             {error && <p className="snake-error" role="alert">{error}</p>}
 
-            {isHost ? (
+            {isOut(room, roomInfo.seat) ? (
+              <p>Trận Sinh tồn vẫn đang diễn ra, còn {players.filter((p) => p.alive).length} rắn. Xong trận là có thể chơi ván mới.</p>
+            ) : isHost ? (
               <button className="snake-cta" disabled={busy} onClick={handleHostStart}>
                 {busy ? 'Đang khởi động…' : '▶ Bắt đầu trận'}
               </button>

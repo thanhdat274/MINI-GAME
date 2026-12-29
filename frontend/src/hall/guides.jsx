@@ -125,6 +125,7 @@ export const guides = [
       ['+4','trả lại bộ bài và lật lá khác.']
     ]},{title:'Chơi với bạn bè',items:[
       ['Luật nhà','chủ phòng bật tắt từng luật trước trận: cộng dồn, chồng lẫn +2 và +4, 7 đổi bài, 0 chuyền bài, chen ngang, rút tới khi đánh được, bắt buộc đánh, không về bằng lá chức năng.'],
+      ['Bỏ ván','rời phòng hoặc mất kết nối quá 1 phút khi đang đánh với người khác thì tính là thua ván đó.'],
       ['Người và máy','chung tối đa 20 ghế. Một bộ 108 lá đủ cho 10 người, đông hơn thì trộn thêm bộ.']
     ]}],
     tips:['Giữ ★ cho lúc không ghép được màu hoặc số, nhưng đừng để dồn cuối ván vì mỗi lá tính 50 điểm.'],
@@ -290,7 +291,7 @@ export const guides = [
       'Lửa phá thùng gỗ và có thể làm rơi vật phẩm. Cột cứng chặn được lửa.',
       'Dính lửa là bị loại, kể cả lửa từ bom của bạn. Lửa chạm quả bom khác thì quả đó nổ ngay.',
       'Sau 2 phút, tường rơi dần từ ngoài vào giữa. Ô sắp có tường rơi nhấp nháy đỏ.',
-      'Chơi online: tạo phòng, gửi link hoặc mã 6 số cho bạn bè, tối đa 4 người. Chủ phòng nên giữ trang mở vì trận chạy trên máy chủ phòng.'
+      'Chơi online: tạo phòng, gửi link hoặc mã 6 số cho bạn bè, tối đa 4 người. Chủ phòng nên giữ trang mở vì trận chạy trên máy chủ phòng. Rời giữa trận với người khác thì tính là thua.'
     ],
     figure: <Grid rows={['..F..','.#F#.','FFBFC','.#F#.','..F..']} label="Lửa lan bốn hướng từ quả bom" draw={c => <>
       {square({F:'#ffb52e',B:'#ffb52e','#':'#8b7bd8',C:'#e5a35a'}[c] || '#a5e07a')}
@@ -370,7 +371,7 @@ export const guides = [
       { title: 'Năm luật chơi', items: [
         ['♾️ Vô tận (Endless)', 'Chơi tự do không giới hạn thời gian, ăn mồi và phá kỷ lục điểm số cùng chiều dài.'],
         ['🔥 Sinh tồn vòng bo (Battle Royale)', 'Vòng an toàn thu hẹp dần theo thời gian. Ra ngoài vòng đỏ sẽ mất chiều dài nhanh chóng — người sống sót cuối cùng chiến thắng.'],
-        ['⏱️ Đua điểm 3 phút (Timed)', 'Tất cả cùng tranh tài trong 3 phút; hết giờ ai có điểm cao nhất sẽ giành ngôi vô địch.'],
+        ['⏱️ Đua điểm 3 phút (Timed)', 'Tất cả cùng tranh tài trong 3 phút; hết giờ ai có điểm cao nhất sẽ giành ngôi vô địch, bằng nhau hoàn toàn thì hòa. Chơi online, bị hạ thì hồi sinh và giữ lại nửa số điểm.'],
         ['🤝 Đấu đội (chỉ đấu máy)', 'Đội Xanh gặp đội Đỏ trong 3 phút, cộng điểm của cả đội. Bị hạ thì được hồi sinh.'],
         ['👑 Giữ vương miện (chỉ đấu máy)', 'Nhặt vương miện rồi giữ cho đủ 45 giây. Bị hạ thì vương miện rơi ra cho rắn khác nhặt.']
       ] },
@@ -487,7 +488,7 @@ export const guides = [
       ['📅 Đề chung mỗi ngày', 'ai cũng giải cùng một đề, mỗi người một lượt, nhanh hơn thì xếp trên.']
     ] }],
     tips: ['Bắt đầu từ hàng hoặc cột còn ít ô trống.', 'Loại dần các số đã có trong cùng hàng, cột và khối.'],
-    score: 'Mỗi đề do máy chủ cấp chỉ tính điểm một lần. Dễ được 1 điểm, Trung bình 2, Khó 3 và Chuyên gia 4. Ván ngoại tuyến chỉ lưu thành tích trên máy.',
+    score: 'Mỗi đề do máy chủ cấp chỉ tính điểm một lần, giải lại đề đã xong thì không tính kỷ lục. Dễ được 1 điểm, Trung bình 2, Khó 3 và Chuyên gia 4. Ván ngoại tuyến chỉ lưu thành tích trên máy.',
     play: [['sudoku', 'Chơi ngay']]
   },
   {
@@ -578,6 +579,9 @@ export const guides = [
       ['Chặn hai đầu', 'khi bật luật này, đúng 5 quân mà bị đối thủ chặn cả hai đầu thì chưa thắng. Mép bàn không tính là bị chặn.'],
       ['💡 Gợi ý', 'mỗi ván đấu máy có 3 lần.'],
       ['🔎 Xem lại ván', 'xem từng nước sau khi hết ván, có chỉ ra nước làm bên thua mất ván và nước nên đi thay.']
+    ] }, { title: 'Phòng online', items: [
+      ['Đi trước', 'mỗi ván chơi lại thì đổi người đi trước.'],
+      ['Bỏ ván', 'rời phòng giữa ván thì tính là thua. Đối thủ vắng quá 2 phút thì bạn được nhận thắng.']
     ] }],
     tips: ['Đối thủ có 3 quân liền mà hai đầu còn trống thì chặn ngay.', 'Tạo hai đường cùng lúc: đối thủ chỉ chặn được một.'],
     score: 'Thắng 3 điểm, hòa 1 điểm.',
@@ -704,6 +708,7 @@ export const guides = [
       extras: [{title:'Gameshow',items:[
         ['🌐 Phòng online','Tạo phòng, gửi mã 8 số cho bạn bè rồi bắt đầu. Chơi Bom chữ, Vẽ và đoán, Từ cấm, Cướp đáp án, Đua đoán từ, Gián điệp hoặc Tâm đầu ý hợp.'],
         ['💣 Bom chữ','2–8 người, mỗi người 3 tim. Nhập từ hai tiếng có chứa tiếng yêu cầu, đúng dấu và chưa dùng để chuyền bom. Bom nổ sau 20–45 giây. Người cuối còn tim thắng.'],
+        ['🚪 Rời giữa trận','Người rời thua trận đó. Ở Gián điệp và Tâm đầu ý hợp, quá 90 giây chưa chọn thì trò chơi tự đi tiếp.'],
         ['🎧 Chơi đơn','Đảo chữ trong 30 giây, nghe tiếng động, khám phá 8 chủ đề hoặc mở 16 ô hình. Mỗi ô mở trừ 5 điểm.'],
         ['🎁 Quà mỗi ngày','Mở Điểm danh để nhận xu. Vào Túi đồ để mua vật phẩm, thay avatar và xem các từ đã giải.'],
         ['🗺️ Vượt ải','Giải 4 câu mỗi chặng, giữ tim để đạt 3 sao. Sinh tồn có 15 câu và phần thưởng sau mỗi 5 câu.'],

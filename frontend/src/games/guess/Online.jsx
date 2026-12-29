@@ -11,8 +11,8 @@ const modes={
   taboo:['🚫 Từ cấm','2–8 người · Mô tả trong 60 giây, tránh đáp án và 3 từ cấm. Đoán đúng được 1 điểm. Từ 3 người, người mô tả cũng được 1 điểm.'],
   steal:['⚡ Cướp đáp án','2 người · 6 câu. Mỗi lượt 20 giây, sai thì đối thủ có 5 giây cướp điểm.'],
   pvp:['⚔️ Đua đoán từ','2 người · 5 câu, 30 giây mỗi câu. Gõ đúng dấu trước để ghi điểm.'],
-  spy:['🕵️ Gián điệp','3–10 người · Lần lượt mô tả từ riêng rồi bỏ phiếu. Gián điệp thắng nếu không bị nhiều phiếu nhất hoặc hòa phiếu.'],
-  pair:['💕 Tâm đầu ý hợp','2 người · Trả lời riêng 10 câu. Cùng đáp án, kể cả dấu, được 10% ăn ý.']
+  spy:['🕵️ Gián điệp','3–10 người · Lần lượt mô tả từ riêng rồi bỏ phiếu, mỗi lượt 90 giây. Gián điệp thắng nếu không bị nhiều phiếu nhất hoặc hòa phiếu.'],
+  pair:['💕 Tâm đầu ý hợp','2 người · Trả lời riêng 10 câu, mỗi câu 90 giây. Cùng đáp án, kể cả dấu, được 10% ăn ý.']
 }
 
 // Trình duyệt chặn bộ nhớ (chế độ riêng tư) thì vẫn chơi được, chỉ là không nhớ ghế.
@@ -128,12 +128,13 @@ export default function Online({own,sound,invite}){
         <b>Từ chứa tiếng — {room.prompt}</b></div>
         {!!room.used.length&&<small>{room.used.join(' · ')}</small>}
       </div>}
-      {mode!=='bomb'&&room.prompt&&<div className="gs-line"><b>{mode==='pair'?'Câu '+room.round+'/10':'Câu '+room.round+' · '+left+'s'} — {room.prompt}</b></div>}
-      {mode==='spy'&&<p>Đến lượt <b>{names[turn]}</b></p>}
+      {mode!=='bomb'&&room.prompt&&<div className="gs-line"><b>{mode==='pair'?'Câu '+room.round+'/10'+(left===null?'':' · '+left+'s'):'Câu '+room.round+' · '+left+'s'} — {room.prompt}</b></div>}
+      {mode==='spy'&&<p>Đến lượt <b>{names[turn]}</b>{left!==null&&' · '+left+'s'}</p>}
       {room.sent&&<p>Đã gửi · Chờ người còn lại…</p>}
     </>}
     {room.secret&&<p>Từ riêng của bạn · <b>{room.secret}</b></p>}
     {room.clues?.map((s,i)=><div className="gs-line" key={i}>{names[i]} — {s}</div>)}
+    {phase==='vote'&&left!==null&&<p>Bỏ phiếu · còn {left}s</p>}
     {phase==='vote'&&(room.sent?<p>Đã bỏ phiếu.</p>:names.map((n,i)=>i!==seat&&<button key={i} disabled={busy} onClick={()=>request('play',{value:String(i)})}>Chọn {n}</button>))}
     {can&&<form onSubmit={e=>{e.preventDefault();request('play',{value})}}>
       <input placeholder={mode==='spy'||room.card?'Mô tả từ của bạn':'Nhập đáp án'} aria-label="Câu trả lời" value={value} maxLength={80} onChange={e=>type(e.target.value)}/>
@@ -146,7 +147,7 @@ export default function Online({own,sound,invite}){
       const text=names.join(' & ')+' · '+room.note+' 💕 Tâm đầu ý hợp'
       try{await navigator.clipboard.writeText(text);warn('Đã chép kết quả!')}catch{warn(text)}
     }}>Chia sẻ kết quả</button>}
-    <button disabled={busy} onClick={()=>{if(phase==='end'||(phase==='wait'&&(seat!==0||names.length===1))||window.confirm('Rời phòng sẽ kết thúc trận cho mọi người. Tiếp tục?'))request('leave')}}>Rời phòng</button>
+    <button disabled={busy} onClick={()=>{if(phase==='end'||(phase==='wait'&&(seat!==0||names.length===1))||window.confirm('Rời phòng sẽ kết thúc trận cho mọi người và bạn bị tính thua. Tiếp tục?'))request('leave')}}>Rời phòng</button>
   </>
 }
 

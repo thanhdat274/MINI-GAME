@@ -126,7 +126,7 @@
   .caro aside>*{margin:0}
   .caro .turn{margin:0}
   .caro-frame{order:1}
-  .caro aside>:is(.bot-say,.row,.rank-open,.leave,.primary){order:2}
+  .caro aside>:is(.bot-say,.row,.rank-open,.leave,.primary:not(.claim)){order:2}
 }
 @media(max-width:540px){
   .caro{width:100%;margin-top:12px;padding:0 10px;gap:10px}

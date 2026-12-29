@@ -41,10 +41,14 @@ module.exports=(db,clock=Date.now)=>{
     } else if(!me||me.token!==b.token) return bad('Ghế đã hết hạn.',403)
     const touch=now-me.seen>=5000
     me.seen=now
+    const rivals=r.players.filter(p=>!p.bot).length // Đếm trước khi có ai rời, kẻo thắng người vừa bỏ ván lại thành thắng máy.
     for(let i=r.players.length-1;i>=0;i--){
       if(r.players[i].bot) continue
       if((action==='leave' && r.players[i]===me)||now-r.players[i].seen>60000){
+        // Bỏ ván đang đấu với người khác thì tính thua, để thoát phòng không né được ván sắp thua.
+        if(r.phase==='play'&&rivals>1) result('prism',r.match,r.players[i],-1,true,now)
         game.remove(r,i)
+        if(playing&&r.players.length===1&&!r.players[0].bot) result('prism',r.match,r.players[0],1,true,now)
         changed=true
       }
     }
@@ -107,9 +111,8 @@ module.exports=(db,clock=Date.now)=>{
       if(action==='start') r.botAt+=1500 // Kịp đọc ai chia bài và lá mở đầu.
     }
     if(playing && r.phase!=='play' && Number.isInteger(r.result?.seat)){
-      const humans=r.players.filter(p=>!p.bot).length
       r.players.forEach((p,i)=>{
-        if(!p.bot) result('prism',r.match,p,i===r.result.seat?1:-1,humans>1,now)
+        if(!p.bot) result('prism',r.match,p,i===r.result.seat?1:-1,rivals>1,now)
       })
     }
     if(changed||touch||called) save.run(code,JSON.stringify(r),now)

@@ -66,21 +66,20 @@ export function Board({game,onMove,disabled,sound,mark,tip=-1}) {
   </div>
 }
 
-export function Result({game,title,mode,children,error,sound}) {
+export function Result({game,title,mode,children,error,sound,winner=game.line.length ? game.cells[game.last] : ''}) {
   const dialog = useRef(null)
   useEffect(()=>{
     const timer = setTimeout(()=>dialog.current?.showModal(),720)
     return ()=>clearTimeout(timer)
   },[])
-  const winner = game.cells[game.last]
   return <dialog className="caro-result" ref={dialog} aria-labelledby="caro-end">
     <SoundButton sound={sound}/>
     <button aria-label="Đóng kết quả" className="close-result" onClick={()=>dialog.current.close()}>×</button>
-    <div className="award" aria-hidden="true">{!game.line.length ? '🤝' : title==='Bạn thua!' ? '💪' : '🏆'}</div>
+    <div className="award" aria-hidden="true">{!winner ? '🤝' : title==='Bạn thua!' ? '💪' : '🏆'}</div>
     <small>{mode}</small>
     <h2 id="caro-end">{title}</h2>
     <dl>
-      <div><dt>Quân thắng</dt><dd className={game.line.length ? winner : ''}>{game.line.length ? winner : '—'}</dd></div>
+      <div><dt>Quân thắng</dt><dd className={winner}>{winner || '—'}</dd></div>
       <div><dt>Số nước đi</dt><dd>{game.cells.filter(Boolean).length}</dd></div>
     </dl>
     {error && <p role="alert">{error}</p>}

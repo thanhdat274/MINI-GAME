@@ -412,6 +412,17 @@ test('arena wall kills snake and royale zone shrinks & ends match', () => {
   assert.equal(engine.state.winner.id, p.id)
 })
 
+test('hồi sinh ở Đua online giữ nửa điểm, chế độ khác về 0', () => {
+  for (const [mode, left] of [['timed', 50], ['endless', 0]]) {
+    const engine = createSnakeEngine({ mode, online: true, botCount: 0 })
+    const p = engine.getPlayer()
+    p.score = 101
+    p.alive = false
+    engine.respawnPlayer()
+    assert.equal(engine.serializeLocalSnake().snake.score, left)
+  }
+})
+
 test('timed mode counts down and declares highest scorer winner', () => {
   const engine = createSnakeEngine({
     mode: 'timed',

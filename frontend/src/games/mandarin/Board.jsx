@@ -37,9 +37,9 @@ export default function Board({ view, turn, names, active, chosen, onChoose, onP
         className={'oaq-pit' + (big ? ' big' + (at ? ' east' : ' west') : '') + (open ? ' open' : '') + (chosen === at && !big ? ' chosen' : '') + (now === at ? ' ' + kind : '')}
         {...(big ? { role: 'img', 'aria-label': label } : {
           type: 'button', 'aria-label': label, 'aria-pressed': chosen === at, 'aria-disabled': !open,
-          onPointerDown: e => { swiped.current = false; start.current = open ? [e.clientX, e.clientY] : null; if (open) e.currentTarget.setPointerCapture(e.pointerId) },
-          onPointerUp: e => swipe(at, e),
-          onPointerCancel: () => { start.current = null },
+          onPointerDown: e => { if (!e.isPrimary) return; swiped.current = false; start.current = open ? [e.clientX, e.clientY] : null; if (open) e.currentTarget.setPointerCapture(e.pointerId) },
+          onPointerUp: e => { if (e.isPrimary) swipe(at, e) },
+          onPointerCancel: e => { if (e.isPrimary) start.current = null },
           onClick: () => { if (open && !swiped.current) onChoose(at); swiped.current = false },
           onKeyDown: e => {
             const side = { ArrowLeft: 'left', ArrowRight: 'right' }[e.key]

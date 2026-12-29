@@ -113,7 +113,8 @@ function Room({ seat, leave, mode, setMode, sound }) {
   const act = (action, body) => { setError(''); return net.current.call(action, body).catch(err => { clock.current.starting = false; setError(errorText(err)) }) }
   function start() { clock.current.starting = true; act('start') }
   function quit(ask) {
-    if (ask && !window.confirm('Rời phòng khi trận đang diễn ra?')) return
+    const g = game.current
+    if (ask && !window.confirm(g?.seat >= 0 ? 'Rời phòng lúc này sẽ tính là thua trận. Vẫn rời?' : 'Rời phòng khi trận đang diễn ra?')) return
     post('bomb/leave', seat).catch(() => {})
     leave()
   }
@@ -166,7 +167,7 @@ function Room({ seat, leave, mode, setMode, sound }) {
   return <main className="bomb bomb-setup">
     <div className="bomb-title">
       <h1>Phòng {room.code}</h1>
-      {room.last && <p role="status">{HEROES[room.last.hero].icon} <b>{room.last.name}</b> vừa thắng trận trước!</p>}
+      {room.last && <p role="status">{HEROES[room.last.hero].icon} <b>{room.last.name}</b> vừa thắng trận trước{room.last.left ? ' vì đối thủ rời phòng' : ''}!</p>}
       <ul className="bomb-seats">{HEROES.map((hero, i) => {
         const p = slots[i], bot = !p && i < slots.length + bots
         return <li key={hero.name} className={p || bot ? '' : 'empty'} style={{ '--hero': hero.color }}><i aria-hidden="true">{hero.icon}</i>

@@ -713,6 +713,7 @@ export default function Canvas({
     let miniFrame = 0
     let avgFrameMs = 16.6
     let lowQuality = false
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
     function frame(now) {
       rafId = requestAnimationFrame(frame)
@@ -793,7 +794,7 @@ export default function Canvas({
       const fx = effectsRef.current
       let shakeX = 0
       let shakeY = 0
-      if (fx && fx.shake && fx.shake.life > 0) {
+      if (!calm && fx && fx.shake && fx.shake.life > 0) {
         fx.shake.life -= dt
         const ratio = clamp(fx.shake.life / fx.shake.maxLife, 0, 1)
         const mag = fx.shake.intensity * ratio
@@ -816,7 +817,7 @@ export default function Canvas({
       }
 
       // Emit boost trail particles (scaled down in lowQuality mode)
-      if (fx) {
+      if (fx && !calm) {
         const spawnChance = lowQuality ? 0.16 : 0.42
         const maxParticles = lowQuality ? 100 : 240
         for (let i = 0; i < state.snakes.length; i++) {
@@ -928,7 +929,7 @@ export default function Canvas({
       ctx.restore()
 
       // Subtle screen-space wind streaks while boosting
-      if (focusBoosting && !lowQuality) {
+      if (focusBoosting && !lowQuality && !calm) {
         ctx.save()
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
         drawSpeedLines(ctx, width, height, time)

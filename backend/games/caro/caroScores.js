@@ -27,9 +27,9 @@ module.exports = function createScores(db) {
   `)
 
   // Room updates already run inside the same transaction as these inserts.
-  function record(id,mode,players,game) {
+  function record(id,mode,players,game,outcome) { // outcome: 1 là X thắng, dùng khi có người bỏ ván.
     if (seen.get(id)) return
-    const result = game.line.length ? (game.cells[game.last]==='X' ? 1 : -1) : 0
+    const result = outcome ?? (game.line.length ? (game.cells[game.last]==='X' ? 1 : -1) : 0)
     const time = Date.now()
     players.forEach(({id:player,name},i)=>add.run(id,player,name,mode,i ? -result : result,time))
   }
