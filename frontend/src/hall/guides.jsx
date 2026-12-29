@@ -428,6 +428,7 @@ export const guides = [
       'Chọn Xúc xắc tốc độ ở bàn 64 hoặc 80 ô thì có thêm một viên. Mặt 1, 2, 3 cộng vào số bước, mặt ⏩ đưa bạn tới lô trống gần nhất.',
       'Dừng ở đất của người khác thì tự trả tiền thuê. Đủ nhóm màu thì đất trống thu gấp đôi và được xây nhà. Phải xây đều trong nhóm, sau 4 nhà là khách sạn. Ga thu 25, 50, 100, 200 theo số ga đang có, bàn lớn có thêm ga thì tăng tiếp 50 mỗi ga. Tiện ích thu tổng xúc xắc nhân 4, 10, 15 hoặc 20 theo số công ty. Bàn 40 ô chỉ có 32 nhà và 12 khách sạn, bàn lớn có nhiều hơn; hết thì phải chờ người khác bán lại.',
       'Bật Tự gieo khi đến lượt để không phải bấm gieo mỗi vòng. Khi ở tù hoặc có đề nghị thương lượng thì bạn vẫn tự bấm.',
+      'Đổi góc nhìn bằng nút 2.5D, 2D hoặc Nhẹ phía trên bàn. Ở 2.5D kéo để xoay, bấm Phóng to để đọc rõ ô. Máy yếu hoặc giật thì chọn Nhẹ.',
       'Bấm vào một ô để xem bảng giá thuê, xây, bán nhà, thế chấp hoặc chuộc. Làm được cả khi chưa đến lượt, trừ lúc đấu giá.',
       'Thế chấp nhận nửa giá đất và ngừng thu thuê, chuộc trả thêm 10%. Bán nhà nhận nửa giá xây.',
       'Ô Cơ hội và Khí vận cho bạn rút một trong 16 thẻ, có thể được tiền, mất tiền, phải di chuyển hoặc vào tù.',

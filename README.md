@@ -353,6 +353,8 @@ Ba chế độ: Đấu máy (2–10 người tính cả bạn), Cùng máy (2–
 
 **Bàn Nhanh** — 2 người, 20 ô, luật riêng trong `rules.mjs`: 700 xu, 2 vé, một xúc xắc, xây tối đa hai lần, âm tiền là thua.
 
+**Góc nhìn** — `2.5D` (mặc định, nhìn chéo, kéo để xoay) và `2D` (nhìn thẳng từ trên) dùng chung cảnh Three.js trong `Board3D.jsx`, vật thể dựng bằng mã ở `scenery.mjs`, hình học ô ở `grid.mjs`. `Nhẹ` là bàn HTML phẳng, không tải Three.js; máy yếu hoặc trình duyệt không mở được WebGL tự dùng bản này. Phím `V` đổi 2.5D và 2D, `Z` phóng to. Lựa chọn lưu ở `typhu:view`.
+
 Kiểm thử giao diện sau khi build: `node typhu.e2e.cjs`.
 
 **Chia sẻ tạm qua Internet** — Sau khi build, chạy `node typhu-public.mjs` rồi mở đường hầm HTTPS đến `http://127.0.0.1:3359` bằng `cloudflared tunnel --url http://127.0.0.1:3359`. Dùng đường dẫn `/co-ty-phu` trên tên miền được cấp. Bản này chỉ dùng khách và bộ nhớ tạm. Khi dừng dịch vụ, phòng không được lưu. Khởi động lại đường hầm sẽ đổi link.

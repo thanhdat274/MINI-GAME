@@ -11,8 +11,12 @@ const shots=process.env.SHOTS
   const base=process.env.TYPHU_TEST_URL||'http://127.0.0.1:'+server.address().port
   const url=base+'/co-ty-phu',errors=[]
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'})
-  async function open(width,height=850,colorScheme='light'){
+  async function open(width,height=850,colorScheme='light',view='flat'){
     const context=await browser.newContext({viewport:{width,height},colorScheme})
+    if(view==='flat')await context.addInitScript(()=>localStorage.setItem('typhu:view','flat'))
+    // Trình duyệt không có WebGL.
+    if(view==='broken')await context.addInitScript(()=>{localStorage.setItem('cv-quality','full');HTMLCanvasElement.prototype.getContext=()=>null})
+    if(view==='tilt')await context.addInitScript(()=>localStorage.setItem('cv-quality','full'))
     const page=await context.newPage()
     page.setDefaultTimeout(20000)
     page.on('pageerror',e=>errors.push(e.message))
@@ -120,7 +124,6 @@ const shots=process.env.SHOTS
     assert.equal(await page.locator('.tc-die').count(),2)
     await fits(page)
     await shot(page,'ban-'+name)
-    await page.getByText('Góc 2.5D').click()
     await page.getByRole('button',{name:/Phóng to|Thu nhỏ/}).click()
     await page.waitForTimeout(400)
     await fits(page)
@@ -132,6 +135,54 @@ const shots=process.env.SHOTS
     await page.getByText('▶ Chơi tiếp').click()
     assert.ok(await page.locator('.tc-cell.owned').count()>=owned)
     console.log('OK: đấu máy '+count+' người, '+name+', lưu và chơi tiếp')
+  }
+
+  // Bàn nổi khối: chọn ô bằng cách chạm, chơi được, đổi góc nhìn, phóng to.
+  async function solid(width,count){
+    const page=await open(width,850,width<700?'dark':'light','tilt')
+    await page.goto(url)
+    await page.locator('.tc-count select').selectOption(String(count))
+    await page.locator('.game-entry .primary').click()
+    const canvas=page.locator('.tc-canvas canvas')
+    await canvas.waitFor()
+    const cash=()=>page.locator('.tc-player strong').allInnerTexts()
+    const before=(await cash()).join()
+    assert.ok(await until([page],async()=>(await cash()).join()!==before&&await page.locator('.tc-lots>button').count()>0,40000),'Chơi được trên bàn nổi khối')
+    await shot(page,'khoi-'+width)
+    const out=page.getByRole('button',{name:/Thu nhỏ/})
+    if(await out.count())await out.click()
+    await page.getByRole('button',{name:'2D',exact:true}).click()
+    await page.waitForTimeout(1500)
+    await canvas.scrollIntoViewIfNeeded()
+    // Nhìn thẳng thì bàn vuông nằm giữa khung: góc trên trái là Bãi đỗ xe.
+    const b=await canvas.boundingBox(),half=Math.min(b.width*.97,b.height*.96)/2*.88
+    const point={x:b.width/2-half,y:b.height/2-half}
+    if(width<900){await canvas.click({position:point});await page.locator('.tc-sheet').getByText('Bãi đỗ xe').first().waitFor();await page.keyboard.press('Escape')}
+    else{await canvas.click({position:point});await page.locator('.tc-deed').getByText('Bãi đỗ xe').first().waitFor()}
+    await fits(page)
+    await shot(page,'khoi-tren-'+width)
+    if(width<900)await page.locator('.tc-sheet').waitFor({state:'hidden'})
+    await page.getByRole('button',{name:'2.5D',exact:true}).click()
+    await page.getByRole('button',{name:/Phóng to/}).click()
+    await page.waitForTimeout(1200)
+    await shot(page,'khoi-gan-'+width)
+    await page.getByRole('button',{name:'Nhẹ',exact:true}).click()
+    await page.locator('.tc-map').waitFor()
+    assert.equal(await page.locator('.tc-canvas').count(),0)
+    await page.getByRole('button',{name:'2.5D',exact:true}).click()
+    await canvas.waitFor()
+    await page.reload()
+    await page.getByText('▶ Chơi tiếp').click()
+    await canvas.waitFor()
+    console.log('OK: bàn nổi khối '+count+' người, '+width)
+  }
+
+  async function broken(){
+    const page=await open(1280,850,'light','broken')
+    await page.goto(url)
+    await page.locator('.game-entry .primary').click()
+    await page.locator('.tc-map').waitFor()
+    console.log('OK: không có WebGL thì dùng bàn phẳng')
   }
 
   async function shared(){
@@ -169,7 +220,7 @@ const shots=process.env.SHOTS
     console.log('OK: cùng máy, phím cách, đấu giá, bàn Nhanh, Cách chơi')
   }
   try{
-    const runs=await Promise.allSettled([online(),shared(),offline(1280,'light',4),offline(375,'dark',10)])
+    const runs=await Promise.allSettled([online(),shared(),offline(1280,'light',4),offline(375,'dark',10),solid(1280,4),solid(375,10),broken()])
     const failed=runs.filter(r=>r.status==='rejected')
     for(const r of failed)console.error(r.reason)
     assert.deepEqual(errors,[])

@@ -2,8 +2,15 @@ import React,{memo,useCallback,useEffect,useMemo,useRef,useState} from 'react'
 import {read,save} from '../../storage'
 import Deals from './Deals'
 import Clock from './Clock'
-import Pawns,{center,spot} from './Pawns'
+import Pawns,{center} from './Pawns'
+import {spot} from './grid.mjs'
+import {lightMode} from '../../quality'
 import {mapFor,current,total,fee,options,leaders,bidders,stock,ranking,RAIL,UTILITY,sale as sellBack,pledge,redeemCost,salaryFor,BAIL,RAISE} from './city.mjs'
+
+// Bàn nổi khối tải riêng, người dùng bản nhẹ không phải tải.
+const Board3D=React.lazy(()=>import('./Board3D'))
+const tokens=['👒','⛵','🐃','🛵','🏮','☕','🐟','🥁','🛕','⭐']
+const views=[['tilt','2.5D','Nhìn chéo, nổi khối'],['top','2D','Nhìn từ trên xuống'],['flat','Nhẹ','Bàn phẳng cho máy yếu']]
 
 export const colors=['#ff917f','#7cd9ff','#9be4a0','#ffdc6f','#d3b2ff','#ffa3ce','#56e4d7','#f8bb83','#adc6fe','#d9ee72']
 // Tám nhóm đầu theo màu quen thuộc của bàn ngoài đời.
@@ -89,15 +96,16 @@ export default function City({room,busy=false,send,sound}){
   const {game:g,seat,names,until,bots,trades}=room
   const {players,phase,land,dice,sale}=g,n=players.length,map=mapFor(n),size=map.length,side=size/4
   const id=current(g),p=players[id],me=players[seat],mine=id===seat,done=phase==='end'
-  const [angle,tilt]=useState(()=>read('typhu:angle')==='on')
+  const [view,look]=useState(()=>{const v=read('typhu:view');return views.some(a=>a[0]===v)?v:lightMode()?'flat':'tilt'}),flat=view==='flat'
   const [zoom,magnify]=useState(()=>innerWidth<700&&side>12)
   const [selected,select]=useState(null),[sheet,setSheet]=useState(false),[dismissedCard,dismissCard]=useState(null)
   const [tab,open]=useState('land'),[owner,whose]=useState(seat),[dragging,setDragging]=useState(false)
   // Bàn đông thì quân đi nhanh hơn. Ván với máy theo tốc độ đã chọn.
   const step=[n>=8?80:110,60,0][(room.pace||1)-1]
-  const shown=useWalk(players,size,g.rolls,{first:[500,250,100][(room.pace||1)-1],step}),deltas=useDeltas(players)
+  const first3d=[500,250,100][(room.pace||1)-1]
+  const shown=useWalk(players,size,g.rolls,{first:first3d,step}),deltas=useDeltas(players)
   const walking=shown.some((v,i)=>!players[i].out&&v!==players[i].pos)
-  const first=useRef(true),root=useRef(null),view=useRef(null),strip=useRef(null),sideRef=useRef(null)
+  const first=useRef(true),root=useRef(null),box=useRef(null),strip=useRef(null),sideRef=useRef(null)
   const primary=useRef(null),passBtn=useRef(null),foldBtn=useRef(null),bidBtns=useRef([])
   const drag=useRef(null),wasDragged=useRef(false)
   const here=map[p.pos],index=selected??(sale?sale.lot:walking?shown[g.roller??id]:phase==='roll'&&g.roller!==undefined?players[g.roller].pos:p.pos)
@@ -112,9 +120,12 @@ export default function City({room,busy=false,send,sound}){
     builds:map.flatMap((_,i)=>options(g,map,i,seat).includes('build')?[i]:[]),
     left:stock(g,map)
   }),[g,seat])
+  const faces=[...dice,...(g.extra?[g.extra]:[])]
   // Quân người khác đang đi thì vẫn quản lý đất của mình được.
   const moving=walking&&g.roller===seat
   const buildable=moving||done||me.out?[]:builds
+  // Trạng thái từng ô cho bàn nổi khối.
+  const cells=useMemo(()=>map.map((_,i)=>({owner:land[i]?.id,level:land[i]?.level,loan:!!land[i]?.loan,price:prices[i],buildable:buildable.includes(i)})),[g,prices,buildable.join()])
   const canBid=!!sale&&!walking&&sale.by!==seat&&bidders(g).includes(seat)
   const card=!walking&&g.card?.roll===g.rolls&&g.card
   const showCard=!!card&&dismissedCard!==card.roll
@@ -139,7 +150,9 @@ export default function City({room,busy=false,send,sound}){
     const timer=setTimeout(()=>{rolled.current=g.stage;move('roll')},400)
     return ()=>clearTimeout(timer)
   },[autoRoll,g.stage])
-  const toggleTilt=()=>{const on=!angle||zoom;save('typhu:angle',on?'on':'off');tilt(on);magnify(false)}
+  const show=v=>{save('typhu:view',v);look(v)}
+  const failed=useCallback(()=>look('flat'),[])
+  const turnView=()=>show(view==='tilt'?'top':'tilt')
 
   // Đang đọc một ô thì để yên, chỉ đóng khi tới bước mình phải quyết định.
   const asked=useRef(null)
@@ -177,17 +190,17 @@ export default function City({room,busy=false,send,sound}){
   // Bàn phóng to thì tự cuộn theo quân đang đi.
   const focus=shown[walking?g.roller??id:id]
   useEffect(()=>{
-    if(!zoom)return
-    const box=view.current,[x,y]=center(focus,side,box.scrollWidth)
-    box.scrollTo({left:x-box.clientWidth/2,top:y-box.clientHeight/2,behavior:walking?'auto':'smooth'})
-  },[focus,zoom,size])
+    if(!zoom||!flat)return
+    const el=box.current,[x,y]=center(focus,side,el.scrollWidth)
+    el.scrollTo({left:x-el.clientWidth/2,top:y-el.clientHeight/2,behavior:walking?'auto':'smooth'})
+  },[focus,zoom,size,flat])
   useEffect(()=>{
     const box=strip.current,chip=box.children[id]
     if(chip)box.scrollTo({left:chip.offsetLeft-box.clientWidth/2+chip.offsetWidth/2,behavior:'smooth'})
   },[id])
 
   const keyRef=useRef({})
-  keyRef.current={phase,mine,walking,sale,canBid,sheet,showCard,selected,card,toggleTilt,magnify,setSheet,dismissCard,select}
+  keyRef.current={phase,mine,walking,sale,canBid,sheet,showCard,selected,card,turnView,magnify,setSheet,dismissCard,select}
   useEffect(()=>{
     function key(e){
       if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
@@ -200,7 +213,7 @@ export default function City({room,busy=false,send,sound}){
         return
       }
       if(e.code==='KeyZ'){e.preventDefault();s.magnify(z=>!z);return}
-      if(e.code==='KeyV'){e.preventDefault();s.toggleTilt();return}
+      if(e.code==='KeyV'){e.preventDefault();s.turnView();return}
       if(e.target.closest?.('button,a,summary,dialog,[role=dialog]'))return
       if(e.code==='Space'||e.code==='Enter'){
         if(primary.current&&!primary.current.disabled){e.preventDefault();primary.current.click()}
@@ -230,7 +243,7 @@ export default function City({room,busy=false,send,sound}){
 
   function onPointerDown(e){
     if(!zoom||e.button!==0||e.pointerType!=='mouse')return
-    drag.current={x:e.clientX,y:e.clientY,sl:view.current.scrollLeft,st:view.current.scrollTop,moved:false}
+    drag.current={x:e.clientX,y:e.clientY,sl:box.current.scrollLeft,st:box.current.scrollTop,moved:false}
   }
   function onPointerMove(e){
     const d=drag.current
@@ -246,7 +259,7 @@ export default function City({room,busy=false,send,sound}){
     // Chuột báo nhiều lần trong một khung hình thì chỉ cuộn một lần.
     d.frame||=requestAnimationFrame(()=>{
       d.frame=0
-      view.current?.scrollTo(d.sl-d.dx,d.st-d.dy)
+      box.current?.scrollTo(d.sl-d.dx,d.st-d.dy)
     })
   }
   function onPointerEnd(){
@@ -312,21 +325,42 @@ export default function City({room,busy=false,send,sound}){
       {{loan:'Thế chấp +'+pledge(t),redeem:'Chuộc −'+redeemCost(t),sell:l.level&&'Bán '+(l.level===5?'khách sạn':'nhà')+' +'+sellBack(g,map,index).cash,build:(l.level===4?'Xây khách sạn −':'Xây nhà −')+t.house}[a]}</button>)}</div>
   </>
 
+  const lens=<div className="tc-lens">{[-2,-1,0,1,2].map(d=>{
+                const i=(focus+d+size)%size,a=map[i],lot=land[i]
+                return <button type="button" key={d} onClick={()=>inspect(i)} className={(d?'':'on')+(selected===i?' picked':'')} aria-label={'Xem ô '+a.name}
+                  style={{'--band':a.type==='Đất'?bands[a.group]:'#8a93ad','--own':lot?colors[lot.id]:'#fff9e7'}}>
+                  <b>{a.type==='Đất'?'':icons[a.type]+' '}{a.name}</b><i>{lot?lot.loan?'🔒':'Thuê '+fee(g,map,i):a.price||(a.tax?'−'+a.tax:'')}</i></button>
+              })}</div>
+  const news3d=<div className="tc-news">
+    {dice.length===2&&<b>🎲 {g.extra>3?dice[0]+dice[1]+' + '+jumps[g.extra]:steps3}{dice[0]===dice[1]?' · Đôi!':''}</b>}
+    <span>{sale?'🔨 '+map[sale.lot].name+' · '+(sale.bids?'Đã xong '+sale.out.length+'/'+(sale.out.length+bidders(g).length)+' người':sale.by===null?'Chưa ai trả giá':names[sale.by]+' trả '+sale.price)
+      :!walking&&news?<><b style={{'--p':colors[news.id]}}>{names[news.id]}</b> {news.msg}</>:walking?names[g.roller??id]+' đang đi…':'Gieo xúc xắc để bắt đầu'}</span>
+    <small>🏠 {left.houses} · 🏨 {left.hotels}</small>
+  </div>
+
   return <div className="tc-game" ref={root}>
     <section className="tc-stage">
-      <div className="tc-list" ref={strip}>{players.map((a,j)=><button key={j} className={'tc-player'+(!done&&j===id?' on':'')+(a.out?' out':'')} style={{'--p':colors[j]}} onClick={()=>{whose(j);open('land')}}>
+      <div className={'tc-list'+(n>4?' many':'')} ref={strip}>{players.map((a,j)=><button key={j} className={'tc-player'+(!done&&j===id?' on':'')+(a.out?' out':'')} style={{'--p':colors[j]}} onClick={()=>{whose(j);open('land')}}>
         <b><i>{j+1}</i>{names[j]}{bots[j]?' 🤖':j===seat&&!room.shared?' (bạn)':''}</b>
         <span>{a.out?'Đã phá sản':<><strong>{a.cash}</strong> xu{a.jail?' ⛓️':''}{a.free?' 🎫':''}{!room.online[j]&&!bots[j]?' · Vắng':''}</>}</span>
         <small>Tài sản {totals[j]}</small>
+        {!flat&&<em aria-hidden="true">{tokens[j]}</em>}
         {!!deltas[j]&&!a.out&&<u className={deltas[j]>0?'up':''}>{deltas[j]>0?'+':''}{deltas[j]}</u>}
       </button>)}</div>
       <div className="tc-bar"><b>{size} ô · Vòng {1+Math.floor(Math.min(g.turn,g.limit?n*g.limit-1:g.turn)/n)}{g.limit?'/'+g.limit:''}</b>
         <span><button aria-pressed={zoom} data-kbd="Z" onClick={()=>magnify(!zoom)}>{zoom?'Thu nhỏ':'Phóng to'}</button>
-        <button data-kbd="V" onClick={toggleTilt}>{angle&&!zoom?'Góc 2D':'Góc 2.5D'}</button></span></div>
+        <span className="tc-views" role="group" aria-label="Góc nhìn">{views.map(([k,name,hint])=><button key={k} aria-pressed={view===k} title={hint} onClick={()=>show(k)}>{name}</button>)}</span></span></div>
       <div className="tc-view-wrap">
-        <div className={'tc-view'+(zoom?' zoom':'')+(dragging?' dragging':'')} ref={view}
+        {!flat&&<React.Suspense fallback={<div className="tc-canvas tc-wait">Đang dựng thành phố…</div>}>
+          <div className={'tc-world s'+size}>
+            <Board3D side={side} map={map} cells={cells} bands={bands} icons={icons} colors={colors} at={shown.map((v,j)=>players[j].out?-1:v)} on={id} picked={index}
+              view={view} zoom={zoom} focus={focus} dice={faces} rolls={g.rolls} rollMs={first3d} step={step} inspect={inspect} onFail={failed}/>
+            {news3d}{lens}
+          </div>
+        </React.Suspense>}
+        {flat&&<div className={'tc-view'+(zoom?' zoom':'')+(dragging?' dragging':'')} ref={box}
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onClickCapture={onClickCapture}>
-          <div className={'tc-map s'+size+(angle&&!zoom?' tc-tilt':'')} style={{'--side':side,'--unit':side+2}}>
+          <div className={'tc-map s'+size} style={{'--side':side,'--unit':side+2}}>
             {map.map((a,i)=>{
               const lot=land[i]
               return <Cell key={i} a={a} i={i} side={side} owner={lot?.id} name={lot&&names[lot.id]} level={lot?.level} loan={!!lot?.loan} price={prices[i]}
@@ -338,18 +372,13 @@ export default function City({room,busy=false,send,sound}){
               {dice.length===2&&<div className="tc-dice-meta"><span>Tổng <b>{steps3}</b></span>{dice[0]===dice[1]&&<em className="tc-double">Đôi!</em>}</div>}
               {sale?<div className="tc-draw"><b>🔨 {map[sale.lot].name}</b><span>{sale.bids?'Đã xong '+sale.out.length+'/'+(sale.out.length+bidders(g).length)+' người':sale.by===null?'Chưa ai trả giá':names[sale.by]+' trả '+sale.price}</span></div>
                 :!walking&&news&&<p><b style={{color:colors[news.id]}}>{names[news.id]}</b><br/>{news.msg}</p>}
-              <div className="tc-lens">{[-2,-1,0,1,2].map(d=>{
-                const i=(focus+d+size)%size,a=map[i],lot=land[i]
-                return <button type="button" key={d} onClick={()=>inspect(i)} className={(d?'':'on')+(selected===i?' picked':'')} aria-label={'Xem ô '+a.name}
-                  style={{'--band':a.type==='Đất'?bands[a.group]:'#8a93ad','--own':lot?colors[lot.id]:'#fff9e7'}}>
-                  <b>{a.type==='Đất'?'':icons[a.type]+' '}{a.name}</b><i>{lot?lot.loan?'🔒':'Thuê '+fee(g,map,i):a.price||(a.tax?'−'+a.tax:'')}</i></button>
-              })}</div>
+              {lens}
               <div className="tc-stock">Ngân hàng còn 🏠 {left.houses} · 🏨 {left.hotels}</div>
               <Scene/>
             </section>
             <Pawns at={shown.map((v,j)=>players[j].out?-1:v).join()} side={side} colors={colors} on={id} hop={walking?g.roller??id:-1} step={step}/>
           </div>
-        </div>
+        </div>}
         {showCard&&<div className="tc-draw-float" role="status">
           <div className={'tc-draw'+(card.type==='Cơ hội'?'':' luck')} key={'card'+card.roll}>
             <button type="button" className="tc-close" aria-label="Đóng thẻ" onClick={()=>dismissCard(card.roll)}>×</button>
@@ -374,7 +403,7 @@ export default function City({room,busy=false,send,sound}){
         {canBid&&sale.bids?<span><kbd>Enter</kbd> Trả kín</span>:canBid?<><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Trả giá</span><span><kbd>F</kbd> Bỏ qua</span></>
           :phase==='deal'&&mine&&!walking&&!sale?<><span><kbd>B</kbd> Mua</span><span><kbd>P</kbd> Đấu giá</span></>
           :<><span><kbd>Space</kbd> / <kbd>Enter</kbd> Hành động</span></>}
-        <span><kbd>Z</kbd> Phóng to</span><span><kbd>V</kbd> 2.5D</span><span><kbd>Esc</kbd> Bỏ chọn</span>
+        <span><kbd>Z</kbd> Phóng to</span><span><kbd>V</kbd> Đổi góc nhìn</span><span><kbd>Esc</kbd> Bỏ chọn</span>
       </div>
     </section>
 

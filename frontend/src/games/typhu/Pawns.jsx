@@ -1,8 +1,7 @@
 import React,{memo} from 'react'
+import {track,spot} from './grid.mjs'
 
 // Tâm của cột hoặc hàng thứ k trên lưới: hai ô góc rộng 1,5 phần, ô thường 1 phần, cách nhau 2px.
-const track=(k,side)=>k===0?.75:k===side?side+1.25:k+1
-export const spot=(i,side)=>[[side-i,side],[0,2*side-i],[i-2*side,0],[side,i-3*side]][Math.floor(i/side)]
 export function center(i,side,width){
   const f=(width-8-side*2)/(side+2)
   return spot(i,side).map(k=>4+track(k,side)*f+k*2)
