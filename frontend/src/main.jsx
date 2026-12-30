@@ -94,6 +94,7 @@ const games = new Map([
   ['/lat-anh', [Memory,'Lật ảnh']],
   ['/doan-tu', [Guess,'Đoán từ']],
   ['/co-caro', [Caro,'Cờ caro']],
+  ['/co-lat',[React.lazy(()=>import('./games/reversi/Reversi')),'Cờ lật']],
   ['/o-an-quan', [Mandarin,'Ô ăn quan']],
   ['/noi-tu',[Chain,'Nối từ']],
   ['/noi-tu-viet',[Chain,'Nối từ tiếng Việt']],

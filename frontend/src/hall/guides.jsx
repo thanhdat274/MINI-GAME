@@ -30,6 +30,11 @@ const caro = (cell, x, y) => <>
   {cell === 'x' && <path d="M7 7l10 10m0-10L7 17" stroke="#e63e64" strokeWidth="3.5" strokeLinecap="round"/>}
   {cell === 'o' && <circle cx="12" cy="12" r="5.5" fill="none" stroke="#7046d5" strokeWidth="3.5"/>}
 </>
+const reversi = cell => <>
+  {square('#2fae7d')}
+  {/[bwf]/.test(cell) && <circle cx="12" cy="12" r="8.500" fill={cell === 'w' ? '#fffdf6' : '#2b2742'} stroke={cell === 'f' ? '#ffda50' : ink} strokeWidth={cell === 'f' ? 3 : 1.5}/>}
+  {cell === '*' && <><circle cx="12" cy="12" r="8.500" fill="#2b2742" stroke={ink} strokeWidth="1.5"/><circle cx="12" cy="12" r="3" fill="#ff5c7a"/></>}
+</>
 const chess = (cell, x, y) => <>
   {square((x + y) % 2 ? '#9b82e3' : '#fff3d6')}
   {cell === 'n' && <text x="12" y="19" textAnchor="middle" fontSize="21" fill={ink}>♞</text>}
@@ -678,6 +683,30 @@ export const guides = [
     tips: ['Đối thủ có 3 quân liền mà hai đầu còn trống thì chặn ngay.', 'Tạo hai đường cùng lúc: đối thủ chỉ chặn được một.'],
     score: 'Thắng 3 điểm, hòa 1 điểm.',
     play: [['co-caro', 'Chơi ngay']]
+  },
+  {
+    id: 'co-lat', name: 'Cờ lật', cover: 'reversi', people: '1–2 người',
+    goal: 'Khi hết ván, có nhiều quân màu của mình trên bàn hơn đối thủ.',
+    steps: [
+      'Bàn có 8 × 8 ô, ở giữa đặt sẵn 2 quân đen và 2 quân trắng. Đen đi trước.',
+      'Đặt một quân vào ô trống sao cho kẹp được ít nhất một quân đối thủ giữa quân vừa đặt và một quân khác của mình, theo hàng ngang, dọc hoặc chéo.',
+      'Mọi quân đối thủ bị kẹp đều lật sang màu của bạn. Một nước có thể lật theo nhiều hướng cùng lúc.',
+      'Không có ô nào kẹp được thì mất lượt, đối thủ đi tiếp.',
+      'Cả hai đều hết nước đi hoặc bàn đầy thì đếm quân. Ai nhiều hơn thì thắng, bằng nhau thì hòa.'
+    ],
+    figure: <Grid label="Quân đen vừa đặt kẹp ba quân trắng, cả ba lật thành đen" draw={reversi} rows={['.......', '..w....', '.bfff*.', '...w...', '.......']}/>,
+    caption: 'Đen đặt quân có chấm đỏ. Ba quân viền vàng đang là trắng, bị kẹp nên lật thành đen.',
+    extras: [{ title: 'Trợ giúp', items: [
+      ['Đánh dấu ô đi được', 'bật sẵn, chọn được trước khi vào ván. Chỉ chuột vào ô có chấm để xem trước những quân sẽ lật.'],
+      ['💡 Gợi ý', 'mỗi ván trên máy có 3 lần. Đi lại thì không giới hạn.'],
+      ['🔎 Xem lại ván', 'xem từng nước sau khi hết ván, có chỉ ra nước thiệt nhất của bên thua và ô nên đi. Có thể đi thử tiếp từ nước bất kỳ.']
+    ] }, { title: 'Phòng online', items: [
+      ['Đi trước', 'mỗi ván chơi lại thì đổi màu quân.'],
+      ['Bỏ ván', 'rời phòng giữa ván thì tính là thua. Đối thủ vắng quá 2 phút thì bạn được nhận thắng.']
+    ] }],
+    tips: ['Chiếm góc khi có thể: quân ở góc không bao giờ bị lật lại.', 'Tránh đặt vào ô sát góc còn trống, vì đối thủ dễ lấy được góc.', 'Đầu ván đừng ham lật nhiều. Ít quân hơn thường có nhiều nước để chọn hơn.'],
+    score: 'Thắng 3 điểm, hòa 1 điểm.',
+    play: [['co-lat', 'Chơi ngay']]
   },
   {
     id: 'o-an-quan', name: 'Ô ăn quan', cover: 'mandarin', people: '1–2 người',

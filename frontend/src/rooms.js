@@ -12,6 +12,7 @@ const rooms = {
   prism: ['prism', {}],
   guess: ['wordshow', { mode: 'bomb' }],
   caro: ['caro', {}],
+  reversi: ['reversi', {}],
   mandarin: ['mandarin', {}],
   marbles: ['marbles', {}],
   bowling: ['bowling', { size: 2, frames: 10 }],

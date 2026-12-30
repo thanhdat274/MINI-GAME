@@ -219,6 +219,17 @@ Chỉ dùng trên mạng nội bộ tin cậy. Máy chủ phục vụ qua HTTP, 
 Kiểm thử bằng `node --test backend/games/caro/caro.test.js backend/games/memory/memory.test.js`.
 
 
+## Cờ lật
+
+Mở `/co-lat`. Bàn 8 × 8, Đen đi trước. Mỗi nước phải kẹp được ít nhất một quân đối thủ theo hàng ngang, dọc hoặc chéo; mọi quân bị kẹp lật sang màu của người đi. Không có nước đi thì tự mất lượt. Cả hai hết nước đi thì ai nhiều quân hơn sẽ thắng.
+
+- Đấu máy có ba mức Dễ, Trung bình và Khó, chọn được cầm quân Đen hoặc Trắng. Cùng máy cho hai người chơi luân phiên. Phòng online có tìm trận nhanh, tạo phòng riêng và nhập mã 6 chữ số.
+- Ván trên máy có đi lại, 3 lần gợi ý, tự lưu ván dở, xem lại từng nước và chỉ ra nước thiệt nhất.
+- Luật và máy nằm trong `frontend/src/games/reversi/rules.mjs`. Máy chủ đi lại cả ván để kiểm tra kết quả, nên máy phải ra cùng một nước với cùng seed: giới hạn bằng độ sâu và số nút, không bằng thời gian.
+- Phòng chơi, bỏ ván và cách tính điểm giống Cờ caro. Kết quả lưu ở bảng `reversi_scores`.
+
+Kiểm thử bằng `node --test frontend/src/games/reversi/rules.test.mjs backend/games/reversi/reversi.test.js` và `node reversi.e2e.cjs` (cần build frontend trước).
+
 ## Bảng xếp hạng Cờ caro
 
 Bảng tổng và các bảng theo chế độ hiển thị 10 hạng đầu cùng hạng của người đang xem. Thắng được 3 điểm, hòa 1 điểm và thua 0 điểm. Khi bằng điểm, ưu tiên nhiều trận thắng hơn, sau đó ít trận thua hơn.

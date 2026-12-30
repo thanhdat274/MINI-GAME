@@ -10,6 +10,7 @@ const art = {
     <circle cx="24" cy="24" r="7.5" fill="#fff"/>
     <text x="24" y="28" textAnchor="middle" fontSize="11" fontWeight="900" fill="#18181b">8</text></>],
   typhu: ['#6bdac2',<g {...line}><path d="M10 22h28v18H10z" fill="#fff4c3"/><path d="M5 22L24 6l19 16z" fill="#ff875f"/><path d="M20 40V28h8v12" fill="#ffc146"/></g>],
+  reversi: ['#2fae7d', <g stroke="#201d35" strokeWidth="3"><circle cx="17" cy="17" r="9.500" fill="#fffdf6"/><circle cx="31" cy="31" r="9.500" fill="#fffdf6"/><circle cx="24" cy="24" r="9.500" fill="#2b2742"/></g>],
   caro: ['#79ddc5', <>
     <path d="M10 12 22 24M22 12 10 24" stroke="#201d35" strokeWidth="7.5" strokeLinecap="round"/><path d="M10 12 22 24M22 12 10 24" stroke="#ff5c7a" strokeWidth="3.6" strokeLinecap="round"/>
     <circle cx="32" cy="31" r="7.5" fill="none" stroke="#201d35" strokeWidth="7.500"/><circle cx="32" cy="31" r="7.5" fill="none" stroke="#fffdf6" strokeWidth="3.6"/></>],

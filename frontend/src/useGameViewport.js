@@ -4,7 +4,7 @@ import './gameViewport.css'
 // Canh bàn khi vào ván hoặc xoay máy. Không theo dõi mỗi lần đổi kích thước
 // vì bàn phím ảo và thanh địa chỉ cũng làm chiều cao trang thay đổi.
 const targets = [
-  '.bida-stage', '.ac-field', '.bw-field', '.snake-arena-shell', '.tc-view-wrap', '.caro-board', '.ship-placing', '.ship-boards',
+  '.bida-stage', '.ac-field', '.bw-field', '.snake-arena-shell', '.tc-view-wrap', '.caro-board', '.rv-board', '.ship-placing', '.ship-boards',
   '.ludo-layout', '.chess-frame', '.xq-frame', '.link-board', '.xpScroll',
   '.star-board', '.memory section:has(#board)', '.sudoku-panel', '.rebus-stage', '.rebus-picture',
   '.guess-round', '.chain-panel .word-feed', '.mb-canvas', '.tm-stage', '.oaq-table', '.ps-dock'

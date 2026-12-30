@@ -22,6 +22,7 @@ export const GAMES = {
   link: { name: 'Nối hình', icon: '🧩', path: 'noi-hinh' },
   memory: { name: 'Lật ảnh', icon: '🃏', path: 'lat-anh' },
   caro: { name: 'Cờ caro', icon: '❌', path: 'co-caro' },
+  reversi: { name: 'Cờ lật', icon: '⚫', path: 'co-lat' },
   mandarin: { name: 'Ô ăn quan', icon: '🪨', path: 'o-an-quan' },
   typhu: { name:'Cờ tỷ phú', icon:'🏘️', path:'co-ty-phu' },
   marbles: { name: 'Bắn bi', icon: '🔮', path: 'ban-bi' },
@@ -66,7 +67,7 @@ export const roomLink = (game, code) => `/${GAMES[game].path}?${game === 'chain'
 // Dùng chung để màn hình gợi ý và máy chủ tính cùng một tập trò.
 export const GAME_GROUPS = {
   puzzle: ['stars','mines','link','sudoku','memory','orchard','color'],
-  board: ['caro','chess','xiangqi','ludo','ship','prism','typhu','wolves'],
+  board: ['caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves'],
   folk: ['tug','marbles','mandarin'],
   action: ['pirates','pets','badminton','timber','festival','chase','stick','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks'],
   word: ['guess','rebus','chain']
@@ -148,7 +149,7 @@ export const DAILY = {
 }
 export const DAILY_MINES = { cols: 9, rows: 12, mines: 18 }
 export const WORD_SECONDS = 90
-export const PARTY_GAMES = ['caro', 'mandarin', 'marbles', 'chess', 'xiangqi', 'ship', 'ludo', 'chain', 'tug', 'rebus', 'bomb', 'prism', 'archery']
+export const PARTY_GAMES = ['caro', 'reversi', 'mandarin', 'marbles', 'chess', 'xiangqi', 'ship', 'ludo', 'chain', 'tug', 'rebus', 'bomb', 'prism', 'archery']
 export const PARTY_PRESETS = [
   { id: 'party', icon: '🎉', name: 'Tiệc đông người', plan: ['rebus', 'tug', 'chain', 'bomb', 'prism'] },
   { id: 'mind', icon: '🧠', name: 'Đấu trí đỉnh cao', plan: ['caro', 'ship', 'chess'] },
@@ -158,7 +159,7 @@ export const PARTY_POINTS = { win: 3, draw: 1, bye: 1 }
 
 // Hệ thống đấu hạng & mùa giải (theo tháng giờ Việt Nam UTC+7).
 export const RANK_POINTS = { win: 25, draw: 8, loss: -10 }
-export const RANKED_GAMES = ['caro', 'chess', 'xiangqi', 'ship', 'chain', 'prism', 'ludo', 'tug', 'rebus', 'bomb', 'marbles', 'mandarin', 'archery', 'bowling', 'typhu']
+export const RANKED_GAMES = ['caro', 'reversi', 'chess', 'xiangqi', 'ship', 'chain', 'prism', 'ludo', 'tug', 'rebus', 'bomb', 'marbles', 'mandarin', 'archery', 'bowling', 'typhu']
 export const RANK_TIERS = [
   { id: 'bronze', name: 'Đồng', icon: '🥉', min: 0, stars: 1 },
   { id: 'silver', name: 'Bạc', icon: '🥈', min: 60, stars: 2 },
@@ -227,6 +228,7 @@ export const GAME_TITLES = [
   { game: 'snake', wins: 5, icon: '🐍', name: 'Chúa tể săn mồi' },
   { game: 'caro', wins: 5, icon: '🎯', name: 'Tay cờ Caro' },
   { game: 'caro', wins: 25, icon: '👑', name: 'Kỳ thủ bất bại' },
+  { game: 'reversi', wins: 5, icon: '⚪', name: 'Cao thủ Cờ lật' },
   { game: 'chess', wins: 5, icon: '♞', name: 'Đại kiện tướng' },
   { game: 'xiangqi', wins: 5, icon: '🐘', name: 'Kỳ vương Cờ tướng' },
   { game: 'prism', wins: 5, icon: '🎴', name: 'Vua bài UNO' },

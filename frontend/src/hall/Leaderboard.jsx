@@ -13,6 +13,7 @@ const games = {
   chess: { name: 'Cờ vua', cover: 'chess', path: 'co-vua' },
   xiangqi: { name: 'Cờ tướng', cover: 'xiangqi', path: 'co-tuong' },
   caro: { name: 'Cờ caro', cover: 'caro', path: 'co-caro' },
+  reversi: { name: 'Cờ lật', cover: 'reversi', path: 'co-lat' },
   mandarin: { name: 'Ô ăn quan', cover: 'mandarin', path: 'o-an-quan' },
   marbles: { name: 'Bắn bi', cover: 'marbles', path: 'ban-bi' },
   bowling: { name: 'Bowling', cover: 'bowling', path: 'bowling' },
@@ -131,7 +132,7 @@ function Season() {
       {rows.length ? <><Podium rows={rows} value={badge}/><Rows rows={rows.slice(3)} value={badge}/></>
         : <Empty path="">Chưa có trận đấu hạng nào trong mùa này. Chơi phòng online để lên hạng!</Empty>}
     </section>
-    <p className="hall-note">Đấu hạng tính theo mọi trận online ở các trò đối kháng (Cờ caro, Cờ vua, Cờ tướng, Bắn tàu, Nối từ, UNO, Cá ngựa, Kéo co, Đuổi hình, Đặt bom, Bắn bi, Ô ăn quan, Bắn cung, Bowling, Cờ tỷ phú). Cờ tỷ phú chia điểm theo thứ hạng. Sang tháng mới, bậc hạng mùa trước sẽ tự động thưởng thêm ⭐ sao vào hồ sơ của bạn.</p>
+    <p className="hall-note">Đấu hạng tính theo mọi trận online ở các trò đối kháng (Cờ caro, Cờ lật, Cờ vua, Cờ tướng, Bắn tàu, Nối từ, UNO, Cá ngựa, Kéo co, Đuổi hình, Đặt bom, Bắn bi, Ô ăn quan, Bắn cung, Bowling, Cờ tỷ phú). Cờ tỷ phú chia điểm theo thứ hạng. Sang tháng mới, bậc hạng mùa trước sẽ tự động thưởng thêm ⭐ sao vào hồ sơ của bạn.</p>
   </>
 }
 
