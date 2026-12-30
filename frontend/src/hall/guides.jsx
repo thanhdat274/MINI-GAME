@@ -541,6 +541,32 @@ export const guides = [
     play: [['noi-hinh', 'Chơi ngay']]
   },
   {
+    id: 'day-thung-vao-kho', name: 'Đẩy thùng vào kho', cover: 'sokoban', people: '1–2 người',
+    goal: 'Đẩy hết các thùng vào ô có viền xanh, càng ít bước càng nhiều sao.',
+    steps: [
+      'Chọn chế độ, độ khó và màn. Qua một màn thì mở màn kế tiếp, màn 1 của cả ba mức luôn mở sẵn.',
+      'Đi bằng phím mũi tên, W A S D hoặc các nút trên màn hình. Khi chơi một mình còn vuốt được, hoặc bấm vào ô muốn tới.',
+      'Đi vào thùng để đẩy nó sang ô kế tiếp. Chỉ đẩy được, không kéo được, và mỗi lần chỉ đẩy một thùng.',
+      'Đi nhầm thì bấm Đi lại, bao nhiêu lần cũng được. Tất cả thùng vào đúng chỗ là xong màn.'
+    ],
+    figure: <Grid rows={['######','#@$ .#','######']} label="Người đứng bên trái thùng, chỗ đặt ở bên phải" draw={c => <>
+      {square(c==='#'?'#6d63a8':'#f3e6cf')}
+      {c==='.' && <rect x="4" y="4" width="16" height="16" rx="3" fill="#bdeed6" stroke="#1f9d69" strokeWidth="2" strokeDasharray="4 2"/>}
+      {c==='$' && <rect x="3" y="3" width="18" height="18" rx="2" fill="#e0a458" stroke={ink} strokeWidth="2"/>}
+      {c==='@' && <circle cx="12" cy="12" r="8" fill="#ff5b63" stroke={ink} strokeWidth="2"/>}
+    </>}/>,
+    caption: 'Đi sang phải hai bước để đẩy thùng vào chỗ đặt.',
+    extras: [{ title: 'Hai người cùng máy', items: [
+      ['Thùng có chủ', 'người 1 màu đỏ chỉ đẩy được thùng số 1, người 2 màu xanh chỉ đẩy được thùng số 2.'],
+      ['Chỗ đặt chung', 'thùng nào vào ô viền xanh nào cũng được.'],
+      ['Điều khiển', 'người 1 dùng W A S D, người 2 dùng phím mũi tên. Trên điện thoại mỗi người có một cụm nút.'],
+      ['Nhường đường', 'hai người không đi xuyên qua nhau. Đi lại sẽ lùi bước vừa đi, của ai cũng vậy.']
+    ] }],
+    tips: ['Đừng đẩy thùng vào góc không có chỗ đặt, vì sẽ không lấy ra được.', 'Nghĩ xem thùng nào cần vào trước để không chặn đường thùng sau.'],
+    score: 'Mỗi màn được 1 đến 3 sao theo số bước, hiện sẵn trong ván. Kỷ lục là số bước ít nhất, lưu trên thiết bị, tính riêng cho một mình và hai người. Mỗi lần xong màn được cộng điểm vào bảng xếp hạng chung.',
+    play: [['day-thung-vao-kho', 'Chơi ngay']]
+  },
+  {
     id: 'do-min', name: 'Dò mìn', cover: 'mines', people: '1 người',
     goal: 'Mở hết các ô không có mìn.',
     steps: [
@@ -850,6 +876,24 @@ export const guides = [
     tips:['Đổi góc nhìn để căn chiều sâu. Nếu thú tuột hãy đưa tâm gần giữa hơn.','Bộ sưu tập lưu trên trình duyệt của bạn.'],
     score:'Trong trận đấu, người có tổng điểm cao nhất thắng. Người đồng điểm cùng thắng.',
     play:[['gap-thu-bong-3d','Chơi ngay']]
+  },
+  {
+    id:'dau-gia-kho-hang-bi-an', name:'Đấu giá kho hàng bí ẩn', cover:'auction', people:'1–12 người',
+    goal:'Khởi đầu với 10.000 xu. Định giá kho, trả giá và bán đồ để có tổng tài sản cao nhất.',
+    steps:['Quan sát 6 thùng. Trả 60 xu để soi riêng một thùng mỗi ngày, trừ đấu mù.','Đến lượt, tăng ít nhất 100 xu hoặc bỏ cuộc đến hết phiên. Người cuối giữ giá mua kho.','Mở thùng, sửa đồ hỏng rồi bán hoặc giữ chờ giá tốt. Chuyển ngày sẽ tự nhận các thùng chưa mở.'],
+    figure:<strong>📦　🔎　🔨　🪙</strong>,caption:'Đấu tốc độ giới hạn 8 giây một lượt. Online bình thường có 30 giây trả giá và 60 giây kiểm kho.',
+    tips:['Chợ đổi giá mỗi ngày. Khi sinh tồn, đồ có thể tự bán để trả phí thuê kho.','Chung máy nên chuyển thiết bị khi có màn che lượt. Sự nghiệp tự lưu trên trình duyệt.'],
+    score:'Tài sản bằng tiền mặt cộng giá bán đồ đang giữ. Người có tài sản cao nhất thắng. Sự nghiệp còn yêu cầu đạt 25.000 xu sau 15 ngày.',
+    play:[['dau-gia-kho-hang-bi-an','Chơi ngay']]
+  },
+  {
+    id:'quan-ly-cong-vien-giai-tri', name:'Quản lý công viên giải trí', cover:'park', people:'1–4 người',
+    goal:'Xây điểm vui chơi, bán vé và cân đối doanh thu với mức hài lòng của khách.',
+    steps:['Chọn ô đất rồi chọn công trình. Bắt đầu với ít nhất một trò chơi để đón khách.','Chỉnh giá vé, số nhân viên và xem dự báo trước khi mở cửa.','Kiểm tra báo cáo cuối ngày. Sửa công trình hỏng, nâng cấp và mở thêm đất.'],
+    figure:<strong>🎡　🎟️　🎢　🍦</strong>,caption:'Một nhân viên phục vụ tốt 45 khách. Hãy chú ý thời tiết và sức chứa.',
+    tips:['Quầy hàng tăng doanh thu, vườn hoa giúp tăng mức hài lòng.','Online có 90 giây mỗi ngày. Khi hợp tác, người chưa chốt vẫn có thể chỉnh công viên chung.'],
+    score:'Đối đầu tính tiền mặt, lượng khách, độ hài lòng và 70% giá trị công trình theo cấp. Hợp tác cùng thắng khi đạt mục tiêu.',
+    play:[['quan-ly-cong-vien-giai-tri','Chơi ngay']]
   },
   {
     id:'leo-nui-noi-day', name:'Leo núi nối dây 3D', cover:'climb', people:'1–8 người',

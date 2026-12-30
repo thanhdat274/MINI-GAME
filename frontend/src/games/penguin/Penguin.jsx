@@ -2,12 +2,20 @@ import React,{useMemo,useRef,useState,useEffect} from 'react'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
 import {askUser} from '../../ask'
+import SoundButton from '../../SoundButton'
+import useGameSounds from '../../useGameSounds'
+import flip from '../memory/audio/flip.mp3'
+import match from '../memory/audio/match.mp3'
+import miss from '../memory/audio/miss.mp3'
+import win from '../memory/audio/win.mp3'
 import StartScreen,{Choices} from '../../StartScreen'
 import {Entering,FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
 import {Bird} from './Cover'
 import {start,bot,move,tick,live,simulate,duration,nextRadius} from './rules.mjs'
 import './penguin.css'
+
+const soundFiles={flip,match,miss,win}
 
 const path='chim-canh-cut-day-nhau'
 const color=i=>'hsl('+((i*137+4)%360)+' 84% 56%)'
@@ -54,6 +62,7 @@ function Ice({s,now,a,p,aim,can}){
  </svg>
 }
 export default function Penguin(){
+ const sound=useGameSounds('penguin:sound',soundFiles)
  const [code,room]=useState(()=>startCode('penguin'))
  const [page,go]=useState(code?'enter':'menu'),[mode,choose]=useState('solo'),[n,count]=useState(6)
  const [s,set]=useState(null),[now,time]=useState(Date.now()),[error,warn]=useState(''),[busy,wait]=useState(false)
@@ -95,12 +104,26 @@ export default function Penguin(){
  }
  useEffect(()=>{if(page==='enter'&&!s)send('join')},[page])
  function launch(){
+  sound.prepare();sound.play('flip')
   if(s.code)return send('move')
   const g=local.current
   if(g.phase!=='aim')return
   for(const b of live(g))b.i?bot(g,b.i):move(g,0,rad(a),p)
   tick(g,Date.now());update({...g})
  }
+ useEffect(()=>{
+  function onKey(e){
+   if(e.target.closest('input,textarea,select,dialog'))return
+   if(!s||s.phase!=='aim'||s.pieces[s.me]?.out||s.moves[s.me])return
+   if(e.key==='ArrowLeft'){e.preventDefault();angle(v=>(v+355)%360)}
+   else if(e.key==='ArrowRight'){e.preventDefault();angle(v=>(v+5)%360)}
+   else if(e.key==='ArrowUp'){e.preventDefault();power(v=>Math.min(100,v+5))}
+   else if(e.key==='ArrowDown'){e.preventDefault();power(v=>Math.max(0,v-5))}
+   else if(e.key===' '||e.key==='Enter'){e.preventDefault();launch()}
+  }
+  window.addEventListener('keydown',onKey)
+  return ()=>window.removeEventListener('keydown',onKey)
+ },[s,a,p,busy])
  useEffect(()=>{
   if(!s||s.phase==='end'&&!s.code)return
   let stopped=false,t
@@ -135,14 +158,14 @@ export default function Penguin(){
  <h2>Đàn chim · {names.length}/16</h2>
  {s.host===me?<button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>Chờ chủ phòng bắt đầu…</p>}
  </>:<>
- <div className="pengRow"><b>Vòng {s.round}</b><b>🐧 {live(s).length}/{names.length}</b><b>{phase==='slide'?'Đang trượt':phase==='end'?'Kết thúc':s.code?Math.max(0,Math.ceil((s.until-now)/1000))+' giây':'Ngắm hướng'}</b></div>
+ <div className="pengRow"><b>Vòng {s.round}</b><b>🐧 {live(s).length}/{names.length}</b><b>{phase==='slide'?'Đang trượt':phase==='end'?'Kết thúc':s.code?Math.max(0,Math.ceil((s.until-now)/1000))+' giây':'Ngắm hướng'}</b><SoundButton sound={sound}/></div>
  <Ice {...{s,now,a,p,can}} aim={(x,y)=>{angle(x);power(y)}}/>
  {phase==='end'?<><h2>{s.winner<0?'Hòa nhau!':s.winner===me?'🏆 Bạn chiến thắng!':'🏆 '+names[s.winner]+' thắng!'}</h2>
  {me===s.host?<button className="primary" onClick={()=>s.code?send('start'):solo()}>Chơi lại</button>:<p>Chờ chủ phòng mở ván mới…</p>}</>:<>
  {can?<><p>Kéo từ chim vòng vàng về phía muốn lao</p>
  <label>Hướng {a}°<input aria-label="Hướng" type="range" min="0" max="359" value={a} onChange={e=>angle(+e.target.value)}/></label>
  <label>Lực {p}%<input aria-label="Lực" type="range" min="0" max="100" value={p} onChange={e=>power(+e.target.value)}/></label>
- <button className="primary" disabled={busy} onClick={launch}>Chốt hướng</button></>:<p>{s.pieces[me].out?'Bạn đã rơi xuống biển · Đang xem':phase==='slide'?'💨 Cả đàn cùng lao!':'Đã chốt · '+s.ready+'/'+live(s).length+' sẵn sàng'}</p>}</>}
+ <button className="primary" disabled={busy} onClick={launch}>Chốt hướng<kbd className="game-kbd">Space</kbd></button></>:<p>{s.pieces[me].out?'Bạn đã rơi xuống biển · Đang xem':phase==='slide'?'💨 Cả đàn cùng lao!':'Đã chốt · '+s.ready+'/'+live(s).length+' sẵn sàng'}</p>}</>}
  </>}
  <div className="pengPeople">{names.map((name,i)=><span key={i} style={{borderColor:color(i),opacity:s.pieces?.[i].out ? .55 : 1}}>{i+1}. {name} {i===me?'(bạn)':''} {s.pieces?.[i].out?'🌊':''}</span>)}</div>
  <button className="mode-switch" onClick={async()=>{if(phase==='lobby'||phase==='end'||await askUser('Rời trận đấu?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'Đổi chế độ'}</button>

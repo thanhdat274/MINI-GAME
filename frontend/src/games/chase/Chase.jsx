@@ -3,11 +3,19 @@ import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
 import {askUser} from '../../ask'
+import SoundButton from '../../SoundButton'
+import useGameSounds from '../../useGameSounds'
+import flip from '../memory/audio/flip.mp3'
+import match from '../memory/audio/match.mp3'
+import miss from '../memory/audio/miss.mp3'
+import win from '../memory/audio/win.mp3'
 import {Entering,FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
 import {maps,teams,seconds,colors,city,exits,side,start,advance,input} from './rules.mjs'
 import {createView} from './scene.mjs'
 import './chase.css'
+
+const soundFiles={flip,match,miss,win}
 
 const path='canh-sat-bat-cuop'
 const bindings={KeyA:1,ArrowLeft:1,KeyD:2,ArrowRight:2,KeyW:4,ArrowUp:4,KeyS:8,ArrowDown:8,ShiftLeft:16,ShiftRight:16,Space:16}
@@ -79,6 +87,7 @@ function Pad({change,p,t}){
  </div>
 }
 export default function Chase(){
+ const sound=useGameSounds('chase:sound',soundFiles)
  const [code,room]=useState(()=>startCode('chase'))
  const [page,go]=useState(code?'enter':'menu'),[kind,choose]=useState('solo')
  const [config,setup]=useState({mode:0,map:0,size:6})
@@ -167,7 +176,7 @@ export default function Chase(){
  {host===me?<><Settings values={s} set={patch=>send('configure',patch)}/>
  <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu trận</button></>:<p>{maps[map]} · Chờ chủ phòng</p>}
  </>:<>
- <div className="chaseHud"><b>{p.team?'🔴 Cướp':'🔵 Cảnh sát'}</b><b>💰 {s.loot}/{s.need}</b><b>🔒 {taken}/{s.players.filter(v=>v.team).length}</b><b>⏱ {Math.ceil(seconds-tick/20)}s</b></div>
+ <div className="chaseHud"><b>{p.team?'🔴 Cướp':'🔵 Cảnh sát'}</b><b>💰 {s.loot}/{s.need}</b><b>🔒 {taken}/{s.players.filter(v=>v.team).length}</b><b>⏱ {Math.ceil(seconds-tick/20)}s</b><SoundButton sound={sound}/></div>
  <div className="chaseStage">
  <Stage key={s.begin} {...{game,clock,change}}/>
  <Radar s={s}/>

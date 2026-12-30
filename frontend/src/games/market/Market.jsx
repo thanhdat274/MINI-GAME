@@ -1,9 +1,18 @@
 import React,{useState,useRef,useEffect} from 'react'
 import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
+import {askUser} from '../../ask'
+import SoundButton from '../../SoundButton'
+import useGameSounds from '../../useGameSounds'
+import flip from '../memory/audio/flip.mp3'
+import match from '../memory/audio/match.mp3'
+import miss from '../memory/audio/miss.mp3'
+import win from '../memory/audio/win.mp3'
 import {goods,capacity,tiers,expansion,limit,unlocked,upgrades,delay} from './rules.mjs'
 import Cover from './Cover'
 import './market.css'
+
+const soundFiles={flip,match,miss,win}
 
 const path='/quan-ly-sieu-thi'
 const tabs=['Thu ngân','Hàng hóa','Nâng cấp','Sổ sách','Chơi chung']
@@ -92,6 +101,7 @@ function Team({s,visit}){
  </>
 }
 export default function Market(){
+ const sound=useGameSounds('market:sound',soundFiles)
  const [invited]=useState(()=>new URLSearchParams(location.search).get('shop')||'')
  const [entering,enter]=useState(!!invited),[mode,choose]=useState('mine'),[text,write]=useState('')
  const [s,set]=useState(null),[tab,select]=useState(0),[notice,tell]=useState(''),[busy,lock]=useState(false),[now,time]=useState(Date.now())
@@ -118,7 +128,8 @@ export default function Market(){
   }finally{if(active&&ticket===seq.current){pending.current=false;lock(false);enter(false)}}
  }
  const visit=code=>{if(!current.current)enter(true);return send('join',{code})}
- function menu(){
+ async function menu(){
+  if(current.current&&!await askUser('Rời tiệm hiện tại và quay ra màn hình bắt đầu?'))return
   const r=current.current
   seq.current++;pending.current=false;current.current=null
   if(r&&!r.owner)post('market/leave',{code:r.code}).catch(()=>{})
@@ -151,7 +162,7 @@ export default function Market(){
  const {g}=s
  return <main className={g.bill&&tab===0?"mkGame mkServing":"mkGame"}>
  <div className="mkStore"><Cover g={g}/><h1>{tiers[g.tier]} · {g.name}</h1></div>
- <header><b>🪙 {g.money} xu</b><span>Ngày {g.day} · {g.sales}/8</span><button onClick={()=>select(4)}>👥 {s.guests.length+1}/4</button></header>
+ <header><b>🪙 {g.money} xu</b><span>Ngày {g.day} · {g.sales}/8</span><div style={{display:'flex',gap:6,alignItems:'center'}}><SoundButton sound={sound}/><button onClick={()=>select(4)}>👥 {s.guests.length+1}/4</button></div></header>
  <div className="mkTabs">{tabs.map((label,i)=><button key={label} aria-pressed={tab===i} onClick={()=>{select(i);tell('')}}>{label}</button>)}</div>
  {notice&&<div role="status" className="mkToast">{notice}</div>}
  <fieldset disabled={busy} key={s.code}>

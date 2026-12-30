@@ -1,9 +1,18 @@
 import React,{useEffect,useRef,useState} from 'react'
 import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
+import {askUser} from '../../ask'
+import SoundButton from '../../SoundButton'
+import useGameSounds from '../../useGameSounds'
+import flip from '../memory/audio/flip.mp3'
+import match from '../memory/audio/match.mp3'
+import miss from '../memory/audio/miss.mp3'
+import win from '../memory/audio/win.mp3'
 import {active,distance,items,land,names,near,night,recipes,weather} from './rules.mjs'
 import MapView from './MapView'
 import './island.css'
+
+const soundFiles={flip,match,miss,win}
 
 const path='/sinh-ton-dao-hoang'
 const tabs=['Sinh tồn','Chế tạo','Xây dựng','Bạn bè']
@@ -65,6 +74,7 @@ function Workshop({p,send,build}){
  </>
 }
 export default function Island(){
+ const sound=useGameSounds('island:sound',soundFiles)
  const [invited]=useState(()=>new URLSearchParams(location.search).get('dao')||'')
  const [entering,enter]=useState(!!invited),[mode,choose]=useState('mine'),[text,write]=useState('')
  const [g,set]=useState(null),[error,warn]=useState(''),[tab,select]=useState(0),[full,zoom]=useState(false)
@@ -90,7 +100,8 @@ export default function Island(){
   finally{if(sync)polling.current=false;else if(id===ticket.current){busy.current=false;if(joining)enter(false)}}
  }
  const join=code=>{if(!state.current)enter(true);return send('join',{code})}
- function menu(){
+ async function menu(){
+  if(state.current&&!await askUser('Rời đảo hiện tại và quay ra màn hình bắt đầu?'))return
   const r=state.current
   ticket.current++;busy.current=false;state.current=null
   if(r)post('island/leave',{code:r.code}).catch(()=>{})
@@ -135,7 +146,7 @@ export default function Island(){
  </StartScreen>
  const p=g.people[g.me],t=g.t
  return <main className="isGame">
- <header><b>{night(t)?'🌙 Đêm':'🌞 Ngày'} {Math.floor(t/240)+1} · {weather(t)}</b><button onClick={()=>select(3)}>👥 {g.people.length}/10 · {g.code}</button></header>
+ <header><b>{night(t)?'🌙 Đêm':'🌞 Ngày'} {Math.floor(t/240)+1} · {weather(t)}</b><div style={{display:'flex',gap:6,alignItems:'center'}}><SoundButton sound={sound}/><button onClick={()=>select(3)}>👥 {g.people.length}/10 · {g.code}</button></div></header>
  <div className="isLayout">
  <section>
  <div className="isVitals">{[['❤️',p.hp],['🍗',p.food],['💧',p.drink]].map(([icon,v])=><div key={icon}>{icon} {Math.ceil(v)}<progress max="100" value={v}/></div>)}</div>

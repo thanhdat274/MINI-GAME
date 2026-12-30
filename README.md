@@ -175,6 +175,7 @@ Chạy `npm run build`, `node backend/bundle.mjs` và `node --test "backend/**/*
 - `/dat-bom`: Đặt bom với Đấu máy, Đội 2–2, Phiêu lưu 10 màn có quái, cùng máy và online. Mỗi bản đồ một luật: cổng dịch chuyển, băng trơn, dung nham. Luật ở `frontend/src/games/bomb/rules.mjs`.
 - `/do-min`: Dò mìn ba mức, bàn không cần đoán hoặc cổ điển, có gợi ý. `/sudoku`: bàn 9×9, 6×6 và Sudoku X.
 - `/2048`: Cổ điển, Bàn 5×5, 3 phút và Đếm lượt. `/noi-hinh`: Tự do hoặc Qua màn 20 màn có dồn hình, hình khóa, hình băng.
+- `/day-thung-vao-kho`: Đẩy thùng vào kho 30 màn, ba độ khó, một mình hoặc hai người cùng máy (mỗi người chỉ đẩy thùng màu mình). Luật ở `frontend/src/games/sokoban/rules.mjs`, bản đồ ở `levels.mjs`, lời giải mẫu để kiểm thử ở `solutions.mjs`. Trình duyệt tự báo kết quả. Kiểm thử bằng `node --test frontend/src/games/sokoban/rules.test.mjs` và `node sokoban.e2e.cjs`.
 - `/lat-anh`: Một mình, Đấu máy ba mức hoặc Cùng máy, có thẻ đặc biệt (`duelRules.mjs`).
 - `/ban-bi`: thêm Màn mỗi ngày, tạo từ ngày bằng `dailyLevel` trong `levels.mjs`. `/ran-san-moi`: thêm Đấu đội và Giữ vương miện khi đấu máy.
 - Kết quả Dò mìn, 2048 và Nối hình do trình duyệt báo lên, máy chủ không chơi lại được ván nên không chặn được hết gian lận.

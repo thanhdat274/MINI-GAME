@@ -1,5 +1,11 @@
 import {tint,zone} from './rules.mjs'
-const palette=[['#322452','#f47572','#ffca72','#ff7654'],['#100e32','#453697','#da5ada','#6decff'],['#354991','#92d9f6','#e8ffff','#92ffec']]
+const palette=[
+ ['#322452','#f47572','#ffca72','#ff7654'],
+ ['#100e32','#453697','#da5ada','#6decff'],
+ ['#354991','#92d9f6','#e8ffff','#92ffec'],
+ ['#3f2e21','#d28c4b','#ffe09e','#ffb74d'],
+ ['#2c0e0e','#8a2417','#ff7b29','#ff5252']
+]
 export function draw(canvas,g,now){
  const c=canvas.getContext('2d'),t=g.tick
  const [sky,haze,sun,trim]=palette[g.map]

@@ -20,6 +20,7 @@ export const GAMES = {
   stars: { name: '2048', icon: '🔢', path: '2048' },
   mines: { name: 'Dò mìn', icon: '💣', path: 'do-min' },
   link: { name: 'Nối hình', icon: '🧩', path: 'noi-hinh' },
+  sokoban: { name: 'Đẩy thùng vào kho', icon: '📦', path: 'day-thung-vao-kho' },
   memory: { name: 'Lật ảnh', icon: '🃏', path: 'lat-anh' },
   caro: { name: 'Cờ caro', icon: '❌', path: 'co-caro' },
   reversi: { name: 'Cờ lật', icon: '⚫', path: 'co-lat' },
@@ -40,6 +41,8 @@ export const GAMES = {
   tug: { name: 'Kéo co', icon: '🪢', path: 'keo-co' },
   chicken: { name: 'Bắn gà vũ trụ', icon: '🐔', path: 'ban-ga' },
   claw: { name:'Gắp thú bông 3D', icon:'🧸', path:'gap-thu-bong-3d' },
+  auction: { name:'Đấu giá kho hàng bí ẩn', icon:'📦', path:'dau-gia-kho-hang-bi-an' },
+  park: { name:'Quản lý công viên giải trí', icon:'🎡', path:'quan-ly-cong-vien-giai-tri' },
   climb: { name:'Leo núi nối dây 3D', icon:'🧗', path:'leo-nui-noi-day' },
   pirates: { name:'Hải tặc săn kho báu 3D', icon:'🏴‍☠️', path:'hai-tac-san-kho-bau' },
   pets: { name:'Thu phục thú cưng', icon:'🐾', path:'thu-phuc-thu-cung' },
@@ -70,10 +73,10 @@ export const roomLink = (game, code) => `/${GAMES[game].path}?${game === 'chain'
 
 // Dùng chung để màn hình gợi ý và máy chủ tính cùng một tập trò.
 export const GAME_GROUPS = {
-  puzzle: ['stars','mines','link','sudoku','memory','orchard','color'],
+  puzzle: ['stars','mines','link','sudoku','memory','orchard','color','sokoban'],
   board: ['caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves'],
   folk: ['tug','loto','marbles','mandarin'],
-  action: ['claw','climb','pirates','pets','badminton','timber','festival','chase','stick','moto','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks'],
+  action: ['claw','auction','park','climb','pirates','pets','badminton','timber','festival','chase','stick','moto','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks'],
   word: ['guess','rebus','chain']
 }
 export const GAME_IDS = Object.keys(GAMES).filter(id=>id!=='daily')
@@ -202,6 +205,8 @@ export const prevSeasonOf = (now = Date.now()) => seasonOf(seasonOf(now).start -
 export const GAME_TITLES = [
   { game: 'festival', wins: 5, icon: '🎪', name: 'Nhà vô địch đại hội' },
   { game: 'claw', wins: 5, icon: '🧸', name: 'Vua gắp thú' },
+  { game: 'auction', wins: 5, icon: '🔨', name: 'Trùm đấu giá' },
+  { game: 'park', wins: 5, icon: '🎡', name: 'Ông chủ công viên' },
   { game: 'climb', wins: 5, icon: '🧗', name: 'Nhà chinh phục đỉnh núi' },
   { game: 'pirates', wins: 5, icon: '🏴‍☠️', name: 'Vua hải tặc' },
   { game: 'pets', wins: 5, icon: '🐾', name: 'Bậc thầy thú cưng' },
@@ -225,6 +230,7 @@ export const GAME_TITLES = [
   { game: 'orchard', wins: 5, icon: '🍉', name: 'Vua trái cây' },
   { game: 'ocean', wins: 5, icon: '🐟', name: 'Chúa tể đại dương' },
   { game: 'blocks', wins: 5, icon: '🧱', name: 'Bậc thầy xếp gạch' },
+  { game: 'sokoban', wins: 5, icon: '📦', name: 'Thủ kho tài ba' },
   { game: 'link', wins: 3, icon: '🧩', name: 'Bậc thầy nối hình' },
   { game: 'memory', wins: 5, icon: '🃏', name: 'Trí nhớ siêu phàm' },
   { game: 'guess', wins: 5, icon: '🔤', name: 'Thám tử từ vựng' },

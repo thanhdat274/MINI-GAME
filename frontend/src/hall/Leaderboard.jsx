@@ -26,8 +26,11 @@ const games = {
   memory: { name: 'Lật ảnh', cover: 'memory', path: 'lat-anh' },
   mines: { name: 'Dò mìn', cover: 'mines', path: 'do-min' },
   stars: { name: '2048', cover: 'stars', path: '2048' },
+  sokoban: { name: 'Đẩy thùng vào kho', cover: 'sokoban', path: 'day-thung-vao-kho' },
   link: { name: 'Nối hình', cover: 'link', path: 'noi-hinh' },
   claw: { name:'Gắp thú bông 3D', cover:'claw', path:'gap-thu-bong-3d' },
+  auction: { name:'Đấu giá kho hàng bí ẩn', cover:'auction', path:'dau-gia-kho-hang-bi-an' },
+  park: { name:'Quản lý công viên giải trí', cover:'park', path:'quan-ly-cong-vien-giai-tri' },
   climb: { name:'Leo núi nối dây 3D', cover:'climb', path:'leo-nui-noi-day' },
   pirates: { name:'Hải tặc săn kho báu 3D', cover:'pirates', path:'hai-tac-san-kho-bau' },
   pets: { name:'Thu phục thú cưng', cover:'pets', path:'thu-phuc-thu-cung' },
@@ -195,7 +198,7 @@ function Levels() {
 const clock = seconds => Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
 const records = [
   { key: 'streak', title: 'Chuỗi thắng dài nhất', unit: row => row.value + ' ván',
-    options: Object.entries(games).filter(([key]) => !['guess','sudoku','memory','mines','stars','link'].includes(key)).map(([key, { name }]) => [key, name.replace('Nối từ tiếng', 'Nối từ')]) },
+    options: Object.entries(games).filter(([key]) => !['guess','sudoku','memory','mines','stars','link','sokoban'].includes(key)).map(([key, { name }]) => [key, name.replace('Nối từ tiếng', 'Nối từ')]) },
   { key: 'memory', title: 'Lật ảnh ít lượt nhất', cover: 'memory', path: 'lat-anh', unit: row => `${row.value} lượt, ${clock(row.detail)}`,
     options: [4, 6, 8, 10, 12, 15, 18].map(n => [String(n), n + ' cặp']) },
   { key: 'words', title: 'Nối nhiều từ nhất một ván', cover: 'words', path: 'noi-tu-viet', unit: row => row.value + ' từ', options: [['vi', 'Tiếng Việt'], ['en', 'Tiếng Anh']] },
