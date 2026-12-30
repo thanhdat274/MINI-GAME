@@ -41,6 +41,7 @@ export const GAMES = {
   festival: { name:'Đại hội mini game', icon:'🎪', path:'dai-hoi-mini-game' },
   chase: { name:'Cảnh sát bắt cướp', icon:'🚓', path:'canh-sat-bat-cuop' },
   stick: { name:'Đấu trường người que', icon:'🥊', path:'dau-truong-nguoi-que' },
+  moto: { name:'Đua xe địa hình', icon:'🏍️', path:'dua-xe-dia-hinh' },
   dash: { name:'Vượt chướng ngại vật 3D', icon:'🏃', path:'vuot-chuong-ngai-vat-3d' },
   penguin: { name:'Chim cánh cụt đẩy nhau', icon:'🐧', path:'chim-canh-cut-day-nhau' },
   wolves: { name: 'Ma sói', icon: '🐺', path: 'ma-soi' },
@@ -62,7 +63,7 @@ export const GAME_GROUPS = {
   puzzle: ['stars','mines','link','sudoku','memory','orchard'],
   board: ['caro','chess','xiangqi','ludo','ship','prism','typhu','wolves'],
   folk: ['tug','marbles','mandarin'],
-  action: ['festival','chase','stick','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','kitchen','race','zombie','football','ocean','blocks'],
+  action: ['festival','chase','stick','moto','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','kitchen','race','zombie','football','ocean','blocks'],
   word: ['guess','rebus','chain']
 }
 export const GAME_IDS = Object.keys(GAMES).filter(id=>id!=='daily')
@@ -192,6 +193,7 @@ export const GAME_TITLES = [
   { game: 'festival', wins: 5, icon: '🎪', name: 'Nhà vô địch đại hội' },
   { game: 'chase', wins: 5, icon: '🚓', name: 'Trùm phố đêm' },
   { game: 'stick', wins: 5, icon: '🥊', name: 'Võ sĩ người que' },
+  { game: 'moto', wins: 5, icon: '🏍️', name: 'Tay đua địa hình' },
   { game: 'dash', wins: 5, icon: '🏃', name: 'Vua vượt chướng ngại' },
   { game: 'penguin', wins: 5, icon: '🐧', name: 'Chúa tể băng trôi' },
   { game: 'wolves', wins: 5, icon: '🐺', name: 'Thợ săn sói' },

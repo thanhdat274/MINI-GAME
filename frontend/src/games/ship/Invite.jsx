@@ -17,7 +17,7 @@ async function copy(text) {
   if (!done) throw new Error('copy failed')
 }
 
-const added = {'dai-hoi-mini-game':'festival','canh-sat-bat-cuop':'chase','dau-truong-nguoi-que':'stick','vuot-chuong-ngai-vat-3d':'dash','chim-canh-cut-day-nhau':'penguin','ma-soi':'wolves','cau-ca-thu-gian':'fishing','thu-thanh':'tower','nha-hang-toc-do':'kitchen','dua-xe-mini-3d':'race','sinh-ton-zombie':'zombie','bong-da-dau-to':'football','tha-trai-cay':'orchard','ca-lon-nuot-ca-be':'ocean','xep-gach':'blocks'}
+const added = {'dai-hoi-mini-game':'festival','canh-sat-bat-cuop':'chase','dau-truong-nguoi-que':'stick','dua-xe-dia-hinh':'moto','vuot-chuong-ngai-vat-3d':'dash','chim-canh-cut-day-nhau':'penguin','ma-soi':'wolves','cau-ca-thu-gian':'fishing','thu-thanh':'tower','nha-hang-toc-do':'kitchen','dua-xe-mini-3d':'race','sinh-ton-zombie':'zombie','bong-da-dau-to':'football','tha-trai-cay':'orchard','ca-lon-nuot-ca-be':'ocean','xep-gach':'blocks'}
 const gameOf = path => added[path] ? added[path] : path==='bida-8-bong' ? 'bida' : path==='co-ty-phu' ? 'typhu' : path==='dem-hoi' ? 'party' : path==='ban-tau' ? 'ship' : path==='co-caro' ? 'caro' : path==='dat-bom' ? 'bomb' : path==='o-an-quan' ? 'mandarin' : path==='ban-bi' ? 'marbles' : path==='bowling' ? 'bowling' : path==='ban-cung' ? 'archery' : path==='co-tuong' ? 'xiangqi' : path==='keo-co' ? 'tug' : path==='ban-ga' ? 'chicken' : path==='duoi-hinh-bat-chu' ? 'rebus' : path.startsWith('co-vua') ? 'chess' : 'ludo'
 
 export default function Invite({code,path='ban-tau',invite}) {

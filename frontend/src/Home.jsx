@@ -4,6 +4,7 @@ import StickCover from './games/stick/Cover'
 import MarketCover from './games/market/Cover'
 import IslandCover from './games/island/Cover'
 import FarmCover from './games/farm/Cover'
+import MotoCover from './games/moto/Cover'
 import DashCover from './games/dash/Cover'
 import PenguinCover from './games/penguin/Cover'
 import WolvesCover from './games/wolves/Cover'
@@ -566,6 +567,7 @@ export const catalog = [
   {id:'market',group:'mo-phong',path:'quan-ly-sieu-thi',name:'Quản lý siêu thị',detail:'1–4 người · Nhập hàng & Thu ngân',Cover:MarketCover},
   {id:'island',group:'hanh-dong',path:'sinh-ton-dao-hoang',name:'Sinh tồn đảo hoang',detail:'1–10 người · Khám phá & Xây dựng',Cover:IslandCover},
   {id:'farm',group:'mo-phong',path:'nong-trai-vui-ve',name:'Nông trại vui vẻ',detail:'1–8 người · Trồng trọt & Chăn nuôi',Cover:FarmCover},
+  {id:'moto',group:'hanh-dong',path:'dua-xe-dia-hinh',name:'Đua xe địa hình',detail:'1–12 người · 7 chế độ · Đấu máy & Online',Cover:MotoCover},
   {id:'dash',group:'hanh-dong',path:'vuot-chuong-ngai-vat-3d',name:'Vượt chướng ngại vật 3D',detail:'1–30 người · 3 vòng loại · Đấu máy & Online',Cover:DashCover},
   {id:'penguin',group:'hanh-dong',path:'chim-canh-cut-day-nhau',name:'Chim cánh cụt đẩy nhau',detail:'1–16 người · Đấu máy & Online',Cover:PenguinCover},
   {id:'wolves',group:'chu',path:'ma-soi',name:'Ma sói',detail:'1–50 người · Đấu máy & Online',Cover:WolvesCover},

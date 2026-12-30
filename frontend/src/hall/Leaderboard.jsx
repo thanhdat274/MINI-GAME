@@ -29,6 +29,7 @@ const games = {
   festival: { name:'Đại hội mini game', cover:'festival', path:'dai-hoi-mini-game' },
   chase: { name:'Cảnh sát bắt cướp', cover:'chase', path:'canh-sat-bat-cuop' },
   stick: { name:'Đấu trường người que', cover:'stick', path:'dau-truong-nguoi-que' },
+  moto: { name:'Đua xe địa hình', cover:'moto', path:'dua-xe-dia-hinh' },
   dash: { name:'Vượt chướng ngại vật 3D', cover:'dash', path:'vuot-chuong-ngai-vat-3d' },
   penguin: { name:'Chim cánh cụt đẩy nhau', cover:'penguin', path:'chim-canh-cut-day-nhau' },
   wolves: { name: 'Ma sói', cover: 'wolves', path: 'ma-soi' },
