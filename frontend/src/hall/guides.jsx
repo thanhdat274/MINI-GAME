@@ -98,6 +98,25 @@ const MarblesRing = () => <svg viewBox="0 0 220 110" role="img" aria-label="Bi c
 
 export const guides = [
   {
+    id: 'golf-mini',
+    name: 'Golf mini',
+    cover: 'golf',
+    people: '1–4 người · 9 hố · Đấu máy & Cùng máy',
+    goal: 'Đưa bóng vào lỗ với ít gậy nhất qua 3 hoặc 9 hố đầy chướng ngại vật.',
+    steps: [
+      'Kéo ngược trên sân để ngắm hướng và chỉnh lực đánh (vòng lực đổi màu xanh, vàng, đỏ).',
+      'Thả tay để đánh bóng. Tận dụng tường gỗ và cột đàn hồi để đánh bật qua chướng ngại vật.',
+      'Tránh bẫy cát (làm bóng chậm lại), hồ nước (bị phạt +1 gậy và quay lại chỗ cũ).',
+      'Một số hố có dốc gió, mặt băng trơn, thanh cản di chuyển và cổng dịch chuyển.',
+      'Kết thúc vòng golf, người có tổng số gậy thấp nhất sẽ chiến thắng.'
+    ],
+    tips: [
+      'Đánh nhẹ tay khi gần lỗ — bóng lăn quá nhanh sẽ trượt qua miệng lỗ.',
+      'Hố có cổng dịch chuyển: nhắm vào cổng tím để bóng xuất hiện ở cổng cam bên kia tường.'
+    ],
+    play: [['golf-mini', 'Mở Golf mini']]
+  },
+  {
     id:'UNO', name:'UNO', cover:'prism', people:'1–20 người · Đấu máy & Online',
     goal:'Đánh hết bài trước để ăn điểm bài còn lại của cả bàn. Ai chạm 500 điểm trước thì thắng trận.',
     steps:[
@@ -214,6 +233,48 @@ export const guides = [
     tips: ['Gió thổi sang phải thì ngắm lệch sang trái, gió càng mạnh lệch càng nhiều.', 'Kéo hết cung rồi chờ khoảng một giây cho tay vững. Giữ quá lâu tay sẽ mỏi và rung mạnh.'],
     score: 'Tính điểm một mình tối đa 150, thành tích tốt nhất ở mỗi cự ly lên bảng Kỷ lục chung. Trận online thắng được 3 điểm xếp hạng, đấu đội cần có người thật ở cả hai bên. Rời giữa trận hoặc bỏ lỡ 3 mũi liền tính thua. Mẫu cung và tên ở Cửa hàng chỉ để đẹp, không bắn mạnh hơn.',
     play: [['ban-cung', 'Chơi ngay']]
+  },
+  {
+    id: 'bowling', name: 'Bowling', cover: 'bowling', people: '1–4 người',
+    goal: 'Lăn bóng đổ càng nhiều ky càng tốt. Hết số lượt, ai nhiều điểm hơn thì thắng.',
+    steps: [
+      'Kéo quả bóng để chọn chỗ đứng, kéo phía trên đường băng để xoay hướng. Dưới đường băng có thanh chỉnh cho cả hai.',
+      'Kéo thanh Xoáy nếu muốn bóng cong ở cuối đường. Đường chấm tím cho thấy bóng sẽ lăn thế nào.',
+      'Giữ nút Giữ để ném để lấy đà, thả tay khi lực vào vùng xanh. Lấy đà quá tay thì bóng dễ lệch.',
+      'Mỗi lượt có 10 ky và được ném tối đa hai lần. Đổ hết ngay lần đầu là strike, hết sau lần hai là spare.'
+    ],
+    figure: <svg viewBox="0 0 240 104" role="img" aria-label="Mười ky xếp thành tam giác, đánh số từ 1 tới 10. Ky 1 ở gần người ném nhất.">
+      <rect x="4" y="4" width="232" height="96" rx="10" fill="#e9b877"/>
+      {[[1, 120, 86], [2, 103, 62], [3, 137, 62], [4, 86, 40], [5, 120, 40], [6, 154, 40], [7, 69, 18], [8, 103, 18], [9, 137, 18], [10, 171, 18]].map(([n, x, y]) => <g key={n}>
+        <circle cx={x} cy={y} r="10.500" fill="#fffdf6" stroke="#e0325c" strokeWidth="2.500"/><text x={x} y={y + 4} textAnchor="middle" fontSize="11" fontWeight="800" fill="#201d35">{n}</text></g>)}
+      <path d="M176 98Q160 92 134 78" fill="none" stroke="#7444eb" strokeWidth="4" strokeDasharray="2 7" strokeLinecap="round"/>
+    </svg>,
+    caption: 'Ky số 1 ở gần bạn nhất. Cho bóng vào khe giữa ky 1 và ky 3 thì dễ strike nhất.',
+    extras: [{
+      title: 'Cách tính điểm',
+      items: [
+        ['Thường', 'Mỗi ky đổ được 1 điểm.'],
+        ['Spare ( / )', 'Được 10 điểm, cộng số ky của lần ném kế tiếp.'],
+        ['Strike ( X )', 'Được 10 điểm, cộng số ky của hai lần ném kế tiếp. Lượt đó không ném lần hai.'],
+        ['Lượt cuối', 'Strike hoặc spare ở lượt cuối thì được ném thêm, tối đa ba lần. Toàn strike ở ván 10 lượt được 300 điểm.']
+      ]
+    }, {
+      title: 'Chế độ chơi',
+      items: [
+        ['🎯 Một mình', 'Phá kỷ lục ở ván 10, 5 hoặc 3 lượt. Điểm được đưa lên bảng kỷ lục chung.'],
+        ['🤖 Đấu máy', 'Ba mức Dễ, Vừa, Khó. Mỗi ván đổi người ném trước.'],
+        ['👥 Cùng máy', '2–4 người chuyền tay nhau trên một máy.'],
+        ['🧩 Thử thách', '12 thế ky khó, phải dọn hết trong một lần ném. Có ba lần thử, xong lần đầu được 3 sao.'],
+        ['🌐 Chơi online', '2–4 người, tìm trận hoặc gửi mã phòng. Chủ phòng được bắt đầu sớm khi có từ 2 người. Quá giờ mất lần ném, bỏ lỡ 3 lần liền thì mất ghế.']
+      ]
+    }],
+    tips: [
+      'Chưa quen thì để Xoáy ở giữa, ngắm lệch khỏi ky 1 một chút.',
+      'Còn ky ở góc phải thì đứng lệch trái ném chéo sang, và ngược lại.',
+      'Máy tính: phím mũi tên đổi hướng, A và D đổi chỗ đứng, Q và E đổi độ xoáy, giữ phím cách để ném.'
+    ],
+    score: 'Thắng trong phòng online được 3 điểm, hòa ở vị trí đầu 1 điểm. Ván đấu máy và chơi cùng máy không tính vào bảng xếp hạng.',
+    play: [['bowling', 'Chơi ngay']]
   },
   {
     id: 'ban-bi', name: 'Bắn bi', cover: 'marbles', people: '1–2 người',
@@ -723,6 +784,33 @@ export const guides = [
     play: [['noi-tu', 'Chơi ngay']]
   },
   {
+    id:'chem-hoa-qua', name:'Chém hoa quả', cover:'fruit', people:'1 người',
+    goal:'Chém nhiều quả trong cùng một đường vuốt và tránh bom đen có dấu ×.',
+    steps:['Chọn Cổ điển, Siêu tốc hoặc Thư giãn.','Vuốt trên màn hình hoặc giữ và kéo chuột xuyên qua quả đang bay.','Ở Cổ điển, bỏ lỡ một quả mất một mạng, chém bom kết thúc ván. Siêu tốc kéo dài 60 giây và bom trừ 30 điểm. Thư giãn có 90 giây không bom.'],
+    figure:<strong>🍉 🍊 🍎</strong>,caption:'Một đường chém qua ba quả thường được 45 điểm.',
+    tips:['Đợi quả lên gần đỉnh quỹ đạo để dễ chém liên tiếp.','Nhấn Ⅱ để tạm dừng.'],
+    score:'Quả thường 10 điểm, quả vàng 50 điểm. Mỗi quả tiếp theo trong cùng đường chém cách nhau tối đa 0,34 giây tăng thêm 5 điểm thưởng, tối đa 40 điểm thưởng mỗi quả. Kỷ lục lưu riêng theo chế độ trên máy.',
+    play:[['chem-hoa-qua','Chơi ngay']]
+  },
+  {
+    id:'ve-hinh-doan-chu', name:'Vẽ hình đoán chữ', cover:'paint', people:'2–12 người',
+    goal:'Dùng nét vẽ để gợi ý từ bí mật, rồi thử đoán tranh của bạn bè.',
+    steps:['Chọn chơi chung máy hoặc tạo phòng online và gửi mã 8 số cho bạn bè.','Người vẽ có 60 giây. Chọn màu và cỡ bút, dùng hình thoi để tẩy.','Online, hình tự cập nhật để cả phòng nhập đáp án. Chơi chung máy, hãy che từ rồi chuyển máy cho nhóm đoán.'],
+    figure:<strong>☀️ + 🌧️ → 🌈</strong>,caption:'Thử vẽ một cầu vồng sau cơn mưa.',
+    tips:['Vẽ đường viền trước khi thêm chi tiết.','Đừng viết chữ hoặc số để tiết lộ từ.'],
+    score:'Online, người đoán đúng đầu tiên được 1 điểm. Từ 3 người, người vẽ cũng được 1 điểm. Chơi chung máy tính số từ cả nhóm đoán đúng.',
+    play:[['ve-hinh-doan-chu','Chơi ngay']]
+  },
+  {
+    id:'ai-la-gian-diep', name:'Ai là gián điệp', cover:'spy', people:'3–15 người',
+    goal:'Tìm người có từ khác với số đông trước khi phe gián điệp chiếm nửa bàn.',
+    steps:['Chuyền một máy hoặc tạo phòng và mời bạn bè bằng mã.','Xem riêng từ của mình. Kẻ trắng không nhận từ.','Lần lượt mô tả bằng lời hoặc tin nhắn rồi thảo luận.','Bỏ phiếu kín. Người nhiều phiếu nhất bị loại. Hòa phiếu thì chơi thêm một vòng.'],
+    figure:<strong>🍊 Cam · 🍋 Chanh</strong>,caption:'Cả hai đều có thể pha nước. Bạn sẽ gợi ý thế nào?',
+    tips:['Đừng nói thẳng đáp án.','Nếu là Kẻ trắng bị loại, hãy đoán từ của dân thường trong 30 giây để thắng riêng.'],
+    score:'Dân thường thắng khi loại hết đối thủ. Gián điệp và Kẻ trắng thắng nếu số người còn lại trong phe bằng hoặc nhiều hơn số dân. Ván chơi không tính điểm xếp hạng.',
+    play:[['ai-la-gian-diep','Chơi ngay']]
+  },
+  {
     id: 'doan-tu', name: 'Đoán từ', cover: 'guess', people: '1–10 người',
     goal: 'Tìm ra từ bí mật với ít lần đoán nhất.',
     steps: [
@@ -773,5 +861,21 @@ export const guides = [
     tips: ['Lật thẻ mới trước, thẻ đã nhớ sau: nếu trùng thì ghép được ngay.', 'Đi theo hàng để dễ nhớ vị trí.'],
     score: 'Chơi Một mình, hoàn thành một bàn được 1 điểm mỗi cặp trên bảng chung. Mỗi số cặp có kỷ lục riêng. Ít lượt hơn xếp trên, bằng lượt thì ai nhanh hơn xếp trên.',
     play: [['lat-anh', 'Chơi ngay']]
+  },
+  {
+    id: 'bida-8-bong', name: 'Bida 8 bóng', cover: 'bida', people: '1–2 người',
+    goal: 'Dọn hết nhóm bi của mình (trơn 1–7 hoặc sọc 9–15) rồi đưa bi 8 vào lỗ hợp lệ.',
+    steps: [
+      'Phá bi: Bi cái đặt trong vạch đầu bàn. Phá bi hợp lệ khi có ít nhất 1 bi vào lỗ hoặc 4 bi chạm băng.',
+      'Bàn mở: Sau cú phá bi, bàn vẫn mở. Người đầu tiên đánh vào lỗ hợp lệ sau đó sẽ nhận nhóm bi tương ứng.',
+      'Lượt đánh: Đánh đúng nhóm bi của mình vào lỗ để tiếp tục lượt. Nếu vào bi của đối thủ hoặc trượt thì chuyển lượt.',
+      'Chiến thắng: Sau khi dọn hết nhóm bi, chọn lỗ (nếu bật luật Chọn lỗ bi 8) rồi đưa bi 8 vào đúng lỗ đó.'
+    ],
+    tips: [
+      'Trên điện thoại dọc bàn tự xoay đứng cho vừa màn hình; kéo trên bàn để ngắm, kéo thanh lực để bắn.',
+      'Dùng nút − / + để ngắm tinh và nút áp-phê (Giữa / Trô / Kéo) để điều bi cái.'
+    ],
+    score: 'Lỗi (rơi bi cái, không chạm bi nào, chạm sai nhóm bi hoặc không có bi chạm băng) sẽ trao quyền đặt bi cái tự do cho đối thủ. Rơi bi 8 sớm, phạm lỗi khi vào bi 8 hoặc vào sai lỗ đã chọn sẽ thua ngay.',
+    play: [['bida-8-bong', 'Chơi ngay']]
   }
 ]

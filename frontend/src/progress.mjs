@@ -14,6 +14,7 @@ export const titleOf = level => {
 }
 
 export const GAMES = {
+  bida: { name: 'Bida 8 bóng', icon: '🎱', path: 'bida-8-bong' },
   prism: { name: 'UNO', icon: '🎴', path: 'UNO' },
   guess: { name: 'Đoán từ', icon: '🔤', path: 'doan-tu' },
   stars: { name: '2048', icon: '🔢', path: '2048' },
@@ -24,6 +25,7 @@ export const GAMES = {
   mandarin: { name: 'Ô ăn quan', icon: '🪨', path: 'o-an-quan' },
   typhu: { name:'Cờ tỷ phú', icon:'🏘️', path:'co-ty-phu' },
   marbles: { name: 'Bắn bi', icon: '🔮', path: 'ban-bi' },
+  bowling: { name: 'Bowling', icon: '🎳', path: 'bowling' },
   archery: { name: 'Bắn cung', icon: '🏹', path: 'ban-cung' },
   chain: { name: 'Nối từ', icon: '💬', path: 'noi-tu' },
   ship: { name: 'Bắn tàu', icon: '🚢', path: 'ban-tau' },
@@ -45,7 +47,7 @@ export const GAME_GROUPS = {
   puzzle: ['stars','mines','link','sudoku','memory'],
   board: ['caro','chess','xiangqi','ludo','ship','prism','typhu'],
   folk: ['tug','marbles','mandarin'],
-  action: ['bomb','snake','archery','chicken'],
+  action: ['bida','bomb','snake','archery','bowling','chicken'],
   word: ['guess','rebus','chain']
 }
 export const GAME_IDS = Object.keys(GAMES).filter(id=>id!=='daily')
@@ -61,7 +63,7 @@ const missions = [
   { key: 'board', label: 'Chơi 1 trò cờ hoặc bài (UNO, Caro, Cờ vua, Cờ tướng, Cá ngựa, Bắn tàu, Cờ tỷ phú)', goal: 1, value: count(r => GAME_GROUPS.board.includes(r.src)) },
   { key: 'folk', label: 'Chơi 1 trò dân gian (Kéo co, Bắn bi, Ô ăn quan)', goal: 1, value: count(r => GAME_GROUPS.folk.includes(r.src)) },
   { key: 'word', label: 'Chơi 1 trò chữ (Đoán từ, Đuổi hình, Nối từ)', goal: 1, value: count(r => GAME_GROUPS.word.includes(r.src)) },
-  { key: 'action', label: 'Chơi 1 trò hành động (Đặt bom, Rắn săn mồi, Bắn gà, Bắn cung)', goal: 1, value: count(r => GAME_GROUPS.action.includes(r.src)) }
+  { key: 'action', label: 'Chơi 1 trò hành động (Đặt bom, Rắn săn mồi, Bắn gà, Bắn cung, Bowling)', goal: 1, value: count(r => GAME_GROUPS.action.includes(r.src)) }
 ]
 const daily = { key: 'daily', label: 'Làm 1 thử thách mỗi ngày', goal: 1, value: count(r => r.src === 'daily') }
 // Thử thách luôn có mặt, hai nhiệm vụ còn lại đổi theo ngày.
@@ -84,7 +86,7 @@ export const ACHIEVEMENTS = [
   { id: 'explorer_3', icon: '🧭', name: 'Khám phá kho game', desc: 'Chơi ít nhất 3 trò khác nhau', stars: 1, goal: 3, value: c => c.distinct },
   { id: 'explorer_8', icon: '🗺️', name: 'Nhà thám hiểm', desc: 'Chơi ít nhất 8 trò khác nhau', stars: 2, goal: 8, value: c => c.distinct },
   { id: 'explorer_all', icon: '🌟', name: 'Khám phá 21 trò', desc: 'Hoàn thành ván ở 21 trò khác nhau', stars: 5, goal: 21, value: c => c.distinct },
-  { id: 'collection_22', icon: '🌈', name: 'Chinh phục toàn kho', desc: 'Hoàn thành ván ở cả 22 trò', stars: 3, goal: 22, value: c => c.distinct },
+  { id: 'collection_22', icon: '🌈', name: 'Chinh phục kho game', desc: 'Hoàn thành ván ở 22 trò khác nhau', stars: 3, goal: 22, value: c => c.distinct },
   { id: 'online_5', icon: '🌐', name: 'Gặp gỡ bạn chơi', desc: 'Hoàn thành 5 ván online', stars: 2, goal: 5, value: c => c.online },
   { id: 'streak_3', icon: '🔥', name: 'Giữ lửa 3 ngày', desc: 'Chơi liên tiếp 3 ngày', stars: 1, goal: 3, value: c => c.streak },
   { id: 'streak_7', icon: '⚡', name: 'Tuần lễ rực lửa', desc: 'Chơi liên tiếp 7 ngày', stars: 3, goal: 7, value: c => c.streak },
@@ -135,7 +137,7 @@ export const PARTY_POINTS = { win: 3, draw: 1, bye: 1 }
 
 // Hệ thống đấu hạng & mùa giải (theo tháng giờ Việt Nam UTC+7).
 export const RANK_POINTS = { win: 25, draw: 8, loss: -10 }
-export const RANKED_GAMES = ['caro', 'chess', 'xiangqi', 'ship', 'chain', 'prism', 'ludo', 'tug', 'rebus', 'bomb', 'marbles', 'mandarin', 'archery', 'typhu']
+export const RANKED_GAMES = ['caro', 'chess', 'xiangqi', 'ship', 'chain', 'prism', 'ludo', 'tug', 'rebus', 'bomb', 'marbles', 'mandarin', 'archery', 'bowling', 'typhu']
 export const RANK_TIERS = [
   { id: 'bronze', name: 'Đồng', icon: '🥉', min: 0, stars: 1 },
   { id: 'silver', name: 'Bạc', icon: '🥈', min: 60, stars: 2 },
@@ -176,6 +178,7 @@ export const GAME_TITLES = [
   { game: 'memory', wins: 5, icon: '🃏', name: 'Trí nhớ siêu phàm' },
   { game: 'guess', wins: 5, icon: '🔤', name: 'Thám tử từ vựng' },
   { game: 'marbles', wins: 5, icon: '🔮', name: 'Tay bi sân trường' },
+  { game: 'bowling', wins: 5, icon: '🎳', name: 'Vua strike' },
   { game: 'archery', wins: 5, icon: '🏹', name: 'Thần xạ thủ' },
   { game: 'ludo', wins: 5, icon: '🐴', name: 'Kỵ sĩ về đích' },
   { game: 'snake', wins: 5, icon: '🐍', name: 'Chúa tể săn mồi' },

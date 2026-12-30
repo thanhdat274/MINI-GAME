@@ -7,12 +7,14 @@ import { DEFAULT_ROOM } from './games/ludo/online.mjs'
 import { getPlayer, post } from './site'
 
 const rooms = {
+  bida: ['bida', {}],
   typhu: ['typhu', {}],
   prism: ['prism', {}],
   guess: ['wordshow', { mode: 'bomb' }],
   caro: ['caro', {}],
   mandarin: ['mandarin', {}],
   marbles: ['marbles', {}],
+  bowling: ['bowling', { size: 2, frames: 10 }],
   archery: ['archery', { range: 'r70', rule: 'set' }],
   chess: ['chessRoom', { minutes: 10 }],
   xiangqi: ['xiangqi-room', { minutes: 10 }],

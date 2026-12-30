@@ -1,0 +1,353 @@
+.bida-wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 10px 12px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--ink);
+}
+
+.bida-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bida-topbar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.bida-topbar button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.35));
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bida-hud {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.bida-player {
+  background: var(--surface);
+  border: 2px solid var(--border, rgba(128, 128, 128, 0.25));
+  border-radius: 12px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bida-player.active {
+  border-color: var(--accent, #22c55e);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #22c55e) 25%, transparent);
+}
+
+.bida-badges {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bida-group-tag {
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+
+.bida-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.bida-mini-ball {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ball-c, #18181b);
+  color: #111;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+}
+
+.bida-mini-ball.stripe {
+  background: linear-gradient(180deg, #fff 22%, var(--ball-c) 22%, var(--ball-c) 78%, #fff 78%);
+}
+
+.bida-mini-ball.eight {
+  background: #18181b;
+  color: #fff;
+}
+
+.bida-banner {
+  background: var(--surface);
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.3));
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 0.92rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bida-banner.foul {
+  border-color: #ef4444;
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.bida-banner.win {
+  border-color: #22c55e;
+  font-weight: 700;
+}
+
+.bida-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+}
+
+.bida-canvas {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 20px;
+  touch-action: none;
+  cursor: crosshair;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+}
+
+.bida-controls {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bida-power {
+  position: relative;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 2px solid var(--border, rgba(128, 128, 128, 0.35));
+  overflow: hidden;
+  touch-action: none;
+  cursor: ew-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bida-power-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, #22c55e, #facc15, #ef4444);
+  pointer-events: none;
+}
+
+.bida-power-label {
+  position: relative;
+  z-index: 1;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--ink);
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.45);
+}
+
+.bida-subcontrols {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bida-fine-aim {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.bida-fine-aim button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.35));
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bida-spin-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bida-spin-pad {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #ffffff, #e2e8f0 70%, #94a3b8);
+  border: 2px solid var(--border, #334155);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: pointer;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.bida-spin-pad::before,
+.bida-spin-pad::after {
+  content: '';
+  position: absolute;
+  background: rgba(15, 23, 42, 0.16);
+  pointer-events: none;
+}
+
+.bida-spin-pad::before {
+  width: 1px;
+  height: 100%;
+}
+
+.bida-spin-pad::after {
+  height: 1px;
+  width: 100%;
+}
+
+.bida-spin-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 1.5px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  position: relative;
+  z-index: 1;
+}
+
+.bida-spin-reset {
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.35));
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bida-stats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 12px;
+  margin-top: 8px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.28));
+  font-size: 0.88rem;
+}
+
+.bida-room-lobby {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 520px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.bida-room-join {
+  display: flex;
+  gap: 8px;
+}
+
+.bida-room-join input {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.35));
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.bida-room-join button,
+.bida-room-actions button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bida-room-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bida-room-error {
+  color: #ef4444;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.bida-shoot-btn {
+  min-height: 44px;
+  min-width: 84px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+/* Portrait phone layout */
+.bida-stage.is-portrait .bida-power.vertical {
+  height: 44px;
+  cursor: pointer;
+}
+
+@media (max-width: 420px) {
+  .bida-wrap {
+    padding: 8px 8px 20px;
+  }
+  .bida-fine-aim span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bida-canvas,
+  .bida-power-fill {
+    transition: none;
+  }
+}

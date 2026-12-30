@@ -1,3 +1,9 @@
+import FruitCover from './games/fruit/Cover'
+import GolfCover from './games/golf/Cover'
+import PaintCover from './games/paint/Cover'
+import BidaCover from './games/bida/Cover'
+import BowlingCover from './games/bowling/Cover'
+import SpyCover from './games/spy/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -534,6 +540,11 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'fruit',group:'hanh-dong',path:'chem-hoa-qua',name:'Chém hoa quả',detail:'1 người · Vuốt chém · 3 chế độ',Cover:FruitCover},
+  {id:'golf',group:'hanh-dong',path:'golf-mini',name:'Golf mini',detail:'1–4 người · 9 hố · Đấu máy & Cùng máy',Cover:GolfCover},
+  {id:'paint',group:'chu',path:'ve-hinh-doan-chu',name:'Vẽ hình đoán chữ',detail:'2–12 người · Chung máy & Online',Cover:PaintCover},
+  {id:'bida',group:'hanh-dong',path:'bida-8-bong',name:'Bida 8 bóng',detail:'1–2 người · Luật WPA chuẩn · Đấu máy & Cùng máy',Cover:BidaCover},
+  {id:'spy',group:'chu',path:'ai-la-gian-diep',name:'Ai là gián điệp',detail:'3–15 người · Chuyền máy & Online',Cover:SpyCover},
   {id:'prism',group:'co',path:'UNO',name:'UNO',detail:'1–20 người · Đấu máy & Online',Cover:PrismCover},
   {id:'tug',group:'dan-gian',path:'keo-co',name:'Kéo co',detail:'1–8 người · Bấm theo nhịp · Đấu máy & Online',Cover:TugCover},
   {id:'marbles',group:'dan-gian',path:'ban-bi',name:'Bắn bi',detail:'1–2 người · Tuổi thơ · Đấu máy & Online',Cover:MarblesCover},
@@ -541,6 +552,7 @@ export const catalog = [
   {id:'bomb',group:'hanh-dong',path:'dat-bom',name:'Đặt bom mê cung',detail:'1–4 người · Online hoặc đấu máy · 2D và 3D',Cover:BombCover},
   {id:'chicken',group:'hanh-dong',path:'ban-ga',name:'Bắn gà vũ trụ',detail:'1–2 người · Bắn gà · Cùng máy & Online',Cover:ChickenCover},
   {id:'archery',group:'hanh-dong',path:'ban-cung',name:'Bắn cung',detail:'1–4 người · Sân 3D · Đấu máy & Online',Cover:ArcheryCover},
+  {id:'bowling',group:'hanh-dong',path:'bowling',name:'Bowling',detail:'1–4 người · Sân 3D · Đấu máy & Online',Cover:BowlingCover},
   {id:'snake',group:'hanh-dong',path:'ran-san-moi',name:'Rắn săn mồi online',detail:'1–16 người · Đấu trường · Sinh tồn',Cover:SnakeCover},
   {id:'link',group:'giai-do',path:'noi-hinh',name:'Nối hình',detail:'1 người · Tinh mắt · 3 độ khó',Cover:LinkCover},
   {id:'mines',group:'giai-do',path:'do-min',name:'Dò mìn',detail:'1 người · Suy luận · 3 độ khó',Cover:MinesCover},

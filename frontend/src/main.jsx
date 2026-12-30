@@ -47,12 +47,18 @@ const Sudoku = React.lazy(()=>import('./games/sudoku/Sudoku'))
 const Stars = React.lazy(()=>import('./games/stars/Stars'))
 const Snake = React.lazy(()=>import('./games/snake/Snake'))
 const games = new Map([
+  ['/chem-hoa-qua',[React.lazy(()=>import('./games/fruit/Fruit')),'Chém hoa quả']],
+  ['/golf-mini',[React.lazy(()=>import('./games/golf/Golf')),'Golf mini']],
+  ['/ve-hinh-doan-chu',[React.lazy(()=>import('./games/paint/Paint')),'Vẽ hình đoán chữ']],
+  ['/bida-8-bong',[React.lazy(()=>import('./games/bida/Bida')),'Bida 8 bóng']],
+  ['/ai-la-gian-diep',[React.lazy(()=>import('./games/spy/Spy')),'Ai là gián điệp']],
   ['/UNO',[React.lazy(()=>import('./games/Prism')),'UNO']],
   ['/keo-co',[React.lazy(()=>import('./games/tug/Tug')),'Kéo co']],
   ['/duoi-hinh-bat-chu',[React.lazy(()=>import('./games/rebus/Rebus')),'Đuổi hình bắt chữ']],
   ['/ban-bi',[Marbles,'Bắn bi']],
   ['/dat-bom',[React.lazy(()=>import('./games/bomb/Bomb')),'Đặt bom mê cung']],
   ['/ban-ga',[React.lazy(()=>import('./games/chicken/Chicken')),'Bắn gà vũ trụ']],
+  ['/bowling',[React.lazy(()=>import('./games/bowling/Bowling')),'Bowling']],
   ['/ban-cung',[React.lazy(()=>import('./games/archery/Archery')),'Bắn cung']],
   ['/ran-san-moi',[Snake,'Rắn săn mồi online']],
   ['/co-ty-phu',[React.lazy(()=>import('./games/typhu/TyPhu')),'Cờ tỷ phú']],

@@ -3,6 +3,11 @@ import React from 'react'
 // Hình 2D nét mềm cho từng trò, khung 48×48.
 const line = { stroke: '#201d35', strokeWidth: 2.4, strokeLinejoin: 'round', strokeLinecap: 'round' }
 const art = {
+  bida: ['#1e6b4a', <>
+    <circle cx="24" cy="24" r="16" fill="#18181b" stroke="#201d35" strokeWidth="2.4"/>
+    <circle cx="19" cy="18" r="4" fill="#fff" opacity="0.22"/>
+    <circle cx="24" cy="24" r="7.5" fill="#fff"/>
+    <text x="24" y="28" textAnchor="middle" fontSize="11" fontWeight="900" fill="#18181b">8</text></>],
   typhu: ['#6bdac2',<g {...line}><path d="M10 22h28v18H10z" fill="#fff4c3"/><path d="M5 22L24 6l19 16z" fill="#ff875f"/><path d="M20 40V28h8v12" fill="#ffc146"/></g>],
   caro: ['#79ddc5', <>
     <path d="M10 12 22 24M22 12 10 24" stroke="#201d35" strokeWidth="7.5" strokeLinecap="round"/><path d="M10 12 22 24M22 12 10 24" stroke="#ff5c7a" strokeWidth="3.6" strokeLinecap="round"/>
@@ -15,6 +20,9 @@ const art = {
     <circle cx="26" cy="22" r="14" fill="none" stroke="#fffdf6" strokeWidth="2.8"/>
     <circle cx="26" cy="22" r="5" fill="#f5a623"/><circle cx="33" cy="17" r="4" fill="#e63e64"/>
     <circle cx="14" cy="35" r="7" fill="#19a974"/><circle cx="12" cy="33" r="1.8" fill="#fffdf6" stroke="none"/></g>],
+  bowling: ['#c9baff', <g {...line}>
+    <path d="M31 41c-3 0-4.500-2.500-4-6.500 0-4 2.500-5 2.500-9s-3.500-5.500-3.500-10.500C26 11 28 8 31 8s5 3 5 7c0 5-3.500 6.500-3.500 10.500s2.500 5 2.500 9c.5 4-1 6.500-4 6.500z" fill="#fffdf6"/><path d="M28 21h6" stroke="#e0325c"/>
+    <circle cx="17" cy="31" r="11" fill="#2f7bff"/><path d="M17 26h.01M21.500 28h.01M17.500 31h.01" strokeWidth="3.400"/></g>],
   archery: ['#a9dff7', <g {...line}>
     <circle cx="30" cy="20" r="14" fill="#fffdf6"/><circle cx="30" cy="20" r="9.500" fill="#39a8ea"/><circle cx="30" cy="20" r="5" fill="#ff5c7a"/>
     <path d="M7 42 29 21" stroke="#201d35" strokeWidth="4"/><path d="M4 39l5-1 2 5-3 3zM29 21l-6 1.500 4.500 4.500z" fill="#ffda50"/></g>],
