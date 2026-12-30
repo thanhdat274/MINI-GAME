@@ -1,0 +1,87 @@
+import React,{useEffect,useState} from 'react'
+import Online from '../guess/Online'
+import {draw,fold} from '../guess/show.mjs'
+import useGameSounds from '../../useGameSounds'
+import SoundButton from '../../SoundButton'
+import flip from '../memory/audio/flip.mp3'
+import miss from '../memory/audio/miss.mp3'
+import win from '../memory/audio/win.mp3'
+import loss from '../caro/audio/loss.mp3'
+import {prompts} from './prompts.mjs'
+import Sketch from './Sketch'
+import Cover from './Cover'
+import '../guess/show.css'
+import './paint.css'
+
+const files={flip,miss,win,loss}
+function Local({sound,exit}){
+  const [deck]=useState(()=>draw(prompts,5))
+  const [index,next]=useState(0),[score,add]=useState(0)
+  const [stage,set]=useState('ready'),[path,edit]=useState([])
+  const [text,type]=useState(''),[message,note]=useState('')
+  const [left,time]=useState(60)
+  const word=deck[index]
+  useEffect(()=>{
+    if(stage!=='draw'&&stage!=='guess')return
+    const end=Date.now()+(stage==='draw'?60:30)*1000
+    const timer=setInterval(()=>{
+      const n=Math.max(0,Math.ceil((end-Date.now())/1000))
+      time(n)
+      if(!n){
+        if(stage==='draw'){time(30);set('guess')}
+        else{note('Hết giờ!');set('result')}
+      }
+    },250)
+    return()=>clearInterval(timer)
+  },[stage])
+  return <>
+    <div className="paintInfo"><b>Tranh {index+1}/5</b><b>⭐ {score} điểm</b></div>
+    {stage==='ready'&&<>
+      <h2>Đưa máy cho người vẽ</h2><p>Chỉ người vẽ được xem từ. Bạn có 60 giây để vẽ, sau đó nhóm có 30 giây để đoán.</p>
+      <button className="gs-main" onClick={()=>set('draw')}>Xem từ và vẽ</button>
+    </>}
+    {stage==='draw'&&<>
+      <h2>Vẽ “{word}” · {left}s</h2>
+      <Sketch artist onEdit={edit}/>
+      <button className="gs-main" disabled={!path.length} onClick={()=>{set('guess');time(30)}}>Che từ và chuyển máy</button>
+    </>}
+    {stage==='guess'&&<>
+      <h2>Cả nhóm đoán đi! · {left}s</h2>
+      <Sketch shared={path}/>
+      <form onSubmit={e=>{
+        e.preventDefault()
+        if(fold(text)===fold(word)){
+          add(score+1);note('Chính xác!');set('result');sound.play('win')
+        }else{note('Chưa đúng, thử lại nhé.');sound.play('miss')}
+        type('')
+      }}>
+        <input value={text} onChange={e=>type(e.target.value)} placeholder="Nhập đáp án" aria-label="Đáp án" maxLength={60}/>
+        <button className="gs-main" disabled={!text.trim()}>Đoán</button>
+      </form>
+      <p role="status">{message}</p><button onClick={()=>{set('result');note('Bỏ qua')}}>Bỏ qua</button>
+    </>}
+    {stage==='result'&&<>
+      <h2>{message} · {word}</h2>
+      <Sketch shared={path}/>
+      {index===4?<><h2>Cả nhóm đoán đúng {score}/5 tranh</h2><button className="gs-main" onClick={exit}>Về menu</button></>:
+        <button className="gs-main" onClick={()=>{edit([]);note('');type('');time(60);next(index+1);set('ready')}}>Đổi người vẽ</button>}
+    </>}
+  </>
+}
+export default function Paint({player}){
+  const invite=new URLSearchParams(location.search).get('phong')?.match(/^\d{8}$/)?.[0]
+  const [local,set]=useState(false),[inside,joined]=useState(!!invite)
+  const sound=useGameSounds('paint:sound',files)
+  return <main className="paintGame gs" onClickCapture={sound.enabled?sound.prepare:undefined}>
+    <div className="paintHero">
+      {!local&&!inside&&<Cover/>}
+      <h1>Vẽ hình đoán chữ</h1><SoundButton sound={sound}/>
+    </div>
+    <section>
+      {local?<Local sound={sound} exit={()=>set(false)}/>:<>
+        {!inside&&<button className="paintLocal" onClick={()=>set(true)}>Chơi chung một máy <small>5 tranh · Đổi người vẽ từng lượt</small></button>}
+        <Online paintOnly onRoom={joined} sound={sound} invite={invite} own={key=>JSON.stringify([key,player.type,player.name])}/>
+      </>}
+    </section>
+  </main>
+}

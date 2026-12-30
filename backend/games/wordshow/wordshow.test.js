@@ -203,3 +203,24 @@ test('phục thù giữ phòng công khai và số chỗ',()=>{
   assert.equal(raw().public,false)
   assert.equal(raw().match,2)
 })
+
+test('Vẽ hình 12 người, đồng bộ màu và xóa, mỗi người vẽ đúng một lượt',()=>{
+  const {call,raw}=setup('paint',12)
+  assert.equal(new Set(raw().list.map(([word])=>word)).size,12)
+  for(let i=0;i<12;i++){
+    const other=(i+1)%12
+    const {turn,card}=call('state',i)
+    assert.equal(turn,i)
+    assert.equal(call('state',other).card,undefined)
+    call('play',i,[65050,25],{},400)
+    const line=[65032,20,44,65049,73]
+    call('play',i,line)
+    assert.deepEqual(call('state',other).shared,line)
+    call('play',i,[])
+    assert.equal(call('state',other).shared,null)
+    call('play',i,line)
+    call('play',other,card[0])
+  }
+  assert.equal(raw().phase,'end')
+  assert.deepEqual(raw().points,Array(12).fill(2))
+})

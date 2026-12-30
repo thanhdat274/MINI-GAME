@@ -1,0 +1,27 @@
+.oceanGame h1{letter-spacing:0}
+main.oceanGame{display:grid;grid-template-columns:minmax(0,1fr);width:min(96%,590px);max-width:none;margin:10px auto 25px;border:2px solid var(--border);border-radius:22px;box-shadow:0 5px var(--shadow);gap:13px;padding:16px;background:var(--surface);color:var(--ink);text-align:center;overflow-wrap:anywhere}
+.oceanBar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.oceanGame h1,.oceanGame h2{margin:0;font-size:clamp(21px,4vw,30px)}
+.oceanBar strong{color:var(--error)}
+.oceanGame button{min-width:44px;min-height:44px;padding:7px}
+.oceanFish i{display:block;width:26px;height:15px;margin:0 auto 5px;border:1px solid var(--border);border-radius:60% 40% 40% 60%}
+.oceanGame small{display:block;font-size:13px;font-weight:500}
+.oceanGame button:disabled{opacity:.65}
+.oceanRoster{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.oceanRoster span{padding:7px;background:var(--surface-soft);border-radius:12px}
+main.oceanLive{width:min(98%,970px);padding:9px;gap:8px}
+.oceanLive canvas{display:block;width:100%;height:clamp(300px,calc(100dvh - 272px),580px);border-radius:14px;touch-action:none;cursor:crosshair;user-select:none;-webkit-touch-callout:none}
+.oceanLive progress{width:clamp(90px,28vw,180px);accent-color:var(--brand)}
+@media(max-width:480px){
+ main.oceanGame{padding:10px}
+ .oceanBar{font-size:14px;gap:4px}
+ .oceanGame small{font-size:12px}
+ .oceanBar button{font-size:13px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ main.oceanLive{position:fixed;z-index:90;inset:0;margin:0;width:100%;height:100dvh;border:0;border-radius:0;grid-template-columns:100px minmax(0,1fr) 110px}
+ .oceanLive canvas{height:94dvh}
+ .oceanLive .oceanBar{flex-direction:column;justify-content:center;gap:14px}
+ .oceanLive>small{display:none}
+ .oceanLive progress{width:90px}
+}

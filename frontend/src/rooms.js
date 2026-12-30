@@ -7,12 +7,14 @@ import { DEFAULT_ROOM } from './games/ludo/online.mjs'
 import { getPlayer, post } from './site'
 
 const rooms = {
+  bida: ['bida', {}],
   typhu: ['typhu', {}],
   prism: ['prism', {}],
   guess: ['wordshow', { mode: 'bomb' }],
   caro: ['caro', {}],
   mandarin: ['mandarin', {}],
   marbles: ['marbles', {}],
+  bowling: ['bowling', { size: 2, frames: 10 }],
   archery: ['archery', { range: 'r70', rule: 'set' }],
   chess: ['chessRoom', { minutes: 10 }],
   xiangqi: ['xiangqi-room', { minutes: 10 }],
@@ -23,8 +25,20 @@ const rooms = {
   bomb: ['bomb-room', {}],
   rebus: ['rebus-room', { settings: {} }],
   tug: ['tug-room', {}],
-  chicken: ['chicken-room', {}]
+  chicken: ['chicken-room', {}],
+  wolves: ['wolves-room', {}],
+  fishing: ['fishing-room', {}],
+  tower: ['tower-room', {}],
+  kitchen: ['kitchen-room', {}],
+  race: ['race-room', {}],
+  zombie: ['zombie-room', {}],
+  football: ['football-room', {}],
+  orchard: ['orchard-room', {}],
+  ocean: ['ocean-room', {}],
+  blocks: ['blocks-room', {}]
 }
+// Các trò này nhận người chơi bằng cookie khách nên ghế chỉ cần mã phòng.
+const byCookie = new Set(['wolves', 'fishing', 'tower', 'kitchen', 'race', 'zombie', 'football', 'orchard', 'ocean', 'blocks'])
 export const ROOM_GAMES = Object.keys(rooms)
 const apiOf = game => game === 'guess' ? 'wordshow' : game
 export const keyOf = game => {
@@ -36,11 +50,23 @@ export const keyOf = game => {
 export function seatOf(game) {
   try { return JSON.parse(sessionStorage.getItem(keyOf(game))) } catch { return null }
 }
+// Mã trong link mời, hoặc phòng đang ngồi dở. Có mã thì trò vào thẳng phòng.
+export const startCode = game => new URLSearchParams(location.search).get('phong')?.match(/^\d{6}$/)?.[0] || seatOf(game)?.code || ''
+export function holdSeat(game, code) {
+  if (code) sessionStorage.setItem(keyOf(game), JSON.stringify({ code }))
+  else sessionStorage.removeItem(keyOf(game))
+}
+// Vào phòng công khai đang chờ, chưa có thì mở phòng công khai mới.
+export async function joinAny(game, data = {}) {
+  const { code } = await post('lounge/match', { game })
+  if (code) try { return await post(game + '/join', { ...data, code }) } catch (err) { if (![403,404,409].includes(err.status)) throw err }
+  return post(game + '/create', { ...data, public: true })
+}
 // Mỗi thẻ trình duyệt chỉ giữ một ghế cho mỗi trò. Trả về false khi người chơi muốn ở lại phòng cũ.
 async function free(game, code, quiet) {
   const seat = seatOf(game)
   if (!seat || seat.code === code) return true
-  const state = await post(apiOf(game) + '/state', seat).catch(err => { if ([403,404,410].includes(err.status)) return null; throw err })
+  const state = await post(apiOf(game) + (byCookie.has(game) ? '/join' : '/state'), seat).catch(err => { if ([403,404,410].includes(err.status)) return null; throw err })
   if (state && state.phase !== 'end' && !quiet && !await askUser(`Bạn đang ở một phòng ${GAMES[game].name} khác. Rời phòng đó?`)) return false
   if (state) await post(apiOf(game) + '/leave', { ...seat, version: state.version }).catch(err => { if (![403,404,410].includes(err.status)) throw err })
   sessionStorage.removeItem(keyOf(game))
@@ -91,6 +117,7 @@ export async function quickRoom(game) {
     return
   }
   if (!await free(game, null)) return
+  if (byCookie.has(game)) return sit(game, await joinAny(game))
   let room
   if (game === 'chain') {
     room = await post('chain/create', { ...rooms.chain[1], privateRoom: false })

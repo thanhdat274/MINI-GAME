@@ -1,0 +1,46 @@
+.fishGame h1{letter-spacing:0}
+main.fishGame{display:grid;grid-template-columns:minmax(0,1fr);width:min(96%,650px);max-width:none;margin:12px auto 25px;padding:14px;gap:12px;background:var(--surface);color:var(--ink);border:2px solid var(--border);border-radius:23px;text-align:center;box-shadow:0 5px var(--shadow);overflow-wrap:anywhere}
+.fishBar,.fishCatch{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fishGame h1,.fishGame h2,.fishGame p{margin:0;color:inherit}
+.fishGame h1{font-size:clamp(18px,4vw,28px)}
+.fishGame h2{font-size:21px}
+.fishGame .fishBar button{height:44px;min-width:44px;padding:6px}
+.fishGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fishGame button{min-width:0;min-height:44px;white-space:normal;padding:11px 6px}
+.fishGame button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.fishGame button.fishNow{color:#103554;background:#75ffc4;box-shadow:0 0 16px #6effd98a}
+.fishGame button:disabled{opacity:.62}
+.fishGame small{display:block;font-size:14px;font-weight:500;margin-top:3px}
+.fishCard{display:grid;gap:8px;padding:16px;background:var(--surface-soft);border-radius:16px}
+.fishWater{position:relative}
+.fishGame .pond{display:block;width:100%;border-radius:16px}
+.fishCatch{position:absolute;bottom:7%;right:4%;width:76%;padding:8px;background:#103957ed;border:2px solid #76ebd9;color:#eaffff;border-radius:16px;justify-content:center}
+.fishCatch svg{width:32%;max-width:118px}
+.fishCatch b{color:#ffda60}
+.fishStatus{font-weight:bold}
+.fishGame progress{width:100%;accent-color:var(--brand);height:9px}
+.fishGame .fishTight{accent-color:var(--error)}
+.fishGame label{display:block;font-size:14px;font-weight:700;text-align:left}
+.fishGame .primary{touch-action:none;user-select:none;-webkit-touch-callout:none}
+.fishAlbum{max-height:43dvh;overflow:auto;padding:6px}
+.fishAlbum h2{margin:10px}
+.fishAlbum button svg{width:75px;display:block;margin:auto}
+.fishAlbum button span{display:block;font-size:24px}
+.fishRanks{text-align:left;margin:0;padding:12px 12px 12px 40px;border-radius:15px;background:var(--surface-soft);line-height:1.7}
+@keyframes fishBob{to{transform:translateY(5px)}}
+@keyframes fishPull{to{transform:translateY(24px)}}
+@keyframes tankGlide{from{transform:translate(-39px,7px) rotate(-5deg)}to{transform:translate(38px,-11px) rotate(4deg)}}
+@keyframes pondFlow{to{transform:translateX(-12px)}}
+.fishFloat{animation:fishBob 1s infinite alternate ease-in-out}
+.fishBite{animation:fishPull .23s infinite alternate ease-in-out}
+.tankSwim{animation:tankGlide 4s infinite alternate ease-in-out}
+.pondRipples{animation:pondFlow 3s infinite alternate ease-in-out}
+@media(prefers-reduced-motion:reduce){.fishGame svg g{animation:none}.fishGame .fishBite{transform:translateY(23px)}}
+@media(max-width:480px){main.fishGame{padding:10px;gap:10px}.fishGame button,.fishBar b{font-size:14px}.fishGame small{font-size:12px}.fishCatch{width:90%}}
+@media(orientation:landscape) and (max-height:540px){
+ main.fishGame:has(.fishWater){position:fixed;inset:0;z-index:90;overflow:auto;grid-template-columns:56% 1fr;grid-template-rows:auto auto auto auto auto auto;width:100%;height:100dvh;border-radius:0;margin:0;gap:7px;padding:8px;align-content:start}
+ .fishGame:has(.fishWater) .fishBar{grid-column:1/-1}
+ .fishWater{grid-row:2/7;align-self:center}
+ .fishWater .pond{max-height:76dvh}
+ .fishRanks{grid-column:1/-1}
+}

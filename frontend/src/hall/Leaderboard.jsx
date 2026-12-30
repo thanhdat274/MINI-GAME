@@ -15,6 +15,7 @@ const games = {
   caro: { name: 'Cờ caro', cover: 'caro', path: 'co-caro' },
   mandarin: { name: 'Ô ăn quan', cover: 'mandarin', path: 'o-an-quan' },
   marbles: { name: 'Bắn bi', cover: 'marbles', path: 'ban-bi' },
+  bowling: { name: 'Bowling', cover: 'bowling', path: 'bowling' },
   archery: { name: 'Bắn cung', cover: 'archery', path: 'ban-cung' },
   ludo: { name: 'Cờ cá ngựa', cover: 'ludo', path: 'ca-ngua' },
   typhu: { name: 'Cờ tỷ phú', cover: 'typhu', path: 'co-ty-phu' },
@@ -24,7 +25,17 @@ const games = {
   memory: { name: 'Lật ảnh', cover: 'memory', path: 'lat-anh' },
   mines: { name: 'Dò mìn', cover: 'mines', path: 'do-min' },
   stars: { name: '2048', cover: 'stars', path: '2048' },
-  link: { name: 'Nối hình', cover: 'link', path: 'noi-hinh' }
+  link: { name: 'Nối hình', cover: 'link', path: 'noi-hinh' },
+  wolves: { name: 'Ma sói', cover: 'wolves', path: 'ma-soi' },
+  fishing: { name: 'Câu cá thư giãn', cover: 'fishing', path: 'cau-ca-thu-gian' },
+  tower: { name: 'Thủ thành', cover: 'tower', path: 'thu-thanh' },
+  kitchen: { name: 'Nhà hàng tốc độ', cover: 'kitchen', path: 'nha-hang-toc-do' },
+  race: { name: 'Đua xe mini 3D', cover: 'race', path: 'dua-xe-mini-3d' },
+  zombie: { name: 'Sinh tồn Zombie', cover: 'zombie', path: 'sinh-ton-zombie' },
+  football: { name: 'Bóng đá đầu to', cover: 'football', path: 'bong-da-dau-to' },
+  orchard: { name: 'Thả trái cây', cover: 'orchard', path: 'tha-trai-cay' },
+  ocean: { name: 'Cá lớn nuốt cá bé', cover: 'ocean', path: 'ca-lon-nuot-ca-be' },
+  blocks: { name: 'Xếp gạch', cover: 'blocks', path: 'xep-gach' }
 }
 const tabs = [['', 'Điểm'], ['mua-giai', 'Mùa giải'], ['cap-do', 'Cấp độ'], ['ky-luc', 'Kỷ lục']]
 
@@ -109,7 +120,7 @@ function Season() {
       {rows.length ? <><Podium rows={rows} value={badge}/><Rows rows={rows.slice(3)} value={badge}/></>
         : <Empty path="">Chưa có trận đấu hạng nào trong mùa này. Chơi phòng online để lên hạng!</Empty>}
     </section>
-    <p className="hall-note">Đấu hạng tính theo mọi trận online ở các trò đối kháng (Cờ caro, Cờ vua, Cờ tướng, Bắn tàu, Nối từ, UNO, Cá ngựa, Kéo co, Đuổi hình, Đặt bom, Bắn bi, Ô ăn quan, Bắn cung, Cờ tỷ phú). Cờ tỷ phú chia điểm theo thứ hạng. Sang tháng mới, bậc hạng mùa trước sẽ tự động thưởng thêm ⭐ sao vào hồ sơ của bạn.</p>
+    <p className="hall-note">Đấu hạng tính theo mọi trận online ở các trò đối kháng (Cờ caro, Cờ vua, Cờ tướng, Bắn tàu, Nối từ, UNO, Cá ngựa, Kéo co, Đuổi hình, Đặt bom, Bắn bi, Ô ăn quan, Bắn cung, Bowling, Cờ tỷ phú). Cờ tỷ phú chia điểm theo thứ hạng. Sang tháng mới, bậc hạng mùa trước sẽ tự động thưởng thêm ⭐ sao vào hồ sơ của bạn.</p>
   </>
 }
 
@@ -161,7 +172,7 @@ function Levels() {
       </section>
     </div>
     <p className="hall-note">{game === 'memory' ? `Xong một bàn Lật ảnh được ${XP.pair} kinh nghiệm cho mỗi cặp hình.`
-      : `Mỗi ván thắng được ${XP.win} kinh nghiệm, hòa ${XP.draw}, thua ${XP.loss}. Cấp độ không bị giảm.${['chess', 'xiangqi', 'mandarin', 'marbles', 'archery', 'rebus', 'tug', 'typhu'].includes(game) ? ` ${games[game].name} chỉ tính ván trong phòng online.` : ''}`}</p>
+      : `Mỗi ván thắng được ${XP.win} kinh nghiệm, hòa ${XP.draw}, thua ${XP.loss}. Cấp độ không bị giảm.${['chess', 'xiangqi', 'mandarin', 'marbles', 'archery', 'bowling', 'rebus', 'tug', 'typhu'].includes(game) ? ` ${games[game].name} chỉ tính ván trong phòng online.` : ''}`}</p>
   </>
 }
 
@@ -176,6 +187,8 @@ const records = [
     options: [['combo', 'Combo dài nhất'], ['accuracy', 'Chính xác nhất']] },
   { key: 'archery', title: 'Bắn cung điểm cao nhất', cover: 'archery', path: 'ban-cung', unit: row => `${row.value}/150, ${Math.abs(row.detail)} X`,
     options: [['r18', '18 m'], ['r50', '50 m'], ['r70', '70 m'], ['move', 'Bia chạy']] },
+  { key: 'bowling', title: 'Bowling điểm cao nhất', cover: 'bowling', path: 'bowling', unit: row => `${row.value} điểm, ${-row.detail} strike`,
+    options: [['10', '10 lượt'], ['5', '5 lượt'], ['3', '3 lượt']] },
   { key: 'ludo', title: 'Đá nhiều ngựa nhất một ván', cover: 'ludo', path: 'ca-ngua', unit: row => row.value + ' lần', options: [['kicks', '']] },
   { key: 'chicken', title: 'Điểm cao Bắn gà', cover: 'chicken', path: 'ban-ga', unit: row => `${row.value.toLocaleString('vi-VN')} điểm, ${-row.detail} đợt`,
     options: [['easy', 'Dễ'], ['medium', 'Vừa'], ['hard', 'Khó']] }
@@ -185,7 +198,7 @@ function Records() {
   const [data, notice] = useHall('records')
   return notice || <>
     <div className="hall-boards">{records.map(({ key, ...record }) => <Record key={key} {...record} data={data[key]}/>)}</div>
-    <p className="hall-note">Mỗi người giữ một thành tích tốt nhất. Độ chính xác chỉ tính trận thắng có từ 10 phát bắn. Bắn cung tính 15 mũi ở chế độ Tính điểm, bằng điểm thì xét số mũi trúng vòng X.</p>
+    <p className="hall-note">Mỗi người giữ một thành tích tốt nhất. Độ chính xác chỉ tính trận thắng có từ 10 phát bắn. Bắn cung tính 15 mũi ở chế độ Tính điểm, bằng điểm thì xét số mũi trúng vòng X. Bowling tính ván Một mình, bằng điểm thì xét số strike.</p>
   </>
 }
 

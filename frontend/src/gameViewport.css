@@ -17,7 +17,7 @@
 @media (orientation:portrait) and (max-width:740px) {
   #root .game-entry {grid-template-columns:minmax(0,1fr); max-width:500px; text-align:center}
   .game-entry.with-choices .entry-cover {width:clamp(100px,32vw,150px); margin:auto}
-  #root > main:is(.memory,.sudoku,.marbles,.caro,.guess,.rebus,.oaq,.ludo-page,.chess-page,.xq-page,.archery,.chain) {
+  #root > main:is(.memory,.sudoku,.marbles,.caro,.guess,.rebus,.oaq,.ludo-page,.chess-page,.xq-page,.archery,.bowling,.chain) {
     width:96%; margin-top:10px
   }
   #root > .memory section {margin-top:8px}
@@ -54,7 +54,7 @@
     margin-top:calc(60% + 14px); min-height:44px; padding:8px 4px; font-size:14px
   }
   #root .game-entry .entry-choices > div[role=group] {grid-template-columns:repeat(min(4,var(--columns)),minmax(0,1fr))}
-  #root > main:is(.caro,.ludo-page,.chess-page,.xq-page,.link-game,.memory,.sudoku,.star-game,.marbles,.archery,.oaq,.chain,.rebus,.guess,.snake-page) {
+  #root > main:is(.caro,.ludo-page,.chess-page,.xq-page,.link-game,.memory,.sudoku,.star-game,.marbles,.archery,.bowling,.oaq,.chain,.rebus,.guess,.snake-page) {
     width:96%; max-width:940px; margin:8px auto 24px
   }
   #root .snake-arena-shell:not(.is-fullscreen) {height:calc(100dvh - 12px); min-height:0}

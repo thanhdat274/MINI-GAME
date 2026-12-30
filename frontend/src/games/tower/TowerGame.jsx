@@ -1,0 +1,191 @@
+import React,{useEffect,useRef,useState} from 'react'
+import {post,errorText} from '../../site'
+import {read,save} from '../../storage'
+import {askUser} from '../../ask'
+import {finishGame} from '../../results'
+import {holdSeat,joinAny,startCode} from '../../rooms'
+import StartScreen,{Choices} from '../../StartScreen'
+import {Entering,FindRoom} from '../../RoomLobby'
+import Invite from '../ship/Invite'
+import SoundButton from '../../SoundButton'
+import useGameSounds from '../../useGameSounds'
+import flip from '../memory/audio/flip.mp3'
+import match from '../memory/audio/match.mp3'
+import miss from '../memory/audio/miss.mp3'
+import win from '../memory/audio/win.mp3'
+import Field from './Field'
+import {maps,types,enemies,branches,levels,preview,won,waves,create,advance,act,price,damage,range,resale} from './rules.mjs'
+import './tower.css'
+
+const files={flip,match,miss,win}
+export default function TowerGame({player}){
+ const key='tower:v1:'+player.type+':'+player.name
+ const [invite]=useState(()=>startCode('tower'))
+ const [page,set]=useState(invite?'enter':'menu'),[mode,choose]=useState('solo'),[resume,keep]=useState(true),[map,zone]=useState(0),[hard,tough]=useState(0),[endless,stretch]=useState(false)
+ const [index,select]=useState(null),[kind,pick]=useState(0),[fast,speed]=useState(false)
+ const [code,type]=useState(invite),[room,show]=useState(null),[error,warn]=useState(''),[busy,lock]=useState(false)
+ const sound=useGameSounds('tower:sound',files),audio=useRef(sound)
+ audio.current=sound
+ const state=useRef(),pending=useRef(false),version=useRef(0),snap=useRef(),last=useRef({hp:20,kills:0})
+ const [,paint]=useState(0)
+ const g=state.current,online=!!room,t=g?.towers[index],live=page==='play'
+ const saved=()=>{try{return JSON.parse(read(key))}catch{return null}}
+ // Mỗi bản đồ, mục tiêu và độ khó giữ kỷ lục riêng.
+ const slot=(id,endless,hard)=>key+':best:'+id+(endless?':vo-tan':'')+(hard?':'+hard:'')
+ const record=id=>Number(read(slot(id,endless,hard)))||0
+ function menu(){
+  version.current++;state.current=null;snap.current=null;show(null);warn('');type('');select(null);speed(false);set('menu');keep(true);holdSeat('tower','')
+  if(location.search)history.replaceState(null,'','/thu-thanh')
+ }
+ function begin(resume){
+  const game=resume?saved():create(map,{hard,endless})
+  state.current=game;last.current={hp:game.hp,kills:game.kills}
+  zone(game.map);tough(game.hard||0);stretch(!!game.endless);select(null);speed(false);warn('');set('play')
+ }
+ function update(game,local){
+  if(game.hp<last.current.hp)audio.current.play('miss')
+  else if(game.kills>last.current.kills)audio.current.play('match')
+  last.current={hp:game.hp,kills:game.kills}
+  if(['win','loss'].includes(game.phase)){
+   if(local){save(key,'');finishGame('tower',won(game)?1:-1)}
+   const completed=game.phase==='win'?waves:game.wave-1
+   const best=slot(game.map,game.endless,game.hard)
+   if(completed>(Number(read(best))||0))save(best,String(completed))
+   set('end');audio.current.play(won(game)?'win':'miss')
+  }
+  paint(n=>n+1)
+ }
+ async function request(op,cmd={}){
+  if(pending.current)return
+  const poll=op==='sync'
+  if(!poll){pending.current=true;lock(true);warn('')}
+  const id=++version.current
+  try{
+   const data={code,map,hard,endless,...cmd}
+   const r=op==='quick'?await joinAny('tower',data):await post('tower/'+op,data)
+   if(version.current!==id)return
+   if(op==='leave'){menu();return}
+   if(!poll)holdSeat('tower',r.code)
+   if(['join','create','quick'].includes(op))history.replaceState(null,'','/thu-thanh?phong='+r.code)
+   show(r);type(r.code);zone(r.game.map)
+   if(poll)warn(old=>old.startsWith('Đang kết nối')?'':old)
+   if(op==='act'){warn(r.notice);audio.current.play(r.notice?'miss':'flip')}
+   state.current=r.game;snap.current=performance.now()
+   if(r.names.length<2)set('wait')
+   else{set('play');update(r.game,false)}
+  }catch(e){
+   if(id!==version.current)return
+   if(poll&&[403,404].includes(e.status)){menu();warn(errorText(e));return}
+   if(page==='enter')menu()
+   warn(poll?'Đang kết nối lại…':errorText(e))
+  }finally{if(!poll){pending.current=false;lock(false)}}
+ }
+ useEffect(()=>{if(page==='enter')request('join')},[])
+ function command(op,branch){
+  const cmd={op,i:index,kind,id:t?.id,level:t?.level,branch,wave:g.wave}
+  if(online){request('act',cmd);return}
+  const msg=act(g,cmd)
+  warn(msg);audio.current.play(msg?'miss':'flip')
+  update(g,true)
+ }
+ useEffect(()=>{
+  if(!online||!['play','wait'].includes(page))return
+  let stop=false,timer
+  async function poll(){
+   await request('sync')
+   if(!stop)timer=setTimeout(poll,page==='wait'?1000:state.current?.phase==='fight'?700:900)
+  }
+  timer=setTimeout(poll,250)
+  return()=>{stop=true;clearTimeout(timer)}
+ },[page,online,code])
+ useEffect(()=>{
+  if(!live)return
+  let previous=performance.now(),stored=0
+  const persist=()=>{
+   const v=state.current
+   if(!online&&v)save(key,['win','loss'].includes(v.phase)?'':JSON.stringify(v))
+  }
+  const timer=setInterval(()=>{
+   const now=performance.now(),dt=Math.min(.2,(now-previous)/1000)
+   previous=now
+   const game=state.current
+   if(!game)return
+   if(!online&&now-stored>1000){persist();stored=now}
+   if(game.phase!=='fight')return
+   if(online&&now-snap.current>1600)return
+   advance(game,dt*(fast&&!online?2:1))
+   if(online)paint(n=>n+1)
+   else update(game,true)
+  },40)
+  const pause=()=>{if(!online&&['build','fight'].includes(state.current?.phase))set('pause')}
+  const hide=()=>{if(document.hidden)pause()}
+  window.addEventListener('blur',pause);document.addEventListener('visibilitychange',hide);window.addEventListener('pagehide',persist)
+  return()=>{clearInterval(timer);persist();window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',persist)}
+ },[live,online,fast])
+ const leave=<button disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời trận? Đồng đội có thể tiếp tục phòng thủ.'))request('leave')}}>Rời phòng</button>
+ const old=page==='menu'&&saved(),boss=g?.mobs.find(m=>m.kind===3)
+ const status=error&&<span role="status">{error}</span>
+ if(page==='enter')return <Entering/>
+ if(page==='menu')return <StartScreen path="thu-thanh" start={()=>{sound.prepare();warn('');if(mode==='online')set('online');else begin(!!old&&resume)}}>
+  <Choices title="Chế độ" value={mode} onChange={choose} options={[['solo','Chơi đơn'],['online','Phối hợp online','2 người']]}/>
+  {mode==='solo'&&old&&<Choices title="Ván đang lưu" value={resume} onChange={keep} options={[[true,'Chơi tiếp',maps[old.map].name+' · Đợt '+old.wave+(old.endless?' · Vô tận':'')],[false,'Ván mới','Bỏ ván cũ']]}/>}
+  {(mode==='online'||!old||!resume)&&<Choices title={mode==='online'?'Bản đồ khi bạn mở phòng':'Bản đồ'} value={map} onChange={zone} columns={2} options={maps.map((m,i)=>[i,m.name,['Dễ','Vừa','Khó','Hai cổng vào','Hai đường riêng'][i]+' · '+record(i)+(endless?' đợt':'/12')])}/>}
+  {(mode==='online'||!old||!resume)&&<>
+   <Choices title="Mục tiêu" value={endless} onChange={stretch} options={[[false,'12 đợt','Giữ thành là thắng'],[true,'Vô tận','Quái mạnh dần']]}/>
+   <Choices title="Độ khó" value={hard} onChange={tough} options={levels.map(([name],i)=>[i,name])}/>
+  </>}
+  {status}
+ </StartScreen>
+ return <main className={'tdGame '+(live?'tdLive':'')} onPointerDownCapture={()=>sound.prepare()}>
+  <div className="tdBar">
+   {live?<><b>♥ {g.hp}</b><strong>🪙 {g.gold}</strong><span>Đợt {g.wave}{g.endless?'':'/'+waves}</span></>:<h1>Thủ thành</h1>}
+   <SoundButton sound={sound}/>
+   {live&&(online?leave:<><button onClick={()=>speed(!fast)}>{fast?'2×':'1×'}</button><button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button></>)}
+  </div>
+  {page==='online'&&<FindRoom code={code} type={type} busy={busy} request={request} back={menu}>
+    <b>{maps[map].name} · {endless?'Vô tận':'12 đợt'} · {levels[hard][0]}</b><small>Hai người cùng xây tháp và dùng chung vàng, kỹ năng, máu thành.</small>
+  </FindRoom>}
+  {page==='wait'&&<>
+    <h2>Phòng chờ</h2><p>Chờ đồng đội · {maps[map].name}</p>
+    <Invite code={code} path="thu-thanh"/>
+    {leave}
+  </>}
+  {live&&<>
+   <div className="tdArena">
+    <Field g={g} index={index} select={i=>{select(i);warn('')}} kind={kind}/>
+    {boss&&<div className="tdBoss">BOSS <progress max={boss.max} value={boss.hp}/></div>}
+   </div>
+   <div className="tdPanel">
+    <div className="tdTools">
+     {['ice','fire'].map((k,i)=><button key={k} disabled={busy||!g.mobs.length||g[k]>0} onClick={()=>command(k)}>{i?'☄️ Lửa':'❄️ Băng'}{g[k]>0?' '+Math.ceil(g[k])+'s':''}</button>)}
+     {g.phase==='build'?<button className="primary" disabled={busy} onClick={()=>command('wave')}>Đợt {g.wave+1} ▶</button>:<b>👾 {g.mobs.length+g.remaining}</b>}
+    </div>
+    {g.phase==='build'&&<small>Đợt tới: {preview(g.wave+1).map(k=>enemies[k]).join(', ')}</small>}
+    {t?<div className="tdDetail">
+     <b>{t.level>3?'★ '+branches[t.kind][t.branch][0]:types[t.kind][0]+' · Cấp '+t.level+'/3'}</b>
+     <small>Sát thương {damage(t)} · Tầm {range(t)} · {t.level>3?branches[t.kind][t.branch][2]:types[t.kind][6]}</small>
+     {t.level===3&&<div className="tdTools">{branches[t.kind].map(([name,,note],i)=><button key={name} className="primary" disabled={busy||g.gold<price(t)} onClick={()=>command('upgrade',i)}>{name} {price(t)} 🪙<small>{note}</small></button>)}</div>}
+     <div className="tdTools">
+      {t.level<3&&<button className="primary" disabled={busy||g.gold<price(t)} onClick={()=>command('upgrade')}>Nâng {price(t)} 🪙</button>}
+      <button disabled={busy} onClick={()=>command('sell')}>Bán +{resale(t)}</button>
+      <button onClick={()=>select(null)}>Đóng</button>
+     </div>
+    </div>:<>
+     <div className="tdTypes">{types.map(([name,cost,,, ,color],i)=><button key={name} style={{background:color}} aria-pressed={kind===i} onClick={()=>pick(i)}>{name}<small>{cost} 🪙</small></button>)}</div>
+     <small>{types[kind][6]}</small>
+     <button className="primary" disabled={busy||index===null||g.gold<types[kind][1]} onClick={()=>command('build')}>{index===null?'Chọn ô + trên bản đồ':g.gold<types[kind][1]?'Chưa đủ vàng':'Xây tháp '+types[kind][0]+' · '+types[kind][1]+' 🪙'}</button>
+    </>}
+    {online&&<small>{room.away.length?'Đồng đội đã rời trận':'Cùng chơi với '+room.names[1-room.seat]}</small>}
+   </div>
+  </>}
+  {page==='pause'&&<><h2>Tạm dừng · Đợt {g.wave}</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><small>Ván được lưu, lần sau chọn Chơi tiếp.</small><button className="mode-switch" onClick={menu}>⚙ Đổi chế độ</button></>}
+  {page==='end'&&<>
+   <h2>{g.endless?'Trụ được '+(g.wave-1)+' đợt':g.phase==='win'?'🏆 Giữ thành thành công!':'Cổng thành đã vỡ'}</h2>
+   <b>{maps[g.map].name} · Đợt {g.wave}{g.endless?'':'/'+waves}</b><p>Hạ {g.kills} quái · Còn {g.hp} máu</p>
+   {!online&&<button className="primary" onClick={()=>begin(false)}>Chơi lại</button>}
+   {online&&<button className="primary" disabled={busy} onClick={()=>request('again')}>Thủ lại cùng phòng</button>}
+   <button className="mode-switch" onClick={menu}>⚙ Đổi chế độ</button>
+  </>}
+  {status}
+ </main>
+}

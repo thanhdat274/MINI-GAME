@@ -1,0 +1,50 @@
+main.orchard{display:grid;grid-template-columns:minmax(0,1fr);width:min(95%,470px);max-width:none;margin:10px auto 20px;background:var(--surface);color:var(--ink);border:3px solid var(--border);box-shadow:0 4px var(--shadow);border-radius:22px;padding:10px;gap:8px;text-align:center}
+.orchardBar,.orchardChain,.orchardBar span{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.orchardBar{font-size:18px;line-height:1.15;font-weight:900}
+.orchardBar button{width:44px;height:44px;padding:6px;font-size:16px}
+.orchardBar span svg{width:36px}
+.orchard small{font-size:13px;display:block;font-weight:700}
+.orchardChain{background:var(--surface-soft);border-radius:16px;padding:4px}
+.orchardChain svg{min-width:0;width:9%}
+.orchardTools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.orchardTools button{min-height:44px;padding:6px;font-size:14px}
+.orchardTools button:disabled{opacity:.55}
+.orchardOverlay button{display:block;width:92%;margin:5px auto}
+.orchard button.orchardGo{background:#6337c8;color:white;font-size:18px}
+main.orchardActive{width:min(96%,max(300px,calc((100dvh - 348px)*.70588 + 30px)),456px)}
+.orchardBox{border:3px solid #593447;border-radius:14px 14px 26px 26px;overflow:hidden;position:relative;background:radial-gradient(#f7deb0 1px,transparent 1.4px) 0 0/16px 16px,#fff7d9}
+.orchardBox>svg{width:100%;display:block;touch-action:none;user-select:none;cursor:crosshair;-webkit-touch-callout:none}
+.orchardBox text{text-anchor:middle;fill:#61249d;font:bold 17px system-ui;stroke:white;stroke-width:4;paint-order:stroke}
+.orchardOverlay{position:absolute;inset:0;display:grid;place-items:center;background:#39243b99}
+.orchardOverlay>div{background:#fff7d9;border-radius:20px;border:3px solid #39243b;width:85%;padding:16px;color:#39243b}
+.orchardOverlay h2{margin:0 0 8px;color:inherit}
+.orchardOverlay button{margin-top:14px}
+@media(max-height:560px) and (orientation:landscape){
+ main.orchardActive{position:fixed;inset:0;z-index:90;width:100%;height:100dvh;grid-template-columns:1fr min(68dvh,52vw) 1fr;margin:0;border:0;border-radius:0;padding:4px;gap:5px}
+ .orchardActive .orchardBar{flex-direction:column;gap:8px}
+ .orchardActive .orchardChain{display:grid;grid-template-columns:1fr 1fr}
+ .orchardActive .orchardChain svg{width:min(9dvh,95%);margin:auto}
+ .orchardActive>small{display:none}
+ .orchardBox{grid-column:2;grid-row:1/3}
+ .orchardActive .orchardBar{grid-column:1;grid-row:1/3}
+ .orchardTools{grid-column:3;grid-template-columns:1fr}
+ .orchardTools button{font-size:12px}
+ .orchardActive .orchardChain{grid-column:3;grid-row:2}
+ .orchardOverlay>div{width:98%;padding:6px}
+ .orchardOverlay button{padding:6px}
+}
+.orchardRoom{text-align:center;gap:12px;overflow-wrap:anywhere}
+.orchardRoom :is(h1,h2,p){margin:0;letter-spacing:0}
+.orchardRoom h1{font-size:24px}
+.orchardBar b{min-width:0;overflow:hidden}
+.orchardBar b small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:88px}
+.orchardBar .orchardRival svg{width:34px;background:#fff7d9;border:2px solid #593447;border-radius:4px 4px 8px 8px}
+.orchardLeave button{min-height:44px;width:100%}
+@media(max-height:560px) and (orientation:landscape){
+ .orchardLeave{grid-column:3;grid-row:2;align-self:end}
+}
+.orchardVersus{font-size:16px}
+.orchardVersus b,.orchardVersus button{flex:none}
+.orchardVersus small{letter-spacing:0;font-size:12px}
+.orchardVersus b small{max-width:76px}
+@media(max-width:600px){.orchardVersus span:not(.orchardRival) small{display:none}.orchardVersus b small{max-width:58px}}

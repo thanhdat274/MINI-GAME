@@ -1,0 +1,25 @@
+main.spyGame{display:block;width:min(94%,600px);max-width:600px;margin:18px auto 56px;background:var(--surface);border:3px solid var(--border);border-radius:24px;overflow:hidden;box-shadow:0 5px var(--shadow);overflow-wrap:anywhere;text-align:left}
+.spyBanner,.spyRow,.spyGame form,.spyMode{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.spyBanner{background:#5534af;color:white;justify-content:flex-start;padding-right:12px}
+.spyBanner svg{width:38%;flex:none}
+.spyBanner small{color:#ffda50;font-weight:900;letter-spacing:1px;font-size:clamp(10px,2vw,14px)}
+.spyGame h1,.spyGame h2{margin:4px 0;font-size:clamp(21px,4vw,30px);line-height:1.2;color:inherit}
+.spyGame section,.spyGame .secret{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:clamp(14px,4vw,24px)}
+.spyGame .secret{background:#342258;color:white;border-radius:18px;text-align:center}
+.spyGame button{font-size:16px;white-space:normal}
+.spyGame button.gold{background:#ffda50;color:#201d35}
+.spyGame .spyMode{background:var(--surface-subtle);font-size:19px;text-align:left;padding:16px}
+.spyGame small{display:block;font-size:14px;font-weight:500;margin-top:4px}
+.spyGame .spyBanner small{font-weight:bold}
+.spyGame label,.spyGame summary{font-weight:bold}
+.spyGame summary{cursor:pointer;color:var(--brand-deep);padding:6px 0}
+.spyGame select,.spyGame textarea,.spyGame input:not([type=checkbox]){width:100%;display:block;min-width:0;margin-top:5px;font:inherit;border:2px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px}
+.spyGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.spyPeople{display:flex;flex-wrap:wrap;gap:7px}
+.spyPeople span,.spyReport,.spyLog div{background:var(--surface-soft);padding:8px 12px;border-radius:12px}
+.spyReport{background:var(--mint)}
+.spyRow{font-size:18px}
+.spyRow strong,.spyGame [role=status]{color:var(--error)}
+.spyLog{max-height:32vh;overflow:auto;display:grid;gap:5px}
+.spyGame button:disabled{opacity:.5}
+@media(max-width:440px){.spyGame .spyBanner small{font-size:10px}.spyGame section{gap:12px}.spyGame select{padding:8px 4px}}

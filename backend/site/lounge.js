@@ -9,6 +9,8 @@ const fold = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f
 const stay = room => room.slots.filter(p => p && !p.left)
 // Mỗi trò: đọc trạng thái phòng thành cùng một dạng, trả về null khi phòng không nên hiện.
 // `fresh`: phòng im lặng lâu hơn mức này coi như không còn ai, [đang chờ, đang chơi].
+// Các phòng này để trạng thái ở cột `data` và giờ ở cột `touched`.
+const shared = { field: 'data', time: 'touched' }
 const readers = {
   typhu: { fresh: [30 * SECOND, 10 * MINUTE], read: r => r.game?.phase !== 'end' && {
     host:r.players[r.host].name, hostId:r.players[r.host].id, count:r.players.filter(p=>!p.left).length,
@@ -19,12 +21,16 @@ const readers = {
   guess: { fresh: [30 * SECOND, 90 * SECOND], read: r => r.phase !== 'end' && {
     host: r.names[0], count: r.ids.length, capacity: r.capacity || 2,
     playing: r.phase !== 'wait', locked: !r.public, people: r.ids.map(id => ({id})) } },
+  bida: { fresh: [30 * SECOND, 10 * MINUTE], read: r => r.game.winner === null && r.left === null && { host: r.players[0].name, count: r.players.length, capacity: 2,
+    playing: r.players.length > 1, locked: !r.lobby, people: r.players } },
   caro: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.game.done && !r.left && { host: r.names[0], count: r.names.length, capacity: 2,
     playing: r.names.length > 1, locked: !r.lobby, people: r.players || [] } },
   mandarin: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.game.done && r.left === null && { host: r.players[0].name, count: r.players.length, capacity: 2,
     playing: r.players.length > 1, locked: !r.lobby, people: r.players } },
   marbles: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.game.done && r.left === null && { host: r.players[0].name, count: r.players.length, capacity: 2,
     playing: r.players.length > 1, locked: !r.lobby, people: r.players } },
+  bowling: { fresh: [30 * SECOND, 10 * MINUTE], read: r => { const host = r.players.filter((p, i) => p && r.tokens[i]).sort((a, b) => a.at - b.at)[0]; return host && !r.game.done && { host: host.name, hostId: host.id,
+    count: r.tokens.filter(Boolean).length, capacity: r.started ? r.players.length : r.capacity, playing: r.started, locked: !r.lobby, people: r.players.filter((p, i) => p && r.tokens[i]) } } },
   archery: { fresh: [30 * SECOND, 10 * MINUTE], read: r => { const host = r.players.filter(p => p && !p.bot).sort((a, b) => a.at - b.at)[0]; return host && !r.game.done && r.left === null && { host: host.name, hostId: host.id,
     count: r.players.filter(Boolean).length, capacity: r.players.length, playing: r.started, locked: !r.lobby, people: r.players } } },
   chess: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.over && r.left === false && { host: r.players[0].name, count: r.players.length, capacity: 2,
@@ -46,7 +52,27 @@ const readers = {
   tug: { fresh: [20 * SECOND, 20 * SECOND], read: r => { const host = r.slots.find(p => p.pid === r.host); return host && { host: host.name, hostId: host.id, count: r.slots.length,
     capacity: 8, playing: r.phase === 'play', locked: !r.public, people: r.slots } } },
   chicken: { fresh: [20 * SECOND, 20 * SECOND], read: r => { const host = r.slots.find(p => p.pid === r.host); return host && { host: host.name, hostId: host.id, count: r.slots.length,
-    capacity: 2, playing: r.phase === 'play', locked: !r.public, people: r.slots } } }
+    capacity: 2, playing: r.phase === 'play', locked: !r.public, people: r.slots } } },
+  race: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => !(r.game?.end) && r.ids.length && {
+    host: r.users[0]?.name, count: r.ids.length, capacity: 8, playing: !!r.game, locked: !r.public, people: r.ids.map(id => ({ id })) } },
+  zombie: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => !(['win','loss'].includes(r.game?.phase)) && r.ids.length && {
+    host: r.users[0]?.name, count: r.ids.length, capacity: 4, playing: !!r.game, locked: !r.public, people: r.ids.map(id => ({ id })) } },
+  ocean: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => !(r.game?.end) && r.ids.length && {
+    host: r.users[0]?.name, count: r.ids.length, capacity: 20, playing: !!r.game, locked: !r.public, people: r.ids.map(id => ({ id })) } },
+  football: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => !(r.game?.end) && r.ids.length && {
+    host: r.names[0], count: r.ids.length, capacity: 2, playing: !!r.game, locked: !r.public, people: r.ids.map(id => ({ id })) } },
+  orchard: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => !(r.game?.end) && r.ids.length && {
+    host: r.names[0], count: r.ids.length, capacity: 2, playing: !!r.game, locked: !r.public, people: r.ids.map(id => ({ id })) } },
+  fishing: { ...shared, fresh: [30 * SECOND, 2 * MINUTE], read: r => !(r.end && Date.now() >= r.end) && r.ids.length && {
+    host: r.players[0]?.name, count: r.ids.length, capacity: 8, playing: !!r.end, locked: !r.public, people: r.ids.map(id => ({ id })) } },
+  tower: { ...shared, fresh: [30 * SECOND, 10 * MINUTE], read: r => !(['win','loss'].includes(r.game.phase)) && r.ids.length && {
+    host: r.names[0], count: r.ids.length, capacity: 2, playing: r.ids.length > 1, locked: !r.public, people: r.ids.map(id => ({ id })) } },
+  kitchen: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => !(r.game?.end) && r.ids.length && {
+    host: r.names[0], count: r.ids.length, capacity: 4, playing: !!r.game, locked: !r.public, people: r.ids.map(id => ({ id })) } },
+  blocks: { ...shared, table: 'block_rooms', fresh: [30 * SECOND, MINUTE], read: r => !(r.game?.end || r.closed) && r.ids.length && {
+    host: r.names[0], count: r.ids.length, capacity: 2, playing: !!r.game, locked: !r.public, people: r.ids.map(id => ({ id })) } },
+  wolves: { ...shared, table: 'wolf_rooms', fresh: [30 * SECOND, 10 * MINUTE], read: r => r.game.phase !== 'end' && r.ids.length && {
+    host: r.game.names[0], count: r.ids.length, capacity: 50, playing: r.game.phase !== 'lobby', locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id: 'guest:' + id })) } }
 }
 const WATCHABLE = ['ludo', 'chain']
 
@@ -54,8 +80,8 @@ module.exports = function lounge(db, clock = Date.now) {
   const all = plays(db) // Tạo view `plays`.
   const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(t => t.name))
   const lists = Object.entries(readers).map(([game, reader]) => ({
-    game, ...reader, table: game === 'guess' ? 'wordshow' : game + '_rooms',
-    field: game === 'guess' ? 'data' : 'state'
+    time: 'updated', table: game === 'guess' ? 'wordshow' : game + '_rooms',
+    field: game === 'guess' ? 'data' : 'state', ...reader, game
   })).filter(({table}) => tables.has(table))
   // Trang chủ hỏi liên tục và mỗi câu SQL là một lần gọi mạng khi dùng Turso, nên gộp mọi trò và RP mùa vào một câu.
   // ?1 là giờ hiện tại, ?2 là mốc còn online, ?3 là đầu mùa hiện tại, ?4 là cuối mùa hiện tại.
@@ -64,12 +90,12 @@ module.exports = function lounge(db, clock = Date.now) {
   const liveFor = selected => db.prepare([
     `SELECT 'online' AS game,NULL AS code,NULL AS state,count(*) AS updated FROM people WHERE seen>?2`,
     `SELECT 'rp',player,NULL,max(0,sum(${rpExpr})) FROM plays WHERE online AND src IN (${rankedIn}) AND finished>=?3 AND finished<?4 GROUP BY player`,
-    ...selected.map(({ game, fresh, table, field }) =>
-      `SELECT * FROM (SELECT '${game}',code,${field} AS state,updated FROM ${table} WHERE updated>?1-${Math.max(...fresh)} ORDER BY updated DESC LIMIT 100)`)
+    ...selected.map(({ game, fresh, table, field, time }) =>
+      `SELECT * FROM (SELECT '${game}',code,${field} AS state,${time} AS updated FROM ${table} WHERE ${time}>?1-${Math.max(...fresh)} ORDER BY updated DESC LIMIT 100)`)
   ].join(' UNION ALL '))
   const live=liveFor(lists)
   const byGame=new Map()
-  const place = db.prepare([...lists.map(({ game, table }) => `SELECT '${game}' AS game FROM ${table} WHERE code=?1 AND updated>?2-${HOUR}`),
+  const place = db.prepare([...lists.map(({ game, table, time }) => `SELECT '${game}' AS game FROM ${table} WHERE code=?1 AND ${time}>?2-${HOUR}`),
     ...(tables.has('parties') ? [`SELECT 'party' AS game FROM parties WHERE code=?1 AND updated>?2-${6 * HOUR}`] : [])].join(' UNION ALL '))
   const known = `(SELECT CASE WHEN sender=?1 THEN target ELSE sender END FROM friends WHERE sender=?1 OR target=?1)`
   const met = db.prepare(`SELECT p.*,count(DISTINCT a.src||a.game) AS games FROM plays a JOIN plays b ON a.src=b.src AND a.game=b.game AND b.player<>a.player

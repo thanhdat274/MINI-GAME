@@ -1,9 +1,10 @@
+const {prompts}=require('../../../frontend/src/games/paint/prompts.mjs')
 const {randomInt}=require('node:crypto')
 const {readFileSync}=require('node:fs')
 const {dictionary,normalize}=require('../../../frontend/src/games/words/rules.mjs')
 const {draw,pool,fold,mentions}=require('../../../frontend/src/games/guess/show.mjs')
 const who=require('../../core/who')
-const limits={paint:8,taboo:8,steal:2,bomb:8,pvp:2,spy:10,pair:2}
+const limits={paint:12,taboo:8,steal:2,bomb:8,pvp:2,spy:10,pair:2}
 const topics=['hoa','nhà','nước','ăn','đường','đi','đầu','tay','mặt','bánh']
 const pairs=['phở|bún bò','biển|hồ','xe máy|xe đạp','trà đào|trà chanh','chó|mèo','mưa|tuyết','bút chì|bút bi','bánh mì|bánh bao','sư tử|hổ','cà phê|ca cao']
 const questions=['Tối nay ăn món gì?','Đi du lịch ở đâu?','Nuôi con vật gì?','Màu nào đẹp nhất?','Cuối tuần làm gì?','Chọn một loại trái cây','Món ăn sáng yêu thích?','Chọn một đồ uống','Mùa nào đẹp nhất?','Một bộ phim cả hai thích?','Chọn một môn thể thao','Ngày mưa làm gì?','Món quà bất ngờ là gì?','Chọn một loài hoa','Muốn có siêu năng lực gì?']
@@ -51,7 +52,7 @@ function start(r,now){
   r.used=[];r.passes=r.names.map(()=>0)
   if(group(r.mode)){
     const steal=r.mode==='steal'
-    r.list=steal?draw(pool,6):draw(cards,r.names.length)
+    r.list=steal?draw(pool,6):draw(r.mode==='paint'?prompts.map(w=>[w]):cards,r.names.length)
     r.history=[]
     r.until=now+(steal?20000:60000)
   }
@@ -129,9 +130,13 @@ function expire(r,now){
 }
 function play(r,i,body,now){
   if(r.mode==='paint'&&i===r.turn){
+    if(body.match!=null&&body.match!==(r.match||1))return 'Ván đã đổi.'
     const path=body.value
-    if(!Array.isArray(path)||!path.length||path[0]!==0||path.length<3||path.length>160||path.some(p=>!Number.isInteger(p)||p<0||p>65025))return 'Nét vẽ không hợp lệ.'
-    r.shared=path
+    const marker=n=>n===0||n>65025
+    if(!Array.isArray(path)||path.length>1200||
+      path.some((n,j)=>!Number.isInteger(n)||n<0||n>65049||
+        (marker(n)?j===path.length-1||marker(path[j+1]):j===0)))return 'Nét vẽ không hợp lệ.'
+    r.shared=path.length?path:null
     return
   }
   const s=typeof body.value==='string'?normalize(body.value):''
@@ -222,6 +227,7 @@ module.exports=(db,clock=Date.now)=>{
     const row=typeof body.code==='string'&&get.get(body.code,cutoff)
     if(!row) return fail('Phòng không tồn tại hoặc đã hết hạn.',404)
     const r=JSON.parse(row.data)
+    if(body.paintOnly&&r.mode!=='paint')return fail('Mã này không phải phòng vẽ.')
     const ended=r.phase==='end'
     let quit=-1 // Người bỏ trận đang đấu: tính thua, để thoát phòng không né được trận sắp thua.
     let i=r.ids.indexOf(me.id)
