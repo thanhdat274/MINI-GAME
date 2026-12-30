@@ -3,7 +3,7 @@ const { weekStart } = require('../../frontend/src/games/ship/progress.mjs')
 const plays = require('./plays')
 
 // Bảng xếp hạng chung. Chỉ đọc kết quả các trò đã lưu, nên phải tạo sau các mô-đun trò chơi.
-const boards = ['chess','xiangqi','caro','mandarin','marbles','archery','bowling','ludo','ship','chain-en','chain-vi','snake','rebus','tug','chicken','typhu','badminton','festival','chase','stick','dash','penguin','color','wolves','fishing','tower','kitchen','race','zombie','football','orchard','ocean','blocks']
+const boards = ['chess','xiangqi','caro','mandarin','marbles','archery','bowling','ludo','ship','chain-en','chain-vi','snake','rebus','tug','chicken','typhu','badminton','timber','festival','chase','stick','dash','penguin','color','wolves','fishing','tower','kitchen','race','zombie','football','orchard','ocean','blocks']
 const pointBoards = [...boards, 'memory', 'guess', 'sudoku', 'mines', 'stars', 'link']
 const sizes = [4,6,8,10,12,15,18]
 const TOP = 10, RECORD_TOP = 5
@@ -40,7 +40,7 @@ module.exports = function createHall(db,clock=Date.now) {
       UNION ALL SELECT 'tug', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM tug_scores` : ''}${hasXiangqi ? `
       UNION ALL SELECT 'xiangqi', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM xiangqi_scores` : ''}${hasChicken ? `
       UNION ALL SELECT 'chicken', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM chicken_scores` : ''}${hasResults ? `
-      UNION ALL SELECT src, game, player, name, finished, res, max(0,res*2+1), res=1, 1, ${xp('res')} FROM game_results WHERE src IN ('mines','stars','link','typhu','badminton','festival','chase','stick','dash','penguin','color','wolves','fishing','tower','kitchen','race','zombie','football','orchard','ocean','blocks')` : ''}
+      UNION ALL SELECT src, game, player, name, finished, res, max(0,res*2+1), res=1, 1, ${xp('res')} FROM game_results WHERE src IN ('mines','stars','link','typhu','badminton','timber','festival','chase','stick','dash','penguin','color','wolves','fishing','tower','kitchen','race','zombie','football','orchard','ocean','blocks')` : ''}
   `)
   const guest = "player NOT LIKE 'user:%' AS guest"
 

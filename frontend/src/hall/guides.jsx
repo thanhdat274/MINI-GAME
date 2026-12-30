@@ -823,6 +823,15 @@ export const guides = [
     play:[['cau-long-sieu-cap','Chơi ngay']]
   },
   {
+    id:'rut-go', name:'Rút gỗ 3D', cover:'timber', people:'1–12 người',
+    goal:'Rút một thanh rồi đặt lên đỉnh. Giữ tháp đứng vững qua lượt của mình.',
+    steps:['Chạm thanh dưới tầng hoàn chỉnh cao nhất. Xoay góc nhìn bằng cách kéo nền, cuộn hoặc chụm hai ngón để zoom.','Kéo dọc thanh ra một trong hai phía hoặc dùng nút rút. Kéo nhẹ để giảm rung.','Chọn vị trí đặt trên đỉnh. Khi chơi thử thách, chỉ được lấy màu hoặc số yêu cầu.'],
+    figure:<strong>🪵　🏗️　🏆</strong>,caption:'Chạm để xem độ khít. Tháp rung mạnh khi trọng tâm gần mép đỡ.',
+    tips:['Mời bạn bằng mã phòng. Vào khi đã bắt đầu để xem.','Sinh tồn loại người làm đổ tháp rồi dựng lại cho đến khi còn một người.'],
+    score:'Mỗi lần đặt thành công được một điểm. Ngoài sinh tồn, người còn lại nhiều điểm nhất thắng, bằng điểm ưu tiên người vừa hoàn thành lượt gần nhất. Kỷ lục tầng lưu trên thiết bị.',
+    play:[['rut-go','Chơi ngay']]
+  },
+  {
     id:'dai-hoi-mini-game', name:'Đại hội mini game', cover:'festival', people:'1–30 người',
     goal:'Tranh cúp qua chuỗi trò chơi ngắn. Người có tổng điểm cao nhất thắng đại hội.',
     steps:['Chọn giải 3, 5 hoặc 8 vòng. Các trò được bốc ngẫu nhiên, không lặp.','Mỗi vòng có hướng dẫn trước khi bắt đầu. Tất cả cùng chơi trong 14 giây.','Chạm các ô hoặc dùng phím 1–4 theo thứ tự từ trái qua phải, trên xuống dưới. Khi chơi chung máy, người 2 dùng J K L và dấu chấm phẩy.','Xem điểm sau mỗi vòng và bảng tổng kết cuối giải.'],
