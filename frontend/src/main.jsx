@@ -64,6 +64,7 @@ const games = new Map([
   ['/ma-soi',[React.lazy(()=>import('./games/wolves/Wolves')),'Ma sói']],
   ['/cau-ca-thu-gian',[React.lazy(()=>import('./games/fishing/Fishing')),'Câu cá thư giãn']],
   ['/thu-thanh',[React.lazy(()=>import('./games/tower/TowerGame')),'Thủ thành']],
+  ['/quan-ly-khach-san',[React.lazy(()=>import('./games/hotel/Hotel')),'Quản lý khách sạn']],
   ['/nha-hang-toc-do',[React.lazy(()=>import('./games/kitchen/Kitchen')),'Nhà hàng tốc độ']],
   ['/dua-xe-mini-3d',[React.lazy(()=>import('./games/racing/Racing')),'Đua xe mini 3D']],
   ['/sinh-ton-zombie',[React.lazy(()=>import('./games/zombie/Zombie')),'Sinh tồn Zombie']],
