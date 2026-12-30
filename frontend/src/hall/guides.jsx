@@ -814,6 +814,15 @@ export const guides = [
     play:[['nong-trai-vui-ve','Chơi ngay']]
   },
   {
+    id:'hai-tac-san-kho-bau', name:'Hải tặc săn kho báu 3D', cover:'pirates', people:'1–20 người',
+    goal:'Lái tàu trên quần đảo, săn rương, đấu hạm hoặc hợp sức hạ quái vật.',
+    steps:['Dùng WASD, phím mũi tên hoặc cần cảm ứng. Bản đồ hướng Bắc lên trên.','Giữ Space bắn pháo tự ngắm trong 48 đơn vị. E bắn đạn nổ, Q thả mìn.','Rương vàng hồi 20 máu. Tránh lốc xoáy, bão đẩy tàu và sương mù hạn chế tầm nhìn.'],
+    figure:<strong>⛵　🧭　💰　🐙</strong>,caption:'Cảng A, B và C giao dịch với giá khác nhau trong Thế giới tự do.',
+    tips:['Trong Sinh tồn, ở trong vòng an toàn. Đấu đội xếp hai phe xen kẽ và bù chỗ trống bằng máy.','Phiêu lưu yêu cầu ba rương, một mạng và trở về cảng A.'],
+    score:'Đấu máy cần 3 mạng, đấu đội cần 10 mạng, săn kho báu cần 6 rương. Nâng cấp lưu trên trình duyệt và chỉ áp dụng khi chơi riêng.',
+    play:[['hai-tac-san-kho-bau','Chơi ngay']]
+  },
+  {
     id:'cau-long-sieu-cap', name:'Cầu lông siêu cấp', cover:'badminton', people:'1–4 người',
     goal:'Đưa cầu chạm sân đối phương. Chọn phông cao, bỏ nhỏ hoặc đập cầu khi cầu sang sân mình.',
     steps:['Chọn đánh đơn hoặc đôi. Trong trận đôi người đứng trước đỡ cầu gần lưới, người phía sau đỡ cầu dài.','Nhân vật tự chạy. Khi thanh thời gian vào vùng xanh, bấm phím hoặc chạm nút đánh.','Ba lần trả cầu nạp đầy năng lượng để tung Sấm sét.'],

@@ -26,6 +26,7 @@ const rooms = {
   rebus: ['rebus-room', { settings: {} }],
   tug: ['tug-room', {}],
   chicken: ['chicken-room', {}],
+  pirates: ['pirates-room', {}],
   badminton: ['badminton-room', {}],
   timber: ['timber-room', {}],
   festival: ['festival-room', {}],
@@ -46,7 +47,7 @@ const rooms = {
   blocks: ['blocks-room', {}]
 }
 // Các trò này nhận người chơi bằng cookie khách nên ghế chỉ cần mã phòng.
-const byCookie = new Set(['badminton', 'timber', 'festival', 'chase', 'stick', 'dash', 'penguin', 'color', 'wolves', 'fishing', 'tower', 'kitchen', 'race', 'zombie', 'football', 'orchard', 'ocean', 'blocks'])
+const byCookie = new Set(['pirates', 'badminton', 'timber', 'festival', 'chase', 'stick', 'dash', 'penguin', 'color', 'wolves', 'fishing', 'tower', 'kitchen', 'race', 'zombie', 'football', 'orchard', 'ocean', 'blocks'])
 export const ROOM_GAMES = Object.keys(rooms)
 const apiOf = game => game === 'guess' ? 'wordshow' : game
 export const keyOf = game => {
@@ -66,7 +67,7 @@ export function holdSeat(game, code) {
 }
 // Vào phòng công khai đang chờ, chưa có thì mở phòng công khai mới.
 export async function joinAny(game, data = {}) {
-  const { code } = await post('lounge/match', { game, ...(['badminton'].includes(game)&&{size:data.size}) })
+  const { code } = await post('lounge/match', { game, ...(['pirates'].includes(game)&&{mode:data.mode}), ...(['badminton'].includes(game)&&{size:data.size}) })
   if (code) try { return await post(game + '/join', { ...data, code }) } catch (err) { if (![403,404,409].includes(err.status)) throw err }
   return post(game + '/create', { ...data, public: true })
 }
