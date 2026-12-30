@@ -76,7 +76,7 @@ delete process.env.VERCEL
     assert.equal(await p.locator('.recent-games a').count(),0)
     assert.equal(await p.locator('.return-games a').count(),games.length)
     await p.getByText('Kho game ↓').click()
-    await p.getByRole('searchbox').fill('co vua')
+    await p.getByRole('searchbox',{name:'Tìm trò chơi',exact:true}).fill('co vua')
     await p.locator('.gameCard a[href="/co-vua"]').waitFor()
     assert.deepEqual(await p.locator('.gameCard a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['/co-vua'])
     assert.deepEqual(errors,[])
