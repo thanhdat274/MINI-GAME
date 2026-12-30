@@ -6,6 +6,8 @@ import {
   FOOT_Y,
   HEAD_X,
   MAX_POWER,
+  BREAK_POWER,
+  SHOT_POWER,
   POCKETS,
   TABLE_H,
   TABLE_W,
@@ -485,7 +487,7 @@ export default function Table({
             type="button"
             className="primary bida-shoot-btn"
             disabled={!canInteract}
-            onClick={() => onShoot(14)}
+            onClick={() => onShoot(state.isBreak ? BREAK_POWER : SHOT_POWER)}
           >
             Đánh
           </button>

@@ -8,6 +8,11 @@ export const HEAD_X = 250
 export const FOOT_X = 750
 export const FOOT_Y = 250
 export const MAX_POWER = 24
+// Lực của nút Đánh. Phá bi phải mạnh thì mới đủ 4 bi chạm băng.
+export const SHOT_POWER = 17
+export const BREAK_POWER = 22
+// Cú phá bi đi nhanh gấp đôi, nếu không thì kéo hết lực vẫn phạm lỗi.
+export const cueSpeed = (state, power) => power * (state.isBreak ? 2 : 1)
 export const SUBSTEPS = 6
 
 export const POCKETS = [
@@ -714,16 +719,17 @@ export function chooseBotShot(state, level = 'medium') {
   const jitter = (Math.random() - 0.5) * 2 * noise
   return {
     angle: best.angle + jitter,
-    power: best.power,
+    power: state.isBreak ? BREAK_POWER : best.power,
     calledPocket: onEight ? best.calledPocket : null,
     placeCue
   }
 }
 
-export function simulateShot(state, { angle, power, spinX = 0, spinY = 0, placeCue = null, calledPocket = null }) {
+// Các bi ngay lúc cơ chạm bi cái. Chạy stepPhysics từ đây là ra đúng đường lăn của cú đánh.
+export function launchShot(state, { angle, power, spinX = 0, spinY = 0, placeCue = null }) {
   const balls = state.balls.map(b => ({ ...b }))
   const cue = getBall(balls, 0)
-  if (!cue) return { ...state, balls }
+  if (!cue) return balls
 
   if (state.ballInHand && placeCue) {
     const zone = state.ballInHand === 'kitchen' ? 'kitchen' : 'anywhere'
@@ -734,11 +740,17 @@ export function simulateShot(state, { angle, power, spinX = 0, spinY = 0, placeC
 
   const p = Math.max(1, Math.min(MAX_POWER, Number(power) || 1))
   const a = Number(angle) || 0
-  cue.vx = Math.cos(a) * p
-  cue.vy = Math.sin(a) * p
+  const speed = cueSpeed(state, p)
+  cue.vx = Math.cos(a) * speed
+  cue.vy = Math.sin(a) * speed
   cue.spinX = Math.max(-1, Math.min(1, Number(spinX) || 0))
   cue.spinY = Math.max(-1, Math.min(1, Number(spinY) || 0))
+  return balls
+}
 
+export function simulateShot(state, shot) {
+  const balls = launchShot(state, shot)
+  const calledPocket = shot.calledPocket ?? null
   const events = createShotEvents()
   for (let i = 0; i < 1500; i++) {
     stepPhysics(balls, 1, events)

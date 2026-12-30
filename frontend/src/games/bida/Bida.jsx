@@ -9,6 +9,7 @@ import {
   BALL_COLORS,
   chooseBotShot,
   createShotEvents,
+  cueSpeed,
   evaluateShot,
   getBall,
   groupName,
@@ -121,8 +122,8 @@ export default function Bida({ player }) {
     const angle = angleOverride !== null ? angleOverride : aimAngle
     const nextBalls = cur.balls.map(b => ({ ...b }))
     const nextCue = getBall(nextBalls, 0)
-    nextCue.vx = Math.cos(angle) * shotPower
-    nextCue.vy = Math.sin(angle) * shotPower
+    nextCue.vx = Math.cos(angle) * cueSpeed(cur, shotPower)
+    nextCue.vy = Math.sin(angle) * cueSpeed(cur, shotPower)
     nextCue.spinX = spin.x
     nextCue.spinY = spin.y
 
@@ -243,7 +244,7 @@ export default function Bida({ player }) {
   }
 
   if (online) {
-    return <OnlineRoom onExit={() => setOnline(false)} onFinish={recordResult} />
+    return <OnlineRoom callPocket={callPocket} onExit={() => setOnline(false)} onFinish={recordResult} />
   }
 
   if (!playing) {

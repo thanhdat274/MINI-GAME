@@ -9,7 +9,12 @@ import {
   clampCueBall,
   evaluateShot,
   chooseBotShot,
-  simulateShot
+  simulateShot,
+  launchShot,
+  createShotEvents,
+  stepPhysics,
+  isMoving,
+  BREAK_POWER
 } from './rules.mjs'
 
 test('createRack creates 16 non-overlapping balls with 8-ball in center and mixed back corners', () => {
@@ -146,6 +151,32 @@ test('chooseBotShot returns valid shot parameters', () => {
   const shot = chooseBotShot(state, 'medium')
   assert.equal(typeof shot.angle, 'number')
   assert.ok(shot.power > 0)
+})
+
+test('nút Đánh phá bi hợp lệ, kéo quá nhẹ thì vẫn lỗi', () => {
+  let legal = 0
+  for (let i = 0; i < 40; i++) {
+    const angle = (i - 20) / 2000
+    if (!simulateShot(newMatch(), { angle, power: BREAK_POWER }).foul) legal++
+    assert.ok(simulateShot(newMatch(), { angle, power: 5 }).foul)
+  }
+  assert.ok(legal >= 36, 'chỉ hợp lệ ' + legal + '/40')
+})
+
+test('chiếu lại từ launchShot ra đúng kết quả máy chủ', () => {
+  const state = newMatch()
+  const events = createShotEvents()
+  const shot = { angle: 0.01, power: 20, spinX: 0.3, placeCue: { x: 180, y: 220 } }
+  const balls = JSON.parse(JSON.stringify(launchShot(state, shot)))
+  for (let i = 0; i < 1500; i++) {
+    stepPhysics(balls, 1, events)
+    if (!isMoving(balls)) break
+  }
+  const after = simulateShot(state, shot)
+  for (const b of balls) if (b.id && b.id !== 8 && !b.pocketed) {
+    const same = after.balls.find(o => o.id === b.id)
+    assert.deepEqual([b.x, b.y], [same.x, same.y])
+  }
 })
 
 test('simulateShot runs deterministic shot and increments shot count', () => {

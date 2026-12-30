@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { askUser } from '../../ask'
 import { post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
 import Invite from '../ship/Invite'
 import Table from './Table'
-import { BALL_COLORS, getBall, groupName, isOnEight, isStripe, remainingInGroup } from './rules.mjs'
+import { playPoolSound } from './sound.mjs'
+import { BALL_COLORS, createShotEvents, getBall, groupName, isMoving, isOnEight, isStripe, remainingInGroup, stepPhysics } from './rules.mjs'
 
 export const inviteCode = () => new URLSearchParams(location.search).get('phong')
 export const hasSeat = () => Boolean(seatOf('bida'))
@@ -30,7 +32,7 @@ function BallBadges({ balls, group }) {
   )
 }
 
-export default function Room({ onExit, onFinish }) {
+export default function Room({ callPocket, onExit, onFinish }) {
   const [room, setRoom] = useState(null)
   const [codeInput, setCodeInput] = useState(() => inviteCode() || '')
   const [error, setError] = useState('')
@@ -41,16 +43,92 @@ export default function Room({ onExit, onFinish }) {
   const [spin, setSpin] = useState({ x: 0, y: 0 })
   const [placeCue, setPlaceCue] = useState(null)
   const [calledPocket, setCalledPocket] = useState(null)
-  const [recordedVersion, setRecordedVersion] = useState(0)
+  const counted = useRef(null) // Ván đã cộng vào thống kê trên máy này.
+
+  const [rolling, setRolling] = useState(null) // Ván hiện trên bàn khi bi đang lăn; kết quả chờ bi dừng mới hiện.
+  const [muted, setMuted] = useState(false)
+  const mutedRef = useRef(muted)
+  mutedRef.current = muted
+  const track = useRef({ queue: [] }) // Trạng thái mới nhất và các cú đánh chờ chiếu.
+  const sound = name => playPoolSound(name, mutedRef.current)
+
+  function playNext() {
+    const now = track.current
+    const next = now.queue.shift()
+    if (!next) {
+      setRolling(null)
+      return
+    }
+    const balls = next.balls.map(b => ({ ...b }))
+    const events = createShotEvents()
+    let start = null
+    let steps = 0
+    let hit = false
+    let rail = false
+    let potted = 0
+    const draw = () => setRolling({ ...next.before, balls: balls.map(b => ({ ...b })), ballInHand: null })
+    // 60 bước mỗi giây trên mọi màn hình; thẻ bị ẩn thì lúc mở lại chạy bù.
+    const tick = time => {
+      start ??= time
+      const due = Math.min(1500, Math.floor((time - start) / (1000 / 60)) + 1)
+      while (steps < due && (steps === 0 || isMoving(balls))) {
+        stepPhysics(balls, 1, events)
+        steps++
+      }
+      if (!hit && events.firstHit !== null) { hit = true; sound('hit') }
+      if (!rail && events.railHit) { rail = true; sound('rail') }
+      if (events.pocketed.length > potted) { potted = events.pocketed.length; sound('pocket') }
+      if (steps < 1500 && isMoving(balls)) {
+        draw()
+        now.raf = requestAnimationFrame(tick)
+        return
+      }
+      now.raf = 0
+      if (now.game.winner !== null) sound('win')
+      else if (now.game.foul) sound('foul')
+      playNext()
+    }
+    sound('cue')
+    draw()
+    now.raf = requestAnimationFrame(tick)
+  }
+  const stopRolling = () => {
+    cancelAnimationFrame(track.current.raf)
+    track.current = { queue: [] }
+    setRolling(null)
+  }
+  useEffect(() => () => cancelAnimationFrame(track.current.raf), [])
+
+  function show(data) {
+    const now = track.current
+    const known = now.code === data.code
+    // Câu trả lời đến muộn không được ghi đè trạng thái mới hơn.
+    if (known && data.version < now.version) return
+    const shot = data.lastShot
+    // Vừa mở phòng hoặc thẻ đang ẩn thì hiện luôn kết quả, không chiếu lại.
+    if (known && shot?.balls && shot.version > now.shot && !document.hidden) now.queue.push({ balls: shot.balls, before: now.game })
+    now.code = data.code
+    now.version = data.version
+    now.shot = Math.max(known ? now.shot : 0, shot?.version || 0)
+    now.game = data.game
+    setRoom(data)
+    if (now.queue.length && !now.raf) playNext()
+  }
+  const count = data => {
+    if (data.game.winner === null || counted.current === data.match) return
+    counted.current = data.match
+    onFinish?.(data.game.winner === data.seat)
+  }
 
   const saveSeat = data => {
     sessionStorage.setItem(keyOf('bida'), JSON.stringify({ code: data.code, token: data.token }))
-    setRoom(data)
+    show(data)
     setError('')
   }
 
   const clearSeat = () => {
     sessionStorage.removeItem(keyOf('bida'))
+    stopRolling()
     setRoom(null)
   }
 
@@ -58,33 +136,42 @@ export default function Room({ onExit, onFinish }) {
   useEffect(() => {
     const seat = seatOf('bida')
     const invite = inviteCode()
-    if (seat) {
-      post('bida/state', seat)
-        .then(data => setRoom(data))
-        .catch(() => clearSeat())
-    } else if (invite && /^\d{6}$/.test(invite)) {
+    const join = () => {
+      if (!/^\d{6}$/.test(invite || '')) return
       post('bida/join', { code: invite })
         .then(saveSeat)
         .catch(err => setError(err?.message || 'Không vào được phòng'))
     }
+    if (seat) {
+      post('bida/state', seat)
+        .then(data => {
+          // Mở lại ván đã xong thì không cộng thêm lần nữa.
+          if (data.game.winner !== null) counted.current = data.match
+          show(data)
+        })
+        .catch(() => { clearSeat(); join() })
+    } else join()
   }, [])
 
   // Poll room state
   useEffect(() => {
     if (!room) return
+    let gone = false
     const timer = setInterval(() => {
       post('bida/state', { code: room.code, token: room.token })
         .then(data => {
-          setRoom(data)
-          if (data.game.winner !== null && data.version !== recordedVersion) {
-            setRecordedVersion(data.version)
-            onFinish?.(data.game.winner === data.seat)
-          }
+          if (gone) return
+          show(data)
+          count(data)
         })
-        .catch(() => {})
+        .catch(err => {
+          if (gone || ![403, 404].includes(err?.status)) return
+          clearSeat()
+          setError('Phòng đã đóng hoặc hết hạn.')
+        })
     }, 1200)
-    return () => clearInterval(timer)
-  }, [room, recordedVersion, onFinish])
+    return () => { gone = true; clearInterval(timer) }
+  }, [room, onFinish])
 
   async function doAction(action, payload = {}) {
     setBusy(true)
@@ -101,14 +188,18 @@ export default function Room({ onExit, onFinish }) {
 
   async function handleLeave() {
     if (room) {
+      const playing = room.names.length === 2 && room.left === null && room.game.winner === null && room.game.shots > 0
+      if (playing && !await askUser(room.away ? 'Đối thủ đã mất kết nối. Rời phòng thì bạn được tính thắng.' : 'Rời phòng lúc này thì bạn thua ván. Vẫn rời?')) return
+      if (playing) count({ ...room, game: { ...room.game, winner: room.away ? room.seat : 1 - room.seat } })
       await post('bida/leave', { code: room.code, token: room.token }).catch(() => {})
     }
     clearSeat()
+    if (inviteCode()) history.replaceState(null, '', location.pathname)
     onExit()
   }
 
   async function handleShoot(shotPower) {
-    if (!room || room.game.turn !== room.seat || room.game.winner !== null) return
+    if (!room || rolling || room.game.turn !== room.seat || room.game.winner !== null) return
     setBusy(true)
     setError('')
     try {
@@ -122,14 +213,11 @@ export default function Room({ onExit, onFinish }) {
         placeCue,
         calledPocket
       })
-      setRoom(data)
+      show(data)
       setSpin({ x: 0, y: 0 })
       setPlaceCue(null)
       setCalledPocket(null)
-      if (data.game.winner !== null && data.version !== recordedVersion) {
-        setRecordedVersion(data.version)
-        onFinish?.(data.game.winner === data.seat)
-      }
+      count(data)
     } catch (err) {
       setError(err?.message || 'Không gửi được cú đánh')
     } finally {
@@ -146,10 +234,10 @@ export default function Room({ onExit, onFinish }) {
         <div className="bida-room-lobby">
           <h2>Phòng Bida 8 bóng online</h2>
           <div className="bida-room-actions">
-            <button type="button" className="primary" disabled={busy} onClick={() => doAction('quick')}>
+            <button type="button" className="primary" disabled={busy} onClick={() => doAction('quick', { callPocket })}>
               ⚡ Tìm trận nhanh
             </button>
-            <button type="button" disabled={busy} onClick={() => doAction('create')}>
+            <button type="button" disabled={busy} onClick={() => doAction('create', { callPocket })}>
               + Tạo phòng riêng
             </button>
           </div>
@@ -176,11 +264,11 @@ export default function Room({ onExit, onFinish }) {
     )
   }
 
-  const g = room.game
+  const g = rolling || room.game
   const myTurn = room.players?.length !== 1 && room.names.length === 2 && g.turn === room.seat && g.winner === null && room.left === null
   const needCallPocket = g.callPocket === '8ball' && isOnEight(g, room.seat) && calledPocket === null
 
-  const displayState = placeCue
+  const displayState = placeCue && !rolling
     ? {
         ...g,
         calledPocket,
@@ -192,7 +280,12 @@ export default function Room({ onExit, onFinish }) {
     <main className="bida-wrap">
       <div className="bida-topbar">
         <button type="button" className="mode-switch" onClick={handleLeave}>← Rời phòng ({room.code})</button>
-        <span>{myTurn ? 'Lượt của bạn' : room.names.length < 2 ? 'Đang chờ đối thủ...' : 'Lượt đối thủ'}</span>
+        <span>{g.winner !== null || room.left !== null ? 'Ván đã kết thúc' : myTurn ? 'Lượt của bạn' : room.names.length < 2 ? 'Đang chờ đối thủ...' : 'Lượt đối thủ'}</span>
+        <div className="bida-topbar-actions">
+          <button type="button" aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'} onClick={() => setMuted(m => !m)}>
+            {muted ? '🔇' : '🔊'}
+          </button>
+        </div>
       </div>
 
       {room.names.length < 2 && <Invite code={room.code} path="bida-8-bong" />}
@@ -212,10 +305,12 @@ export default function Room({ onExit, onFinish }) {
 
           <div className={`bida-banner ${g.foul ? 'foul' : ''} ${g.winner !== null ? 'win' : ''}`}>
             <span>
-              {room.left !== null
+              {room.left !== null && g.winner === null
                 ? 'Đối thủ đã rời phòng.'
                 : g.winner !== null
                   ? `${room.names[g.winner]} thắng! ${g.lastEvent}`
+                  : room.away
+                    ? 'Đối thủ mất kết nối. Bạn có thể chờ, hoặc rời phòng và được tính thắng.'
                   : needCallPocket && myTurn
                     ? 'Đến lượt bi 8! Bấm chọn 1 lỗ trên bàn để báo lỗ.'
                     : g.lastEvent}
@@ -246,7 +341,7 @@ export default function Room({ onExit, onFinish }) {
               if (cue) setPlaceCue({ x, y })
             }}
             onCallPocket={id => setCalledPocket(id)}
-            isMoving={busy}
+            isMoving={busy || Boolean(rolling)}
             isBotTurn={!myTurn}
             needCallPocket={needCallPocket && myTurn}
           />
