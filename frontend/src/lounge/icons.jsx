@@ -58,6 +58,7 @@ const art = {
     <path d="M12 14q-4-8 2-7 3-6 7 0 6-1 3 7z" fill="#f0364b" transform="translate(6 -1)"/>
     <path d="M12 22c0-7 5-11 12-11s12 4 12 11-5 10-12 10-12-3-12-10z" fill="#fff"/><path d="M12 20q-8-8-9 1 4 5 9 4M36 20q8-8 9 1-4 5-9 4" fill="#fff"/>
     <path d="M20 23h8l-4 6z" fill="#ffb020"/><circle cx="19" cy="19" r="1.800" fill="#201d35" stroke="none"/><circle cx="29" cy="19" r="1.800" fill="#201d35" stroke="none"/><path d="M24 44v-6M14 43v-5M34 43v-5" stroke="#4fe6ff"/></g>],
+  festival: ['#986dfe', <g {...line}><path fill="#ffd04a" d="M12 9h24v8q0 11-12 14-12-3-12-14Z"/><path d="M24 30v8M16 39h16M12 13H6q0 10 8 10M36 13h6q0 10-8 10" fill="none" strokeWidth="3"/></g>],
   chase: ['#94e4fc', <g {...line}><path fill="white" d="M6 23l8-11h20l8 11v12H6z"/><path fill="#376ac8" d="M7 23h34v8H7z"/><path stroke="#fa4052" strokeWidth="5" d="M20 9h8"/></g>],
   stick: ['#ffb971', <g {...line}><circle cx="22" cy="10" r="5" fill="#232042"/><path d="M9 25l12-7 9 5 9-9M21 18l3 11 12 3 3 9M24 29l-11 11" fill="none" strokeWidth="4"/></g>],
   dash: ['#78d5ff', <g {...line}><circle cx="27" cy="10" r="5" fill="#ffd832"/><path d="M9 24l9-7 10 5 10-4M23 19l-6 11 12 2 4 9M17 30l-5 7H5" fill="none" strokeWidth="4"/></g>],

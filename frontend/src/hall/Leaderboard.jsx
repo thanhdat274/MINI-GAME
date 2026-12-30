@@ -26,6 +26,7 @@ const games = {
   mines: { name: 'Dò mìn', cover: 'mines', path: 'do-min' },
   stars: { name: '2048', cover: 'stars', path: '2048' },
   link: { name: 'Nối hình', cover: 'link', path: 'noi-hinh' },
+  festival: { name:'Đại hội mini game', cover:'festival', path:'dai-hoi-mini-game' },
   chase: { name:'Cảnh sát bắt cướp', cover:'chase', path:'canh-sat-bat-cuop' },
   stick: { name:'Đấu trường người que', cover:'stick', path:'dau-truong-nguoi-que' },
   dash: { name:'Vượt chướng ngại vật 3D', cover:'dash', path:'vuot-chuong-ngai-vat-3d' },

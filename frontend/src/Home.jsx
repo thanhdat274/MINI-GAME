@@ -1,3 +1,4 @@
+import FestivalCover from './games/festival/Cover'
 import ChaseCover from './games/chase/Cover'
 import StickCover from './games/stick/Cover'
 import MarketCover from './games/market/Cover'
@@ -559,6 +560,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'festival',group:'hanh-dong',path:'dai-hoi-mini-game',name:'Đại hội mini game',detail:'1–30 người · 8 trò · Đấu máy & Online',Cover:FestivalCover},
   {id:'chase',group:'hanh-dong',path:'canh-sat-bat-cuop',name:'Cảnh sát bắt cướp',detail:'1–20 người · Thành phố 3D · Đấu máy & Online',Cover:ChaseCover},
   {id:'stick',group:'hanh-dong',path:'dau-truong-nguoi-que',name:'Đấu trường người que',detail:'1–8 người · Đấu máy, chung phím & Online',Cover:StickCover},
   {id:'market',group:'mo-phong',path:'quan-ly-sieu-thi',name:'Quản lý siêu thị',detail:'1–4 người · Nhập hàng & Thu ngân',Cover:MarketCover},

@@ -71,6 +71,8 @@ const readers = {
     host: r.names[0], count: r.ids.length, capacity: 4, playing: !!r.game, locked: !r.public, people: r.ids.map(id => ({ id })) } },
   blocks: { ...shared, table: 'block_rooms', fresh: [30 * SECOND, MINUTE], read: r => !(r.game?.end || r.closed) && r.ids.length && {
     host: r.names[0], count: r.ids.length, capacity: 2, playing: !!r.game, locked: !r.public, people: r.ids.map(id => ({ id })) } },
+  festival: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 30, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   chase: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
     host: r.names[r.host??0], count: r.ids.length, capacity: 20, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   stick: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {

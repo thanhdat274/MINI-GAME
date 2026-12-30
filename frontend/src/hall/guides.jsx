@@ -240,9 +240,9 @@ export const guides = [
     id: 'bowling', name: 'Bowling', cover: 'bowling', people: '1–4 người',
     goal: 'Lăn bóng đổ càng nhiều ky càng tốt. Hết số lượt, ai nhiều điểm hơn thì thắng.',
     steps: [
-      'Kéo quả bóng để chọn chỗ đứng, kéo phía trên đường băng để xoay hướng. Dưới đường băng có thanh chỉnh cho cả hai.',
-      'Kéo thanh Xoáy nếu muốn bóng cong ở cuối đường. Đường chấm tím cho thấy bóng sẽ lăn thế nào.',
-      'Giữ nút Giữ để ném để lấy đà, thả tay khi lực vào vùng xanh. Lấy đà quá tay thì bóng dễ lệch.',
+      'Cầm quả bóng kéo ngang để chọn chỗ đứng, kéo phía trên đường băng để xoay hướng ngắm.',
+      'Để ném: cầm bóng kéo lùi xuống lấy đà, rồi vung lên dọc theo đường chấm tím và buông tay. Vung càng nhanh bóng càng mạnh, vung lệch thì bóng lệch theo.',
+      'Vung tay theo đường cong thì bóng xoáy về phía đó ở cuối đường. Vung quá mạnh thì khó giữ hướng.',
       'Mỗi lượt có 10 ky và được ném tối đa hai lần. Đổ hết ngay lần đầu là strike, hết sau lần hai là spare.'
     ],
     figure: <svg viewBox="0 0 240 104" role="img" aria-label="Mười ky xếp thành tam giác, đánh số từ 1 tới 10. Ky 1 ở gần người ném nhất.">
@@ -271,7 +271,8 @@ export const guides = [
       ]
     }],
     tips: [
-      'Chưa quen thì để Xoáy ở giữa, ngắm lệch khỏi ky 1 một chút.',
+      'Chưa quen thì vung thật thẳng, lực vừa phải, ngắm lệch khỏi ky 1 một chút.',
+      'Không tiện vung tay thì mở Chỉnh bằng thanh trượt và nút ở dưới đường băng: giữ nút lấy đà, thả khi lực vào vùng xanh.',
       'Còn ky ở góc phải thì đứng lệch trái ném chéo sang, và ngược lại.',
       'Máy tính: phím mũi tên đổi hướng, A và D đổi chỗ đứng, Q và E đổi độ xoáy, giữ phím cách để ném.'
     ],
@@ -811,6 +812,15 @@ export const guides = [
     tips:['Mời tối đa 7 người ghé trại bằng mã hoặc liên kết. Khách có thể tưới giúp.','Lưu mã khôi phục trong mục Bạn bè để mở lại trại ở máy khác hoặc sau khi xóa cookie. Không gửi mã này cho ai.'],
     score:'Thu hoạch và thu sản phẩm để nhận kinh nghiệm. Cây lớn càng lâu càng cho nhiều điểm, cấp càng cao càng cần nhiều điểm hơn. Quà hằng ngày làm mới lúc 0 giờ Việt Nam.',
     play:[['nong-trai-vui-ve','Chơi ngay']]
+  },
+  {
+    id:'dai-hoi-mini-game', name:'Đại hội mini game', cover:'festival', people:'1–30 người',
+    goal:'Tranh cúp qua chuỗi trò chơi ngắn. Người có tổng điểm cao nhất thắng đại hội.',
+    steps:['Chọn giải 3, 5 hoặc 8 vòng. Các trò được bốc ngẫu nhiên, không lặp.','Mỗi vòng có hướng dẫn trước khi bắt đầu. Tất cả cùng chơi trong 14 giây.','Chạm các ô hoặc dùng phím 1–4 theo thứ tự từ trái qua phải, trên xuống dưới. Khi chơi chung máy, người 2 dùng J K L và dấu chấm phẩy.','Xem điểm sau mỗi vòng và bảng tổng kết cuối giải.'],
+    figure:<strong>🐹　🧠　🎯　🏆</strong>,caption:'Mỗi lượt đúng được 1 điểm. Phản ứng trong nửa giây khi đèn xanh được 2 điểm. Sai mất 1 điểm, tối thiểu 0.',
+    tips:['Canh tâm cần chốt đúng lúc kim chạm vùng xanh. Đèn xanh cần đợi tín hiệu.','Phòng online nhận 2–30 người, có thể thêm máy để đủ quân số tối thiểu.'],
+    score:'Nhất vòng nhận 100 điểm đại hội. Các hạng sau giảm đều tới 10 điểm. Không ghi điểm trong trò thì nhận 0. Đồng hạng chia sẻ cùng mức điểm, bằng tổng điểm cao nhất cùng vô địch.',
+    play:[['dai-hoi-mini-game','Chơi ngay']]
   },
   {
     id:'canh-sat-bat-cuop', name:'Cảnh sát bắt cướp', cover:'chase', people:'1–20 người',
