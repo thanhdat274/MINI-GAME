@@ -72,7 +72,8 @@ test('Luân lưu online: giấu hướng đối thủ, kết quả giống nhau 
  assert.deepEqual(other.keys[0],{})
  // Người 2 không chọn: hết giờ máy chọn thay, hai máy vẫn thấy cùng một kết quả.
  let a,b
- for(let i=0;i<1500;i++){
+ // Hòa thì sút tiếp đến khi phân thắng bại, nên chờ tối đa 10 phút trong game.
+ for(let i=0;i<6000;i++){
   t.mock.timers.tick(100)
   a=send('sync',1);b=send('sync',2)
   assert.deepEqual(a.game.pens.shots,b.game.pens.shots)
