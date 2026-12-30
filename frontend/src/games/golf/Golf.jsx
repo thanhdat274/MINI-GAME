@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { askUser } from '../../ask'
 import StartScreen, { Choices } from '../../StartScreen'
 import { read, save } from '../../storage'
-import Course from './Course'
+import Course from './Course3D'
 import {
   MAPS,
   advanceTurn,

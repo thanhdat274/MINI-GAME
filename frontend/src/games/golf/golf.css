@@ -104,6 +104,10 @@
   -webkit-user-select: none;
 }
 
+.golf-world canvas {
+  display: block;
+}
+
 .golf-canvas.is-aiming {
   cursor: crosshair;
 }
@@ -264,6 +268,11 @@
 
   .golf-hud {
     padding: 8px;
+  }
+
+  .golf-board-wrap:has(.golf-world) {
+    aspect-ratio: 10 / 14;
+    max-height: 72svh;
   }
 
   .golf-icon-btn {

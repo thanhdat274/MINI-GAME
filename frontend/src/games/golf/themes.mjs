@@ -4,29 +4,29 @@ const wood = { rail: '#7c4d25', railDark: '#4f2f14', wall: '#8b5a2b', wallEdge: 
 
 export const THEMES = {
   meadow: {
-    ...wood, outside: '#2f7d41', speck: '#ffffff', grass: '#3ea152', stripe: '#4ab15e',
+    ...wood, block: '#b87a42', blockAlt: '#a56a36', outside: '#2f7d41', speck: '#ffffff', grass: '#3ea152', stripe: '#4ab15e',
     water: '#2b95d6', waterEdge: '#1b6fa3', decor: ['🌳', '🌼']
   },
   desert: {
-    ...wood, outside: '#e2b566', speck: '#a9772f', grass: '#8a9f45', stripe: '#97ac50',
+    ...wood, block: '#e3b469', blockAlt: '#d3a054', outside: '#e2b566', speck: '#a9772f', grass: '#8a9f45', stripe: '#97ac50',
     rail: '#b5713a', railDark: '#7d4820', water: '#2ba6c9', waterEdge: '#1a7590', decor: ['🌵', '🪨', '🌵', '🐪']
   },
   snow: {
-    ...wood, outside: '#dcecf7', speck: '#8fb4cc', grass: '#4f93b5', stripe: '#5a9fc1',
+    ...wood, block: '#a5e9fb', blockAlt: '#c4f3ff', outside: '#cfeaf8', speck: '#8fb4cc', grass: '#86bde6', stripe: '#9acbee',
     rail: '#f7fbff', railDark: '#8fb0c6', wall: '#7186a8', wallEdge: '#3f5170', wallLight: '#b5c5de',
     water: '#1d4f86', waterEdge: '#12365f', decor: ['🌲', '⛄', '🌲', '❄️']
   },
   sea: {
-    ...wood, outside: '#1f8fc4', speck: '#d6f3ff', grass: '#3fae7c', stripe: '#4bbb89',
+    ...wood, block: '#b98248', blockAlt: '#a87139', outside: '#1f8fc4', speck: '#d6f3ff', grass: '#3fae7c', stripe: '#4bbb89',
     rail: '#f0d9a0', railDark: '#b99552', water: '#1b7fc0', waterEdge: '#d9f4ff', decor: ['🌴', '🐠', '⛵', '🐚']
   },
   volcano: {
-    ...wood, outside: '#2b1a1c', speck: '#ff7a3c', grass: '#64565a', stripe: '#6f6064',
+    ...wood, block: '#4b383e', blockAlt: '#58434a', outside: '#2b1a1c', speck: '#ff7a3c', grass: '#64565a', stripe: '#6f6064',
     rail: '#3d2a2c', railDark: '#d9481c', wall: '#33262a', wallEdge: '#150d0f', wallLight: '#6b5358',
     water: '#f4511e', waterEdge: '#ffc83d', decor: ['🌋', '🪨', '🔥', '🪨']
   },
   space: {
-    ...wood, outside: '#120e2b', speck: '#fff6c9', grass: '#453b86', stripe: '#4e4495',
+    ...wood, block: '#a9b6e6', blockAlt: '#8f9dd3', outside: '#120e2b', speck: '#fff6c9', grass: '#453b86', stripe: '#4e4495',
     rail: '#8fa3d9', railDark: '#36427a', wall: '#8794c4', wallEdge: '#2a3160', wallLight: '#c8d2f3',
     water: '#0b0716', waterEdge: '#7a3cff', decor: ['⭐', '🪐', '✨', '☄️']
   }
