@@ -38,16 +38,26 @@ export const GAMES = {
   rebus: { name: 'Đuổi hình bắt chữ', icon: '🖼️', path: 'duoi-hinh-bat-chu' },
   tug: { name: 'Kéo co', icon: '🪢', path: 'keo-co' },
   chicken: { name: 'Bắn gà vũ trụ', icon: '🐔', path: 'ban-ga' },
+  wolves: { name: 'Ma sói', icon: '🐺', path: 'ma-soi' },
+  fishing: { name: 'Câu cá thư giãn', icon: '🎣', path: 'cau-ca-thu-gian' },
+  tower: { name: 'Thủ thành', icon: '🏰', path: 'thu-thanh' },
+  kitchen: { name: 'Nhà hàng tốc độ', icon: '🍳', path: 'nha-hang-toc-do' },
+  race: { name: 'Đua xe mini 3D', icon: '🏎️', path: 'dua-xe-mini-3d' },
+  zombie: { name: 'Sinh tồn Zombie', icon: '🧟', path: 'sinh-ton-zombie' },
+  football: { name: 'Bóng đá đầu to', icon: '⚽', path: 'bong-da-dau-to' },
+  orchard: { name: 'Thả trái cây', icon: '🍉', path: 'tha-trai-cay' },
+  ocean: { name: 'Cá lớn nuốt cá bé', icon: '🐟', path: 'ca-lon-nuot-ca-be' },
+  blocks: { name: 'Xếp gạch', icon: '🧱', path: 'xep-gach' },
   daily: { name: 'Thử thách ngày', icon: '📅', path: 'thu-thach' }
 }
 export const roomLink = (game, code) => `/${GAMES[game].path}?${game === 'chain' ? 'room' : 'phong'}=${code}`
 
 // Dùng chung để màn hình gợi ý và máy chủ tính cùng một tập trò.
 export const GAME_GROUPS = {
-  puzzle: ['stars','mines','link','sudoku','memory'],
-  board: ['caro','chess','xiangqi','ludo','ship','prism','typhu'],
+  puzzle: ['stars','mines','link','sudoku','memory','orchard'],
+  board: ['caro','chess','xiangqi','ludo','ship','prism','typhu','wolves'],
   folk: ['tug','marbles','mandarin'],
-  action: ['bida','bomb','snake','archery','bowling','chicken'],
+  action: ['bida','bomb','snake','archery','bowling','chicken','fishing','tower','kitchen','race','zombie','football','ocean','blocks'],
   word: ['guess','rebus','chain']
 }
 export const GAME_IDS = Object.keys(GAMES).filter(id=>id!=='daily')
@@ -174,10 +184,21 @@ export const prevSeasonOf = (now = Date.now()) => seasonOf(seasonOf(now).start -
 
 // Danh hiệu riêng theo từng trò chơi & hiệu ứng chiến thắng dùng chung.
 export const GAME_TITLES = [
+  { game: 'wolves', wins: 5, icon: '🐺', name: 'Thợ săn sói' },
+  { game: 'fishing', wins: 5, icon: '🎣', name: 'Cần thủ lão luyện' },
+  { game: 'tower', wins: 5, icon: '🏰', name: 'Tướng giữ thành' },
+  { game: 'kitchen', wins: 5, icon: '🍳', name: 'Bếp trưởng' },
+  { game: 'race', wins: 5, icon: '🏎️', name: 'Tay đua tốc độ' },
+  { game: 'zombie', wins: 5, icon: '🧟', name: 'Người sống sót' },
+  { game: 'football', wins: 5, icon: '⚽', name: 'Vua phá lưới' },
+  { game: 'orchard', wins: 5, icon: '🍉', name: 'Vua trái cây' },
+  { game: 'ocean', wins: 5, icon: '🐟', name: 'Chúa tể đại dương' },
+  { game: 'blocks', wins: 5, icon: '🧱', name: 'Bậc thầy xếp gạch' },
   { game: 'link', wins: 3, icon: '🧩', name: 'Bậc thầy nối hình' },
   { game: 'memory', wins: 5, icon: '🃏', name: 'Trí nhớ siêu phàm' },
   { game: 'guess', wins: 5, icon: '🔤', name: 'Thám tử từ vựng' },
   { game: 'marbles', wins: 5, icon: '🔮', name: 'Tay bi sân trường' },
+  { game: 'bida', wins: 5, icon: '🎱', name: 'Cao thủ bida' },
   { game: 'bowling', wins: 5, icon: '🎳', name: 'Vua strike' },
   { game: 'archery', wins: 5, icon: '🏹', name: 'Thần xạ thủ' },
   { game: 'ludo', wins: 5, icon: '🐴', name: 'Kỵ sĩ về đích' },

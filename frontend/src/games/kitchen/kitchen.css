@@ -1,0 +1,49 @@
+.kGame h1{letter-spacing:0}
+main.kGame{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:min(96%,510px);max-width:none;margin:10px auto 24px;border:2px solid var(--border);border-radius:22px;box-shadow:0 5px var(--shadow);padding:14px;background:var(--surface);color:var(--ink);text-align:center;overflow-wrap:anywhere}
+.kGame:before{content:'';height:18px;background:repeating-linear-gradient(90deg,#ec4256 0 25px,#fff 25px 50px);border-radius:10px 10px 5px 5px;box-shadow:0 3px #43203829}
+.kBar,.kPantry,.kRecipe{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.kGame h1,.kGame h2,.kGame p{margin:0;color:inherit}
+.kGame h1,.kGame h2{font-size:clamp(20px,4vw,25px)}
+.kGame button{white-space:normal;min-width:0;min-height:44px}
+.kBar button{padding:6px;min-width:44px;height:44px}
+.kGame button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.kGame button:disabled{opacity:.65}
+.kGame small{display:block;font-size:14px;font-weight:500;line-height:1.4}
+.kGame button small{margin-top:5px}
+.kGame button[aria-pressed=true] small{color:inherit}
+main.kLive{width:min(97%,780px);padding:11px}
+.kOrders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch;background:light-dark(#eead72,#6b4630);padding:10px;border-radius:16px}
+.kOrders button{padding:5px 3px;font-size:15px}
+.kOrders button small{font-size:13px}
+.kOrders>span{border:2px dashed #91473580;border-radius:14px;display:grid;place-content:center}
+.kOrders svg{display:block;width:min(60%,70px);margin:auto}
+.kOrders progress,.kStation progress{display:block;width:90%;height:10px;margin:5px auto;accent-color:#ea6246}
+.kStation{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-content:center;min-height:195px;border-radius:16px;padding:12px 6px;background:light-dark(#ffdfad,#4a3428);border:2px solid #c06e43}
+.kStation>button{width:90%;margin:auto}
+.kRecipe{justify-content:center;flex-wrap:wrap;font-weight:700;font-size:14px}
+.kRecipe span{background:var(--surface);padding:5px;border-radius:9px}
+.kRecipe .current{color:#123c33;background:#91eacb;outline:2px solid #329f86}
+.kPantry button{flex:1;align-self:stretch;padding:5px 1px;font-size:14px}
+.kPantry button span{display:block;font-size:30px}
+.kDish{font-size:32px}
+.kGame [role=status]{color:var(--error)}
+@media(max-width:520px){
+ main.kGame{padding:9px;gap:9px}
+ .kOrders{padding:6px;gap:6px}
+ .kOrders button,.kGame small,.kPantry button,.kRecipe{font-size:12px}
+ .kBar{font-size:14px;gap:3px}
+ .kBar button{font-size:12px;padding:4px}
+ .kPantry,.kRecipe{gap:4px}
+ .kPantry button span{font-size:24px}
+ .kStation{min-height:185px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ main.kLive{position:fixed;inset:0;z-index:90;margin:0;width:100%;height:100dvh;overflow:auto;border:0;border-radius:0;grid-template-columns:1fr 1fr;gap:7px;align-content:center;padding:6px}
+ .kLive:before{display:none}
+ .kBar,.kLive>small,.kLive>[role=status]{grid-column:1/-1}
+ .kOrders{padding:5px}
+ .kOrders svg{width:34px}
+ .kLive button,.kLive small,.kLive .kRecipe{font-size:12px}
+ .kStation{min-height:0}
+}
+@media(max-height:365px) and (orientation:landscape){.kOrders svg{display:none}.kLive .kOrders button{padding:2px}.kLive .kOrders button small{margin:0}}

@@ -1,0 +1,35 @@
+main.zGame{display:grid;grid-template-columns:minmax(0,1fr);width:min(96%,550px);max-width:none;gap:12px;margin:10px auto 24px;background:var(--surface);color:var(--ink);text-align:center;padding:15px;border:2px solid var(--border);border-radius:22px;box-shadow:0 5px var(--shadow);overflow-wrap:anywhere}
+.zBar,.zProgress{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.zBar h1,.zGame h2{font-size:clamp(21px,5vw,30px);margin:0}
+.zBar button{min-width:44px;padding:6px;height:44px}
+.zBar strong{color:var(--error)}
+.zSuit{display:inline-block;width:12px;height:12px;margin-right:6px;border:1px solid var(--border);border-radius:50%}
+.zGame small{display:block;font-size:13px;font-weight:500}
+.zGame button{white-space:normal;min-height:44px}
+.zArmory .zTypes{margin-bottom:12px}
+.zUpgrade b{color:#ceff75}
+.zUpgrade button{background:#ccfa74;color:#1b2337}
+.zGame button:disabled{opacity:.6}
+main.zLive{width:min(98%,990px);gap:8px;padding:9px}
+.zField{position:relative;border-radius:14px;overflow:hidden}
+.zField canvas{display:block;width:100%;height:clamp(325px,calc(100dvh - 255px),620px);touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+.zBoss,.zDown{position:absolute;background:#11132acc;color:#ff839e;top:8px;left:8px;padding:6px;border-radius:8px;pointer-events:none;font-weight:900}
+.zBoss progress{width:clamp(80px,24vw,220px);accent-color:#ff4176}
+.zDown{top:40%;left:15%;width:70%;color:#fff}
+.zUpgrade{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:10px;background:#101223db;color:#ceff75;overflow:auto}
+.zUpgrade button{width:min(92%,380px);padding:10px 4px}
+.zProgress progress{accent-color:var(--brand);flex:1;min-width:30px;width:80px}
+@media(max-width:490px){
+ main.zGame{padding:9px}
+ .zBar,.zProgress{font-size:13px;gap:4px}
+ .zGame small{font-size:12px}
+ .zLive .zBar button{font-size:12px;padding:4px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ main.zLive{position:fixed;z-index:90;inset:0;margin:0;width:100%;height:100dvh;border:0;border-radius:0;grid-template-columns:102px minmax(0,1fr) 92px}
+ .zField canvas{height:94dvh}
+ .zLive .zBar,.zProgress{flex-direction:column;justify-content:center;gap:14px;font-size:14px}
+ .zLive>small{display:none}
+ .zProgress progress{flex:none}
+ .zUpgrade button{padding:5px}
+}

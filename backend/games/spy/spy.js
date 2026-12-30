@@ -1,5 +1,5 @@
 const {randomInt}=require('node:crypto')
-const {lobby,add,act,view}=require('../../frontend/src/games/spy/rules.mjs')
+const {lobby,add,act,view}=require('../../../frontend/src/games/spy/rules.mjs')
 
 module.exports=db=>{
   db.exec('CREATE TABLE IF NOT EXISTS spy_rooms(code TEXT PRIMARY KEY, state TEXT, rev INTEGER, touched INTEGER)')

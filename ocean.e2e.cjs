@@ -1,0 +1,63 @@
+const assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+process.env.DB_PATH=':memory:'
+delete process.env.TURSO_DATABASE_URL
+delete process.env.VERCEL
+async function run(){
+ const {server}=await import('./serve.mjs')
+ await new Promise(r=>server.listen(0,'127.0.0.1',r))
+ const url='http://127.0.0.1:'+server.address().port+'/ca-lon-nuot-ca-be'
+ const browser=await chromium.launch({channel:'chrome'})
+ const errors=[]
+ try{
+ const [a,b]=await Promise.all([0,1].map(async i=>{
+  const p=await browser.newPage({viewport:i?{width:1280,height:800}:{width:360,height:740},hasTouch:!i})
+  p.setDefaultTimeout(6000)
+  p.on('pageerror',e=>errors.push(e.message))
+  await p.goto(url)
+  return p
+ }))
+ const click=(p,s)=>p.locator('main button').filter({hasText:s}).first().click()
+ const ok=p=>p.locator('.cv-ask .primary').click()
+ const go=p=>click(p,'Bắt đầu chơi')
+ const field=p=>p.locator('.oceanLive canvas')
+ await go(a)
+ const client=await a.context().newCDPSession(a)
+ const touch=(type,x,y)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]})
+ const box=await field(a).boundingBox()
+ await touch('touchStart',100,box.y+180)
+ await touch('touchMove',180,box.y+180)
+ await a.locator('.oceanBar b').filter({hasText:/[1-9]/}).waitFor()
+ await touch('touchEnd')
+ await click(a,'Tăng tốc')
+ await a.locator('button.primary:disabled').waitFor()
+ await a.getByLabel('Tạm dừng',{exact:true}).click()
+ await click(a,'Tiếp tục')
+ assert(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ await a.setViewportSize({width:740,height:360})
+ await a.waitForTimeout(250)
+ const landscape=await field(a).boundingBox()
+ assert.ok(landscape.y+landscape.height<=360)
+ await a.getByLabel('Tạm dừng',{exact:true}).click()
+ await click(a,'Đổi chế độ');await ok(a)
+ await a.setViewportSize({width:360,height:740})
+ console.log('touch + solo OK')
+ await click(a,'Vực phát sáng')
+ await click(a,'Đấu trường online');await go(a);await click(a,'Tạo phòng')
+ await a.locator('.oceanGame h2').filter({hasText:'Phòng chờ'}).waitFor()
+ await b.goto(a.url())
+ await b.locator('.oceanGame h2').filter({hasText:'Phòng chờ'}).waitFor()
+ await click(a,'Bắt đầu')
+ await field(a).waitFor();await field(b).waitFor()
+ await b.keyboard.down('ArrowRight')
+ await b.keyboard.press('Space')
+ await b.locator('button.primary:disabled').waitFor()
+ await b.keyboard.up('ArrowRight')
+ await click(b,'Rời phòng');await ok(b)
+ await a.getByText('Kết quả đấu trường').waitFor()
+ await click(a,'Chơi lại cùng phòng');await a.locator('.oceanGame h2').filter({hasText:'Phòng chờ'}).waitFor()
+ assert.deepEqual(errors,[])
+ console.log('multiplayer OK')
+ }catch(e){console.error(errors);throw e}finally{await browser.close();server.close()}
+}
+run().then(()=>process.exit(0),e=>{console.error(e);process.exit(1)})

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { askUser } from '../../ask'
 import { read, save } from '../../storage'
+import { finishGame } from '../../results'
 import StartScreen, { Choices } from '../../StartScreen'
 import Table from './Table'
 import OnlineRoom, { hasSeat, inviteCode } from './Room'
@@ -160,7 +161,10 @@ export default function Bida({ player }) {
         const evaluated = evaluateShot({ ...stateRef.current, balls: nextBalls }, events)
         if (evaluated.winner !== null) {
           playPoolSound('win', mutedRef.current)
-          if (stateRef.current.mode === 'bot') recordResult(evaluated.winner === 0)
+          if (stateRef.current.mode === 'bot') {
+            recordResult(evaluated.winner === 0)
+            finishGame('bida', evaluated.winner === 0 ? 1 : -1)
+          }
         } else if (evaluated.foul) {
           playPoolSound('foul', mutedRef.current)
         }

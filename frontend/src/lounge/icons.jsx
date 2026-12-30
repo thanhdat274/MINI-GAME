@@ -56,7 +56,17 @@ const art = {
   chicken: ['#1b2160', <g {...line}>
     <path d="M12 14q-4-8 2-7 3-6 7 0 6-1 3 7z" fill="#f0364b" transform="translate(6 -1)"/>
     <path d="M12 22c0-7 5-11 12-11s12 4 12 11-5 10-12 10-12-3-12-10z" fill="#fff"/><path d="M12 20q-8-8-9 1 4 5 9 4M36 20q8-8 9 1-4 5-9 4" fill="#fff"/>
-    <path d="M20 23h8l-4 6z" fill="#ffb020"/><circle cx="19" cy="19" r="1.800" fill="#201d35" stroke="none"/><circle cx="29" cy="19" r="1.800" fill="#201d35" stroke="none"/><path d="M24 44v-6M14 43v-5M34 43v-5" stroke="#4fe6ff"/></g>]
+    <path d="M20 23h8l-4 6z" fill="#ffb020"/><circle cx="19" cy="19" r="1.800" fill="#201d35" stroke="none"/><circle cx="29" cy="19" r="1.800" fill="#201d35" stroke="none"/><path d="M24 44v-6M14 43v-5M34 43v-5" stroke="#4fe6ff"/></g>],
+  wolves: ['#6b5bb5', <g {...line}><circle cx="35" cy="12" r="5" fill="#ffe58a"/><path d="M12 12l7 6h10l7-6 1 16-13 13L11 28z" fill="#c9cbe0"/><path d="M20 33l4 4 4-4z" fill="#201d35"/><path d="M17 25l4 2M31 25l-4 2" fill="none"/></g>],
+  fishing: ['#7fd6f2', <g {...line}><path d="M8 40L30 8q10 2 9 18" fill="none"/><path d="M39 26v5" fill="none"/><path d="M13 32q8-8 17 0l5-4v9l-5-3q-9 7-17-2z" fill="#ff9a5c"/></g>],
+  tower: ['#a9d98a', <g {...line}><path d="M13 41V20h22v21z" fill="#e4dcc8"/><path d="M10 21V9h6v5h5V9h6v5h5V9h6v12z" fill="#ffda50"/><path d="M20 41V31h8v10z" fill="#8a5a3c"/></g>],
+  kitchen: ['#ffb27a', <g {...line}><circle cx="22" cy="25" r="14" fill="#4a4660"/><path d="M34 31l8 8" strokeWidth="5"/><path d="M14 25q0-8 8-7t8 7-8 7-8-7z" fill="#fff"/><circle cx="22" cy="25" r="3.500" fill="#ffc83d"/></g>],
+  race: ['#8fa8ff', <g {...line}><path d="M6 30l5-9 9-2 5-7h9l4 8 5 3v8H6z" fill="#ff5c5c"/><circle cx="15" cy="32" r="5" fill="#fff"/><circle cx="34" cy="32" r="5" fill="#fff"/></g>],
+  zombie: ['#b7a3e8', <g {...line}><path d="M12 14q12-10 24 0v18l-5 8H17l-5-8z" fill="#9bd86a"/><circle cx="19" cy="22" r="4" fill="#fff"/><circle cx="30" cy="22" r="2.500" fill="#e33"/><path d="M17 32h14M21 30v4M27 30v4" fill="none"/></g>],
+  orchard: ['#ffd88a', <g {...line}><path d="M7 20a17 17 0 0 0 34 0z" fill="#37b878"/><path d="M12 20a12 12 0 0 0 24 0z" fill="#ff5b63"/><path d="M20 25v2M28 25v2M24 28v2"/></g>],
+  football: ['#7fd68c', <g {...line}><circle cx="24" cy="24" r="16" fill="#fff"/><path d="M24 16l8 6-3 9H19l-3-9z" fill="#201d35"/><path d="M24 16V8M32 22l7-3M29 31l5 6M19 31l-5 6M16 22l-7-3" fill="none"/></g>],
+  ocean: ['#4fb3e8', <g {...line}><path d="M6 24q14-17 27 0l9-8v16l-9-8q-13 17-27 0z" fill="#ffb03b"/><circle cx="14" cy="22" r="1.800" fill="#201d35"/><circle cx="7" cy="12" r="2" fill="#fff"/></g>],
+  blocks: ['#ffd37a', <g {...line}><path d="M8 28h10v12H8zM18 28h11v12H18zM29 28h11v12H29z" fill="#7d5cff"/><path d="M18 16h11v12H18z" fill="#7d5cff"/><path d="M29 6h11v10H29z" fill="#ff6b8a"/></g>]
 }
 export default function GameIcon({ game }) {
   const [color, shape] = art[game]

@@ -1,3 +1,14 @@
+import WolvesCover from './games/wolves/Cover'
+import FishingCover from './games/fishing/Cover'
+import TowerCover from './games/tower/Cover'
+import KitchenCover from './games/kitchen/Cover'
+import RaceCover from './games/racing/Cover'
+import ZombieCover from './games/zombie/Cover'
+import FootballCover from './games/headers/Cover'
+import OceanCover from './games/ocean/Cover'
+import BlocksCover from './games/blocks/Cover'
+import MinerCover from './games/miner/Cover'
+import OrchardCover from './games/orchard/Cover'
 import FruitCover from './games/fruit/Cover'
 import GolfCover from './games/golf/Cover'
 import PaintCover from './games/paint/Cover'
@@ -514,6 +525,7 @@ export const categories = [
   {id:'co',name:'Cờ & chiến thuật',icon:'♟️'},
   {id:'giai-do',name:'Giải đố',icon:'🧩'},
   {id:'chu',name:'Chữ & đố vui',icon:'🔤'},
+  {id:'mo-phong',name:'Mô phỏng',icon:'🍳'},
   {id:'dan-gian',name:'Dân gian',icon:'🪁'}
 ]
 
@@ -540,6 +552,17 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'wolves',group:'chu',path:'ma-soi',name:'Ma sói',detail:'1–50 người · Đấu máy & Online',Cover:WolvesCover},
+  {id:'fishing',group:'mo-phong',path:'cau-ca-thu-gian',name:'Câu cá thư giãn',detail:'1–8 người · Bể cá · Thi online',Cover:FishingCover},
+  {id:'tower',group:'co',path:'thu-thanh',name:'Thủ thành',detail:'1–2 người · 12 đợt · Phối hợp online',Cover:TowerCover},
+  {id:'kitchen',group:'mo-phong',path:'nha-hang-toc-do',name:'Nhà hàng tốc độ',detail:'1–4 người · 5 quán · 3 loại ca · Online',Cover:KitchenCover},
+  {id:'race',group:'hanh-dong',path:'dua-xe-mini-3d',name:'Đua xe mini 3D',detail:'1–8 người · Nitro · Giải vô địch',Cover:RaceCover},
+  {id:'zombie',group:'hanh-dong',path:'sinh-ton-zombie',name:'Sinh tồn Zombie',detail:'1–4 người · 24 vũ khí · Phối hợp online',Cover:ZombieCover},
+  {id:'football',group:'hanh-dong',path:'bong-da-dau-to',name:'Bóng đá đầu to',detail:'1–2 người · 4 sân · Cúp & Online',Cover:FootballCover},
+  {id:'ocean',group:'hanh-dong',path:'ca-lon-nuot-ca-be',name:'Cá lớn nuốt cá bé',detail:'1–20 người · Vô tận & Online',Cover:OceanCover},
+  {id:'blocks',group:'giai-do',path:'xep-gach',name:'Xếp gạch',detail:'1–2 người · 7 chế độ · Online',Cover:BlocksCover},
+  {id:'miner',group:'hanh-dong',path:'dao-vang',name:'Đào vàng',detail:'1 người · 8 màn · Vô tận',Cover:MinerCover},
+  {id:'orchard',group:'giai-do',path:'tha-trai-cay',name:'Thả trái cây',detail:'1–2 người · 11 cấp · Đấu online',Cover:OrchardCover},
   {id:'fruit',group:'hanh-dong',path:'chem-hoa-qua',name:'Chém hoa quả',detail:'1 người · Vuốt chém · 3 chế độ',Cover:FruitCover},
   {id:'golf',group:'hanh-dong',path:'golf-mini',name:'Golf mini',detail:'1–4 người · 6 sân, 54 hố · Đấu máy & Cùng máy',Cover:GolfCover},
   {id:'paint',group:'chu',path:'ve-hinh-doan-chu',name:'Vẽ hình đoán chữ',detail:'2–12 người · Chung máy & Online',Cover:PaintCover},

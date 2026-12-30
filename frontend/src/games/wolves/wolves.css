@@ -1,0 +1,50 @@
+main.wolfGame{display:block;max-width:none}
+.wolfGame{width:min(630px,96%);margin:16px auto 36px;background:linear-gradient(#292152,#121633);color:#fff7df;text-align:center;border-radius:26px;padding:18px;overflow-wrap:anywhere;box-shadow:0 12px 40px #16113b40}
+.wolfGame.sun{background:linear-gradient(#875032,#392549)}
+.wolfGame :is(h1,h2,p){margin:10px 0;color:inherit}
+.wolfGame header{background:none;border:0}
+.wolfGame h1{color:#ffdb94;font-size:32px;letter-spacing:0}
+.wolfGame .wolfGrid span{color:inherit}
+.wolfGame section{background:#ffffff0d;border:1px solid #ffffff30;border-radius:18px;margin:14px 0;padding:14px}
+.wolfGame :is(button,input,select){font:inherit;font-weight:600;border-radius:12px;padding:10px;min-height:44px;min-width:0;max-width:100%;border:1px solid #968bc9}
+.wolfGame button{cursor:pointer;background:#4d4179;color:white}
+.wolfGame button:hover{background:#695998}
+.wolfGame button:disabled{opacity:.5;cursor:default}
+.wolfGame :is(button.moon,button[aria-pressed=true]){background:#ffdb94;color:#31244e;border-color:#fff1b0}
+.wolfGame .moon{width:100%;margin:10px 0}
+.wolfGame :is(input,select){background:#faf6ff;color:#272143}
+.wolfGame input{width:100%}
+.wolfGame label,.wolfGame summary{display:block;margin:14px 0;cursor:pointer}
+.wolfGame summary{color:#ffdb94;text-decoration:underline}
+:is(.wolfGame,.wolfSetup) .wolfGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.wolfGame form{display:flex;gap:6px}
+.wolfGame form button{flex:none}
+.wolfMessages{text-align:left;max-height:170px;overflow:auto;line-height:1.6;margin:10px 0}
+.wolfGame [role=alert]{background:#8f3257;padding:8px;border-radius:10px}
+.wolfGame{position:relative;isolation:isolate}
+.wolfGame:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(#875032,#392549);z-index:-1;opacity:0;transition:opacity 1s}
+.wolfGame.sun{background:linear-gradient(#292152,#121633)}
+.wolfGame.sun:before{opacity:1}
+.wolfGame input[type=checkbox]{width:20px;min-height:20px;vertical-align:middle;accent-color:#f5b24c}
+.wolfGame .wolfGrid label{margin:0}
+.wolfGame form,.wolfGame audio{margin:10px auto;max-width:100%}
+.wolfRing{position:relative;aspect-ratio:1;background:radial-gradient(#362052,#191731);border:1px solid #ffdb9499;border-radius:50%;display:grid;place-items:center}
+.wolfRing strong{max-width:42%}
+.wolfGame .wolfRing button{position:absolute;transform:translate(-50%,-50%);font-size:clamp(10px,2.6vw,15px);width:7.5%;aspect-ratio:1;min-height:0;border-radius:50%;padding:0}
+
+.wolfEntry{width:min(96%,460px);margin:12px auto 24px;padding:16px;border:2px solid var(--border);border-radius:22px;box-shadow:0 5px var(--shadow);background:var(--surface);color:var(--ink)}
+.wolfEntry h1{margin:0 0 12px;font-size:26px;letter-spacing:0}
+.wolfEntry label input{width:100%;margin-top:6px}
+.wolfEntry [role=alert]{color:var(--error)}
+.wolfSetup{text-align:left;margin-bottom:14px}
+.wolfSetup button{min-height:46px;padding:8px 6px;font-size:15px}
+.wolfSetup button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.wolfSetup :is(label,summary){display:block;margin:10px 0;cursor:pointer;font-weight:700}
+.wolfSetup :is(select,.wolfGrid input){min-height:44px;max-width:100%;padding:8px;border:2px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit}
+.wolfSetup .wolfGrid input{width:100%}
+.wolfSetup input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+.wolfSetup p{font-size:14px;margin:8px 0}
+.wolfBots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.wolfAccuse{margin-top:12px}
+.wolfGame .wolfAccuse label{display:flex;justify-content:center;align-items:center;gap:8px}
+.wolfGame .wolfAccuse input{flex:none;margin:0}

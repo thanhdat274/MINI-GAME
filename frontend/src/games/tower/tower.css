@@ -1,0 +1,42 @@
+main.tdGame{display:grid;grid-template-columns:minmax(0,1fr);width:min(96%,540px);max-width:none;margin:10px auto 24px;background:var(--surface);color:var(--ink);border:2px solid var(--border);border-radius:22px;box-shadow:0 5px var(--shadow);padding:14px;gap:13px;text-align:center;overflow-wrap:anywhere}
+.tdBar,.tdTypes,.tdTools{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tdGame h1,.tdGame h2,.tdGame p{margin:0;color:inherit}
+.tdGame h1{font-size:clamp(22px,5vw,29px)}
+.tdGame small{font-size:14px;display:block;font-weight:500}
+.tdGame button{min-height:44px;white-space:normal;padding:10px 6px;min-width:0}
+.tdBar button{padding:5px;min-width:44px;height:44px}
+.tdBar b{color:var(--error)}
+.tdGame button:disabled{opacity:.58}
+.tdGame button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.tdTypes button,.tdTools button{flex:1;align-self:stretch}
+.tdTypes button{color:#181832}
+main.tdLive{width:min(98%,920px);padding:10px;gap:10px}
+.tdArena{position:relative;align-self:center}
+.towerField{display:block;width:100%;border-radius:14px;user-select:none;touch-action:manipulation}
+.towerField [role=button]{cursor:pointer}
+.towerField [role=button]:hover>circle:nth-child(2){stroke:white}
+.tdBoss{position:absolute;top:4px;left:38%;background:#1a1229dd;color:#fff;padding:4px 9px;border-radius:12px;pointer-events:none;font-size:12px}
+.tdBoss progress{width:75px;accent-color:#ff5072}
+.tdPanel,.tdDetail{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:center}
+.tdTools b{flex:1;font-size:16px}
+.tdGame .tdTypes button{padding:7px 2px}
+@media(min-width:860px),(orientation:landscape) and (max-height:540px){
+ main.tdLive{width:min(98%,1160px);grid-template-columns:minmax(0,1fr) 285px}
+ .tdLive .tdBar,.tdLive>[role=status]{grid-column:1/-1}
+ .tdTypes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .tdLive .tdTools button{font-size:14px}
+}
+@media(max-width:540px){
+ .tdGame button,.tdBar{font-size:14px}
+ .tdGame small{font-size:12px}
+ .tdGame .tdBar,.tdGame .tdTypes{gap:4px}
+ main.tdLive{padding:6px}
+ .tdGame .tdTypes button{font-size:13px}
+ .tdBar button{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ main.tdLive{position:fixed;inset:0;z-index:90;width:100%;height:100dvh;overflow:auto;border:0;border-radius:0;margin:0;grid-template-columns:minmax(0,1fr) min(39vw,285px);align-content:center;padding:6px;gap:8px}
+ .tdArena svg{max-height:calc(100dvh - 64px)}
+ .tdLive button,.tdLive .tdTools button,.tdLive small{font-size:12px;padding:4px}
+ .tdTools,.tdTypes,.tdPanel{gap:6px}
+}

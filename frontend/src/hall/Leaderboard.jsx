@@ -25,7 +25,17 @@ const games = {
   memory: { name: 'Lật ảnh', cover: 'memory', path: 'lat-anh' },
   mines: { name: 'Dò mìn', cover: 'mines', path: 'do-min' },
   stars: { name: '2048', cover: 'stars', path: '2048' },
-  link: { name: 'Nối hình', cover: 'link', path: 'noi-hinh' }
+  link: { name: 'Nối hình', cover: 'link', path: 'noi-hinh' },
+  wolves: { name: 'Ma sói', cover: 'wolves', path: 'ma-soi' },
+  fishing: { name: 'Câu cá thư giãn', cover: 'fishing', path: 'cau-ca-thu-gian' },
+  tower: { name: 'Thủ thành', cover: 'tower', path: 'thu-thanh' },
+  kitchen: { name: 'Nhà hàng tốc độ', cover: 'kitchen', path: 'nha-hang-toc-do' },
+  race: { name: 'Đua xe mini 3D', cover: 'race', path: 'dua-xe-mini-3d' },
+  zombie: { name: 'Sinh tồn Zombie', cover: 'zombie', path: 'sinh-ton-zombie' },
+  football: { name: 'Bóng đá đầu to', cover: 'football', path: 'bong-da-dau-to' },
+  orchard: { name: 'Thả trái cây', cover: 'orchard', path: 'tha-trai-cay' },
+  ocean: { name: 'Cá lớn nuốt cá bé', cover: 'ocean', path: 'ca-lon-nuot-ca-be' },
+  blocks: { name: 'Xếp gạch', cover: 'blocks', path: 'xep-gach' }
 }
 const tabs = [['', 'Điểm'], ['mua-giai', 'Mùa giải'], ['cap-do', 'Cấp độ'], ['ky-luc', 'Kỷ lục']]
 

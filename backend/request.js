@@ -5,7 +5,17 @@ module.exports = function createHandler(db) {
   const profileOf = db.prepare('SELECT nick,avatar FROM profiles WHERE player=?')
   // Trang không có đăng nhập: ai cũng là khách, nhận ra nhau qua cookie cvGuest. Các trò vẫn nhận member cho hợp chữ ký chung.
   const member = undefined
-  const spy = require('./games/spy')(db)
+  const wolves = require('./games/wolves/wolves')(db)
+  const fishing = require('./games/fishing/fishing')(db)
+  const tower = require('./games/tower/tower')(db)
+  const kitchen = require('./games/kitchen/kitchen')(db)
+  const race = require('./games/race/race')(db)
+  const zombie = require('./games/zombie/zombie')(db)
+  const football = require('./games/football/football')(db)
+  const orchard = require('./games/orchard/orchard')(db)
+  const ocean = require('./games/ocean/ocean')(db)
+  const blocks = require('./games/blocks/blocks')(db)
+  const spy = require('./games/spy/spy')(db)
   const memory = require('./games/memory/memory')(db)
   const caro = require('./games/caro/caro')(db)
   const ship = require('./games/ship/ship')(db)
@@ -39,7 +49,7 @@ module.exports = function createHandler(db) {
     try {
       let guest = req.headers.cookie?.match(/(?:^|; *)cvGuest=([a-f0-9-]{36})(?:;|$)/)?.[1]
       const remember = () => res.setHeader('Set-Cookie','cvGuest='+guest+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
-      if (!guest && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(bida|spy|mandarin|typhu|marbles|archery|bowling|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|snake|rebus|bomb|prism|tug|chicken|xiangqi)\//.test(req.url))) {
+      if (!guest && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(wolves|fishing|tower|kitchen|race|zombie|football|orchard|ocean|blocks|bida|spy|mandarin|typhu|marbles|archery|bowling|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|snake|rebus|bomb|prism|tug|chicken|xiangqi)\//.test(req.url))) {
         guest = randomUUID()
         remember()
       }
@@ -83,19 +93,29 @@ module.exports = function createHandler(db) {
       if (isSnake && req.method === 'GET' && req.url.startsWith('/snake/ranking/'))
         return snake('ranking',{mode:req.url.split('/').at(-1)},member,send,guest)
       if (isMemory && req.method === 'GET') return memory(req,res,send,member)
-      const [, shared, sharedAction] = req.url.match(/^\/(spy|monitor|admin|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|rebus)\/([a-z]+)$/) || []
+      const [, shared, sharedAction] = req.url.match(/^\/(wolves|fishing|tower|kitchen|race|zombie|football|orchard|ocean|blocks|spy|monitor|admin|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|rebus)\/([a-z]+)$/) || []
       if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isShip || isChain || isChess || isBida || isMandarin || isTyphu || isMarbles || isArchery || isBowling || isSnake || isBomb || isTug || isChicken || isPrism || isXiangqi || shared)) return send({}, 404)
       let body = ''
       req.setEncoding('utf8')
       for await (const chunk of req) {
         body += chunk
-        if (body.length > (req.url==='/wordshow/play' ? 10000 : isMemory || req.url==='/chain/finish' || req.url==='/chess/bot' ? 65536 : req.url==='/snake/sync' || req.url==='/bomb/sync' || req.url==='/chicken/sync' ? 32768 : 2048)) return send({}, 413)
+        if (body.length > (req.url==='/wolves/signal' ? 16000 : req.url==='/wordshow/play' ? 10000 : isMemory || req.url==='/chain/finish' || req.url==='/chess/bot' ? 65536 : req.url==='/snake/sync' || req.url==='/bomb/sync' || req.url==='/chicken/sync' ? 32768 : 2048)) return send({}, 413)
       }
       const data = JSON.parse(body)
       if(!data||typeof data!=='object'||Array.isArray(data))return send({},400)
       // Tên hiển thị chỉ lấy từ hồ sơ, không tin tên trình duyệt gửi lên.
       delete data.nick
       if (nick) data.nick = nick
+      if(shared==='wolves')return wolves(sharedAction,data,guest,send)
+      if(shared==='fishing')return fishing(sharedAction,data,guest,send)
+      if(shared==='tower')return tower(sharedAction,data,guest,send)
+      if(shared==='kitchen')return kitchen(sharedAction,data,guest,send)
+      if(shared==='race')return race(sharedAction,data,guest,send)
+      if(shared==='zombie')return zombie(sharedAction,data,guest,send)
+      if(shared==='football')return football(sharedAction,data,guest,send)
+      if(shared==='orchard')return orchard(sharedAction,data,guest,send)
+      if(shared==='ocean')return ocean(sharedAction,data,guest,send)
+      if(shared==='blocks')return blocks(sharedAction,data,guest,send)
       if(shared==='spy')return spy(sharedAction,data,guest,send)
       if(shared==='admin')return admin.handle(sharedAction,data,member,send)
       if(shared==='monitor')return sharedAction==='fault'?safety.fault(actor,data,send):send({},404)

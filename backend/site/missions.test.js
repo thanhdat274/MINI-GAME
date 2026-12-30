@@ -126,3 +126,15 @@ test('Nhiệm vụ chơi lại tính ngày Việt Nam, không buộc liên tiế
   assert.equal(at(start+14*day).comeback.done,false)
   assert.equal(count(),4)
 })
+
+test('Bida: thắng máy 5 ván thì mở danh hiệu',()=>{
+  const {gameTitlesOf}=require('../../frontend/src/progress.mjs')
+  const db=new DatabaseSync(':memory:')
+  const results=require('./results')(db)
+  const titles=()=>gameTitlesOf(db.prepare("SELECT src,sum(res=1) wins FROM game_results WHERE player='guest:g1' GROUP BY src").all()).map(t=>t.game)
+  for(let i=1;i<=5;i++){
+    assert.deepEqual(titles(),[])
+    results('finish',{src:'bida',game:'bida-van-'+i,res:1,name:'An'},null,(_,status=200)=>assert.equal(status,200),'g1')
+  }
+  assert.deepEqual(titles(),['bida'])
+})

@@ -1,0 +1,35 @@
+main.miniRace{display:grid;grid-template-columns:minmax(0,1fr);width:min(96%,560px);max-width:none;gap:12px;margin:10px auto 26px;background:var(--surface);color:var(--ink);text-align:center;padding:14px;border:2px solid var(--border);border-radius:22px;box-shadow:0 5px var(--shadow);overflow-wrap:anywhere}
+.raceBar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.raceBar h1,.miniRace h2{font-size:clamp(21px,5vw,28px);margin:0}
+.raceBar button{padding:6px;min-width:44px;height:44px}
+.raceCars svg{display:block;width:100%;border-radius:10px;margin-bottom:5px}
+.miniRace button{white-space:normal;padding:10px 6px;min-height:44px}
+.miniRace button:disabled{opacity:.6}
+.miniRace small{font-size:13px;display:block;font-weight:500}
+.miniRace ol{margin:0;text-align:left;line-height:1.5}
+main.raceLive{width:min(98%,1050px);padding:9px;gap:8px}
+.raceView{position:relative;border-radius:14px;overflow:hidden}
+.raceView canvas{display:block;width:100%;height:clamp(270px,calc(100dvh - 292px),585px);touch-action:none}
+.raceMap{position:absolute;left:7px;top:7px;width:clamp(70px,18%,140px);border-radius:50%;background:#111637aa;pointer-events:none}
+.raceClock,.raceAlert,.raceCount{position:absolute;background:#11142dcb;padding:6px 12px;border-radius:12px;font-weight:900}
+.raceClock{right:8px;top:8px}
+.raceAlert,.raceCount{left:50%;transform:translateX(-50%);color:#ffdc60}
+.raceAlert{top:14%}
+.raceCount{top:31%;font-size:clamp(28px,6vw,54px)}
+.raceBtns{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.raceBtns button{touch-action:none;user-select:none;-webkit-touch-callout:none;background:#cfc5ff;color:#151631;min-height:45px}
+.raceBtns button:nth-child(5){background:#6df6f0}
+.raceBtns button:last-child{background:#ffdc61}
+.raceBtns button:active{filter:brightness(.78)}
+@media(max-width:580px){.raceBtns{grid-template-columns:repeat(3,minmax(0,1fr))}.raceBar,.miniRace button{font-size:14px}.raceBar button{padding:4px}.miniRace small{font-size:12px}.raceLive .raceView canvas{height:clamp(245px,calc(100dvh - 365px),510px)}}
+@media(max-height:540px) and (orientation:landscape){
+ main.raceLive{position:fixed;inset:0;z-index:90;margin:0;width:100%;height:100dvh;grid-template-rows:36px minmax(0,1fr) 48px;border:0;border-radius:0;padding:6px;gap:6px}
+ .raceLive .raceView canvas{height:100%}
+ .raceBtns{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .raceBtns button{padding:4px 2px;font-size:13px}
+ .raceLive>small{display:none}
+}
+main.miniRace .raceClock{color:#f6f5ff}
+main.miniRace .raceView .raceAlert{font-size:14px;text-align:center;max-width:58%}
+@media(max-width:580px){main.miniRace .raceView .raceAlert{top:28%}}
+@media(orientation:landscape) and (max-height:540px){.raceMap{width:min(16vw,35dvh)}}
