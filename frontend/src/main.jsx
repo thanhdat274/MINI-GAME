@@ -95,6 +95,7 @@ const games = new Map([
   ['/ran-san-moi',[Snake,'Rắn săn mồi online']],
   ['/co-ty-phu',[React.lazy(()=>import('./games/typhu/TyPhu')),'Cờ tỷ phú']],
   ['/noi-hinh',[React.lazy(()=>import('./games/link/Link')),'Nối hình']],
+  ['/giai-ma-can-phong',[React.lazy(()=>import('./games/escape/Escape')),'Giải mã căn phòng']],
   ['/day-thung-vao-kho',[React.lazy(()=>import('./games/sokoban/Sokoban')),'Đẩy thùng vào kho']],
   ['/do-min',[React.lazy(()=>import('./games/mines/Mines')),'Dò mìn']],
   ['/2048',[Stars,'2048']],

@@ -77,9 +77,11 @@ export function unfinished(p) {
   if (reversi) add('reversi',reversi.moves.length+' nước')
   if (mines) add('mines',mines.level.name+' · '+mines.level.mines+' mìn')
   if (link) add('link',link.score+' điểm · '+Math.ceil(link.left/1000)+' giây')
-  // Trò tự kiểm lại chuỗi nước đi khi mở.
+  // Hai trò dưới đây tự kiểm lại bản lưu khi mở.
   const sokoban = parse(JSON.stringify(['sokoban','game',p.type,p.name]))
   if (/^(easy|medium|hard)-\d+$/.test(sokoban?.level) && typeof sokoban.moves === 'string' && sokoban.moves) add('sokoban',sokoban.moves.length+' bước')
+  const escape = parse(JSON.stringify(['escape','game',p.type,p.name]))
+  if (Array.isArray(escape?.open) && escape.open.length) add('escape','Đã lục '+escape.open.length+' chỗ')
   const stars = parse(key('stars-v1',p))
   if (validSave(stars) && stars.moves && (stars.continued || Math.max(...stars.cells)<2048) &&
       (stars.stars===3 || directions.some(d=>slide(stars.cells,d))))
