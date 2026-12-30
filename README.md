@@ -95,7 +95,7 @@ Cần HTTPS hoặc localhost, nên bản chơi qua Wi-Fi bằng `lan.mjs` không
 - `frontend/public/sw.js` chỉ lưu giao diện và tệp tĩnh, không lưu `/api`. Lúc build, `vite.config.js` điền mã bản và danh sách tệp vào đó. Vite dev không bật service worker.
 - Vào trang vài giây thì các trò được tải ngầm (khoảng 5 MB, bỏ qua khi máy bật tiết kiệm dữ liệu). Sau đó chơi một mình, đấu máy và cùng máy được khi mất mạng. Phòng online, bảng xếp hạng, và nhiệm vụ vẫn cần mạng.
 - Khi mất mạng, trang nhớ tên người chơi lần trước. Trò dùng hàng đợi kết quả sẽ gửi lại khi kết nối được. Bắn tàu có ván tập 8×8 với máy, tự lưu trên thiết bị, không tính hạng. Mở lại bằng `/ban-tau?tap`. Có thể bấm Tải trò chơi ngoại tuyến để tải chủ động khi bật tiết kiệm dữ liệu.
-- Có bản mới thì trang hiện nút **Tải lại** ở ngoài ván, không tự tải lại. Bản liền trước vẫn được giữ cho các tab đang mở.
+- Trang đang mở tự hỏi bản mới khoảng 5 phút một lần. Có bản mới thì kho game tự tải lại khi tab đang ẩn hoặc người chơi ngừng tay 4 giây, còn ở trang khác thì nhận bản mới lúc chuyển trang. Không bao giờ tự tải lại giữa ván, khi đang gõ hay đang mở hộp thoại; lúc đó vẫn có nút **Tải lại** ở ngoài ván. Bản liền trước vẫn được giữ cho các tab đang mở.
 
 Kiểm thử sau khi build: `node pwa.e2e.cjs` (cần Playwright và Chrome).
 
