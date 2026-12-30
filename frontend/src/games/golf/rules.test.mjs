@@ -6,24 +6,33 @@ import {
   COURSE_H,
   COURSE_W,
   COURSES,
+  MAPS,
   MAX_POWER,
   advanceTurn,
   chooseBotShot,
+  distanceToHole,
   formatRelativePar,
+  insideOutline,
+  isBallMoving,
   newMatch,
   nextHole,
+  pickHoles,
   scoreLabel,
   stepPhysics
 } from './rules.mjs'
 
-test('all 9 courses have valid bounds, par, tee and hole', () => {
-  assert.equal(COURSES.length, 9)
+test('every map has 9 holes with valid bounds, par, tee and hole', () => {
+  assert.equal(MAPS.length, 6)
+  for (const m of MAPS) assert.equal(m.holes.length, 9, m.name)
+  assert.equal(new Set(COURSES.map(c => c.name)).size, COURSES.length)
   for (const c of COURSES) {
     assert.ok(c.par >= 2 && c.par <= 5, `course ${c.id} par valid`)
     assert.ok(c.tee.x > BORDER && c.tee.x < COURSE_W - BORDER)
     assert.ok(c.tee.y > BORDER && c.tee.y < COURSE_H - BORDER)
     assert.ok(c.hole.x > BORDER && c.hole.x < COURSE_W - BORDER)
     assert.ok(c.hole.y > BORDER && c.hole.y < COURSE_H - BORDER)
+    assert.ok(insideOutline(c, c.tee.x, c.tee.y) && insideOutline(c, c.hole.x, c.hole.y), c.id)
+    assert.ok(Number.isFinite(distanceToHole(c, c.tee.x, c.tee.y)), `${c.id} có đường tới lỗ`)
   }
 })
 
@@ -108,4 +117,59 @@ test('chooseBotShot returns valid angle and power', () => {
   const shot = chooseBotShot(ball, COURSES[0], 'medium')
   assert.ok(Number.isFinite(shot.angle))
   assert.ok(shot.power > 0 && shot.power <= MAX_POWER)
+})
+
+function rng(seed) {
+  return () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296
+}
+
+test('mọi hố đều đánh vào lỗ được trong giới hạn gậy và bóng luôn dừng', () => {
+  for (const c of COURSES) {
+    const random = rng(11)
+    let done = false
+    for (let round = 0; round < 3 && !done; round++) {
+      const b = { ...c.tee, vx: 0, vy: 0, strokes: 0, inHole: false, portalCooldown: 0 }
+      let time = round
+      while (!b.inHole && b.strokes < 10) {
+        const { angle, power } = chooseBotShot(b, c, 'medium', time, random)
+        Object.assign(b, { lastX: b.x, lastY: b.y, roll: 0, rest: 0, strokes: b.strokes + 1, vx: Math.cos(angle) * power, vy: Math.sin(angle) * power })
+        let frames = 0
+        while (isBallMoving(b)) {
+          stepPhysics(b, c, time, 1)
+          time += 1 / 60
+          assert.ok(++frames < 1000, `${c.id} bóng lăn mãi`)
+        }
+        assert.ok(insideOutline(c, b.x, b.y), `${c.id} bóng ra ngoài sân`)
+      }
+      done = b.inHole
+    }
+    assert.ok(done, `${c.id} ${c.name}`)
+  }
+})
+
+test('sân ngẫu nhiên không trùng hố, sân thường giữ đúng thứ tự', () => {
+  assert.equal(new Set(pickHoles('mix', 9, rng(3))).size, 9)
+  assert.deepEqual(pickHoles('space', 3), MAPS.find(m => m.id === 'space').holes.slice(0, 3))
+  assert.equal(newMatch({ map: 'snow' }).holes[0].map, 'snow')
+})
+
+test('hố đen nuốt bóng, vùng đẩy hất bóng ra, băng tăng tốc đẩy bóng', () => {
+  const bare = { ...COURSES[0], walls: [] }
+  const make = (x, y, vx = 1) => ({ x, y, vx, vy: 0, lastX: 100, lastY: 240, strokes: 1, inHole: false, portalCooldown: 0 })
+  const hole = make(400, 240)
+  assert.ok(stepPhysics(hole, { ...bare, wells: [{ x: 402, y: 240, r: 100, pull: 0.1 }] }).events.includes('void'))
+  assert.deepEqual([hole.x, hole.strokes], [100, 2])
+  const pushed = make(400, 240)
+  stepPhysics(pushed, { ...bare, wells: [{ x: 430, y: 240, r: 100, pull: -0.2 }] })
+  assert.ok(pushed.vx < 0.9)
+  const fast = make(400, 240)
+  assert.ok(stepPhysics(fast, { ...bare, boosts: [{ x: 350, y: 200, w: 100, h: 80, ax: 0.2, ay: 0 }] }).events.includes('boost'))
+  assert.ok(fast.vx > 1.1)
+})
+
+test('cánh quay hất bóng đứng cạnh nó', () => {
+  const course = { ...COURSES[0], walls: [], spinners: [{ x: 400, y: 240, len: 100, speed: 3, arms: 1 }] }
+  const b = { x: 470, y: 250, vx: 0, vy: 0.1, lastX: 470, lastY: 250, strokes: 1, inHole: false, portalCooldown: 0 }
+  stepPhysics(b, course, 0, 1)
+  assert.ok(b.vy > 1)
 })

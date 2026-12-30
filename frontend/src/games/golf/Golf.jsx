@@ -4,11 +4,11 @@ import StartScreen, { Choices } from '../../StartScreen'
 import { read, save } from '../../storage'
 import Course from './Course'
 import {
-  COURSES,
+  MAPS,
   advanceTurn,
   chooseBotShot,
+  currentCourse,
   formatRelativePar,
-  getCourse,
   isBallMoving,
   newMatch,
   nextHole,
@@ -22,6 +22,10 @@ const MODE_OPTIONS = [
   ['bot', 'Đấu máy', '1 người'],
   ['solo', 'Chơi đơn', 'Kỷ lục'],
   ['local', 'Cùng máy', '2–4 người']
+]
+const MAP_OPTIONS = [
+  ...MAPS.map(m => [m.id, `${m.icon} ${m.name}`, m.note]),
+  ['mix', '🎲 Ngẫu nhiên', 'Trộn 54 hố']
 ]
 const HOLES_OPTIONS = [
   [9, '9 hố', 'Đầy đủ'],
@@ -38,12 +42,14 @@ const COUNT_OPTIONS = [
   [4, '4 người', '']
 ]
 
-function bestKey(player, holesCount) {
-  return JSON.stringify(['golf-best', player?.type || 'guest', player?.name || 'guest', holesCount])
+// Sân đầu tiên giữ khóa cũ để không mất kỷ lục đã có.
+function bestKey(player, holesCount, map) {
+  const key = ['golf-best', player?.type || 'guest', player?.name || 'guest', holesCount]
+  return JSON.stringify(map === 'meadow' ? key : [...key, map])
 }
 
 function Scorecard({ state, onClose }) {
-  const holes = Array.from({ length: state.holesCount }, (_, i) => getCourse(i))
+  const holes = state.holes
   const totalPar = holes.reduce((a, c) => a + c.par, 0)
   return (
     <div className="golf-card-panel" role="dialog" aria-label="Bảng điểm">
@@ -60,7 +66,7 @@ function Scorecard({ state, onClose }) {
           <thead>
             <tr>
               <th>Người chơi</th>
-              {holes.map(h => <th key={h.id}>H{h.id}<small>P{h.par}</small></th>)}
+              {holes.map((h, i) => <th key={h.id}>H{i + 1}<small>P{h.par}</small></th>)}
               <th>Tổng</th>
               <th>Par</th>
             </tr>
@@ -96,6 +102,7 @@ function Scorecard({ state, onClose }) {
 
 export default function Golf({ player }) {
   const [mode, setMode] = useState('bot')
+  const [map, setMap] = useState('meadow')
   const [holesCount, setHolesCount] = useState(9)
   const [level, setLevel] = useState('medium')
   const [playerCount, setPlayerCount] = useState(2)
@@ -105,7 +112,7 @@ export default function Golf({ player }) {
   const [banner, setBanner] = useState('')
 
   const [state, setState] = useState(() =>
-    newMatch({ mode, level, holesCount, playerCount, playerName: player?.name || 'Bạn' })
+    newMatch({ mode, map, level, holesCount, playerCount, playerName: player?.name || 'Bạn' })
   )
 
   const stateRef = useRef(state)
@@ -116,10 +123,11 @@ export default function Golf({ player }) {
   stateRef.current = state
   mutedRef.current = muted
 
-  const course = getCourse(state.holeIndex)
+  const course = currentCourse(state)
+  const courseMap = MAPS.find(m => m.id === course.map)
   const currentPlayer = state.players[state.turn]
   const currentBall = state.balls[state.turn]
-  const totalPar = COURSES.slice(0, state.holesCount).reduce((a, c) => a + c.par, 0)
+  const totalPar = state.holes.reduce((a, c) => a + c.par, 0)
 
   const showBanner = useCallback((text, ms = 1800) => {
     setBanner(text)
@@ -145,17 +153,22 @@ export default function Golf({ player }) {
       if (cur.status === 'moving') {
         const nextBalls = cur.balls.map(b => ({ ...b }))
         const b = nextBalls[cur.turn]
-        const { events } = stepPhysics(b, getCourse(cur.holeIndex), cur.time, dt)
+        const holeNow = currentCourse(cur)
+        const { events } = stepPhysics(b, holeNow, cur.time, dt)
 
         for (const ev of events) {
           if (ev === 'wall') playGolfSound('wall', mutedRef.current)
           else if (ev === 'bumper') playGolfSound('bumper', mutedRef.current)
           else if (ev === 'portal') playGolfSound('portal', mutedRef.current)
-          else if (ev === 'water') {
+          else if (ev === 'boost') playGolfSound('boost', mutedRef.current)
+          else if (ev === 'water' || ev === 'void') {
             playGolfSound('water', mutedRef.current)
-            showBanner('Rơi nước! +1 gậy phạt')
+            const text = ev === 'void'
+              ? (holeNow.map === 'sea' ? 'Bị xoáy nước cuốn!' : 'Bị hố đen nuốt!')
+              : MAPS.find(m => m.id === holeNow.map).splash
+            showBanner(`${text} +1 gậy phạt`)
           } else if (ev === 'hole') {
-            const par = getCourse(cur.holeIndex).par
+            const par = holeNow.par
             const label = scoreLabel(b.strokes, par)
             playGolfSound(b.strokes === 1 ? 'hio' : 'hole', mutedRef.current)
             showBanner(`${cur.players[cur.turn].name}: ${label} (${b.strokes} gậy)`, 2200)
@@ -166,8 +179,8 @@ export default function Golf({ player }) {
           const updated = advanceTurn({ ...cur, balls: nextBalls, time: cur.time + dtMs / 1000 })
           if (updated.status === 'match-done') {
             playGolfSound('win', mutedRef.current)
-            if (updated.mode === 'solo') {
-              const key = bestKey(player, updated.holesCount)
+            if (updated.mode === 'solo' && updated.map !== 'mix') {
+              const key = bestKey(player, updated.holesCount, updated.map)
               const prev = Number(read(key))
               const score = updated.players[0].total
               if (!prev || score < prev) save(key, String(score))
@@ -202,6 +215,8 @@ export default function Golf({ player }) {
             ...b,
             lastX: b.x,
             lastY: b.y,
+            roll: 0,
+            rest: 0,
             vx: Math.cos(angle) * power,
             vy: Math.sin(angle) * power,
             strokes: b.strokes + 1
@@ -218,14 +233,14 @@ export default function Golf({ player }) {
     const t = setTimeout(() => {
       const cur = stateRef.current
       if (cur.status !== 'aiming' || !cur.players[cur.turn]?.isBot) return
-      const { angle, power } = chooseBotShot(cur.balls[cur.turn], getCourse(cur.holeIndex), cur.level)
+      const { angle, power } = chooseBotShot(cur.balls[cur.turn], currentCourse(cur), cur.level, cur.time)
       shoot(angle, power)
     }, 650)
     return () => clearTimeout(t)
   }, [playing, state.status, state.turn, state.holeIndex, currentPlayer, shoot])
 
   function startMatch() {
-    setState(newMatch({ mode, level, holesCount, playerCount, playerName: player?.name || 'Bạn' }))
+    setState(newMatch({ mode, map, level, holesCount, playerCount, playerName: player?.name || 'Bạn' }))
     setShowCard(false)
     setBanner('')
     setPlaying(true)
@@ -247,10 +262,11 @@ export default function Golf({ player }) {
   }
 
   if (!playing) {
-    const best = mode === 'solo' ? read(bestKey(player, holesCount)) : null
+    const best = mode === 'solo' && map !== 'mix' ? read(bestKey(player, holesCount, map)) : null
     return (
       <StartScreen path="golf-mini" start={startMatch}>
         <Choices title="Chế độ" options={MODE_OPTIONS} value={mode} onChange={setMode} />
+        <Choices title="Sân chơi" options={MAP_OPTIONS} value={map} onChange={setMap} columns={3} />
         <Choices title="Số hố" options={HOLES_OPTIONS} value={holesCount} onChange={setHolesCount} />
         {mode === 'bot' && (
           <Choices title="Độ khó máy" options={LEVEL_OPTIONS} value={level} onChange={setLevel} />
@@ -259,7 +275,7 @@ export default function Golf({ player }) {
           <Choices title="Số người chơi" options={COUNT_OPTIONS} value={playerCount} onChange={setPlayerCount} />
         )}
         {best && (
-          <p className="golf-best">Kỷ lục cá nhân ({holesCount} hố): <strong>{best} gậy</strong></p>
+          <p className="golf-best">Kỷ lục cá nhân ({MAPS.find(m => m.id === map).name}, {holesCount} hố): <strong>{best} gậy</strong></p>
         )}
       </StartScreen>
     )
@@ -275,7 +291,7 @@ export default function Golf({ player }) {
       <div className="golf-hud">
         <div className="golf-hole-info">
           <strong>Hố {state.holeIndex + 1}/{state.holesCount}</strong>
-          <span>{course.name} · Par {course.par}</span>
+          <span>{courseMap.icon} {course.name} · Par {course.par}</span>
         </div>
 
         <div className="golf-turn-info">

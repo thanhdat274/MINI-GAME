@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { THEMES, decorOf } from './themes.mjs'
 import {
   BALL_R,
   BORDER,
@@ -6,7 +7,10 @@ import {
   COURSE_W,
   HOLE_R,
   MAX_POWER,
-  getMoverRect
+  SPINNER_HALF,
+  WELL_CORE,
+  getMoverRect,
+  spinnerArms
 } from './rules.mjs'
 
 const MAX_DRAG = 140
@@ -18,6 +22,24 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.arcTo(x + w, y + h, x, y + h, r)
   ctx.arcTo(x, y + h, x, y, r)
   ctx.arcTo(x, y, x + w, y, r)
+  ctx.closePath()
+}
+
+// Vẽ đường bao của một vùng: chữ nhật bo góc hoặc hình tròn.
+function zonePath(ctx, z, radius) {
+  if (!z.r) return roundRect(ctx, z.x, z.y, z.w, z.h, Math.min(radius, z.w / 2, z.h / 2))
+  ctx.beginPath()
+  ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2)
+}
+
+function boxOf(z) {
+  return z.r ? { x: z.x - z.r, y: z.y - z.r, w: z.r * 2, h: z.r * 2 } : z
+}
+
+function landPath(ctx, course) {
+  ctx.beginPath()
+  if (!course.outline) return ctx.rect(BORDER, BORDER, COURSE_W - BORDER * 2, COURSE_H - BORDER * 2)
+  course.outline.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
   ctx.closePath()
 }
 
@@ -89,27 +111,42 @@ export default function Course({
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-    // Outer wooden border
-    ctx.fillStyle = '#7c4d25'
-    ctx.fillRect(0, 0, COURSE_W, COURSE_H)
+    const theme = THEMES[course.map]
 
-    // Fairway base + mowed stripes
-    ctx.fillStyle = '#3ea152'
-    ctx.fillRect(BORDER, BORDER, COURSE_W - BORDER * 2, COURSE_H - BORDER * 2)
-    ctx.fillStyle = '#4ab15e'
-    const stripeW = 48
-    for (let x = BORDER; x < COURSE_W - BORDER; x += stripeW * 2) {
-      ctx.fillRect(x, BORDER, Math.min(stripeW, COURSE_W - BORDER - x), COURSE_H - BORDER * 2)
+    // Khung cảnh ngoài sân
+    ctx.fillStyle = theme.outside
+    ctx.fillRect(0, 0, COURSE_W, COURSE_H)
+    if (course.outline) {
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      for (const d of decorOf(course)) {
+        ctx.font = `${d.size}px sans-serif`
+        ctx.fillStyle = theme.speck
+        ctx.fillText(d.icon, d.x, d.y)
+      }
     }
 
-    // Inner rail bevel
-    ctx.strokeStyle = '#2b7a3c'
-    ctx.lineWidth = 4
-    ctx.strokeRect(BORDER + 2, BORDER + 2, COURSE_W - BORDER * 2 - 4, COURSE_H - BORDER * 2 - 4)
+    // Thành sân: viền dày nằm dưới, mặt sân phủ lên trên
+    ctx.lineJoin = 'round'
+    landPath(ctx, course)
+    ctx.strokeStyle = theme.railDark
+    ctx.lineWidth = course.outline ? 24 : 48
+    ctx.stroke()
+    ctx.strokeStyle = theme.rail
+    ctx.lineWidth = course.outline ? 18 : 42
+    ctx.stroke()
+
+    ctx.save()
+    landPath(ctx, course)
+    ctx.clip()
+    ctx.fillStyle = theme.grass
+    ctx.fillRect(0, 0, COURSE_W, COURSE_H)
+    ctx.fillStyle = theme.stripe
+    for (let x = BORDER; x < COURSE_W; x += 96) ctx.fillRect(x, 0, 48, COURSE_H)
 
     // Ice zones
     for (const r of course.ice) {
-      roundRect(ctx, r.x, r.y, r.w, r.h, 14)
+      zonePath(ctx, r, 14)
       ctx.fillStyle = 'rgba(186, 238, 255, 0.82)'
       ctx.fill()
       ctx.strokeStyle = '#7bc8e6'
@@ -119,8 +156,9 @@ export default function Course({
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)'
       ctx.lineWidth = 2
       ctx.beginPath()
-      ctx.moveTo(r.x + 18, r.y + r.h - 18)
-      ctx.lineTo(r.x + r.w - 18, r.y + 18)
+      const b = boxOf(r)
+      ctx.moveTo(b.x + b.w * 0.25, b.y + b.h * 0.7)
+      ctx.lineTo(b.x + b.w * 0.7, b.y + b.h * 0.25)
       ctx.stroke()
     }
 
@@ -157,15 +195,17 @@ export default function Course({
 
     // Sand bunkers
     for (const r of course.sand) {
-      roundRect(ctx, r.x, r.y, r.w, r.h, 20)
+      zonePath(ctx, r, 20)
       ctx.fillStyle = '#ebd08a'
       ctx.fill()
       ctx.strokeStyle = '#c9a353'
       ctx.lineWidth = 3
       ctx.stroke()
       ctx.fillStyle = '#d8b66c'
-      for (let sx = r.x + 18; sx < r.x + r.w - 14; sx += 26) {
-        for (let sy = r.y + 18; sy < r.y + r.h - 14; sy += 24) {
+      const b = boxOf(r)
+      for (let sx = b.x + 18; sx < b.x + b.w - 14; sx += 26) {
+        for (let sy = b.y + 18; sy < b.y + b.h - 14; sy += 24) {
+          if (r.r && Math.hypot(sx - r.x, sy - r.y) > r.r - 6) continue
           ctx.beginPath()
           ctx.arc(sx, sy, 2, 0, Math.PI * 2)
           ctx.fill()
@@ -175,26 +215,86 @@ export default function Course({
 
     // Water hazards
     for (const r of course.water) {
-      roundRect(ctx, r.x, r.y, r.w, r.h, 14)
-      ctx.fillStyle = '#2b95d6'
+      zonePath(ctx, r, 14)
+      ctx.fillStyle = theme.water
       ctx.fill()
-      ctx.strokeStyle = '#1b6fa3'
+      ctx.strokeStyle = theme.waterEdge
       ctx.lineWidth = 3
       ctx.stroke()
       // Ripples
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'
       ctx.lineWidth = 2
-      const shift = Math.sin(time * 2.2) * 6
+      const b = boxOf(r)
+      const shift = Math.sin(time * 2.2) * 5
+      const wave = Math.min(30, b.w * 0.35)
       ctx.beginPath()
-      ctx.moveTo(r.x + 22 + shift, r.y + 30)
-      ctx.lineTo(r.x + 62 + shift, r.y + 30)
-      ctx.moveTo(r.x + r.w - 76 - shift, r.y + r.h - 28)
-      ctx.lineTo(r.x + r.w - 28 - shift, r.y + r.h - 28)
+      for (let wy = b.y + b.h * 0.3, n = 0; wy < b.y + b.h - 8; wy += 46, n++) {
+        const wx = b.x + b.w * (n % 2 ? 0.62 : 0.38) + (n % 2 ? -shift : shift)
+        ctx.moveTo(wx - wave / 2, wy)
+        ctx.lineTo(wx + wave / 2, wy)
+      }
       ctx.stroke()
     }
 
+    // Băng tăng tốc: mũi tên chạy theo hướng đẩy
+    for (const s of course.boosts) {
+      roundRect(ctx, s.x, s.y, s.w, s.h, 10)
+      ctx.fillStyle = 'rgba(255, 176, 32, 0.4)'
+      ctx.fill()
+      ctx.strokeStyle = '#ffb020'
+      ctx.lineWidth = 3
+      ctx.stroke()
+      ctx.save()
+      ctx.clip()
+      ctx.translate(s.x + s.w / 2, s.y + s.h / 2)
+      ctx.rotate(Math.atan2(s.ay, s.ax))
+      ctx.strokeStyle = '#fff3c4'
+      ctx.lineWidth = 5
+      const slide = (time * 45) % 30
+      for (let gx = -120; gx < 120; gx += 30) {
+        ctx.beginPath()
+        ctx.moveTo(gx + slide - 8, -16)
+        ctx.lineTo(gx + slide + 6, 0)
+        ctx.lineTo(gx + slide - 8, 16)
+        ctx.stroke()
+      }
+      ctx.restore()
+    }
+
+    // Vùng hút và vùng đẩy
+    for (const w of course.wells) {
+      const pull = w.pull > 0
+      ctx.save()
+      const color = pull ? (course.map === 'sea' ? '#0d5f96' : '#7a3cff') : '#ff6fb5'
+      const glow = ctx.createRadialGradient(w.x, w.y, 4, w.x, w.y, w.r)
+      glow.addColorStop(0, color)
+      glow.addColorStop(1, 'rgba(255, 255, 255, 0)')
+      ctx.fillStyle = glow
+      ctx.globalAlpha = 0.75
+      ctx.beginPath()
+      ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)'
+      ctx.lineWidth = 2
+      const flow = (time * 0.35) % 1
+      for (let i = 0; i < 3; i++) {
+        const k = (i + (pull ? 1 - flow : flow)) / 3
+        ctx.globalAlpha = 0.7 * (1 - k)
+        ctx.beginPath()
+        ctx.arc(w.x, w.y, Math.max(2, w.r * k), time + i, time + i + 5)
+        ctx.stroke()
+      }
+      ctx.globalAlpha = 1
+      ctx.beginPath()
+      ctx.arc(w.x, w.y, pull ? WELL_CORE : 9, 0, Math.PI * 2)
+      ctx.fillStyle = pull ? '#0b0716' : '#ffd1e8'
+      ctx.fill()
+      ctx.stroke()
+      ctx.restore()
+    }
+
     // Portals
-    for (const p of course.portals) {
+    course.portals.forEach((p, n) => {
       const pulse = 1 + Math.sin(time * 4) * 0.08
       const drawPortal = (x, y, color) => {
         ctx.save()
@@ -211,11 +311,20 @@ export default function Course({
         ctx.arc(x, y, p.r * 0.55, 0, Math.PI * 2)
         ctx.fillStyle = '#18142c'
         ctx.fill()
+        if (course.portals.length > 1) {
+          ctx.fillStyle = '#ffffff'
+          ctx.font = 'bold 18px sans-serif'
+          ctx.textAlign = 'center'
+          ctx.textBaseline = 'middle'
+          ctx.fillText(n + 1, x, y + 1)
+        }
         ctx.restore()
       }
       drawPortal(p.ax, p.ay, '#9b5cff')
       drawPortal(p.bx, p.by, '#ff8f3f')
-    }
+    })
+
+    ctx.restore() // hết phần cắt theo mặt sân
 
     // Tee marker
     ctx.save()
@@ -245,9 +354,9 @@ export default function Course({
       roundRect(ctx, w.x + 3, w.y + 4, w.w, w.h, 6)
       ctx.fill()
       roundRect(ctx, w.x, w.y, w.w, w.h, 6)
-      ctx.fillStyle = '#8b5a2b'
+      ctx.fillStyle = theme.wall
       ctx.fill()
-      ctx.strokeStyle = '#5a3618'
+      ctx.strokeStyle = theme.wallEdge
       ctx.lineWidth = 2.5
       ctx.stroke()
     }
@@ -266,17 +375,41 @@ export default function Course({
       ctx.stroke()
     }
 
+    // Cánh quay
+    for (const s of course.spinners) {
+      ctx.save()
+      ctx.lineCap = 'round'
+      for (const [color, width] of [['#7f1d1d', SPINNER_HALF * 2], ['#f05252', SPINNER_HALF * 2 - 5]]) {
+        ctx.strokeStyle = color
+        ctx.lineWidth = width
+        ctx.beginPath()
+        for (const tip of spinnerArms(s, time)) {
+          ctx.moveTo(s.x, s.y)
+          ctx.lineTo(tip.x, tip.y)
+        }
+        ctx.stroke()
+      }
+      ctx.beginPath()
+      ctx.arc(s.x, s.y, 11, 0, Math.PI * 2)
+      ctx.fillStyle = '#ffda50'
+      ctx.fill()
+      ctx.strokeStyle = '#7f1d1d'
+      ctx.lineWidth = 3
+      ctx.stroke()
+      ctx.restore()
+    }
+
     // Diagonal segments
     for (const s of course.segments) {
       ctx.save()
-      ctx.strokeStyle = '#8b5a2b'
+      ctx.strokeStyle = theme.wall
       ctx.lineWidth = 10
       ctx.lineCap = 'round'
       ctx.beginPath()
       ctx.moveTo(s.x1, s.y1)
       ctx.lineTo(s.x2, s.y2)
       ctx.stroke()
-      ctx.strokeStyle = '#b9824f'
+      ctx.strokeStyle = theme.wallLight
       ctx.lineWidth = 4
       ctx.stroke()
       ctx.restore()
@@ -404,7 +537,7 @@ export default function Course({
       <canvas
         ref={canvasRef}
         className={`golf-canvas ${canAim ? 'is-aiming' : ''}`}
-        aria-label={`Sân golf hố ${course.id}: ${course.name}`}
+        aria-label={`Sân golf: ${course.name}`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

@@ -541,7 +541,7 @@ function PrismCover(){
 }
 export const catalog = [
   {id:'fruit',group:'hanh-dong',path:'chem-hoa-qua',name:'Chém hoa quả',detail:'1 người · Vuốt chém · 3 chế độ',Cover:FruitCover},
-  {id:'golf',group:'hanh-dong',path:'golf-mini',name:'Golf mini',detail:'1–4 người · 9 hố · Đấu máy & Cùng máy',Cover:GolfCover},
+  {id:'golf',group:'hanh-dong',path:'golf-mini',name:'Golf mini',detail:'1–4 người · 6 sân, 54 hố · Đấu máy & Cùng máy',Cover:GolfCover},
   {id:'paint',group:'chu',path:'ve-hinh-doan-chu',name:'Vẽ hình đoán chữ',detail:'2–12 người · Chung máy & Online',Cover:PaintCover},
   {id:'bida',group:'hanh-dong',path:'bida-8-bong',name:'Bida 8 bóng',detail:'1–2 người · Luật WPA chuẩn · Đấu máy & Cùng máy',Cover:BidaCover},
   {id:'spy',group:'chu',path:'ai-la-gian-diep',name:'Ai là gián điệp',detail:'3–15 người · Chuyền máy & Online',Cover:SpyCover},

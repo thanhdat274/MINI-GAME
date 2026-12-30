@@ -1,5 +1,9 @@
 // Pure game logic and physics for Golf mini (no React / DOM dependencies).
 
+import { COURSES, MAPS } from './courses.mjs'
+
+export { COURSES, MAPS }
+
 export const COURSE_W = 800
 export const COURSE_H = 480
 export const BORDER = 24
@@ -9,6 +13,10 @@ export const MAX_POWER = 15
 export const MAX_STROKES = 10
 export const MAX_CAPTURE_SPEED = 4.6
 export const STOP_SPEED = 0.08
+export const WELL_CORE = 16
+export const SPINNER_HALF = 7
+const MAX_SPEED = MAX_POWER * 1.15
+const MAX_ROLL = 900 // khung hình, để bóng không lăn mãi
 
 export const PLAYER_COLORS = ['#ffffff', '#ffda50', '#ff6b8b', '#5ce1e6']
 
@@ -16,236 +24,20 @@ const FRICTION_GRASS = 0.985
 const FRICTION_SAND = 0.92
 const FRICTION_ICE = 0.996
 
-export const COURSES = [
-  {
-    id: 1,
-    name: 'Khởi động',
-    par: 2,
-    tee: { x: 110, y: 240 },
-    hole: { x: 690, y: 240 },
-    walls: [
-      { x: 380, y: 120, w: 30, h: 75 },
-      { x: 380, y: 285, w: 30, h: 75 }
-    ],
-    segments: [],
-    sand: [],
-    water: [],
-    ice: [],
-    slopes: [],
-    bumpers: [],
-    movers: [],
-    portals: [],
-    waypoints: [{ x: 395, y: 240 }]
-  },
-  {
-    id: 2,
-    name: 'Khúc cua chữ L',
-    par: 3,
-    tee: { x: 110, y: 380 },
-    hole: { x: 685, y: 110 },
-    walls: [
-      { x: 250, y: 190, w: 34, h: 266 },
-      { x: 250, y: 190, w: 280, h: 34 }
-    ],
-    segments: [
-      { x1: 24, y1: 110, x2: 110, y2: 24 }
-    ],
-    sand: [
-      { x: 540, y: 260, w: 150, h: 110 }
-    ],
-    water: [],
-    ice: [],
-    slopes: [],
-    bumpers: [],
-    movers: [],
-    portals: [],
-    waypoints: [{ x: 135, y: 115 }, { x: 580, y: 115 }]
-  },
-  {
-    id: 3,
-    name: 'Đồi gió',
-    par: 3,
-    tee: { x: 100, y: 240 },
-    hole: { x: 690, y: 130 },
-    walls: [
-      { x: 430, y: 24, w: 28, h: 210 }
-    ],
-    segments: [],
-    sand: [
-      { x: 520, y: 290, w: 130, h: 90 }
-    ],
-    water: [],
-    ice: [],
-    slopes: [
-      { x: 200, y: 80, w: 190, h: 320, ax: 0.04, ay: 0.06 },
-      { x: 460, y: 80, w: 120, h: 200, ax: 0.05, ay: -0.05 }
-    ],
-    bumpers: [],
-    movers: [],
-    portals: [],
-    waypoints: [{ x: 445, y: 315 }, { x: 600, y: 180 }]
-  },
-  {
-    id: 4,
-    name: 'Hồ nước',
-    par: 3,
-    tee: { x: 100, y: 240 },
-    hole: { x: 700, y: 240 },
-    walls: [
-      { x: 295, y: 165, w: 210, h: 18 },
-      { x: 295, y: 297, w: 210, h: 18 }
-    ],
-    segments: [],
-    sand: [],
-    water: [
-      { x: 300, y: 24, w: 200, h: 141 },
-      { x: 300, y: 315, w: 200, h: 141 }
-    ],
-    ice: [],
-    slopes: [],
-    bumpers: [],
-    movers: [],
-    portals: [],
-    waypoints: [{ x: 400, y: 240 }]
-  },
-  {
-    id: 5,
-    name: 'Cối xay gió',
-    par: 3,
-    tee: { x: 110, y: 240 },
-    hole: { x: 690, y: 240 },
-    walls: [
-      { x: 388, y: 24, w: 24, h: 110 },
-      { x: 388, y: 346, w: 24, h: 110 }
-    ],
-    segments: [],
-    sand: [
-      { x: 520, y: 90, w: 110, h: 80 },
-      { x: 520, y: 310, w: 110, h: 80 }
-    ],
-    water: [],
-    ice: [],
-    slopes: [],
-    bumpers: [],
-    movers: [
-      { x: 386, y: 185, w: 28, h: 110, dx: 0, dy: 85, speed: 1.8 }
-    ],
-    portals: [],
-    waypoints: [{ x: 400, y: 240 }]
-  },
-  {
-    id: 6,
-    name: 'Đấu trường nảy',
-    par: 4,
-    tee: { x: 95, y: 240 },
-    hole: { x: 705, y: 240 },
-    walls: [],
-    segments: [
-      { x1: 24, y1: 120, x2: 120, y2: 24 },
-      { x1: 24, y1: 360, x2: 120, y2: 456 },
-      { x1: 680, y1: 24, x2: 776, y2: 120 },
-      { x1: 680, y1: 456, x2: 776, y2: 360 }
-    ],
-    sand: [
-      { x: 350, y: 195, w: 100, h: 90 }
-    ],
-    water: [],
-    ice: [],
-    slopes: [],
-    bumpers: [
-      { x: 265, y: 150, r: 24, bounce: 1.35 },
-      { x: 265, y: 330, r: 24, bounce: 1.35 },
-      { x: 525, y: 240, r: 28, bounce: 1.4 }
-    ],
-    movers: [],
-    portals: [],
-    waypoints: [{ x: 400, y: 110 }, { x: 600, y: 160 }]
-  },
-  {
-    id: 7,
-    name: 'Cổng dịch chuyển',
-    par: 3,
-    tee: { x: 110, y: 365 },
-    hole: { x: 680, y: 115 },
-    walls: [
-      { x: 386, y: 24, w: 28, h: 432 }
-    ],
-    segments: [],
-    sand: [
-      { x: 540, y: 220, w: 130, h: 95 }
-    ],
-    water: [],
-    ice: [],
-    slopes: [],
-    bumpers: [
-      { x: 230, y: 210, r: 22, bounce: 1.2 }
-    ],
-    movers: [],
-    portals: [
-      { ax: 285, ay: 120, bx: 500, by: 365, r: 24 }
-    ],
-    waypoints: [{ x: 285, y: 120 }]
-  },
-  {
-    id: 8,
-    name: 'Sân băng',
-    par: 4,
-    tee: { x: 95, y: 110 },
-    hole: { x: 695, y: 370 },
-    walls: [
-      { x: 280, y: 24, w: 26, h: 250 },
-      { x: 494, y: 206, w: 26, h: 250 }
-    ],
-    segments: [],
-    sand: [],
-    water: [
-      { x: 560, y: 60, w: 150, h: 120 }
-    ],
-    ice: [
-      { x: 140, y: 180, w: 320, h: 210 }
-    ],
-    slopes: [
-      { x: 320, y: 80, w: 160, h: 120, ax: 0.04, ay: 0.05 }
-    ],
-    bumpers: [],
-    movers: [],
-    portals: [],
-    waypoints: [{ x: 210, y: 340 }, { x: 400, y: 340 }, { x: 400, y: 130 }, { x: 580, y: 280 }]
-  },
-  {
-    id: 9,
-    name: 'Chung kết',
-    par: 4,
-    tee: { x: 90, y: 240 },
-    hole: { x: 710, y: 240 },
-    walls: [
-      { x: 250, y: 150, w: 24, h: 180 },
-      { x: 525, y: 24, w: 24, h: 120 },
-      { x: 525, y: 336, w: 24, h: 120 }
-    ],
-    segments: [],
-    sand: [
-      { x: 350, y: 60, w: 120, h: 80 },
-      { x: 350, y: 340, w: 120, h: 80 }
-    ],
-    water: [],
-    ice: [],
-    slopes: [
-      { x: 575, y: 155, w: 90, h: 170, ax: 0.03, ay: 0 }
-    ],
-    bumpers: [
-      { x: 390, y: 240, r: 26, bounce: 1.35 }
-    ],
-    movers: [
-      { x: 523, y: 190, w: 28, h: 100, dx: 0, dy: 70, speed: 2.1 }
-    ],
-    portals: [],
-    waypoints: [{ x: 260, y: 95 }, { x: 460, y: 165 }]
+// Danh sách hố của một vòng. Sân 'mix' lấy ngẫu nhiên từ mọi sân.
+export function pickHoles(map, count, random = Math.random) {
+  const found = MAPS.find(m => m.id === map)
+  if (found) return found.holes.slice(0, count)
+  const pool = [...COURSES]
+  for (let i = 0; i < count; i++) {
+    const j = i + Math.floor(random() * (pool.length - i))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
   }
-]
+  return pool.slice(0, count)
+}
 
-export function getCourse(index) {
-  return COURSES[((index % COURSES.length) + COURSES.length) % COURSES.length]
+export function currentCourse(state) {
+  return state.holes[state.holeIndex]
 }
 
 export function getMoverRect(mover, time) {
@@ -286,12 +78,15 @@ function makeBall(course, extra = {}) {
     strokes: 0,
     inHole: false,
     portalCooldown: 0,
+    roll: 0,
+    rest: 0,
     ...extra
   }
 }
 
 export function newMatch({
   mode = 'bot',
+  map = 'meadow',
   level = 'medium',
   holesCount = 9,
   playerCount = 2,
@@ -316,11 +111,15 @@ export function newMatch({
     }
   }
 
-  const course = getCourse(0)
+  const count = holesCount === 3 ? 3 : 9
+  const holes = pickHoles(map, count)
+  const course = holes[0]
   return {
     mode,
+    map,
+    holes,
     level,
-    holesCount: holesCount === 3 ? 3 : 9,
+    holesCount: count,
     holeIndex: 0,
     turn: 0,
     players,
@@ -331,7 +130,8 @@ export function newMatch({
   }
 }
 
-function inRect(px, py, r) {
+export function inZone(px, py, r) {
+  if (r.r) return Math.hypot(px - r.x, py - r.y) <= r.r
   return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h
 }
 
@@ -424,10 +224,88 @@ function collideBumper(ball, b) {
   return true
 }
 
+function outlineEdges(course) {
+  if (!course.outline) return []
+  return course.outline.map(([x1, y1], i) => {
+    const [x2, y2] = course.outline[(i + 1) % course.outline.length]
+    return { x1, y1, x2, y2 }
+  })
+}
+
+const edgeCache = new WeakMap()
+function edgesOf(course) {
+  let edges = edgeCache.get(course)
+  if (!edges) edgeCache.set(course, edges = outlineEdges(course))
+  return edges
+}
+
+export function insideOutline(course, x, y) {
+  if (!course.outline) return x > BORDER && x < COURSE_W - BORDER && y > BORDER && y < COURSE_H - BORDER
+  let inside = false
+  for (const e of edgesOf(course)) {
+    if ((e.y1 > y) !== (e.y2 > y) && x < ((e.x2 - e.x1) * (y - e.y1)) / (e.y2 - e.y1) + e.x1) inside = !inside
+  }
+  return inside
+}
+
+export function spinnerArms(s, time) {
+  return Array.from({ length: s.arms }, (_, i) => {
+    const a = time * s.speed + (i * Math.PI * 2) / s.arms
+    return { x: s.x + Math.cos(a) * s.len, y: s.y + Math.sin(a) * s.len }
+  })
+}
+
+function limitSpeed(ball) {
+  const speed = Math.hypot(ball.vx, ball.vy)
+  if (speed <= MAX_SPEED) return
+  ball.vx *= MAX_SPEED / speed
+  ball.vy *= MAX_SPEED / speed
+}
+
+function collideSpinner(ball, s, time) {
+  if (Math.hypot(ball.x - s.x, ball.y - s.y) > s.len + SPINNER_HALF + BALL_R) return false
+  let hit = false
+  for (const tip of spinnerArms(s, time)) {
+    const ax = tip.x - s.x
+    const ay = tip.y - s.y
+    const t = Math.max(0, Math.min(1, ((ball.x - s.x) * ax + (ball.y - s.y) * ay) / (s.len * s.len)))
+    const dx = ball.x - s.x - ax * t
+    const dy = ball.y - s.y - ay * t
+    const dist = Math.hypot(dx, dy)
+    const reach = BALL_R + SPINNER_HALF
+    if (dist >= reach || dist === 0) continue
+    const nx = dx / dist
+    const ny = dy / dist
+    ball.x += nx * (reach - dist)
+    ball.y += ny * (reach - dist)
+    // Vận tốc của cánh tại điểm chạm, tính theo khung hình
+    const wx = (-ay * t * s.speed) / 60
+    const wy = (ax * t * s.speed) / 60
+    const dot = (ball.vx - wx) * nx + (ball.vy - wy) * ny
+    if (dot < 0) {
+      ball.vx -= 1.75 * dot * nx
+      ball.vy -= 1.75 * dot * ny
+      limitSpeed(ball)
+    }
+    hit = true
+  }
+  return hit
+}
+
+function backToLast(ball, penalty) {
+  ball.x = ball.lastX
+  ball.y = ball.lastY
+  ball.vx = 0
+  ball.vy = 0
+  ball.strokes += penalty
+}
+
 export function stepPhysics(ball, course, time = 0, dt = 1) {
   const events = []
   if (ball.inHole) return { events }
 
+  const startX = ball.x
+  const startY = ball.y
   const steps = 4
   const h = dt / steps
   if (ball.portalCooldown > 0) ball.portalCooldown = Math.max(0, ball.portalCooldown - dt)
@@ -468,6 +346,15 @@ export function stepPhysics(ball, course, time = 0, dt = 1) {
       if (collideRect(ball, rect)) hitWall = true
     }
 
+    for (const s of course.spinners) {
+      if (collideSpinner(ball, s, time + h * i * 0.016)) hitWall = true
+    }
+
+    // Course outline
+    for (const seg of edgesOf(course)) {
+      if (collideSegment(ball, seg)) hitWall = true
+    }
+
     // Angled segments
     for (const seg of course.segments) {
       if (collideSegment(ball, seg)) hitWall = true
@@ -503,15 +390,26 @@ export function stepPhysics(ball, course, time = 0, dt = 1) {
 
     // Water hazard
     for (const water of course.water) {
-      if (inRect(ball.x, ball.y, water)) {
-        ball.x = ball.lastX
-        ball.y = ball.lastY
-        ball.vx = 0
-        ball.vy = 0
-        ball.strokes += 1
+      if (inZone(ball.x, ball.y, water)) {
+        backToLast(ball, 1)
         events.push('water')
         return { events }
       }
+    }
+
+    // Hố đen nuốt bóng
+    for (const w of course.wells) {
+      if (w.pull > 0 && Math.hypot(ball.x - w.x, ball.y - w.y) < WELL_CORE) {
+        backToLast(ball, 1)
+        events.push('void')
+        return { events }
+      }
+    }
+
+    // Bị vật cản ép ra ngoài sân: đặt lại chỗ cũ, không phạt
+    if (!insideOutline(course, ball.x, ball.y)) {
+      backToLast(ball, 0)
+      return { events }
     }
 
     // Hole capture
@@ -535,22 +433,48 @@ export function stepPhysics(ball, course, time = 0, dt = 1) {
 
   // Slope acceleration
   for (const s of course.slopes) {
-    if (inRect(ball.x, ball.y, s)) {
+    if (inZone(ball.x, ball.y, s)) {
       ball.vx += s.ax * dt
       ball.vy += s.ay * dt
     }
   }
 
+  let onBoost = false
+  for (const s of course.boosts) {
+    if (inZone(ball.x, ball.y, s)) {
+      ball.vx += s.ax * dt
+      ball.vy += s.ay * dt
+      onBoost = true
+    }
+  }
+  if (onBoost && !ball.boosted) events.push('boost')
+  ball.boosted = onBoost
+  for (const w of course.wells) {
+    const dx = w.x - ball.x
+    const dy = w.y - ball.y
+    const d = Math.hypot(dx, dy)
+    if (d < w.r && d > 0) {
+      const force = w.pull * (1 - d / w.r) * dt
+      ball.vx += (dx / d) * force
+      ball.vy += (dy / d) * force
+    }
+  }
+  limitSpeed(ball)
+
   // Surface friction
   let friction = FRICTION_GRASS
-  if (course.sand.some(r => inRect(ball.x, ball.y, r))) friction = FRICTION_SAND
-  else if (course.ice.some(r => inRect(ball.x, ball.y, r))) friction = FRICTION_ICE
+  if (course.sand.some(r => inZone(ball.x, ball.y, r))) friction = FRICTION_SAND
+  else if (course.ice.some(r => inZone(ball.x, ball.y, r))) friction = FRICTION_ICE
 
   const f = Math.pow(friction, dt)
   ball.vx *= f
   ball.vy *= f
 
-  if (Math.hypot(ball.vx, ball.vy) < STOP_SPEED) {
+  // Kẹt một chỗ (bị đẩy vào tường) hoặc lăn quá lâu thì dừng
+  ball.roll = (ball.roll || 0) + dt
+  ball.rest = Math.hypot(ball.x - startX, ball.y - startY) < 0.12 * dt ? (ball.rest || 0) + dt : 0
+
+  if (Math.hypot(ball.vx, ball.vy) < STOP_SPEED || ball.rest > 30 || ball.roll > MAX_ROLL) {
     ball.vx = 0
     ball.vy = 0
   }
@@ -608,7 +532,7 @@ export function nextHole(state) {
   if (nextIndex >= state.holesCount) {
     return { ...state, status: 'match-done' }
   }
-  const course = getCourse(nextIndex)
+  const course = state.holes[nextIndex]
   return {
     ...state,
     holeIndex: nextIndex,
@@ -619,32 +543,147 @@ export function nextHole(state) {
   }
 }
 
-export function chooseBotShot(ball, course, level = 'medium') {
-  // Choose target: closest waypoint not yet passed, else hole
-  let target = course.hole
-  if (course.waypoints && course.waypoints.length > 0) {
-    for (const wp of course.waypoints) {
-      const distBallToWp = Math.hypot(wp.x - ball.x, wp.y - ball.y)
-      const distBallToHole = Math.hypot(course.hole.x - ball.x, course.hole.y - ball.y)
-      const distWpToHole = Math.hypot(course.hole.x - wp.x, course.hole.y - wp.y)
-      if (distBallToWp > 35 && distWpToHole < distBallToHole - 30) {
-        target = wp
-        break
-      }
+// ---- Máy tìm đường ----
+// Lưới khoảng cách tới lỗ, đi vòng qua tường và nước, có tính cổng dịch chuyển.
+const CELL = 10
+const COLS = COURSE_W / CELL
+const ROWS = COURSE_H / CELL
+const fieldCache = new WeakMap()
+
+function blocked(course, x, y) {
+  const gap = BALL_R + 1
+  if (x < BORDER + gap || x > COURSE_W - BORDER - gap || y < BORDER + gap || y > COURSE_H - BORDER - gap) return true
+  if (!insideOutline(course, x, y)) return true
+  const nearLine = s => {
+    const vx = s.x2 - s.x1
+    const vy = s.y2 - s.y1
+    const t = Math.max(0, Math.min(1, ((x - s.x1) * vx + (y - s.y1) * vy) / (vx * vx + vy * vy)))
+    return Math.hypot(x - s.x1 - vx * t, y - s.y1 - vy * t) < gap
+  }
+  const nearZone = (r, d) => r.r
+    ? Math.hypot(x - r.x, y - r.y) < r.r + d
+    : Math.hypot(Math.max(r.x - x, 0, x - r.x - r.w), Math.max(r.y - y, 0, y - r.y - r.h)) < d
+  return edgesOf(course).some(nearLine) || course.segments.some(nearLine) ||
+    course.walls.some(r => nearZone(r, gap)) || course.bumpers.some(b => nearZone(b, gap)) ||
+    course.water.some(r => nearZone(r, 4)) ||
+    course.wells.some(w => w.pull > 0 && Math.hypot(x - w.x, y - w.y) < WELL_CORE + 25)
+}
+
+function fieldOf(course) {
+  const saved = fieldCache.get(course)
+  if (saved) return saved
+  const free = new Uint8Array(COLS * ROWS)
+  const dist = new Float64Array(COLS * ROWS).fill(Infinity)
+  for (let i = 0; i < free.length; i++) {
+    free[i] = blocked(course, (i % COLS) * CELL + CELL / 2, Math.floor(i / COLS) * CELL + CELL / 2) ? 0 : 1
+  }
+  const near = (x, y, r) => [...free.keys()].filter(i =>
+    free[i] && Math.hypot((i % COLS) * CELL + CELL / 2 - x, Math.floor(i / COLS) * CELL + CELL / 2 - y) < r)
+  const links = new Map()
+  for (const p of course.portals) {
+    for (const [ex, ey, sx, sy] of [[p.bx, p.by, p.ax, p.ay], [p.ax, p.ay, p.bx, p.by]]) {
+      const from = near(sx, sy, p.r)
+      for (const exit of near(ex, ey, CELL)) links.set(exit, [...(links.get(exit) || []), ...from])
     }
   }
+  let front = near(course.hole.x, course.hole.y, HOLE_R)
+  for (const i of front) dist[i] = 0
+  while (front.length) {
+    const next = new Set()
+    const relax = (i, d) => { if (free[i] && d < dist[i] - 1e-9) { dist[i] = d; next.add(i) } }
+    for (const i of front) {
+      const cx = i % COLS
+      const cy = Math.floor(i / COLS)
+      for (let oy = -1; oy <= 1; oy++) {
+        for (let ox = -1; ox <= 1; ox++) {
+          if ((!ox && !oy) || cx + ox < 0 || cx + ox >= COLS || cy + oy < 0 || cy + oy >= ROWS) continue
+          relax(i + oy * COLS + ox, dist[i] + CELL * (ox && oy ? Math.SQRT2 : 1))
+        }
+      }
+      for (const from of links.get(i) || []) relax(from, dist[i] + CELL)
+    }
+    front = [...next]
+  }
+  const field = { free, dist }
+  fieldCache.set(course, field)
+  return field
+}
 
-  const dx = target.x - ball.x
-  const dy = target.y - ball.y
-  const dist = Math.hypot(dx, dy)
-  const baseAngle = Math.atan2(dy, dx)
+// Quãng đường còn lại tới lỗ. Điểm sát tường lấy ô trống gần nhất.
+export function distanceToHole(course, x, y) {
+  const { dist } = fieldOf(course)
+  const cx = Math.floor(x / CELL)
+  const cy = Math.floor(y / CELL)
+  let best = Infinity
+  for (let oy = -2; oy <= 2; oy++) {
+    for (let ox = -2; ox <= 2; ox++) {
+      const px = cx + ox
+      const py = cy + oy
+      if (px < 0 || px >= COLS || py < 0 || py >= ROWS) continue
+      const d = dist[py * COLS + px] + Math.hypot(px * CELL + CELL / 2 - x, py * CELL + CELL / 2 - y)
+      if (d < best) best = d
+    }
+  }
+  return best
+}
 
-  // Estimate initial speed to travel `dist` under grass friction (v * 0.985^t -> dist ≈ v / (1 - 0.985))
-  const estimated = Math.max(2.6, Math.min(MAX_POWER, dist * 0.0175 + 1.2))
-  const spread = level === 'easy' ? 0.22 : level === 'hard' ? 0.04 : 0.1
-  const pSpread = level === 'easy' ? 2.2 : level === 'hard' ? 0.45 : 1.0
+// Điểm có lợi nhất nhìn thẳng tới được từ bóng.
+function aimPoint(ball, course) {
+  const { free, dist } = fieldOf(course)
+  let best = course.hole
+  let bestCost = Infinity
+  for (let a = 0; a < 72; a++) {
+    const cos = Math.cos((a * Math.PI) / 36)
+    const sin = Math.sin((a * Math.PI) / 36)
+    for (let d = 20; d < 800; d += CELL) {
+      const x = ball.x + cos * d
+      const y = ball.y + sin * d
+      const i = Math.floor(y / CELL) * COLS + Math.floor(x / CELL)
+      if (x < 0 || x >= COURSE_W || y < 0 || y >= COURSE_H || !free[i]) {
+        if (d < 40) continue
+        break
+      }
+      if (dist[i] < bestCost) { bestCost = dist[i]; best = { x, y } }
+    }
+  }
+  return bestCost < HOLE_R ? course.hole : best
+}
 
-  const angle = baseAngle + (Math.random() * 2 - 1) * spread
-  const power = Math.max(2.0, Math.min(MAX_POWER, estimated + (Math.random() * 2 - 1) * pSpread))
-  return { angle, power }
+// Thử trước một cú đánh, trả về điểm số: càng thấp càng tốt.
+function tryShot(ball, course, time, angle, power) {
+  const b = {
+    ...ball, lastX: ball.x, lastY: ball.y, strokes: 0, inHole: false, portalCooldown: 0, roll: 0, rest: 0,
+    vx: Math.cos(angle) * power, vy: Math.sin(angle) * power
+  }
+  for (let f = 0; f < 700 && isBallMoving(b); f++) stepPhysics(b, course, time + f / 60, 1)
+  if (b.inHole) return -500 + power
+  return Math.min(5000, distanceToHole(course, b.x, b.y)) + b.strokes * 250
+}
+
+const BOT = {
+  easy: { tries: 6, angle: 0.11, power: 1.3 },
+  medium: { tries: 14, angle: 0.045, power: 0.5 },
+  hard: { tries: 36, angle: 0.012, power: 0.15 }
+}
+
+export function chooseBotShot(ball, course, level = 'medium', time = 0, random = Math.random) {
+  const skill = BOT[level] || BOT.medium
+  const spread = () => random() * 2 - 1
+  const target = aimPoint(ball, course)
+  const base = Math.atan2(target.y - ball.y, target.x - ball.x)
+  // Lăn được quãng d cần lực khoảng d * (1 - 0.985)
+  const needed = Math.hypot(target.x - ball.x, target.y - ball.y) * 0.0155 + 0.9
+  let best = null
+  for (let i = 0; i < skill.tries; i++) {
+    const wild = i > 3 && i % 3 === 0
+    const angle = wild ? random() * Math.PI * 2 : base + (i ? spread() * 0.25 : 0)
+    const power = wild ? 3 + random() * (MAX_POWER - 3) : needed * (i ? 0.8 + random() * 0.7 : 1)
+    const shot = { angle, power: Math.max(1.2, Math.min(MAX_POWER, power)) }
+    shot.cost = tryShot(ball, course, time, shot.angle, shot.power)
+    if (!best || shot.cost < best.cost) best = shot
+  }
+  return {
+    angle: best.angle + spread() * skill.angle,
+    power: Math.max(1.2, Math.min(MAX_POWER, best.power + spread() * skill.power))
+  }
 }

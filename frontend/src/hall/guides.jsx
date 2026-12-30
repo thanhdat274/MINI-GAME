@@ -101,18 +101,20 @@ export const guides = [
     id: 'golf-mini',
     name: 'Golf mini',
     cover: 'golf',
-    people: '1–4 người · 9 hố · Đấu máy & Cùng máy',
-    goal: 'Đưa bóng vào lỗ với ít gậy nhất qua 3 hoặc 9 hố đầy chướng ngại vật.',
+    people: '1–4 người · 6 sân, 54 hố · Đấu máy & Cùng máy',
+    goal: 'Chọn một trong 6 sân rồi đưa bóng vào lỗ với ít gậy nhất qua 3 hoặc 9 hố đầy chướng ngại vật.',
     steps: [
       'Kéo ngược trên sân để ngắm hướng và chỉnh lực đánh (vòng lực đổi màu xanh, vàng, đỏ).',
       'Thả tay để đánh bóng. Tận dụng tường gỗ và cột đàn hồi để đánh bật qua chướng ngại vật.',
-      'Tránh bẫy cát (làm bóng chậm lại), hồ nước (bị phạt +1 gậy và quay lại chỗ cũ).',
-      'Một số hố có dốc gió, mặt băng trơn, thanh cản di chuyển và cổng dịch chuyển.',
+      'Tránh bẫy cát (làm bóng chậm lại), hồ nước, dung nham và hố đen (bị phạt +1 gậy và quay lại chỗ cũ).',
+      'Một số hố có dốc gió, mặt băng trơn, thanh cản di chuyển, cánh quay và cổng dịch chuyển.',
+      'Ô mũi tên vàng tăng tốc bóng. Vùng tím hoặc xoáy nước hút bóng vào tâm, vùng hồng đẩy bóng ra.',
+      'Sân Ngẫu nhiên trộn hố từ cả 6 sân, mỗi vòng một khác và không tính kỷ lục.',
       'Kết thúc vòng golf, người có tổng số gậy thấp nhất sẽ chiến thắng.'
     ],
     tips: [
       'Đánh nhẹ tay khi gần lỗ — bóng lăn quá nhanh sẽ trượt qua miệng lỗ.',
-      'Hố có cổng dịch chuyển: nhắm vào cổng tím để bóng xuất hiện ở cổng cam bên kia tường.'
+      'Hố có cổng dịch chuyển: nhắm vào cổng tím để bóng xuất hiện ở cổng cam bên kia tường. Có hai cặp cổng thì xem số trên cổng.'
     ],
     play: [['golf-mini', 'Mở Golf mini']]
   },

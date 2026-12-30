@@ -37,6 +37,7 @@ export function playGolfSound(name, muted = false) {
   if (name === 'putt') tone(240, 0.08, 'triangle', 0.16, 110)
   else if (name === 'wall') tone(170, 0.06, 'sine', 0.11, 80)
   else if (name === 'bumper') tone(420, 0.11, 'triangle', 0.15, 760)
+  else if (name === 'boost') tone(260, 0.22, 'sine', 0.12, 720)
   else if (name === 'portal') {
     tone(520, 0.12, 'sine', 0.13, 980)
     setTimeout(() => tone(780, 0.14, 'sine', 0.1, 440), 70)
