@@ -1,4 +1,5 @@
 const { randomUUID } = require('node:crypto')
+const pass = require('./core/pass')
 
 module.exports = function createHandler(db) {
   require('./core/nick')(db)
@@ -47,6 +48,13 @@ module.exports = function createHandler(db) {
       res.end(JSON.stringify(data))
     }
     try {
+      const card = req.headers['x-pass']
+      if (card) {
+        const owner = pass.open(card)
+        // Từ chối trước khi làm gì để trình duyệt xin thẻ mới rồi gửi lại an toàn.
+        if (!owner) { res.setHeader('X-Pass', 'stale'); return send({ error: 'Phiên đã hết hạn. Hãy tải lại trang.' }, 401) }
+        req.headers.cookie = 'cvGuest=' + owner // Các trò tự đọc cookie vẫn nhận đúng người.
+      }
       let guest = req.headers.cookie?.match(/(?:^|; *)cvGuest=([a-f0-9-]{36})(?:;|$)/)?.[1]
       const remember = () => res.setHeader('Set-Cookie','cvGuest='+guest+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
       if (!guest && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(wolves|fishing|tower|kitchen|race|zombie|football|orchard|ocean|blocks|bida|spy|mandarin|typhu|marbles|archery|bowling|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|snake|rebus|bomb|prism|tug|chicken|xiangqi)\//.test(req.url))) {
@@ -57,6 +65,7 @@ module.exports = function createHandler(db) {
       const { nick, avatar } = actor && profileOf.get(actor) || {}
       if (req.url === '/me') {
         remember() // Mỗi lần mở trang lại gia hạn thêm một năm.
+        res.setHeader('X-Pass', pass.issue(guest))
         return send({ ...nick && { nick }, ...avatar && { avatar } })
       }
       if (req.method === 'GET' && req.url.startsWith('/hall/')) return hall(req.url.slice(6),member,send,guest)
