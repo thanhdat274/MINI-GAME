@@ -73,6 +73,8 @@ const readers = {
     host: r.names[0], count: r.ids.length, capacity: 2, playing: !!r.game, locked: !r.public, people: r.ids.map(id => ({ id })) } },
   pirates: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
     host: r.names[r.host??0], count: r.ids.length, capacity: r.size, mode:r.mode, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  pets: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: r.size, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   badminton: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
     host: r.names[r.host??0], count: r.ids.length, capacity: r.size, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   timber: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
@@ -175,7 +177,7 @@ module.exports = function lounge(db, clock = Date.now) {
   return (action, body, member, send, guest) => {
     const me = who(body, member, guest), now = clock()
     if (me.error) return send({ error: me.error }, me.status)
-    if (action === 'match' && Object.hasOwn(readers,body.game)) return send(rooms(me.id,now,{game:body.game,mode:body.mode,strict:body.strict===true,size:(body.game==='badminton'&&[2,4].includes(body.size))?body.size:null}))
+    if (action === 'match' && Object.hasOwn(readers,body.game)) return send(rooms(me.id,now,{game:body.game,mode:body.mode,strict:body.strict===true,size:(body.game==='badminton'&&[2,4].includes(body.size)||body.game==='pets'&&[2,10].includes(body.size))?body.size:null}))
     if (action === 'rooms') return send(rooms(me.id, now))
     if (action === 'suggest') return send({ people: suggest(me.id, now) })
     if (action === 'search') {

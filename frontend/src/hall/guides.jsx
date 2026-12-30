@@ -823,6 +823,15 @@ export const guides = [
     play:[['hai-tac-san-kho-bau','Chơi ngay']]
   },
   {
+    id:'thu-phuc-thu-cung', name:'Thu phục thú cưng', cover:'pets', people:'1–10 người',
+    goal:'Kết bạn với 12 loài thú, luyện cấp và chinh phục bốn thủ lĩnh.',
+    steps:['Chọn bạn đồng hành, khám phá và làm yếu thú hoang trước khi dùng ấn.','Đánh thường hoặc thủ để nạp năng lượng. Kỹ năng và hồi máu tốn 2 năng lượng.','Thắng thủ lĩnh để mở vùng mới. Trong trại, đổi thú và tiến hóa ở cấp 4 và 9.'],
+    figure:<strong>🌱　🔥　💧　⚡</strong>,caption:'Lá thắng Điện, Điện thắng Nước, Nước thắng Lửa, Lửa thắng Lá.',
+    tips:['Thú về trại sẽ hồi đầy máu. Tiến trình phiêu lưu lưu trên trình duyệt.','Online chọn thú ở phòng chờ. Sau 20 giây máy tự đánh thường nếu chưa chọn.'],
+    score:'Đấu tay đôi tối đa 20 lượt, ai còn nhiều máu hơn sẽ thắng. Khi săn thủ lĩnh, cả đội cùng thắng nếu hạ được thủ lĩnh.',
+    play:[['thu-phuc-thu-cung','Chơi ngay']]
+  },
+  {
     id:'cau-long-sieu-cap', name:'Cầu lông siêu cấp', cover:'badminton', people:'1–4 người',
     goal:'Đưa cầu chạm sân đối phương. Chọn phông cao, bỏ nhỏ hoặc đập cầu khi cầu sang sân mình.',
     steps:['Chọn đánh đơn hoặc đôi. Trong trận đôi người đứng trước đỡ cầu gần lưới, người phía sau đỡ cầu dài.','Nhân vật tự chạy. Khi thanh thời gian vào vùng xanh, bấm phím hoặc chạm nút đánh.','Ba lần trả cầu nạp đầy năng lượng để tung Sấm sét.'],

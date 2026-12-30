@@ -1,4 +1,5 @@
 import PiratesCover from './games/pirates/Cover'
+import PetsCover from './games/pets/Cover'
 import BadmintonCover from './games/badminton/Cover'
 import TimberCover from './games/timber/Cover'
 import FestivalCover from './games/festival/Cover'
@@ -565,6 +566,7 @@ function PrismCover(){
 }
 export const catalog = [
   {id:'pirates',group:'hanh-dong',path:'hai-tac-san-kho-bau',name:'Hải tặc săn kho báu 3D',detail:'1–20 người · 7 chế độ · Online',Cover:PiratesCover},
+  {id:'pets',group:'hanh-dong',path:'thu-phuc-thu-cung',name:'Thu phục thú cưng',detail:'1–10 người · Phiêu lưu & Online',Cover:PetsCover},
   {id:'badminton',group:'hanh-dong',path:'cau-long-sieu-cap',name:'Cầu lông siêu cấp',detail:'1–4 người · Đánh đơn, đôi & Online',Cover:BadmintonCover},
   {id:'timber',group:'hanh-dong',path:'rut-go',name:'Rút gỗ 3D',detail:'1–12 người · 7 chế độ · Online',Cover:TimberCover},
   {id:'festival',group:'hanh-dong',path:'dai-hoi-mini-game',name:'Đại hội mini game',detail:'1–30 người · 8 trò · Đấu máy & Online',Cover:FestivalCover},

@@ -59,6 +59,7 @@ const art = {
     <path d="M12 22c0-7 5-11 12-11s12 4 12 11-5 10-12 10-12-3-12-10z" fill="#fff"/><path d="M12 20q-8-8-9 1 4 5 9 4M36 20q8-8 9 1-4 5-9 4" fill="#fff"/>
     <path d="M20 23h8l-4 6z" fill="#ffb020"/><circle cx="19" cy="19" r="1.800" fill="#201d35" stroke="none"/><circle cx="29" cy="19" r="1.800" fill="#201d35" stroke="none"/><path d="M24 44v-6M14 43v-5M34 43v-5" stroke="#4fe6ff"/></g>],
   pirates: ['#116d94', <g {...line} fill="#ffce72"><path d="M6 30h36l-7 10H13ZM23 28V6L5 27ZM27 10v16h15Z"/></g>],
+  pets: ['#188870', <g {...line} fill="#ffedb1"><circle cx="13" cy="19" r="5"/><circle cx="24" cy="12" r="5"/><circle cx="35" cy="19" r="5"/><path d="M10 35Q24 9 38 35Q40 44 24 39Q8 44 10 35Z"/></g>],
   badminton: ['#037c77', <g {...line}><ellipse cx="27" cy="19" rx="10" ry="14" transform="rotate(35 27 19)" fill="#fff"/><path d="M20 30L10 43M23 11l10 9M19 17l11 10M32 10L20 25" strokeWidth="3"/></g>],
   timber: ['#11796e', <g {...line} fill="#ffcf85"><path d="M8 10h32v8H8zM12 20h24v8H12zM8 30h32v8H8z"/></g>],
   festival: ['#986dfe', <g {...line}><path fill="#ffd04a" d="M12 9h24v8q0 11-12 14-12-3-12-14Z"/><path d="M24 30v8M16 39h16M12 13H6q0 10 8 10M36 13h6q0 10-8 10" fill="none" strokeWidth="3"/></g>],
