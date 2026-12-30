@@ -81,6 +81,8 @@ const readers = {
     host: r.names[r.host??0], count: r.ids.length, capacity: 12, mode:r.mode, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   park: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
     host: r.names[r.host??0], count: r.ids.length, capacity: 4, mode:r.mode, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  escape: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host ?? 0], count: r.ids.length, capacity: 8, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id: 'guest:' + id })) } },
   climb: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
     host: r.names[r.host??0], count: r.ids.length, capacity: r.size, mode:r.mode, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   pirates: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {

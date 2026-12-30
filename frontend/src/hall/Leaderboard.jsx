@@ -31,6 +31,7 @@ const games = {
   claw: { name:'Gắp thú bông 3D', cover:'claw', path:'gap-thu-bong-3d' },
   auction: { name:'Đấu giá kho hàng bí ẩn', cover:'auction', path:'dau-gia-kho-hang-bi-an' },
   park: { name:'Quản lý công viên giải trí', cover:'park', path:'quan-ly-cong-vien-giai-tri' },
+  escape: { name:'Giải mã căn phòng', cover:'escape', path:'giai-ma-can-phong' },
   climb: { name:'Leo núi nối dây 3D', cover:'climb', path:'leo-nui-noi-day' },
   pirates: { name:'Hải tặc săn kho báu 3D', cover:'pirates', path:'hai-tac-san-kho-bau' },
   pets: { name:'Thu phục thú cưng', cover:'pets', path:'thu-phuc-thu-cung' },

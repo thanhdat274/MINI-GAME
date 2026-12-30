@@ -541,6 +541,33 @@ export const guides = [
     play: [['noi-hinh', 'Chơi ngay']]
   },
   {
+    id: 'giai-ma-can-phong', name: 'Giải mã căn phòng', cover: 'escape', people: '1–8 người',
+    goal: 'Lục tìm manh mối, mở hết các khóa rồi thoát ra trước khi hết giờ.',
+    steps: [
+      'Bấm vào đồ vật không có ổ khóa để lục tìm giấy ghi chú và đồ nghề. Tìm được gì cũng tự vào túi đồ.',
+      'Bấm vào đồ vật có 🔒 để xem câu đố. Đọc giấy trong túi rồi nhập đáp án và bấm Mở khóa.',
+      'Trong chỗ đang khóa có manh mối cho khóa khác hoặc mảnh mã của cửa ra.',
+      'Đủ mảnh mã thì bấm vào Cửa ra, nhập các số theo thứ tự hình trên cửa.'
+    ],
+    figure: <strong>🔴 = 7　⭐ = 3　➜　🔐</strong>, caption: 'Mỗi mảnh mã cho biết một hình ứng với số nào.',
+    extras: [{ title: 'Các loại khóa', items: [
+      ['Mã ký hiệu', 'giấy cho biết mỗi hình là số mấy, mức Khó thì phải cộng trừ.'],
+      ['Xếp thứ tự', 'suy luận từ lời dặn để xếp các món từ trái sang phải.'],
+      ['Đường đi', 'nhập mũi tên theo bản đồ, để ý lời dặn đi ngược hoặc cầm ngược.'],
+      ['Đồng hồ', 'tính giờ đúng từ giấy hẹn.'],
+      ['Bóng đèn', 'bấm một bóng thì các bóng sát bên cũng đổi. Bật sáng tất cả.'],
+      ['Cân', 'chọn vài quả cân có tổng đúng bằng số đã cho.'],
+      ['Đếm hình', 'đếm những hình nhỏ dán khắp phòng.'],
+      ['Đồ nghề', 'chọn đúng món trong túi. Từ mức Vừa có thêm món chẳng để làm gì.']
+    ] }, { title: 'Chơi online', items: [
+      ['Chung một phòng', '2 đến 8 người dùng chung túi đồ, gợi ý và đồng hồ. Ai mở được khóa thì cả đội cùng thấy.'],
+      ['Gọi cả đội', 'chỗ được gọi sẽ sáng lên trên màn hình của mọi người.']
+    ] }],
+    tips: ['Lục hết những chỗ không khóa trước khi giải câu đố.', 'Chia nhau mỗi người một khóa để kịp giờ.', 'Gợi ý chỉ chỗ thiếu manh mối trước, rồi mới nói cách làm và đáp án.'],
+    score: 'Thoát được là có 1 sao. Thêm 1 sao nếu xong nhanh (Dễ 4 phút, Vừa 9 phút, Khó 16 phút) và 1 sao nếu không dùng gợi ý. Mỗi lần thử sai cộng 10 giây. Kỷ lục lưu trên thiết bị theo từng phòng và độ khó. Kết quả được cộng vào bảng xếp hạng chung.',
+    play: [['giai-ma-can-phong', 'Chơi ngay']]
+  },
+  {
     id: 'day-thung-vao-kho', name: 'Đẩy thùng vào kho', cover: 'sokoban', people: '1–2 người',
     goal: 'Đẩy hết các thùng vào ô có viền xanh, càng ít bước càng nhiều sao.',
     steps: [

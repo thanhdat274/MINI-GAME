@@ -62,6 +62,7 @@ const art = {
   claw: ['#ee849c', <g {...line} fill="#ffda80"><circle cx="11" cy="13" r="8"/><circle cx="37" cy="13" r="8"/><circle cx="24" cy="26" r="17"/><path d="M16 22h3m10 0h3M21 30h6" strokeWidth="4"/></g>],
   auction: ['#bc603d', <g {...line} fill="#ffda80"><path d="M5 14L24 5 43 14V34L24 44 5 34ZM5 14L24 24 43 14M24 24V44"/></g>],
   park: ['#167e90', <g {...line} strokeWidth="3"><circle cx="24" cy="20" r="16" fill="#ffe088"/><path d="M12 43L24 20 36 43M9 43H39M8 20H40M24 4V20" fill="none"/></g>],
+  escape: ['#ffd98a', <g {...line} fill="#ffda50"><path fill="none" d="M15 21V15a9 9 0 0 1 18 0V21"/><rect x="9" y="21" width="30" height="21" rx="5"/><circle cx="24" cy="29" r="3" fill="#201d35"/><path d="M24 31V36"/></g>],
   climb: ['#82cdec', <g {...line} fill="#477166"><path d="M3 41L22 6 44 41Z"/><path fill="white" d="M13 23L22 6 33 24 23 19 20 25Z"/></g>],
   pirates: ['#116d94', <g {...line} fill="#ffce72"><path d="M6 30h36l-7 10H13ZM23 28V6L5 27ZM27 10v16h15Z"/></g>],
   pets: ['#188870', <g {...line} fill="#ffedb1"><circle cx="13" cy="19" r="5"/><circle cx="24" cy="12" r="5"/><circle cx="35" cy="19" r="5"/><path d="M10 35Q24 9 38 35Q40 44 24 39Q8 44 10 35Z"/></g>],
