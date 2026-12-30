@@ -67,6 +67,7 @@ const art = {
   loto: ['#ff8a5c', <g {...line}><rect x="6" y="19" width="36" height="22" rx="4" fill="#fff6dc"/><path d="M18 19v22M30 19v22M6 30h36" fill="none"/><circle cx="24" cy="13" r="8" fill="#ffd04a"/><path d="M9 24h6v3H9zM33 34h6v3h-6z" fill="#e8404f" stroke="none"/></g>],
   chase: ['#94e4fc', <g {...line}><path fill="white" d="M6 23l8-11h20l8 11v12H6z"/><path fill="#376ac8" d="M7 23h34v8H7z"/><path stroke="#fa4052" strokeWidth="5" d="M20 9h8"/></g>],
   stick: ['#ffb971', <g {...line}><circle cx="22" cy="10" r="5" fill="#232042"/><path d="M9 25l12-7 9 5 9-9M21 18l3 11 12 3 3 9M24 29l-11 11" fill="none" strokeWidth="4"/></g>],
+  moto: ['#ffb765', <g {...line}><circle cx="12" cy="33" r="7" fill="#fff"/><circle cx="37" cy="33" r="7" fill="#fff"/><path d="M6 22l13 1 6 6 6-8 6 12M31 21l-3-7h6" fill="none" strokeWidth="4"/><circle cx="21" cy="9" r="5" fill="#f04b3a"/><path d="M20 15l-4 8" strokeWidth="4"/></g>],
   dash: ['#78d5ff', <g {...line}><circle cx="27" cy="10" r="5" fill="#ffd832"/><path d="M9 24l9-7 10 5 10-4M23 19l-6 11 12 2 4 9M17 30l-5 7H5" fill="none" strokeWidth="4"/></g>],
   color: ['#c9e8ff', <g stroke="#201d35" strokeWidth="2" strokeLinejoin="round"><path d="M9 9h20v20H9z" fill="#fffdf6"/><path d="M9 9h10v10H9z" fill="#ff6b6b"/><path d="M19 19h10v10H19z" fill="#ffda50"/><path d="m22 32 14-17 5 4-14 17-7 3z" fill="#7444eb"/></g>],
   penguin: ['#62d6ef', <g transform="translate(24 25)"><Bird/></g>],

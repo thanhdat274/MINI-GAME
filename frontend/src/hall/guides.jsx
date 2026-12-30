@@ -916,6 +916,15 @@ export const guides = [
     play:[['dau-truong-nguoi-que','Chơi ngay']]
   },
   {
+    id:'dua-xe-dia-hinh', name:'Đua xe địa hình', cover:'moto', people:'1–12 người',
+    goal:'Phóng xe qua đồi dốc, giữ thăng bằng trên không và tiếp đất bằng hai bánh.',
+    steps:['Chọn chế độ, chọn xe rồi bấm Bắt đầu chơi. Năm chế độ Đấu máy, Sinh tồn, Đấu đội, Săn xu và Biểu diễn chơi được với máy hoặc online 2–12 người.','Giữ Ga để chạy, Phanh để giảm tốc hoặc lùi. Trên không dùng Ngả sau và Chúi trước để xoay xe cho hai bánh chạm dốc.','Đầu chạm đất là ngã, xe tự dựng lại sau hơn một giây tại chỗ gần đó. Vạch xanh giúp tăng tốc, bùn nâu làm xe chậm.','Nitro đẩy xe mạnh hơn khi bánh đang chạm đất. Nitro đầy dần theo thời gian, đầy nhanh khi nhặt xu và nhào lộn.','Phiêu lưu có 12 màn: 1 sao khi về đích, thêm 1 sao khi nhanh hơn mốc, thêm 1 sao khi nhặt đủ 75% xu. Có sao là mở màn sau.'],
+    figure:<strong>🏍️　⛰️　🔄　🏁</strong>,caption:'Máy tính: ↑/W ga, ↓/S phanh, ←/A ngả sau, →/D chúi trước, Space nitro. Điện thoại dùng các nút dưới đường đua.',
+    tips:['Nhả ga trên không để mũi xe không ngóc lên.','Lộn trọn một vòng rồi tiếp đất an toàn mới được tính điểm.','Sinh tồn: bão cát đuổi nhanh dần, đừng dừng lại nhào lộn quá lâu.'],
+    score:'Đấu máy xếp theo giờ về đích. Đấu đội cộng điểm thứ hạng của cả đội. Săn xu và Biểu diễn đếm xu, điểm trong 60 giây. Sinh tồn xếp theo quãng đường. Xu, xe và nâng cấp lưu trên trình duyệt này; nâng cấp chỉ dùng khi chơi một mình. Bỏ giữa trận online tính thua.',
+    play:[['dua-xe-dia-hinh','Chơi ngay']]
+  },
+  {
     id:'vuot-chuong-ngai-vat-3d', name:'Vượt chướng ngại vật 3D', cover:'dash', people:'1–30 người',
     goal:'Vượt ba đường đua trên mây và cán đích đầu tiên ở chung kết.',
     steps:['Chọn đấu máy hoặc chơi online. Phòng dưới 6 người được bổ sung máy.','Nhân vật tự chạy. Nhấn A/D hoặc ←/→ để đổi làn, Space hoặc ↑ để nhảy. Điện thoại dùng các nút trên màn hình.','Nhảy qua búa xoay, tránh bóng lớn, giữ giữa cầu rung và tránh ô hồng sắp biến mất. Nếu ngã, bạn trở lại cờ gần nhất.','Hai vòng đầu giữ khoảng 55% người chạy nhanh nhất. Hết 48 giây, các suất còn lại xét theo quãng đường.'],
