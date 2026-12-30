@@ -1,5 +1,8 @@
 import ClawCover from './games/claw/Cover'
+import AuctionCover from './games/auction/Cover'
+import ParkCover from './games/park/Cover'
 import ClimbCover from './games/climb/Cover'
+import SokobanCover from './games/sokoban/Cover'
 import PiratesCover from './games/pirates/Cover'
 import PetsCover from './games/pets/Cover'
 import BadmintonCover from './games/badminton/Cover'
@@ -572,6 +575,8 @@ function PrismCover(){
 }
 export const catalog = [
   {id:'claw',group:'mo-phong',path:'gap-thu-bong-3d',name:'Gắp thú bông 3D',detail:'1–8 người · 3D · Sưu tầm',Cover:ClawCover},
+  {id:'auction',group:'mo-phong',path:'dau-gia-kho-hang-bi-an',name:'Đấu giá kho hàng bí ẩn',detail:'1–12 người · Đấu giá & Online',Cover:AuctionCover},
+  {id:'park',group:'mo-phong',path:'quan-ly-cong-vien-giai-tri',name:'Quản lý công viên giải trí',detail:'1–4 người · Xây dựng & Online',Cover:ParkCover},
   {id:'climb',group:'hanh-dong',path:'leo-nui-noi-day',name:'Leo núi nối dây 3D',detail:'1–8 người · Hợp tác & Online',Cover:ClimbCover},
   {id:'pirates',group:'hanh-dong',path:'hai-tac-san-kho-bau',name:'Hải tặc săn kho báu 3D',detail:'1–20 người · 7 chế độ · Online',Cover:PiratesCover},
   {id:'pets',group:'hanh-dong',path:'thu-phuc-thu-cung',name:'Thu phục thú cưng',detail:'1–10 người · Phiêu lưu & Online',Cover:PetsCover},
@@ -614,6 +619,7 @@ export const catalog = [
   {id:'archery',group:'hanh-dong',path:'ban-cung',name:'Bắn cung',detail:'1–4 người · Sân 3D · Đấu máy & Online',Cover:ArcheryCover},
   {id:'bowling',group:'hanh-dong',path:'bowling',name:'Bowling',detail:'1–4 người · Sân 3D · Đấu máy & Online',Cover:BowlingCover},
   {id:'snake',group:'hanh-dong',path:'ran-san-moi',name:'Rắn săn mồi online',detail:'1–16 người · Đấu trường · Sinh tồn',Cover:SnakeCover},
+  {id:'sokoban',group:'giai-do',path:'day-thung-vao-kho',name:'Đẩy thùng vào kho',detail:'1–2 người · 30 màn · Cùng máy',Cover:SokobanCover},
   {id:'link',group:'giai-do',path:'noi-hinh',name:'Nối hình',detail:'1 người · Tinh mắt · 3 độ khó',Cover:LinkCover},
   {id:'mines',group:'giai-do',path:'do-min',name:'Dò mìn',detail:'1 người · Suy luận · 3 độ khó',Cover:MinesCover},
   {id:'stars',group:'giai-do',path:'2048',name:'2048',detail:'1 người · Vuốt để gộp số',Cover:StarsCover},
