@@ -814,6 +814,15 @@ export const guides = [
     play:[['nong-trai-vui-ve','Chơi ngay']]
   },
   {
+    id:'cau-long-sieu-cap', name:'Cầu lông siêu cấp', cover:'badminton', people:'1–4 người',
+    goal:'Đưa cầu chạm sân đối phương. Chọn phông cao, bỏ nhỏ hoặc đập cầu khi cầu sang sân mình.',
+    steps:['Chọn đánh đơn hoặc đôi. Trong trận đôi người đứng trước đỡ cầu gần lưới, người phía sau đỡ cầu dài.','Nhân vật tự chạy. Khi thanh thời gian vào vùng xanh, bấm phím hoặc chạm nút đánh.','Ba lần trả cầu nạp đầy năng lượng để tung Sấm sét.'],
+    figure:<strong>🏸　⚡　🏆</strong>,caption:'Người 1 dùng A S D F, người 2 dùng J K L và dấu chấm phẩy.',
+    tips:['Đập cầu trước vùng đỏ. Khi quá muộn hãy phông cao cứu cầu.','Ở phòng online, ghế 1 và 3 cùng đội, ghế 2 và 4 cùng đội.'],
+    score:'Chạm mốc 5, 11 hoặc 21 điểm và dẫn hai điểm để thắng. Nếu giằng co, ai đạt mốc cộng 9 trước sẽ thắng.',
+    play:[['cau-long-sieu-cap','Chơi ngay']]
+  },
+  {
     id:'dai-hoi-mini-game', name:'Đại hội mini game', cover:'festival', people:'1–30 người',
     goal:'Tranh cúp qua chuỗi trò chơi ngắn. Người có tổng điểm cao nhất thắng đại hội.',
     steps:['Chọn giải 3, 5 hoặc 8 vòng. Các trò được bốc ngẫu nhiên, không lặp.','Mỗi vòng có hướng dẫn trước khi bắt đầu. Tất cả cùng chơi trong 14 giây.','Chạm các ô hoặc dùng phím 1–4 theo thứ tự từ trái qua phải, trên xuống dưới. Khi chơi chung máy, người 2 dùng J K L và dấu chấm phẩy.','Xem điểm sau mỗi vòng và bảng tổng kết cuối giải.'],
