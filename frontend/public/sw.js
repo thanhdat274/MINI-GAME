@@ -52,7 +52,8 @@ self.addEventListener('message', event => {
 
 async function openPage(request) {
   const saved = await (await caches.open(NAME)).match('/')
-  const live = fetch(request)
+  // Trang không cần cookie, đi kết nối riêng như openFile.
+  const live = fetch(request, { credentials: 'omit' })
   if (!saved) return live
   live.catch(() => {})
   // Mạng chập chờn thì không bắt người chơi chờ mãi.
