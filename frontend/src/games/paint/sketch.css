@@ -1,0 +1,8 @@
+.paintPad .inks,.paintPad .pens{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.paintPad .inks button,.paintPad .pens button{padding:5px 8px;min-height:34px;font-size:14px;border-radius:12px}
+.paintPad .inks button{width:clamp(26px,8vw,38px);min-height:0;height:clamp(26px,8vw,38px);border-radius:50%;border-color:#25213c;color:#201d35;padding:0}
+.paintPad button[aria-pressed=true]{outline:3px solid var(--brand-deep);outline-offset:2px}
+.paintPad i{display:block;border-radius:100%;background:var(--ink)}
+.gs .paintPad .gs-sketch{width:min(100%,420px);cursor:crosshair;user-select:none}
+.paintPad small{color:var(--ink-muted)}
+@media(max-width:390px){.paintPad .inks{gap:5px}.paintPad .inks button{width:7vw;height:7vw}}

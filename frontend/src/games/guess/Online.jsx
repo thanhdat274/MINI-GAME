@@ -1,3 +1,4 @@
+import Sketch from '../paint/Sketch'
 import React,{useEffect,useRef,useState} from 'react'
 import { askUser } from '../../ask'
 import {keyOf} from '../../rooms'
@@ -8,7 +9,7 @@ import { later, retryDelay } from '../../later'
 
 const modes={
   bomb:['💣 Bom chữ','2–8 người · Bom nổ ngẫu nhiên sau 20–45 giây. Nhập từ hai tiếng có chứa tiếng yêu cầu. Không lặp từ. Bom nổ trừ một trong ba tim.'],
-  paint:['🎨 Vẽ và đoán','2–8 người · Mỗi người vẽ một lượt 60 giây. Gửi hình để cả phòng đoán. Đoán đúng đầu tiên được 1 điểm. Từ 3 người, người vẽ cũng được 1 điểm.'],
+  paint:['🎨 Vẽ và đoán','2–12 người · Mỗi người vẽ một lượt 60 giây. Cả phòng cùng đoán hình. Đoán đúng đầu tiên được 1 điểm. Từ 3 người, người vẽ cũng được 1 điểm.'],
   taboo:['🚫 Từ cấm','2–8 người · Mô tả trong 60 giây, tránh đáp án và 3 từ cấm. Đoán đúng được 1 điểm. Từ 3 người, người mô tả cũng được 1 điểm.'],
   steal:['⚡ Cướp đáp án','2 người · 6 câu. Mỗi lượt 20 giây, sai thì đối thủ có 5 giây cướp điểm.'],
   pvp:['⚔️ Đua đoán từ','2 người · 5 câu, 30 giây mỗi câu. Gõ đúng dấu trước để ghi điểm.'],
@@ -21,8 +22,8 @@ const keep=code=>{
   try{code?sessionStorage.setItem(keyOf('guess'),JSON.stringify({code})):sessionStorage.removeItem(keyOf('guess'))}catch{}
 }
 
-export default function Online({own,sound,invite}){
-  const key=own('online')
+export default function Online({own,sound,invite,onRoom,paintOnly=false}){
+  const key=own(paintOnly?'paint':'online')
   const [code,setCode]=useState(()=>invite||read(key)||'')
   const [room,setRoom]=useState(null)
   const [error,warn]=useState('')
@@ -30,18 +31,21 @@ export default function Online({own,sound,invite}){
   const [busy,lock]=useState(false)
   const [value,type]=useState('')
   const [rank,showRank]=useState(null)
+  const [copied,copy]=useState(false)
   const pending=useRef(false)
   async function request(action,extra={}){
     if(pending.current) return
     pending.current=true
     lock(true);warn('')
     try{
-      const data=await post('wordshow/'+action,{code,match:room?.match,version:room?.version,round:room?.round,phase:room?.phase,...extra})
+      const data=await post('wordshow/'+action,{code,paintOnly,match:room?.match,version:room?.version,round:room?.round,phase:room?.phase,...extra})
       setConnection('')
       if(action==='rank'){showRank(data.rows);return}
-      if(action==='leave'){keep();setRoom(null);setCode('');save(key,'');return}
+      if(action==='leave'){if(paintOnly)window.history.replaceState(null,'',location.pathname);copy(false);keep();setRoom(null);setCode('');save(key,'');return}
       save(key,data.code);setCode(data.code);setRoom(data);if(action!=='react')type('')
-      sound.play('flip')
+      if(paintOnly&&['create','join'].includes(action))window.history.replaceState(null,'',location.pathname+'?phong='+data.code)
+      if(!(paintOnly&&Array.isArray(extra.value)))sound.play('flip')
+      return true
     }catch(e){if(action==='play')sound.play('miss');warn(errorText(e))}
     finally{pending.current=false;lock(false)}
   }
@@ -50,6 +54,7 @@ export default function Online({own,sound,invite}){
     if(room?.code) keep(room.code)
   },[room?.code])
   const active=!!room
+  useEffect(()=>{onRoom?.(active)},[active,onRoom])
   useEffect(()=>{
     if(!active)return
     let cancelled=false,timer,failures=0
@@ -92,20 +97,21 @@ export default function Online({own,sound,invite}){
     </form>
     {notice}
     <small>Mỗi người dùng một trình duyệt riêng. Mã phòng gần nhất được lưu để vào lại.</small>
-    {Object.entries(modes).map(([id,[title,desc]])=><div className="gs-line" key={id}>
+    {Object.entries(modes).filter(([id])=>!paintOnly||id==='paint').map(([id,[title,desc]])=><div className="gs-line" key={id}>
       <b>{title}</b><p>{desc}</p><button disabled={busy} onClick={()=>request('create',{mode:id})}>Tạo phòng</button>
     </div>)}
-    <h3>🏆 Top 10 chiến thắng</h3>
+    {!paintOnly&&<><h3>🏆 Top 10 chiến thắng</h3>
     {['week','month','all'].map((period,i)=><button key={period} onClick={()=>request('rank',{period})}>{['Tuần này','Tháng này','Tất cả'][i]}</button>)}
     {rank&&<ol>{rank.length?rank.map((r,i)=><li key={i}>{r.name} · {r.wins} trận thắng</li>):'Chưa có trận xếp hạng.'}</ol>}
-    <p>Không tính Tâm đầu ý hợp.</p>
+    <p>Không tính Tâm đầu ý hợp.</p></>}
   </>
   const {phase,seat,names,turn,mode,points,history,winners}=room
   const can=phase==='play'&&!room.sent&&(mode==='pvp'||mode==='pair'||(seat===turn?mode!=='paint':(['paint','taboo'].includes(mode)&&room.shared)))
   return <>
-    <h2>{modes[mode][0]}</h2>
+    {!paintOnly&&<h2>{modes[mode][0]}</h2>}
     <b>Mã phòng · {room.code}</b>
-    <p>{modes[mode][1]}</p>
+    {paintOnly&&phase==='wait'&&<button onClick={async()=>{try{await navigator.clipboard.writeText(location.href);copy(true)}catch{warn('Hãy gửi mã phòng cho bạn bè.')}}}>{copied?'Đã chép link':'Chép link mời'}</button>}
+    {(!paintOnly||phase==='wait')&&<p>{modes[mode][1]}</p>}
     {names.map((n,i)=><div className="gs-player" key={i}>
       <b>{mode==='bomb'&&phase==='play'&&turn===i?'💣 ':''}{n}{i===seat?' (bạn)':''}{i===0?' ♛':''}</b>
       {points&&<span>{mode==='bomb'?'❤️'.repeat(points[i])||'Đã loại':mode==='spy'?phase==='end'?points[i]+' phiếu':'':points[i]+' điểm'}</span>}{phase==='end'&&room.passes&&<small>{room.passes[i]} lần chuyền</small>}
@@ -124,7 +130,7 @@ export default function Online({own,sound,invite}){
       {['paint','taboo','steal'].includes(mode)&&<h3 className={urgent?'gs-hot':''}>{room.stolen?'Cướp điểm! ':''}{names[turn]} · {left}s</h3>}
       {room.card&&<p>Từ của bạn · <b>{room.card[0]}</b>{mode==='taboo'&&<strong> 🚫 {room.card.slice(1).join(' · ')}</strong>}</p>}
       {mode==='taboo'&&<p>{room.shared||'Đang chờ mô tả…'}</p>}
-      {mode==='paint'&&<Sketch key={room.round} artist={seat===turn} shared={room.shared} busy={busy} send={value=>request('play',{value})}/>}
+      {mode==='paint'&&<Sketch live={paintOnly} key={room.round} artist={seat===turn} shared={room.shared} busy={busy} send={value=>request('play',{value})}/>}
 
       {mode==='bomb'&&<div className={'gs-bomb'+(room.hot?' burning':'')}>
         <span key={turn}>💣</span><div><small>Vòng {room.round} · {room.hot?'Sắp nổ!':seat===turn?'Bạn đang giữ bom':names[turn]+' giữ bom'}</small>
@@ -151,33 +157,6 @@ export default function Online({own,sound,invite}){
       try{await navigator.clipboard.writeText(text);warn('Đã chép kết quả!')}catch{warn(text)}
     }}>Chia sẻ kết quả</button>}
     <button disabled={busy} onClick={async ()=>{if(phase==='end'||(phase==='wait'&&(seat!==0||names.length===1))||await askUser('Rời phòng sẽ kết thúc trận cho mọi người và bạn bị tính thua. Tiếp tục?'))request('leave')}}>Rời phòng</button>
-  </>
-}
-
-function Sketch({artist,shared,busy,send}){
-  const [path,set]=useState(()=>artist&&shared?shared:[])
-  const drawing=useRef(null)
-  function point(e,start){
-    if(!artist||(!start&&drawing.current!==e.pointerId))return
-    const rect=e.currentTarget.getBoundingClientRect()
-    const clamp=n=>Math.max(0,Math.min(254,Math.round(n*254)))
-    const p=1+clamp((e.clientX-rect.left)/rect.width)*255+clamp((e.clientY-rect.top)/rect.height)
-    set(a=>{
-      const last=a.at(-1)
-      if(a.length>=159||(!start&&Math.hypot((last-p)/255,(last-1)%255-(p-1)%255)<5))return a
-      return start?[...a,0,p]:[...a,p]
-    })
-  }
-  const data=artist?path:shared||[]
-  return <>
-    <svg viewBox="0 0 255 255" className="gs-sketch" style={{touchAction:artist?'none':'auto'}}
-      onPointerDown={e=>{if(!artist||drawing.current!==null)return;e.currentTarget.setPointerCapture(e.pointerId);drawing.current=e.pointerId;point(e,true)}}
-      onPointerMove={e=>point(e,false)} onLostPointerCapture={e=>{if(drawing.current===e.pointerId)drawing.current=null}}>
-      <path fill="none" stroke="#32215f" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"
-        d={data.map((p,i)=>p?(data[i-1]?'L':'M')+Math.floor((p-1)/255)+' '+(p-1)%255:'').join(' ')}/>
-    </svg>
-    {artist&&<div><button onClick={()=>set([])}>Xóa</button><button onClick={()=>set(path.slice(0,path.lastIndexOf(0)))}>Hoàn tác</button>
-    <button disabled={busy||path.length<3} onClick={()=>send(path)}>Gửi hình · {path.length}/160</button></div>}
   </>
 }
 
