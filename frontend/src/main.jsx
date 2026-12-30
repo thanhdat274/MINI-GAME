@@ -50,6 +50,7 @@ const Snake = React.lazy(()=>import('./games/snake/Snake'))
 const games = new Map([
   ['/dai-hoi-mini-game',[React.lazy(()=>import('./games/festival/Festival')),'Đại hội mini game']],
   ['/canh-sat-bat-cuop',[React.lazy(()=>import('./games/chase/Chase')),'Cảnh sát bắt cướp']],
+  ['/lo-to',[React.lazy(()=>import('./games/loto/Loto')),'Lô tô']],
   ['/dau-truong-nguoi-que',[React.lazy(()=>import('./games/stick/Stick')),'Đấu trường người que']],
   ['/quan-ly-sieu-thi',[React.lazy(()=>import('./games/market/Market')),'Quản lý siêu thị']],
   ['/sinh-ton-dao-hoang',[React.lazy(()=>import('./games/island/Island')),'Sinh tồn đảo hoang']],

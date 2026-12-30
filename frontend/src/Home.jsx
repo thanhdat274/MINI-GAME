@@ -1,5 +1,6 @@
 import FestivalCover from './games/festival/Cover'
 import ChaseCover from './games/chase/Cover'
+import LotoCover from './games/loto/Cover'
 import StickCover from './games/stick/Cover'
 import MarketCover from './games/market/Cover'
 import IslandCover from './games/island/Cover'
@@ -585,6 +586,7 @@ export const catalog = [
   {id:'bida',group:'hanh-dong',path:'bida-8-bong',name:'Bida 8 bóng',detail:'1–2 người · Luật WPA chuẩn · Đấu máy & Cùng máy',Cover:BidaCover},
   {id:'spy',group:'chu',path:'ai-la-gian-diep',name:'Ai là gián điệp',detail:'3–15 người · Chuyền máy & Online',Cover:SpyCover},
   {id:'prism',group:'co',path:'UNO',name:'UNO',detail:'1–20 người · Đấu máy & Online',Cover:PrismCover},
+  {id:'loto',group:'dan-gian',path:'lo-to',name:'Lô tô',detail:'1–30 người · Nghe gọi số · Đấu máy & Online',Cover:LotoCover},
   {id:'tug',group:'dan-gian',path:'keo-co',name:'Kéo co',detail:'1–8 người · Bấm theo nhịp · Đấu máy & Online',Cover:TugCover},
   {id:'marbles',group:'dan-gian',path:'ban-bi',name:'Bắn bi',detail:'1–2 người · Tuổi thơ · Đấu máy & Online',Cover:MarblesCover},
   {id:'rebus',group:'chu',path:'duoi-hinh-bat-chu',name:'Đuổi hình bắt chữ',detail:'1–8 người · Đố vui · 240 câu',Cover:RebusCover},
