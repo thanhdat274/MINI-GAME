@@ -64,6 +64,7 @@ const art = {
   badminton: ['#037c77', <g {...line}><ellipse cx="27" cy="19" rx="10" ry="14" transform="rotate(35 27 19)" fill="#fff"/><path d="M20 30L10 43M23 11l10 9M19 17l11 10M32 10L20 25" strokeWidth="3"/></g>],
   timber: ['#11796e', <g {...line} fill="#ffcf85"><path d="M8 10h32v8H8zM12 20h24v8H12zM8 30h32v8H8z"/></g>],
   festival: ['#986dfe', <g {...line}><path fill="#ffd04a" d="M12 9h24v8q0 11-12 14-12-3-12-14Z"/><path d="M24 30v8M16 39h16M12 13H6q0 10 8 10M36 13h6q0 10-8 10" fill="none" strokeWidth="3"/></g>],
+  loto: ['#ff8a5c', <g {...line}><rect x="6" y="19" width="36" height="22" rx="4" fill="#fff6dc"/><path d="M18 19v22M30 19v22M6 30h36" fill="none"/><circle cx="24" cy="13" r="8" fill="#ffd04a"/><path d="M9 24h6v3H9zM33 34h6v3h-6z" fill="#e8404f" stroke="none"/></g>],
   chase: ['#94e4fc', <g {...line}><path fill="white" d="M6 23l8-11h20l8 11v12H6z"/><path fill="#376ac8" d="M7 23h34v8H7z"/><path stroke="#fa4052" strokeWidth="5" d="M20 9h8"/></g>],
   stick: ['#ffb971', <g {...line}><circle cx="22" cy="10" r="5" fill="#232042"/><path d="M9 25l12-7 9 5 9-9M21 18l3 11 12 3 3 9M24 29l-11 11" fill="none" strokeWidth="4"/></g>],
   dash: ['#78d5ff', <g {...line}><circle cx="27" cy="10" r="5" fill="#ffd832"/><path d="M9 24l9-7 10 5 10-4M23 19l-6 11 12 2 4 9M17 30l-5 7H5" fill="none" strokeWidth="4"/></g>],

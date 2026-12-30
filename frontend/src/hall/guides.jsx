@@ -888,6 +888,16 @@ export const guides = [
     play:[['dai-hoi-mini-game','Chơi ngay']]
   },
   {
+    id:'lo-to', name:'Lô tô', cover:'loto', people:'1–30 người',
+    goal:'Nghe gọi số, đánh dấu trên vé. Ai kín hàng trước và hô “Kinh!” thì thắng.',
+    steps:['Mỗi vé có 3 hàng, mỗi hàng 5 số từ 1 đến 90. Bạn cầm từ 1 đến 3 vé. Chưa ưng thì bấm Đổi vé trước khi gọi số.','Nghe và nhìn số vừa gọi. Trên vé có số đó thì chạm vào để đánh dấu, chạm lại để bỏ. Chọn Tự động thì máy đánh dấu giúp.','Kín đủ số hàng theo luật thì bấm KINH! ngay. Máy dừng gọi và dò vé trước mặt cả phòng.'],
+    figure:<strong>🎱　🎟️　📣</strong>,caption:'Kinh nghĩa là kín đủ 5 số của một hàng ngang.',
+    extras:[{title:'Luật thắng',items:[['Một hàng','kín 5 số của một hàng ngang bất kỳ.'],['Hai hàng','kín hai hàng nằm trong cùng một vé.'],['Kín vé','kín cả ba hàng của một vé.']]},{title:'Khi hô Kinh',items:[['Cùng Kinh','trong lúc dò vé, ai cũng kín đúng ở số đó mà kịp hô thì cùng thắng.'],['Hô nhầm','chưa đủ mà hô thì không được hô trong 3 số tiếp theo.'],['Sót số','đã đủ nhưng quên đánh dấu thì máy nhắc, dò lại rồi hô tiếp, không bị phạt.'],['Không ai hô','gọi hết 90 số mà không ai hô thì ván hòa.']]},{title:'Gọi số cho vé giấy',items:[['Người hô','máy gọi số cho cả nhà chơi vé giấy. Có thể tạm dừng, đọc lại và nhập số để dò vé.']]}],
+    tips:['Nhìn ô Đang chờ để biết ai chỉ còn thiếu một số.','Bỏ sót số thì xem lại các số đã gọi ở dưới vé.','Nếu không nghe giọng đọc, thiết bị của bạn chưa có giọng tiếng Việt. Số và câu hô vẫn hiện trên màn hình.'],
+    score:'Lô tô chỉ tính thắng thua, không cược tiền. Phòng online tính ván có từ hai người thật. Rời phòng giữa ván tính là thua. Kỷ lục trên máy là Kinh sau ít số được gọi nhất.',
+    play:[['lo-to','Chơi ngay']]
+  },
+  {
     id:'canh-sat-bat-cuop', name:'Cảnh sát bắt cướp', cover:'chase', people:'1–20 người',
     goal:'Cảnh sát bắt cả đội cướp hoặc giữ thành phố 120 giây. Cướp gom đủ túi tiền và đưa một người qua cổng thoát.',
     steps:['Chọn đội và thành phố khi đấu máy. Online chia đội xen kẽ theo thứ tự vào phòng, chủ phòng chọn đội đầu tiên.','Di chuyển bằng WASD, phím mũi tên hoặc cần điều khiển cảm ứng. Nhấn Shift hoặc Tăng tốc để bứt phá.','Cảnh sát áp sát để bắt. Cướp chạm túi vàng để thu tiền chung. Khi đủ túi, chạy tới một trong hai cổng xanh ở phía bắc.','Chạm đồng đội đang bị bắt để cứu. Sau 15 giây, người bị bắt tự do nếu đội còn người chạy.'],

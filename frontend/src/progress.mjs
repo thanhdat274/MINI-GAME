@@ -44,6 +44,7 @@ export const GAMES = {
   badminton: { name:'Cầu lông siêu cấp', icon:'🏸', path:'cau-long-sieu-cap' },
   timber: { name:'Rút gỗ 3D', icon:'🪵', path:'rut-go' },
   festival: { name:'Đại hội mini game', icon:'🎪', path:'dai-hoi-mini-game' },
+  loto: { name:'Lô tô', icon:'🎱', path:'lo-to' },
   chase: { name:'Cảnh sát bắt cướp', icon:'🚓', path:'canh-sat-bat-cuop' },
   stick: { name:'Đấu trường người que', icon:'🥊', path:'dau-truong-nguoi-que' },
   dash: { name:'Vượt chướng ngại vật 3D', icon:'🏃', path:'vuot-chuong-ngai-vat-3d' },
@@ -68,7 +69,7 @@ export const roomLink = (game, code) => `/${GAMES[game].path}?${game === 'chain'
 export const GAME_GROUPS = {
   puzzle: ['stars','mines','link','sudoku','memory','orchard','color'],
   board: ['caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves'],
-  folk: ['tug','marbles','mandarin'],
+  folk: ['tug','loto','marbles','mandarin'],
   action: ['pirates','pets','badminton','timber','festival','chase','stick','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks'],
   word: ['guess','rebus','chain']
 }
@@ -83,7 +84,7 @@ const missions = [
   { key: 'three', label: 'Chơi xong 3 ván', goal: 3, value: count(r => r.src !== 'daily') },
   { key: 'puzzle', label: 'Chơi 1 trò giải đố (2048, Dò mìn, Nối hình, Sudoku, Lật ảnh)', goal: 1, value: count(r => GAME_GROUPS.puzzle.includes(r.src)) },
   { key: 'board', label: 'Chơi 1 trò cờ hoặc bài (UNO, Caro, Cờ vua, Cờ tướng, Cá ngựa, Bắn tàu, Cờ tỷ phú)', goal: 1, value: count(r => GAME_GROUPS.board.includes(r.src)) },
-  { key: 'folk', label: 'Chơi 1 trò dân gian (Kéo co, Bắn bi, Ô ăn quan)', goal: 1, value: count(r => GAME_GROUPS.folk.includes(r.src)) },
+  { key: 'folk', label: 'Chơi 1 trò dân gian (Kéo co, Lô tô, Bắn bi, Ô ăn quan)', goal: 1, value: count(r => GAME_GROUPS.folk.includes(r.src)) },
   { key: 'word', label: 'Chơi 1 trò chữ (Đoán từ, Đuổi hình, Nối từ)', goal: 1, value: count(r => GAME_GROUPS.word.includes(r.src)) },
   { key: 'action', label: 'Chơi 1 trò hành động (Đặt bom, Rắn săn mồi, Bắn gà, Bắn cung, Bowling)', goal: 1, value: count(r => GAME_GROUPS.action.includes(r.src)) }
 ]
@@ -201,6 +202,7 @@ export const GAME_TITLES = [
   { game: 'pets', wins: 5, icon: '🐾', name: 'Bậc thầy thú cưng' },
   { game: 'badminton', wins: 5, icon: '🏸', name: 'Tay vợt sấm sét' },
   { game: 'timber', wins: 5, icon: '🪵', name: 'Bàn tay vàng rút gỗ' },
+  { game: 'loto', wins: 5, icon: '🎱', name: 'Vua hô Kinh' },
   { game: 'chase', wins: 5, icon: '🚓', name: 'Trùm phố đêm' },
   { game: 'stick', wins: 5, icon: '🥊', name: 'Võ sĩ người que' },
   { game: 'dash', wins: 5, icon: '🏃', name: 'Vua vượt chướng ngại' },

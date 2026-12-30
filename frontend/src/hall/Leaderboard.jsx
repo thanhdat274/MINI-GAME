@@ -32,6 +32,7 @@ const games = {
   badminton: { name:'Cầu lông siêu cấp', cover:'badminton', path:'cau-long-sieu-cap' },
   timber: { name:'Rút gỗ 3D', cover:'timber', path:'rut-go' },
   festival: { name:'Đại hội mini game', cover:'festival', path:'dai-hoi-mini-game' },
+  loto: { name:'Lô tô', cover:'loto', path:'lo-to' },
   chase: { name:'Cảnh sát bắt cướp', cover:'chase', path:'canh-sat-bat-cuop' },
   stick: { name:'Đấu trường người que', cover:'stick', path:'dau-truong-nguoi-que' },
   dash: { name:'Vượt chướng ngại vật 3D', cover:'dash', path:'vuot-chuong-ngai-vat-3d' },
