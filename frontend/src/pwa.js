@@ -15,6 +15,8 @@ export const setOffline = offline => {
   if(retry&&!navigator.connection?.saveData)navigator.serviceWorker?.controller?.postMessage('fill')
 }
 export const isOffline = () => state.offline
+// Có bản mới thì chuyển trang bằng cách tải hẳn trang, người chơi nhận bản mới mà không phải bấm gì.
+export const hasUpdate = () => state.fresh && !state.offline
 export const usePwa = () => useSyncExternalStore(subscribe, () => state)
 
 export const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
@@ -51,11 +53,11 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     if (worker.controller) fill()
     let checked = Date.now()
     const check = () => {
-      if (document.hidden || Date.now() - checked < 30 * 60e3) return
+      if (document.hidden || Date.now() - checked < 5 * 60e3) return
       checked = Date.now()
       reg.update().catch(() => {})
     }
     document.addEventListener('visibilitychange', check)
-    setInterval(check, 10 * 60e3)
+    setInterval(check, 60e3)
   }).catch(() => {})
 }

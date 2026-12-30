@@ -1,6 +1,7 @@
 import {fault} from './monitor'
-import React, { useState } from 'react'
-import { install, installed, isIos, usePwa } from './pwa'
+import React, { useEffect, useState } from 'react'
+import { hasUpdate, install, installed, isIos, usePwa } from './pwa'
+import { reloadWhen } from './navigation.js'
 import { read, save } from './storage'
 
 export default function Install() {
@@ -23,10 +24,34 @@ export default function Install() {
   </>
 }
 
+reloadWhen(hasUpdate)
+
+// Chỉ tự tải lại ở kho game, khi không mở hộp thoại hay gõ dở. Mỗi 5 phút tối đa một lần để không lặp mãi nếu bản mới lỗi.
+function renew() {
+  const field = document.activeElement?.matches('input,textarea,select,[contenteditable]')
+  const typed = [...document.querySelectorAll('input:not([type=checkbox],[type=radio],[type=range]),textarea')].some(box => box.value)
+  if (!hasUpdate() || !/^\/(the-loai\/|$)/.test(location.pathname) || field || typed || document.querySelector('dialog[open],[role=dialog]')) return
+  try {
+    if (Date.now() - sessionStorage.cvRenew < 5 * 60e3) return
+    sessionStorage.cvRenew = Date.now()
+  } catch { return }
+  location.reload()
+}
+
 // Chỉ đặt ngoài ván chơi, vì tải lại sẽ làm mất ván đang dở.
 export function Update() {
   const { fresh } = usePwa()
   const [closed, setClosed] = useState(false)
+  useEffect(() => {
+    if (!fresh || closed) return
+    // Tab đang ẩn thì tải lại ngay, đang xem thì đợi người chơi ngừng tay vài giây.
+    let timer
+    const wait = () => { clearTimeout(timer); timer = setTimeout(renew, document.hidden ? 0 : 4000) }
+    const signs = ['pointerdown', 'pointermove', 'keydown', 'scroll', 'visibilitychange']
+    signs.forEach(sign => document.addEventListener(sign, wait, { passive: true, capture: true }))
+    wait()
+    return () => { clearTimeout(timer); signs.forEach(sign => document.removeEventListener(sign, wait, { capture: true })) }
+  }, [fresh, closed])
   if (!fresh || closed) return null
   return <div className="pwa-note pwa-update" role="status">
     <p>✨ Chơi Vui có bản mới.</p>

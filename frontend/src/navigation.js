@@ -1,3 +1,7 @@
+// Install.jsx đưa vào cách biết đã có bản mới hay chưa.
+let updateReady=()=>false
+export const reloadWhen=check=>{updateReady=check}
+
 function cleanPath(path) {
   return path.replace(/^#\//, '/').replace(/^#guess\?/, '/doan-tu?')
     .replace(/^\/(sac-sao|uno)(?=\/?(?:\?|$))/i, '/UNO')
@@ -17,6 +21,8 @@ export function currentRoute() {
 export function goTo(path) {
   const url=new URL(cleanPath(path),location.origin)
   if (url.origin!==location.origin || url.href===location.href) return
+  // Sang trang khác thì tải hẳn trang để nhận bản mới. Đổi phòng trong cùng một trò thì giữ nguyên.
+  if (updateReady() && url.pathname!==location.pathname) return location.assign(url)
   history.pushState(null,'',url)
   window.dispatchEvent(new PopStateEvent('popstate'))
 }
