@@ -1,0 +1,117 @@
+.gs-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  text-align: left;
+}
+.gs-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.gs-wrap .gs-btn,
+.gs-wrap .gs-btn span {
+  color: var(--ink);
+}
+.gs-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 2px var(--shadow);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.gs-btn:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+.gs-btn:enabled:hover {
+  transform: none;
+  background: var(--surface-soft);
+}
+.gs-btn:enabled:active {
+  transform: none;
+}
+.gs-btn[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+.gs-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.gs-chevron {
+  flex: none;
+  transition: transform 0.16s ease;
+}
+.gs-btn[aria-expanded='true'] .gs-chevron {
+  transform: rotate(180deg);
+}
+.gs-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  max-height: 220px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: gs-menu-in 0.14s ease-out;
+}
+@keyframes gs-menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-menu { animation: none; }
+}
+.gs-menu [role='option'] {
+  width: 100%;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.gs-menu [role='option']:enabled:hover {
+  transform: none;
+  background: var(--surface-soft);
+}
+.gs-menu [role='option']:enabled:active {
+  transform: none;
+}
+.gs-menu [role='option'][aria-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 800;
+}
+.gs-menu [role='option']:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
