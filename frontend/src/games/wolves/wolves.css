@@ -48,3 +48,11 @@ main.wolfGame{display:block;max-width:none}
 .wolfAccuse{margin-top:12px}
 .wolfGame .wolfAccuse label{display:flex;justify-content:center;align-items:center;gap:8px}
 .wolfGame .wolfAccuse input{flex:none;margin:0}
+@media(max-width:480px){
+  .wolfGame{width:98%;padding:12px;border-radius:18px}
+  .wolfGame h1{font-size:24px}
+  .wolfGame section{padding:10px;margin:10px 0}
+  :is(.wolfGame,.wolfSetup) .wolfGrid{grid-template-columns:1fr}
+  .wolfBots{grid-template-columns:1fr}
+  .wolfGame .wolfRing button{width:10%;font-size:11px}
+}

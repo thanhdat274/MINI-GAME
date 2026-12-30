@@ -48,6 +48,10 @@ const Sudoku = React.lazy(()=>import('./games/sudoku/Sudoku'))
 const Stars = React.lazy(()=>import('./games/stars/Stars'))
 const Snake = React.lazy(()=>import('./games/snake/Snake'))
 const games = new Map([
+  ['/gap-thu-bong-3d',[React.lazy(()=>import('./games/claw/Claw')),'Gắp thú bông 3D']],
+  ['/dau-gia-kho-hang-bi-an',[React.lazy(()=>import('./games/auction/Auction')),'Đấu giá kho hàng bí ẩn']],
+  ['/quan-ly-cong-vien-giai-tri',[React.lazy(()=>import('./games/park/Park')),'Quản lý công viên giải trí']],
+  ['/leo-nui-noi-day',[React.lazy(()=>import('./games/climb/Climb')),'Leo núi nối dây 3D']],
   ['/hai-tac-san-kho-bau',[React.lazy(()=>import('./games/pirates/Pirates')),'Hải tặc săn kho báu 3D']],
   ['/thu-phuc-thu-cung',[React.lazy(()=>import('./games/pets/Pets')),'Thu phục thú cưng']],
   ['/cau-long-sieu-cap',[React.lazy(()=>import('./games/badminton/Badminton')),'Cầu lông siêu cấp']],
@@ -110,7 +114,7 @@ const games = new Map([
 // Bắn tàu có thanh đầu trang riêng nên tự đặt nút Cách chơi.
 const guideOf = route => {
   const [path, query = ''] = route.split('?')
-  if(path==='/dua-xe-mini-3d'||path==='/vuot-chuong-ngai-vat-3d')return path.slice(1)
+  if(path==='/gap-thu-bong-3d'||path==='/dua-xe-mini-3d'||path==='/vuot-chuong-ngai-vat-3d')return path.slice(1)
   const clean = path.slice(1).replace(/-(2d|3d)$/, '')
   if (clean === 'noi-tu') return new URLSearchParams(query).get('lang') === 'vi' ? 'noi-tu-viet' : 'noi-tu-anh'
   return clean

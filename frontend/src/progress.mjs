@@ -39,6 +39,10 @@ export const GAMES = {
   rebus: { name: 'Đuổi hình bắt chữ', icon: '🖼️', path: 'duoi-hinh-bat-chu' },
   tug: { name: 'Kéo co', icon: '🪢', path: 'keo-co' },
   chicken: { name: 'Bắn gà vũ trụ', icon: '🐔', path: 'ban-ga' },
+  claw: { name:'Gắp thú bông 3D', icon:'🧸', path:'gap-thu-bong-3d' },
+  auction: { name:'Đấu giá kho hàng bí ẩn', icon:'📦', path:'dau-gia-kho-hang-bi-an' },
+  park: { name:'Quản lý công viên giải trí', icon:'🎡', path:'quan-ly-cong-vien-giai-tri' },
+  climb: { name:'Leo núi nối dây 3D', icon:'🧗', path:'leo-nui-noi-day' },
   pirates: { name:'Hải tặc săn kho báu 3D', icon:'🏴‍☠️', path:'hai-tac-san-kho-bau' },
   pets: { name:'Thu phục thú cưng', icon:'🐾', path:'thu-phuc-thu-cung' },
   badminton: { name:'Cầu lông siêu cấp', icon:'🏸', path:'cau-long-sieu-cap' },
@@ -71,7 +75,7 @@ export const GAME_GROUPS = {
   puzzle: ['stars','mines','link','sudoku','memory','orchard','color'],
   board: ['caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves'],
   folk: ['tug','loto','marbles','mandarin'],
-  action: ['pirates','pets','badminton','timber','festival','chase','stick','moto','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks'],
+  action: ['claw','auction','park','climb','pirates','pets','badminton','timber','festival','chase','stick','moto','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks'],
   word: ['guess','rebus','chain']
 }
 export const GAME_IDS = Object.keys(GAMES).filter(id=>id!=='daily')
@@ -199,6 +203,10 @@ export const prevSeasonOf = (now = Date.now()) => seasonOf(seasonOf(now).start -
 // Danh hiệu riêng theo từng trò chơi & hiệu ứng chiến thắng dùng chung.
 export const GAME_TITLES = [
   { game: 'festival', wins: 5, icon: '🎪', name: 'Nhà vô địch đại hội' },
+  { game: 'claw', wins: 5, icon: '🧸', name: 'Vua gắp thú' },
+  { game: 'auction', wins: 5, icon: '🔨', name: 'Trùm đấu giá' },
+  { game: 'park', wins: 5, icon: '🎡', name: 'Ông chủ công viên' },
+  { game: 'climb', wins: 5, icon: '🧗', name: 'Nhà chinh phục đỉnh núi' },
   { game: 'pirates', wins: 5, icon: '🏴‍☠️', name: 'Vua hải tặc' },
   { game: 'pets', wins: 5, icon: '🐾', name: 'Bậc thầy thú cưng' },
   { game: 'badminton', wins: 5, icon: '🏸', name: 'Tay vợt sấm sét' },

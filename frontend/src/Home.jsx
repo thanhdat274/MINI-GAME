@@ -1,3 +1,7 @@
+import ClawCover from './games/claw/Cover'
+import AuctionCover from './games/auction/Cover'
+import ParkCover from './games/park/Cover'
+import ClimbCover from './games/climb/Cover'
 import PiratesCover from './games/pirates/Cover'
 import PetsCover from './games/pets/Cover'
 import BadmintonCover from './games/badminton/Cover'
@@ -569,6 +573,10 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'claw',group:'mo-phong',path:'gap-thu-bong-3d',name:'Gắp thú bông 3D',detail:'1–8 người · 3D · Sưu tầm',Cover:ClawCover},
+  {id:'auction',group:'mo-phong',path:'dau-gia-kho-hang-bi-an',name:'Đấu giá kho hàng bí ẩn',detail:'1–12 người · Đấu giá & Online',Cover:AuctionCover},
+  {id:'park',group:'mo-phong',path:'quan-ly-cong-vien-giai-tri',name:'Quản lý công viên giải trí',detail:'1–4 người · Xây dựng & Online',Cover:ParkCover},
+  {id:'climb',group:'hanh-dong',path:'leo-nui-noi-day',name:'Leo núi nối dây 3D',detail:'1–8 người · Hợp tác & Online',Cover:ClimbCover},
   {id:'pirates',group:'hanh-dong',path:'hai-tac-san-kho-bau',name:'Hải tặc săn kho báu 3D',detail:'1–20 người · 7 chế độ · Online',Cover:PiratesCover},
   {id:'pets',group:'hanh-dong',path:'thu-phuc-thu-cung',name:'Thu phục thú cưng',detail:'1–10 người · Phiêu lưu & Online',Cover:PetsCover},
   {id:'badminton',group:'hanh-dong',path:'cau-long-sieu-cap',name:'Cầu lông siêu cấp',detail:'1–4 người · Đánh đơn, đôi & Online',Cover:BadmintonCover},

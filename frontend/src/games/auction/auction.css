@@ -1,0 +1,60 @@
+main.auctionGame{display:block;width:min(1040px,96%);box-sizing:border-box;margin:10px auto;text-align:center;overflow-wrap:anywhere}
+.auctionGame button{font-size:14px;letter-spacing:0;padding:9px}
+.auctionGame small{letter-spacing:0;font-size:12px}
+.auctionGame h3,.auctionGame p{margin:10px auto}
+.aucLayout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:15px;margin:12px auto}
+.aucBar,.aucActions,.aucTabs,.aucBid form{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}
+.aucBar{border-radius:16px;background:var(--surface);color:var(--ink);border:2px solid var(--border);box-shadow:0 3px var(--shadow);padding:8px 14px;font-size:clamp(12px,2vw,17px)}
+.aucBar b{color:var(--ink)}
+.aucUnit h2,.aucUnit>small{color:#fff3ca}
+.aucUnit{background:repeating-linear-gradient(90deg,#25374a 0 14px,#2b4058 14px 20px);padding:12px;border:6px solid #536983;border-radius:14px;box-shadow:inset 0 -55px #17283e}
+.aucUnit h2{margin:4px auto 14px;font-size:clamp(17px,2vw,23px)}
+.aucUnit:before{content:'';display:block;height:6px;background:repeating-linear-gradient(120deg,#ffd06c 0 15px,#202f42 15px 30px);margin:-5px auto 10px}
+.aucCrates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;margin-bottom:9px}
+.aucCrates button,.aucItem{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid #ad9b82;border-radius:12px;padding:7px 3px;box-sizing:border-box;line-height:1.2}
+.aucCrates button{background:#11283c99;color:#fff0be;opacity:1;border:2px dashed #e8c693;font-size:13px}
+.aucCrates button:disabled{border-color:#7a91a7;opacity:.85}
+.aucCrates .auctionBox{width:100%;max-width:114px}
+.aucItem{background:#fff9e7;animation:aucReveal .24s ease-out}
+.aucItem.tier1{background:#defadc;border-color:#78c88c}
+.aucItem.tier2{background:#d1efff;border-color:#4495e1}
+.aucItem.tier3{background:#f2ddff;border-color:#c874eb}
+.aucItem.tier4{background:#ffe595;border-color:#ff9e22;box-shadow:0 0 12px #ffe283}
+.aucItem span{font-size:32px}
+.aucItem b,.aucItem small,.aucItem strong{color:#162743}
+.aucItem strong{color:#9a4424}
+.aucBid,.aucLast,.aucLayout aside,.aucResult,.aucCurtain{border:2px solid var(--border);background:var(--surface);color:var(--ink);border-radius:16px;padding:13px;margin:10px auto}
+.aucLayout aside{margin:0;width:100%;box-sizing:border-box;min-width:0}
+.aucBid>b{display:block;font-size:19px;margin:0 auto 8px}
+.aucBid input{min-width:0;flex:1;width:100px;padding:10px;border-radius:10px;font:inherit}
+.aucBid form{margin-top:10px}
+.aucActions button,.aucTabs button{flex:1}
+.aucRank{max-height:235px;overflow:auto}
+.aucRank>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:9px;text-align:left;border-bottom:1px solid #a2b1bd55;font-size:14px}
+.aucRank .aucActive{background:var(--accent);border-radius:10px}
+.aucRank .aucActive>*{color:var(--accent-ink)}
+.aucTabs{margin:14px auto 7px}
+.aucTabs button{padding:8px 4px;font-size:13px}
+.aucTabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.aucStock,.aucPrices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px auto;max-height:400px;overflow:auto}
+.aucStock button{padding:6px;margin:4px 1px}
+.aucPrices{text-align:left}
+.auctionGame summary{cursor:pointer;font-weight:bold;padding:5px}
+.aucCurtain{max-width:410px}
+.aucCurtain svg{width:160px}
+@keyframes aucReveal{from{transform:translateY(5px) scale(.94)}}
+@media(max-width:790px){
+.aucLayout{grid-template-columns:100%;gap:3px}
+.aucBar{padding:4px 6px;gap:4px}
+.aucCrates{gap:6px}
+.aucUnit{padding:7px;border-width:4px}
+.aucItem,.aucCrates button{font-size:13px;padding:5px 2px}
+.aucItem span{font-size:26px}
+.aucCrates small{font-size:11px}
+.aucBid{padding:8px}
+.aucActions button{font-size:13px;padding:10px 4px}
+.aucLayout aside{padding:8px}
+}
+@media(prefers-reduced-motion:reduce){.aucItem{animation:none}}
+
+.aucCrates button small{color:#fff2be;font-weight:800}.aucCrates button:disabled small{color:#e0edff}.aucRank span{color:inherit}.aucRank .aucActive span{color:#18243b}.aucBar b{letter-spacing:0}.aucBid form button{margin:0}

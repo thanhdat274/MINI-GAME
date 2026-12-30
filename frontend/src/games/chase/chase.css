@@ -1,8 +1,8 @@
 .chaseGame{display:block;max-width:1060px;width:97%;margin:10px auto;text-align:center;overflow-wrap:anywhere}
 .chaseGame .entry-choices{max-width:550px;margin:12px auto}
 .chaseGame h2{font-size:21px;letter-spacing:0}
-.chaseHud,.chaseGoal{display:flex;justify-content:space-between;padding:10px 12px;background:#17283f;color:#fff;border-radius:16px 16px 0 0;font-size:clamp(12px,3vw,17px)}
-.chaseGoal{border-radius:0 0 16px 16px;justify-content:center;margin-bottom:8px;font-weight:750}
+.chaseHud,.chaseGoal{display:flex;justify-content:space-between;padding:10px 12px;background:var(--surface);color:var(--ink);border:2px solid var(--border);border-radius:16px 16px 0 0;font-size:clamp(12px,3vw,17px)}
+.chaseGoal{border-top:0;border-radius:0 0 16px 16px;justify-content:center;margin-bottom:8px;font-weight:750}
 .chaseStage{position:relative;background:#82ccda;isolation:isolate;overflow:hidden;touch-action:none;user-select:none}
 .chaseStage canvas{display:block;width:100%;height:min(61dvh,580px)}
 .chaseRadar{width:clamp(88px,18vw,164px);position:absolute;right:8px;top:8px;border:2px solid #fff;border-radius:12px;opacity:.93}
@@ -10,10 +10,10 @@
 .chasePad{position:absolute;bottom:15px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}
 .chaseStick{width:94px;height:94px;display:grid;place-items:center;border-radius:50%;background:#101a388a;border:3px solid #ffffffab;touch-action:none}
 .chaseStick span{display:block;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #868fa7;pointer-events:none}
-.chasePad button{font:inherit;font-weight:850;border:3px solid white;border-radius:30px;color:#302447;background:#ffcf3b;box-shadow:0 4px #ab6e22;min-width:108px;min-height:54px;touch-action:manipulation}
+.chasePad button{font:inherit;font-weight:850;border:2px solid var(--border);border-radius:30px;color:var(--accent-ink);background:var(--accent);box-shadow:0 4px var(--shadow);min-width:108px;min-height:54px;touch-action:manipulation}
 .chasePad button:disabled{background:#cad6e2;box-shadow:0 4px #8498ac}
 .chaseTeams{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;margin:10px 0}
-.chaseTeams section{border-left:6px solid;border-radius:12px;background:#192b41;color:white;padding:10px;font-size:14px}
+.chaseTeams section{border:2px solid var(--border);border-left:6px solid;border-radius:12px;background:var(--surface);color:var(--ink);padding:10px;font-size:14px}
 .chaseTeams section div{margin-top:5px}
 @media(max-height:520px){.chaseStage canvas{height:65dvh}.chaseRadar{width:80px}.chasePad{bottom:6px}.chaseStick{width:80px;height:80px}}
 

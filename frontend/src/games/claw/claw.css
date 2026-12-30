@@ -1,0 +1,44 @@
+.clawGame{display:block;width:97%;max-width:980px;margin:10px auto;text-align:center;overflow-wrap:anywhere}
+.clawGame h2{font-size:21px;letter-spacing:0}
+.clawGame p{margin:6px;font-size:14px}
+.clawGame small{color:inherit;letter-spacing:0}
+.clawHud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--surface);color:var(--ink);border:2px solid var(--border);border-bottom:0;border-radius:16px 16px 0 0;font-size:clamp(13px,3.4vw,17px)}
+.clawGame .clawHud b{color:var(--ink);letter-spacing:0}
+.clawGame .clawHud .hurry{color:var(--surface);background:var(--ink);border-radius:10px;padding:2px 8px}
+.clawStage{position:relative;overflow:hidden;isolation:isolate;border:2px solid var(--border);border-radius:0 0 16px 16px;touch-action:none;user-select:none;-webkit-user-select:none}
+.clawStage canvas{display:block;width:100%;height:min(56dvh,560px);touch-action:none;cursor:crosshair}
+.clawTurn,.clawStage>strong{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;border-radius:14px;color:#fff;background:#2b1f44e6}
+.clawTurn{top:8px;padding:5px 12px;font-size:14px;font-weight:700;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.clawStage>strong{bottom:12px;padding:10px 14px;font-size:clamp(14px,4vw,21px)}
+.clawStage>strong.good{background:#12663f}
+.clawEnd{position:absolute;inset:auto 50% 50% auto;transform:translate(50%,50%);width:min(380px,90%);padding:14px;border-radius:18px;border:3px solid var(--border);background:var(--surface);color:var(--ink)}
+.clawEnd h2{margin:0 0 4px;color:var(--ink)}
+.clawCaught{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.clawCaught svg{width:44px;height:44px}
+.clawPad{display:flex;justify-content:center;align-items:stretch;gap:8px;margin:10px 0 6px;flex-wrap:wrap}
+.clawArrows{display:flex;gap:5px}
+.clawPad button{min-height:50px;font:inherit;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none}
+.clawArrows button{width:48px;padding:0;font-size:20px;border:2px solid var(--border);border-radius:14px;background:var(--surface);color:var(--ink)}
+.clawArrows button:disabled{opacity:.5}
+.clawView{padding:0 14px;border:2px solid var(--border);border-radius:14px;background:var(--surface);color:var(--ink)}
+.clawPad .clawDrop{margin:0;min-width:120px;width:auto}
+.clawPad .clawDrop:disabled{opacity:.5}
+.clawTeams{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin:10px 0;text-align:left}
+.clawTeams section{display:grid;gap:3px;padding:9px 11px;border:2px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);font-size:14px}
+.clawTeams .now{outline:3px solid var(--accent)}
+.clawFoot{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.clawAlbumButton{min-height:44px;padding:8px 14px;font:inherit;font-weight:700;border:2px solid var(--border);border-radius:14px;background:var(--surface);color:var(--ink)}
+dialog.clawAlbum{width:min(720px,94%);max-height:88dvh;padding:0 16px 16px;overflow:auto;text-align:center}
+.clawAlbum header{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;background:var(--bg)}
+.clawAlbum header h2{margin:0;font-size:19px;letter-spacing:0}
+.clawAlbum header button{min-height:44px;padding:0 16px}
+.clawAlbum h3{margin:10px 0 6px;text-align:left}
+.clawToys{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.clawToy{display:grid;justify-items:center;gap:2px;padding:8px 4px;border:2px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);font-size:12px}
+.clawToy svg{width:62px;height:62px}
+.clawToy small{color:inherit;letter-spacing:0}
+.clawToy.missing svg{filter:grayscale(1);opacity:.28}
+@media(max-width:480px){.clawStage canvas{height:min(48dvh,430px)}.clawPad .clawDrop{flex:1}}
+@media(max-height:520px){.clawStage canvas{height:62dvh}}
+.clawFoot .mode-switch{margin:0}
+.entry-settings .clawAlbumButton{margin:10px 0 14px}

@@ -1,10 +1,18 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {post,errorText} from '../../site'
 import {askUser} from '../../ask'
+import SoundButton from '../../SoundButton'
+import useGameSounds from '../../useGameSounds'
+import flip from '../memory/audio/flip.mp3'
+import match from '../memory/audio/match.mp3'
+import miss from '../memory/audio/miss.mp3'
+import win from '../memory/audio/win.mp3'
 import StartScreen,{Choices} from '../../StartScreen'
 import {crops,stock,products,buildings,feed,price,level,need,day,land} from './rules.mjs'
 import Cover from './Cover'
 import './farm.css'
+
+const soundFiles={flip,match,miss,win}
 
 const game='nong-trai-vui-ve',path='/'+game
 const tabs=['Ruộng','Chuồng','Kho','Xây dựng','Bạn bè']
@@ -83,6 +91,7 @@ function Friends({s,visit,unlink}){
  </>
 }
 export default function Farm(){
+ const sound=useGameSounds('farm:sound',soundFiles)
  const [invited]=useState(()=>new URLSearchParams(location.search).get('trai')||'')
  const [entering,enter]=useState(!!invited),[mode,choose]=useState('mine'),[text,write]=useState('')
  const [s,set]=useState(null),[tab,select]=useState(0),[error,warn]=useState(''),[message,notice]=useState('')
@@ -156,7 +165,7 @@ export default function Farm(){
  <div className="farmBanner"><Cover built={f.built} pens={f.pens}/>
  <h1>Trại của {f.name}</h1></div>
  <div className="farmStats"><b>⭐ Cấp {lv} · {f.xp-need(lv)}/{need(lv+1)-need(lv)}</b>
- {owner?<><b>🪙 {f.coins} xu</b>{day(now)>f.gift&&<button onClick={()=>load('daily')}>🎁 +35</button>}</>:<button onClick={()=>visit('')}>Về trại tôi</button>}</div>
+ {owner?<><b>🪙 {f.coins} xu</b>{day(now)>f.gift&&<button onClick={()=>{sound.play('win');load('daily')}}>🎁 +35</button>}</>:<button onClick={()=>visit('')}>Về trại tôi</button>}<SoundButton sound={sound}/></div>
  <div className="farmTabs">{tabs.map((t,i)=>(owner||[0,1,4].includes(i))&&<button key={i} aria-pressed={tab===i} onClick={()=>{select(i);warn('');notice('')}}>{t}{i===2&&owner?' ('+f.bag.reduce((a,b)=>a+b,0)+')':''}</button>)}</div>
  {(error||message)&&<div className="farmToast" role="status">{error||message}</div>}
  <fieldset disabled={working} key={s.code}>

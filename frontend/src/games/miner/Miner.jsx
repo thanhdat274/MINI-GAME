@@ -115,7 +115,7 @@ export default function Miner({player}){
      <div className="mineStage">
        <Mine g={g} cast={cast}/>
        {page==='pause'&&<div className="minePause"><h2>Tạm dừng</h2><button className="mineGo" onClick={()=>set('play')}>Tiếp tục</button>
-         <button onClick={leave}>Ra màn hình bắt đầu</button></div>}
+         <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ</button></div>}
      </div>
      <div className="mineControls">
        <button className="mineGo" disabled={page!=='play'||g.hook!=='swing'} onClick={cast}>{g.held?'Kéo '+loot[g.held.kind][0].toLowerCase():g.hook==='swing'?'Thả móc ↓':'Đang kéo…'}</button>
@@ -137,7 +137,7 @@ export default function Miner({player}){
      <b>Màn {g.level} · {g.earned}/{g.target}</b>
      <p>Tổng điểm {g.total} · Kỷ lục {best}</p>
      <button className="mineGo" onClick={()=>begin(true)}>Chơi lại</button>
-     <button onClick={()=>set('menu')}>Ra màn hình bắt đầu</button>
+     <button className="mode-switch" onClick={()=>set('menu')}>⚙ Đổi chế độ</button>
    </>}
  </main>
 }

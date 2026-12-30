@@ -3,11 +3,19 @@ import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
 import {askUser} from '../../ask'
+import SoundButton from '../../SoundButton'
+import useGameSounds from '../../useGameSounds'
+import flip from '../memory/audio/flip.mp3'
+import match from '../memory/audio/match.mp3'
+import miss from '../memory/audio/miss.mp3'
+import win from '../memory/audio/win.mp3'
 import {Entering,FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
 import {modes,maps,classes,weapons,side,start,advance,input,tint} from './rules.mjs'
 import {draw} from './draw.mjs'
 import './stick.css'
+
+const soundFiles={flip,match,miss,win}
 
 const path='dau-truong-nguoi-que'
 const controls={KeyA:[0,1],KeyD:[0,2],KeyW:[0,4],KeyF:[0,8],KeyG:[0,16],ArrowLeft:[1,1],ArrowRight:[1,2],ArrowUp:[1,4],KeyK:[1,8],KeyL:[1,16]}
@@ -59,6 +67,7 @@ function Stage({game,clock,change,localTwo}){
  return <canvas ref={canvas} width="960" height="540" aria-label="Sàn đấu người que"/>
 }
 export default function Stick(){
+ const sound=useGameSounds('stick:sound',soundFiles)
  const [code,room]=useState(()=>startCode('stick'))
  const [page,go]=useState(code?'enter':'menu'),[kind,choose]=useState('solo')
  const [config,setup]=useState({mode:0,map:0,size:4})
@@ -159,7 +168,7 @@ export default function Stick(){
  {host===me?<><Settings values={s} set={patch=>send('configure',patch)}/>
  <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu trận</button></>:<p>{modes[mode]} · {maps[map]} · Chờ chủ phòng</p>}
  </>:<>
- <div className="stickHud"><b>{modes[mode]} · {maps[map]}</b><b>⏱ {Math.ceil(90-s.tick/40)}s</b></div>
+ <div className="stickHud"><b>{modes[mode]} · {maps[map]}</b><div style={{display:'flex',gap:6,alignItems:'center'}}><b>⏱ {Math.ceil(90-s.tick/40)}s</b><SoundButton sound={sound}/></div></div>
  <Stage key={s.begin} {...{game,clock,change,localTwo}}/>
  {phase==='end'?<>
  <h2>{winner<0?'Hòa trận!':'🏆 '+(mode===1?['Đội đỏ','Đội xanh'][winner]:names[winner])+' thắng!'}</h2>

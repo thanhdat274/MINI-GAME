@@ -2,12 +2,12 @@
 .pengGame h1,.pengGame h2,.pengGame p{color:inherit;margin:10px 0}
 .pengGame .pengRow,.pengGame label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0;font-weight:750}
 .pengGame input[type=range]{width:62%;accent-color:#ffcd48;cursor:pointer}
-.pengGame .primary{width:100%;border-radius:14px;background:#ffcf50;color:#102b50;font-weight:850;padding:12px}
+.pengGame .primary{width:100%;border-radius:14px;background:var(--accent);color:var(--accent-ink);border:2px solid var(--border);font-weight:850;padding:12px}
 .pengGame .mode-switch{color:white}
 .pengGame .pengIce{width:min(100%,55dvh);display:block;margin:auto;user-select:none;border-radius:22px;background:linear-gradient(#119abe,#0767a1);cursor:crosshair}
 .pengPeople{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:16px 0;text-align:left}
 .pengPeople span{border-left:5px solid;border-radius:6px;padding:6px;background:#fff1;overflow-wrap:anywhere;font-size:14px}
-.pengGame .room-find{color:#133767;background:white;padding:16px;border-radius:18px}
-.pengGame .room-find .mode-switch{color:#133767}
-.pengGame [role=alert]{background:#ffdae2;color:#801238;padding:8px}
+.pengGame .room-find{color:var(--ink);background:var(--surface);border:2px solid var(--border);padding:16px;border-radius:18px}
+.pengGame .room-find .mode-switch{color:var(--ink)}
+.pengGame [role=alert]{background:var(--surface-soft);color:var(--error);border:1.5px solid var(--error);border-radius:12px;padding:8px}
 @media(min-width:720px) and (max-height:600px){.pengGame{width:94%;max-width:980px;display:flow-root}.pengGame .pengIce{width:45%;max-width:80dvh;float:left;margin-right:4%}.pengGame .primary{width:48%}}
