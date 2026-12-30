@@ -1,3 +1,10 @@
+import ChaseCover from './games/chase/Cover'
+import StickCover from './games/stick/Cover'
+import MarketCover from './games/market/Cover'
+import IslandCover from './games/island/Cover'
+import FarmCover from './games/farm/Cover'
+import DashCover from './games/dash/Cover'
+import PenguinCover from './games/penguin/Cover'
 import WolvesCover from './games/wolves/Cover'
 import FishingCover from './games/fishing/Cover'
 import TowerCover from './games/tower/Cover'
@@ -552,6 +559,13 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'chase',group:'hanh-dong',path:'canh-sat-bat-cuop',name:'Cảnh sát bắt cướp',detail:'1–20 người · Thành phố 3D · Đấu máy & Online',Cover:ChaseCover},
+  {id:'stick',group:'hanh-dong',path:'dau-truong-nguoi-que',name:'Đấu trường người que',detail:'1–8 người · Đấu máy, chung phím & Online',Cover:StickCover},
+  {id:'market',group:'mo-phong',path:'quan-ly-sieu-thi',name:'Quản lý siêu thị',detail:'1–4 người · Nhập hàng & Thu ngân',Cover:MarketCover},
+  {id:'island',group:'hanh-dong',path:'sinh-ton-dao-hoang',name:'Sinh tồn đảo hoang',detail:'1–10 người · Khám phá & Xây dựng',Cover:IslandCover},
+  {id:'farm',group:'mo-phong',path:'nong-trai-vui-ve',name:'Nông trại vui vẻ',detail:'1–8 người · Trồng trọt & Chăn nuôi',Cover:FarmCover},
+  {id:'dash',group:'hanh-dong',path:'vuot-chuong-ngai-vat-3d',name:'Vượt chướng ngại vật 3D',detail:'1–30 người · 3 vòng loại · Đấu máy & Online',Cover:DashCover},
+  {id:'penguin',group:'hanh-dong',path:'chim-canh-cut-day-nhau',name:'Chim cánh cụt đẩy nhau',detail:'1–16 người · Đấu máy & Online',Cover:PenguinCover},
   {id:'wolves',group:'chu',path:'ma-soi',name:'Ma sói',detail:'1–50 người · Đấu máy & Online',Cover:WolvesCover},
   {id:'fishing',group:'mo-phong',path:'cau-ca-thu-gian',name:'Câu cá thư giãn',detail:'1–8 người · Bể cá · Thi online',Cover:FishingCover},
   {id:'tower',group:'co',path:'thu-thanh',name:'Thủ thành',detail:'1–2 người · 12 đợt · Phối hợp online',Cover:TowerCover},

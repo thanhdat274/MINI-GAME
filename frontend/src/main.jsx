@@ -48,6 +48,13 @@ const Sudoku = React.lazy(()=>import('./games/sudoku/Sudoku'))
 const Stars = React.lazy(()=>import('./games/stars/Stars'))
 const Snake = React.lazy(()=>import('./games/snake/Snake'))
 const games = new Map([
+  ['/canh-sat-bat-cuop',[React.lazy(()=>import('./games/chase/Chase')),'Cảnh sát bắt cướp']],
+  ['/dau-truong-nguoi-que',[React.lazy(()=>import('./games/stick/Stick')),'Đấu trường người que']],
+  ['/quan-ly-sieu-thi',[React.lazy(()=>import('./games/market/Market')),'Quản lý siêu thị']],
+  ['/sinh-ton-dao-hoang',[React.lazy(()=>import('./games/island/Island')),'Sinh tồn đảo hoang']],
+  ['/nong-trai-vui-ve',[React.lazy(()=>import('./games/farm/Farm')),'Nông trại vui vẻ']],
+  ['/vuot-chuong-ngai-vat-3d',[React.lazy(()=>import('./games/dash/Dash')),'Vượt chướng ngại vật 3D']],
+  ['/chim-canh-cut-day-nhau',[React.lazy(()=>import('./games/penguin/Penguin')),'Chim cánh cụt đẩy nhau']],
   ['/ma-soi',[React.lazy(()=>import('./games/wolves/Wolves')),'Ma sói']],
   ['/cau-ca-thu-gian',[React.lazy(()=>import('./games/fishing/Fishing')),'Câu cá thư giãn']],
   ['/thu-thanh',[React.lazy(()=>import('./games/tower/TowerGame')),'Thủ thành']],
@@ -93,7 +100,7 @@ const games = new Map([
 // Bắn tàu có thanh đầu trang riêng nên tự đặt nút Cách chơi.
 const guideOf = route => {
   const [path, query = ''] = route.split('?')
-  if(path==='/dua-xe-mini-3d')return 'dua-xe-mini-3d'
+  if(path==='/dua-xe-mini-3d'||path==='/vuot-chuong-ngai-vat-3d')return path.slice(1)
   const clean = path.slice(1).replace(/-(2d|3d)$/, '')
   if (clean === 'noi-tu') return new URLSearchParams(query).get('lang') === 'vi' ? 'noi-tu-viet' : 'noi-tu-anh'
   return clean

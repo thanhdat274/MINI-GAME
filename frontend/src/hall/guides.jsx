@@ -786,6 +786,69 @@ export const guides = [
     play: [['noi-tu', 'Chơi ngay']]
   },
   {
+    id:'quan-ly-sieu-thi', name:'Quản lý siêu thị', cover:'market', people:'1–4 người',
+    goal:'Từ một tiệm tạp hóa, mở thêm quầy hàng và phát triển thành đại siêu thị.',
+    steps:['Ở Quầy thu ngân, quét từng món, chọn các mệnh giá để trả tiền thừa rồi xác nhận.','Trong Hàng hóa, nhập hàng về kho rồi xếp lên kệ. Chọn giá bán cho từng mặt hàng.','Tuyển người xếp kệ và thu ngân, nâng cấp thiết bị, mua trang trí hoặc mở rộng cửa hàng.','Mỗi 8 hóa đơn kết thúc một ngày. Xem dòng tiền trong Sổ sách.'],
+    figure:<strong>📦　→　🛒　→　🧾　→　🪙</strong>,caption:'Giá quá cao khiến khách không mua. Hàng trong giỏ giữ nguyên giá lúc khách chọn.',
+    tips:['Thu ngân chỉ tự xử lý giỏ chưa quét. Khi bạn quét một món, hãy hoàn thành đơn.','Chia sẻ mã cho tối đa 3 người tin cậy cùng quản lý. Mọi người dùng chung ngân quỹ.'],
+    score:'Dòng tiền bằng doanh thu trừ chi mua hàng, đầu tư và phí nhân viên. Tiến trình tự lưu theo cookie trình duyệt.',
+    play:[['quan-ly-sieu-thi','Chơi ngay']]
+  },
+  {
+    id:'sinh-ton-dao-hoang', name:'Sinh tồn đảo hoang', cover:'island', people:'1–10 người',
+    goal:'Khám phá đảo, xây nơi trú ẩn và cùng bạn bè dựng tháp phát tín hiệu cứu hộ.',
+    steps:['Chạm đất để di chuyển hoặc chạm cây, đá, bụi xoài, suối để tự đến gần và thu thập. Có thể dùng WASD hoặc phím mũi tên.','Chế tạo rìu, cuốc, giáo, cung trong bảng Chế tạo. Chạm thú nhiều lần để săn. Nướng thịt cạnh lửa trại.','Chọn đất trống rồi xây nhà, giếng, đốt lửa hoặc gieo ngô. Chạm công trình để sử dụng. Đứng cạnh nhà gỗ và vào mục Sinh tồn để góp đồ vào kho chung.','Tìm pha lê gần bờ biển, gom 18 gỗ, 16 đá và 6 pha lê để dựng tháp. Sau khi phát tín hiệu, cả nhóm vẫn có thể xây dựng tiếp.'],
+    figure:<strong>🌴　🪓　🏡　🗼</strong>,caption:'Một ngày trên đảo kéo dài 4 phút chơi.',
+    tips:['Mưa hồi nước nhưng đêm mưa mất máu nếu không có nơi trú. Nắng gắt làm bạn khát nhanh hơn.','Lửa và nhà xua thú. Khi hết máu bạn hồi sinh ở nhà gần nhất hoặc giữa đảo, mất nửa gỗ, đá và thịt sống.'],
+    score:'Tháp cứu hộ là mục tiêu chung. Đảo tự lưu trên máy chủ theo cookie trình duyệt. Chia sẻ mã đảo để bạn bè cùng chơi.',
+    play:[['sinh-ton-dao-hoang','Chơi ngay']]
+  },
+  {
+    id:'nong-trai-vui-ve', name:'Nông trại vui vẻ', cover:'farm', people:'1–8 người',
+    goal:'Gieo hạt, nuôi thú, bán nông sản và mở rộng trang trại của bạn.',
+    steps:['Chọn hạt giống rồi chạm ô đất trống để gieo. Cà rốt luôn miễn phí.','Chạm cây để tưới một lần, giảm nửa thời gian còn lại. Chạm lần nữa khi chín để thu hoạch.','Xây chuồng, mua vật nuôi rồi cho ăn để lấy trứng, sữa, len hoặc nấm truffle do heo tìm được.','Bán sản phẩm trong Kho để mở đất và xây công trình.'],
+    figure:<strong>🌱　💧　🥕　🧺　🪙</strong>,caption:'Cây và vật nuôi vẫn phát triển khi bạn rời trang.',
+    tips:['Mời tối đa 7 người ghé trại bằng mã hoặc liên kết. Khách có thể tưới giúp.','Lưu mã khôi phục trong mục Bạn bè để mở lại trại ở máy khác hoặc sau khi xóa cookie. Không gửi mã này cho ai.'],
+    score:'Thu hoạch và thu sản phẩm để nhận kinh nghiệm. Cây lớn càng lâu càng cho nhiều điểm, cấp càng cao càng cần nhiều điểm hơn. Quà hằng ngày làm mới lúc 0 giờ Việt Nam.',
+    play:[['nong-trai-vui-ve','Chơi ngay']]
+  },
+  {
+    id:'canh-sat-bat-cuop', name:'Cảnh sát bắt cướp', cover:'chase', people:'1–20 người',
+    goal:'Cảnh sát bắt cả đội cướp hoặc giữ thành phố 120 giây. Cướp gom đủ túi tiền và đưa một người qua cổng thoát.',
+    steps:['Chọn đội và thành phố khi đấu máy. Online chia đội xen kẽ theo thứ tự vào phòng, chủ phòng chọn đội đầu tiên.','Di chuyển bằng WASD, phím mũi tên hoặc cần điều khiển cảm ứng. Nhấn Shift hoặc Tăng tốc để bứt phá.','Cảnh sát áp sát để bắt. Cướp chạm túi vàng để thu tiền chung. Khi đủ túi, chạy tới một trong hai cổng xanh ở phía bắc.','Chạm đồng đội đang bị bắt để cứu. Sau 15 giây, người bị bắt tự do nếu đội còn người chạy.'],
+    figure:<strong>🚓　🏃　💰　🏁</strong>,caption:'Vòng trắng trên bản đồ nhỏ đánh dấu bạn. Xanh dương là cảnh sát, đỏ là cướp.',
+    tips:['Lách qua công viên để cắt đường đối thủ.','Tăng tốc hồi sau 7,5 giây. Có thể cứu đồng đội rồi cùng chạy qua cổng.'],
+    score:'Mỗi lần bắt, cứu hoặc nhặt túi được một điểm cá nhân. Thắng thua tính theo đội. Phòng từ hai người thật ghi kết quả online.',
+    play:[['canh-sat-bat-cuop','Chơi ngay']]
+  },
+  {
+    id:'dau-truong-nguoi-que', name:'Đấu trường người que', cover:'stick', people:'1–8 người',
+    goal:'Đánh bật đối thủ khỏi sàn hoặc làm họ hết máu để giành chiến thắng.',
+    steps:['Chọn đấu máy, chung bàn phím hoặc Online. Chọn số đấu sĩ, máy sẽ lấp các chỗ còn trống.','Người 1 dùng A/D di chuyển, W nhảy, F đánh, G dùng kỹ năng. Người 2 dùng ←/→, ↑, K và L. Nhảy được hai lần.','Chạy qua kiếm, súng, cung hoặc bom để nhặt. Giữ đánh để tấn công, dừng di chuyển để tự quay về đối thủ gần nhất.','Tránh gai, phá sàn lơ lửng bằng đòn đánh hoặc bom. Kỹ năng hồi sau 7 giây.'],
+    figure:<strong>⚔️　🏹　💣</strong>,caption:'Đấu đội chia theo ghế xen kẽ đỏ và xanh. Đồng đội không gây sát thương cho nhau.',
+    tips:['Đấu đơn và đội có hai mạng. Sinh tồn chỉ có một mạng và vùng an toàn co lại.','Sau 90 giây, bên còn nhiều mạng hơn thắng. Nếu bằng nhau sẽ xét tổng máu.'],
+    score:'Mỗi trận hoàn tất nhận 1 sao, thắng thêm 2 sao. Sao và đấu sĩ đã mở được lưu trên trình duyệt. Trận online có ít nhất hai người thật được ghi kết quả.',
+    play:[['dau-truong-nguoi-que','Chơi ngay']]
+  },
+  {
+    id:'vuot-chuong-ngai-vat-3d', name:'Vượt chướng ngại vật 3D', cover:'dash', people:'1–30 người',
+    goal:'Vượt ba đường đua trên mây và cán đích đầu tiên ở chung kết.',
+    steps:['Chọn đấu máy hoặc chơi online. Phòng dưới 6 người được bổ sung máy.','Nhân vật tự chạy. Nhấn A/D hoặc ←/→ để đổi làn, Space hoặc ↑ để nhảy. Điện thoại dùng các nút trên màn hình.','Nhảy qua búa xoay, tránh bóng lớn, giữ giữa cầu rung và tránh ô hồng sắp biến mất. Nếu ngã, bạn trở lại cờ gần nhất.','Hai vòng đầu giữ khoảng 55% người chạy nhanh nhất. Hết 48 giây, các suất còn lại xét theo quãng đường.'],
+    figure:<strong>🏁　→　⚒️　→　🏆</strong>,caption:'Dấu vàng trên đầu chỉ nhân vật camera đang theo dõi.',
+    tips:['Nhảy cách búa khoảng 4 mét.','Có thể xem tiếp khi bị loại.'],
+    score:'Qua mỗi vòng nhận 1 sao, vô địch nhận thêm 3 sao. Sao mở khóa trang phục trên trình duyệt này. Online bỏ giữa trận tính thua, người ở lại cuối cùng được tính thắng.',
+    play:[['vuot-chuong-ngai-vat-3d','Chơi ngay']]
+  },
+  {
+    id:'chim-canh-cut-day-nhau', name:'Chim cánh cụt đẩy nhau', cover:'penguin', people:'1–16 người',
+    goal:'Đẩy đối thủ xuống biển và là chú chim cuối cùng đứng trên băng.',
+    steps:['Chọn đấu máy hoặc mời bạn bè vào phòng bằng mã 6 số.','Chạm hoặc kéo từ chim có vòng vàng về phía muốn lao. Kéo xa để tăng lực, hoặc chỉnh bằng hai thanh trượt.','Nhấn Chốt hướng. Khi mọi người đã chọn xong, tất cả cùng lao. Online có 20 giây để chọn, hết giờ sẽ đứng yên.','Sau mỗi vòng, phần băng ngoài đường nét đứt sẽ tan.'],
+    figure:<strong>🐧　➜　🐧　🌊</strong>,caption:'Va chạm truyền lực cho đối thủ.',
+    tips:['Nhắm vào giữa người đối thủ để đẩy mạnh hơn.','Khi ở sát mép, hãy ưu tiên trở về tâm.'],
+    score:'Người trụ lại cuối cùng thắng. Nếu tất cả cùng rơi thì hòa. Phòng có từ hai người thật được ghi kết quả online. Bỏ giữa trận tính thua, người ở lại cuối cùng được tính thắng.',
+    play:[['chim-canh-cut-day-nhau','Chơi ngay']]
+  },
+  {
     id:'ma-soi', name:'Ma sói', cover:'wolves', people:'1–50 người',
     goal:'Dân làng tìm và loại hết sói. Sói thắng khi số sói bằng hoặc vượt số người còn lại của phe làng.',
     steps:['Chuyền một máy hoặc tạo phòng và gửi mã cho bạn bè. Mỗi người xem vai riêng.','Ban đêm, sói chọn con mồi, Tiên tri soi một người và Bảo vệ chọn người cần cứu. Các vai khác xác nhận ngủ.','Ban ngày, cùng xem nhật ký, thảo luận rồi bỏ phiếu kín. Người có nhiều phiếu nhất và được quá nửa làng đồng ý sẽ bị loại.','Thợ săn bị loại có thể bắn một người trước khi xét thắng thua.'],

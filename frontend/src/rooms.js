@@ -26,6 +26,10 @@ const rooms = {
   rebus: ['rebus-room', { settings: {} }],
   tug: ['tug-room', {}],
   chicken: ['chicken-room', {}],
+  chase: ['chase-room', {}],
+  stick: ['stick-room', {}],
+  dash: ['dash-room', {}],
+  penguin: ['penguin-room', {}],
   wolves: ['wolves-room', {}],
   fishing: ['fishing-room', {}],
   tower: ['tower-room', {}],
@@ -38,7 +42,7 @@ const rooms = {
   blocks: ['blocks-room', {}]
 }
 // Các trò này nhận người chơi bằng cookie khách nên ghế chỉ cần mã phòng.
-const byCookie = new Set(['wolves', 'fishing', 'tower', 'kitchen', 'race', 'zombie', 'football', 'orchard', 'ocean', 'blocks'])
+const byCookie = new Set(['chase', 'stick', 'dash', 'penguin', 'wolves', 'fishing', 'tower', 'kitchen', 'race', 'zombie', 'football', 'orchard', 'ocean', 'blocks'])
 export const ROOM_GAMES = Object.keys(rooms)
 const apiOf = game => game === 'guess' ? 'wordshow' : game
 export const keyOf = game => {

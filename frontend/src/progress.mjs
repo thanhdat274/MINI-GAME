@@ -38,6 +38,10 @@ export const GAMES = {
   rebus: { name: 'Đuổi hình bắt chữ', icon: '🖼️', path: 'duoi-hinh-bat-chu' },
   tug: { name: 'Kéo co', icon: '🪢', path: 'keo-co' },
   chicken: { name: 'Bắn gà vũ trụ', icon: '🐔', path: 'ban-ga' },
+  chase: { name:'Cảnh sát bắt cướp', icon:'🚓', path:'canh-sat-bat-cuop' },
+  stick: { name:'Đấu trường người que', icon:'🥊', path:'dau-truong-nguoi-que' },
+  dash: { name:'Vượt chướng ngại vật 3D', icon:'🏃', path:'vuot-chuong-ngai-vat-3d' },
+  penguin: { name:'Chim cánh cụt đẩy nhau', icon:'🐧', path:'chim-canh-cut-day-nhau' },
   wolves: { name: 'Ma sói', icon: '🐺', path: 'ma-soi' },
   fishing: { name: 'Câu cá thư giãn', icon: '🎣', path: 'cau-ca-thu-gian' },
   tower: { name: 'Thủ thành', icon: '🏰', path: 'thu-thanh' },
@@ -57,7 +61,7 @@ export const GAME_GROUPS = {
   puzzle: ['stars','mines','link','sudoku','memory','orchard'],
   board: ['caro','chess','xiangqi','ludo','ship','prism','typhu','wolves'],
   folk: ['tug','marbles','mandarin'],
-  action: ['bida','bomb','snake','archery','bowling','chicken','fishing','tower','kitchen','race','zombie','football','ocean','blocks'],
+  action: ['chase','stick','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','kitchen','race','zombie','football','ocean','blocks'],
   word: ['guess','rebus','chain']
 }
 export const GAME_IDS = Object.keys(GAMES).filter(id=>id!=='daily')
@@ -184,6 +188,10 @@ export const prevSeasonOf = (now = Date.now()) => seasonOf(seasonOf(now).start -
 
 // Danh hiệu riêng theo từng trò chơi & hiệu ứng chiến thắng dùng chung.
 export const GAME_TITLES = [
+  { game: 'chase', wins: 5, icon: '🚓', name: 'Trùm phố đêm' },
+  { game: 'stick', wins: 5, icon: '🥊', name: 'Võ sĩ người que' },
+  { game: 'dash', wins: 5, icon: '🏃', name: 'Vua vượt chướng ngại' },
+  { game: 'penguin', wins: 5, icon: '🐧', name: 'Chúa tể băng trôi' },
   { game: 'wolves', wins: 5, icon: '🐺', name: 'Thợ săn sói' },
   { game: 'fishing', wins: 5, icon: '🎣', name: 'Cần thủ lão luyện' },
   { game: 'tower', wins: 5, icon: '🏰', name: 'Tướng giữ thành' },

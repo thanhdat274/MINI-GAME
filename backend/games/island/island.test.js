@@ -1,0 +1,90 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const {DatabaseSync}=require('node:sqlite')
+const {world,spawn,act,advance,night,weather}=require('../../../frontend/src/games/island/rules.mjs')
+const island=require('./island')
+test('Ten survivors, atomic resources, personal inventory and return',()=>{
+ const db=new DatabaseSync(':memory:')
+ let now=10000,code,api=island(db,()=>now)
+ function call(id,op='sync',d={},status=200){
+  let result
+  api(op,{code,name:'P'+id,...d},'guest'+id,(r,s=200)=>{
+   assert.equal(s,status,r.error);result=JSON.parse(JSON.stringify(r))
+  })
+  return result
+ }
+ code=call(0).code
+ for(let i=1;i<10;i++)assert.equal(call(i).people.length,i+1)
+ call(10,'sync',{},409)
+ const target={group:'nodes',index:0,x:-2,y:0}
+ call(0,'go',target);call(1,'go',target)
+ now+=1000
+ const a=call(0),b=call(1)
+ assert.equal(a.people[0].bag.wood,2)
+ assert.equal(b.people[1].bag.wood,0)
+ assert.equal(b.people[0].bag,undefined)
+ assert.equal(b.ids,undefined)
+ call(0,'leave');call(10)
+ now+=86400000;api=island(db,()=>now)
+ const r=call(0)
+ assert.equal(r.people.length,1)
+ assert.equal(r.people[0].bag.wood,2)
+ assert.ok(r.t<11)
+ db.close()
+})
+test('Crafting, crops, cooking, rescue and invalid operations',()=>{
+ const g=world(0,10),p=spawn('A')
+ const make=key=>act(g,p,{op:'craft',key})
+ assert.throws(()=>make('axe'))
+ assert.throws(()=>make('constructor'))
+ assert.throws(()=>act(g,p,{op:'go',x:100,y:0}))
+ for(const k of ['wood','stone','gem'])p.bag[k]=100
+ for(const k of ['axe','pick','spear','bow'])make(k)
+ assert.throws(()=>make('axe'))
+ make('fire')
+ assert.throws(()=>make('house'))
+ p.bag.raw=1
+ act(g,p,{op:'cook'})
+ assert.equal(p.bag.meal,1)
+ p.x=1;make('field')
+ const harvest=()=>act(g,p,{op:'use',group:'build',index:1})
+ assert.throws(harvest)
+ g.t=60;harvest()
+ assert.equal(p.bag.corn,3)
+ harvest();assert.equal(g.build[1].ready,120)
+ p.x=-1;make('house')
+ p.y=1;make('well')
+ p.x=0;make('beacon');assert.equal(g.rescued,true)
+})
+test('Wildlife, survival, weather, respawn',()=>{
+ const g=world(0,2),p=spawn('A')
+ p.seen=0;g.people.push(p)
+ g.mobs[0].x=1;g.mobs[0].y=0
+ advance(g,1000)
+ assert.equal(p.hp,93)
+ assert.ok(p.food<90&&p.drink<90)
+ p.tools.push('spear')
+ const attack=()=>act(g,p,{op:'use',group:'mobs',index:0})
+ attack();assert.throws(attack)
+ advance(g,1500);attack()
+ assert.equal(p.bag.raw,2)
+ p.hp=1;p.food=0
+ advance(g,2000)
+ assert.equal(p.deaths,1)
+ assert.equal(p.bag.raw,1)
+ assert.ok(night(160)&&!night(240))
+ assert.match(weather(65),/Mưa/)
+})
+test('Shared storage only near shelter',()=>{
+ const g=world(0,5),a=spawn('A'),b=spawn('B')
+ a.bag.gem=6
+ const give=()=>act(g,a,{op:'deposit',key:'gem'})
+ assert.throws(give)
+ g.build.push({kind:'house',x:1,y:0})
+ give()
+ assert.equal(a.bag.gem,1)
+ act(g,b,{op:'take',key:'gem'})
+ assert.equal(b.bag.gem,5)
+ assert.equal(g.store.gem,0)
+ assert.throws(()=>act(g,b,{op:'take',key:'gem'}))
+})
