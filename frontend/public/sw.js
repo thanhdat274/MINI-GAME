@@ -39,7 +39,7 @@ async function fill() {
   for (const file of FILES) {
     if (await cache.match(file)) continue
     try {
-      const res = await caches.match(file) || await fetch(file)
+      const res = await caches.match(file) || await fetch(file, { credentials: 'omit' })
       if (!res.ok) return reportLibrary('partial')
       await cache.put(file, res)
     } catch { return reportLibrary('partial') }
@@ -62,7 +62,8 @@ async function openPage(request) {
 async function openFile(request) {
   const hit = await caches.match(request)
   if (hit) return hit
-  const res = await fetch(request)
+  // Không kèm cookie thì đi bằng kết nối riêng, tránh lỗi treo kết nối của trang (xem src/lane.js).
+  const res = await fetch(request, { credentials: 'omit' })
   if (res.ok && !res.redirected) {
     const copy = res.clone()
     caches.open(NAME).then(cache => cache.put(request, copy)).catch(() => {})

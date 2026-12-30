@@ -1,3 +1,4 @@
+import './lane'
 import { remember } from './returnPlay'
 import { currentRoute, listenRoutes } from './navigation.js'
 import React, { useState, useEffect } from 'react'

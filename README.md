@@ -73,6 +73,8 @@ Tờ luật không nói về ván hai người và hơn 10 người. Hai ngườ
 
 Các bảng được tạo tự động. Dữ liệu trong `players.sqlite` ở máy không tự chuyển lên. Kiểm thử bằng `node --test backend/core/db.test.js` (dùng Turso giả, không cần mạng).
 
+Chrome và Edge (thấy ở bản 159) đôi khi bị treo kết nối HTTP/2 tới Vercel khoảng 17 giây. Vì vậy `frontend/src/lane.js` gửi mọi lời gọi `/api` không kèm cookie để đi bằng kết nối khác, kèm thẻ khách ở đầu `X-Pass`. Thẻ do `/api/me` cấp (`backend/core/pass.js`), có hạn 24 giờ, mã hóa bằng khóa suy ra từ `TURSO_AUTH_TOKEN`. Trong mã giao diện cứ gọi `fetch('/api/...')` như thường.
+
 Khi viết thêm mã backend: không giữ trạng thái người chơi trong biến hay `setInterval`, vì mỗi yêu cầu có thể vào một máy khác; hạn chế số câu SQL mỗi yêu cầu, vì mỗi câu là một lần gọi mạng.
 
 ### Máy chủ riêng
