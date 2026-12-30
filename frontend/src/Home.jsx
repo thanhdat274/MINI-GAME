@@ -6,6 +6,7 @@ import IslandCover from './games/island/Cover'
 import FarmCover from './games/farm/Cover'
 import DashCover from './games/dash/Cover'
 import PenguinCover from './games/penguin/Cover'
+import ColorCover from './games/color/Cover'
 import WolvesCover from './games/wolves/Cover'
 import FishingCover from './games/fishing/Cover'
 import TowerCover from './games/tower/Cover'
@@ -579,6 +580,7 @@ export const catalog = [
   {id:'blocks',group:'giai-do',path:'xep-gach',name:'Xếp gạch',detail:'1–2 người · 7 chế độ · Online',Cover:BlocksCover},
   {id:'miner',group:'hanh-dong',path:'dao-vang',name:'Đào vàng',detail:'1 người · 8 màn · Vô tận',Cover:MinerCover},
   {id:'orchard',group:'giai-do',path:'tha-trai-cay',name:'Thả trái cây',detail:'1–2 người · 11 cấp · Đấu online',Cover:OrchardCover},
+  {id:'color',group:'giai-do',path:'to-mau-theo-so',name:'Tô màu theo số',detail:'1–4 người · 8 chế độ · Online',Cover:ColorCover},
   {id:'fruit',group:'hanh-dong',path:'chem-hoa-qua',name:'Chém hoa quả',detail:'1 người · Vuốt chém · 3 chế độ',Cover:FruitCover},
   {id:'golf',group:'hanh-dong',path:'golf-mini',name:'Golf mini',detail:'1–4 người · 6 sân, 54 hố · Đấu máy & Cùng máy',Cover:GolfCover},
   {id:'paint',group:'chu',path:'ve-hinh-doan-chu',name:'Vẽ hình đoán chữ',detail:'2–12 người · Chung máy & Online',Cover:PaintCover},

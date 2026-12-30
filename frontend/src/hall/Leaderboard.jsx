@@ -31,6 +31,7 @@ const games = {
   stick: { name:'Đấu trường người que', cover:'stick', path:'dau-truong-nguoi-que' },
   dash: { name:'Vượt chướng ngại vật 3D', cover:'dash', path:'vuot-chuong-ngai-vat-3d' },
   penguin: { name:'Chim cánh cụt đẩy nhau', cover:'penguin', path:'chim-canh-cut-day-nhau' },
+  color: { name:'Tô màu theo số', cover:'color', path:'to-mau-theo-so' },
   wolves: { name: 'Ma sói', cover: 'wolves', path: 'ma-soi' },
   fishing: { name: 'Câu cá thư giãn', cover: 'fishing', path: 'cau-ca-thu-gian' },
   tower: { name: 'Thủ thành', cover: 'tower', path: 'thu-thanh' },

@@ -850,6 +850,15 @@ export const guides = [
     play:[['vuot-chuong-ngai-vat-3d','Chơi ngay']]
   },
   {
+    id:'to-mau-theo-so', name:'Tô màu theo số', cover:'color', people:'1–4 người',
+    goal:'Tô đúng màu theo số để hiện ra bức tranh.',
+    steps:['Chọn chế độ và tranh rồi bấm Bắt đầu chơi. Có 24 tranh với ba cỡ, hoặc dùng ảnh trong máy bạn.','Chọn một màu ở bảng màu. Các ô mang số đó sáng lên, trừ chế độ Ba trái tim.','Chạm hoặc kéo qua các ô cùng số để tô. Dùng hai ngón, con lăn chuột hoặc nút Phóng và Thu để xem rõ. Nút Kéo giúp di chuyển bằng một ngón.','Trên bàn phím: mũi tên để đi, phím cách để tô, phím số để chọn màu.','Tô hết các ô có số là tranh hoàn thành. Bạn có thể tải tranh về máy.'],
+    figure:<strong>1️⃣ 🟥　2️⃣ 🟨　3️⃣ 🟩</strong>,caption:'Mỗi số là một màu.',
+    tips:['Thư giãn tự lưu tranh và có thêm Đổ màu, Tìm ô.','Đua giờ và Tranh hôm nay: mỗi lần tô sai cộng 3 giây.','Ba trái tim: sai 3 lần là thua, kéo nhầm sang số khác cũng mất tim.','Cùng máy: mỗi lượt tô tối đa 12 ô trong 15 giây, tô sai thì mất lượt.','Online: tô sai phải chờ một chút mới tô tiếp được. Đổi tranh hoặc kiểu chơi thì tạo phòng mới.'],
+    score:'Một người: 3 sao nếu xong trong thời gian chuẩn và không tô sai. Cùng máy và Tranh ô: ai tô nhiều ô hơn thì thắng. Đua tranh: xong trước thắng, hết giờ thì tính số ô. Hợp tác: cả nhóm phải xong trước khi hết giờ. Ảnh riêng, Cùng máy và Hợp tác không tính vào bảng xếp hạng. Bỏ trận Tranh ô hoặc Đua tranh tính thua.',
+    play:[['to-mau-theo-so','Chơi ngay']]
+  },
+  {
     id:'chim-canh-cut-day-nhau', name:'Chim cánh cụt đẩy nhau', cover:'penguin', people:'1–16 người',
     goal:'Đẩy đối thủ xuống biển và là chú chim cuối cùng đứng trên băng.',
     steps:['Chọn đấu máy hoặc mời bạn bè vào phòng bằng mã 6 số.','Chạm hoặc kéo từ chim có vòng vàng về phía muốn lao. Kéo xa để tăng lực, hoặc chỉnh bằng hai thanh trượt.','Nhấn Chốt hướng. Khi mọi người đã chọn xong, tất cả cùng lao. Online có 20 giây để chọn, hết giờ sẽ đứng yên.','Sau mỗi vòng, phần băng ngoài đường nét đứt sẽ tan.'],

@@ -62,6 +62,7 @@ const art = {
   chase: ['#94e4fc', <g {...line}><path fill="white" d="M6 23l8-11h20l8 11v12H6z"/><path fill="#376ac8" d="M7 23h34v8H7z"/><path stroke="#fa4052" strokeWidth="5" d="M20 9h8"/></g>],
   stick: ['#ffb971', <g {...line}><circle cx="22" cy="10" r="5" fill="#232042"/><path d="M9 25l12-7 9 5 9-9M21 18l3 11 12 3 3 9M24 29l-11 11" fill="none" strokeWidth="4"/></g>],
   dash: ['#78d5ff', <g {...line}><circle cx="27" cy="10" r="5" fill="#ffd832"/><path d="M9 24l9-7 10 5 10-4M23 19l-6 11 12 2 4 9M17 30l-5 7H5" fill="none" strokeWidth="4"/></g>],
+  color: ['#c9e8ff', <g stroke="#201d35" strokeWidth="2" strokeLinejoin="round"><path d="M9 9h20v20H9z" fill="#fffdf6"/><path d="M9 9h10v10H9z" fill="#ff6b6b"/><path d="M19 19h10v10H19z" fill="#ffda50"/><path d="m22 32 14-17 5 4-14 17-7 3z" fill="#7444eb"/></g>],
   penguin: ['#62d6ef', <g transform="translate(24 25)"><Bird/></g>],
   wolves: ['#6b5bb5', <g {...line}><circle cx="35" cy="12" r="5" fill="#ffe58a"/><path d="M12 12l7 6h10l7-6 1 16-13 13L11 28z" fill="#c9cbe0"/><path d="M20 33l4 4 4-4z" fill="#201d35"/><path d="M17 25l4 2M31 25l-4 2" fill="none"/></g>],
   fishing: ['#7fd6f2', <g {...line}><path d="M8 40L30 8q10 2 9 18" fill="none"/><path d="M39 26v5" fill="none"/><path d="M13 32q8-8 17 0l5-4v9l-5-3q-9 7-17-2z" fill="#ff9a5c"/></g>],

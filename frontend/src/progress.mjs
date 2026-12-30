@@ -43,6 +43,7 @@ export const GAMES = {
   stick: { name:'Đấu trường người que', icon:'🥊', path:'dau-truong-nguoi-que' },
   dash: { name:'Vượt chướng ngại vật 3D', icon:'🏃', path:'vuot-chuong-ngai-vat-3d' },
   penguin: { name:'Chim cánh cụt đẩy nhau', icon:'🐧', path:'chim-canh-cut-day-nhau' },
+  color: { name:'Tô màu theo số', icon:'🖌️', path:'to-mau-theo-so' },
   wolves: { name: 'Ma sói', icon: '🐺', path: 'ma-soi' },
   fishing: { name: 'Câu cá thư giãn', icon: '🎣', path: 'cau-ca-thu-gian' },
   tower: { name: 'Thủ thành', icon: '🏰', path: 'thu-thanh' },
@@ -59,7 +60,7 @@ export const roomLink = (game, code) => `/${GAMES[game].path}?${game === 'chain'
 
 // Dùng chung để màn hình gợi ý và máy chủ tính cùng một tập trò.
 export const GAME_GROUPS = {
-  puzzle: ['stars','mines','link','sudoku','memory','orchard'],
+  puzzle: ['stars','mines','link','sudoku','memory','orchard','color'],
   board: ['caro','chess','xiangqi','ludo','ship','prism','typhu','wolves'],
   folk: ['tug','marbles','mandarin'],
   action: ['festival','chase','stick','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','kitchen','race','zombie','football','ocean','blocks'],
@@ -194,6 +195,7 @@ export const GAME_TITLES = [
   { game: 'stick', wins: 5, icon: '🥊', name: 'Võ sĩ người que' },
   { game: 'dash', wins: 5, icon: '🏃', name: 'Vua vượt chướng ngại' },
   { game: 'penguin', wins: 5, icon: '🐧', name: 'Chúa tể băng trôi' },
+  { game: 'color', wins: 5, icon: '🖌️', name: 'Họa sĩ tí hon' },
   { game: 'wolves', wins: 5, icon: '🐺', name: 'Thợ săn sói' },
   { game: 'fishing', wins: 5, icon: '🎣', name: 'Cần thủ lão luyện' },
   { game: 'tower', wins: 5, icon: '🏰', name: 'Tướng giữ thành' },

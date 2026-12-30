@@ -81,6 +81,8 @@ const readers = {
     host: r.names[r.host??0], count: r.ids.length, capacity: 30, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   penguin: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
     host: r.names[r.host??0], count: r.ids.length, capacity: 16, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  color: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 4, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   wolves: { ...shared, table: 'wolf_rooms', fresh: [30 * SECOND, 10 * MINUTE], read: r => r.game.phase !== 'end' && r.ids.length && {
     host: r.game.names[0], count: r.ids.length, capacity: 50, playing: r.game.phase !== 'lobby', locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id: 'guest:' + id })) } }
 }
