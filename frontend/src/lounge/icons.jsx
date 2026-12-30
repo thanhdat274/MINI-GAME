@@ -66,6 +66,7 @@ const art = {
   wolves: ['#6b5bb5', <g {...line}><circle cx="35" cy="12" r="5" fill="#ffe58a"/><path d="M12 12l7 6h10l7-6 1 16-13 13L11 28z" fill="#c9cbe0"/><path d="M20 33l4 4 4-4z" fill="#201d35"/><path d="M17 25l4 2M31 25l-4 2" fill="none"/></g>],
   fishing: ['#7fd6f2', <g {...line}><path d="M8 40L30 8q10 2 9 18" fill="none"/><path d="M39 26v5" fill="none"/><path d="M13 32q8-8 17 0l5-4v9l-5-3q-9 7-17-2z" fill="#ff9a5c"/></g>],
   tower: ['#a9d98a', <g {...line}><path d="M13 41V20h22v21z" fill="#e4dcc8"/><path d="M10 21V9h6v5h5V9h6v5h5V9h6v12z" fill="#ffda50"/><path d="M20 41V31h8v10z" fill="#8a5a3c"/></g>],
+  hotel: ['#7fc4f5', <g {...line}><path fill="#fff3d6" d="M11 41V13h26v28z"/><path fill="#ff6f7d" d="M8 13h32l-4-7H12z"/><path fill="#ffd04a" d="M16 18h5v6h-5zM27 18h5v6h-5z"/><path fill="#5a7be0" d="M19 41V30h10v11z"/></g>],
   kitchen: ['#ffb27a', <g {...line}><circle cx="22" cy="25" r="14" fill="#4a4660"/><path d="M34 31l8 8" strokeWidth="5"/><path d="M14 25q0-8 8-7t8 7-8 7-8-7z" fill="#fff"/><circle cx="22" cy="25" r="3.500" fill="#ffc83d"/></g>],
   race: ['#8fa8ff', <g {...line}><path d="M6 30l5-9 9-2 5-7h9l4 8 5 3v8H6z" fill="#ff5c5c"/><circle cx="15" cy="32" r="5" fill="#fff"/><circle cx="34" cy="32" r="5" fill="#fff"/></g>],
   zombie: ['#b7a3e8', <g {...line}><path d="M12 14q12-10 24 0v18l-5 8H17l-5-8z" fill="#9bd86a"/><circle cx="19" cy="22" r="4" fill="#fff"/><circle cx="30" cy="22" r="2.500" fill="#e33"/><path d="M17 32h14M21 30v4M27 30v4" fill="none"/></g>],

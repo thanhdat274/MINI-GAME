@@ -9,6 +9,7 @@ import PenguinCover from './games/penguin/Cover'
 import WolvesCover from './games/wolves/Cover'
 import FishingCover from './games/fishing/Cover'
 import TowerCover from './games/tower/Cover'
+import HotelCover from './games/hotel/Cover'
 import KitchenCover from './games/kitchen/Cover'
 import RaceCover from './games/racing/Cover'
 import ZombieCover from './games/zombie/Cover'
@@ -571,6 +572,7 @@ export const catalog = [
   {id:'wolves',group:'chu',path:'ma-soi',name:'Ma sói',detail:'1–50 người · Đấu máy & Online',Cover:WolvesCover},
   {id:'fishing',group:'mo-phong',path:'cau-ca-thu-gian',name:'Câu cá thư giãn',detail:'1–8 người · Bể cá · Thi online',Cover:FishingCover},
   {id:'tower',group:'co',path:'thu-thanh',name:'Thủ thành',detail:'1–2 người · 12 đợt · Phối hợp online',Cover:TowerCover},
+  {id:'hotel',group:'mo-phong',path:'quan-ly-khach-san',name:'Quản lý khách sạn',detail:'1–4 người · 7 chế độ · Solo & Online',Cover:HotelCover},
   {id:'kitchen',group:'mo-phong',path:'nha-hang-toc-do',name:'Nhà hàng tốc độ',detail:'1–4 người · 5 quán · 3 loại ca · Online',Cover:KitchenCover},
   {id:'race',group:'hanh-dong',path:'dua-xe-mini-3d',name:'Đua xe mini 3D',detail:'1–8 người · Nitro · Giải vô địch',Cover:RaceCover},
   {id:'zombie',group:'hanh-dong',path:'sinh-ton-zombie',name:'Sinh tồn Zombie',detail:'1–4 người · 24 vũ khí · Phối hợp online',Cover:ZombieCover},

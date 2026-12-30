@@ -17,6 +17,7 @@ module.exports = function createHandler(db) {
   const wolves = require('./games/wolves/wolves')(db)
   const fishing = require('./games/fishing/fishing')(db)
   const tower = require('./games/tower/tower')(db)
+  const hotel = require('./games/hotel/hotel')(db)
   const kitchen = require('./games/kitchen/kitchen')(db)
   const race = require('./games/race/race')(db)
   const zombie = require('./games/zombie/zombie')(db)
@@ -65,7 +66,7 @@ module.exports = function createHandler(db) {
       }
       let guest = req.headers.cookie?.match(/(?:^|; *)cvGuest=([a-f0-9-]{36})(?:;|$)/)?.[1]
       const remember = () => res.setHeader('Set-Cookie','cvGuest='+guest+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
-      if (!guest && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(market|island|farm|festival|chase|stick|dash|penguin|wolves|fishing|tower|kitchen|race|zombie|football|orchard|ocean|blocks|bida|spy|mandarin|typhu|marbles|archery|bowling|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|snake|rebus|bomb|prism|tug|chicken|xiangqi)\//.test(req.url))) {
+      if (!guest && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(market|island|farm|festival|chase|stick|dash|penguin|wolves|fishing|tower|hotel|kitchen|race|zombie|football|orchard|ocean|blocks|bida|spy|mandarin|typhu|marbles|archery|bowling|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|snake|rebus|bomb|prism|tug|chicken|xiangqi)\//.test(req.url))) {
         guest = randomUUID()
         remember()
       }
@@ -110,7 +111,7 @@ module.exports = function createHandler(db) {
       if (isSnake && req.method === 'GET' && req.url.startsWith('/snake/ranking/'))
         return snake('ranking',{mode:req.url.split('/').at(-1)},member,send,guest)
       if (isMemory && req.method === 'GET') return memory(req,res,send,member)
-      const [, shared, sharedAction] = req.url.match(/^\/(market|island|farm|festival|chase|stick|dash|penguin|wolves|fishing|tower|kitchen|race|zombie|football|orchard|ocean|blocks|spy|monitor|admin|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|rebus)\/([a-z]+)$/) || []
+      const [, shared, sharedAction] = req.url.match(/^\/(market|island|farm|festival|chase|stick|dash|penguin|wolves|fishing|tower|hotel|kitchen|race|zombie|football|orchard|ocean|blocks|spy|monitor|admin|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|rebus)\/([a-z]+)$/) || []
       if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isShip || isChain || isChess || isBida || isMandarin || isTyphu || isMarbles || isArchery || isBowling || isSnake || isBomb || isTug || isChicken || isPrism || isXiangqi || shared)) return send({}, 404)
       let body = ''
       req.setEncoding('utf8')
@@ -134,6 +135,7 @@ module.exports = function createHandler(db) {
       if(shared==='wolves')return wolves(sharedAction,data,guest,send)
       if(shared==='fishing')return fishing(sharedAction,data,guest,send)
       if(shared==='tower')return tower(sharedAction,data,guest,send)
+      if(shared==='hotel')return hotel(sharedAction,data,guest,send)
       if(shared==='kitchen')return kitchen(sharedAction,data,guest,send)
       if(shared==='race')return race(sharedAction,data,guest,send)
       if(shared==='zombie')return zombie(sharedAction,data,guest,send)

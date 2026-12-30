@@ -71,6 +71,8 @@ const readers = {
     host: r.names[0], count: r.ids.length, capacity: 4, playing: !!r.game, locked: !r.public, people: r.ids.map(id => ({ id })) } },
   blocks: { ...shared, table: 'block_rooms', fresh: [30 * SECOND, MINUTE], read: r => !(r.game?.end || r.closed) && r.ids.length && {
     host: r.names[0], count: r.ids.length, capacity: 2, playing: !!r.game, locked: !r.public, people: r.ids.map(id => ({ id })) } },
+  hotel: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 4, mode: r.mode, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   festival: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
     host: r.names[r.host??0], count: r.ids.length, capacity: 30, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   chase: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
@@ -127,6 +129,7 @@ module.exports = function lounge(db, clock = Date.now) {
     const myRp = rpMap.get(id) || 0
     const found = rows.filter(r => r.game !== 'online' && r.game !== 'rp').flatMap(({ game, code, state, updated }) => {
       const { fresh, read } = readers[game], room = read(JSON.parse(state))
+      if (match?.game==='hotel' && game==='hotel' && match.mode!=null && room?.mode!==match.mode) return []
       if (!room || updated <= now - fresh[Number(room.playing)] || (!room.playing && room.count >= room.capacity)) return []
       const { host, count, capacity, playing, people } = room, mine = people.some(p => p?.id === id && !p.left)
       const locked = Boolean(room.locked) && !mine
@@ -166,7 +169,7 @@ module.exports = function lounge(db, clock = Date.now) {
   return (action, body, member, send, guest) => {
     const me = who(body, member, guest), now = clock()
     if (me.error) return send({ error: me.error }, me.status)
-    if (action === 'match' && Object.hasOwn(readers,body.game)) return send(rooms(me.id,now,{game:body.game,strict:body.strict===true}))
+    if (action === 'match' && Object.hasOwn(readers,body.game)) return send(rooms(me.id,now,{game:body.game,mode:body.mode,strict:body.strict===true}))
     if (action === 'rooms') return send(rooms(me.id, now))
     if (action === 'suggest') return send({ people: suggest(me.id, now) })
     if (action === 'search') {

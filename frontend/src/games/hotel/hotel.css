@@ -1,0 +1,94 @@
+main.hotel-game{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:min(96%,560px);max-width:none;margin:10px auto 24px;padding:14px;border:2px solid var(--border);border-radius:22px;box-shadow:0 5px var(--shadow);background:var(--surface);color:var(--ink);text-align:center;overflow-wrap:anywhere}
+main.hotel-live{width:min(97%,660px);--roof:#e2574f;--wall:#f6d9a8;--sign:#ffd04a}
+.hotel-live.theme-1{--roof:#2f7fc4;--wall:#cfe6f5}
+.hotel-live.theme-2{--roof:#a8478f;--wall:#ffd3c0}
+.hotel-live.theme-3{--roof:#a97814;--wall:#fbeab8;--sign:#fff2bf}
+.hotel-game h2,.hotel-game p{margin:0;color:inherit}
+.hotel-game h2{font-size:clamp(20px,4vw,25px)}
+.hotel-game button{min-height:44px}
+.hotel-game :is(span,small){letter-spacing:0;color:inherit}
+.hotel-game .mode-switch{margin:0;justify-self:center}
+.hotel-game [role=alert]{color:var(--error)}
+.hotel-game .ship-invite{display:grid;grid-template-columns:132px minmax(0,1fr);gap:8px 12px;align-items:center}
+.hotel-game .ship-invite svg{display:block;width:100%;background:#fff;border-radius:12px}
+.hotel-game .ship-invite div{display:grid;gap:8px}
+.hotel-game .ship-invite strong{font-size:26px;letter-spacing:3px}
+.hotel-game .ship-invite p{grid-column:1/-1;font-size:14px}
+.hotel-people{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.hotel-people li{padding:9px;border:1.5px solid var(--divider);border-radius:12px;background:var(--surface-subtle);font-weight:700}
+.hotel-badges{margin-bottom:12px;text-align:left}
+.hotel-badges summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+.hotel-badges p{font-size:14px;margin:0 0 6px!important}
+.hotel-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:17px;font-variant-numeric:tabular-nums}
+.hotel-top b{white-space:nowrap}
+.hotel-top i,.hotel-medals i{font-style:normal;opacity:.22}
+.hotel-top b:nth-child(2){color:light-dark(#a86600,#ffd04a)}
+.hotel-top .late{color:var(--error)}
+.hotel-goal{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.hotel-game progress{display:block;width:100%;height:6px;appearance:none;border:0;border-radius:9px;overflow:hidden;background:#0003}
+.hotel-game progress::-webkit-progress-bar{background:#0000}
+.hotel-game progress::-webkit-progress-value{background:#2fae6c;border-radius:9px;transition:width .25s linear}
+.hotel-game progress::-moz-progress-bar{background:#2fae6c}
+.hotel-goal progress{height:12px;background:var(--surface-soft)}
+.hotel-race{display:flex;gap:6px}
+.hotel-race span{flex:1;min-width:0;padding:5px 4px;border:1.5px solid var(--divider);border-radius:11px;background:var(--surface-subtle);font-size:14px;font-weight:700}
+.hotel-race .own{border-color:var(--brand);background:var(--surface-soft)}
+.hotel-race small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px}
+.hotel-news{min-height:38px;display:grid;place-content:center;padding:4px 8px;border-radius:11px;background:var(--surface-subtle);font-size:14px;font-weight:700;line-height:1.25}
+.hotel-news.on{background:var(--accent);color:var(--accent-ink)}
+.hotel-house{position:relative;display:grid;gap:5px;padding:0 9px 9px;border-radius:14px;background:var(--wall);color:#2a2238;border:2px solid var(--border)}
+.hotel-roof{margin:0 -11px 3px;height:32px;display:grid;place-content:center;background:var(--roof);border-radius:14px 14px 4px 4px;border-bottom:3px solid #0003}
+.hotel-roof span{padding:1px 16px;border-radius:7px;background:var(--sign);font-weight:900;font-size:14px;color:#2a2238}
+.hotel-game .hotel-roof span{letter-spacing:4px}
+.hotel-floor{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;border-bottom:4px solid #0002;padding-bottom:4px}
+.hotel-floor>*{height:clamp(66px,11vh,88px)}
+.hotel-house button{color:#2a2238}
+.hotel-room{position:relative;padding:0;overflow:hidden;border:2px solid #4b3a55;border-radius:9px;background:#fff;touch-action:manipulation}
+.hotel-room>svg{display:block;width:100%;height:100%}
+.hotel-room.can{outline:3px solid #21a35f;outline-offset:-1px;border-color:#fff}
+.hotel-room.up{outline-color:#8a45c9}
+.hotel-tier{position:absolute;left:3px;bottom:2px;padding:0 4px;border-radius:6px;background:#fffd;color:#8a5a00;font-size:10px;font-style:normal;line-height:14px}
+.hotel-bubble{position:absolute;top:3px;right:3px;min-width:34px;padding:3px 4px 4px;border-radius:10px;background:#fff;border:1.5px solid #4b3a55;font-size:18px;line-height:1.1}
+.hotel-up .hotel-bubble,.hotel-room.up .hotel-bubble{font-size:13px;line-height:20px}
+.hotel-bubble progress{height:5px;margin-top:2px}
+.hotel-bubble.late{background:#ffd3d3}
+.hotel-bubble.late progress::-webkit-progress-value{background:#d63a4a}
+.hotel-bubble.coin{background:#ffe67a}
+.hotel-bubble.work{opacity:.85}.hotel-bubble.mine{opacity:1;background:#d9f5e5}
+.hotel-room.calls .hotel-bubble,.hotel-room.is-pay .hotel-bubble{animation:hotel-pop .7s infinite alternate ease-in-out}
+.hotel-room em{position:absolute;inset:30% 0 auto;font-style:normal;font-weight:900;font-size:19px;color:#0d7a43;text-shadow:0 0 3px #fff,0 0 3px #fff;animation:hotel-rise 1.4s both;pointer-events:none}
+.hotel-build{padding:0;border:2px dashed #6b5470;border-radius:9px;background:#fff9;font-size:14px;color:#2a2238}
+.hotel-build:not(:disabled){background:#d9f5e5;border-color:#21a35f}
+.hotel-build small{display:block;font-size:13px}
+.hotel-none{border-radius:9px;background:#0000000d}
+.hotel-lobby{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:6px;border-radius:9px;background:linear-gradient(#fff6,#fff0),#b8866a;min-height:92px}
+.hotel-lobby button{padding:3px;border:2px solid #4b3a55;border-radius:10px;background:#fff8ea;touch-action:manipulation}
+.hotel-lobby button svg{display:block;height:50px;margin:auto}
+.hotel-lobby button small{display:block;color:#8a5a00!important;font-size:12px;line-height:14px}
+.hotel-lobby button[aria-pressed=true]{background:#c9f2db;outline:3px solid #21a35f}
+.hotel-lobby button.late{background:#ffd3d3}
+.hotel-lobby .late progress::-webkit-progress-value{background:#d63a4a}
+.hotel-lobby>span{border-radius:10px;background:#0001}
+.hotel-count{position:absolute;inset:0;display:grid;place-content:center;font-size:76px;font-weight:900;color:#fff;background:#1b183a80;border-radius:12px}
+.hotel-end{position:absolute;inset:0;z-index:2;display:grid;gap:9px;align-content:center;justify-items:center;padding:12px;background:#fffaf0f2;border-radius:12px}
+.hotel-end button{min-width:170px;background:#fff}.hotel-end button.primary{background:var(--accent);color:var(--accent-ink)}
+.hotel-medals{font-size:36px;line-height:1;color:#c98a00}
+.hotel-tip{font-size:14px;line-height:1.35}
+.hotel-vip span{display:block;margin-bottom:6px}
+.hotel-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hotel-tools button{padding:8px 4px;font-size:15px}
+.hotel-tools [aria-pressed=true],.hotel-tools [aria-expanded=true]{background:var(--accent);color:var(--accent-ink)}
+.hotel-shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.hotel-shop button{display:grid;gap:3px;align-content:space-between;padding:8px 5px;font-size:14px}
+.hotel-shop small{font-size:12px;font-weight:500;line-height:1.3}
+.hotel-shop button:disabled{opacity:.6}
+@keyframes hotel-pop{to{transform:translateY(-3px) scale(1.06)}}
+@keyframes hotel-rise{from{transform:none}to{transform:translateY(-24px);opacity:0}}
+@media(max-width:480px){
+ main.hotel-game{padding:9px;gap:8px}
+ .hotel-top{font-size:15px;gap:3px}
+ .hotel-house{padding:0 5px 6px}.hotel-roof{margin:0 -7px 2px;height:28px}
+ .hotel-floor{gap:3px}.hotel-lobby{gap:3px;padding:4px}
+ .hotel-shop{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.hotel-game *,.hotel-game progress::-webkit-progress-value{animation:none!important;transition:none!important}}

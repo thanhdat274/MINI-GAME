@@ -46,6 +46,7 @@ export const GAMES = {
   wolves: { name: 'Ma sói', icon: '🐺', path: 'ma-soi' },
   fishing: { name: 'Câu cá thư giãn', icon: '🎣', path: 'cau-ca-thu-gian' },
   tower: { name: 'Thủ thành', icon: '🏰', path: 'thu-thanh' },
+  hotel: { name: 'Quản lý khách sạn', icon: '🏨', path: 'quan-ly-khach-san' },
   kitchen: { name: 'Nhà hàng tốc độ', icon: '🍳', path: 'nha-hang-toc-do' },
   race: { name: 'Đua xe mini 3D', icon: '🏎️', path: 'dua-xe-mini-3d' },
   zombie: { name: 'Sinh tồn Zombie', icon: '🧟', path: 'sinh-ton-zombie' },
@@ -62,7 +63,7 @@ export const GAME_GROUPS = {
   puzzle: ['stars','mines','link','sudoku','memory','orchard'],
   board: ['caro','chess','xiangqi','ludo','ship','prism','typhu','wolves'],
   folk: ['tug','marbles','mandarin'],
-  action: ['festival','chase','stick','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','kitchen','race','zombie','football','ocean','blocks'],
+  action: ['festival','chase','stick','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks'],
   word: ['guess','rebus','chain']
 }
 export const GAME_IDS = Object.keys(GAMES).filter(id=>id!=='daily')
@@ -197,6 +198,7 @@ export const GAME_TITLES = [
   { game: 'wolves', wins: 5, icon: '🐺', name: 'Thợ săn sói' },
   { game: 'fishing', wins: 5, icon: '🎣', name: 'Cần thủ lão luyện' },
   { game: 'tower', wins: 5, icon: '🏰', name: 'Tướng giữ thành' },
+  { game: 'hotel', wins: 5, icon: '🏨', name: 'Quản lý 5 sao' },
   { game: 'kitchen', wins: 5, icon: '🍳', name: 'Bếp trưởng' },
   { game: 'race', wins: 5, icon: '🏎️', name: 'Tay đua tốc độ' },
   { game: 'zombie', wins: 5, icon: '🧟', name: 'Người sống sót' },

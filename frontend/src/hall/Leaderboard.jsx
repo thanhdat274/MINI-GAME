@@ -34,6 +34,7 @@ const games = {
   wolves: { name: 'Ma sói', cover: 'wolves', path: 'ma-soi' },
   fishing: { name: 'Câu cá thư giãn', cover: 'fishing', path: 'cau-ca-thu-gian' },
   tower: { name: 'Thủ thành', cover: 'tower', path: 'thu-thanh' },
+  hotel: { name: 'Quản lý khách sạn', cover: 'hotel', path: 'quan-ly-khach-san' },
   kitchen: { name: 'Nhà hàng tốc độ', cover: 'kitchen', path: 'nha-hang-toc-do' },
   race: { name: 'Đua xe mini 3D', cover: 'race', path: 'dua-xe-mini-3d' },
   zombie: { name: 'Sinh tồn Zombie', cover: 'zombie', path: 'sinh-ton-zombie' },

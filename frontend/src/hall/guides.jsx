@@ -886,6 +886,15 @@ export const guides = [
     play:[['thu-thanh','Chơi ngay']]
   },
   {
+    id:'quan-ly-khach-san', name:'Quản lý khách sạn', cover:'hotel', people:'1–4 người',
+    goal:'Nhận khách, phục vụ, dọn phòng và dùng tiền kiếm được để mở rộng khách sạn.',
+    steps:['Chạm một vị khách ở sảnh rồi chạm phòng đang sáng viền. Phòng phải đúng hạng khách cần hoặc cao hơn. Có thể chạm thẳng vào phòng trống để nhận khách phù hợp đến sớm nhất.','Khi phòng hiện yêu cầu như nước, khăn, bữa ăn hay sửa điện nước, chạm phòng để phục vụ trước khi hết giờ.','Khách ở xong thì chạm phòng để thu tiền rồi chạm lần nữa để dọn. Thu chậm quá 8 giây sẽ mất 15% tiền phòng.','Bấm Mở rộng để xây phòng, nâng hạng phòng, thuê nhân viên và mở Nhà hàng, Hồ bơi, Khu vườn.'],
+    figure:<strong>🧳　→　🛏️　→　🪙　→　🧹</strong>,caption:'Mỗi vị khách đi qua bốn bước: nhận phòng, ở và gọi phục vụ, trả tiền, dọn phòng.',
+    tips:['Có 7 chế độ: Khởi nghiệp 10 màn, Đấu máy, Sinh tồn, Đấu đội 2v2, Săn khách VIP, Đoàn khách lớn và Tự do. Bốn chế độ Sinh tồn, Đấu đội, Săn khách VIP, Đoàn khách lớn chơi được online.','Cho khách ở phòng cao hơn hạng họ cần sẽ làm khách vui hơn.','Khách VIP cần phòng Hoàng gia. Riêng ở Săn khách VIP, khách trên phố chỉ cần phòng Cao cấp trong hai phút đầu.','Sự kiện đổi luật trong 14 giây: Lễ hội tăng giá phòng, Mưa lớn đông khách, Mất điện làm việc chậm, Thanh tra thay đổi danh tiếng gấp đôi.'],
+    score:'Danh tiếng quyết định số sao từ 1 đến 5, sao càng cao thì giá phòng càng cao và khách đến càng nhanh. Khách bỏ về hoặc yêu cầu bị bỏ lỡ đều tính là một lượt lỡ. Màn Khởi nghiệp được 3 huy chương sao khi không lỡ lượt nào, 2 khi lỡ tối đa 2 lượt.',
+    play:[['quan-ly-khach-san','Chơi ngay']]
+  },
+  {
     id:'nha-hang-toc-do', name:'Nhà hàng tốc độ', cover:'kitchen', people:'1–4 người',
     goal:'Phục vụ đủ khách trong ca 90 giây, kiếm xu để nâng cấp và mở quán mới.',
     steps:['Chạm khách để chọn đơn. Lấy nguyên liệu theo công thức riêng của món, đúng thứ tự được tô sáng, rồi sơ chế hai lần.','Bắt đầu nấu. Bạn có thể làm đơn khác trong lúc chờ. Khi món chín, lấy món trong 6 giây rồi bấm phục vụ. Đơn có 🥤 cần rót nước trước.','Để quá giờ, món bị hỏng và cần làm lại. Thanh chờ cạn thì khách giận bỏ đi.','Chơi online bằng mã phòng. Cả đội có thể chia đơn hoặc cùng làm các bước của một món.'],
