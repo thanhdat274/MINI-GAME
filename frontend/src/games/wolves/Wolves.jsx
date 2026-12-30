@@ -1,12 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {post,errorText} from '../../site'
 import {askUser} from '../../ask'
-import SoundButton from '../../SoundButton'
-import useGameSounds from '../../useGameSounds'
-import flip from '../memory/audio/flip.mp3'
-import match from '../memory/audio/match.mp3'
-import miss from '../memory/audio/miss.mp3'
-import win from '../memory/audio/win.mp3'
 import {holdSeat,joinAny,startCode} from '../../rooms'
 import StartScreen,{Choices} from '../../StartScreen'
 import {Entering,FindRoom} from '../../RoomLobby'
@@ -14,8 +8,6 @@ import Invite from '../ship/Invite'
 import {roles,once,least,lobby,deck,act,alive,tick,view,options,modes,labels,voters,isBot} from './rules.mjs'
 import Voice,{Narrator} from './Voice'
 import './wolves.css'
-
-const soundFiles={flip,match,miss,win}
 
 const title=c=>c==='mod'?'📜 Quản trò':(roles[c]||once[c])?.[0]
 const switches={mayor:'Bầu trưởng làng · Phiếu x2',defense:'Biện hộ và phán quyết',runoff:'Bỏ phiếu lại khi hòa',reveal:'Lật vai người bị loại',majority:'Quá nửa làng đồng ý mới treo cổ',curse:'Già làng chết oan, phe làng mất phép'}
@@ -113,7 +105,6 @@ function Turn({s,game,send}){
  </>
 }
 export default function Wolves({player}){
- const sound=useGameSounds('wolves:sound',soundFiles)
  const [invite]=useState(()=>startCode('wolves')),[page,go]=useState(invite?'enter':'menu')
  const [names,setNames]=useState(Array.from({length:5},(_,i)=>'Bạn '+(i+1)))
  const [talk,duration]=useState(90),[name,nick]=useState(player?.nick||''),[code,room]=useState(invite)
@@ -212,7 +203,7 @@ export default function Wolves({player}){
  <header><h1>Ma sói</h1>
  <h2>{labels[phase]} {s.day>0&&phase!=='end'&&s.o.mode!=='once'?'· '+s.day:''} {s.until>0&&' · '+Math.max(0,Math.ceil((s.until-time)/1000))+'s'}</h2>
  <p>{modes[s.o.mode]} {s.code&&' · Phòng '+s.code+' · '+s.names[s.me]+(host?' · Chủ phòng':'')}</p>
- <Narrator s={s}/><SoundButton sound={sound}/></header>
+ <Narrator s={s}/></header>
  {alarm}
  {secret?<section><h2>{secret}</h2><button onClick={()=>{read('');refresh()}}>Đã nhớ, che kết quả</button></section>:<>
  {phase==='lobby'&&<section><h2>Phòng chờ</h2>

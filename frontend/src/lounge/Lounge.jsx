@@ -23,8 +23,6 @@ function invitation(text) {
 // Sảnh ở trang chủ: tìm trận, vào bằng mã, phòng chờ và trận đang diễn ra.
 export default function Lounge({ player }) {
   const [game, setGame] = useState('caro')
-  const [query, setQuery] = useState('')
-  const [expanded, setExpanded] = useState(false)
   const [code, setCode] = useState('')
   const [data, setData] = useState(null)
   const [tab, setTab] = useState('waiting')
@@ -76,16 +74,8 @@ export default function Lounge({ player }) {
     <h2 id="lounge-title">Chơi cùng mọi người</h2>
     <div className="lounge-play">
       <div className="lounge-match">
-        <div className="lounge-picker-head">
-          <input type="search" aria-label="Tìm nhanh trò online" placeholder="Tìm nhanh trò online…" value={query} onChange={e => setQuery(e.target.value)}/>
-          {!query.trim() && <button type="button" className="lounge-expand" onClick={() => setExpanded(v => !v)}>
-            {expanded ? 'Thu gọn ▴' : 'Xem tất cả (' + ROOM_GAMES.length + ') ▾'}
-          </button>}
-        </div>
-        <div className={'lounge-games' + (expanded || query.trim() ? ' is-expanded' : '')} role="group" aria-label="Chọn trò để tìm trận">
-          {ROOM_GAMES.filter(id => !query.trim() || GAMES[id].name.toLowerCase().includes(query.trim().toLowerCase())).map(id =>
-            <button key={id} aria-pressed={game === id} onClick={() => setGame(id)}><GameIcon game={id}/>{GAMES[id].name}</button>)}
-        </div>
+        <div className="lounge-games" role="group" aria-label="Chọn trò để tìm trận">{ROOM_GAMES.map(id =>
+          <button key={id} aria-pressed={game === id} onClick={() => setGame(id)}><GameIcon game={id}/>{GAMES[id].name}</button>)}</div>
         <label className="skill-limit"><input type="checkbox" checked={strict} onChange={e=>setStrict(e.target.checked)}/> Chỉ ghép khi chênh lệch không quá 60 RP</label>
         <div className="lounge-go">
           <p>Ưu tiên chủ phòng gần điểm mùa của bạn nhất. {strict?'Không có phòng phù hợp thì dừng tìm.':'Nếu không có phòng, hệ thống sẽ tìm nhanh như thường lệ.'}</p>

@@ -49,9 +49,6 @@ const Stars = React.lazy(()=>import('./games/stars/Stars'))
 const Snake = React.lazy(()=>import('./games/snake/Snake'))
 const games = new Map([
   ['/gap-thu-bong-3d',[React.lazy(()=>import('./games/claw/Claw')),'Gắp thú bông 3D']],
-  ['/dau-gia-kho-hang-bi-an',[React.lazy(()=>import('./games/auction/Auction')),'Đấu giá kho hàng bí ẩn']],
-  ['/quan-ly-cong-vien-giai-tri',[React.lazy(()=>import('./games/park/Park')),'Quản lý công viên giải trí']],
-  ['/leo-nui-noi-day',[React.lazy(()=>import('./games/climb/Climb')),'Leo núi nối dây 3D']],
   ['/hai-tac-san-kho-bau',[React.lazy(()=>import('./games/pirates/Pirates')),'Hải tặc săn kho báu 3D']],
   ['/thu-phuc-thu-cung',[React.lazy(()=>import('./games/pets/Pets')),'Thu phục thú cưng']],
   ['/cau-long-sieu-cap',[React.lazy(()=>import('./games/badminton/Badminton')),'Cầu lông siêu cấp']],

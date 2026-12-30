@@ -1,5 +1,5 @@
 export const modes=['Đấu đơn','Đấu đội','Sinh tồn']
-export const maps=['Đỉnh hoàng hôn','Xưởng plasma','Băng vực','Cầu treo hẻm núi','Lò dung nham']
+export const maps=['Đỉnh hoàng hôn','Xưởng plasma','Băng vực']
 export const classes=[
  ['Chớp','Lướt','Lao tới và hất văng đối thủ',0],
  ['Hộ vệ','Khiên','Miễn sát thương trong 2 giây',2],
@@ -14,15 +14,13 @@ export const zone=g=>g.mode===2?Math.min(445,Math.max(0,g.tick-240)*.21):0
 export const valid=(i,n)=>Number.isInteger(i)&&i>=0&&i<n
 export const spawnX=i=>[130,830,335,625,225,735,415,545][i]
 export function start(n,mode,map,heroes,bots,now,match=1){
- if(!Number.isInteger(n)||n<2||n>8||!valid(mode,3)||!valid(map,maps.length))throw Error('Thiết lập trận không hợp lệ.')
+ if(!Number.isInteger(n)||n<2||n>8||!valid(mode,3)||!valid(map,3))throw Error('Thiết lập trận không hợp lệ.')
  const platforms=[
  [[55,315,206],[376,285,208],[699,315,206],[206,179,170],[584,179,170]],
  [[30,270,185],[270,330,156],[534,330,156],[745,270,185],[375,183,210]],
- [[80,356,204],[365,245,230],[676,356,204],[115,151,170],[675,151,170]],
- [[45,295,180],[260,235,140],[430,175,100],[560,235,140],[735,295,180]],
- [[60,340,190],[310,270,130],[520,270,130],[710,340,190],[390,155,180]]
+ [[80,356,204],[365,245,230],[676,356,204],[115,151,170],[675,151,170]]
  ][map].map(([x,y,w])=>({x,y,w,hp:3}))
- const traps=[[291,669],[230,730],[360,600],[220,480,740],[180,480,780]][map]
+ const traps=[[291,669],[230,730],[360,600]][map]
  return {mode,map,bots,match,phase:'play',tick:0,at:now+2200,begin:now+2200,platforms,traps,
   drops:[165,406,554,795].map((x,j)=>({x,y:435,w:1+(j+map)%4,ready:0})),
   fighters:Array.from({length:n},(_,i)=>({i,x:spawnX(i),y:433,vx:0,vy:0,face:i%2?-1:1,hero:valid(heroes[i],4)?heroes[i]:0,

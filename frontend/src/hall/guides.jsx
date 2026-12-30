@@ -852,33 +852,6 @@ export const guides = [
     play:[['gap-thu-bong-3d','Chơi ngay']]
   },
   {
-    id:'dau-gia-kho-hang-bi-an', name:'Đấu giá kho hàng bí ẩn', cover:'auction', people:'1–12 người',
-    goal:'Khởi đầu với 10.000 xu. Định giá kho, trả giá và bán đồ để có tổng tài sản cao nhất.',
-    steps:['Quan sát 6 thùng. Trả 60 xu để soi riêng một thùng mỗi ngày, trừ đấu mù.','Đến lượt, tăng ít nhất 100 xu hoặc bỏ cuộc đến hết phiên. Người cuối giữ giá mua kho.','Mở thùng, sửa đồ hỏng rồi bán hoặc giữ chờ giá tốt. Chuyển ngày sẽ tự nhận các thùng chưa mở.'],
-    figure:<strong>📦　🔎　🔨　🪙</strong>,caption:'Đấu tốc độ giới hạn 8 giây một lượt. Online bình thường có 30 giây trả giá và 60 giây kiểm kho.',
-    tips:['Chợ đổi giá mỗi ngày. Khi sinh tồn, đồ có thể tự bán để trả phí thuê kho.','Chung máy nên chuyển thiết bị khi có màn che lượt. Sự nghiệp tự lưu trên trình duyệt.'],
-    score:'Tài sản bằng tiền mặt cộng giá bán đồ đang giữ. Người có tài sản cao nhất thắng. Sự nghiệp còn yêu cầu đạt 25.000 xu sau 15 ngày.',
-    play:[['dau-gia-kho-hang-bi-an','Chơi ngay']]
-  },
-  {
-    id:'quan-ly-cong-vien-giai-tri', name:'Quản lý công viên giải trí', cover:'park', people:'1–4 người',
-    goal:'Xây điểm vui chơi, bán vé và cân đối doanh thu với mức hài lòng của khách.',
-    steps:['Chọn ô đất rồi chọn công trình. Bắt đầu với ít nhất một trò chơi để đón khách.','Chỉnh giá vé, số nhân viên và xem dự báo trước khi mở cửa.','Kiểm tra báo cáo cuối ngày. Sửa công trình hỏng, nâng cấp và mở thêm đất.'],
-    figure:<strong>🎡　🎟️　🎢　🍦</strong>,caption:'Một nhân viên phục vụ tốt 45 khách. Hãy chú ý thời tiết và sức chứa.',
-    tips:['Quầy hàng tăng doanh thu, vườn hoa giúp tăng mức hài lòng.','Online có 90 giây mỗi ngày. Khi hợp tác, người chưa chốt vẫn có thể chỉnh công viên chung.'],
-    score:'Đối đầu tính tiền mặt, lượng khách, độ hài lòng và 70% giá trị công trình theo cấp. Hợp tác cùng thắng khi đạt mục tiêu.',
-    play:[['quan-ly-cong-vien-giai-tri','Chơi ngay']]
-  },
-  {
-    id:'leo-nui-noi-day', name:'Leo núi nối dây 3D', cover:'climb', people:'1–8 người',
-    goal:'Đưa tất cả thành viên lên đỉnh núi. Đừng để dây căng kéo cả đội rơi xuống vực.',
-    steps:['Dùng WASD và Space. Nhảy khi đứng yên để lấy đà hướng tới bậc kế tiếp, hoặc giữ hướng để tự điều chỉnh.','Giữ E khi đứng trên đá để neo và thu dây cứu người đang treo bên dưới.','Chung máy, người thứ hai dùng phím mũi tên, Enter để nhảy và Shift phải để neo.'],
-    figure:<strong>🧗　⛓　🚩　🏔️</strong>,caption:'Mỗi bốn bậc có một trạm nghỉ. Trạm được kích hoạt khi cả đội đã vượt qua.',
-    tips:['Đợi bạn bắt kịp trước khi nhảy tiếp. Giữ neo khi có cảnh báo đá rơi.','Trên đỉnh băng, để ý gió và đà trượt.'],
-    score:'Đua hai đội chia ghế xen kẽ, đội về đủ trước thắng. Thử thách một mạng kết thúc ngay khi có người rơi sâu. Kỷ lục thời gian lưu trên máy.',
-    play:[['leo-nui-noi-day','Chơi ngay']]
-  },
-  {
     id:'hai-tac-san-kho-bau', name:'Hải tặc săn kho báu 3D', cover:'pirates', people:'1–20 người',
     goal:'Lái tàu trên quần đảo, săn rương, đấu hạm hoặc hợp sức hạ quái vật.',
     steps:['Dùng WASD, phím mũi tên hoặc cần cảm ứng. Bản đồ hướng Bắc lên trên.','Giữ Space bắn pháo tự ngắm trong 48 đơn vị. E bắn đạn nổ, Q thả mìn.','Rương vàng hồi 20 máu. Tránh lốc xoáy, bão đẩy tàu và sương mù hạn chế tầm nhìn.'],

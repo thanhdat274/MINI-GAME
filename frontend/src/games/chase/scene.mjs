@@ -4,9 +4,7 @@ import {city,colors,exits} from './rules.mjs'
 const districts=[
  ['#91e0fb','#28bace','#76ca72','#ffbf5f','#e56b57','#79b0dd','#f3e3ca'],
  ['#342945','#206092','#329586','#6861b5','#ac5187','#4c71a0','#615981'],
- ['#ffce93','#42b6bb','#d6bd62','#a9515a','#d58c51','#659ba0','#ffbf75'],
- ['#f5d7b5','#5b8f7a','#87b86f','#d99b52','#b85d43','#7e8e99','#efe0c9'],
- ['#b8c9d4','#456270','#6d9973','#d99c38','#788591','#5e7382','#d8e0e5']
+ ['#ffce93','#42b6bb','#d6bd62','#a9515a','#d58c51','#659ba0','#ffbf75']
 ]
 export function createView(canvas){
  const renderer=new T.WebGLRenderer({canvas,antialias:true})

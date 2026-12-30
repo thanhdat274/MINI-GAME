@@ -1,17 +1,17 @@
 .dashGame{display:block;margin:12px auto;text-align:center;max-width:1040px;width:96%;overflow-wrap:anywhere}
-.dashStage{position:relative;overflow:hidden;border:2px solid var(--border);border-radius:18px;background:#6acbff;box-shadow:0 6px 0 var(--shadow)}
+.dashStage{position:relative;overflow:hidden;border-radius:18px;background:#6acbff;box-shadow:0 6px 0 #352765}
 .dashStage canvas{display:block;width:100%;height:min(58dvh,580px);touch-action:none}
 .dashHud,.dashKeys{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:12px 0;font-weight:800}
 .dashStatus,.dashStage strong{position:absolute;color:white;background:#201a50da;border-radius:16px;padding:8px 14px}
 .dashStatus{top:10px;left:10px}
 .dashStage strong{left:50%;top:30%;transform:translate(-50%,-50%);font-size:clamp(20px,4vw,40px);min-width:28%}
 .dashStage small{display:block;font-size:14px}
-.dashKeys button{touch-action:manipulation;background:var(--brand);color:#fff;font-size:22px;font-weight:900;border:2px solid var(--border);border-radius:15px;box-shadow:0 4px var(--shadow);padding:12px;flex:1;user-select:none}
-.dashKeys button:last-child{background:var(--accent);color:var(--accent-ink);flex:1.7}
+.dashKeys button{touch-action:manipulation;background:#624add;color:white;font-size:22px;font-weight:900;border:0;border-radius:15px;box-shadow:0 4px #322579;padding:12px;flex:1;user-select:none}
+.dashKeys button:last-child{background:#ffca35;color:#312357;flex:1.7}
 .dashKeys button:active{transform:translateY(3px)}
 .dashCloset{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
 .dashCloset b{grid-column:1/-1}
-.dashCloset button{font:inherit;font-size:13px;border:2px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);padding:7px}
-.dashCloset button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.dashCloset button{font:inherit;font-size:13px;border:2px solid;border-radius:12px;background:white;color:#312357;padding:7px}
+.dashCloset button[aria-pressed=true]{background:#312357;color:white}
 .dashCloset button:disabled{opacity:.65}
 @media(max-height:520px){.dashGame{margin:0 auto}.dashStage canvas{height:62dvh}.dashKeys button{padding:6px}.dashHud{margin:4px}}

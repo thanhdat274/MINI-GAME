@@ -3,18 +3,10 @@ import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
 import {askUser} from '../../ask'
-import SoundButton from '../../SoundButton'
-import useGameSounds from '../../useGameSounds'
-import flip from '../memory/audio/flip.mp3'
-import match from '../memory/audio/match.mp3'
-import miss from '../memory/audio/miss.mp3'
-import win from '../memory/audio/win.mp3'
 import {Entering,FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
 import {games,lengths,start,advance,input,view,ranking,duration,needle,predict,rapid} from './rules.mjs'
 import './festival.css'
-
-const soundFiles={flip,match,miss,win}
 
 const path='dai-hoi-mini-game'
 const keys=['Digit1','Digit2','Digit3','Digit4','KeyJ','KeyK','KeyL','Semicolon']
@@ -60,7 +52,6 @@ function Challenge({v,label,second,now,hit}){
  </section>
 }
 export default function Festival(){
- const sound=useGameSounds('festival:sound',soundFiles)
  const [code,room]=useState(()=>startCode('festival'))
  const [page,go]=useState(code?'enter':'menu'),[kind,choose]=useState('solo')
  const [config,setup]=useState({mode:1,size:4})
@@ -179,7 +170,7 @@ export default function Festival(){
  <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Khai mạc</button></>:<p>{lengths[s.mode]} vòng · Đợi chủ phòng khai mạc</p>}
  </>:<>
  <div className="festHead"><b>{phase==='end'?'🏆 Chung cuộc':'Vòng '+(round+1)+'/'+order.length}</b>
- <div>{order.map((k,j)=><span className={j===round?'active':''} key={k}>{games[k][0]}</span>)}</div><div style={{display:'flex',gap:6,alignItems:'center'}}><b>👥 {names.length}</b><SoundButton sound={sound}/></div></div>
+ <div>{order.map((k,j)=><span className={j===round?'active':''} key={k}>{games[k][0]}</span>)}</div><b>👥 {names.length}</b></div>
  {phase==='play'?<div className={'festArena'+(s.second&&now>=s.begin?' duoPlay':'')}>
  <div className="festClock"><i style={{width:Math.min(100,left*100/duration)+'%'}}/></div>
  <h2>{current[0]} {current[1]} · {Math.min(14,Math.ceil(left/1000))}s</h2><p>{current[2]}</p>

@@ -2,20 +2,12 @@ import React,{useEffect,useRef,useState} from 'react'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
 import {askUser} from '../../ask'
-import SoundButton from '../../SoundButton'
-import useGameSounds from '../../useGameSounds'
-import flip from '../memory/audio/flip.mp3'
-import match from '../memory/audio/match.mp3'
-import miss from '../memory/audio/miss.mp3'
-import win from '../memory/audio/win.mp3'
 import StartScreen,{Choices} from '../../StartScreen'
 import {Entering,FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
 import {start,advance,input,rank,courses,length,skins} from './rules.mjs'
 import {scene} from './scene.mjs'
 import './dash.css'
-
-const soundFiles={flip,match,miss,win}
 
 const path='vuot-chuong-ngai-vat-3d'
 const progress=()=>{
@@ -59,7 +51,6 @@ function Stage({game,clock,control,action}){
  return failed?<p role="alert">Không mở được WebGL 2. Hãy bật tăng tốc đồ họa để chơi.</p>:<canvas aria-label="Đường đua 3D" ref={canvas}/>
 }
 export default function Dash(){
- const sound=useGameSounds('dash:sound',soundFiles)
  const [code,room]=useState(()=>startCode('dash'))
  const [page,go]=useState(code?'enter':'menu'),[mode,choose]=useState('solo'),[n,count]=useState(12)
  const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false)
@@ -158,7 +149,7 @@ export default function Dash(){
  <p>{names.join(' · ')}</p>
  {host===me?<button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu đua</button>:<p>Đợi chủ phòng xuất phát…</p>}
  </>:<>
- <div className="dashHud"><b>{round===2?'Chung kết':'Vòng '+(round+1)} · {courses[round][0]}</b><span>🏁 {order.length}/{s.limit}</span><span>⏱ {Math.ceil(48-s.time)}s</span><SoundButton sound={sound}/></div>
+ <div className="dashHud"><b>{round===2?'Chung kết':'Vòng '+(round+1)} · {courses[round][0]}</b><span>🏁 {order.length}/{s.limit}</span><span>⏱ {Math.ceil(48-s.time)}s</span></div>
  <div className="dashStage">
  <Stage {...{game,clock,control,action}}/>
  <div className="dashStatus">{focus.i===me?'Hạng '+(sorted.indexOf(mine)+1)+'/'+sorted.length:'Xem '+names[focus.i]} · {Math.max(0,Math.ceil(length(round)-focus.z))} m</div>

@@ -10,9 +10,6 @@ module.exports = function createHandler(db) {
   const island = require('./games/island/island')(db)
   const farm = require('./games/farm/farm')(db)
   const claw = require('./games/claw/claw')(db)
-  const auction = require('./games/auction/auction')(db)
-  const park = require('./games/park/park')(db)
-  const climb = require('./games/climb/climb')(db)
   const pirates = require('./games/pirates/pirates')(db)
   const pets = require('./games/pets/pets')(db)
   const badminton = require('./games/badminton/badminton')(db)
@@ -78,7 +75,7 @@ module.exports = function createHandler(db) {
       }
       let guest = req.headers.cookie?.match(/(?:^|; *)cvGuest=([a-f0-9-]{36})(?:;|$)/)?.[1]
       const remember = () => res.setHeader('Set-Cookie','cvGuest='+guest+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
-      if (!guest && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/reversi/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(market|island|farm|claw|auction|park|climb|pirates|pets|badminton|timber|festival|loto|chase|stick|moto|dash|penguin|color|wolves|fishing|tower|hotel|kitchen|race|zombie|football|orchard|ocean|blocks|bida|spy|mandarin|typhu|marbles|archery|bowling|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|snake|rebus|bomb|prism|tug|chicken|xiangqi)\//.test(req.url))) {
+      if (!guest && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/reversi/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(market|island|farm|claw|pirates|pets|badminton|timber|festival|loto|chase|stick|moto|dash|penguin|color|wolves|fishing|tower|hotel|kitchen|race|zombie|football|orchard|ocean|blocks|bida|spy|mandarin|typhu|marbles|archery|bowling|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|snake|rebus|bomb|prism|tug|chicken|xiangqi)\//.test(req.url))) {
         guest = randomUUID()
         remember()
       }
@@ -126,7 +123,7 @@ module.exports = function createHandler(db) {
       if (isSnake && req.method === 'GET' && req.url.startsWith('/snake/ranking/'))
         return snake('ranking',{mode:req.url.split('/').at(-1)},member,send,guest)
       if (isMemory && req.method === 'GET') return memory(req,res,send,member)
-      const [, shared, sharedAction] = req.url.match(/^\/(market|island|farm|claw|auction|park|climb|pirates|pets|badminton|timber|festival|loto|chase|stick|moto|dash|penguin|color|wolves|fishing|tower|hotel|kitchen|race|zombie|football|orchard|ocean|blocks|spy|monitor|admin|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|rebus)\/([a-z]+)$/) || []
+      const [, shared, sharedAction] = req.url.match(/^\/(market|island|farm|claw|pirates|pets|badminton|timber|festival|loto|chase|stick|moto|dash|penguin|color|wolves|fishing|tower|hotel|kitchen|race|zombie|football|orchard|ocean|blocks|spy|monitor|admin|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|rebus)\/([a-z]+)$/) || []
       if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isReversi || isShip || isChain || isChess || isBida || isMandarin || isTyphu || isMarbles || isArchery || isBowling || isSnake || isBomb || isTug || isChicken || isPrism || isXiangqi || shared)) return send({}, 404)
       let body = ''
       req.setEncoding('utf8')
@@ -143,9 +140,6 @@ module.exports = function createHandler(db) {
       if(shared==='island')return island(sharedAction,data,guest,send)
       if(shared==='farm')return farm(sharedAction,data,guest,send)
       if(shared==='claw')return claw(sharedAction,data,guest,send)
-      if(shared==='auction')return auction(sharedAction,data,guest,send)
-      if(shared==='park')return park(sharedAction,data,guest,send)
-      if(shared==='climb')return climb(sharedAction,data,guest,send)
       if(shared==='pirates')return pirates(sharedAction,data,guest,send)
       if(shared==='pets')return pets(sharedAction,data,guest,send)
       if(shared==='badminton')return badminton(sharedAction,data,guest,send)
