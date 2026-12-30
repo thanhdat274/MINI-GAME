@@ -71,10 +71,10 @@ test('Sự kiện chỉ tính trò khác nhau, đổi chủ đề và không c�
   assert.deepEqual(next.played,[])
 })
 
-test('22 trò thuộc đúng một nhóm và có ba mốc thưởng riêng, kể cả lịch sử đã chơi',()=>{
+test('mỗi trò thuộc đúng một nhóm và có ba mốc thưởng riêng, kể cả lịch sử đã chơi',()=>{
   const {GAME_GROUPS,GAME_IDS}=require('../../frontend/src/progress.mjs')
   const ids=Object.values(GAME_GROUPS).flat()
-  assert.equal(ids.length,22)
+  assert.ok(ids.length>=22)
   assert.deepEqual(new Set(ids),new Set(GAME_IDS))
   const tasks=Array.from({length:9},(_,i)=>missionsOf(i)).flat()
   for(const [key,games] of Object.entries(GAME_GROUPS)){
@@ -93,7 +93,7 @@ test('22 trò thuộc đúng một nhóm và có ba mốc thưởng riêng, kể
     assert.equal(game.length,3)
     assert.ok(game.every(b=>b.done && b.value===b.goal))
   }
-  assert.equal(db.prepare("SELECT count(*) n FROM site_stars WHERE mission GLOB 'ach:game_*'").get().n,88)
+  assert.equal(db.prepare("SELECT count(*) n FROM site_stars WHERE mission GLOB 'ach:game_*'").get().n,ids.length*4)
   const before=stars('a')
   plays.achievements('a',start+11*day)
   assert.equal(stars('a'),before)

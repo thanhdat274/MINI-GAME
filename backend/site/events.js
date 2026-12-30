@@ -5,7 +5,7 @@ const festivals = [
   ['Thử tài trí nhớ','memory','link','mines','sudoku'],
   ['Đấu trí bàn cờ','caro','chess','xiangqi','mandarin','typhu'],
   ['Ngày hội dân gian','tug','marbles','mandarin','ludo'],
-  ['Đại hội phản xạ','bomb','snake','archery','prism','stars','chicken','ship'],
+  ['Đại hội phản xạ','bomb','snake','archery','bowling','prism','stars','chicken','ship'],
   ['Vui cùng con chữ','chain','guess','rebus']
 ]
 

@@ -17,6 +17,7 @@ const sources = {
   chess_bots: "SELECT 'chess',game,player,'',outcome,0,finished,0,NULL FROM chess_bots",
   mandarin_scores: "SELECT 'mandarin',game,player,name,outcome,1,finished,0,NULL FROM mandarin_scores",
   marbles_scores: "SELECT 'marbles',game,player,name,outcome,1,finished,0,NULL FROM marbles_scores",
+  bowling_scores: "SELECT 'bowling',game,player,name,outcome,1,finished,0,NULL FROM bowling_scores",
   archery_scores: "SELECT 'archery',game,player,name,outcome,1,finished,0,NULL FROM archery_scores",
   tug_scores: "SELECT 'tug',game,player,name,outcome,1,finished,0,NULL FROM tug_scores",
   chicken_scores: "SELECT 'chicken',game,player,name,outcome,online,finished,0,NULL FROM chicken_scores",
