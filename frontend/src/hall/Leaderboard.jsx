@@ -28,6 +28,7 @@ const games = {
   stars: { name: '2048', cover: 'stars', path: '2048' },
   link: { name: 'Nối hình', cover: 'link', path: 'noi-hinh' },
   claw: { name:'Gắp thú bông 3D', cover:'claw', path:'gap-thu-bong-3d' },
+  climb: { name:'Leo núi nối dây 3D', cover:'climb', path:'leo-nui-noi-day' },
   pirates: { name:'Hải tặc săn kho báu 3D', cover:'pirates', path:'hai-tac-san-kho-bau' },
   pets: { name:'Thu phục thú cưng', cover:'pets', path:'thu-phuc-thu-cung' },
   badminton: { name:'Cầu lông siêu cấp', cover:'badminton', path:'cau-long-sieu-cap' },

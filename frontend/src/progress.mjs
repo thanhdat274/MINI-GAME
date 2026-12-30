@@ -40,6 +40,7 @@ export const GAMES = {
   tug: { name: 'Kéo co', icon: '🪢', path: 'keo-co' },
   chicken: { name: 'Bắn gà vũ trụ', icon: '🐔', path: 'ban-ga' },
   claw: { name:'Gắp thú bông 3D', icon:'🧸', path:'gap-thu-bong-3d' },
+  climb: { name:'Leo núi nối dây 3D', icon:'🧗', path:'leo-nui-noi-day' },
   pirates: { name:'Hải tặc săn kho báu 3D', icon:'🏴‍☠️', path:'hai-tac-san-kho-bau' },
   pets: { name:'Thu phục thú cưng', icon:'🐾', path:'thu-phuc-thu-cung' },
   badminton: { name:'Cầu lông siêu cấp', icon:'🏸', path:'cau-long-sieu-cap' },
@@ -72,7 +73,7 @@ export const GAME_GROUPS = {
   puzzle: ['stars','mines','link','sudoku','memory','orchard','color'],
   board: ['caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves'],
   folk: ['tug','loto','marbles','mandarin'],
-  action: ['claw','pirates','pets','badminton','timber','festival','chase','stick','moto','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks'],
+  action: ['claw','climb','pirates','pets','badminton','timber','festival','chase','stick','moto','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks'],
   word: ['guess','rebus','chain']
 }
 export const GAME_IDS = Object.keys(GAMES).filter(id=>id!=='daily')
@@ -201,6 +202,7 @@ export const prevSeasonOf = (now = Date.now()) => seasonOf(seasonOf(now).start -
 export const GAME_TITLES = [
   { game: 'festival', wins: 5, icon: '🎪', name: 'Nhà vô địch đại hội' },
   { game: 'claw', wins: 5, icon: '🧸', name: 'Vua gắp thú' },
+  { game: 'climb', wins: 5, icon: '🧗', name: 'Nhà chinh phục đỉnh núi' },
   { game: 'pirates', wins: 5, icon: '🏴‍☠️', name: 'Vua hải tặc' },
   { game: 'pets', wins: 5, icon: '🐾', name: 'Bậc thầy thú cưng' },
   { game: 'badminton', wins: 5, icon: '🏸', name: 'Tay vợt sấm sét' },

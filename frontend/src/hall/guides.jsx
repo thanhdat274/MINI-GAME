@@ -852,6 +852,15 @@ export const guides = [
     play:[['gap-thu-bong-3d','Chơi ngay']]
   },
   {
+    id:'leo-nui-noi-day', name:'Leo núi nối dây 3D', cover:'climb', people:'1–8 người',
+    goal:'Đưa tất cả thành viên lên đỉnh núi. Đừng để dây căng kéo cả đội rơi xuống vực.',
+    steps:['Dùng WASD và Space. Nhảy khi đứng yên để lấy đà hướng tới bậc kế tiếp, hoặc giữ hướng để tự điều chỉnh.','Giữ E khi đứng trên đá để neo và thu dây cứu người đang treo bên dưới.','Chung máy, người thứ hai dùng phím mũi tên, Enter để nhảy và Shift phải để neo.'],
+    figure:<strong>🧗　⛓　🚩　🏔️</strong>,caption:'Mỗi bốn bậc có một trạm nghỉ. Trạm được kích hoạt khi cả đội đã vượt qua.',
+    tips:['Đợi bạn bắt kịp trước khi nhảy tiếp. Giữ neo khi có cảnh báo đá rơi.','Trên đỉnh băng, để ý gió và đà trượt.'],
+    score:'Đua hai đội chia ghế xen kẽ, đội về đủ trước thắng. Thử thách một mạng kết thúc ngay khi có người rơi sâu. Kỷ lục thời gian lưu trên máy.',
+    play:[['leo-nui-noi-day','Chơi ngay']]
+  },
+  {
     id:'hai-tac-san-kho-bau', name:'Hải tặc săn kho báu 3D', cover:'pirates', people:'1–20 người',
     goal:'Lái tàu trên quần đảo, săn rương, đấu hạm hoặc hợp sức hạ quái vật.',
     steps:['Dùng WASD, phím mũi tên hoặc cần cảm ứng. Bản đồ hướng Bắc lên trên.','Giữ Space bắn pháo tự ngắm trong 48 đơn vị. E bắn đạn nổ, Q thả mìn.','Rương vàng hồi 20 máu. Tránh lốc xoáy, bão đẩy tàu và sương mù hạn chế tầm nhìn.'],

@@ -77,6 +77,8 @@ const readers = {
     host: r.names[r.host??0], count: r.ids.length, capacity: 4, mode: r.mode, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   claw: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
     host: r.names[r.host??0], count: r.ids.length, capacity: 8, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  climb: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: r.size, mode:r.mode, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   pirates: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
     host: r.names[r.host??0], count: r.ids.length, capacity: r.size, mode:r.mode, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   pets: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
@@ -148,7 +150,7 @@ module.exports = function lounge(db, clock = Date.now) {
     const myRp = rpMap.get(id) || 0
     const found = rows.filter(r => r.game !== 'online' && r.game !== 'rp').flatMap(({ game, code, state, updated }) => {
       const { fresh, read } = readers[game], room = read(JSON.parse(state))
-      if (['pirates','moto','hotel'].includes(game) && match?.game===game && match.mode!=null && room?.mode!==match.mode) return []
+      if (['climb','pirates','moto','hotel'].includes(game) && match?.game===game && match.mode!=null && room?.mode!==match.mode) return []
       if (!room || updated <= now - fresh[Number(room.playing)] || (!room.playing && room.count >= room.capacity)) return []
       const { host, count, capacity, playing, people } = room, mine = people.some(p => p?.id === id && !p.left)
       const locked = Boolean(room.locked) && !mine
