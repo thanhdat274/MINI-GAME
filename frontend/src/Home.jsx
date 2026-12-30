@@ -1,3 +1,4 @@
+import SokobanCover from './games/sokoban/Cover'
 import PiratesCover from './games/pirates/Cover'
 import PetsCover from './games/pets/Cover'
 import BadmintonCover from './games/badminton/Cover'
@@ -610,6 +611,7 @@ export const catalog = [
   {id:'archery',group:'hanh-dong',path:'ban-cung',name:'Bắn cung',detail:'1–4 người · Sân 3D · Đấu máy & Online',Cover:ArcheryCover},
   {id:'bowling',group:'hanh-dong',path:'bowling',name:'Bowling',detail:'1–4 người · Sân 3D · Đấu máy & Online',Cover:BowlingCover},
   {id:'snake',group:'hanh-dong',path:'ran-san-moi',name:'Rắn săn mồi online',detail:'1–16 người · Đấu trường · Sinh tồn',Cover:SnakeCover},
+  {id:'sokoban',group:'giai-do',path:'day-thung-vao-kho',name:'Đẩy thùng vào kho',detail:'1–2 người · 30 màn · Cùng máy',Cover:SokobanCover},
   {id:'link',group:'giai-do',path:'noi-hinh',name:'Nối hình',detail:'1 người · Tinh mắt · 3 độ khó',Cover:LinkCover},
   {id:'mines',group:'giai-do',path:'do-min',name:'Dò mìn',detail:'1 người · Suy luận · 3 độ khó',Cover:MinesCover},
   {id:'stars',group:'giai-do',path:'2048',name:'2048',detail:'1 người · Vuốt để gộp số',Cover:StarsCover},

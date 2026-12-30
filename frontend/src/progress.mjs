@@ -20,6 +20,7 @@ export const GAMES = {
   stars: { name: '2048', icon: '🔢', path: '2048' },
   mines: { name: 'Dò mìn', icon: '💣', path: 'do-min' },
   link: { name: 'Nối hình', icon: '🧩', path: 'noi-hinh' },
+  sokoban: { name: 'Đẩy thùng vào kho', icon: '📦', path: 'day-thung-vao-kho' },
   memory: { name: 'Lật ảnh', icon: '🃏', path: 'lat-anh' },
   caro: { name: 'Cờ caro', icon: '❌', path: 'co-caro' },
   reversi: { name: 'Cờ lật', icon: '⚫', path: 'co-lat' },
@@ -68,7 +69,7 @@ export const roomLink = (game, code) => `/${GAMES[game].path}?${game === 'chain'
 
 // Dùng chung để màn hình gợi ý và máy chủ tính cùng một tập trò.
 export const GAME_GROUPS = {
-  puzzle: ['stars','mines','link','sudoku','memory','orchard','color'],
+  puzzle: ['stars','mines','link','sudoku','memory','orchard','color','sokoban'],
   board: ['caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves'],
   folk: ['tug','loto','marbles','mandarin'],
   action: ['pirates','pets','badminton','timber','festival','chase','stick','moto','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks'],
@@ -221,6 +222,7 @@ export const GAME_TITLES = [
   { game: 'orchard', wins: 5, icon: '🍉', name: 'Vua trái cây' },
   { game: 'ocean', wins: 5, icon: '🐟', name: 'Chúa tể đại dương' },
   { game: 'blocks', wins: 5, icon: '🧱', name: 'Bậc thầy xếp gạch' },
+  { game: 'sokoban', wins: 5, icon: '📦', name: 'Thủ kho tài ba' },
   { game: 'link', wins: 3, icon: '🧩', name: 'Bậc thầy nối hình' },
   { game: 'memory', wins: 5, icon: '🃏', name: 'Trí nhớ siêu phàm' },
   { game: 'guess', wins: 5, icon: '🔤', name: 'Thám tử từ vựng' },

@@ -541,6 +541,32 @@ export const guides = [
     play: [['noi-hinh', 'Chơi ngay']]
   },
   {
+    id: 'day-thung-vao-kho', name: 'Đẩy thùng vào kho', cover: 'sokoban', people: '1–2 người',
+    goal: 'Đẩy hết các thùng vào ô có viền xanh, càng ít bước càng nhiều sao.',
+    steps: [
+      'Chọn chế độ, độ khó và màn. Qua một màn thì mở màn kế tiếp, màn 1 của cả ba mức luôn mở sẵn.',
+      'Đi bằng phím mũi tên, W A S D hoặc các nút trên màn hình. Khi chơi một mình còn vuốt được, hoặc bấm vào ô muốn tới.',
+      'Đi vào thùng để đẩy nó sang ô kế tiếp. Chỉ đẩy được, không kéo được, và mỗi lần chỉ đẩy một thùng.',
+      'Đi nhầm thì bấm Đi lại, bao nhiêu lần cũng được. Tất cả thùng vào đúng chỗ là xong màn.'
+    ],
+    figure: <Grid rows={['######','#@$ .#','######']} label="Người đứng bên trái thùng, chỗ đặt ở bên phải" draw={c => <>
+      {square(c==='#'?'#6d63a8':'#f3e6cf')}
+      {c==='.' && <rect x="4" y="4" width="16" height="16" rx="3" fill="#bdeed6" stroke="#1f9d69" strokeWidth="2" strokeDasharray="4 2"/>}
+      {c==='$' && <rect x="3" y="3" width="18" height="18" rx="2" fill="#e0a458" stroke={ink} strokeWidth="2"/>}
+      {c==='@' && <circle cx="12" cy="12" r="8" fill="#ff5b63" stroke={ink} strokeWidth="2"/>}
+    </>}/>,
+    caption: 'Đi sang phải hai bước để đẩy thùng vào chỗ đặt.',
+    extras: [{ title: 'Hai người cùng máy', items: [
+      ['Thùng có chủ', 'người 1 màu đỏ chỉ đẩy được thùng số 1, người 2 màu xanh chỉ đẩy được thùng số 2.'],
+      ['Chỗ đặt chung', 'thùng nào vào ô viền xanh nào cũng được.'],
+      ['Điều khiển', 'người 1 dùng W A S D, người 2 dùng phím mũi tên. Trên điện thoại mỗi người có một cụm nút.'],
+      ['Nhường đường', 'hai người không đi xuyên qua nhau. Đi lại sẽ lùi bước vừa đi, của ai cũng vậy.']
+    ] }],
+    tips: ['Đừng đẩy thùng vào góc không có chỗ đặt, vì sẽ không lấy ra được.', 'Nghĩ xem thùng nào cần vào trước để không chặn đường thùng sau.'],
+    score: 'Mỗi màn được 1 đến 3 sao theo số bước, hiện sẵn trong ván. Kỷ lục là số bước ít nhất, lưu trên thiết bị, tính riêng cho một mình và hai người. Mỗi lần xong màn được cộng điểm vào bảng xếp hạng chung.',
+    play: [['day-thung-vao-kho', 'Chơi ngay']]
+  },
+  {
     id: 'do-min', name: 'Dò mìn', cover: 'mines', people: '1 người',
     goal: 'Mở hết các ô không có mìn.',
     steps: [
