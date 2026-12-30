@@ -48,25 +48,21 @@ function bestKey(player, holesCount, map) {
   return JSON.stringify(map === 'meadow' ? key : [...key, map])
 }
 
-function Scorecard({ state, onClose }) {
+function Scorecard({ state }) {
   const holes = state.holes
+  const live = state.status !== 'match-done'
   const totalPar = holes.reduce((a, c) => a + c.par, 0)
   return (
-    <div className="golf-card-panel" role="dialog" aria-label="Bảng điểm">
+    <div className="golf-card-panel" role="region" aria-label="Bảng điểm">
       <div className="golf-card-head">
         <h3>Bảng điểm ({state.holesCount} hố · Par {totalPar})</h3>
-        {onClose && (
-          <button type="button" className="golf-icon-btn" onClick={onClose} aria-label="Đóng bảng điểm">
-            ✕
-          </button>
-        )}
       </div>
       <div className="golf-table-scroll">
         <table className="golf-score-table">
           <thead>
             <tr>
               <th>Người chơi</th>
-              {holes.map((h, i) => <th key={h.id}>H{i + 1}<small>P{h.par}</small></th>)}
+              {holes.map((h, i) => <th key={h.id} className={live && i === state.holeIndex ? 'is-now' : ''}>{i + 1}<small>P{h.par}</small></th>)}
               <th>Tổng</th>
               <th>Par</th>
             </tr>
@@ -78,13 +74,13 @@ function Scorecard({ state, onClose }) {
               const parPlayed = holes.slice(0, playedScores.filter(Boolean).length).reduce((a, c) => a + c.par, 0)
               const diff = playedScores.filter(Boolean).length > 0 ? sum - parPlayed : 0
               return (
-                <tr key={i}>
+                <tr key={i} className={live && i === state.turn ? 'is-turn' : ''}>
                   <td>
                     <span className="golf-dot" style={{ background: p.color }} />
-                    {p.name}
+                    <span className="golf-name">{p.name}</span>
                   </td>
                   {holes.map((h, hi) => (
-                    <td key={h.id}>
+                    <td key={h.id} className={live && hi === state.holeIndex ? 'is-now' : ''}>
                       {p.scores[hi] ?? (hi === state.holeIndex ? state.balls[i]?.strokes || '-' : '-')}
                     </td>
                   ))}
@@ -108,7 +104,6 @@ export default function Golf({ player }) {
   const [playerCount, setPlayerCount] = useState(2)
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(false)
-  const [showCard, setShowCard] = useState(false)
   const [banner, setBanner] = useState('')
 
   const [state, setState] = useState(() =>
@@ -241,7 +236,6 @@ export default function Golf({ player }) {
 
   function startMatch() {
     setState(newMatch({ mode, map, level, holesCount, playerCount, playerName: player?.name || 'Bạn' }))
-    setShowCard(false)
     setBanner('')
     setPlaying(true)
   }
@@ -252,7 +246,6 @@ export default function Golf({ player }) {
       if (!ok) return
     }
     setPlaying(false)
-    setShowCard(false)
     setBanner('')
   }
 
@@ -304,14 +297,6 @@ export default function Golf({ player }) {
           <button
             type="button"
             className="golf-icon-btn"
-            onClick={() => setShowCard(v => !v)}
-            aria-label="Mở bảng điểm"
-          >
-            📊
-          </button>
-          <button
-            type="button"
-            className="golf-icon-btn"
             onClick={() => setMuted(m => !m)}
             aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
           >
@@ -337,12 +322,6 @@ export default function Golf({ player }) {
         {banner && (
           <div className="golf-banner" role="status">
             {banner}
-          </div>
-        )}
-
-        {showCard && (
-          <div className="golf-overlay">
-            <Scorecard state={state} onClose={() => setShowCard(false)} />
           </div>
         )}
 
@@ -386,6 +365,8 @@ export default function Golf({ player }) {
           </div>
         )}
       </div>
+
+      {state.status !== 'match-done' && <Scorecard state={state} />}
 
       <p className="golf-hint">
         Kéo ngược trên sân để ngắm và chỉnh lực, thả tay để đánh bóng vào hố.

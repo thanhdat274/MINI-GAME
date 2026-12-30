@@ -204,9 +204,14 @@
 .golf-score-table td:first-child {
   text-align: left;
   white-space: nowrap;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.golf-score-table .golf-dot {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: middle;
 }
 
 .golf-score-table th small {
@@ -261,7 +266,88 @@
   opacity: 0.9;
 }
 
+/* Bảng điểm luôn hiện cạnh sân */
+.golf-wrap > .golf-card-panel {
+  width: 100%;
+  max-height: none;
+  padding: 10px 14px;
+  border: 2px solid var(--line, rgba(128, 128, 128, 0.25));
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.golf-wrap > .golf-card-panel .golf-card-head {
+  margin-bottom: 4px;
+}
+
+.golf-score-table .is-now {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  font-weight: 800;
+}
+
+.golf-score-table .is-turn td:first-child {
+  font-weight: 800;
+}
+
+.golf-score-table .is-turn td:first-child::before {
+  content: '▶';
+  margin-right: 4px;
+  font-size: 0.7em;
+}
+
 @media (max-width: 520px) {
+  /* Bảng điểm nằm trên sân và thay cho dòng lượt đánh, để sân vẫn vừa màn hình. */
+  .golf-hud {
+    order: -2;
+    flex-wrap: nowrap;
+  }
+
+  .golf-turn-info,
+  .golf-wrap > .golf-card-panel .golf-card-head {
+    display: none;
+  }
+
+  .golf-wrap > .golf-card-panel {
+    order: -1;
+    padding: 4px 6px;
+  }
+
+  .golf-score-table {
+    table-layout: fixed;
+    font-size: 0.8rem;
+  }
+
+  .golf-score-table th,
+  .golf-score-table td {
+    padding: 4px 0;
+  }
+
+  .golf-score-table th:first-child {
+    width: 84px;
+  }
+
+  .golf-score-table th:nth-last-child(2) {
+    width: 36px;
+  }
+
+  .golf-score-table th:last-child {
+    width: 28px;
+  }
+
+  .golf-score-table .golf-dot {
+    margin-right: 3px;
+  }
+
+  .golf-final-card .golf-card-panel {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .golf-final-card .golf-score-table small {
+    display: none;
+  }
+
   .golf-wrap {
     padding: 6px 6px 18px;
   }
@@ -272,7 +358,7 @@
 
   .golf-board-wrap:has(.golf-world) {
     aspect-ratio: 10 / 14;
-    max-height: 72svh;
+    max-height: max(380px, calc(100svh - 340px));
   }
 
   .golf-icon-btn {
