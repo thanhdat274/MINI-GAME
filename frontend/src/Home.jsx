@@ -23,6 +23,7 @@ import PaintCover from './games/paint/Cover'
 import BidaCover from './games/bida/Cover'
 import BowlingCover from './games/bowling/Cover'
 import SpyCover from './games/spy/Cover'
+import ReversiCover from './games/reversi/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -600,6 +601,7 @@ export const catalog = [
   {id:'guess',group:'chu',path:'doan-tu',name:'Đoán từ',detail:'1–10 người · Gameshow, đấu máy & Online',Cover:GuessCover},
   {id:'typhu',group:'co',path:'co-ty-phu',name:'Cờ tỷ phú',detail:'1–10 người · Online · Dọc miền Việt',Cover:TyCover},
   {id:'caro',group:'co',path:'co-caro',name:'Cờ caro',detail:'1–2 người · Chiến thuật',Cover:CaroCover},
+  {id:'reversi',group:'co',path:'co-lat',name:'Cờ lật',detail:'1–2 người · Đấu máy & Online',Cover:ReversiCover},
   {id:'mandarin',group:'dan-gian',path:'o-an-quan',name:'Ô ăn quan',detail:'1–2 người · Dân gian',Cover:MandarinCover},
   {id:'words',group:'chu',path:'noi-tu',name:'Nối từ',detail:'1–12 người · Anh / Việt',Cover:WordsCover},
   {id:'ship',group:'co',path:'ban-tau',name:'Bắn tàu',detail:'1–2 người · Chiến thuật',Cover:ShipCover},
