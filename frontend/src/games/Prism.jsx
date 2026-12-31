@@ -9,6 +9,7 @@ import './prism.css'
 import {practice,update,levels} from './prismBot.mjs'
 import {open as alwaysOpen,switchMode,values,TARGET} from './prismRules.mjs'
 import StartScreen,{Choices} from '../StartScreen'
+import GameSelect from '../ui/GameSelect'
 import { useCountdown } from '../useCountdown'
 import { later, retryDelay } from '../later'
 
@@ -56,12 +57,12 @@ function RulePanel({mode,rules,seats=2,local,onMode,onChange}){
         className={mode===id?'ps-go':''} onClick={()=>onMode(id)}>{label}</button>)}
     </div>}
     <p className="ps-hint">{fast?'Chia 5 lá, 10 giây mỗi lượt, được cộng dồn +2 và +4. Sau 4 phút, ai còn ít điểm trên tay nhất thắng.':custom?'Bật tắt từng luật nhà bên dưới.':'Theo tờ luật chính thức của Mattel: 108 lá, chia 7 lá, không cộng dồn.'}</p>
-    <div className="ps-opts">{Object.keys(options).map(k=><label key={k}><span>{local&&k==='limit'?'Số đối thủ':options[k]}</span>
-      <select name={k} className={k==='limit'?'ps-select ps-select-grid':'ps-select'} disabled={!custom&&(fast?k!=='limit':!alwaysOpen.includes(k))}
-        value={rules[k]} onChange={e=>onChange(k,k==='scoring'?e.target.value:+e.target.value)}>
-        {values[k].filter(v=>!hidden(v)&&(k!=='limit'||v>=seats)).map(v=><option key={v} value={v}>
-          {k==='scoring'?scoringNames[v]:k==='seconds'?v+'s':k==='cards'?v+' lá':local?v-1+' máy':v}</option>)}
-      </select></label>)}</div>
+    <div className="ps-opts">{Object.keys(options).map(k=><div key={k} className="ps-opt-item"><span>{local&&k==='limit'?'Số đối thủ':options[k]}</span>
+      <GameSelect ariaLabel={local&&k==='limit'?'Số đối thủ':options[k]} className="ps-gselect"
+        disabled={!custom&&(fast?k!=='limit':!alwaysOpen.includes(k))}
+        value={rules[k]}
+        options={values[k].filter(v=>!hidden(v)&&(k!=='limit'||v>=seats)).map(v=>[v, k==='scoring'?scoringNames[v]:k==='seconds'?v+'s':k==='cards'?v+' lá':local?v-1+' máy':String(v)])}
+        onChange={v=>onChange(k,v)}/></div>)}</div>
     {custom&&<div className="ps-toggles">{Object.entries(toggles).map(([k,[name,note]])=><label key={k}>
       <input type="checkbox" disabled={k==='mix'&&!rules.stack||k==='replay'&&rules.untilPlayable} checked={k==='mix'?rules.mix&&rules.stack:k==='replay'?rules.replay||rules.untilPlayable:rules[k]}
         onChange={e=>onChange(k,e.target.checked)}/>
@@ -119,6 +120,9 @@ export default function Prism({player}){
   const [rooms,setRooms]=useState([])
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
+  const [paused,setPaused]=useState(false)
+  const [sorted,setSorted]=useState(false)
+  const pauseAt=useRef(0)
   // Có link mời hoặc đang giữ ghế thì vào thẳng phòng, bỏ qua màn hình bắt đầu.
   const [entered,setEntered]=useState(()=>!!invite||!!seat||new URLSearchParams(location.search).has('online'))
   const [versus,setVersus]=useState('bot')
@@ -140,6 +144,7 @@ export default function Prism({player}){
   }
   useEffect(()=>{
     if(seat?.local){
+      if(paused) return
       const timer=setInterval(()=>{
         if(local.current?.phase==='play') setRoom(update(local.current,'tick'))
       },200)
@@ -259,10 +264,40 @@ export default function Prism({player}){
   const secsLeft=useCountdown(playing?r.until-r.now:null,r)??0
   const host=r?.me===0
   const roundLeft=useCountdown(playing&&r.endAt?r.endAt-r.now:null,r)
+  function togglePause(){
+    if(!r?.local||!playing) return
+    setPaused(p=>{
+      if(!p){ pauseAt.current=Date.now(); return true }
+      const dt=Date.now()-pauseAt.current
+      if(local.current){
+        if(local.current.until) local.current.until+=dt
+        if(local.current.endAt) local.current.endAt+=dt
+      }
+      return false
+    })
+  }
+  const kbRef=useRef({})
+  kbRef.current={playing,r,busy,paused,act,togglePause}
+  useEffect(()=>{
+    if(!playing) return
+    const onKey=e=>{
+      const {playing:pl,r:rm,busy:bs,paused:ps,act:doAct,togglePause:tp}=kbRef.current
+      if(!pl||!rm||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.target.closest?.('input,select,textarea')) return
+      const k=e.key.toLowerCase()
+      if((k==='p'||e.code==='Escape')&&rm.local){ e.preventDefault(); tp(); return }
+      if(ps||bs) return
+      if(k==='d'&&rm.canDraw){ e.preventDefault(); doAct('draw') }
+      else if(k==='u'&&rm.canShout){ e.preventDefault(); doAct('shout') }
+      else if(k==='c'&&rm.canChallenge){ e.preventDefault(); doAct('challenge') }
+    }
+    window.addEventListener('keydown',onKey)
+    return ()=>window.removeEventListener('keydown',onKey)
+  },[playing])
   function begin(){
     if(versus==='online') return setEntered(true)
     local.current=structuredClone(setup)
     setError('')
+    setPaused(false)
     setSeat({local:true})
     setRoom(update(local.current,'start'))
     setEntered(true)
@@ -294,6 +329,7 @@ export default function Prism({player}){
       {r&&<div className="ps-bar-actions">
         {roundLeft!==null&&<span className="ps-total" aria-label="Thời gian còn lại của ván">⏱ {Math.floor(roundLeft/60)}:{String(roundLeft%60).padStart(2,'0')}</span>}
         {playing&&<span className="ps-total">Bài bạn · {r.hand.length}</span>}
+        {playing&&r.local&&<button className="ps-leave" onClick={togglePause}>{paused?'▶ Tiếp tục':'⏸ Dừng'}</button>}
         <button className="ps-leave" disabled={busy} onClick={leave}>{r.local?'⚙ Đổi chế độ':'Rời phòng'}</button>
       </div>}
       {!seat&&<button className="ps-leave" disabled={busy} onClick={()=>setEntered(false)}>⚙ Đổi chế độ</button>}
@@ -348,12 +384,12 @@ export default function Prism({player}){
                 <button disabled={!bots} onClick={()=>setBots(bots-1)}>− Bớt máy</button>
               </div>
               <div className="ps-opts">
-                <label>Số máy<select className="ps-select" value={bots} onChange={e=>setBots(Number(e.target.value))}>
-                  {Array.from({length:r.rules.limit-humans+1},(_,i)=><option key={i} value={i}>{i}</option>)}
-                </select></label>
-                <label>Độ khó<select className="ps-select" value={r.level} onChange={e=>setBots(bots,Number(e.target.value))}>
-                  {levels.map((name,i)=><option key={name} value={i}>{name}</option>)}
-                </select></label>
+                <div className="ps-opt-item"><span>Số máy</span><GameSelect ariaLabel="Số máy" className="ps-gselect" value={bots}
+                  options={Array.from({length:r.rules.limit-humans+1},(_,i)=>[i,String(i)])}
+                  onChange={v=>setBots(Number(v))}/></div>
+                <div className="ps-opt-item"><span>Độ khó</span><GameSelect ariaLabel="Độ khó" className="ps-gselect" value={r.level}
+                  options={levels.map((name,i)=>[i,name])}
+                  onChange={v=>setBots(bots,Number(v))}/></div>
               </div>
             </fieldset>:bots>0&&<p className="ps-hint">Độ khó của máy · {levels[r.level]}</p>}
           </div>
@@ -403,13 +439,22 @@ export default function Prism({player}){
               {choosing&&<button onClick={()=>setChoice(null)}>Hủy</button>}
             </div>
           </div>}
+          {paused&&r.local&&<div className="ps-picker" role="dialog" aria-modal="true" aria-label="Đang tạm dừng">
+            <div><b>Đang tạm dừng</b><p>Nhấn P hoặc Esc để tiếp tục ván đấu.</p><div><button className="ps-go" onClick={togglePause}>▶ Tiếp tục</button></div></div>
+          </div>}
         </section>
         <section className="ps-dock" aria-label="Bài của bạn">
           <div className="ps-dock-head">
             <span>Bài của bạn · {r.hand.length} lá</span>
-            <span className="ps-dock-hint">{r.canShout?'Nhớ hô UNO trước khi đánh lá áp chót':mine?(playableCount ? playableCount+' lá đánh được' : 'Không có lá hợp lệ'):r.playable.includes(true)?'Có thể chen ngang!':'Đang chờ tới lượt…'}</span>
+            <div style={{display:'flex',alignItems:'center',gap:8}}>
+              <button type="button" className="ps-leave ps-sort-btn" aria-pressed={sorted} onClick={()=>setSorted(s=>!s)}>{sorted?'✓ Đã xếp bài':'⇅ Sắp xếp bài'}</button>
+              <span className="ps-dock-hint">{r.canShout?'Nhớ hô UNO (U) trước khi đánh lá áp chót':mine?(playableCount ? playableCount+' lá đánh được · D rút bài' : 'Không có lá hợp lệ · D rút bài'):r.playable.includes(true)?'Có thể chen ngang!':'Đang chờ tới lượt…'}</span>
+            </div>
           </div>
-          <div className="ps-hand" ref={handRef} key={r.match}>{r.hand.map((x,i)=><Card key={i} ref={i===r.drawnIndex?lastCard:null} x={x} i={i} disabled={busy||!r.playable[i]} onClick={()=>play(x)}/>)}</div>
+          <div className={'ps-hand'+(r.hand.length>10?' ps-hand-many':'')} ref={handRef} key={r.match}>{(sorted
+            ? r.hand.map((_,i)=>i).sort((a,b)=>r.hand[a].localeCompare(r.hand[b]))
+            : r.hand.map((_,i)=>i)
+          ).map((idx,pos)=><Card key={idx} ref={idx===r.drawnIndex?lastCard:null} x={r.hand[idx]} i={pos} disabled={paused||busy||!r.playable[idx]} onClick={()=>play(r.hand[idx])}/>)}</div>
         </section>
       </>}
     </>}

@@ -8,6 +8,7 @@ import StartScreen, { Choices } from '../../StartScreen'
 import useSounds from '../memory/useSounds'
 import { Box, Goal, Wall, Worker } from './art'
 import { create, facing, isOpen, isWon, levels, levelsOf, mapOf, ownerOf, placed, readProgress, replay, starLimits, starsOf, step, stuck, tiers, undo, walk } from './rules.mjs'
+import { solutions } from './solutions.mjs'
 import './sokoban.css'
 
 const arrows = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r' }
@@ -46,16 +47,19 @@ export default function Sokoban({ player }) {
   const [resume, setResume] = useState(true)
   const [playing, setPlaying] = useState(() => launch('nhanh') || Boolean(launch('tiep') && saved))
   const [record, setRecord] = useState(false)
+  const [redoList, setRedoList] = useState([])
   const sound = useSounds('sokoban')
   const { level, coop } = game
   const map = mapOf(level), won = isWon(game), count = game.moves.length
   const done = best[coop ? 'coop' : 'solo']
-  const list = levelsOf(level.tier), following = list[list.indexOf(level) + 1]
+  const list = levelsOf(level.tier), idx = list.indexOf(level)
+  const prevLevel = list[idx - 1], following = list[idx + 1]
+  const canNext = Boolean(following && isOpen(following, done))
 
   // Giữ nút hoặc phím thì đi liên tục. Mỗi người một nhịp riêng để hai người bấm cùng lúc được.
   const held = useRef([null, null]), route = useRef(null)
   const stopWalk = () => { clearInterval(route.current); route.current = null }
-  const go = (who, dir) => setGame(g => step(g, who, dir))
+  const go = (who, dir) => { setRedoList([]); setGame(g => step(g, who, dir)) }
   function release(who) {
     const hold = held.current[who]
     if (hold) { clearTimeout(hold.wait); clearInterval(hold.timer) }
@@ -79,6 +83,8 @@ export default function Sokoban({ player }) {
         e.preventDefault()
         if (!e.repeat) press(coop && arrows[e.code] ? 1 : 0, dir)
       } else if (e.code === 'KeyZ' || e.code === 'Backspace') { e.preventDefault(); back() }
+      else if (e.code === 'KeyY' && !e.repeat) { e.preventDefault(); redo() }
+      else if (e.code === 'KeyH' && !e.repeat) { e.preventDefault(); hintMove() }
       else if (e.code === 'KeyR' && !e.repeat) again()
     }
     const up = e => {
@@ -96,7 +102,7 @@ export default function Sokoban({ player }) {
       window.removeEventListener('blur', halt)
       document.removeEventListener('visibilitychange', hide)
     }
-  }, [playing, won, coop, level, count > 0])
+  }, [playing, won, coop, level, count > 0, redoList.length])
   useEffect(() => halt, [])
 
   // Âm thanh, lưu ván dở và ghi kết quả đi theo từng bước.
@@ -126,10 +132,42 @@ export default function Sokoban({ player }) {
     else if (game.boxes !== old.boxes) sound.play('flip')
   }, [game, playing])
 
-  function back() { halt(); setGame(undo) }
+  function back() {
+    halt()
+    setGame(g => {
+      if (!g.moves) return g
+      setRedoList(r => [...r, g.moves.at(-1)])
+      return undo(g)
+    })
+  }
+  function redo() {
+    halt()
+    if (!redoList.length || won) return
+    const char = redoList.at(-1)
+    setRedoList(r => r.slice(0, -1))
+    const dir = char.toLowerCase(), who = char === dir ? 0 : 1
+    setGame(g => step(g, who, dir))
+  }
+  function hintMove() {
+    halt()
+    if (won) return
+    const sol = solutions[level.id]?.[coop ? 1 : 0]
+    if (!sol) return
+    setRedoList([])
+    setGame(g => {
+      if (sol.startsWith(g.moves) && g.moves.length < sol.length) {
+        const ch = sol[g.moves.length], dir = ch.toLowerCase()
+        return step(g, ch === dir ? 0 : 1, dir)
+      }
+      let k = 0
+      while (k < g.moves.length && k < sol.length && g.moves[k] === sol[k]) k++
+      return replay(level, coop, sol.slice(0, Math.min(sol.length, k + 1))) || g
+    })
+  }
   async function again() {
     halt()
     if (count && !won && !await askUser('Bỏ ván đang chơi và làm lại màn này từ đầu?')) return
+    setRedoList([])
     setGame(create(level, coop))
   }
   async function leave() {
@@ -137,11 +175,12 @@ export default function Sokoban({ player }) {
     if (count && !won && !await askUser('Ra ngoài chọn lại? Ván này được lưu để chơi tiếp.')) return
     setSaved(restore(read(keyOf('game'))))
     setResume(true)
+    setRedoList([])
     if (won && following) setGame(create(following, coop))
     setPlaying(false)
     window.scrollTo(0, 0)
   }
-  function open(next) { halt(); setGame(create(next, coop)) }
+  function open(next) { halt(); setRedoList([]); setGame(create(next, coop)) }
 
   const finger = useRef(null)
   const lift = e => {
@@ -189,19 +228,25 @@ export default function Sokoban({ player }) {
   return <main className={'sk-game' + (coop ? ' sk-coop' : '')} style={{ '--cols': map.cols, '--rows': map.rows }}>
     <section className="sk-side">
       <h1>Đẩy thùng vào kho</h1>
-      <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {nameOf(level)}</button>
+      <div className="sk-nav">
+        <button disabled={!prevLevel} aria-label="Màn trước" onClick={() => open(prevLevel)}>◀</button>
+        <button className="mode-switch" onClick={leave}>⚙ {nameOf(level)}</button>
+        <button disabled={!canNext} aria-label="Màn sau" onClick={() => open(following)}>▶</button>
+      </div>
       <div className="sk-stats">
         <div>Bước<b>{count}</b></div>
         <div>Thùng<b>{placed(game)}/{game.boxes.length}</b></div>
         <div>Kỷ lục<b>{done[level.id] || '–'}</b></div>
       </div>
-      <p className="sk-note" role="status">{won ? 'Xong màn!' : stuck(game) ? '⚠ Có thùng bị kẹt. Bấm Đi lại để gỡ.' : `★★★ trong ${limits[0]} bước, ★★ trong ${limits[1]} bước.`}</p>
+      <p className="sk-note" role="status">{won ? 'Xong màn!' : stuck(game) ? '⚠ Có thùng bị kẹt (viền đỏ). Bấm Đi lại để gỡ.' : `★★★ trong ${limits[0]} bước, ★★ trong ${limits[1]} bước.`}</p>
       <div className="sk-tools">
-        <button disabled={!count || won} onClick={back}>↶ Đi lại</button>
-        <button disabled={!count} onClick={again}>⟳ Chơi lại</button>
+        <button disabled={!count || won} onClick={back} title="Đi lại (Z)">↶ Đi lại</button>
+        <button disabled={!redoList.length || won} onClick={redo} title="Làm lại (Y)" aria-label="Làm lại">↷</button>
+        <button disabled={won} onClick={hintMove} title="Gợi ý bước tiếp theo (H)" aria-label="Gợi ý bước tiếp theo">💡</button>
+        <button disabled={!count} onClick={again} title="Chơi lại (R)" aria-label="Chơi lại">⟳</button>
         <SoundButton sound={sound}/>
       </div>
-      <p className="sk-keys">{coop ? 'Người 1: W A S D · Người 2: phím mũi tên. ' : 'Phím mũi tên hoặc W A S D, hoặc bấm vào ô muốn tới. '}Z đi lại, R chơi lại.</p>
+      <p className="sk-keys">{coop ? 'Người 1: W A S D · Người 2: phím mũi tên. ' : 'Mũi tên / W A S D hoặc bấm vào ô. '}Z đi lại · Y làm lại · H gợi ý · R chơi lại.</p>
     </section>
     <div className="sk-board">
       <svg viewBox={`0 0 ${map.cols} ${map.rows}`} role="img" aria-label={`${nameOf(level)}, ${placed(game)} trên ${game.boxes.length} thùng đã vào chỗ`}
@@ -210,7 +255,7 @@ export default function Sokoban({ player }) {
         {cells(map.floor).map(([cell, { x, y }]) => <rect key={cell} x={x} y={y} width="1.01" height="1.01" fill={(x + y) % 2 ? '#f3e6cf' : '#ead9bb'}/>)}
         {cells(map.walls).map(([cell, { x, y }]) => <g key={cell} transform={`translate(${x} ${y})`}><Wall/></g>)}
         {cells(map.goals).map(([cell, { x, y }]) => <g key={cell} transform={`translate(${x} ${y})`}><Goal/></g>)}
-        {game.boxes.map((cell, i) => <g key={level.id + i} className="sk-move" style={at(cell)}><Box owner={ownerOf(game, i)} done={map.goals.has(cell)}/></g>)}
+        {game.boxes.map((cell, i) => <g key={level.id + i} className={'sk-move' + (!map.alive.has(cell) ? ' sk-stuck' : '')} style={at(cell)}><Box owner={ownerOf(game, i)} done={map.goals.has(cell)}/></g>)}
         {game.at.map((cell, who) => <g key={level.id + 'p' + who} className="sk-move" style={at(cell)}><Worker who={who} dir={facing(game, who)}/></g>)}
       </svg>
       {won && <div className="sk-end" role="alert">

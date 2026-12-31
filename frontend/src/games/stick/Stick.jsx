@@ -72,11 +72,21 @@ export default function Stick(){
  const [page,go]=useState(code?'enter':'menu'),[kind,choose]=useState('solo')
  const [config,setup]=useState({mode:0,map:0,size:4})
  const [skin,wear]=useState(0),[other,wearOther]=useState(0),[stars,reward]=useState(()=>read().stars)
- const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false)
- const game=useRef(null),offset=useRef(0),seq=useRef(0),pending=useRef(false),request=useRef(),held=useRef([0,0])
+ const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false),[paused,setPaused]=useState(false)
+ const game=useRef(null),offset=useRef(0),seq=useRef(0),pending=useRef(false),request=useRef(),held=useRef([0,0]),pauseAt=useRef(0)
  const clock=()=>Date.now()+offset.current
  const localTwo=kind==='pair'&&page==='menu'
+ function togglePause(){
+  if(!s||s.code||s.phase!=='play')return
+  setPaused(p=>{
+   if(!p){pauseAt.current=Date.now();held.current=[0,0];return true}
+   const dt=Date.now()-pauseAt.current
+   if(game.current)game.current.at+=dt
+   return false
+  })
+ }
  function menu(){
+  setPaused(false)
   seq.current++;game.current=null;held.current=[0,0];set(null);go('menu');wait(false);pending.current=false
   holdSeat('stick','');room('');warn('')
   if(location.search.includes('phong='))history.replaceState(null,'','/'+path)
@@ -97,7 +107,7 @@ export default function Stick(){
  function local(){
   const {size,mode,map}=config
   const ids=Array.from({length:size},(_,i)=>i),bots=ids.slice(localTwo?2:1)
-  offset.current=0;held.current=[0,0]
+  offset.current=0;held.current=[0,0];setPaused(false)
   update({...start(size,mode,map,ids.map(i=>i===0?skin:localTwo&&i===1?other:i%4),bots,Date.now()),me:0,host:0,names:ids.map(i=>bots.includes(i)?'Máy '+(i+1):'Người '+(i+1))})
  }
  async function send(op,patch={}){
@@ -128,9 +138,21 @@ export default function Stick(){
  }
  useEffect(()=>{if(page==='enter'&&!game.current)send('join')},[page])
  useEffect(()=>{
+  if(!s||s.code||s.phase!=='play')return
+  const onKey=e=>{
+   if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.target.closest('input,dialog,textarea')){
+    e.preventDefault();togglePause()
+   }
+  }
+  const onHide=()=>{if(document.hidden)setPaused(p=>{if(!p){pauseAt.current=Date.now();held.current=[0,0]}return true})}
+  const onModal=e=>{if(e.detail?.open)setPaused(p=>{if(!p){pauseAt.current=Date.now();held.current=[0,0]}return true})}
+  window.addEventListener('keydown',onKey);document.addEventListener('visibilitychange',onHide);window.addEventListener('choivui:modal',onModal)
+  return ()=>{window.removeEventListener('keydown',onKey);document.removeEventListener('visibilitychange',onHide);window.removeEventListener('choivui:modal',onModal)}
+ },[s?.code,s?.phase])
+ useEffect(()=>{
   if(!s)return
   if(!s.code){
-   if(s.phase!=='play')return
+   if(s.phase!=='play'||paused)return
    const timer=setInterval(()=>{
     const g=game.current
     if(!g)return
@@ -148,7 +170,7 @@ export default function Stick(){
   }
   t=setTimeout(poll,120)
   return ()=>{stop=true;clearTimeout(t)}
- },[s?.code,s?.phase])
+ },[s?.code,s?.phase,paused])
  if(!s&&page==='enter')return <Entering/>
  if(!s&&page==='online')return <main className="stickGame"><h2>Đấu trường người que</h2>
  <FindRoom code={code} type={room} busy={busy} request={send} back={menu}>{error&&<p role="alert">{error}</p>}</FindRoom></main>
@@ -168,16 +190,22 @@ export default function Stick(){
  {host===me?<><Settings values={s} set={patch=>send('configure',patch)}/>
  <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu trận</button></>:<p>{modes[mode]} · {maps[map]} · Chờ chủ phòng</p>}
  </>:<>
- <div className="stickHud"><b>{modes[mode]} · {maps[map]}</b><div style={{display:'flex',gap:6,alignItems:'center'}}><b>⏱ {Math.ceil(90-s.tick/40)}s</b><SoundButton sound={sound}/></div></div>
- <Stage key={s.begin} {...{game,clock,change,localTwo}}/>
+ <div className="stickHud"><b>{modes[mode]} · {maps[map]}</b><div style={{display:'flex',gap:6,alignItems:'center'}}><b>⏱ {Math.ceil(90-s.tick/40)}s</b>{!s.code&&phase==='play'&&<button type="button" onClick={togglePause} aria-label={paused?'Tiếp tục':'Tạm dừng'}>{paused?'▶':'Ⅱ'}</button>}<SoundButton sound={sound}/></div></div>
+ <div className="stickStageWrap">
+  <Stage key={s.begin} {...{game,clock,change,localTwo}}/>
+  {paused&&phase==='play'&&<div className="stickPause" role="status"><h2>Tạm dừng</h2><button className="primary" onClick={togglePause}>Tiếp tục (P)</button></div>}
+ </div>
  {phase==='end'?<>
  <h2>{winner<0?'Hòa trận!':'🏆 '+(mode===1?['Đội đỏ','Đội xanh'][winner]:names[winner])+' thắng!'}</h2>
  <p>⭐ {stars} sao · Đổi chế độ để chọn nhân vật</p>
  {host===me?<button className="primary" onClick={()=>s.code?send('start'):local()}>Chơi lại</button>:<p>Đợi chủ phòng mở ván tiếp theo…</p>}
  </>:<>
- <div className="stickPad">{[[1,'←'],[2,'→'],[4,'Nhảy'],[8,'Đánh'],[16,p.skill>s.tick?Math.ceil((p.skill-s.tick)/40)+'s':classes[p.hero][1]]].map(([bit,label])=>
- <button key={bit} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);change(0,bit,true)}} onLostPointerCapture={()=>change(0,bit,false)}>{label}</button>)}</div>
- <p>{localTwo?'P1 · A D W F G　|　P2 · ← → ↑ K L':'A/D di chuyển · W nhảy đôi · F đánh · G kỹ năng'}</p>
+ <div className={'stickPads'+(localTwo?' two':'')}>{(localTwo?[0,1]:[0]).map(seat=>{
+  const f=s.fighters?.[seat]||p
+  return <div key={seat} className="stickPad">{localTwo&&<span className="stickPadLabel">P{seat+1}</span>}{[[1,'←'],[2,'→'],[4,'Nhảy'],[8,'Đánh'],[16,f.skill>s.tick?Math.ceil((f.skill-s.tick)/40)+'s':classes[f.hero][1]]].map(([bit,label])=>
+   <button key={bit} disabled={paused} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);change(seat,bit,true)}} onLostPointerCapture={()=>change(seat,bit,false)}>{label}</button>)}</div>
+ })}</div>
+ <p>{localTwo?'P1 · A D W F G　|　P2 · ← → ↑ K L · P/Esc tạm dừng':'A/D hoặc ←/→ di chuyển · W/↑ nhảy đôi · F/K đánh · G/L kỹ năng · P/Esc tạm dừng'}</p>
  </>}
  <div className="stickList">{s.fighters.map(b=><div key={b.i} style={{borderColor:tint(s,b),opacity:b.lives?1:.58}}>
  <b>{b.i+1}. {names[b.i]} {me===b.i?'★':''}</b>

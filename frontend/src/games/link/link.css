@@ -48,6 +48,7 @@
 }
 
 .link-row .mode-switch{margin:0}
+.link-row .link-nav{flex:none;width:44px;padding:0}
 .link-stages{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
 .link-stages button{position:relative;min-height:46px;margin:0;padding:4px;font-weight:bold}
 .link-stages button[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:2px}

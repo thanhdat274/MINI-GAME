@@ -20,7 +20,7 @@ function tellShot(p, off, s) {
 }
 
 // id đổi ở mỗi lần ném. flight: kết quả của bowl() cần diễn, kèm mine. can: tới lượt người ở máy này.
-export default function Field({ id, standing, by, flight, can, timed, sound, note, onShot, onLanded, children }) {
+export default function Field({ id, standing, by, flight, can, paused = false, timed, sound, note, onShot, onLanded, children }) {
   const box = useRef(null), world = useRef(null), meter = useRef(null), live = useRef({})
   const hand = useRef(null)            // Đang giữ nút ném: { held }
   const aims = useRef([])              // Mỗi người chơi giữ hướng ngắm riêng.
@@ -36,7 +36,7 @@ export default function Field({ id, standing, by, flight, can, timed, sound, not
   const [broken, setBroken] = useState(false)
   const aim = aims.current[by] ||= fresh()
   const ready = can && !flight
-  live.current = { can: ready, by, sound, onShot, onLanded }
+  live.current = { can: ready && !paused, by, sound, onShot, onLanded }
 
   function change(more) {
     if (!live.current.can) return
@@ -140,14 +140,16 @@ export default function Field({ id, standing, by, flight, can, timed, sound, not
     return () => { current = false }
   }, [flight])
 
-  // Đồng hồ chỉ chạy khi tới lượt mình. Chơi tại chỗ thì dừng lúc ẩn trang.
+  const pausedRef = useRef(paused)
+  pausedRef.current = paused
+  // Đồng hồ chỉ chạy khi tới lượt mình. Chơi tại chỗ thì dừng lúc ẩn trang hoặc tạm dừng.
   useEffect(() => {
     setLeft(SECONDS)
     if (!ready || !timed) return
     let used = 0, last = performance.now()
     const timer = setInterval(() => {
       const now = performance.now()
-      if (timed === 'server' || (!document.hidden && !document.querySelector('dialog[open]'))) used += now - last
+      if (!pausedRef.current && (timed === 'server' || (!document.hidden && !document.querySelector('dialog[open]')))) used += now - last
       last = now
       setLeft(Math.max(0, Math.ceil(SECONDS - used / 1000)))
       if (used >= SECONDS * 1000) { clearInterval(timer); calls.current.drop(); live.current.onShot(null) }
@@ -237,7 +239,7 @@ export default function Field({ id, standing, by, flight, can, timed, sound, not
         {ready && timed && <b className={'bw-clock' + (left <= 5 ? ' bw-late' : '')} role="timer" aria-label={`Còn ${left} giây`}>{left}</b>}
       </div>
       {pop && <b className={'bw-pop' + (pop.good ? ' bw-good' : '')} role="status">{pop.text}</b>}
-      {!children && <div className="bw-foot">
+      {!React.Children.toArray(children).length && <div className="bw-foot">
         {holding && <div className="bw-power" aria-hidden="true"><i ref={meter}/><u style={{ left: (SWEET[0] - MIN_POWER) / (1 - MIN_POWER) * 100 + '%', width: (SWEET[1] - SWEET[0]) / (1 - MIN_POWER) * 100 + '%' }}/></div>}
         <p>{grab ? '' : holding ? 'Thả tay khi lực vào vùng xanh' : ready ? tip : flight ? flight.mine && flight.sim && told ? told : 'Chạm để tua nhanh' : note}</p>
       </div>}

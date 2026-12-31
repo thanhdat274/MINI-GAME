@@ -61,7 +61,7 @@ function Actions({g,p,send}){
  <div className="isBag">{['wood','stone','seed','raw','gem'].map(k=><span key={k}>{items[k]} ×{p.bag[k]}</span>)}</div>
  <p>{p.tools.map(k=>recipes[k][0]).join(' · ')}</p>
  <p>Nhà gỗ có kho chung để cả nhóm góp tài nguyên.</p>
- <p>Chạm cây, đá, suối hoặc thú để đi tới và tương tác. Dùng WASD hoặc phím mũi tên để đi từng ô.</p>
+ <p>Chạm cây, đá, suối hoặc thú để đi tới và tương tác. Phím: WASD/mũi tên đi, E/Space tương tác, 1–4 ăn uống, M toàn đảo.</p>
  </>
 }
 function Workshop({p,send,build}){
@@ -78,7 +78,8 @@ export default function Island(){
  const [invited]=useState(()=>new URLSearchParams(location.search).get('dao')||'')
  const [entering,enter]=useState(!!invited),[mode,choose]=useState('mine'),[text,write]=useState('')
  const [g,set]=useState(null),[error,warn]=useState(''),[tab,select]=useState(0),[full,zoom]=useState(false)
- const state=useRef(null),ticket=useRef(0),busy=useRef(false),polling=useRef(false)
+ const state=useRef(null),ticket=useRef(0),busy=useRef(false),polling=useRef(false),audio=useRef(sound)
+ audio.current=sound
  async function send(op,data={}){
   const prev=state.current,joining=op==='join',sync=op==='sync'
   if(!prev&&!joining)return
@@ -95,8 +96,13 @@ export default function Island(){
     history.replaceState(null,'',path+(r.owner?'':'?dao='+r.code))
    }
    state.current=r;set(r)
-   if(!sync)warn('')
-  }catch(e){if(id===ticket.current)warn(errorText(e))}
+   if(!sync){
+    warn('')
+    if(!prev?.rescued&&r.rescued)audio.current.play('win')
+    else if(['craft','cook','deposit','take'].includes(op))audio.current.play('match')
+    else if(op!=='join'&&op!=='stop')audio.current.play('flip')
+   }
+  }catch(e){if(id===ticket.current){warn(errorText(e));if(!sync)audio.current.play('miss')}}
   finally{if(sync)polling.current=false;else if(id===ticket.current){busy.current=false;if(joining)enter(false)}}
  }
  const join=code=>{if(!state.current)enter(true);return send('join',{code})}
@@ -117,12 +123,32 @@ export default function Island(){
   }
   poll()
   function press(e){
-   if(e.target.closest('input,dialog,textarea'))return
+   if(e.target.closest('input,dialog,textarea')||document.querySelector('dialog[open]'))return
    const r=state.current
+   if(!r)return
+   const p=r.people[r.me]
+   if(!e.repeat&&e.code==='KeyM'){e.preventDefault();zoom(z=>!z);return}
+   if(!e.repeat&&e.key==='Escape'&&p.target){e.preventDefault();send('stop');return}
+   if(!e.repeat&&['Digit1','Digit2','Digit3','Digit4'].includes(e.code)){
+    const key=['water','fruit','corn','meal'][Number(e.code[5])-1]
+    if(p.bag[key]){e.preventDefault();send('eat',{key})}
+    return
+   }
+   if(!e.repeat&&(e.code==='KeyE'||e.code==='Space')){
+    e.preventDefault()
+    let best=null,bestD=Infinity
+    for(const group of ['mobs','build','nodes'])r[group].forEach((o,index)=>{
+     if(!active(o,r.t)||o.kind==='wolf'&&!night(r.t)||(o.ready&&o.ready>r.t))return
+     const d=distance(o,p),lim=group==='mobs'&&p.tools.includes('bow')?5:1.5
+     if(d<=lim&&d<bestD){bestD=d;best={group,index}}
+    })
+    if(best)send('use',best)
+    return
+   }
    const v={a:[-1,0],d:[1,0],w:[0,-1],s:[0,1],arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}[e.key.toLowerCase()]
-   if(!r||!Array.isArray(v))return
+   if(!Array.isArray(v))return
    e.preventDefault()
-   const p=r.people[r.me],x=p.x+v[0],y=p.y+v[1]
+   const x=p.x+v[0],y=p.y+v[1]
    if(land(x,y)&&(!e.repeat||!p.target))send('go',{x,y})
   }
   window.addEventListener('keydown',press)

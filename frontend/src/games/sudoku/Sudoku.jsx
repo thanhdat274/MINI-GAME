@@ -171,6 +171,7 @@ export default function Sudoku({ player }) {
   const [savedGame, setSavedGame] = useState(() => (initialSaved && !initialSaved.won ? initialSaved : null))
   const [game, setGame] = useState(() => initialSaved || null)
   const [notesMode, setNotesMode] = useState(false)
+  const [checkAnswer, setCheckAnswer] = useState(() => read('sudoku:checkAnswer') !== 'false')
   const [paused, setPaused] = useState(false)
   const [history, setHistory] = useState([])
   const [hintInfo, setHintInfo] = useState(null)
@@ -312,11 +313,11 @@ export default function Sudoku({ player }) {
     setShowVictory(true)
   }
 
-  function enterDigit(digit) {
+  function enterDigit(digit, forceNote = false) {
     if (paused || won || selected < 0) return
     if (puzzle[selected] !== 0) return
 
-    if (notesMode) {
+    if (notesMode || forceNote) {
       if (board[selected] !== 0) return
       sound.play('flip')
       pushUndo(game)
@@ -445,6 +446,15 @@ export default function Sudoku({ player }) {
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return
 
+      if (e.shiftKey && /^Digit[1-9]$/.test(e.code)) {
+        const d = Number(e.code.slice(5))
+        if (d <= size) {
+          e.preventDefault()
+          enterDigit(d, true)
+          return
+        }
+      }
+
       if (key >= '1' && key <= String(size)) {
         e.preventDefault()
         enterDigit(Number(key))
@@ -561,8 +571,8 @@ export default function Sudoku({ player }) {
         </div>
 
         <p className="sudoku-shortcuts">
-          Phím tắt: <kbd>↑↓←→</kbd> / <kbd>WASD</kbd> di chuyển · <kbd>1–{size}</kbd> điền số · <kbd>N</kbd> ghi chú ·{' '}
-          <kbd>H</kbd> gợi ý · <kbd>Z</kbd> hoàn tác · <kbd>Del</kbd> xóa.
+          Phím tắt: <kbd>↑↓←→</kbd> / <kbd>WASD</kbd> di chuyển · <kbd>1–{size}</kbd> điền số · <kbd>Shift+1–{size}</kbd> ghi chú nhanh · <kbd>N</kbd> bật ghi chú ·{' '}
+          <kbd>H</kbd> gợi ý · <kbd>Z</kbd> hoàn tác · <kbd>P</kbd> tạm dừng · <kbd>Del</kbd> xóa.
         </p>
       </aside>
 
@@ -570,6 +580,15 @@ export default function Sudoku({ player }) {
         <div className="sudoku-topbar">
           <span className="sudoku-player">{playerName}</span>
           <div className="sudoku-topbar-right">
+            <button
+              type="button"
+              className="sudoku-pause-btn"
+              aria-pressed={checkAnswer}
+              onClick={() => { const next = !checkAnswer; setCheckAnswer(next); save('sudoku:checkAnswer', String(next)) }}
+              title="Bật để báo đỏ ngay khi điền khác đáp án; tắt để chỉ báo trùng hàng/cột/khối"
+            >
+              {checkAnswer ? '✓ Báo sai' : 'Chỉ báo trùng'}
+            </button>
             <button
               className="sudoku-pause-btn"
               onClick={() => !won && setPaused(p => !p)}
@@ -591,7 +610,7 @@ export default function Sudoku({ player }) {
               const isSelected = idx === selected
               const peer = isPeer(idx, selected)
               const sameNum = !isSelected && selectedVal !== 0 && val === selectedVal
-              const isConflict = conflicts.has(idx) || (!given && val !== 0 && val !== solution[idx])
+              const isConflict = conflicts.has(idx) || (checkAnswer && !given && val !== 0 && val !== solution[idx])
               const isHinted = hintInfo?.index === idx
 
               const classes = ['sudoku-cell']

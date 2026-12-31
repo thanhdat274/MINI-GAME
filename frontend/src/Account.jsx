@@ -2,11 +2,13 @@ import {quality,setQuality} from './quality'
 import {volumeOf,setVolume,motionSetting,setReduced} from './feedback.mjs'
 import {canBuzz,buzzOn,setBuzz} from './feel'
 import React, { useEffect, useRef, useState } from 'react'
+import GameSelect from './ui/GameSelect'
 
 // Hộp Cài đặt: tên đang dùng, đường vào hồ sơ để đổi tên và các thiết lập của thiết bị.
 export default function Account({ nick, close }) {
   const dialog = useRef(null)
   const [volume,showVolume]=useState(volumeOf)
+  const [gfx,setGfx]=useState(quality)
   useEffect(() => {
     const el = dialog.current
     if (!el) return
@@ -58,7 +60,7 @@ export default function Account({ nick, close }) {
     </section>
 
     <div className="account-section">
-      <label className="quality-setting">
+      <div className="quality-setting">
         <div className="setting-label">
           <i className="setting-ico" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -68,12 +70,13 @@ export default function Account({ nick, close }) {
           </i>
           Đồ họa
         </div>
-        <select name="quality" defaultValue={quality()} onChange={e=>setQuality(e.target.value)}>
-          <option value="auto">Tự động</option>
-          <option value="light">Tiết kiệm</option>
-          <option value="full">Đầy đủ</option>
-        </select>
-      </label>
+        <GameSelect
+          ariaLabel="Đồ họa"
+          value={gfx}
+          options={[['auto','Tự động'],['light','Tiết kiệm'],['full','Đầy đủ']]}
+          onChange={v=>{setGfx(v);setQuality(v)}}
+        />
+      </div>
     </div>
 
     <div className="feedback-settings">

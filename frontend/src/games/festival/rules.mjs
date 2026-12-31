@@ -36,9 +36,15 @@ function challenge(g,p,now){
   q.options=Array.from({length:4},(_,i)=>i===p.answer?'🐹':'🕳️')
   break
  case 1:{
-  const a=rand(16)+6,b=rand(6)+2,op=rand(3),value=[a+b,a-b,a*b][op]
+  const b=rand(6)+2,a=rand(16)+b+2,op=rand(3),value=[a+b,a-b,a*b][op]
   q.text=a+' '+['+','−','×'][op]+' '+b+' = ?'
-  q.options=shuffle([value,value+1+rand(3),value-1-rand(3),value+4+rand(5)],rand)
+  const opts=new Set([value])
+  for(let tries=0;opts.size<4&&tries<20;tries++){
+   const delta=(tries%2?1:-1)*(1+rand(6))
+   if(value+delta>=0)opts.add(value+delta)
+  }
+  while(opts.size<4)opts.add(value+opts.size+1)
+  q.options=shuffle([...opts],rand)
   p.answer=q.options.indexOf(value);break
  }
  case 2:

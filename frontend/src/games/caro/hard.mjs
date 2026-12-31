@@ -1,33 +1,47 @@
 // Máy caro mức Khó: tìm chuỗi nước bốn ép thắng, rồi alpha-beta trên ít nước hứa hẹn nhất.
 // Máy chủ đi lại cả ván để kiểm tra, nên giới hạn bằng số nút, không bằng thời gian.
-const width = 15, WIN = 1e8
+import {forbidden} from './renju.mjs'
+
+const WIN = 1e8
 const worth = [0,1,12,110,900,0] // Giá trị một dải 5 ô theo số quân, khi chỉ một bên có quân.
 const gain = [1,8,60,500,50000]  // Điểm xếp thứ tự khi thêm một quân vào dải đó.
-const windows = [], through = Array.from({length:width*width},()=>[])
-const beside = Array.from({length:width*width},()=>[]) // Các dải nhận ô này làm ô chặn đầu.
-for (let y=0;y<width;y++) for (let x=0;x<width;x++) for (const [dx,dy] of [[1,0],[0,1],[1,1],[-1,1]]) {
-  const endX = x+dx*4, endY = y+dy*4
-  if (endX<0 || endX>=width || endY>=width) continue
-  const cells = Array.from({length:5},(_,n)=>(y+dy*n)*width+x+dx*n)
-  for (const cell of cells) through[cell].push(windows.length)
-  for (const step of [-1,5]) {
-    const cx = x+dx*step, cy = y+dy*step
-    if (cx>=0 && cx<width && cy>=0 && cy<width) beside[cy*width+cx].push(windows.length)
+const gridCache = new Map()
+
+function tablesFor(width) {
+  let cached = gridCache.get(width)
+  if (cached) return cached
+  const windows = [], through = Array.from({length:width*width},()=>[])
+  const beside = Array.from({length:width*width},()=>[]) // Các dải nhận ô này làm ô chặn đầu.
+  for (let y=0;y<width;y++) for (let x=0;x<width;x++) for (const [dx,dy] of [[1,0],[0,1],[1,1],[-1,1]]) {
+    const endX = x+dx*4, endY = y+dy*4
+    if (endX<0 || endX>=width || endY>=width) continue
+    const cells = Array.from({length:5},(_,n)=>(y+dy*n)*width+x+dx*n)
+    for (const cell of cells) through[cell].push(windows.length)
+    for (const step of [-1,5]) {
+      const cx = x+dx*step, cy = y+dy*step
+      if (cx>=0 && cx<width && cy>=0 && cy<width) beside[cy*width+cx].push(windows.length)
+    }
+    windows.push(cells)
   }
-  windows.push(cells)
+  cached = { windows, through, beside }
+  gridCache.set(width, cached)
+  return cached
 }
 
-// Bên 0 là máy (O), bên 1 là người (X). `block` là luật chặn hai đầu.
-export const hardMove = (marks, random, block) => think(marks,random,block)
+// Bên 0 là máy (O), bên 1 là người (X). `block` là luật chặn hai đầu, `exact` là đúng 5 quân.
+// `black` là bên chịu luật cấm Renju, -1 nếu không dùng.
+export const hardMove = (marks, random, block, width = Math.round(Math.sqrt(marks.length)), exact = false, black = -1) => think(marks,random,block,width,exact,black)
 // Bên O đang tới lượt có chuỗi bốn quân ép thắng không.
-export const forcedWin = (marks, block) => think(marks,null,block)
+export const forcedWin = (marks, block, width = Math.round(Math.sqrt(marks.length)), exact = false, black = -1) => think(marks,null,block,width,exact,black)
 
-function think(marks, random, shutRule) {
+function think(marks, random, shutRule, width, exactRule, black) {
+  const { windows, through, beside } = tablesFor(width)
   const board = Int8Array.from(marks,mark=>mark==='O' ? 0 : mark==='X' ? 1 : -1)
   const counts = [new Int8Array(windows.length),new Int8Array(windows.length)]
   const ends = [new Int8Array(windows.length),new Int8Array(windows.length)]
   // Dải này còn thành 5 thắng được cho `side` không.
-  const alive = (w,side) => !counts[1-side][w] && !(shutRule && ends[1-side][w]===2)
+  const alive = (w,side) => !counts[1-side][w] && !(shutRule && ends[1-side][w]===2) && !((exactRule || side===black) && ends[side][w]>0)
+  const banned = (cell,side) => side===black && forbidden(board,cell,width,side,-1)
   const total = [0,0], fours = [0,0]
   let budget = 0
 
@@ -44,7 +58,7 @@ function think(marks, random, shutRule) {
       counts[side][w] += step
       tally(w,1)
     }
-    if (shutRule) for (const w of beside[cell]) {
+    if (shutRule || exactRule || black>=0) for (const w of beside[cell]) {
       tally(w,-1)
       ends[side][w] += step
       tally(w,1)
@@ -75,10 +89,12 @@ function think(marks, random, shutRule) {
       for (const cell of windows[w]) if (board[cell]<0 && (!danger.length || cell===danger[0])) tried.add(cell)
     for (const cell of tried) {
       if (--budget<0) return -1
+      if (banned(cell,side)) continue
       put(cell,side)
       const next = fives(side)
       let won = next.length>1
-      if (next.length===1) {
+      if (next.length===1 && banned(next[0],1-side)) won = true // Đối thủ không được chặn vào ô cấm.
+      else if (next.length===1) {
         put(next[0],1-side)
         won = force(side,depth-1)>=0
         undo(next[0],1-side)
@@ -131,9 +147,14 @@ function think(marks, random, shutRule) {
   budget = 3000
   const forced = force(0,10)
   if (forced>=0) return forced
-  if (block.length) return block[0]
+  const legal = block.find(cell=>!banned(cell,0))
+  if (legal!==undefined) return legal
 
-  const options = moves(0,14)
+  let options = moves(0,14)
+  if (black===0) {
+    options = options.filter(o=>!banned(o.cell,0))
+    if (!options.length) options = moves(0,board.length).filter(o=>!banned(o.cell,0)).slice(0,14)
+  }
   let best = options[0].cell, top = -Infinity
   for (const {cell} of options) {
     const luck = Math.floor(random()*12) // Đổi nước giữa các lựa chọn gần ngang nhau.

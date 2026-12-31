@@ -54,7 +54,18 @@ export function defaultLaunchPos(seat) {
   }
 }
 
+// Ringer quốc tế: 13 viên xếp hình chữ thập, cách đều nhau.
+export const RINGER = 13
+function makeCross() {
+  const gap = TARGET_R * 2.7
+  const spots = [[0, 0]]
+  for (const n of [1, 2, 3]) spots.push([n, 0], [-n, 0], [0, n], [0, -n])
+  return spots.map(([x, y], i) => ({ id: i + 1, x: round(CX + x * gap, 10), y: round(CY + y * gap, 10),
+    r: TARGET_R, mass: 1, palette: TARGET_PALETTES[i % TARGET_PALETTES.length], out: false }))
+}
+
 function makeTargetCluster(count) {
+  if (count === RINGER) return makeCross()
   const targets = []
   let id = 1
   // Viên trung tâm
@@ -103,7 +114,7 @@ export function newGame({
   mode = 'versus',
   level = null
 } = {}) {
-  const safeCount = count === 11 ? 11 : 9
+  const safeCount = [11, RINGER].includes(count) ? count : 9
   const targets = level
     ? level.targets.map((t, i) => ({
         id: i + 1,
@@ -142,7 +153,9 @@ export function newGame({
     goal: mode === 'solo' ? targets.length : Math.floor(targets.length / 2) + 1,
     maxShots: level ? level.maxShots : null,
     par: level ? level.par : null,
-    ringFoul: Boolean(ringFoul),
+    // Ringer không phạt bi cái nằm trong vòng: ăn bi thì bắn tiếp tại chỗ, trượt thì nhặt lên.
+    ringer: !level && safeCount === RINGER,
+    ringFoul: Boolean(ringFoul) && (Boolean(level) || safeCount !== RINGER),
     targets,
     shooters,
     obstacles: obs,
@@ -454,7 +467,7 @@ export function simulateShot(game, rawShot, { record = false } = {}) {
   const nextShooters = game.shooters.map((s, idx) => {
     const sb = shooterBodies[idx]
     if (idx === turn) {
-      if (shooterTrapped) {
+      if (shooterTrapped || (game.ringer && !eaten)) {
         return { ...s, ...defaultLaunchPos(idx), placed: false }
       }
       return { ...s, x: round(sb.x, 10), y: round(sb.y, 10), placed: true }

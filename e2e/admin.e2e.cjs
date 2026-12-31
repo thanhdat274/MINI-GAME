@@ -1,0 +1,52 @@
+const assert = require('node:assert/strict')
+const pick=require('./pick.cjs')
+const {chromium} = require('playwright')
+process.env.DB_PATH=':memory:'
+delete process.env.TURSO_DATABASE_URL
+delete process.env.VERCEL
+
+;(async()=>{
+  const {server}=await import('../serve.mjs')
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+  const base='http://127.0.0.1:'+server.address().port
+  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'})
+  try {
+    const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
+    const errors=[]
+    p.on('pageerror',e=>errors.push(e.message))
+    p.setDefaultTimeout(15000)
+    const other=await browser.newPage()
+    await other.goto(base)
+    const {code}=await (await other.request.post(base+'/api/profile/view',{data:{name:'Mai Lan',type:'guest'}})).json()
+    await p.goto(base+'/ho-so/'+code)
+    assert.equal(await p.getByText(/Đăng nhập|Đăng ký/).count(),0)
+    await p.getByText('Báo cáo vi phạm',{exact:true}).click()
+    await p.getByLabel('Mô tả sự việc').fill('Kiểm tra giao diện')
+    await p.setViewportSize({width:320,height:720})
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    const logged=p.waitForResponse(r=>r.url().endsWith('/api/monitor/fault'))
+    await p.evaluate(()=>window.dispatchEvent(new ErrorEvent('error',{message:'test'})))
+    assert.ok((await logged).ok())
+    await p.getByText('Gửi báo cáo',{exact:true}).click()
+    await p.getByText(/Đã gửi báo cáo/).waitFor()
+    assert.equal((await p.request.post(base+'/api/admin/stats',{data:{}})).status(),403)
+    await p.goto(base+'/su-kien')
+    await p.locator('.special-event').filter({has:p.getByLabel('Tiến độ mùa')}).waitFor()
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await p.setViewportSize({width:320,height:680})
+    await p.locator('#profile').click()
+    await pick(p,'.quality-setting .gs-btn, .quality-setting button',/Tiết kiệm/)
+    await p.getByLabel('Âm lượng chung').press('Home')
+    await p.getByLabel('Giảm chuyển động').check()
+    assert.equal(await p.locator('#account .feedback-settings span').innerText(),'0%')
+    assert.ok(await p.locator('#account').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+    assert.equal(await p.locator('#account input[type=password]').count(),0)
+    await p.reload()
+    await p.locator('html.cv-light').waitFor()
+    await p.locator('#profile').click()
+    assert.equal(await p.getByLabel('Âm lượng chung').inputValue(),'0')
+    assert.ok(await p.getByLabel('Giảm chuyển động').isChecked())
+    assert.deepEqual(errors,[])
+    console.log('Settings, reports and events passed')
+  }finally{await browser.close();server.close()}
+})().catch(e=>{console.error(e);process.exit(1)})

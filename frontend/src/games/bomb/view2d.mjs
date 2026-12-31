@@ -89,7 +89,7 @@ export function createView(canvas, theme) {
         ctx.fillStyle = '#ff5a1e'; ctx.fillRect(x * u, y * u, u + 1, u + 1)
         disc((x + 0.35 + Math.sin(clock * 2 + c) * 0.08) * u, (y + 0.4) * u, u * 0.15, '#ffd23e'); disc((x + 0.7) * u, (y + 0.7 + Math.cos(clock * 2 + c) * 0.06) * u, u * 0.1, '#ffb52e')
       }
-      for (const w of s.warm || []) { ctx.fillStyle = `rgba(255,110,20,${0.45 + Math.sin(clock * 14) * 0.25})`; ctx.fillRect(w.cell % W * u, Math.floor(w.cell / W) * u, u, u) }
+      for (const w of s.warm || []) { ctx.fillStyle = `rgba(${theme.warm ? '199,139,255' : '255,110,20'},${0.45 + Math.sin(clock * 14) * 0.25})`; ctx.fillRect(w.cell % W * u, Math.floor(w.cell / W) * u, u, u) }
       portals(s).forEach((pair, n) => pair.forEach(c => {
         const x = (c % W + 0.5) * u, y = (Math.floor(c / W) + 0.5) * u
         for (const [k, r] of [0.42, 0.29, 0.15].entries()) disc(x, y, u * (r + Math.sin(clock * 4 + k) * 0.03), [PORTAL[n], '#ffffff', PORTAL[n]][k])

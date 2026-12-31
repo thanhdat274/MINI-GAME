@@ -5,13 +5,14 @@ import {holdSeat,joinAny,startCode} from '../../rooms'
 import {FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
 import {askUser} from '../../ask'
+import SoundButton from '../../SoundButton'
 import {advance,hit,start,shots,courts,team,progress,windowOf} from './rules.mjs'
 import Court from './Court'
 import './badminton.css'
 const path='cau-long-sieu-cap'
 const buttons=[['KeyA','KeyS','KeyD','KeyF'],['KeyJ','KeyK','KeyL','Semicolon']]
 export default function Badminton(){
- const [mode,choose]=useState(0),[size,format]=useState(2),[goal,target]=useState(5)
+ const [mode,choose]=useState(0),[size,format]=useState(2),[goal,target]=useState(5),[sets,series]=useState(1)
  const [court,pick]=useState(0),[level,difficulty]=useState(1),[coop,pair]=useState(false)
  const [code,type]=useState(()=>startCode('badminton')),[online,lobby]=useState(!!code)
  const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false)
@@ -45,7 +46,7 @@ export default function Badminton(){
   const id=++seq.current
   if(op!=='sync'){lock.current=true;wait(true)}
   try{
-   const data={code,size,goal,court,...patch}
+   const data={code,size,goal,sets,court,...patch}
    const r=op==='quick'?await joinAny('badminton',data):await post('badminton/'+op,data)
    if(seq.current!==id)return
    if(r.left)return menu()
@@ -75,7 +76,7 @@ export default function Badminton(){
   const bots=names.flatMap((_,i)=>seats.includes(i)?[]:[i])
   const t=Date.now()
   time(t);pause(false)
-  set({names,seats,court,game:start(size,goal,level,bots,t,(g?.match||0)+1,mode===2)})
+  set({names,seats,court,game:start(size,goal,level,bots,t,(g?.match||0)+1,mode===2,mode===2?1:sets)})
  }
  const seats=s?.code?(s.me<0?[]:[s.me]):s?.seats||[]
  const playing=g?.phase==='play'
@@ -91,6 +92,8 @@ export default function Badminton(){
  }
  useEffect(()=>{
   if(!playing||paused)return
+  const onModal=e=>{if(e.detail?.open&&!s?.code){pauseAt.current=Date.now();pause(true)}}
+  window.addEventListener('choivui:modal',onModal)
   let frame,last=0
   function draw(stamp){
    if(stamp-last>20){
@@ -101,7 +104,7 @@ export default function Badminton(){
    frame=requestAnimationFrame(draw)
   }
   frame=requestAnimationFrame(draw)
-  return ()=>cancelAnimationFrame(frame)
+  return ()=>{cancelAnimationFrame(frame);window.removeEventListener('choivui:modal',onModal)}
  },[playing,paused,s?.code])
  useEffect(()=>{
   if(!playing||paused||now<g.at)return
@@ -137,6 +140,7 @@ export default function Badminton(){
  {mode===1&&size===4&&<Choices title="Hai người chơi" options={[[false,'Đối đầu'],[true,'Cùng đội']]} value={coop} onChange={pair}/>}
  {mode!==3&&(size===4||mode!==1)&&<Choices title="Độ khó của máy" options={['Dễ','Vừa','Khó'].map((v,i)=>[i,v])} value={level} onChange={difficulty}/>}
  {mode!==2?<Choices title="Điểm thắng · Cách biệt 2" options={[5,11,21].map(v=>[v,String(v)])} value={goal} onChange={target}/>:<p>Luyện trả cầu không giới hạn điểm.</p>}
+ {mode!==2&&<Choices title="Số ván" options={[[1,'1 ván','Đánh nhanh'],[3,'3 ván','Thắng 2 ván trước']]} value={sets} onChange={series}/>}
  <Choices title="Sân thi đấu" options={courts.map((v,i)=>[i,v])} value={court} onChange={pick}/>
  <p>Tự chạy và giao cầu. Chờ vạch vào vùng xanh rồi chọn cú đánh.</p>
  </StartScreen>
@@ -149,14 +153,14 @@ export default function Badminton(){
   else menu()
  }
  if(!g)return <main className="birdGame"><h2>Phòng {code} · {names.length}/{s.size}</h2>
- <Invite code={code} path={path}/><p>{s.size===4?'Đánh đôi':'Đánh đơn'} · {s.goal} điểm · {courts[s.court]}</p>
+ <Invite code={code} path={path}/><p>{s.size===4?'Đánh đôi':'Đánh đơn'} · {s.goal} điểm{s.sets===3?' · Thắng 2 trong 3 ván':''} · {courts[s.court]}</p>
  {team.map((v,i)=><p key={v}>{v} · {names.filter((_,j)=>j%2===i).join(' + ')||'Đang chờ'}</p>)}{alert}
  {host===me?<button className="primary" disabled={busy||names.length!==s.size} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>Chờ chủ phòng bắt đầu</p>}
  <button onClick={leave}>Rời phòng</button></main>
  const u=progress(g,now),ready=u>=windowOf(g)&&u<1&&!paused
  return <main className="birdGame" onPointerDown={enable}>
- <div className="birdScore"><b>Xanh　{g.points[0]}</b>
- <span>{g.practice?'Luyện tập':g.goal+' điểm'} · {g.rally} lượt</span><b>{g.points[1]}　Cam</b></div>
+ <div className="birdScore"><b>Xanh{g.sets>1&&` (${g.games[0]})`}　{g.points[0]}</b>
+ <span>{g.practice?'Luyện tập':(g.sets>1?'Ván '+Math.min(g.sets,g.scores.length+(playing?1:0))+' · ':'')+g.goal+' điểm'} · {g.rally} lượt</span><b>{g.points[1]}　Cam{g.sets>1&&` (${g.games[1]})`}</b></div>
  {alert}
  {playing?<><Court {...{g,names,court:s.court,t:now}}/>
  <div className="birdMeter"><i style={{left:windowOf(g)*100+'%',background:'linear-gradient(to right,#19c698 '+(100*(.88-windowOf(g))/(1-windowOf(g)))+'%,#ff7359 0)'}}/><b style={{left:u*100+'%'}}/></div>
@@ -166,9 +170,10 @@ export default function Badminton(){
  <div>{shots.map((v,k)=><button key={v} disabled={!ready||seat!==g.receiver||busy||k===3&&g.energy[seat]<100} onClick={()=>strike(j,k)}>
  {v}<small>{['ASDF','JKL;'][j][k]}</small></button>)}</div></div>)}</div>
  {!s.code&&<button onClick={toggle}>{paused?'Tiếp tục':'Tạm dừng'}</button>}
- <button onClick={()=>mute(!muted)}>{muted?'Bật tiếng':'Tắt tiếng'}</button>
+ <SoundButton sound={{enabled:!muted,toggle:()=>mute(!muted)}}/>
  </>:<section className="birdResult">
  <h2>🏆 Đội {team[g.winner]} chiến thắng!</h2>
+ {g.sets>1&&g.scores.length>0&&<p>Tỉ số các ván (Xanh – Cam): {g.scores.map(v=>v.join('–')).join(', ')}</p>}
  <p>{g.reason} · Pha cầu dài nhất {g.best} lượt</p>
  {names.map((v,i)=><p key={i}>{v} · {team[i%2]} · {g.hits[i]} cú đánh</p>)}
  {(!s.code||host===me)&&<button className="primary" onClick={()=>s.code?send('start'):local()}>Chơi lại</button>}

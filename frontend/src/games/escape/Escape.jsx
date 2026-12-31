@@ -40,11 +40,26 @@ export default function Escape({ player }) {
   const [setup, configure] = useState({ theme: -1, level: 0, timed: true })
   const [s, set] = useState(null)
   const [error, warn] = useState(''), [busy, wait] = useState(false)
-  const [spot, pick] = useState(null), [drafts, draft] = useState({}), [said, say] = useState('')
+  const [spot, pick] = useState(null), [drafts, draft] = useState({}), [said, say] = useState(''), [paused, setPaused] = useState(false)
   const [, beat] = useState(0)
   // game: trạng thái đầy đủ của ván chơi trên máy. Ở phòng online chỉ có những gì máy chủ gửi về.
-  const game = useRef(null), offset = useRef(0), seq = useRef(0), pending = useRef(false), request = useRef(), shown = useRef(null), talk = useRef(0)
-  const clock = () => Date.now() + offset.current
+  const game = useRef(null), offset = useRef(0), seq = useRef(0), pending = useRef(false), request = useRef(), shown = useRef(null), talk = useRef(0), pausedAt = useRef(0)
+  const clock = () => pausedAt.current ? pausedAt.current + offset.current : Date.now() + offset.current
+  function togglePause(force) {
+    const g = game.current
+    if (!g || shown.current?.code || g.phase !== 'play') return
+    const next = typeof force === 'boolean' ? force : !pausedAt.current
+    if (next && !pausedAt.current) {
+      pausedAt.current = Date.now()
+      store()
+      setPaused(true)
+    } else if (!next && pausedAt.current) {
+      game.current = { ...g, begin: g.begin + Date.now() - pausedAt.current }
+      pausedAt.current = 0
+      present(game.current)
+      setPaused(false)
+    }
+  }
 
   // Mọi trạng thái mới đều đi qua đây để phát tiếng và dọn bảng của ván trước.
   function show(next) {
@@ -65,7 +80,7 @@ export default function Escape({ player }) {
   }
   function menu() {
     store()
-    seq.current++; pending.current = false; offset.current = 0; game.current = null
+    seq.current++; pending.current = false; offset.current = 0; game.current = null; pausedAt.current = 0; setPaused(false)
     show(null); go('menu'); wait(false); warn(''); type(''); setResume(true)
     setSaved(unpack(read(key('game')), Date.now()))
     holdSeat('escape', '')
@@ -154,11 +169,16 @@ export default function Escape({ player }) {
     const timer = setInterval(() => {
       beat(n => n + 1)
       const g = game.current
-      if (s.code || !g || document.hidden) return
+      if (s.code || !g || document.hidden || pausedAt.current) return
       const next = structuredClone(g)
       if (tick(next, Date.now())) { game.current = next; present(next); settle(next) }
     }, 500)
-    return () => clearInterval(timer)
+    const onKey = e => {
+      if (e.code !== 'KeyP' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea,select') || document.querySelector('dialog[open]')) return
+      if (!s.code) { e.preventDefault(); togglePause() }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => { clearInterval(timer); window.removeEventListener('keydown', onKey) }
   }, [s?.phase, s?.match, s?.code])
   // Chơi một mình: rời khỏi trang thì đồng hồ dừng lại.
   useEffect(() => {
@@ -242,6 +262,7 @@ export default function Escape({ player }) {
       <b className={s.timed && left < 60000 ? 'late' : ''} role="timer">⏱ {timeText(s.timed ? left : used)}</b>
       <b aria-label={`Đã mở ${opened} trên ${s.total} khóa`}>🔓 {opened}/{s.total}</b>
       <b aria-label={`Còn ${s.hintsLeft} gợi ý`}>💡 {s.hintsLeft}</b>
+      {!s.code && <button type="button" aria-label="Tạm dừng" onClick={() => togglePause()}>{paused ? '▶' : '⏸'}</button>}
       <SoundButton sound={sound}/>
     </div>
     <div className="esc-stage">
@@ -256,7 +277,11 @@ export default function Escape({ player }) {
         <ol className="esc-log">{[...s.log].reverse().map(l => <li key={l.n}><b>{name(l.who)}</b> {news(l)}</li>)}</ol></section>}
       {exit}
     </aside>
-    {spot && <Sheet title={nameOf(s.theme, spot)} close={() => { pick(null); say('') }}>
+    {paused && <Sheet title="Tạm dừng" close={() => togglePause(false)}>
+      <p>Đồng hồ đã được tạm dừng. Ván chơi của bạn luôn được tự lưu.</p>
+      <button type="button" className="primary" onClick={() => togglePause(false)}>▶ Tiếp tục</button>
+    </Sheet>}
+    {!paused && spot && <Sheet title={nameOf(s.theme, spot)} close={() => { pick(null); say('') }}>
       {said && <p className="esc-result" role="status">{said}</p>}
       {isOpen ? <>
         {place_ && <p>{place_.joke}</p>}

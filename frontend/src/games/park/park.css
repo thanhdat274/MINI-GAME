@@ -16,6 +16,17 @@ main.parkGame{display:block;box-sizing:border-box;width:min(1080px,96%);margin:1
 .parkLots button[aria-pressed=true]{outline:4px solid #ff7741;background:#c7ef88}
 .parkArt{display:block;width:100%;height:auto;pointer-events:none}
 .parkLots small{position:absolute;right:-4px;bottom:-4px;font-size:11px;color:white;background:#1c4051;border-radius:7px;padding:2px 4px}
+.parkHp{position:absolute;left:5px;right:5px;top:4px;height:4px;background:#0004;border-radius:4px;overflow:hidden;pointer-events:none}
+.parkHp b{display:block;height:100%}
+.parkGame kbd{display:inline-block;padding:1px 5px;border-radius:5px;background:#0002;font:700 11px/1.2 ui-monospace,monospace}
+@media(min-width:960px){
+ .parkLayout{gap:10px;margin:8px auto}
+ .parkLots{gap:10px 8px;padding:8px}
+ .parkShop{gap:5px}
+ .parkShop button{padding:3px}
+ .parkPanel h3{margin:6px}
+ .parkOps,.parkReport,.parkForecast{padding:7px 9px;margin:6px auto}
+}
 .parkLots i{position:absolute;pointer-events:none;left:0;width:7px;height:9px;border-radius:4px;animation:parkWalk linear infinite}
 .parkLots i:before{content:'';position:absolute;top:-4px;left:0;background:#ffd39c;border-radius:50%;width:7px;height:7px;box-shadow:0 -2px #604239}
 .parkGate{display:inline-block;font-size:13px;background:#bb3e4f;color:white;font-weight:900;letter-spacing:1px;padding:7px 14px;border-radius:10px 10px 0 0;border:3px solid #ffda75;border-bottom:none}

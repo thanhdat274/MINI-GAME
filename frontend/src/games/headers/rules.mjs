@@ -114,7 +114,7 @@ function step(g,keys,dt){
   p.x=clamp(p.x+p.vx*dt,72,728);p.stride+=Math.abs(p.vx)*dt*.06
   if(k.kick&&!p.cool){p.kick=.22;p.cool=.43;p.struck=false}
  }
- if(z.x-a.x<84){
+ if(z.x-a.x<84&&Math.abs(z.y-a.y)<95){
   const mid=clamp((a.x+z.x)/2,114,686)
   a.x=mid-42;z.x=mid+42
  }

@@ -85,3 +85,14 @@ test('rời giữa ván thì thua, đối thủ mất kết nối thì người 
     assert.deepEqual(s.rows(), [`guest:k-An An ${res} 1`, `guest:k-Bình Bình ${-res} 1`])
   }
 })
+
+test('9 bóng: không ghép với phòng 8 bóng, đẩy bi và chơi lại giữ luật 9 bóng', () => {
+  const s = setup(), a = s.call('An', 'quick', { kind: '9' })
+  assert.equal(a.game.kind, '9')
+  assert.notEqual(s.call('Chi', 'quick').code, a.code)
+  const b = s.call('Bình', 'quick', { kind: '9' })
+  assert.equal(b.code, a.code)
+  const after = s.call('An', 'shoot', { code: a.code, token: a.token, ...SHOT, push: true })
+  assert.equal(after.status, 200)
+  assert.notDeepEqual(after.game.choice, ['play', 'pass'])
+})

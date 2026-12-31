@@ -64,3 +64,18 @@ test('Cá tái xuất có thể được người chơi thứ hai ăn',()=>{
  assert.equal(b.food,1)
  assert.equal(a.food,0)
 })
+
+test('Biển băng: trượt theo đà và không xuyên qua tảng băng',async()=>{
+ const {floes}=await import('./rules.mjs')
+ const swim=map=>{
+  const g=create(map,[{name:'A',skin:0}],false),p=g.players[0]
+  g.sea=[];Object.assign(p,{x:300,y:300})
+  control(g,0,1,0);advance(g,1);control(g,0,0,0)
+  const x=p.x;advance(g,1);return p.x-x
+ }
+ assert.ok(swim(4)>swim(0)*3)
+ const g=create(4,[{name:'A',skin:0}],false),p=g.players[0],[x,y,r]=floes[0]
+ g.sea=[];Object.assign(p,{x:x-120,y})
+ control(g,0,1,0);advance(g,4)
+ assert.ok(Math.hypot(p.x-x,p.y-y)>=r+p.r*.8-1)
+})

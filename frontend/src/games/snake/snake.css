@@ -2,7 +2,7 @@
 
 .snake-page {
   width: min(1060px, 94%);
-  margin: clamp(14px, 3vh, 32px) auto 40px;
+  margin: clamp(14px, 3dvh, 32px) auto 40px;
   display: block;
 }
 
@@ -505,7 +505,6 @@
   position: fixed;
   inset: 0;
   width: 100vw;
-  height: 100vh;
   height: 100dvh;
   border-radius: 0;
   border: none;

@@ -1,6 +1,6 @@
-// Phòng Bida 8 bóng online. Máy chủ chạy lại vật lý tất định cho mỗi cú đánh để đồng bộ công bằng.
+// Phòng Bida 8 bóng và 9 bóng online. Máy chủ chạy lại vật lý tất định cho mỗi cú đánh để đồng bộ công bằng.
 const { randomInt, randomUUID } = require('node:crypto')
-const { launchShot, newMatch, simulateShot } = require('../../../frontend/src/games/bida/rules.mjs')
+const { chooseAfterBreak, launchShot, newMatch, simulateShot } = require('../../../frontend/src/games/bida/rules.mjs')
 const who = require('../../core/who')
 
 const HOUR = 3600000
@@ -21,6 +21,7 @@ module.exports = function bida(db, clock = Date.now) {
   const expire = db.prepare('DELETE FROM bida_rooms WHERE updated<=?')
   const waiting = db.prepare("SELECT code,state FROM bida_rooms WHERE updated>? AND json_extract(state,'$.open')=1 ORDER BY json_extract(state,'$.since')")
 
+  const kindOf = value => value === '9' ? '9' : '8'
   const load = (code, now) => {
     const row = typeof code === 'string' && get.get(code, now - HOUR)
     return row ? JSON.parse(row.state) : null
@@ -55,7 +56,7 @@ module.exports = function bida(db, clock = Date.now) {
     if (action === 'quick') {
       const found = waiting.all(now - WAITING).find(row => {
         const r = JSON.parse(row.state)
-        return r.players.length === 1 && r.players[0].id !== me.id
+        return r.players.length === 1 && r.players[0].id !== me.id && kindOf(r.game.kind) === kindOf(body.kind)
       })
       if (found) {
         code = found.code
@@ -75,7 +76,7 @@ module.exports = function bida(db, clock = Date.now) {
       }
       if (!newCode) return fail('Không tạo được phòng', 503)
       const token = randomUUID()
-      const callPocket = body?.callPocket === 'free' ? 'free' : '8ball'
+      const callPocket = ['free', 'all'].includes(body?.callPocket) ? body.callPocket : '8ball'
       const room = {
         code: newCode,
         players: [{ id: me.id, name: me.name }],
@@ -89,7 +90,7 @@ module.exports = function bida(db, clock = Date.now) {
         again: [],
         lastShot: null,
         version: 1,
-        game: newMatch({ mode: 'online', callPocket })
+        game: newMatch({ mode: 'online', callPocket, kind: kindOf(body?.kind) })
       }
       store.run(newCode, JSON.stringify(room), now)
       return [view(room, 0, now), 200]
@@ -130,6 +131,7 @@ module.exports = function bida(db, clock = Date.now) {
       if (room.left !== null) return fail('Đối thủ đã rời phòng', 410)
       if (room.game.winner !== null) return fail('Ván đã kết thúc', 409)
       if (room.game.turn !== seat) return fail('Chưa đến lượt bạn', 409)
+      if (room.game.choice) return fail('Hãy chọn đánh tiếp hoặc phá lại trước', 409)
       const { placeCue: cue, calledPocket: pocket } = body
       if (![body.angle, body.power, body.spinX ?? 0, body.spinY ?? 0].every(finite) || (cue && !(finite(cue.x) && finite(cue.y))) ||
         (pocket != null && ![0, 1, 2, 3, 4, 5].includes(pocket))) return fail('Cú đánh không hợp lệ', 400)
@@ -139,7 +141,8 @@ module.exports = function bida(db, clock = Date.now) {
         spinX: body.spinX || 0,
         spinY: body.spinY || 0,
         placeCue: body.placeCue || null,
-        calledPocket: body.calledPocket ?? null
+        calledPocket: body.calledPocket ?? null,
+        push: body.push === true
       }
       const balls = launchShot(room.game, shot)
       room.game = simulateShot(room.game, shot)
@@ -154,11 +157,21 @@ module.exports = function bida(db, clock = Date.now) {
       return [view(room, seat, now), 200]
     }
 
+    if (action === 'choose') {
+      if (room.left !== null || room.game.turn !== seat) return fail('Chưa đến lượt bạn', 409)
+      const next = chooseAfterBreak(room.game, body.pick)
+      if (!next) return fail('Lựa chọn không hợp lệ', 400)
+      room.game = next
+      room.version++
+      store.run(code, JSON.stringify(room), now)
+      return [view(room, seat, now), 200]
+    }
+
     if (action === 'again') {
       if (room.players.length < 2 || room.left !== null || room.game.winner === null) return fail('Không thể chơi lại', 409)
       if (!room.again.includes(seat)) room.again.push(seat)
       if (room.again.length === 2) {
-        room.game = newMatch({ mode: 'online', callPocket: room.game.callPocket || '8ball' })
+        room.game = newMatch({ mode: 'online', callPocket: room.game.callPocket || '8ball', kind: kindOf(room.game.kind) })
         room.again = []
         room.lastShot = null
         room.match = randomUUID()

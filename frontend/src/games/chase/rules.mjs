@@ -1,12 +1,12 @@
 export const teams=['Cảnh sát','Cướp']
-export const maps=['Phố cảng','Khu neon','Phố mùa thu','Phố cổ','Khu công nghiệp']
+export const maps=['Phố cảng','Khu neon','Phố mùa thu','Phố cổ','Khu công nghiệp','Cảng đêm','Trung tâm mua sắm']
 export const colors=['#2086ff','#fa454b']
 export const exits=[{x:0,y:0},{x:100,y:0}]
 export const seconds=120
 export const valid=(i,n)=>Number.isInteger(i)&&i>=0&&i<n
 export const side=(g,i)=>(i+g.mode)%2
 export const dist=(p,q)=>Math.hypot(q.x-p.x,q.y-p.y)
-const parks=[[3,6,12,19,21],[1,9,11,13,20],[4,5,8,16,23],[0,7,12,17,24],[2,6,10,14,18,22]]
+const parks=[[3,6,12,19,21],[1,9,11,13,20],[4,5,8,16,23],[0,7,12,17,24],[2,6,10,14,18,22],[2,7,12,17,22],[6,8,12,16,18]]
 export const city=parks.map(skip=>Array.from({length:25},(_,i)=>({x:i%5*20+10,y:Math.floor(i/5)*20+10,park:skip.includes(i)})))
 export const blocked=(map,x,y)=>{
  if(x< -3||y< -3||x>103||y>103)return true

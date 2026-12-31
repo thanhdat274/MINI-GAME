@@ -65,3 +65,12 @@ test('hints never look at the hidden mines',()=>{
   assert.equal(deduce(cells,level),null)
   assert.equal(hint({level,cells,status:'playing'}),null)
 })
+
+test('Bàn tự chọn: ép về khoảng hợp lệ và luôn xếp được bàn không cần đoán', async () => {
+  const {custom}=await import('./game.mjs')
+  assert.deepEqual(custom({cols:99,rows:1,mines:900},false),{name:'Tùy chỉnh',cols:30,rows:6,mines:72})
+  assert.deepEqual(custom({cols:'x',rows:'8',mines:''},true),{name:'Tùy chỉnh',cols:6,rows:8,mines:3})
+  let g=move(fresh(custom({cols:14,rows:10,mines:99},true),true),40)
+  for(let h;g.status==='playing'&&(h=hint(g));) g=move(g,h.cell)
+  assert.equal(g.status,'won')
+})

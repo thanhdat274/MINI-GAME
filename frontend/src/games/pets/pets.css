@@ -18,6 +18,8 @@ main.petGame{display:block;width:min(810px,96vw);box-sizing:border-box;margin:12
 .field1{background:linear-gradient(130deg,#ffc269,#973548)}
 .field2{background:linear-gradient(130deg,#62c6e0,#17487b)}
 .field3{background:linear-gradient(130deg,#ac83e7,#37285d)}
+.field4{background:linear-gradient(130deg,#5ee6e6,#2a3a8a)}
+.field5{background:linear-gradient(130deg,#f5c451,#4d2335)}
 .petHero{width:42%;max-width:220px}
 .petHero svg,.petFighter svg{animation:petBob 3s ease-in-out infinite}
 .petField h2,.petField p,.petDuel strong,.petDuel b,.petDuel small,.petDuel span,.petField small,.petField b{color:white;text-shadow:0 2px 3px #14374b}
@@ -37,7 +39,21 @@ main.petGame{display:block;width:min(810px,96vw);box-sizing:border-box;margin:12
 @media(prefers-reduced-motion:reduce){.petHero svg,.petFighter svg{animation:none}}
 
 .petImpact{width:100%;display:grid;justify-items:center}
-.petHint{font-size:14px;line-height:1.5}
+.petHint,.petChart{font-size:14px;line-height:1.45;margin:6px auto}
+.petBattleBtns{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.petGame kbd{display:inline-block;padding:1px 5px;border-radius:6px;background:#0002;font:700 11px/1.3 ui-monospace,monospace;vertical-align:middle}
+@media(min-width:960px){
+ main.petGame{width:min(1120px,96vw)}
+ .petCamp{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:14px;align-items:start}
+ .petCamp .petZones{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 8px}
+ .petCamp .petField{padding:10px 12px}
+ .petCamp .petHero{max-width:160px}
+ .petCamp .petMoves{margin:8px auto}
+ .petCamp .petBook{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 0}
+ .petCamp .petBook svg{max-width:74px}
+ .petCamp .petBook button{padding:6px 3px;font-size:13px}
+ .petCampBook h3{margin:0 0 4px}
+}
 @media(prefers-reduced-motion:no-preference){
 .petImpact{animation:petImpact .38s ease-out}
 .petHero{animation:petAppear .5s ease-out}

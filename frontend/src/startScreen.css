@@ -1,0 +1,104 @@
+/* Màn hình bắt đầu: vừa đúng một màn hình, nút Bắt đầu luôn nhìn thấy.
+   Nhiều lựa chọn thì chỉ khung lựa chọn cuộn, trang không cuộn. #root#root để thắng luật chung cũ. */
+.game-entry{
+  --tint:light-dark(#eee6ff,#2a2640);--tint-strong:var(--brand);
+  --entry-room:calc(100dvh - var(--topbar-h,0px) - 78px)
+}
+.game-entry[data-group=hanh-dong]{--tint:light-dark(#ffe9dc,#3a2622);--tint-strong:light-dark(#c2410c,#fb923c)}
+.game-entry[data-group=co]{--tint:light-dark(#e4ecff,#222b48);--tint-strong:light-dark(#2f5bd7,#8fb0ff)}
+.game-entry[data-group=giai-do]{--tint:light-dark(#dcf6ec,#1c3a33);--tint-strong:light-dark(#0f766e,#4fd1b5)}
+.game-entry[data-group=chu]{--tint:light-dark(#ffe6f1,#3b2234);--tint-strong:light-dark(#be185d,#f78fc0)}
+.game-entry[data-group=mo-phong]{--tint:light-dark(#fff1c9,#39301a);--tint-strong:light-dark(#92600a,#f2c14e)}
+.game-entry[data-group=dan-gian]{--tint:light-dark(#ffe3df,#3d2424);--tint-strong:light-dark(#b3261e,#ff9d90)}
+
+#root#root .game-entry{
+  display:grid;overflow:hidden;text-align:left;align-items:start;
+  grid-template:"cover head" auto "cover start" 1fr / minmax(0,1fr) minmax(0,1.1fr);
+  width:min(820px,94%);max-width:none;max-height:var(--entry-room);margin:12px auto 0;padding:20px;gap:14px 24px;
+  background:linear-gradient(135deg,var(--tint),var(--surface) 62%)
+}
+#root#root .game-entry.with-choices{
+  grid-template:"cover options" auto "head options" minmax(0,1fr) "start options" auto / minmax(200px,290px) minmax(0,1fr);
+  width:min(1120px,95%)
+}
+#root#root .game-entry :is(.entry-info,.entry-settings){display:contents}
+#root#root .game-entry .entry-cover{grid-area:cover;position:static;width:100%;margin:0;border-radius:16px;box-shadow:0 4px var(--shadow)}
+#root#root .game-entry .entry-head{grid-area:head;min-width:0;min-height:0;overflow:auto;overflow-wrap:anywhere}
+#root#root .game-entry .entry-head small{display:block;letter-spacing:.02em;font-size:12.5px;color:var(--tint-strong)}
+#root#root .game-entry .entry-head h1{margin:4px 0 6px;font-size:clamp(24px,2.6vw,34px);line-height:1.15;letter-spacing:-.02em}
+#root#root .game-entry .entry-head p{margin:0;font-size:14.5px;line-height:1.45}
+#root#root .game-entry .entry-info>button.primary{
+  grid-area:start;align-self:end;position:static;width:100%;min-height:50px;margin:0;font-size:17px
+}
+/* Khung lựa chọn tự chia hai cột khi đủ rộng. */
+#root#root .game-entry .entry-options{
+  grid-area:options;min-width:0;max-height:calc(var(--entry-room) - 46px);padding:14px 14px 4px;
+  overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--tint-strong) transparent;
+  border:2px solid var(--divider);border-radius:18px;background:var(--surface)
+}
+/* Chia cột ở khung trong, không giới hạn chiều cao, để phần dư cuộn xuống chứ không chảy sang cột bị che. */
+#root#root .entry-columns{columns:270px 2;column-gap:18px}
+#root#root .entry-columns>*{break-inside:avoid;margin-top:0}
+#root#root .entry-columns>:is(p,small,.muted){overflow-wrap:anywhere}
+#root#root .entry-options .entry-choices{margin-bottom:12px;overflow-wrap:anywhere}
+#root#root .entry-options .entry-choices h2{
+  display:flex;align-items:center;gap:7px;margin:0 0 7px;font-size:13.5px;line-height:1.3;color:var(--ink)
+}
+#root#root .entry-options .entry-choices h2::before{content:"";flex:none;width:8px;height:16px;border-radius:4px;background:var(--tint-strong)}
+#root#root .entry-options .entry-choices button{
+  min-height:44px;padding:5px 7px;border:2px solid var(--divider);border-radius:12px;box-shadow:none;
+  background:var(--surface-subtle);font-size:14px;line-height:1.25
+}
+#root#root .entry-options .entry-choices button small{font-size:11.5px;line-height:1.25;color:var(--ink-muted)}
+#root#root .entry-options .entry-choices button:enabled:hover{transform:none;border-color:var(--tint-strong);background:var(--tint)}
+#root#root .entry-options .entry-choices button[aria-pressed=true]{
+  border-color:var(--tint-strong);background:var(--tint);color:var(--ink);box-shadow:inset 0 0 0 1px var(--tint-strong)
+}
+#root#root .entry-options .entry-choices button[aria-pressed=true] small{color:var(--ink)}
+/* Ô bật tắt thay cho ô vuông mặc định của trình duyệt. */
+.game-entry input[type=checkbox]{
+  appearance:none;position:relative;flex:none;width:42px;height:24px;margin:0;padding:0;border:2px solid var(--border);
+  border-radius:99px;background:var(--surface-soft);cursor:pointer;transition:background-color .15s
+}
+.game-entry input[type=checkbox]::after{
+  content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--ink-muted);transition:transform .15s,background-color .15s
+}
+.game-entry input[type=checkbox]:checked{background:var(--tint-strong)}
+.game-entry input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--surface)}
+.game-entry input[type=checkbox]:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.game-entry input[type=checkbox]:disabled{opacity:.5;cursor:default}
+
+@media(max-width:740px) and (orientation:portrait){
+  .game-entry{--entry-room:calc(100dvh - var(--topbar-h,52px) - 76px)}
+  #root#root .game-entry{
+    grid-template:"cover" auto "head" auto "start" auto / minmax(0,1fr);width:94%;margin-top:8px;padding:12px;gap:10px 12px;
+    border-width:2px;border-radius:20px;box-shadow:0 4px var(--shadow)
+  }
+  #root#root .game-entry.with-choices{
+    grid-template:"cover head" auto "options options" minmax(0,1fr) "start start" auto / 92px minmax(0,1fr);width:94%
+  }
+  #root#root .with-choices .entry-cover{border-radius:12px;box-shadow:none}
+  #root#root .with-choices .entry-head h1{margin:1px 0 2px;font-size:21px}
+  #root#root .with-choices .entry-head small{font-size:11.5px;line-height:1.3}
+  #root#root .with-choices .entry-head p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12.5px;line-height:1.35}
+  #root#root .game-entry .entry-options{max-height:none;height:100%;padding:10px 10px 0}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .game-entry{--entry-room:calc(100dvh - var(--topbar-h,52px) - 62px)}
+  #root#root .game-entry,#root#root .game-entry.with-choices{margin-top:4px;padding:10px;gap:8px 12px;border-width:2px;border-radius:18px;box-shadow:0 3px var(--shadow)}
+  #root#root .game-entry{grid-template-columns:minmax(0,200px) minmax(0,1fr)}
+  #root#root .game-entry.with-choices{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+  #root#root .with-choices .entry-cover{height:clamp(64px,26dvh,104px)}
+  #root#root .with-choices .entry-cover svg{height:100%}
+  #root#root .with-choices .entry-head p{display:none}
+  #root#root .game-entry .entry-head h1{font-size:19px;margin:2px 0}
+  #root#root .with-choices .entry-head small{font-size:11px}
+  #root#root .game-entry .entry-info>button.primary{min-height:44px;padding:6px;font-size:15px}
+  #root#root .game-entry .entry-options{max-height:calc(var(--entry-room) - 24px);padding:9px 10px 0}
+  #root#root .entry-columns{columns:240px 2}
+}
+@media(prefers-reduced-motion:reduce){.game-entry input[type=checkbox],.game-entry input[type=checkbox]::after{transition:none}}
+/* Ma sói luôn là cảnh đêm nên màn hình bắt đầu dùng bảng màu tối. */
+#root#root .game-entry:has(.wolfSetup){color-scheme:dark;color:var(--ink)}
+#root#root .entry-columns .wolfSetup{margin-top:0;break-inside:auto}
+@media(orientation:landscape) and (max-height:540px){#root#root .game-entry{margin-bottom:0;max-height:calc(var(--entry-room) - 6px)}}

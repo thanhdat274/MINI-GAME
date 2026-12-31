@@ -59,6 +59,20 @@ export default function Board({size,label,report,ships=[],last,shell,impact,onSh
     setAim(-1)
     onShot(cell)
   }
+  function onGridKey(e,cell) {
+    const step = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-size,ArrowDown:size}[e.key]
+    if (step !== undefined) {
+      e.preventDefault()
+      const next = cell + step
+      if (next >= 0 && next < size * size && (step !== -1 || cell % size > 0) && (step !== 1 || cell % size < size - 1)) {
+        setAim(next)
+        e.currentTarget.parentElement?.children[next]?.focus()
+      }
+    } else if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault()
+      press(cell)
+    }
+  }
   useEffect(()=>{
     if (!impact || ['miss','shield'].includes(impact.kind) || calmMode()) return
     const far = impact.kind==='sunk' ? 7 : 3
@@ -85,7 +99,7 @@ export default function Board({size,label,report,ships=[],last,shell,impact,onSh
     {last>=0 && <div key={'last'+last} className="ship-spot latest" style={place(last,false,1,size)}/>}
     {onShot && <div className="ship-cells">{Array.from({length:size*size},(_,cell)=>{
       const shot = report.shots.includes(cell)
-      return <button key={cell} disabled={disabled || (shot && !tool)} className={cell===aim ? 'aimed' : aimed.includes(cell) ? 'in-reach' : ''} onClick={()=>press(cell)}
+      return <button key={cell} disabled={disabled || (shot && !tool)} className={cell===aim ? 'aimed' : aimed.includes(cell) ? 'in-reach' : ''} onClick={()=>press(cell)} onKeyDown={e=>onGridKey(e,cell)}
         aria-label={name(cell)+(cell===aim ? ', đang ngắm, nhấn lại để bắn' : shot ? report.hits.includes(cell) ? ', trúng' : ', trượt' : '')}/>
     })}</div>}
     {shell && <Shell key={shell.id} {...shell} size={size}/>}

@@ -1,4 +1,5 @@
 import React,{useState} from 'react'
+import GameSelect from '../../ui/GameSelect'
 import {Avatar,tint} from './Widgets'
 import Ranking from './Ranking'
 import AskFriends from '../../site/AskFriends'
@@ -31,11 +32,7 @@ function Rules({value,change,disabled,min=2}) {
     change(next)
   }
   return <div className="rule-fields">
-    {Object.entries(choices).filter(([key])=>key!=='lives' || mode!=='race').map(([key,[label,options]])=><label key={key}>{label}
-      <select disabled={disabled} value={value[key] ?? mode} className={key} onChange={e=>update(key,['language','mode'].includes(key)?e.target.value:+e.target.value)}>
-        {options.map(([v,title])=><option key={v} value={v} disabled={key==='capacity' && (v<min || mode==='team' && (v<4 || v%2===1))}>{title}</option>)}
-      </select>
-    </label>)}
+    {Object.entries(choices).filter(([key])=>key!=='lives' || mode!=='race').map(([key,[label,options]])=><GameSelect key={key} label={label} disabled={disabled} value={value[key] ?? mode} className={key} options={options.map(([v,title])=>[v,title,key==='capacity' && (v<min || mode==='team' && (v<4 || v%2===1))])} onChange={v=>update(key,['language','mode'].includes(key)?v:+v)}/>)}
     <p>{modeInfo[mode]}</p>
     <label>⚡ Tăng tốc theo chuỗi<input type="checkbox" role="switch" checked={value.speedUp ?? true} disabled={disabled}
       onChange={e=>update('speedUp',e.target.checked)}/></label>

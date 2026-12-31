@@ -56,13 +56,9 @@ export default function Mandarin({ player }) {
     <Choices title="Chế độ chơi" options={Object.entries(modes)} value={mode} onChange={choose} columns={3}/>
     {mode === 'cpu' && <Choices title="Độ khó" value={level} onChange={id => { setLevel(id); save('oaq:level', id) }}
       options={Object.entries(levels).map(([id, label]) => [id, CAST[byLevel[id]].icon + ' ' + label])}/>}
-    {(mode === 'cpu' || mode === 'local') && <div className="entry-choices">
-      <h2>Luật chơi</h2>
-      <label><input type="checkbox" checked={protect} onChange={e => {
-        setProtect(e.target.checked)
-        save('oaq:protect', e.target.checked ? 'on' : 'off')
-      }}/> Cấm ăn quan non</label>
-    </div>}
+    {(mode === 'cpu' || mode === 'local') && <Choices title="Luật quan non" value={protect}
+      onChange={v => { setProtect(v); save('oaq:protect', v ? 'on' : 'off') }}
+      options={[[true, 'Cấm ăn quan non', 'Dưới 5 dân chưa được ăn'], [false, 'Ăn tự do', 'Ăn quan bất kỳ lúc nào']]}/>}
   </StartScreen>
   return <main className="oaq" data-style={state.style} onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="oaq-top"><h1>Ô ăn quan</h1><SoundButton sound={sound}/></div>

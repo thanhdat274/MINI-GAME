@@ -1,0 +1,768 @@
+/* Trong ván: mỗi game vừa đúng một màn hình.
+   Khung chơi cao --play-h, sân chơi lấy phần còn lại, bảng phụ dài thì cuộn trong khung của nó. */
+:root{--play-h:calc(100dvh - var(--topbar-h,0px) - 62px)}
+
+/* ---------- Điện thoại dọc ---------- */
+@media (max-width:740px) and (orientation:portrait){
+  :root:has(#root > .back):has(#root > main:not(.game-entry)){--topbar-h:0px;--nav-h:0px;--play-h:calc(100dvh - 58px)}
+  :root:has(#root > main.ship:not(.game-entry)){--topbar-h:0px;--nav-h:0px;--play-h:calc(100dvh - 4px)}
+  #root#root:has(> main:not(.game-entry,.hall)):has(> .back, > main.ship) > header{display:none}
+  #root#root > .back{margin:6px auto;min-height:42px}
+}
+/* Điện thoại và máy tính bảng dọc: xếp một cột. */
+@media (max-width:1150px) and (orientation:portrait){
+  #root#root > main:is(.star-game,.ps-live,.spyGame,.marbles,.archery,.bowling,.ship,.bida-wrap,.ludo-page,.chaseGame,.climbGame,.pirateGame,.pengGame,.caro,.rv,.xq-page,.tc,.chess-page,.auctionGame,.parkGame,.guess,.rebus,.clawGame,.esc-game,.golf-wrap,.tug,.memory,.loto,.wolfGame,.link-game,.chain,.farmGame,.oaq,.mkGame,.timber,.isGame,.sudoku,.orchard,.tm,.dashGame,.oceanGame,.sk-game,.xpMine):not(.game-entry){
+    display:flex;flex-direction:column;align-items:stretch;gap:6px;
+    height:var(--play-h);min-height:0;margin:0 auto;padding-block:2px 6px;overflow-x:clip;overflow-y:auto
+  }
+  #root#root > main:not(.game-entry) > *{flex-shrink:0;margin-block:0}
+
+  /* Sân chơi giãn theo phần còn trống. */
+  #root#root :is(.star-play,.mb-stage,.ac-field,.bw-field,.bida-stage,.clawStage,.dashStage,.golf-stage){flex:1 1 0;min-height:0}
+  #root#root :is(.ac-view,.bw-view,.clawStage canvas,.dashStage canvas){height:100%;min-height:0}
+  #root#root :is(.chaseLayout,.climbLayout,.pirateLayout){flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+  #root#root :is(.chaseMain,.climbMain,.pirateMain){flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  #root#root :is(.chaseStage,.climbStage,.pirateStage){flex:1 1 0;min-height:0}
+  #root#root :is(.chaseStage,.climbStage,.pirateStage) canvas{position:absolute;inset:0;height:100%}
+  #root#root :is(.chaseMain,.climbMain,.pirateMain) > :is(small,p){display:none}
+  #root#root :is(.chaseSide,.climbSide,.pirateSide){display:flex;flex:none;gap:6px;align-items:center;height:auto;max-height:none}
+  #root#root :is(.chaseTeams,.climbTeams,.pirateTeams){flex:1;min-width:0;max-height:96px;overflow:auto;margin:0}
+  #root#root :is(.chaseSide,.climbSide,.pirateSide) .mode-switch{width:auto;margin:0;flex:none;max-width:96px;height:auto;min-height:44px;padding:6px 8px}
+
+  /* Lời nhắc bàn phím và tên game lặp lại thanh trên thì bỏ. */
+  #root#root :is(.star-game > section > h1,.star-game > section > small,.mb-head h1,.mb-tip,.caro-heading h1,.xq-heading h1,.guess-top h1,.memory aside > h1,.memory aside > p,.sudoku aside > h1,.sudoku aside > p,.oaq-top h1,.oaq-hint,.rebus > header h1,.rv-head h1,.golf-hint,.tug-next,.clawGame > small,.dashGame > small,.oceanGame > small,.orchard > small,.mkGame > footer,.farmGame > footer,.ship-stage,.spyGame details,.ps-chip){display:none}
+
+  .star-game > section{gap:6px}
+  #root#root .star-play{width:100%;container-type:size}
+  #root#root .star-play .star-board{width:min(100cqw,(100cqh - 60px)*var(--cols)/var(--rows));margin:0 auto}
+  #root#root .star-play .bot-say{display:none}
+
+  #root#root .mb-stage{width:100%;container-type:size;display:grid;place-items:start center}
+  #root#root .mb-canvas{width:min(100cqw,100cqh*4/3);height:auto}
+  #root#root .mb-bar{padding:4px 8px}
+  #root#root .mb-bar button{min-height:40px}
+
+  #root#root .bida-hud{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:6px}
+  #root#root .bida-player{padding:6px 10px}
+  #root#root .bida-stage{width:100%;container-type:size}
+  #root#root .bida-stage.is-portrait .bida-canvas{width:min(100cqw,(100cqh - 122px)*.547);max-height:none;margin-inline:auto}
+  #root#root .bida-subcontrols{flex-wrap:nowrap}
+  #root#root .bida-shoot-btn{flex:1;min-width:0}
+
+  #root#root .ludo-layout{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px}
+  #root#root .ludo-stage{width:min(100%,var(--play-h) - 300px);margin:0 auto}
+  #root#root .ludo-panel{flex:1 1 0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+  #root#root .ludo-panel > *{margin-block:0;flex-shrink:0}
+
+  #root#root .pengLayout{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px;margin:0}
+  #root#root .pengStage{width:min(100%,var(--play-h) - 290px);margin:0 auto}
+  #root#root .pengSide{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px}
+  #root#root .pengSide > *{margin:0;min-width:0}
+  #root#root .pengSide > :is(p,.pengPeople){grid-column:1/-1}
+  #root#root .pengSide > p{display:none}
+
+  #root#root .caro .caro-frame{width:min(100%,var(--play-h) - 252px);max-width:none;align-self:center;order:2}
+  #root#root .caro > aside .rank-open{display:none}
+  #root#root .caro > aside{order:3;display:contents}
+  #root#root .caro .players{order:1;margin:0}
+  #root#root .caro > aside > .row{order:4;margin:0}
+
+  #root#root .rv{gap:6px}
+  #root#root .rv-frame{width:min(100%,var(--play-h) - 240px);align-self:center}
+  #root#root .rv-side{display:grid;gap:6px}
+  #root#root .rv-side:not(:has(.rv-review)) .rv-rank-open{display:none}
+
+  #root#root .xq-layout{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:4px}
+  #root#root .xq-stage{width:min(100%,(var(--play-h) - 262px)*.85);max-width:none;margin:0 auto}
+  #root#root .xq-status{padding:6px 12px;min-height:0}
+  #root#root .xq-panel{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:4px;padding:4px;overflow:auto}
+  #root#root :is(.xq-moves,.chess-moves){display:none}
+  #root#root :is(.xq-actions,.chess-actions){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin:0}
+  #root#root :is(.xq-actions,.chess-actions) button{font-size:13px;padding:4px;min-height:44px;white-space:normal;line-height:1.15}
+
+  #root#root .chess-layout{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px}
+  #root#root .chess-stage{width:min(100%,var(--play-h) - 266px);max-width:none;margin:0 auto}
+  #root#root .chess-panel{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:auto}
+  #root#root .chess-panel > *{margin:0}
+
+  #root#root :is(.aucLayout,.parkLayout){flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px;margin:0}
+  #root#root :is(.aucLayout > aside,.parkPanel){flex:1 1 0;min-height:90px;overflow:auto}
+  #root#root .auctionGame > small{display:none}
+  #root#root .parkLots{margin-bottom:4px;gap:6px}
+  #root#root .parkLots button{aspect-ratio:1.5}
+
+  #root#root .guess-round,#root#root .rebus-climb,#root#root .rebus-stage{flex:1 1 0;min-height:0}
+  #root#root .rebus-climb{display:flex;flex-direction:column}
+  #root#root .rebus-stage{overflow:auto}
+  #root#root .rebus-map{display:none}
+
+  #root#root .golf-stage{width:100%;container-type:size}
+  #root#root .golf-board-wrap{width:auto;height:100cqh;max-width:100cqw;aspect-ratio:271/380;margin:0 auto}
+  #root#root .golf-actions .mode-switch{max-width:none;white-space:nowrap}
+
+  #root#root .memory section{flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin:0;width:100%}
+  #root#root .memory-board-wrap{flex:1 1 0;min-height:0;container-type:size}
+  #root#root .memory #board{max-width:min(100cqw,100cqh*var(--columns)/var(--memory-rows,3))}
+  #root#root .memory aside{display:grid;gap:6px}
+  #root#root .memory aside > *{margin:0}
+  #root#root .memory aside .rank-open{display:none}
+
+  #root#root .loto-table{flex:1 1 0;min-height:0;overflow:auto}
+  #root#root .wolfStage{flex:1 1 0;min-height:0}
+  #root#root .chain-panel{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  #root#root .chain .word-feed{flex:1 1 0;min-height:0;max-height:none}
+
+  #root#root .farmBanner{max-height:92px}
+  #root#root .farmBanner svg{margin-top:-70px}
+  #root#root :is(.farmGame,.mkGame) > fieldset{flex:1 1 0;min-height:0;overflow:auto}
+
+  #root#root .oaq > .bot-say{display:none}
+  #root#root .timber .tbGrid{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  #root#root .tbScene{flex:1 1 0;min-height:0}
+  #root#root .tbScene canvas{height:100%}
+
+  #root#root .isLayout{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  #root#root .isLayout > section + section{flex:1 1 0;min-height:0;overflow:auto;padding:6px 10px}
+  #root#root .isMap{max-height:none;width:min(100%,46dvh);margin:0 auto}
+
+  #root#root .sudoku > aside{display:grid;grid-template-columns:2fr 1fr;gap:6px;order:2;flex:none;width:100%}
+  #root#root .sudoku > aside button{min-height:44px;padding:6px;height:auto}
+  #root#root .sudoku > aside > *{margin:0}
+  #root#root .sudoku :is(.sudoku-stats,.sudoku-best){display:none}
+  #root#root .sudoku-panel{margin:0;flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px;padding:6px 8px}
+  #root#root .sudoku-panel > *{margin:0}
+  #root#root .sudoku-board-wrap{width:min(100%,var(--play-h) - 268px);align-self:center}
+
+  #root#root .tm-stage{width:min(100%,var(--play-h) - 285px);align-self:center}
+}
+@media (max-width:740px) and (orientation:portrait) and (max-height:720px){
+  #root#root > main:not(.game-entry) .bot-say{display:none}
+  #root#root :is(.tm-note,.bw-news){display:none}
+}
+/* Bổ sung màn hình dọc */
+@media (max-width:1150px) and (orientation:portrait){
+  #root#root .ps-live .ps-row{display:flex;flex-wrap:nowrap;gap:6px;align-items:center}
+  #root#root .ps-live .ps-total{display:none}
+  #root#root .ps-live .ps-bar-actions{flex:1;justify-content:flex-end;flex-wrap:nowrap}
+  #root#root .ps-live .ps-people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  #root#root .ps-live .ps-people > span{min-width:0;width:auto;overflow:hidden;padding-inline:4px}
+  #root#root .ps-live .ps-rules{max-height:44px}
+  #root#root .ps-live .ps-rules[open]{max-height:30dvh;overflow:auto}
+
+  #root#root .spyGame > section{flex:1 1 0;min-height:0;overflow:auto;padding:10px 14px}
+  #root#root .spyGrid{grid-template-columns:1fr 1fr;gap:8px}
+  #root#root .spyHeadText{padding:4px 0}
+  #root#root .spyHeadText small{display:none}
+
+  #root#root .mb-bar{display:flex;flex-wrap:nowrap;align-items:center}
+  #root#root .mb-bar strong{flex:1;min-width:0;font-size:14px}
+  #root#root .mb-scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
+  #root#root .mb-mid{order:0;grid-area:auto;width:auto;max-width:104px}
+  #root#root .mb-player{width:auto;min-width:0;padding:6px 8px}
+
+  #root#root .ship-bar{display:flex;flex-wrap:nowrap;gap:5px}
+  #root#root .ship-bar :is(button,.library-link){font-size:12.5px;padding-inline:7px;white-space:nowrap}
+  #root#root .ship-placing{flex:1 1 0;min-height:0;gap:6px;align-content:start}
+  #root#root .ship-area{width:min(100%,var(--play-h) - 262px)}
+
+  #root#root .pengPeople{max-height:62px;overflow:auto}
+  #root#root .pengStage{width:min(100%,var(--play-h) - 300px)}
+
+  #root#root main.tc > .tc-game{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px}
+  #root#root .tc-game > .tc-stage{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  #root#root .tc-game .tc-view-wrap{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  #root#root .tc-game .tc-view-wrap > .tc-world,#root#root .tc-game .tc-canvas{flex:1 1 0;min-height:0;height:auto}
+  #root#root .tc-game > .tc-act{position:static;flex:none}
+  #root#root .tc-game > .tc-side{flex:0 0 min(22dvh,190px);overflow:auto}
+
+  #root#root .aucLayout > section{flex:1 1 auto;min-height:0;overflow:auto}
+  #root#root .aucLayout > aside{flex:0 0 96px;min-height:0}
+  #root#root .auctionGame > .mode-switch,#root#root .parkGame > .mode-switch{align-self:center}
+
+  #root#root .sk-board{width:auto;height:calc(var(--play-h) - 320px);align-self:center}
+  #root#root .sk-board svg{height:100%;width:auto;max-width:100%;margin:auto}
+  #root#root .xpFoot > strong{display:none}
+  #root#root .xpMine .xpScroll{max-width:max((var(--play-h) - 230px)*var(--cols)/var(--rows),var(--cols)*28px);margin-inline:auto}
+
+  #root#root .esc-stage{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  #root#root .esc-room{flex:1 1 0;min-height:0;width:100%}
+  #root#root .esc-side{display:flex;flex-direction:column;gap:6px}
+  #root#root .esc-side .mode-switch{min-height:44px;margin:0}
+
+  #root#root .oaq > header{gap:6px}
+  #root#root .oaq-status{margin:0}
+  #root#root .oaq-suggest{align-self:center;margin:0}
+  #root#root .dashKeys button{white-space:nowrap;font-size:clamp(15px,4.4vw,20px);padding-inline:4px}
+  #root#root .snake-page{margin-block:0;padding-block:0}
+  #root#root .snake-arena-shell:not(.is-fullscreen){height:var(--play-h);min-height:0}
+  #root#root main.ga{margin-block:0}
+  #root#root .golf-hud{display:grid;gap:4px;padding:6px 10px}
+  #root#root .golf-hole-info{display:flex;gap:8px;align-items:baseline}
+  #root#root .golf-actions{display:flex;flex-wrap:nowrap}
+  #root#root .memory .memory-stats > *{padding:6px;min-height:0}
+}
+@media (max-width:740px) and (orientation:portrait) and (max-height:720px){
+  #root#root :is(.oaq-rewards,.ship-placing > p){display:none}
+}
+
+/* ---------- Điện thoại ngang: thanh điều hướng thành cột nhỏ bên trái ---------- */
+@media (orientation:landscape) and (max-height:540px){
+  :root:has(#root > main:not(.game-entry,.hall)):has(#root > .back,#root > main.ship){--topbar-h:0px;--nav-h:0px;--play-h:calc(100dvh - 10px)}
+  #root#root:has(> main:not(.game-entry,.hall)):has(> .back,> main.ship) > header{display:none}
+  #root#root:has(> main:not(.game-entry)) > .back{
+    position:fixed;z-index:30;left:max(5px,env(safe-area-inset-left));top:5px;width:46px;margin:0;padding:0;
+    display:flex;flex-direction:column;gap:6px
+  }
+  #root#root:has(> main:not(.game-entry)) > .back .game-caption{display:none}
+  #root#root:has(> main:not(.game-entry)) > .back .back-actions{display:flex;flex-direction:column;gap:6px;margin:0}
+  #root#root:has(> main:not(.game-entry)) > .back :is(.library-link,button){
+    width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;font-size:0;gap:0
+  }
+  #root#root:has(> main:not(.game-entry)) > .back button b{font-size:19px}
+  #root#root:has(> .back) > main:not(.game-entry){
+    width:calc(100% - 64px);max-width:none;margin:0 6px 0 auto;padding-block:5px;
+    height:calc(100dvh - 2px);min-height:0;overflow-x:clip;overflow-y:auto
+  }
+}
+
+/* Điện thoại ngang, từng game: sân chơi cao hết màn hình, phần còn lại ở cột bên và tự cuộn. */
+@media (orientation:landscape) and (max-height:540px){
+  #root#root > main:not(.game-entry) :is(h1,.bot-say),#root#root > main:not(.game-entry) > :is(small,footer,.oaq-hint,.golf-hint,.stickGame p){display:none}
+  #root#root :is(.memory aside > p,.memory aside > small,.sudoku > aside > :is(small,p),.mb-tip,.caro-heading > :is(small,p),.chain-title-block small,.hotel-keys-hint){display:none}
+  #root#root main.game-entry h1{display:block}
+
+  #root#root main.star-game{align-items:start}
+  #root#root .star-game > section{gap:8px}
+  #root#root .star-play{width:min(100%,(var(--play-h) - 62px)*var(--cols)/var(--rows))}
+
+  #root#root :is(.chaseLayout,.climbLayout,.pirateLayout){display:grid;grid-template-columns:minmax(0,1fr) 148px;gap:8px;height:var(--play-h);margin:0}
+  #root#root :is(.chaseMain,.climbMain,.pirateMain){display:flex;flex-direction:column;min-height:0;height:100%}
+  #root#root :is(.chaseStage,.climbStage,.pirateStage){flex:1 1 0;min-height:0}
+  #root#root :is(.chaseStage,.climbStage,.pirateStage) canvas{position:absolute;inset:0;height:100%}
+  #root#root :is(.chaseMain,.climbMain,.pirateMain) > :is(small,p){display:none}
+  #root#root :is(.chaseSide,.climbSide,.pirateSide){display:flex;flex-direction:column;gap:6px;min-height:0;height:100%;overflow:auto;margin:0}
+  #root#root :is(.chaseTeams,.climbTeams,.pirateTeams){display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0}
+
+  #root#root main:is(.marbles.mb-live,.archery,.spyGame,.dashGame,.clawGame,.stickGame,.hotel-live,.bida-wrap,.esc-game){display:grid;gap:6px 8px;align-content:start}
+  #root#root main:is(.marbles.mb-live,.archery,.spyGame,.dashGame,.clawGame,.stickGame,.hotel-live,.bida-wrap,.esc-game) > *{margin:0;min-width:0}
+
+  #root#root main.mb-live{grid-template-columns:minmax(0,calc((100dvh - 14px)*4/3)) minmax(0,1fr);grid-template-rows:auto auto auto 1fr}
+  #root#root .mb-live > *{grid-column:2}
+  #root#root .mb-live > .mb-stage{grid-area:1/1/6/2;width:100%;container-type:normal}
+  #root#root .mb-canvas{width:min(100%,(100dvh - 18px)*4/3);height:auto;max-height:none}
+  #root#root .mb-live .mb-tools{display:flex;flex-wrap:wrap;gap:5px}
+  #root#root .mb-live .mb-head > div:first-child{display:none}
+  #root#root .mb-live .mb-scoreboard{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  #root#root .mb-live .mb-mid{grid-column:1/-1;order:2}
+
+  #root#root main.archery{grid-template-columns:minmax(0,1fr) 190px;grid-template-rows:auto auto 1fr}
+  #root#root .archery > *{grid-column:2}
+  #root#root .archery > .ac-field{grid-area:1/1/5/2;height:var(--play-h)}
+  #root#root .ac-view{height:100%;min-height:0}
+  #root#root .archery .ac-bar{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  #root#root .archery .ac-score{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  #root#root .archery .ac-mid{grid-column:1/-1}
+
+  #root#root main.spyGame{grid-template-rows:auto minmax(0,1fr)}
+  #root#root .spyBanner{min-height:0;height:46px;padding-block:0;overflow:hidden}
+  #root#root .spyGame > section{min-height:0;overflow:auto;padding:10px 16px}
+
+  #root#root main.dashGame{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+  #root#root .dashStage{min-height:0}
+  #root#root .dashStage canvas{position:absolute;inset:0;height:100%;min-height:0}
+  #root#root .dashHud{padding-block:2px}
+  #root#root .dashGame > div:last-child:not([class]){grid-area:1/1;justify-self:center;z-index:2}
+
+  #root#root main.clawGame{grid-template-columns:minmax(0,1fr) 210px;grid-template-rows:auto auto auto 1fr}
+  #root#root .clawGame > *{grid-column:2}
+  #root#root .clawGame > .clawStage{grid-area:1/1/6/2;height:var(--play-h);min-height:0}
+  #root#root .clawStage canvas{height:100%}
+  #root#root .clawPad{display:grid;grid-template-columns:1fr;gap:6px}
+  #root#root .clawFoot{display:grid;gap:6px}
+
+  #root#root main.stickGame{grid-template-columns:minmax(0,1fr) 150px;grid-template-rows:auto minmax(0,1fr) auto}
+  #root#root .stickGame > p{display:none}
+  #root#root .stickHud{grid-area:1/1/2/3}
+  #root#root .stickStageWrap{grid-area:2/1;min-height:0;display:grid;place-items:center}
+  #root#root .stickStageWrap canvas{max-width:100%;max-height:100%;height:100%;width:auto}
+  #root#root .stickPads{grid-area:3/1/4/3}
+  #root#root .stickList{grid-area:2/2;display:flex;flex-direction:column;gap:5px;overflow:auto;min-height:0}
+  #root#root .stickGame > .mode-switch{grid-area:1/1/2/3;justify-self:center}
+
+  #root#root main.hotel-live{grid-template-columns:minmax(0,1fr) 210px}
+  #root#root .hotel-col-side{max-height:var(--play-h);overflow:auto}
+  #root#root .hotel-col-side .hotel-tools{display:grid;grid-template-columns:1fr;gap:6px}
+
+  #root#root main.bida-wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  #root#root .bida-topbar{grid-area:1/1;justify-self:start;display:flex;gap:6px}
+  #root#root .bida-hud{grid-area:1/1;justify-self:end;display:grid;grid-template-columns:1fr 1fr;width:340px;gap:6px}
+  #root#root .bida-player{padding:4px 10px}
+  #root#root .bida-banner{display:none}
+  #root#root .bida-stage{grid-area:2/1;display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:8px;width:100%;min-height:0;align-items:start}
+  #root#root .bida-stage.is-landscape .bida-canvas{width:min(100%,(var(--play-h) - 70px)*1.828);height:auto;max-height:none;margin:0 auto}
+  #root#root .bida-controls{display:grid;gap:6px;width:auto;max-height:calc(var(--play-h) - 62px);overflow:auto}
+  #root#root .bida-subcontrols{flex-wrap:wrap}
+
+  #root#root main.esc-game{grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:auto minmax(0,1fr)}
+  #root#root .esc-hud{grid-column:1/-1;padding-block:2px}
+  #root#root .esc-stage{grid-area:2/1;min-height:0;height:100%;overflow:hidden}
+  #root#root .esc-room{width:100%;height:100%}
+  #root#root .esc-say{position:absolute;inset:auto 8px 6px;margin:0;padding:4px 10px;border-radius:10px;background:var(--surface);font-size:13px}
+  #root#root .esc-stage{position:relative}
+  #root#root .esc-side{grid-area:2/2;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+
+  #root#root .ludo-topbar{margin:0;position:absolute;right:8px;width:calc(100% - var(--play-h) - 80px);z-index:2;display:flex;gap:5px;flex-wrap:nowrap}
+  #root#root .ludo-turn-badge{display:none}
+  #root#root .ludo-layout{grid-template-columns:var(--play-h) minmax(0,1fr);height:var(--play-h);margin:0}
+  #root#root .ludo-stage{width:100%;margin:0}
+  #root#root .ludo-panel{max-height:var(--play-h);padding-top:58px;overflow:auto}
+
+  #root#root .pengLayout{display:grid;grid-template-columns:minmax(0,1fr) 270px;height:var(--play-h);gap:8px;margin:0}
+  #root#root main.pengGame{padding:5px 8px}
+  #root#root .pengStage{width:min(100%,var(--play-h) - 92px);margin:0 auto}
+  #root#root .pengStage .pengIce{width:100%}
+  #root#root .pengSide{max-height:var(--play-h);overflow:auto;padding:6px;margin:0}
+
+  #root#root .caro .caro-frame{width:100%}
+  #root#root main.caro{grid-template-columns:minmax(0,1fr) min(59%,var(--play-h) - 62px)}
+  #root#root .caro-aim{display:flex;gap:6px;align-items:center;padding:4px 0 0}
+  #root#root .caro > :not(.caro-frame){margin:0}
+
+  #root#root main.xq-page{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+  #root#root .xq-heading{position:absolute;right:8px;z-index:2;margin:0}
+  #root#root .xq-layout{height:var(--play-h);margin:0;grid-template:"stage notice" auto "stage panel" minmax(0,1fr)/calc((100dvh - 78px)*.86) minmax(0,1fr)}
+  #root#root .xq-stage{width:calc((100dvh - 78px)*.86)}
+  #root#root .xq-notice{margin-top:52px;padding:8px 12px}
+  #root#root .xq-panel{overflow:auto;min-height:0;max-height:100%}
+  #root#root .xq-panel .xq-log{max-height:90px}
+
+  #root#root .chess-layout{height:var(--play-h);margin:0;grid-template-columns:calc(100dvh - 104px) minmax(0,1fr)}
+  #root#root .chess-stage{width:100%}
+  #root#root .chess-panel{max-height:var(--play-h);overflow:auto;display:flex;flex-direction:column;gap:6px}
+  #root#root .chess-panel > *{flex-shrink:0;margin:0}
+
+  #root#root main.tc{padding-top:0;overflow:hidden}
+  #root#root main.tc > header{position:absolute;right:8px;top:6px;z-index:3;margin:0;width:auto;gap:5px}
+  #root#root main.tc > header b{display:none}
+  #root#root .tc-game{height:var(--play-h);margin:0;padding-top:0;grid-template-rows:auto auto auto minmax(0,1fr)}
+  #root#root .tc-game .tc-list{padding-top:44px}
+  #root#root .tc-game .tc-side{min-height:0;height:100%;overflow:auto}
+  #root#root .tc-view-wrap .tc-canvas{height:calc(100dvh - 48px)}
+
+  #root#root main:is(.auctionGame,.parkGame){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:6px}
+  #root#root :is(.aucBar,.parkBar){margin:0;padding-block:2px;grid-area:1/1}
+  #root#root :is(.auctionGame,.parkGame) > .mode-switch{grid-area:1/2;margin:0;align-self:center}
+  #root#root .parkMission{display:none}
+  #root#root :is(.aucLayout,.parkLayout){grid-area:2/1/3/3;min-height:0;height:100%;margin:0}
+  #root#root :is(.aucLayout,.parkLayout) > *{min-height:0;height:100%;overflow:auto}
+
+  #root#root main.guess{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px 8px;align-items:center;align-content:start}
+  #root#root .guess > *{margin:0}
+  #root#root .guess-toolbar{grid-area:1/1}
+  #root#root .guess > .mode-switch{grid-area:1/2}
+  #root#root .guess-top{grid-area:1/3}
+  #root#root .guess-round{grid-column:1/-1}
+  #root#root .guess-count{display:none}
+
+  #root#root main.rebus{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:4px 8px}
+  #root#root .rebus > header{grid-area:1/2;margin:0}
+  #root#root .rebus > .mode-switch{grid-area:1/1;justify-self:end;margin:0}
+  #root#root .rebus > :not(header,.mode-switch){grid-area:2/1/3/3;min-height:0;overflow:auto;margin:0}
+  #root#root .rebus-climb{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:8px}
+  #root#root .rebus-climb > *{min-height:0;max-height:100%;overflow:auto;margin:0;width:100%}
+
+  #root#root main.memory{grid-template-columns:200px minmax(0,1fr)}
+  #root#root .memory aside{max-height:var(--play-h);overflow:auto}
+  #root#root .memory section{height:var(--play-h);display:flex;flex-direction:column}
+  #root#root .memory-board-wrap{flex:1 1 0;min-height:0}
+  #root#root .memory section > .hint{margin:4px 0 0}
+
+  #root#root main.loto-play{display:grid;grid-template-columns:260px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:6px 8px}
+  #root#root .loto-play > *{margin:0}
+  #root#root .loto-tools{grid-area:1/1}
+  #root#root .loto-top{grid-area:2/1;position:static}
+  #root#root .loto-dock{grid-area:4/1;position:static}
+  #root#root .loto-actions{flex-direction:column}
+  #root#root .loto-table{grid-area:1/2/5/3;min-height:0;overflow:auto}
+
+  #root#root main.oaq{display:grid;grid-template-columns:minmax(0,1fr) 200px;grid-template-rows:auto auto auto auto auto auto 1fr;gap:5px 8px;align-content:start}
+  #root#root .oaq > *{grid-column:2;margin:0}
+  #root#root .oaq > .oaq-table{grid-area:1/1/8/2;width:100%;max-width:calc((var(--play-h) - 116px)*2.45);margin:auto}
+  #root#root .oaq-seat{min-height:44px;padding-block:4px}
+  #root#root .oaq-rewards{display:none}
+  #root#root .oaq-ways{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%}
+  #root#root .oaq-ways button{padding:6px 4px;font-size:13px}
+  #root#root .oaq-tools{display:flex;flex-wrap:wrap;gap:5px}
+
+  #root#root main.sudoku{display:block}
+  #root#root .sudoku-panel{height:var(--play-h);grid-template-columns:calc(100dvh - 28px) minmax(0,1fr);align-content:start;padding:6px}
+  #root#root .sudoku-board-wrap{width:100%;height:auto;aspect-ratio:1}
+  #root#root .sudoku-board{width:100%;height:100%}
+  #root#root .sudoku > aside{position:absolute;right:14px;bottom:10px;width:calc(100% - var(--play-h) - 106px);display:block}
+  #root#root .sudoku > aside > :is(dl,.sudoku-best){display:none}
+  #root#root .sudoku > aside{display:grid;grid-template-columns:2fr 1fr;gap:6px}
+  #root#root .sudoku > aside button{min-height:40px;padding:4px;margin:0}
+  #root#root .sudoku .sudoku-aside-actions{margin:0}
+  #root#root .sudoku .sudoku-numpad{grid-template-columns:repeat(9,minmax(0,1fr))}
+
+  #root#root main:is(.farmGame,.mkGame){display:flex;flex-direction:column;overflow:hidden}
+  #root#root :is(.farmBanner,.mkStore){display:none}
+  #root#root :is(.farmGame,.mkGame) > :not(fieldset){flex:none;margin-block:0}
+  #root#root :is(.farmGame,.mkGame) > fieldset{flex:1 1 0;min-height:0;overflow:auto;padding-block:6px}
+  #root#root :is(.farmTabs,.mkTabs){padding-block:4px}
+  #root#root :is(.farmStats,.mkGame > header){padding-block:2px;padding-right:112px}
+  #root#root :is(.farmGame,.mkGame) > .mode-switch{position:absolute;right:16px;top:12px;width:auto;margin:0}
+
+  #root#root main.chain{display:flex;flex-direction:column;gap:5px}
+  #root#root .chain-head{margin:0}
+  #root#root .chain-panel{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  #root#root .chain .word-feed{flex:1 1 0;min-height:0;max-height:none;height:auto}
+
+  #root#root main.golf-wrap{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:4px}
+  #root#root .golf-hud{margin:0 auto;padding:2px 10px}
+  #root#root .golf-stage{height:100%;min-height:0;margin:0;width:100%}
+  #root#root .golf-board-wrap{height:100%;width:auto;max-width:100%;aspect-ratio:5/3;margin:auto}
+  #root#root .golf-canvas{height:100%}
+  #root#root .golf-card-panel{display:none}
+
+  #root#root main.timber{display:flex;flex-direction:column}
+  #root#root .tbBar{padding-block:0}
+  #root#root .tbGrid{flex:1 1 0;min-height:0;margin:0}
+  #root#root .tbGrid > *{height:100%;min-height:0;overflow:auto}
+
+  #root#root main.wolfGame{padding:0;overflow:hidden}
+  #root#root .sk-tools{display:flex;flex-wrap:wrap;gap:5px}
+  #root#root .sk-tools button{min-height:44px;min-width:44px}
+  #root#root .sk-nav{display:grid;grid-template-columns:44px 1fr 44px;gap:4px}
+  #root#root .sk-nav button{height:auto;padding:4px}
+  #root#root .ga-bar{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  #root#root .ga-bar button{min-height:44px}
+  #root#root .bw-news{display:none}
+
+  #root#root main.ship{width:calc(100% - 12px);max-width:none;height:100dvh;margin:0 auto;padding-block:4px;overflow:auto}
+  #root#root .ship-bar{margin:0 0 4px}
+  #root#root .ship:has(.ship-placing) > :is(.ship-players,.ship-talk),#root#root .ship-stage{display:none}
+  #root#root .ship-placing{grid-template-columns:calc(100dvh - 62px) minmax(0,1fr);width:min(100%,720px);margin:0 auto}
+}
+
+/* Điện thoại ngang: các chỗ cần chỉnh riêng */
+@media (orientation:landscape) and (max-height:540px){
+  #root#root > main:not(.game-entry){position:relative}
+  #root#root main.spyGame{grid-template-columns:minmax(0,1fr);grid-template-rows:46px minmax(0,1fr);overflow:hidden}
+  #root#root .spyBanner{grid-area:1/1}
+  #root#root .spyBanner .spyHeadText{display:none}
+  #root#root .spyGame > section{grid-area:2/1}
+  #root#root .archery .ac-score > *{min-width:0;width:auto;overflow:hidden;padding-inline:6px}
+  #root#root .archery .ac-side0{grid-area:1/1}
+  #root#root .archery .ac-side1{grid-area:1/2}
+  #root#root .archery .ac-mid{grid-area:2/1/3/3}
+  #root#root .archery .ac-news{font-size:13px}
+  #root#root .dashHud{grid-area:1/1}
+  #root#root .dashStage{grid-area:2/1}
+  #root#root .dashKeys{grid-area:3/1}
+  #root#root .dashGame > div:last-child:not([class]){position:absolute;right:120px;top:9px;grid-area:auto}
+  #root#root .stickStageWrap canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  #root#root .stickList{grid-row:2}
+  #root#root .stickHud{position:relative;z-index:1}
+  #root#root main.caro{grid-template-rows:auto auto auto 1fr;gap:6px 10px}
+  #root#root .caro .caro-frame{grid-area:1/2/9/3}
+  #root#root .caro > :not(.caro-frame){grid-column:1}
+  #root#root .caro > aside{display:flex;flex-direction:column;gap:6px}
+  #root#root .xq-heading{top:5px}
+  #root#root main.xq-page{overflow:hidden}
+  #root#root .xq-layout{grid-template:"stage notice" auto "stage panel" minmax(0,1fr)/calc((100dvh - 112px)*.86) minmax(0,1fr)}
+  #root#root .xq-stage{width:calc((100dvh - 112px)*.86)}
+  #root#root .xq-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  #root#root .xq-actions button{padding:4px;font-size:13px}
+  #root#root main.rebus{overflow:hidden}
+  #root#root .rebus-climb{grid-template-rows:minmax(0,1fr);overflow:hidden}
+  #root#root .golf-hud{max-width:100%;width:max-content}
+  #root#root .golf-board-wrap{width:min(100%,(100dvh - 84px)*5/3);height:auto;max-height:none;aspect-ratio:5/3}
+  #root#root .golf-stage{display:grid;place-items:center}
+  #root#root .loto-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #root#root .loto-actions button{min-height:48px;height:auto;padding:6px;margin:0;aspect-ratio:auto}
+  #root#root .loto-now{font-size:14px}
+  #root#root main.wolfGame{display:flex;flex-direction:column}
+  #root#root .wolfStage{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 260px;height:auto}
+  #root#root .wolfArena{height:100%;min-height:0}
+  #root#root .wolfSide{overflow:auto;min-height:0;max-height:100%}
+  #root#root .wolfSide .wolfPanel{padding:10px}
+  #root#root .wolfBottomBar{padding:2px 8px}
+  #root#root :is(.farmGame,.mkGame){align-items:stretch}
+  #root#root :is(.farmGame,.mkGame) > :not(.mode-switch){width:100%;max-width:none}
+  #root#root :is(.farmTabs,.mkTabs) button{flex:1}
+  #root#root main.isGame{display:flex;flex-direction:column;align-items:stretch}
+  #root#root .isGame > .isLayout{flex:1 1 0;min-height:0}
+  #root#root .isGame > .mode-switch{position:absolute;right:220px;top:12px;margin:0;width:auto}
+  #root#root main.chain > *{width:100%;max-width:none}
+  #root#root main.timber > *{width:100%}
+  #root#root .timber .tbBar > div{margin-left:auto}
+  #root#root main.ship{display:block}
+}
+
+@media (orientation:landscape) and (max-height:540px){
+  #root#root main:is(.spyGame,.dashGame,.stickGame,.rebus,.wolfGame,.loto-play,.auctionGame,.parkGame,.esc-game,.golf-wrap):not(.game-entry){align-items:stretch}
+  #root#root .caro .caro-frame{align-self:start}
+  #root#root .mb-live .mb-bar{padding:0;border:0;background:none;box-shadow:none}
+  #root#root .mb-live .mb-bar strong,#root#root .mb-live .mb-news{display:none}
+  #root#root .wolfStage > *{width:100%}
+  #root#root .stickGame{grid-template-rows:44px minmax(0,1fr) auto}
+}
+
+/* ---------- Máy tính và máy tính bảng ngang ---------- */
+@media (orientation:landscape) and (min-height:541px){
+  :root{--play-h:calc(100dvh - var(--topbar-h,0px) - 66px)}
+  #root#root :is(.dashGame,.climbGame,.chaseGame,.pirateGame) small,#root#root .climbMain > p,#root#root .stickGame > p,#root#root .oaq-hint,#root#root .oaq .bot-say,#root#root .ship-stage,#root#root .ship .bot-say,#root#root .golf-hint,#root#root .star-play > :is(small,.bot-say),#root#root .marbles .mb-tip,#root#root .marbles .bot-say,#root#root .archery .bot-say,#root#root .bowling :is(.bot-say,.bw-news),#root#root .tug-next,#root#root .auctionGame > small{display:none}
+  #root#root > main:is(.star-game,.ps-live,.marbles,.archery,.bowling,.bida-wrap,.ludo-page,.dashGame,.auctionGame,.parkGame,.rebus,.golf-wrap,.tug,.oaq,.sudoku,.stickGame,.birdGame,.oceanGame,.esc-game,.isGame,.spyGame):not(.game-entry){max-height:var(--play-h);min-height:0;margin-block:0;padding-block:0 4px;overflow-y:auto}
+
+  #root#root .star-play{width:min(100%,(var(--play-h) - 66px)*var(--cols)/var(--rows))}
+  #root#root .ps-live .ps-table{min-height:0}
+
+  #root#root main.mb-live{display:grid;grid-template-columns:minmax(0,min(100% - 330px,(var(--play-h) - 8px)*4/3)) 310px;grid-template-rows:auto auto auto auto 1fr;gap:12px 18px;justify-content:center;align-content:start;height:var(--play-h)}
+  #root#root .mb-live > *{grid-column:2;margin:0;min-width:0}
+  #root#root .mb-live > .mb-stage{grid-area:1/1/6/2;width:100%}
+  #root#root .mb-canvas{width:100%;height:auto;max-height:none}
+  #root#root .mb-live .mb-head{display:block}
+  #root#root .mb-live .mb-head h1{display:none}
+  #root#root .mb-live .mb-tools{display:flex;flex-wrap:wrap;gap:8px}
+  #root#root .mb-live .mb-bar{flex-wrap:wrap}
+  #root#root .mb-live .mb-scoreboard{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #root#root .mb-live .mb-mid{grid-column:1/-1;order:2}
+  #root#root .mb-live .mb-player{min-width:0;width:auto}
+
+  #root#root .ac-view{height:calc(var(--play-h) - 200px);min-height:0}
+  #root#root main.bowling{display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:auto auto auto 1fr;gap:10px 16px;width:min(98%,1100px);max-width:none;align-items:start}
+  #root#root .bowling > *{grid-column:2;margin:0;min-width:0}
+  #root#root .bowling > .bw-field{grid-area:1/1/6/2}
+  #root#root .bw-view{height:calc(var(--play-h) - 14px);min-height:0}
+  #root#root .bowling .bw-bar{flex-wrap:wrap}
+
+  #root#root main.ship{height:100dvh;overflow:auto;padding-block:8px}
+  #root#root .ship-placing .ship-area{width:min(100%,100dvh - 300px)}
+  #root#root main.ship:has(.ship-placing) .ship-talk{margin-block:6px}
+  #root#root main.ship > *{margin-block:6px}
+
+  #root#root main.bida-wrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto auto minmax(0,1fr);gap:10px 16px;height:var(--play-h);align-items:start}
+  #root#root .bida-wrap > *{margin:0}
+  #root#root .bida-topbar{grid-area:1/2}
+  #root#root .bida-hud{grid-area:2/2;display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}
+  #root#root .bida-player{min-width:0;width:auto}
+  #root#root .bida-banner{grid-area:1/1;justify-self:center}
+  #root#root .bida-stage{display:contents}
+  #root#root .bida-canvas{grid-area:2/1/4/2;width:min(100%,(var(--play-h) - 62px)*1.828);height:auto;max-height:none;margin:0 auto}
+  #root#root .bida-controls{grid-area:3/2;display:grid;gap:8px;width:100%}
+  #root#root .bida-subcontrols{flex-wrap:wrap}
+
+  #root#root main.ludo-page{padding:0}
+  #root#root .ludo-topbar{margin:0 0 8px}
+  #root#root .ludo-layout{grid-template-columns:minmax(0,calc(var(--play-h) - 70px)) minmax(300px,1fr);margin:0}
+  #root#root .ludo-panel{max-height:calc(var(--play-h) - 70px);overflow:auto}
+  #root#root .ludo-panel > *{margin-block:0 10px}
+
+  #root#root :is(.chaseStage,.climbStage,.pirateStage) canvas{height:calc(var(--play-h) - 112px)}
+  #root#root main.dashGame{height:var(--play-h);display:flex;flex-direction:column}
+  #root#root .dashStage{flex:1 1 0;min-height:0}
+  #root#root .dashStage canvas{position:absolute;inset:0;height:100%}
+
+  #root#root main:is(.auctionGame,.parkGame){height:var(--play-h);display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  #root#root :is(.auctionGame,.parkGame) > *{flex:none;margin-block:0}
+  #root#root :is(.auctionGame,.parkGame) > .mode-switch{align-self:center}
+  #root#root :is(.aucLayout,.parkLayout){flex:1 1 0;min-height:0}
+  #root#root :is(.aucLayout,.parkLayout) > *{min-height:0;max-height:100%;overflow:auto}
+
+  #root#root main.rebus{height:var(--play-h);display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  #root#root .rebus > *{flex:none;margin-block:0}
+  #root#root .rebus > .mode-switch{align-self:flex-start}
+  #root#root .rebus > .rebus-climb{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
+  #root#root .rebus-climb > *{min-height:0;max-height:100%;overflow:auto;margin:0}
+
+  #root#root .golf-board-wrap{max-height:calc(var(--play-h) - 262px);height:calc(var(--play-h) - 262px)}
+  #root#root .tug-arena{height:calc(var(--play-h) - 420px);min-height:180px}
+  #root#root .tug-arena svg{height:100%}
+
+  #root#root main.oaq{height:var(--play-h);display:flex;flex-direction:column;align-items:stretch;gap:7px}
+  #root#root .oaq > *{flex:none;margin-block:0}
+  #root#root .oaq > .oaq-top{position:absolute;right:max(24px,2vw)}
+  #root#root .oaq-top h1{display:none}
+  #root#root .oaq > .mode-switch,#root#root .oaq > .oaq-suggest{align-self:center}
+  #root#root .oaq > .oaq-table{width:min(100%,(var(--play-h) - 440px)*2.8);align-self:center}
+  #root#root .oaq-tools{justify-content:center}
+
+  #root#root .sudoku-board-wrap{width:min(100%,var(--play-h) - 215px);margin-inline:auto}
+  #root#root .sudoku > aside{max-height:var(--play-h);overflow:auto}
+  #root#root .stickStageWrap canvas{max-height:calc(var(--play-h) - 250px);object-fit:contain}
+  #root#root .stickGame > *{margin-block:0 6px}
+  #root#root main.birdGame{width:min(960px,97vw,(var(--play-h) - 230px)*1.75)}
+  #root#root main.snake-page{margin-block:0;padding-block:0}
+  #root#root .snake-arena-shell:not(.is-fullscreen){height:var(--play-h);min-height:0}
+  #root#root main.isGame{height:var(--play-h);display:flex;flex-direction:column;align-items:stretch}
+  #root#root .isGame > .isLayout{flex:1 1 0;min-height:0}
+  #root#root .isLayout > section{min-height:0;max-height:100%;overflow:auto}
+}
+
+/* ---------- Chỉnh sau khi đo từng màn hình ---------- */
+#root#root .oceanBar button{white-space:nowrap}
+#root#root .ludo-panel{scrollbar-width:thin}
+
+@media (max-width:1150px) and (orientation:portrait){
+  #root#root .tc-game .tc-view-wrap > .tc-world{display:flex;flex-direction:column}
+  #root#root .tc-game .tc-canvas{width:100%}
+  #root#root .tc-game > .tc-side{flex:0 1 min(16dvh,190px)}
+  #root#root .pengLayout{align-items:stretch}
+  #root#root .link-game{overflow:hidden}
+  #root#root .link-board{flex:none;align-self:center;width:min(100%,(var(--play-h) - 250px)*var(--w)/var(--h));min-width:0}
+  #root#root .oaq-suggest,#root#root .oaq-tools button{min-height:40px;padding-block:4px}
+  #root#root .oaq-tools{padding:0;align-items:center}
+}
+@media (min-width:741px) and (max-width:1150px) and (orientation:portrait){
+  #root#root > main:not(.game-entry) .bot-say{display:none}
+  #root#root .caro-heading > :is(small,p),#root#root .link-game > section > :is(h1,p),#root#root .sk-side > :is(h1,.sk-note){display:none}
+  #root#root .caro .caro-frame{width:min(100%,var(--play-h) - 380px)}
+  #root#root .link-board{width:min(100%,(var(--play-h) - 300px)*var(--w)/var(--h))}
+  #root#root .sk-board{height:calc(var(--play-h) - 350px)}
+  #root#root .star-play{width:min(100%,(var(--play-h) - 380px)*var(--cols)/var(--rows))}
+}
+@media (max-width:740px) and (orientation:portrait){
+  #root#root .sk-board{height:calc(var(--play-h) - 372px)}
+  #root#root .xpFoot > div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #root#root .xpFoot > div + div{display:none}
+}
+@media (orientation:landscape) and (max-height:540px){
+  #root#root .memory #board{max-width:min(100%,(100dvh - 120px)*var(--columns)/var(--memory-rows,3))}
+  #root#root .oceanLive .oceanBar button{min-width:92px;font-size:12px}
+  #root#root .star-play{width:min(100%,(var(--play-h) - 72px)*var(--cols)/var(--rows))}
+  #root#root .star-power + small{display:none}
+}
+@media (orientation:landscape) and (min-height:541px){
+  #root#root main.dashGame{align-items:stretch}
+  #root#root .dashGame > div:last-child:not([class]){align-self:center}
+  #root#root .ship-placing .ship-area{width:min(100%,100dvh - 356px)}
+  #root#root .sudoku-board-wrap{width:min(100%,var(--play-h) - 245px)}
+  #root#root .oaq > .oaq-table{width:min(100%,(var(--play-h) - 456px)*2.6)}
+  #root#root .ac-view{height:calc(var(--play-h) - 212px)}
+  #root#root .tug-arena{height:calc(var(--play-h) - 432px)}
+  #root#root .esc-room{max-height:calc(var(--play-h) - 160px)}
+}
+@media (max-width:1150px) and (orientation:portrait){
+  #root#root > main:not(.game-entry){justify-content:flex-start}
+  #root#root .rv-frame{width:min(100%,var(--play-h) - 268px)}
+}
+@media (min-width:741px) and (max-width:1150px) and (orientation:portrait){
+  #root#root .rv-frame{width:min(100%,var(--play-h) - 310px)}
+}
+@media (max-width:1150px) and (orientation:portrait){
+  #root#root .star-play > small{display:none}
+  #root#root .xpMine .xpFoot{min-height:0;padding-block:2px}
+}
+@media (max-width:740px) and (orientation:portrait){
+  #root#root .rv-frame{width:min(100%,var(--play-h) - 280px)}
+  #root#root .xpMine .xpScroll{max-width:max((var(--play-h) - 262px)*var(--cols)/var(--rows),var(--cols)*28px)}
+  #root#root .oaq > .oaq-top{position:absolute;right:12px;z-index:2}
+  #root#root .oaq > .mode-switch{margin-right:52px}
+  #root#root .caro .caro-frame{width:min(100%,var(--play-h) - 258px)}
+  #root#root .pengStage{width:min(100%,var(--play-h) - 308px)}
+}
+@media (orientation:landscape) and (min-height:541px){
+  #root#root .oaq > .oaq-table{width:min(100%,(var(--play-h) - 456px)*2.5)}
+}
+#root#root .oceanBar button{flex:none;width:auto}
+#root#root .tc-side > *{min-height:max-content}
+@media (max-width:899px) and (orientation:portrait){
+  /* Lô đất mở bằng bảng trượt, nên bỏ bản lặp lại ở cột bên. */
+  #root#root .tc-side > .tc-deed{display:none}
+}
+@media (max-width:740px) and (orientation:portrait){
+  #root#root .tc-game > .tc-side{flex:0 0 62px}
+  #root#root main.tc > header{min-height:0;height:38px}
+  #root#root .tc-game > .tc-act{padding-block:4px}
+}
+@media (max-width:1150px) and (orientation:portrait){
+  #root#root .memory > aside > small{display:none}
+}
+@media (orientation:landscape) and (min-height:541px) and (max-height:820px){
+  #root#root .sudoku > aside > small{display:none}
+}
+@media (max-width:740px) and (orientation:portrait){
+  #root#root .chess-status{min-height:0;padding:4px 12px}
+  #root#root .chess-options button{min-height:44px;padding-block:4px}
+  #root#root .xq-stage{width:min(100%,(var(--play-h) - 306px)*.85)}
+  #root#root .xq-actions{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
+  #root#root .xq-actions button{white-space:nowrap;font-size:12.5px;overflow:hidden}
+  #root#root .caro-aim button{font-size:13px;padding:4px 8px;min-height:44px;line-height:1.2}
+  #root#root main.auctionGame{position:relative}
+  #root#root .auctionGame > .aucBar{padding-right:124px}
+  #root#root .auctionGame > .mode-switch{position:absolute;right:8px;top:10px;margin:0;font-size:13px;padding:6px 8px}
+  #root#root .aucUnit{padding-block:6px}
+  #root#root .aucUnit > h2{margin:2px 0 6px;font-size:16px}
+  #root#root .aucUnit > small{display:none}
+  #root#root .aucCrates > *{padding-block:4px}
+  #root#root .aucBid{margin-top:6px;padding-block:6px}
+  #root#root .aucBid > *{margin-block:3px}
+  #root#root .aucLayout > section{flex:0 1 auto}
+  #root#root .aucLayout > aside{flex:1 1 90px}
+  #root#root .parkMission{font-size:12.5px;padding:4px 10px;line-height:1.3}
+  #root#root .parkGate{display:none}
+  #root#root .parkOps{margin:4px 0;padding-block:4px}
+}
+@media (orientation:landscape) and (max-height:540px){
+  #root#root .star-play > small{display:none}
+  #root#root .caro-aim{flex-wrap:wrap}
+  #root#root .caro-aim button{font-size:13px;padding:4px 8px;min-height:40px;flex:1;white-space:nowrap}
+  #root#root .caro-aim label{min-height:40px;font-size:13px}
+  #root#root .caro .caro-frame{width:min(100%,100dvh - 118px);justify-self:end}
+}
+@media (orientation:landscape) and (max-height:540px){
+  #root#root .chess-panel .chess-moves{flex:0 1 70px;min-height:40px;height:auto}
+  #root#root .chess-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #root#root .chess-actions button{padding:4px;font-size:13px}
+  #root#root .aucUnit > small{display:none}
+  #root#root .aucUnit > h2{margin:2px 0 6px;font-size:16px}
+  #root#root .aucBid{position:sticky;bottom:0;z-index:2;padding-block:4px}
+  #root#root .aucBid > *{margin-block:2px}
+  #root#root .caro .rank-open{display:none}
+  #root#root .caro-aim button{white-space:normal;font-size:12px;line-height:1.15}
+  #root#root .caro-aim{flex-wrap:nowrap}
+}
+@media (max-width:740px) and (orientation:portrait){
+  #root#root .xpMine .xpFoot{max-height:44px;overflow:hidden}
+  #root#root .xq-actions button{font-size:12px;padding-inline:2px}
+}
+
+/* Chém hoa quả, Xếp gạch, Đại hội mini game */
+#root#root .fruitGame:not(.game-entry) .fruitField{height:calc(var(--play-h) - 86px);min-height:0}
+@media (orientation:landscape) and (min-height:541px){
+  #root#root .blocksPlay .brickGrid{width:min(100%,(100dvh - 390px)*var(--ratio))}
+  #root#root .blocksPlay .freeBoard .brickGrid{width:min(100%,100dvh - 400px)}
+}
+@media (max-width:1150px) and (min-width:741px) and (orientation:portrait){
+  #root#root .blocksPlay .brickGrid{width:min(100%,(100dvh - 385px)*var(--ratio))}
+}
+@media (orientation:landscape) and (max-height:540px){
+  #root#root .fruitGame:not(.game-entry) .fruitField{height:calc(100dvh - 78px)}
+  #root#root .festGame .festArena{min-height:0;height:calc(100dvh - 74px);overflow:auto}
+  #root#root main.festGame:has(.festArena){position:relative}
+  #root#root .festGame:has(.festArena) > .festHead{padding-right:134px}
+  #root#root .festGame:has(.festArena) > div:last-child:not([class]){position:absolute;right:8px;top:12px}
+  #root#root .festCountdown{min-height:0;height:auto}
+}
+@media (orientation:landscape) and (max-height:540px){
+  /* Trước đây khung đua đè lên thanh điểm và nút lái. */
+  #root#root main.miniRace.raceLive{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;height:100dvh;padding-block:2px}
+  #root#root .raceLive > *{position:relative;inset:auto;margin:0;transform:none}
+  #root#root .raceLive > .raceView{flex:1 1 0;min-height:0;height:auto}
+  #root#root .raceLive > .raceBtns{width:100%}
+  #root#root .raceLive > small{display:none}
+}
+/* Rắn: thanh biểu cảm nằm trên hàng ra-đa và nút Tăng tốc, không bị nút che. */
+@media (max-width:740px) and (orientation:portrait){#root#root .snake-hud-bc{bottom:112px}}
+
+/* Giải mã căn phòng: túi đồ nhiều lời dặn thì tự cuộn trong khung, không đẩy hay đè lên căn phòng. */
+@media (max-width:740px) and (orientation:portrait){
+  #root#root main.esc-game .esc-stage{flex:1 0 46%}
+  #root#root main.esc-game .esc-side{flex:0 1 auto;min-height:0;max-height:38%;overflow-y:auto}
+}
+@media (min-width:741px){#root#root main.esc-game .esc-side{max-height:calc(var(--play-h) - 70px);overflow-y:auto}}
+/* Nối từ trên máy tính bảng ngang: danh sách từ nhận phần chiều cao còn lại. */
+@media (orientation:landscape) and (min-height:541px) and (max-height:820px){
+  #root#root .chain .word-feed{min-height:100px;max-height:max(100px,min(46dvh,100dvh - 500px))}
+}

@@ -22,6 +22,7 @@ export const types=[
  ['Phép',100,184,49,1.05,'#ff82bc','Xuyên giáp, mạnh khi đấu boss']
 ]
 export const enemies=['Lính','Sói','Giáp sắt','Boss','Dơi','Thầy thuốc','Slime','Slime con']
+export const targetModes=[['first','Đầu'],['strong','Máu nhiều'],['weak','Máu ít'],['near','Gần nhất']]
 // Hai hướng tiến hóa khi tháp đã đạt cấp 3: [tên, hệ số sát thương, mô tả].
 export const branches=[
  [['Liên nỏ',1.1,'Bắn nhanh gấp đôi'],['Xạ thủ',2,'Tầm xa thêm 60']],
@@ -95,6 +96,9 @@ export function act(g,cmd){
     t.branch=cmd.branch
    }
    t.paid+=cost;g.gold-=cost;t.level++
+  }else if(op==='target'){
+   if(!['first','strong','weak','near'].includes(cmd.target))return 'Chế độ ngắm không hợp lệ.'
+   t.target=cmd.target
   }else return 'Lệnh không hợp lệ.'
  }
  return ''
@@ -117,8 +121,15 @@ function spawn(g){
  g.delay=Math.max(.3,1-.045*w)
 }
 function attack(g,t){
- let target=null
- for(const e of g.mobs)if(e.hp>0&&(e.kind!==4||t.kind!==1)&&distance(t,e)<=range(t)&&(!target||e.d>target.d))target=e
+ const mode=t.target||'first'
+ let target=null,bestScore=-Infinity
+ for(const e of g.mobs){
+  if(e.hp<=0||(e.kind===4&&t.kind===1))continue
+  const dist=distance(t,e)
+  if(dist>range(t))continue
+  const score=mode==='strong'?e.hp:mode==='weak'?-e.hp:mode==='near'?-dist:e.d
+  if(score>bestScore){bestScore=score;target=e}
+ }
  if(!target)return
  const k=t.kind
  t.angle=Math.atan2(target.y-t.y,target.x-t.x)

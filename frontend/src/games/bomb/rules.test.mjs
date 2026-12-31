@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { GLIDE, LAVA, MOBS, createStage, portalTo, portals, stages, W, H, EMPTY, WALL, CRATE, FUSE, FIRE, ROUND_TIME, SPIRAL, at, cellOf, createRound, placeBomb, move, step } from './rules.mjs'
+import { GLIDE, flowNext, LAVA, MOBS, createStage, portalTo, portals, stages, W, H, EMPTY, WALL, CRATE, FUSE, FIRE, ROUND_TIME, SPIRAL, at, cellOf, createRound, placeBomb, move, step } from './rules.mjs'
 
 const DT = 1 / 60
 function arena(count = 2) {
@@ -159,9 +159,30 @@ test('phiêu lưu: quái chạm là thua, diệt hết là qua màn', () => {
 })
 
 test('máy chơi được trên mọi bản đồ', () => {
-  for (const map of ['portal', 'ice', 'lava']) for (let seed = 1; seed < 8; seed++) {
+  for (const map of ['portal', 'ice', 'lava', 'flow', 'haunt']) for (let seed = 1; seed < 8; seed++) {
     const s = createRound(Array(4).fill({ bot: 'hard' }), seed, { map, teams: seed % 2 === 0 })
     run(s, 200)
     assert.ok(s.over, map + seed)
   }
+})
+
+test('tàu ngầm: tới giờ thì nước đẩy bom trôi tới vật cản', () => {
+  const s = arena()
+  s.map = 'flow'
+  Object.assign(s.players[1], { x: 0, y: 6 })
+  s.bombs.push({ id: 9, cell: at(3, 4), owner: 1, range: 1, fuse: 99, slide: null, wait: 0 })
+  assert.equal(flowNext(s).dir, 'right')
+  run(s, 4.8); assert.equal(s.bombs[0].cell, at(3, 4))
+  run(s, 2); assert.equal(s.bombs[0].cell, at(W - 1, 4))
+  assert.equal(flowNext(s).dir, 'down')
+})
+
+test('nhà ma: thùng hiện ở ô đã báo trước, không đè lên người', () => {
+  const s = arena()
+  s.map = 'haunt'
+  run(s, 10.1); assert.equal(s.warm.length, 3)
+  const [a, b] = s.warm.map(w => w.cell)
+  Object.assign(s.players[0], { x: a % W, y: Math.floor(a / W) })
+  run(s, 3)
+  assert.ok(s.players[0].alive && s.grid[a] === EMPTY && s.grid[b] === CRATE)
 })

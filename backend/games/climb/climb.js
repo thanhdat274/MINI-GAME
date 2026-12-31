@@ -1,5 +1,5 @@
 const {randomInt}=require('node:crypto')
-const {start,input,advance,side,valid}=require('../../../frontend/src/games/climb/rules.mjs')
+const {start,input,advance,side,valid,maps}=require('../../../frontend/src/games/climb/rules.mjs')
 const {keep,ending,attend,away,regroup,outcome,settle}=require('../../site/rooms')
 const sizeOK=(m,n)=>m===2?[4,6,8].includes(n):valid(n,9)&&n>=2
 const modeOK=m=>valid(m,4)
@@ -21,7 +21,7 @@ module.exports=(db,clock=Date.now)=>{
    send({...g,phase:g?.phase||'lobby',mode:r.mode,map:r.map,size:r.size,names:r.names,me:i,code,now,host:r.host??0})
   }
   if(op==='create'){
-   const r={mode:modeOK(d.mode)?d.mode:0,map:valid(d.map,3)?d.map:0,size:sizeOK(d.mode,d.size)?d.size:4,ids:[id],names:[name],public:d.public===true}
+   const r={mode:modeOK(d.mode)?d.mode:0,map:valid(d.map,maps.length)?d.map:0,size:sizeOK(d.mode,d.size)?d.size:4,ids:[id],names:[name],public:d.public===true}
    db.prepare('DELETE FROM climb_rooms WHERE touched<?').run(cut)
    do{code=String(randomInt(100000,1000000))}while(!insert.run(code,JSON.stringify(r),now).changes)
    return reply(r,0)
@@ -68,7 +68,7 @@ module.exports=(db,clock=Date.now)=>{
      if(i===(r.host??0))r.host=r.ids.findIndex(x=>!away(r,x,now))
     }
     dirty=true
-   }else if(!g&&op==='configure'&&i===0&&modeOK(d.mode)&&valid(d.map,3)&&sizeOK(d.mode,d.size)&&d.size>=r.ids.length){
+   }else if(!g&&op==='configure'&&i===0&&modeOK(d.mode)&&valid(d.map,maps.length)&&sizeOK(d.mode,d.size)&&d.size>=r.ids.length){
     r.mode=d.mode;r.map=d.map;r.size=d.size;dirty=true
    }else if(op==='start'&&i===(r.host??0)&&(ended||!g&&r.ids.length>=2)){
     if(ended)regroup(r,now)

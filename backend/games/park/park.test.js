@@ -12,7 +12,9 @@ test('giá vé, sức chứa, doanh thu, sửa chữa và nâng cấp',()=>{
  assert.ok(move(g,'build',1,6))
  const first=forecast(g,p),cash=p.cash
  assert.equal(first.capacity,30)
- assert.equal(first.food,3*first.visitors)
+ // Quầy hàng đứng cạnh trò chơi bán thêm 1 xu mỗi khách.
+ assert.equal(first.food,4*first.visitors)
+ assert.equal(first.synergy,1)
  assert.ok(move(g,'price',0,20))
  assert.ok(forecast(g,p).demand<first.demand)
  assert.ok(move(g,'price',0,9))

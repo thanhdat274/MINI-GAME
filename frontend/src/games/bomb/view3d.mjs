@@ -139,7 +139,7 @@ export function createView(canvas, theme) {
   })
   const frost = many(cube, new THREE.MeshBasicMaterial({ color: '#9fe6ff', transparent: true, opacity: 0.5, depthWrite: false }), 16, false)
   const items = [], fallen = new Map()
-  const RED = new THREE.Color('#ff2840'), HOT = new THREE.Color('#ff7a1e'), GOLD = new THREE.Color('#ffc02e')
+  const RED = new THREE.Color('#ff2840'), HOT = new THREE.Color('#ff7a1e'), SPOOK = new THREE.Color('#c78bff'), GOLD = new THREE.Color('#ffc02e')
   let clock = 0, built = '', lit = true
 
   const finish = (target, n) => { target.count = n; target.instanceMatrix.needsUpdate = true; if (target.instanceColor) target.instanceColor.needsUpdate = true }
@@ -186,7 +186,7 @@ export function createView(canvas, theme) {
       if (glowing || lit) for (let i = 0; i < W * H; i++) {
         tint.set((i % W + Math.floor(i / W)) % 2 ? theme.a : theme.b)
         if (warn.has(i)) tint.lerp(RED, 0.55 + Math.sin(clock * 16) * 0.35)
-        if (warm.has(i)) tint.lerp(HOT, 0.55 + Math.sin(clock * 14) * 0.35)
+        if (warm.has(i)) tint.lerp(theme.warm ? SPOOK : HOT, 0.55 + Math.sin(clock * 14) * 0.35)
         if (s.grid[i] === LAVA) tint.set('#ff4a12').lerp(GOLD, 0.3 + Math.sin(clock * 2 + i) * 0.25)
         floor.setColorAt(i, tint)
       }

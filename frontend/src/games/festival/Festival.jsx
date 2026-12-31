@@ -64,13 +64,29 @@ export default function Festival(){
  const [code,room]=useState(()=>startCode('festival'))
  const [page,go]=useState(code?'enter':'menu'),[kind,choose]=useState('solo')
  const [config,setup]=useState({mode:1,size:4})
- const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false),[now,time]=useState(Date.now())
- const local=useRef(null),state=useRef(null),offset=useRef(0),seq=useRef(0),pending=useRef(false),request=useRef(),press=useRef()
- const server=useRef(null),queue=useRef([]),best=useRef(Infinity)
+ const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false),[now,time]=useState(Date.now()),[paused,setPaused]=useState(false)
+ const local=useRef(null),state=useRef(null),offset=useRef(0),seq=useRef(0),pending=useRef(false),request=useRef(),press=useRef(),pauseAt=useRef(0)
+ const server=useRef(null),queue=useRef([]),best=useRef(Infinity),audio=useRef(sound)
+ audio.current=sound
  function menu(){
-  seq.current++;local.current=null;state.current=null;server.current=null;queue.current=[];set(null);go('menu');wait(false);pending.current=false
+  seq.current++;local.current=null;state.current=null;server.current=null;queue.current=[];set(null);setPaused(false);go('menu');wait(false);pending.current=false
   holdSeat('festival','');room('');warn('')
   if(location.search.includes('phong='))history.replaceState(null,'','/'+path)
+ }
+ function togglePause(){
+  const g=local.current
+  if(!g||g.phase!=='play')return
+  if(!paused){pauseAt.current=Date.now();setPaused(true)}
+  else{
+   const dt=Date.now()-pauseAt.current
+   g.begin+=dt;g.until+=dt
+   for(const p of g.players){
+    if(p.last)p.last+=dt
+    if(p.next)p.next+=dt
+    if(p.q){p.q.at+=dt;if(p.q.show)p.q.show+=dt;if(p.q.green)p.q.green+=dt}
+   }
+   setPaused(false);refresh()
+  }
  }
  function update(g){state.current=g;set(g);time(Date.now()+offset.current)}
  function refresh(){
@@ -79,6 +95,7 @@ export default function Festival(){
   update({...view(g,0,t),names:g.names,me:0,host:0,second:g.pair?view(g,1,t):null})
  }
  function solo(){
+  sound.prepare();setPaused(false)
   const ids=Array.from({length:config.size},(_,i)=>i),pair=kind==='pair'
   const bots=ids.slice(pair?2:1)
   offset.current=0
@@ -120,29 +137,60 @@ export default function Festival(){
  }
  request.current=send
  function hit(seat,key){
+  if(paused)return
   const g=state.current,t=Date.now()+offset.current
   if(!g||g.phase!=='play'||t<g.begin||t>=g.until||seat&&!g.second)return
   if(g.code){
    const quick=rapid(g),v=quick?predict(g,key,t):g
    if(!v||!quick&&(pending.current||t<g.last+80))return
    queue.current.push({key,at:t})
-   if(quick)update(v)
+   if(quick){
+    if(v.delta!==null)audio.current.play(v.delta>0?'match':'miss')
+    else audio.current.play('flip')
+    update(v)
+   }
    return flush()
   }
-  const v=seat?g.second:g
-  input(local.current,seat,{key,round:g.round,match:g.match,serial:v.serial},t)
+  const v=seat?g.second:g,prev=v.score
+  if(input(local.current,seat,{key,round:g.round,match:g.match,serial:v.serial},t)){
+   const cur=local.current.players[seat]
+   audio.current.play(cur.score>prev?'match':cur.delta<0?'miss':'flip')
+  }
   refresh()
  }
  press.current=hit
+ const pauseRef=useRef();pauseRef.current=togglePause
+ const prevMeta=useRef({phase:null,round:-1,serial:-1})
+ useEffect(()=>{
+  if(!s)return
+  const prev=prevMeta.current
+  if(s.phase==='end'&&prev.phase!=='end'){
+   audio.current.play(s.winners?.includes(s.me)?'win':'miss')
+  }else if(s.phase==='play'&&s.round!==prev.round){
+   audio.current.play('flip')
+  }else if(s.code&&s.phase==='play'&&s.serial!==prev.serial&&prev.serial>=0&&!rapid(s)){
+   audio.current.play(s.delta>0?'match':'miss')
+  }
+  prevMeta.current={phase:s.phase,round:s.round,serial:s.serial}
+ },[s?.phase,s?.round,s?.serial])
  useEffect(()=>{if(page==='enter'&&!state.current)send('join')},[page])
  useEffect(()=>{
   if(!s)return
   function handle(e){
+   if(e.repeat||e.target.closest('input,dialog,textarea')||document.querySelector('dialog[open]'))return
+   if(!s.code&&s.phase==='play'&&(e.code==='KeyP'||e.key==='Escape')){e.preventDefault();pauseRef.current();return}
+   if(paused)return
+   const g=state.current
+   if((e.code==='Space'||e.key==='Enter')&&g?.phase==='play'&&g.q?.options?.length===1){
+    e.preventDefault();press.current(0,0);return
+   }
    const i=keys.indexOf(e.code)
-   if(i<0||e.repeat||e.target.closest('input,dialog,textarea'))return
+   if(i<0)return
    press.current(i>=4?1:0,i%4)
   }
   window.addEventListener('keydown',handle)
+  const onModal=e=>{if(e.detail?.open&&!s.code&&s.phase==='play'&&!paused)pauseRef.current()}
+  window.addEventListener('choivui:modal',onModal)
   let stop=false,t
   async function poll(){
    await request.current('sync')
@@ -153,12 +201,12 @@ export default function Festival(){
    }
   }
   if(s.code)t=setTimeout(poll,350)
-  const timer=['play','break'].includes(s.phase)&&setInterval(()=>{
+  const timer=!paused&&['play','break'].includes(s.phase)&&setInterval(()=>{
    if(local.current)refresh()
    else time(Date.now()+offset.current)
   },s.order?.[s.round]===4?25:65)
-  return ()=>{window.removeEventListener('keydown',handle);clearInterval(timer);stop=true;clearTimeout(t)}
- },[s?.code,s?.phase,s?.round])
+  return ()=>{window.removeEventListener('keydown',handle);window.removeEventListener('choivui:modal',onModal);clearInterval(timer);stop=true;clearTimeout(t)}
+ },[s?.code,s?.phase,s?.round,paused])
  useEffect(()=>{if(s)window.scrollTo(0,0)},[s?.phase])
  if(!s&&page==='enter')return <Entering/>
  if(!s&&page==='online')return <main className="festGame"><h2>Đại hội mini game</h2>
@@ -179,11 +227,12 @@ export default function Festival(){
  <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Khai mạc</button></>:<p>{lengths[s.mode]} vòng · Đợi chủ phòng khai mạc</p>}
  </>:<>
  <div className="festHead"><b>{phase==='end'?'🏆 Chung cuộc':'Vòng '+(round+1)+'/'+order.length}</b>
- <div>{order.map((k,j)=><span className={j===round?'active':''} key={k}>{games[k][0]}</span>)}</div><div style={{display:'flex',gap:6,alignItems:'center'}}><b>👥 {names.length}</b><SoundButton sound={sound}/></div></div>
+ <div>{order.map((k,j)=><span className={j===round?'active':''} key={k}>{games[k][0]}</span>)}</div><div style={{display:'flex',gap:6,alignItems:'center'}}><b>👥 {names.length}</b>{!s.code&&phase==='play'&&<button className="festPauseBtn" aria-label={paused?'Tiếp tục':'Tạm dừng'} onClick={togglePause}>{paused?'▶':'Ⅱ'}</button>}<SoundButton sound={sound}/></div></div>
  {phase==='play'?<div className={'festArena'+(s.second&&now>=s.begin?' duoPlay':'')}>
  <div className="festClock"><i style={{width:Math.min(100,left*100/duration)+'%'}}/></div>
- <h2>{current[0]} {current[1]} · {Math.min(14,Math.ceil(left/1000))}s</h2><p>{current[2]}</p>
- {now<s.begin?<div className="festCountdown">{Math.ceil((s.begin-now)/1000)}</div>:
+ <h2>{current[0]} {current[1]} · {Math.min(14,Math.ceil(left/1000))}s</h2><p>{current[2]}{s.q?.options?.length===1?' (Bấm Space/Enter hoặc 1)':''}</p>
+ {paused?<div className="festPaused"><h3>Đang tạm dừng</h3><button className="primary" onClick={togglePause}>▶ Tiếp tục</button></div>:
+ now<s.begin?<div className="festCountdown">{Math.ceil((s.begin-now)/1000)}</div>:
  <div className={s.second?'festDuo':''}>
  <Challenge v={s} label={names[me]} second={false} {...{now,hit}}/>
  {s.second&&<Challenge v={s.second} label={names[1]} second {...{now,hit}}/>}

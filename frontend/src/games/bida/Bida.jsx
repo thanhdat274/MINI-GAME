@@ -3,10 +3,13 @@ import { askUser } from '../../ask'
 import { read, save } from '../../storage'
 import { finishGame } from '../../results'
 import StartScreen, { Choices } from '../../StartScreen'
+import SoundButton from '../../SoundButton'
 import Table from './Table'
 import OnlineRoom, { hasSeat, inviteCode } from './Room'
 import {
   BALL_COLORS,
+  CHOICE_LABELS,
+  chooseAfterBreak,
   chooseBotShot,
   createShotEvents,
   cueSpeed,
@@ -14,8 +17,11 @@ import {
   getBall,
   groupName,
   isMoving as checkMoving,
+  isNine,
   isOnEight,
   isStripe,
+  lowestBall,
+  needsCall,
   newMatch,
   remainingInGroup,
   stepPhysics
@@ -34,9 +40,14 @@ const LEVEL_OPTIONS = [
   ['medium', 'Vừa', ''],
   ['hard', 'Khó', '']
 ]
+const KIND_OPTIONS = [
+  ['8', '8 bóng', 'Dọn nhóm bi rồi tới bi 8'],
+  ['9', '9 bóng', 'Chạm bi nhỏ nhất, vào bi 9 là thắng']
+]
 const CALL_OPTIONS = [
-  ['8ball', 'Chọn lỗ bi 8', 'Chuẩn WPA'],
-  ['free', 'Tự do', 'Đơn giản']
+  ['all', 'Chọn lỗ mọi cú', 'Như thi đấu'],
+  ['8ball', 'Chọn lỗ bi 8', 'Phổ thông'],
+  ['free', 'Tự do', 'Dễ chơi']
 ]
 
 function BallBadges({ balls, group }) {
@@ -49,7 +60,7 @@ function BallBadges({ balls, group }) {
         {rem.map(b => (
           <span
             key={b.id}
-            className={`bida-mini-ball ${isStripe(b.id) ? 'stripe' : ''}`}
+            className={`bida-mini-ball ${isStripe(b.id) ? 'stripe' : ''} ${[2, 4, 6, 7, 8, 10, 12, 14, 15].includes(b.id) ? 'dark' : ''}`}
             style={{ '--ball-c': BALL_COLORS[b.id] }}
           >
             {b.id}
@@ -57,6 +68,21 @@ function BallBadges({ balls, group }) {
         ))}
         {rem.length === 0 && <span className="bida-mini-ball eight">8</span>}
       </div>
+    </div>
+  )
+}
+
+// Bida 9 bóng: bi phải chạm trước và số lỗi liên tiếp.
+export function NineInfo({ game, seat }) {
+  const next = lowestBall(game.balls)
+  return (
+    <div className="bida-badges">
+      {game.turn === seat && game.winner === null && Number.isFinite(next) && (
+        <span className="bida-group-tag">Chạm trước
+          <span className={`bida-mini-ball ${isStripe(next) ? 'stripe' : ''} ${[2, 4, 6, 7, 8].includes(next) ? 'dark' : ''}`} style={{ '--ball-c': BALL_COLORS[next] }}>{next}</span>
+        </span>
+      )}
+      {game.fouls[seat] > 0 && <span className="bida-group-tag warn">{game.fouls[seat]}/3 lỗi</span>}
     </div>
   )
 }
@@ -88,11 +114,12 @@ export default function Bida({ player }) {
   const [mode, setMode] = useState('bot')
   const [level, setLevel] = useState('medium')
   const [callPocket, setCallPocket] = useState('8ball')
+  const [kind, setKind] = useState('8')
   const [playing, setPlaying] = useState(false)
   const [online, setOnline] = useState(() => Boolean(inviteCode() || hasSeat()))
   const [muted, setMuted] = useState(false)
 
-  const [state, setState] = useState(() => newMatch({ mode, level, callPocket }))
+  const [state, setState] = useState(() => newMatch({ mode, level, callPocket, kind }))
   const [aimAngle, setAimAngle] = useState(0)
   const [power, setPower] = useState(0)
   const [spin, setSpin] = useState({ x: 0, y: 0 })
@@ -115,7 +142,7 @@ export default function Bida({ player }) {
 
   const shoot = useCallback((shotPower, angleOverride = null) => {
     const cur = stateRef.current
-    if (cur.winner !== null || checkMoving(cur.balls)) return
+    if (cur.winner !== null || cur.choice || checkMoving(cur.balls)) return
     const cue = getBall(cur.balls, 0)
     if (!cue || cue.pocketed) return
 
@@ -159,7 +186,7 @@ export default function Bida({ player }) {
         rafRef.current = null
         setMoving(false)
         setSpin({ x: 0, y: 0 })
-        const evaluated = evaluateShot({ ...stateRef.current, balls: nextBalls }, events)
+        const evaluated = evaluateShot({ ...stateRef.current, balls: nextBalls, ballInHand: cur.ballInHand }, events)
         if (evaluated.winner !== null) {
           playPoolSound('win', mutedRef.current)
           if (stateRef.current.mode === 'bot') {
@@ -183,6 +210,7 @@ export default function Bida({ player }) {
     const timer = setTimeout(() => {
       const cur = stateRef.current
       if (cur.winner !== null || checkMoving(cur.balls)) return
+      if (cur.choice) return setState(chooseAfterBreak(cur, 'play'))
       const shot = chooseBotShot(cur, level)
       let nextState = cur
       if (shot.placeCue) {
@@ -198,7 +226,7 @@ export default function Bida({ player }) {
       shoot(shot.power, shot.angle)
     }, 750)
     return () => clearTimeout(timer)
-  }, [isBotTurn, level, shoot])
+  }, [isBotTurn, state.choice, level, shoot])
 
   function startNew() {
     if (mode === 'online') {
@@ -210,7 +238,7 @@ export default function Bida({ player }) {
     setPower(0)
     setSpin({ x: 0, y: 0 })
     setAimAngle(0)
-    setState(newMatch({ mode, level, callPocket }))
+    setState(newMatch({ mode, level, callPocket, kind }))
     setPlaying(true)
   }
 
@@ -244,21 +272,22 @@ export default function Bida({ player }) {
   }
 
   if (online) {
-    return <OnlineRoom callPocket={callPocket} onExit={() => setOnline(false)} onFinish={recordResult} />
+    return <OnlineRoom kind={kind} callPocket={callPocket} onExit={() => setOnline(false)} onFinish={recordResult} />
   }
 
   if (!playing) {
     return (
       <StartScreen path="bida-8-bong" start={startNew}>
         <Choices title="Chế độ chơi" options={MODE_OPTIONS} value={mode} onChange={setMode} />
+        <Choices title="Luật chơi" options={KIND_OPTIONS} value={kind} onChange={setKind} />
         {mode === 'bot' && (
           <Choices title="Độ khó máy" options={LEVEL_OPTIONS} value={level} onChange={setLevel} />
         )}
-        {mode !== 'practice' && (
+        {mode !== 'practice' && kind === '8' && (
           <Choices title="Luật bi 8" options={CALL_OPTIONS} value={callPocket} onChange={setCallPocket} />
         )}
         {stats.played > 0 && (
-          <div className="bida-stats-bar" aria-label="Thành tích Bida 8 bóng">
+          <div className="bida-stats-bar" aria-label="Thành tích Bida">
             <span>Đã chơi: <strong>{stats.played}</strong></span>
             <span>Thắng: <strong>{stats.wins}</strong></span>
             <span>Thua: <strong>{stats.losses}</strong></span>
@@ -271,7 +300,7 @@ export default function Bida({ player }) {
 
   const p1Name = player?.nick || player?.name || 'Bạn'
   const p2Name = mode === 'bot' ? `Máy (${level === 'easy' ? 'Dễ' : level === 'hard' ? 'Khó' : 'Vừa'})` : 'Người 2'
-  const needCallPocket = mode !== 'practice' && state.callPocket === '8ball' && isOnEight(state) && state.calledPocket === null
+  const needCallPocket = mode !== 'practice' && needsCall(state) && state.calledPocket === null
 
   return (
     <main className="bida-wrap">
@@ -279,25 +308,19 @@ export default function Bida({ player }) {
         <button type="button" className="mode-switch" onClick={changeMode}>⚙ Đổi chế độ</button>
         <div className="bida-topbar-actions">
           <button type="button" onClick={restart}>Chơi lại</button>
-          <button
-            type="button"
-            aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-            onClick={() => setMuted(m => !m)}
-          >
-            {muted ? '🔇' : '🔊'}
-          </button>
+          <SoundButton sound={{ enabled: !muted, toggle: () => setMuted(m => !m) }} />
         </div>
       </div>
 
       <div className="bida-hud">
-        <div className={`bida-player ${state.turn === 0 && !state.winner ? 'active' : ''}`}>
+        <div className={`bida-player ${state.turn === 0 && state.winner === null ? 'active' : ''}`}>
           <strong>{p1Name}</strong>
-          <BallBadges balls={state.balls} group={state.groups[0]} />
+          {isNine(state) ? mode !== 'practice' && <NineInfo game={state} seat={0} /> : <BallBadges balls={state.balls} group={state.groups[0]} />}
         </div>
         {mode !== 'practice' && (
-          <div className={`bida-player ${state.turn === 1 && !state.winner ? 'active' : ''}`}>
+          <div className={`bida-player ${state.turn === 1 && state.winner === null ? 'active' : ''}`}>
             <strong>{p2Name}</strong>
-            <BallBadges balls={state.balls} group={state.groups[1]} />
+            {isNine(state) ? <NineInfo game={state} seat={1} /> : <BallBadges balls={state.balls} group={state.groups[1]} />}
           </div>
         )}
       </div>
@@ -310,7 +333,7 @@ export default function Bida({ player }) {
               : `${state.winner === 0 ? p1Name : p2Name} thắng! ${state.lastEvent}`}
           </span>
         ) : needCallPocket && !isBotTurn ? (
-          <span>Đến lượt bi 8! Hãy bấm chọn 1 lỗ trên bàn để báo lỗ.</span>
+          <span>{isOnEight(state) ? 'Đến lượt bi 8! ' : ''}Bấm 1 lỗ trên bàn để báo lỗ trước khi đánh.</span>
         ) : (
           <span>{state.lastEvent}</span>
         )}
@@ -318,6 +341,18 @@ export default function Bida({ player }) {
           <button type="button" className="primary" onClick={startNew}>Ván mới</button>
         )}
       </div>
+
+      {state.choice && !isBotTurn && (
+        <div className="bida-choice" role="group" aria-label="Chọn sau cú phá bi">
+          {state.choice.map(id => <button type="button" key={id} onClick={() => setState(chooseAfterBreak(state, id))}>{CHOICE_LABELS[id]}</button>)}
+        </div>
+      )}
+
+      {state.canPush && !state.choice && !isBotTurn && !moving && state.winner === null && (
+        <div className="bida-choice">
+          <button type="button" aria-pressed={state.pushing} onClick={() => setState(prev => ({ ...prev, pushing: !prev.pushing }))}>{state.pushing ? '✓ Cú này là đẩy bi' : 'Đẩy bi (push out)'}</button>
+        </div>
+      )}
 
       <Table
         state={state}
@@ -331,7 +366,7 @@ export default function Bida({ player }) {
         onPlaceCue={handlePlaceCue}
         onCallPocket={handleCallPocket}
         isMoving={moving}
-        isBotTurn={isBotTurn}
+        isBotTurn={isBotTurn || Boolean(state.choice)}
         needCallPocket={needCallPocket}
       />
     </main>

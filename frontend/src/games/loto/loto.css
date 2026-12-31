@@ -92,7 +92,14 @@
 @media(min-width:860px){
   .loto-table{grid-template-columns:minmax(0,1fr) 300px;align-items:start}
   .loto-dock{max-width:560px;margin-inline:auto}
-  .loto-grid>*{height:48px}
+  .loto-grid>*{height:46px}
+  .loto-tickets:has(> :nth-child(3)){gap:7px}
+  .loto-tickets:has(> :nth-child(3)) .loto-ticket{padding:3px}
+  .loto-tickets:has(> :nth-child(3)) .loto-ticket header{padding:0 5px 2px;font-size:12px}
+  .loto-tickets:has(> :nth-child(3)) .loto-grid>*{height:34px;font-size:18px}
+  .loto-tickets:has(> :nth-child(3)) .loto-grid .on::before{width:28px}
+  .loto-play:has(.loto-tickets > :nth-child(3)) .loto-now{min-height:84px;padding:7px 12px}
+  .loto-play:has(.loto-tickets > :nth-child(3)) .loto-kinh{min-height:48px;font-size:22px}
   .loto-shown .loto-grid>*{height:32px}
 }
 @media(prefers-reduced-motion:reduce){.loto-main,.loto-kinh.go{animation:none}}

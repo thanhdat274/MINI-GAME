@@ -9,7 +9,9 @@ export const HEROES = [
 export const THEMES = {
   garden: { name: 'Vườn kẹo', icon: '🍭', map: 'portal', rule: 'Cổng dịch chuyển', a: '#a5e07a', b: '#93d267', wall: '#8b7bd8', wallDark: '#5c4bb0', crate: '#e5a35a', crateDark: '#a8672c', sky: '#bfeaff', rim: '#6c5ac4', fire: ['#fff6b0', '#ffb52e', '#ff5a36'] },
   snow: { name: 'Băng tuyết', icon: '❄️', map: 'ice', rule: 'Băng trơn, ai cũng đẩy được bom', a: '#e4f3ff', b: '#d0e8fb', wall: '#6aa9dd', wallDark: '#3d74ab', crate: '#c58f6b', crateDark: '#865a3d', sky: '#c9d9ff', rim: '#4c82bb', fire: ['#ffffff', '#7fe3ff', '#3a8dff'] },
-  lava: { name: 'Núi lửa', icon: '🌋', map: 'lava', rule: 'Dung nham lan dần', a: '#5b4a5e', b: '#514155', wall: '#38303f', wallDark: '#1f1926', crate: '#b8683d', crateDark: '#713a1e', sky: '#3a1f33', rim: '#2a212f', fire: ['#fff3a0', '#ff8a1e', '#e82c1c'] }
+  lava: { name: 'Núi lửa', icon: '🌋', map: 'lava', rule: 'Dung nham lan dần', a: '#5b4a5e', b: '#514155', wall: '#38303f', wallDark: '#1f1926', crate: '#b8683d', crateDark: '#713a1e', sky: '#3a1f33', rim: '#2a212f', fire: ['#fff3a0', '#ff8a1e', '#e82c1c'] },
+  sub: { name: 'Tàu ngầm', icon: '🌊', map: 'flow', rule: 'Nước đẩy bom trôi mỗi 5 giây', a: '#4fb3c4', b: '#43a3b6', wall: '#d9a441', wallDark: '#8f6420', crate: '#5f7d95', crateDark: '#34495c', sky: '#0f4a66', rim: '#1c5f78', fire: ['#ffffff', '#ffd23e', '#ff6a3d'] },
+  haunt: { name: 'Nhà ma', icon: '👻', map: 'haunt', rule: 'Thùng ma hiện ra từ hư không', a: '#6d6690', b: '#625b84', wall: '#3b3357', wallDark: '#241d3a', crate: '#9a7bd0', crateDark: '#5b3f8f', sky: '#251b3d', rim: '#352a55', warm: '#c78bff', fire: ['#e9ffd0', '#8df04a', '#2fae5a'] }
 }
 
 // Hạt nổ: vị trí theo ô, z là độ cao.
@@ -33,6 +35,7 @@ export function createParticles() {
         if (e.type === 'wall') { spray(x, y, theme.wall, 5, 2); if (!saving) this.shake = Math.max(this.shake, 0.08) }
         if (e.type === 'warp') spray(x, y, '#c77dff', 12, 2)
         if (e.type === 'lava') spray(x, y, '#ff7a1e', 8, 2)
+        if (e.type === 'haunt') spray(x, y, '#c78bff', 9, 2)
         if (e.type === 'mob') spray(e.x, e.y, '#9be15d', 24, 3)
         if (e.type === 'item') spray(x, y, '#ffe14d', 10, 2)
         if (e.type === 'die') spray(e.x, e.y, HEROES[e.id].color, 34, 4)

@@ -17,7 +17,7 @@ function round(g,ids,now){
  g.round++
  g.phase='race';g.begin=now+3000;g.at=now;g.time=0;g.order=[]
  g.limit=g.round===2?1:Math.ceil(ids.length*.55)
- g.runners=ids.map((i,j)=>({i,x:(j%5-2)*2.4,lane:j%5-2,z:-Math.floor(j/5)*1.25,y:0,vy:0,falls:0,stun:0,jump:0}))
+ g.runners=ids.map((i,j)=>({i,x:(j%5-2)*2.4,lane:j%5-2,z:-Math.floor(j/5)*1.25,y:0,vy:0,falls:0,stun:0,jump:0,dive:0,diving:0,dived:false}))
 }
 export function start(n,now,bots=[],match=1){
  if(!Number.isInteger(n)||n<6||n>30)throw Error('Cần 6–30 vận động viên.')
@@ -25,20 +25,26 @@ export function start(n,now,bots=[],match=1){
  round(g,Array.from({length:n},(_,i)=>i),now)
  return g
 }
-export function input(g,i,lane,jump){
+export function input(g,i,lane,jump,dive=0){
  const b=g.runners.find(b=>b.i===i)
  if(!b||g.phase!=='race'||b.done||!Number.isInteger(lane)||Math.abs(lane)>2||!Number.isSafeInteger(jump)||jump<0)return false
  b.lane=lane
  if(jump>b.jump){
   b.jump=jump
-  if(b.y===0&&!b.stun&&g.time>0)b.vy=10.4
+  if(b.y===0&&!b.stun&&g.time>0){b.vy=10.4;b.dived=false}
+ }
+ if(Number.isSafeInteger(dive)&&dive>(b.dive||0)){
+  b.dive=dive
+  if(b.y>0&&!b.stun&&!b.dived&&g.time>0){b.dived=true;b.diving=7;b.vy=Math.max(b.vy,2.4)}
  }
  return true
 }
 function run(g,b){
- if(b.stun){b.stun--;return}
+ if(b.stun){b.stun--;b.diving=0;return}
  const t=g.time,ai=g.bots.includes(b.i)
- const speed=ai?6.35+((b.i*73+g.round*13)%20)*.075:8.15
+ const baseSpeed=ai?6.35+((b.i*73+g.round*13)%20)*.075:8.15
+ const speed=b.diving>0?baseSpeed*1.55:baseSpeed
+ if(b.diving>0)b.diving--
  const o=obstacles[g.round].find(o=>Math.abs(o.z-b.z)<9)
  if(ai&&o){
   const d=o.z-b.z
@@ -51,6 +57,7 @@ function run(g,b){
  b.z+=speed*.05
  b.y=Math.max(0,b.y+b.vy*.05-.026)
  b.vy=b.y?b.vy-1.04:0
+ if(b.y===0){b.dived=false;b.diving=0}
  if(!o)return
  const d=o.z-b.z
  let hit=false

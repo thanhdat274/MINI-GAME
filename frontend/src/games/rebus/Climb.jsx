@@ -5,6 +5,7 @@ import { read, save } from '../../storage'
 import { Answer, Board, Confetti, Picture, Stars, useStage } from './Play'
 import { byId, board as makeBoard, cleanProgress, extraTiles, isRight, levels, openIds, openOrder, packOf, starsFor, totalStars, unitAt } from './rules.mjs'
 
+const PAGE = 20
 const NONE = { clue: false, trim: false, open: 0 }
 const spent = help => Number(help.clue) + Number(help.trim) + help.open
 const load = key => { try { return JSON.parse(read(key)) || {} } catch { return {} } }
@@ -27,7 +28,10 @@ export default function Climb({ player, sound, level }) {
   const help = { ...NONE, ...helps[id] }, solved = id in done
   const cells = board.sizes.reduce((a, b) => a + b, 0)
 
-  function go(next) { setId(next); setMisses(0); setFresh('') }
+  // Bản đồ câu chia trang 20 câu để không phải cuộn.
+  const at = Math.floor(pack.findIndex(p => p.id === id) / PAGE), [turn, setTurn] = useState(null)
+  const page = turn ?? at, pages = Math.ceil(pack.length / PAGE)
+  function go(next) { setTurn(null); setId(next); setMisses(0); setFresh('') }
   function finish(stars) {
     finishGame('rebus', stars ? 1 : -1)
     const next = { ...done, [id]: stars }
@@ -85,9 +89,10 @@ export default function Climb({ player, sound, level }) {
     </section>
     <aside className="rebus-map">
       <p><b>{pack.length - left}/{pack.length}</b> câu · <b>★ {totalStars(done, puzzle.level)}/{pack.length * 3}</b></p>
-      <ol>{pack.map((p, i) => <li key={p.id}><button disabled={!opened.has(p.id)} aria-current={p.id === id ? 'step' : undefined} className={p.id in done ? 'done' : ''}
+      <ol>{pack.map((p, i) => [p, i]).slice(page * PAGE, page * PAGE + PAGE).map(([p, i]) => <li key={p.id}><button disabled={!opened.has(p.id)} aria-current={p.id === id ? 'step' : undefined} className={p.id in done ? 'done' : ''}
         aria-label={`Câu ${i + 1}${p.id in done ? ', ' + done[p.id] + ' sao' : opened.has(p.id) ? '' : ', chưa mở'}`} onClick={() => go(p.id)}>
         {opened.has(p.id) ? i + 1 : '🔒'}{p.id in done && <small>{'★'.repeat(done[p.id]) || '–'}</small>}</button></li>)}</ol>
+      {pages > 1 && <div className="rebus-pages"><button aria-label="Trang trước" disabled={!page} onClick={() => setTurn(page - 1)}>◀</button><b>{page * PAGE + 1}–{Math.min(pack.length, page * PAGE + PAGE)}</b><button aria-label="Trang sau" disabled={page >= pages - 1} onClick={() => setTurn(page + 1)}>▶</button></div>}
       <button className="rebus-reset" disabled={left === pack.length} onClick={reset}>Chơi lại bậc này</button>
     </aside>
   </div>

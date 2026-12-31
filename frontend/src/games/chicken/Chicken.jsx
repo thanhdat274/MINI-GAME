@@ -82,6 +82,17 @@ function Match({ match, sound: button, enabled, saveKey, bestKey, bank, legs, ag
   halt.current = paused
   const sound = useSound(enabled)
   const controls = useControls({ solo, ship: id => s.ships[id], idle: () => halt.current || live.over, away: () => pause(), pause: () => halt.current ? unpause() : pause() })
+  React.useEffect(() => {
+    const onModal = e => { if (e.detail?.open) pause() }
+    const onKey = e => {
+      if (e.code !== 'KeyR' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea') || document.querySelector('dialog[open]')) return
+      if (done) { e.preventDefault(); again() }
+      else if (paused) { e.preventDefault(); restart() }
+    }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('choivui:modal', onModal)
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('choivui:modal', onModal) }
+  }, [done, paused])
   useTicking()
   useFit()
 

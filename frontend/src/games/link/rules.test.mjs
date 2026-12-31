@@ -152,3 +152,18 @@ test('Mọi màn đều chơi được tới hết',()=>{
     assert.equal(g.status,'won',level.name)
   }
 })
+
+test('Mỗi kiểu bàn: đủ bốn hình mỗi loại, xoay dọc ngang như nhau, chơi được tới hết',async()=>{
+  const {boards,mask}=await import('./rules.mjs')
+  assert.equal(new Set(boards.map(l=>l.id)).size,15)
+  for(const l of boards) for(const tall of [false,true]){
+    let g=fresh(l,tall)
+    const on=mask(l.shape,g.cols,g.rows)
+    assert.deepEqual(g.cells.map(v=>v!==null),on,l.name)
+    const count={}
+    for(const v of g.cells) if(v!==null) count[v]=(count[v]||0)+1
+    assert.ok(Object.values(count).every(n=>n===4)&&on.filter(Boolean).length>=20,l.name)
+    for(let n=0;n<60&&g.status!=='won';n++){const [a,b]=findPair(g);g=choose(choose({...g,selected:null},a),b)}
+    assert.equal(g.status,'won')
+  }
+})

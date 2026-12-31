@@ -5,7 +5,7 @@ import { keyOf, seatOf } from '../../rooms'
 import Invite from '../ship/Invite'
 import Table from './Table'
 import { playPoolSound } from './sound.mjs'
-import { BALL_COLORS, createShotEvents, getBall, groupName, isMoving, isOnEight, isStripe, remainingInGroup, stepPhysics } from './rules.mjs'
+import { BALL_COLORS, CHOICE_LABELS, createShotEvents, getBall, groupName, isMoving, isNine, isStripe, lowestBall, needsCall, remainingInGroup, stepPhysics } from './rules.mjs'
 
 export const inviteCode = () => new URLSearchParams(location.search).get('phong')
 export const hasSeat = () => Boolean(seatOf('bida'))
@@ -32,7 +32,22 @@ function BallBadges({ balls, group }) {
   )
 }
 
-export default function Room({ callPocket, onExit, onFinish }) {
+// Bida 9 bóng: bi phải chạm trước và số lỗi liên tiếp.
+function NineInfo({ game, seat }) {
+  const next = lowestBall(game.balls)
+  return (
+    <div className="bida-badges">
+      {game.turn === seat && game.winner === null && Number.isFinite(next) && (
+        <span className="bida-group-tag">Chạm trước
+          <span className={`bida-mini-ball ${isStripe(next) ? 'stripe' : ''} ${[2, 4, 6, 7, 8].includes(next) ? 'dark' : ''}`} style={{ '--ball-c': BALL_COLORS[next] }}>{next}</span>
+        </span>
+      )}
+      {game.fouls[seat] > 0 && <span className="bida-group-tag warn">{game.fouls[seat]}/3 lỗi</span>}
+    </div>
+  )
+}
+
+export default function Room({ kind, callPocket, onExit, onFinish }) {
   const [room, setRoom] = useState(null)
   const [codeInput, setCodeInput] = useState(() => inviteCode() || '')
   const [error, setError] = useState('')
@@ -43,6 +58,7 @@ export default function Room({ callPocket, onExit, onFinish }) {
   const [spin, setSpin] = useState({ x: 0, y: 0 })
   const [placeCue, setPlaceCue] = useState(null)
   const [calledPocket, setCalledPocket] = useState(null)
+  const [push, setPush] = useState(false)
   const counted = useRef(null) // Ván đã cộng vào thống kê trên máy này.
 
   const [rolling, setRolling] = useState(null) // Ván hiện trên bàn khi bi đang lăn; kết quả chờ bi dừng mới hiện.
@@ -211,12 +227,14 @@ export default function Room({ callPocket, onExit, onFinish }) {
         spinX: spin.x,
         spinY: spin.y,
         placeCue,
-        calledPocket
+        calledPocket,
+        push
       })
       show(data)
       setSpin({ x: 0, y: 0 })
       setPlaceCue(null)
       setCalledPocket(null)
+      setPush(false)
       count(data)
     } catch (err) {
       setError(err?.message || 'Không gửi được cú đánh')
@@ -232,12 +250,12 @@ export default function Room({ callPocket, onExit, onFinish }) {
           <button type="button" className="mode-switch" onClick={onExit}>← Quay lại</button>
         </div>
         <div className="bida-room-lobby">
-          <h2>Phòng Bida 8 bóng online</h2>
+          <h2>Phòng Bida {kind} bóng online</h2>
           <div className="bida-room-actions">
-            <button type="button" className="primary" disabled={busy} onClick={() => doAction('quick', { callPocket })}>
+            <button type="button" className="primary" disabled={busy} onClick={() => doAction('quick', { callPocket, kind })}>
               ⚡ Tìm trận nhanh
             </button>
-            <button type="button" disabled={busy} onClick={() => doAction('create', { callPocket })}>
+            <button type="button" disabled={busy} onClick={() => doAction('create', { callPocket, kind })}>
               + Tạo phòng riêng
             </button>
           </div>
@@ -266,7 +284,7 @@ export default function Room({ callPocket, onExit, onFinish }) {
 
   const g = rolling || room.game
   const myTurn = room.players?.length !== 1 && room.names.length === 2 && g.turn === room.seat && g.winner === null && room.left === null
-  const needCallPocket = g.callPocket === '8ball' && isOnEight(g, room.seat) && calledPocket === null
+  const needCallPocket = needsCall(g, room.seat) && calledPocket === null
 
   const displayState = placeCue && !rolling
     ? {
@@ -295,11 +313,11 @@ export default function Room({ callPocket, onExit, onFinish }) {
           <div className="bida-hud">
             <div className={`bida-player ${g.turn === 0 && g.winner === null ? 'active' : ''}`}>
               <strong>{room.names[0]}{room.seat === 0 ? ' (Bạn)' : ''}</strong>
-              <BallBadges balls={g.balls} group={g.groups[0]} />
+              {isNine(g) ? <NineInfo game={g} seat={0} /> : <BallBadges balls={g.balls} group={g.groups[0]} />}
             </div>
             <div className={`bida-player ${g.turn === 1 && g.winner === null ? 'active' : ''}`}>
               <strong>{room.names[1]}{room.seat === 1 ? ' (Bạn)' : ''}</strong>
-              <BallBadges balls={g.balls} group={g.groups[1]} />
+              {isNine(g) ? <NineInfo game={g} seat={1} /> : <BallBadges balls={g.balls} group={g.groups[1]} />}
             </div>
           </div>
 
@@ -312,7 +330,7 @@ export default function Room({ callPocket, onExit, onFinish }) {
                   : room.away
                     ? 'Đối thủ mất kết nối. Bạn có thể chờ, hoặc rời phòng và được tính thắng.'
                   : needCallPocket && myTurn
-                    ? 'Đến lượt bi 8! Bấm chọn 1 lỗ trên bàn để báo lỗ.'
+                    ? 'Bấm 1 lỗ trên bàn để báo lỗ trước khi đánh.'
                     : g.lastEvent}
             </span>
             {g.winner !== null && room.left === null && (
@@ -326,6 +344,18 @@ export default function Room({ callPocket, onExit, onFinish }) {
               </button>
             )}
           </div>
+
+          {g.choice && myTurn && !rolling && (
+            <div className="bida-choice" role="group" aria-label="Chọn sau cú phá bi">
+              {g.choice.map(id => <button type="button" key={id} disabled={busy} onClick={() => doAction('choose', { code: room.code, token: room.token, pick: id })}>{CHOICE_LABELS[id]}</button>)}
+            </div>
+          )}
+
+          {g.canPush && !g.choice && myTurn && !rolling && (
+            <div className="bida-choice">
+              <button type="button" aria-pressed={push} onClick={() => setPush(v => !v)}>{push ? '✓ Cú này là đẩy bi' : 'Đẩy bi (push out)'}</button>
+            </div>
+          )}
 
           <Table
             state={displayState}
@@ -342,7 +372,7 @@ export default function Room({ callPocket, onExit, onFinish }) {
             }}
             onCallPocket={id => setCalledPocket(id)}
             isMoving={busy || Boolean(rolling)}
-            isBotTurn={!myTurn}
+            isBotTurn={!myTurn || Boolean(g.choice)}
             needCallPocket={needCallPocket && myTurn}
           />
         </>

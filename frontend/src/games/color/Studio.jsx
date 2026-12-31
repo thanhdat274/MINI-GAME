@@ -63,11 +63,18 @@ export default function Studio({ pic, board, sound, onPaint, onHint, top, note, 
     show('hint', at)
     onHint?.()
   }
-  // Phím số chọn màu. Bấm nhanh hai số để chọn màu từ 10 trở lên.
+  // Phím số chọn màu, B/G/H chọn cọ, đổ màu, gợi ý.
   const typed = useRef({ text: '', at: 0 })
+  const helpRef = useRef(help); helpRef.current = help
   useEffect(() => {
     function handle(e) {
-      if (!/^\d$/.test(e.key) || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,textarea,select') || document.querySelector('dialog[open]')) return
+      if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,textarea,select') || document.querySelector('dialog[open]')) return
+      if (!e.repeat && !done) {
+        if (e.code === 'KeyB') { e.preventDefault(); setTool('brush'); return }
+        if (e.code === 'KeyG' && bucket) { e.preventDefault(); setTool('bucket'); return }
+        if (e.code === 'KeyH' && onHint) { e.preventDefault(); helpRef.current(); return }
+      }
+      if (!/^\d$/.test(e.key)) return
       const old = typed.current, text = performance.now() - old.at < 700 ? old.text + e.key : e.key
       typed.current = { text, at: performance.now() }
       const n = latest.current.left[+text - 1] ? +text : +e.key
@@ -75,7 +82,7 @@ export default function Studio({ pic, board, sound, onPaint, onHint, top, note, 
     }
     window.addEventListener('keydown', handle)
     return () => window.removeEventListener('keydown', handle)
-  }, [])
+  }, [bucket, Boolean(onHint), done])
 
   return <main className={'tm' + (done ? ' tm-done' : '')}>
     <header className="tm-top">

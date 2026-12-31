@@ -13,6 +13,10 @@
 .sk-board{grid-area:board;position:relative;justify-self:center;width:min(100%,calc((100dvh - 190px)*var(--cols)/var(--rows)));min-width:min(100%,220px);aspect-ratio:var(--cols)/var(--rows);background:#30265d;border-radius:18px;outline:3px solid var(--border);box-shadow:0 8px var(--shadow);overflow:hidden;user-select:none;-webkit-user-select:none}
 .sk-board svg{display:block;width:100%;height:100%;touch-action:none}
 .sk-move{transition:transform .09s linear}
+.sk-stuck{filter:drop-shadow(0 0 .14px #ff2e3d) drop-shadow(0 0 .08px #ff2e3d)}
+.sk-nav{display:flex;gap:6px;margin:0 0 12px}
+.sk-nav>button:first-child,.sk-nav>button:last-child{flex:none;width:44px;min-height:44px;padding:0}
+.sk-nav .mode-switch{flex:1;margin:0}
 .sk-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;background:#201d35e8;color:#fff;text-align:center}
 .sk-end h2{margin:0;color:#ffda50;font-size:24px}
 .sk-end strong{font-size:34px;line-height:1;color:#ffda50}

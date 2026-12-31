@@ -57,6 +57,7 @@ Game có lưu kết quả lên máy chủ, thêm: `backend/site/plays.js`, `back
 - Hỏi lại người chơi bằng `askUser` trong `ask.js` (`await askUser('Bỏ ván đang chơi?')`), không dùng `confirm`, `alert` hay `prompt` của trình duyệt.
 - Dùng lại `SoundButton`, `useGameSounds`, `BackToLibrary`, `HowToPlay`. `main.jsx` đã gắn sẵn nút Về kho và Cách chơi, đừng thêm lần nữa.
 - Chơi được trên điện thoại dọc rộng 375px: không cuộn ngang, nút chạm cao khoảng 44px, bàn chơi vừa màn hình.
+- Ván chơi không cuộn: khung `overflow:auto` còn tràn sẽ được `useFit.js` co lại, vẫn dài hơn thì `pages.js` tự đổi sang nút lật trang ▲▼.
 - Nút chỉ có biểu tượng phải có `aria-label`. Tôn trọng `prefers-reduced-motion`.
 
 ## 5. Kiểm tra trước khi báo xong

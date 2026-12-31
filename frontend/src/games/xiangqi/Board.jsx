@@ -1,11 +1,17 @@
 import React, { useMemo, useRef, useState } from 'react'
-import { K, A, E, R, C, N, P, NAMES } from './rules.mjs'
+import { K, A, E, R, C, N, P, DARK, NAMES } from './rules.mjs'
 
 const HAN = { [K]: '帥', [A]: '仕', [E]: '相', [R]: '俥', [C]: '炮', [N]: '傌', [P]: '兵', [-K]: '將', [-A]: '士', [-E]: '象', [-R]: '車', [-C]: '砲', [-N]: '馬', [-P]: '卒' }
-export const pieceName = piece => NAMES[Math.abs(piece)] + (piece > 0 ? ' đỏ' : ' đen')
+export const pieceName = piece => (Math.abs(piece) === DARK ? 'Quân úp' : NAMES[Math.abs(piece)]) + (piece > 0 ? ' đỏ' : ' đen')
 
 // Mặt quân vẽ quanh gốc tọa độ, bán kính 44.
 function Face({ piece, face }) {
+  if (Math.abs(piece) === DARK) return <g className={'xq-piece dark ' + (piece > 0 ? 'red' : 'black')}>
+    <circle className="xq-edge" cy="4" r="44"/>
+    <circle className="xq-top" r="43"/>
+    <circle className="xq-ring" r="33"/>
+    <path className="xq-back" d="M0 -24L7 -7L24 0L7 7L0 24L-7 7L-24 0L-7 -7Z"/>
+  </g>
   const type = Math.abs(piece), word = type === K ? 'Tg' : NAMES[type]
   return <g className={'xq-piece ' + (piece > 0 ? 'red' : 'black')}>
     <circle className="xq-edge" cy="4" r="44"/>
@@ -39,7 +45,8 @@ function track(game, count) {
 }
 
 export default function Board({ game, at, flipped, face, targets, selected, canMove, last, check, onSquare, onDrop }) {
-  const { board } = game.positions[at]
+  const { board: real, dark } = game.positions[at]
+  const board = useMemo(() => dark ? real.map((piece, sq) => dark[sq] ? Math.sign(piece) * DARK : piece) : real, [real, dark])
   const ids = useMemo(() => track(game, at), [game, at])
   const [focus, setFocus] = useState(85)
   const [held, setHeld] = useState(null)

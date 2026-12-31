@@ -8,7 +8,7 @@
 
 .xq-layout{display:grid;grid-template:"stage notice" auto "stage panel" 1fr/minmax(0,1fr) 310px;gap:12px 24px;align-items:start}
 .xq-notice{grid-area:notice;display:grid;gap:8px;min-width:0}
-.xq-stage{grid-area:stage;width:100%;max-width:max(360px,min(620px,calc((100vh - 300px)*.85)));margin:0 auto}
+.xq-stage{grid-area:stage;width:100%;max-width:max(360px,min(620px,calc((100dvh - 300px)*.85)));margin:0 auto}
 .xq-frame{position:relative;margin:7px 0}
 .xq-board{position:relative;border:3px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 5px var(--shadow);user-select:none;-webkit-user-select:none}
 .xq-board>svg{display:block;width:100%;height:auto}
@@ -36,6 +36,7 @@
 .xq-piece.black{color:#fff3d9}
 .xq-piece.black .xq-edge{fill:#0f0d1a}
 .xq-piece.black .xq-top{fill:#2c2942;stroke:#d9b27c}
+.xq-back{fill:currentColor;opacity:.9}
 .xq-piece text{fill:currentColor;font-weight:700}
 .xq-crown{fill:currentColor}
 .xq-mini{display:block;flex:none}

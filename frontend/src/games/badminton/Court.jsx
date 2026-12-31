@@ -1,5 +1,5 @@
 import React,{memo} from 'react'
-import {home,progress,position,windowOf,shots} from './rules.mjs'
+import {home,evenServe,inBox,progress,position,windowOf,shots} from './rules.mjs'
 import {Shuttle} from './Cover'
 const palette=[['#1e86b6','#ffe5a2','#277a85'],['#171542','#874db3','#30316d'],['#773f90','#ffbb77','#744466']]
 const Arena=memo(function Arena({court}){
@@ -25,9 +25,8 @@ const Arena=memo(function Arena({court}){
  <path d="M468 278L492 292V431" fill="none" stroke="white" strokeWidth="6"/>
  </g>
 })
-function Athlete({x,i,active,jump,angle,run,label}){
+function Athlete({x,floor,i,active,jump,angle,run,label}){
  const shirt=['#36cfff','#ff8651','#3879ff','#ff515c'][i],dir=i%2?-1:1
- const floor=i<2?382:411
  return <g transform={'translate('+x+' '+floor+')'}>
  <ellipse rx="39" ry="8" fill="#063a4b77"/>
  <g transform={'translate(0 '+(-jump)+') scale('+dir+' 1)'} stroke="#132644" strokeLinecap="round" strokeLinejoin="round">
@@ -57,17 +56,20 @@ export default function Court({g,t,names,court}){
  {names.map((name,i)=>{
   const active=g.receiver===i,dir=i%2?-1:1
   const x=home(i,g.size)
+  // Lúc giao cầu đứng đúng ô: ô phải của đội Xanh ở gần người xem, của đội Cam ở phía xa.
+  const spot=i<2?382:411,right=inBox(g,i%2,true)===i&&(g.size===4||evenServe(g)),box=right===(i%2===0)?411:382
+  const floor=g.serving===undefined||g.rally?spot:box+(spot-box)*u
   const move=active?Math.min(1,u/windowOf(g)):0
-  const follow=g.hitter===i&&!before?Math.max(0,1-u*3):0
+  const follow=g.hitter===i?Math.max(0,1-u*3):0
   const weight=move+follow
   const contact=active?position(g,Math.max(t,g.at+g.ms*windowOf(g))):{x:g.from,y:g.y}
-  const dy=contact.y-(i<2?382:411)+65
+  const dy=contact.y-floor+65
   const jump=Math.max(0,-dy-60)
   const arm=Math.asin(Math.max(-1,Math.min(1,(dy+jump)/72)))
   const angle=-30+weight*(61+arm*180/Math.PI)+Math.sin(follow*Math.PI)*80
   const reach=contact.x-dir*(12+72*Math.cos(arm))
   const px=Math.max(48,Math.min(912,x+(reach-x)*weight))
-  return <Athlete key={i} i={i} label={name} active={active} x={px} jump={jump*weight} angle={angle} run={Math.sin(u*28)*7*Math.sin(weight*Math.PI)} />
+  return <Athlete key={i} i={i} floor={floor} label={name} active={active} x={px} jump={jump*weight} angle={angle} run={Math.sin(u*28)*7*Math.sin(weight*Math.PI)} />
  })}
  {!before&&<>
  {Array.from({length:10},(_,i)=>{
@@ -80,6 +82,7 @@ export default function Court({g,t,names,court}){
  <g transform="translate(480 36)">
  <rect x="-210" y="-28" width="420" height="50" rx="25" fill="#102543dd"/>
  <text textAnchor="middle" fontSize="24" fontWeight="900" y="6" fill={ready?'#95ffe1':'white'}>{before?g.reason||'Chuẩn bị giao cầu':shots[g.kind]+'  ·  '+(ready?'ĐÁNH NGAY':'Chờ cầu sang')}</text>
+ {before&&g.server!==undefined&&<text textAnchor="middle" fontSize="18" fontWeight="800" y="46" fill="white" stroke="#102543" strokeWidth="5" paintOrder="stroke">{names[g.server].slice(0,14)} giao từ ô {evenServe(g)?'phải':'trái'}, chéo sân</text>}
  </g>
  </svg>
 }

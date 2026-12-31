@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react'
 import StartScreen,{Choices} from '../../StartScreen'
+import GameSelect from '../../ui/GameSelect'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
 import {FindRoom} from '../../RoomLobby'
@@ -39,7 +40,7 @@ function Fighter({p,label}){
  <span>{p.hp}/{p.max} HP · {elements[p.id%4]} · ⚡{p.energy}</span></div>
 }
 function Controls({p,act,locked}){
- return <div className="petMoves">{moves.map((m,k)=><button key={k} disabled={locked||!!(k%2)&&p.energy<2} onClick={()=>act(k)}>{k===1?skills[p.id%4]:m}<small>{k%2?'−2':'+1'} ⚡</small></button>)}</div>
+ return <div className="petMoves">{moves.map((m,k)=><button key={k} disabled={locked||!!(k%2)&&p.energy<2} onClick={()=>act(k)}><kbd>{k+1}</kbd> {k===1?skills[p.id%4]:m}<small>{k%2?'−2':'+1'} ⚡</small></button>)}</div>
 }
 function Duel({a,b,name,enemy}){
  return <div className="petDuel"><Fighter p={a} label={name}/><strong>VS</strong><Fighter p={b} label={enemy}/></div>
@@ -47,7 +48,7 @@ function Duel({a,b,name,enemy}){
 export default function Pets({player}){
  const key='pets:v1:'+player.type+':'+player.name
  const [size,format]=useState(0),[save,store]=useState(()=>load(key)),[page,choosePage]=useState(false)
- const [zone,travel]=useState(()=>Math.min(save?.stars||0,3))
+ const [zone,travel]=useState(()=>Math.min(save?.stars||0,zones.length-1))
  const [code,type]=useState(()=>startCode('pets')),[online,lobby]=useState(!!code)
  const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false)
  const lock=useRef(false),request=useRef(),seq=useRef(0),heard=useRef(null)
@@ -104,11 +105,38 @@ export default function Pets({player}){
   fn(x,...data);persist(x)
   sound.play(cue(save,x,fn,data[0]))
  }
+ const battleAction=useRef()
+ battleAction.current=(k)=>{
+  if(s?.game?.phase==='play'){
+   const i=s.me,p=s.game.players[i]
+   if(i>=0&&p?.hp&&!s.game.orders[i]&&!busy&&k>=0&&k<4&&(!(k%2)||p.energy>=2))
+    send('move',{match:s.game.match,round:s.game.round,kind:k})
+   return
+  }
+  const b=save?.battle
+  if(!b)return
+  if(k===5){change(action,5);return}
+  if(k===4){if(b.kind==='wild'&&save.seals)change(action,4);return}
+  if(k>=0&&k<4&&(!(k%2)||b.you.energy>=2))change(action,k)
+ }
+ useEffect(()=>{
+  const inBattle=Boolean(save?.battle||s?.game?.phase==='play')
+  if(!inBattle)return
+  const onKey=e=>{
+   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,dialog')||document.querySelector('dialog[open]'))return
+   if(['Digit1','Digit2','Digit3','Digit4'].includes(e.code)){e.preventDefault();battleAction.current(Number(e.code[5])-1)}
+   else if(e.code==='KeyC'&&save?.battle){e.preventDefault();battleAction.current(4)}
+   else if(e.code==='Escape'&&save?.battle){e.preventDefault();battleAction.current(5)}
+  }
+  window.addEventListener('keydown',onKey)
+  return()=>window.removeEventListener('keydown',onKey)
+ },[Boolean(save?.battle),s?.game?.phase])
  const alert=error&&<p role="alert">{error}</p>
  const back=<button className="mode-switch" onClick={menu}>Đổi chế độ</button>
  if(!s&&!online&&!page)return <StartScreen path={path} start={()=>{sound.prepare();size?lobby(true):choosePage(true)}}>
  <Choices title="Chế độ" columns={1} options={[[0,'Phiêu lưu','Bắt thú · Huấn luyện · Đấu máy'],[2,'Đấu tay đôi','2 người online'],[10,'Săn thủ lĩnh','2–10 người online']]} value={size} onChange={format}/>
- <p>{size?'Đấu công bằng với 12 loài ở cấp 6, dạng Siêu.':save?'Tiếp tục · '+save.team.length+'/12 loài · '+save.stars+'/4 huy hiệu':'Tiến trình được lưu trên trình duyệt này.'}</p>
+ <p>{size?'Đấu công bằng với 12 loài ở cấp 6, dạng Siêu.':save?'Tiếp tục · '+save.team.length+'/12 loài · '+save.stars+'/'+zones.length+' huy hiệu':'Tiến trình được lưu trên trình duyệt này.'}</p>
+ {!size&&save&&<button onClick={async()=>{if(await askUser('Xóa tiến trình phiêu lưu và chọn thú lại từ đầu?')){localStorage.removeItem(key);store(null);travel(0);choosePage(true)}}}>Chơi lại từ đầu</button>}
  </StartScreen>
  if(!s&&online)return <main className="petGame"><h2>{size===10?'Săn thủ lĩnh':size===2?'Đấu tay đôi':'Thu phục thú cưng'}</h2>
  <FindRoom {...{code,type,busy}} request={send} back={menu}>{alert}</FindRoom></main>
@@ -124,7 +152,7 @@ export default function Pets({player}){
   <div className="petTop"><b>Phòng {code} · {names.length}/{s.size}</b><span><SoundButton sound={sound}/><button onClick={leave} disabled={busy}>Rời phòng</button></span></div>{alert}
   {!g?<><h2>{s.size===10?'Săn thủ lĩnh':'Đấu tay đôi'}</h2>
   <Invite code={code} path={path}/>
-  {me>=0&&<><label>Thú ra trận <select aria-label="Thú ra trận" disabled={busy} value={pets[i]} onChange={e=>send('pick',{pet:+e.target.value})}>{species.map((v,j)=><option key={j} value={j}>{v} · {elements[j%4]}</option>)}</select></label>
+  {me>=0&&<><GameSelect label="Thú ra trận" ariaLabel="Thú ra trận" disabled={busy} value={pets[i]} options={species.map((v,j)=>[j,v+' · '+elements[j%4]])} onChange={v=>send('pick',{pet:+v})}/>
   <div className="petPreview"><Pet id={pets[i]} form={1}/></div></>}
   {me===host?<button className="primary" disabled={busy||names.length<2} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>{me<0?'Khán giả':'Chờ chủ phòng bắt đầu'}</p>}</>:<>
   <h2>{g.phase==='end'?(g.winner===-2?'Thủ lĩnh trụ vững':g.raid?'🏆 Cả đội chiến thắng!':g.winner===-1?'Hòa!':'🏆 '+names[g.winner]+' chiến thắng!'):'Lượt '+g.round+' · '+Math.max(0,Math.ceil((g.until-s.now)/1000))+'s'}</h2>
@@ -142,15 +170,18 @@ export default function Pets({player}){
  <div className="petBook">{species.slice(0,4).map((v,id)=><button key={v} onClick={()=>persist(fresh(id))}><Pet id={id}/>{v}<small>{elements[id]}</small></button>)}</div>{back}</main>
  const p=save.team[save.active],lv=level(p),stats=fighter(p.id,lv,p.form),b=save.battle
  return <main className="petGame">
- <div className="petTop"><b>🏅 {save.stars}/4 · 🐾 {save.team.length}/12</b><b>🪙 {save.coins} · 🧿 {save.seals}</b><SoundButton sound={sound}/></div>
+ <div className="petTop"><b>🏅 {save.stars}/{zones.length} · 🐾 {save.team.length}/12</b><b>🪙 {save.coins} · 🧿 {save.seals}</b><SoundButton sound={sound}/></div>
  {alert}
  {b?<><h2>{b.kind==='arena'?'Đấu luyện':zones[b.z]} · Lượt {b.round}</h2>
  <Duel a={b.you} b={b.foe} name="Đồng hành" enemy={b.kind==='boss'?'Thủ lĩnh':b.kind==='arena'?'Đấu máy':'Hoang dã'}/>
  <p className="petLog">{save.log}</p>
- <p>{advantage(p.id,b.foe.id)?'Bạn khắc hệ đối thủ':advantage(b.foe.id,p.id)?'Đối thủ khắc hệ bạn':'Hai hệ cân bằng'} · {b.round%3===0?'Sắp có đòn mạnh!':'Đối thủ sắp đánh thường'}</p>
+ <p className="petChart">🌿 Lá → 💧 Nước → ⚡ Điện → 🔥 Lửa → 🌿 Lá · <b>{advantage(p.id,b.foe.id)?'Bạn khắc hệ (+35%)':advantage(b.foe.id,p.id)?'Bị khắc hệ (−14%)':'Cân bằng'}</b> · {b.round%3===0?'⚠ Sắp có đòn mạnh!':'Đối thủ sắp đánh thường'}</p>
  <Controls p={b.you} act={k=>change(action,k)}/>
- {b.kind==='wild'&&<button className="primary" disabled={!save.seals} onClick={()=>change(action,4)}>Thu phục · {chance(b)}% · 1 ấn</button>}
- <button onClick={()=>change(action,5)}>Rút lui</button></>:<>
+ <div className="petBattleBtns">
+ {b.kind==='wild'&&<button className="primary" disabled={!save.seals} onClick={()=>change(action,4)}><kbd>C</kbd> Thu phục · {chance(b)}% · 1 ấn</button>}
+ <button onClick={()=>change(action,5)}><kbd>Esc</kbd> Rút lui</button>
+ </div></>:<div className="petCamp">
+ <div className="petCampMain">
  <div className="petZones">{zones.map((z,i)=><button key={z} disabled={i>save.stars} aria-pressed={i===zone} onClick={()=>travel(i)}>{i>save.stars?'🔒 ':i<save.stars?'✓ ':''}{z}</button>)}</div>
  <div className={'petField field'+zone}>
  <div className="petHero" key={title(p)}><Pet {...p}/></div>
@@ -158,10 +189,10 @@ export default function Pets({player}){
  <b>Cấp {lv} · {lv===20?'Tối đa':p.xp%30+'/30 XP'}</b>
  <p>♥ {stats.max}　⚔ {stats.power}</p></div></div>
  <p className="petLog">{save.log}</p>
- {save.stars===4&&<b>🏆 Đã chinh phục cả 4 vùng!</b>}
+ {save.stars>=zones.length&&<b>🏆 Đã chinh phục cả {zones.length} vùng!</b>}
  <div className="petMoves">
  <button className="primary" onClick={()=>change(encounter,zone,'wild')}>Khám phá<small>Thú cấp {zone*3+1}</small></button>
- <button onClick={()=>change(encounter,zone,'boss')}>Thủ lĩnh<small>Cấp {zone*3+3}</small></button>
+ <button onClick={()=>change(encounter,zone,'boss')}>Thủ lĩnh<small>Cấp {zone*3+3}{zone>=4?' · Vương':''}</small></button>
  <button onClick={()=>change(encounter,zone,'arena')}>Đấu luyện<small>🏆 {save.cups} trận thắng</small></button>
  <button onClick={()=>change(camp,'buy')} disabled={save.coins<10}>Mua 3 ấn<small>10 xu</small></button>
  </div>
@@ -169,12 +200,15 @@ export default function Pets({player}){
  <button disabled={save.coins<15||lv===20} onClick={()=>change(camp,'train')}>Huấn luyện · 15 xu</button>
  <button disabled={p.form>=2||lv<[4,9][p.form]||save.coins<40} onClick={()=>change(camp,'evolve')}>{p.form===2?'Dạng cuối':'Tiến hóa · Cấp '+[4,9][p.form]+' · 40 xu'}</button>
  </div>
+ </div>
+ <div className="petCampBook">
  <h3>Sổ thú · Chọn bạn đồng hành</h3>
- <p className="petHint">Có thể gặp tại {zones[zone]} · {species.slice(0,8).filter((_,i)=>habitat(zone).includes(i%4)).join(', ')}</p>
+ <p className="petHint">Gặp tại {zones[zone]} · {species.slice(0,8).filter((_,i)=>habitat(zone).includes(i%4)).join(', ')}</p>
  <div className="petBook">{species.map((name,id)=>{
   const j=save.team.findIndex(v=>v.id===id),pet=save.team[j]
-  return <button key={id} aria-pressed={save.active===j} disabled={!pet} onClick={()=>change(camp,'pick',j)}><Pet id={id} form={pet?.form}/>{name}<small>{pet?'Cấp '+level(pet):id>=8?'Thủ lĩnh vùng '+(id-7):'Vùng '+zones.flatMap((_,z)=>habitat(z).includes(id%4)?[z+1]:[]).join(', ')}</small></button>
+  return <button key={id} aria-pressed={save.active===j} disabled={!pet} onClick={()=>change(camp,'pick',j)}><Pet id={id} form={pet?.form}/>{name}<small>{pet?'Cấp '+level(pet):id>=8?'Thủ lĩnh vùng '+(id-7)+(id<10?' & '+(id-3):''):'Vùng '+zones.flatMap((_,z)=>habitat(z).includes(id%4)?[z+1]:[]).join(', ')}</small></button>
  })}</div>
- </>}
+ </div>
+ </div>}
  {back}</main>
 }

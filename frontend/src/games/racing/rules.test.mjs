@@ -58,9 +58,18 @@ test('Dải tăng tốc, hố cát và dung nham',()=>{
  assert.ok(run(0,0).boost>0)
  assert.ok(run(1,1).v<38)
  assert.ok(run(3,2).spin>0)
+ assert.ok(run(6,3).spin>0)
+ assert.ok(Math.abs(run(7,4).side)>1)
 })
 test('Xe chưa về đích không có điểm, tính giờ không có vật phẩm',()=>{
  assert.equal(cupTable([[0,1,-3,3,4,5,6,7]]).find(p=>p.id===2).score,0)
  const g=trial(1,0)
  assert.equal(g.boxes.length,0);assert.equal(g.drivers.length,1)
+})
+test('Xe bị bắt vòng vẫn trượt trên vệt dầu',()=>{
+ const g=create(0,[{name:'A',car:0},{name:'B',car:1}]),p=g.drivers[0],lap=lapOf(0),d=lap*.4
+ g.time=1;p.d=d;p.x=0;p.v=0;g.boxes=[]
+ g.oil=[{d:d+lap,x:0,life:9,owner:1}]
+ advance(g,[],.02)
+ assert.ok(p.spin>0)
 })

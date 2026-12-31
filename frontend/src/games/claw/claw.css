@@ -6,7 +6,7 @@
 .clawGame .clawHud b{color:var(--ink);letter-spacing:0}
 .clawGame .clawHud .hurry{color:var(--surface);background:var(--ink);border-radius:10px;padding:2px 8px}
 .clawStage{position:relative;overflow:hidden;isolation:isolate;border:2px solid var(--border);border-radius:0 0 16px 16px;touch-action:none;user-select:none;-webkit-user-select:none}
-.clawStage canvas{display:block;width:100%;height:min(56dvh,560px);touch-action:none;cursor:crosshair}
+.clawStage canvas{display:block;width:100%;height:min(50dvh,480px);touch-action:none;cursor:crosshair}
 .clawTurn,.clawStage>strong{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;border-radius:14px;color:#fff;background:#2b1f44e6}
 .clawTurn{top:8px;padding:5px 12px;font-size:14px;font-weight:700;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 .clawStage>strong{bottom:12px;padding:10px 14px;font-size:clamp(14px,4vw,21px)}

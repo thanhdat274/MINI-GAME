@@ -62,8 +62,9 @@ export default function Hotel({player}){
  const unlocked=Math.min(stages.length-1,profile.medals.filter(Boolean).length)
  const [config,setConfig]=useState({mode:0,level:1,group:0,stage:unlocked,help:0,kind:'solo',resume:true})
  const [s,show]=useState(null),live=useRef(null),offset=useRef(0),outbox=useRef([]),flying=useRef(false),seq=useRef(0),asking=useRef(false),heard=useRef(null),last=useRef(0)
- const [busy,wait]=useState(false),[error,warn]=useState(''),[pick,choose]=useState(null),[panel,setPanel]=useState(false),[upgrade,setUpgrade]=useState(false)
+ const [busy,wait]=useState(false),[error,warn]=useState(''),[pick,choose]=useState(null),[panel,setPanel]=useState(false),[upgrade,setUpgrade]=useState(false),[paused,setPaused]=useState(false)
  const [toast,say]=useState('')
+ const pausedRef=useRef(false);pausedRef.current=paused
  const clock=()=>Date.now()+offset.current
  const patch=p=>setConfig(c=>({...c,...p}))
  function keepProfile(p){setProfile(p);save(mine,JSON.stringify(p))}
@@ -71,7 +72,7 @@ export default function Hotel({player}){
  useEffect(()=>{if(!toast)return;const t=setTimeout(()=>say(''),1900);return()=>clearTimeout(t)},[toast])
 
  function put(next){live.current=next;show({...next})}
- function reset(){choose(null);setPanel(false);setUpgrade(false);say('');outbox.current=[];heard.current=null}
+ function reset(){choose(null);setPanel(false);setUpgrade(false);setPaused(false);say('');outbox.current=[];heard.current=null}
  function menu(){
   const now=live.current
   if(now&&!now.code&&now.game.mode===6)keepFree(structuredClone(now.game))
@@ -118,8 +119,8 @@ export default function Hotel({player}){
   const timer=setInterval(()=>{
    const now=live.current,g=now?.game
    if(!g||now.phase!=='play')return
-   // Đang đọc hướng dẫn hoặc trả lời câu hỏi thì ván chơi riêng đứng yên.
-   if(!now.code&&(asking.current||document.querySelector('dialog[open]')))return
+   // Đang đọc hướng dẫn, tạm dừng hoặc trả lời câu hỏi thì ván chơi riêng đứng yên.
+   if(!now.code&&(pausedRef.current||asking.current||document.querySelector('dialog[open]')))return
    const t=clock()
    // Rời trang một lúc thì ván chơi riêng tạm dừng, không tính bù.
    if(!now.code&&t-g.at>1500)g.at=t-250
@@ -195,6 +196,37 @@ export default function Hotel({player}){
   }
   if(live.current?.code)request('leave');else menu()
  }
+ async function restartSolo(){
+  const now=live.current
+  if(!now||now.code)return
+  asking.current=true
+  const ok=await askUser('Chơi lại màn này từ đầu?')
+  asking.current=false
+  if(ok)local({resume:false})
+ }
+ const keyHandlers=useRef()
+ keyHandlers.current={restartSolo}
+ useEffect(()=>{
+  if(!s||s.phase!=='play')return
+  const onKey=e=>{
+   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,dialog')||document.querySelector('dialog[open]'))return
+   const now=live.current,g=now?.game
+   if(!g)return
+   if(!now.code&&(e.code==='KeyP'||e.key==='Escape')){e.preventDefault();setPaused(p=>!p);return}
+   if(pausedRef.current)return
+   if(!now.code&&e.code==='KeyR'){e.preventDefault();keyHandlers.current.restartSolo();return}
+   if(e.code==='KeyU'){e.preventDefault();setUpgrade(u=>!u);choose(null);return}
+   const idx=['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6'].indexOf(e.code)
+   if(idx>=0){
+    const q=g.hotels[side(g,now.me)].queue[idx]
+    if(q){e.preventDefault();setUpgrade(false);choose(prev=>prev===q.id?null:q.id);sound.play('flip')}
+   }
+  }
+  window.addEventListener('keydown',onKey)
+  const onModal=e=>{if(e.detail?.open&&!live.current?.code)setPaused(true)}
+  window.addEventListener('choivui:modal',onModal)
+  return()=>{window.removeEventListener('keydown',onKey);window.removeEventListener('choivui:modal',onModal)}
+ },[s?.phase,s?.code])
  async function begin(){
   if(config.kind==='online'&&online.includes(config.mode))return go('online')
   if(config.mode===6&&saved&&!config.resume&&!await askUser('Bỏ khách sạn đang lưu để xây lại từ đầu?'))return
@@ -256,15 +288,15 @@ export default function Hotel({player}){
  const won=g.winner===own,solo=!s.code
  const title=g.winner===-1?'Hòa nhau!':won?(mode===0?'Hoàn thành màn '+(g.stage+1)+'!':mode===2?'Trụ vững!':'Chiến thắng!'):mode===0||mode===5?'Hết giờ mất rồi':mode===2?'Khách sạn đóng cửa':'Đối thủ thắng ván này'
  return <main className={'hotel-game hotel-live theme-'+profile.theme}>
- <div className="hotel-top">
+ <div className="hotel-col-main">
+ <div className="hotel-top hotel-top-mobile">
   <b aria-label="Tiền">🪙 {h.cash}</b><b aria-label={stars(h)+' sao'}>{'★'.repeat(stars(h))}<i>{'★'.repeat(5-stars(h))}</i></b>
   {mode===2?<b aria-label={'Còn '+Math.max(0,HEARTS-lossesOf(h))+' lượt lỡ'}>{'❤'.repeat(Math.max(0,HEARTS-lossesOf(h)))}<i>{'❤'.repeat(Math.min(HEARTS,lossesOf(h)))}</i></b>:null}
   <b aria-label="Thời gian" className={g.limit&&g.limit-t<PER*20?'late':''}>⏱ {time(g.limit?g.limit-t:t)}</b>
+  {solo&&playing&&<button className="hotel-mini" aria-label="Tạm dừng" title="Tạm dừng (P)" onClick={()=>setPaused(p=>!p)}>{paused?'▶':'Ⅱ'}</button>}
+  {solo&&playing&&<button className="hotel-mini" aria-label="Chơi lại" title="Chơi lại (R)" onClick={restartSolo}>⟳</button>}
   <SoundButton sound={sound}/>
  </div>
- {aim&&<div className="hotel-goal"><span>{mode===0?'Màn '+(g.stage+1)+' · ':''}{Math.min(aim[0],aim[1])}/{aim[1]} {aim[2]}</span><progress max={aim[1]} value={aim[0]}/></div>}
- {g.hotels.length>1&&<div className="hotel-race">{g.hotels.map((x,i)=><span key={i} className={i===own?'own':''}><small>{teams[i]}</small>{mode===4?'👑 '+x.vip+'/'+VIPS:'🪙 '+x.earned}</span>)}</div>}
- <div className={'hotel-news'+(ev>=0?' on':'')} role="status">{toast||(ev>=0?events[ev][1]+' '+events[ev][0]+': '+events[ev][2]:hint(g,h,queued)||modes[mode][2])}</div>
  <div className="hotel-house">
   <div className="hotel-roof"><span>HOTEL</span></div>
   {Array.from({length:floors},(_,k)=>floors-1-k).map(f=><div className="hotel-floor" key={f}>{[0,1,2,3].map(x=>{
@@ -277,9 +309,14 @@ export default function Hotel({player}){
    if(!q)return <span key={i}/>
    const left=(q.until-t)/q.patience
    return <button key={q.id} aria-pressed={q.id===pick} className={left<.35?'late':''} onClick={()=>{setUpgrade(false);choose(q.id===pick?null:q.id);sound.play('flip')}} aria-label={types[q.type][0]+', cần phòng '+tiers[q.want][0]}>
-   <Guest type={q.type} mood={left<.35?1:3}/><small>{row(q.want)}</small><progress max="1" value={left}/></button>
+   <kbd>{i+1}</kbd><Guest type={q.type} mood={left<.35?1:3}/><small>{row(q.want)}</small><progress max="1" value={left}/></button>
   })}</div>
   {playing&&wait3>0&&<div className="hotel-count">{wait3}</div>}
+  {solo&&playing&&paused&&<div className="hotel-end" role="dialog" aria-label="Tạm dừng"><h2>Đang tạm dừng</h2>
+   <button className="primary" onClick={()=>setPaused(false)}>▶ Tiếp tục</button>
+   <button onClick={restartSolo}>⟳ Chơi lại màn này</button>
+   {leaveButton}
+  </div>}
   {phase==='end'&&<div className="hotel-end" role="dialog" aria-label="Kết quả"><h2>{title}</h2>
    {mode===0&&won&&<strong className="hotel-medals">{row(medals(g))}<i>{row(3-medals(g))}</i></strong>}
    <p>{mode===2?'Trụ được '+time(t)+' · ':''}{h.served} khách · {h.earned} xu · lỡ {lossesOf(h)} lượt</p>
@@ -288,18 +325,33 @@ export default function Hotel({player}){
     host===me?<button className="primary" disabled={busy} onClick={()=>request('start')}>Chơi lại</button>:<p>Chờ chủ phòng mở ván mới.</p>}
   </div>}
  </div>
- {chosen&&<p className="hotel-tip"><b>{types[chosen.type][0]}</b> cần phòng {tiers[chosen.want][0]} {row(chosen.want)}. Chạm phòng đang sáng viền.</p>}
  {mode===4&&playing&&<button className={'hotel-vip'+(g.street?' primary':'')} disabled={!g.street} onClick={()=>command({op:'invite'})}>{g.street?<><span>👑 Khách VIP trên phố · cần phòng {tiers[g.street.want][0]} {row(g.street.want)}</span><progress max={12*PER} value={g.street.until-t}/></>:'Đang chờ khách VIP xuất hiện…'}</button>}
- {playing&&<div className="hotel-tools"><button aria-expanded={panel} onClick={()=>{setPanel(!panel);setUpgrade(false)}}>🏗️ Mở rộng</button>
-  <button aria-pressed={upgrade} onClick={()=>{setUpgrade(!upgrade);choose(null)}}>⬆ Nâng hạng phòng</button></div>}
+ </div>
+ <div className="hotel-col-side">
+ <div className="hotel-top hotel-top-desk">
+  <b aria-label="Tiền">🪙 {h.cash}</b><b aria-label={stars(h)+' sao'}>{'★'.repeat(stars(h))}<i>{'★'.repeat(5-stars(h))}</i></b>
+  {mode===2?<b aria-label={'Còn '+Math.max(0,HEARTS-lossesOf(h))+' lượt lỡ'}>{'❤'.repeat(Math.max(0,HEARTS-lossesOf(h)))}<i>{'❤'.repeat(Math.min(HEARTS,lossesOf(h)))}</i></b>:null}
+  <b aria-label="Thời gian" className={g.limit&&g.limit-t<PER*20?'late':''}>⏱ {time(g.limit?g.limit-t:t)}</b>
+  {solo&&playing&&<button className="hotel-mini" aria-label="Tạm dừng" title="Tạm dừng (P)" onClick={()=>setPaused(p=>!p)}>{paused?'▶':'Ⅱ'}</button>}
+  {solo&&playing&&<button className="hotel-mini" aria-label="Chơi lại" title="Chơi lại (R)" onClick={restartSolo}>⟳</button>}
+  <SoundButton sound={sound}/>
+ </div>
+ {aim&&<div className="hotel-goal"><span>{mode===0?'Màn '+(g.stage+1)+' · ':''}{Math.min(aim[0],aim[1])}/{aim[1]} {aim[2]}</span><progress max={aim[1]} value={aim[0]}/></div>}
+ {g.hotels.length>1&&<div className="hotel-race">{g.hotels.map((x,i)=><span key={i} className={i===own?'own':''}><small>{teams[i]}</small>{mode===4?'👑 '+x.vip+'/'+VIPS:'🪙 '+x.earned}</span>)}</div>}
+ <div className={'hotel-news'+(ev>=0?' on':'')} role="status">{toast||(ev>=0?events[ev][1]+' '+events[ev][0]+': '+events[ev][2]:hint(g,h,queued)||modes[mode][2])}</div>
+ {chosen&&<p className="hotel-tip"><b>{types[chosen.type][0]}</b> cần phòng {tiers[chosen.want][0]} {row(chosen.want)}. Chạm phòng đang sáng viền.</p>}
+ {playing&&<div className="hotel-tools"><button className="hotel-expand-btn" aria-expanded={panel} onClick={()=>{setPanel(!panel);setUpgrade(false)}}>🏗️ Mở rộng</button>
+  <button aria-pressed={upgrade} onClick={()=>{setUpgrade(!upgrade);choose(null)}}>⬆ Nâng hạng phòng <kbd>U</kbd></button></div>}
  {upgrade&&<p className="hotel-tip">Chạm một phòng trống để nâng lên hạng cao hơn.</p>}
- {panel&&playing&&<div className="hotel-shop">
+ {playing&&<div className={'hotel-shop'+(panel?' open':'')}>
   {staff.map(([name,icon,note],i)=><Buy key={name} {...{name,icon,note}} lv={h.staff[i]} cost={hirePrice(h,i)} cash={h.cash} buy={()=>command({op:'hire',item:i})}/>)}
   {extras.map(([name,icon,note],i)=><Buy key={name} {...{name,icon,note}} lv={h.extras[i]} cost={extraPrice(h,i)} cash={h.cash} buy={()=>command({op:'extra',item:i})}/>)}
  </div>}
  {error&&<p role="alert">{error}</p>}
  {!solo&&<p className="hotel-tip">{names.map((x,i)=>(mode===3?(i%2?'🔴 ':'🔵 '):'')+x+(i===me?' (bạn)':'')).join(' · ')}</p>}
+ <small className="hotel-keys-hint">Phím 1–6 chọn khách · U nâng phòng{solo?' · P tạm dừng · R chơi lại':''}</small>
  {leaveButton}
+ </div>
  </main>
 }
 function Buy({name,icon,note,lv,cost,cash,buy}){

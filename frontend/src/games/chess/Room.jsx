@@ -19,8 +19,8 @@ export const inviteCode = () => (location.pathname+location.search).match(/^\/co
 
 // Chỉ đi thêm các nước mới để quân cờ trượt từ thế cũ, dựng lại từ đầu khi ván đã khác.
 const same = (m, [from, to, promo]) => m.from === from && m.to === to && m.promo === promo
-function follow(game, moves) {
-  if (!game || game.moves.length > moves.length || !game.moves.every((m, i) => same(m, moves[i]))) game = createGame()
+function follow(game, moves, back) {
+  if (!game || game.back !== back || game.moves.length > moves.length || !game.moves.every((m, i) => same(m, moves[i]))) game = { ...createGame(undefined, back), back }
   for (const [from, to, promo] of moves.slice(game.moves.length)) game = play(game, { from, to, promo })
   return game
 }
@@ -36,7 +36,7 @@ function Clock({ left, since, running }) {
   return <time className={'chess-clock' + (seconds < 30 ? ' low' : '')}>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</time>
 }
 
-export default function Room({ player, sound, view, setView, look, looks, onFinish, children }) {
+export default function Room({ player, fischer, sound, view, setView, look, looks, onFinish, children }) {
   const key = seatKey(player)
   const [seat, setSeat] = useState(() => readSeat(player))
   const [room, setRoom] = useState(null)
@@ -144,7 +144,7 @@ export default function Room({ player, sound, view, setView, look, looks, onFini
   const early = pending && room && pending.round === room.round && pending.ply === room.moves.length
   const game = useMemo(() => {
     if (!room) return null
-    return shown.current = follow(shown.current, early ? [...room.moves, pending.move] : room.moves)
+    return shown.current = follow(shown.current, early ? [...room.moves, pending.move] : room.moves, room.back || undefined)
   }, [room?.round, room?.moves.length, early])
   const over = room?.over
 
@@ -160,7 +160,7 @@ export default function Room({ player, sound, view, setView, look, looks, onFini
 
   if (!room) return <main className="chess-page">
     <section className="chess-setup">
-      <h1>Cờ vua</h1>
+      <h1>{fischer ? 'Cờ vua 960' : 'Cờ vua'}</h1>
       {seat ? <>
         <p role="status">{offline ? 'Chưa kết nối được máy chủ. Đang thử lại…' : 'Đang vào lại phòng ' + seat.code + '…'}</p>
         <button type="button" onClick={forget}>Bỏ phòng này</button>
@@ -171,9 +171,9 @@ export default function Room({ player, sound, view, setView, look, looks, onFini
           {Object.entries(MINUTES).map(([value, bonus]) => <button type="button" key={value} aria-pressed={minutes === Number(value)}
             onClick={() => setMinutes(Number(value))}>{value} phút<small>+{bonus} giây mỗi nước</small></button>)}
         </div>
-        <button type="button" className="chess-start" disabled={busy} onClick={() => act('quick', { minutes })}>Chơi nhanh</button>
+        <button type="button" className="chess-start" disabled={busy} onClick={() => act('quick', { minutes, fischer })}>Chơi nhanh</button>
         <p>Ghép ngay với người đang chờ. Chưa có ai thì bạn vào hàng chờ. Có thể gặp người chọn thời gian khác.</p>
-        <button type="button" className="chess-wide" disabled={busy} onClick={() => act('create', { minutes })}>Tạo phòng riêng</button>
+        <button type="button" className="chess-wide" disabled={busy} onClick={() => act('create', { minutes, fischer })}>Tạo phòng riêng</button>
         <form className="chess-join" onSubmit={e => { e.preventDefault(); act('join', { code }) }}>
           <label htmlFor="chess-code">Đã có mã phòng?</label>
           <div>
@@ -190,7 +190,7 @@ export default function Room({ player, sound, view, setView, look, looks, onFini
 
   if (!room.names[0] || !room.names[1]) return <main className="chess-page">
     <section className="chess-setup">
-      <h1>{room.open ? 'Chơi nhanh' : 'Phòng cờ vua'}</h1>
+      <h1>{room.open ? 'Chơi nhanh' : room.back ? 'Phòng Cờ 960' : 'Phòng cờ vua'}</h1>
       <p role="status">{offline ? 'Mất kết nối. Đang thử lại…' : room.open ? 'Đang tìm đối thủ… Giữ trang này mở để được ghép.' : 'Đang chờ đối thủ vào phòng…'}</p>
       {room.open && <p>Bạn cũng có thể mời thẳng một người bằng mã này:</p>}
       <Invite code={room.code} path="co-vua"/>
@@ -207,7 +207,7 @@ export default function Room({ player, sound, view, setView, look, looks, onFini
   const status = over ? (over.reason === 'cancel' ? 'Ván đã hủy' : !over.winner ? 'Hòa cờ' : over.winner === color ? 'Bạn thắng' : 'Bạn thua')
     : turn === color ? 'Đến lượt bạn' : 'Đối thủ đang nghĩ…'
   const scored = over && over.reason !== 'cancel' &&
-    (room.ranked ? 'Đã tính Elo.' : 'Ván giao hữu, không tính điểm vì hai bên dùng chung hồ sơ.')
+    (room.ranked ? 'Đã tính Elo.' : room.back ? 'Ván Cờ 960 không tính Elo.' : 'Ván giao hữu, không tính điểm vì hai bên dùng chung hồ sơ.')
   const detail = offline ? 'Mất kết nối. Đang thử lại…'
     : over ? [REASONS[over.reason] + '.', scored, room.left && over.reason !== 'left' && 'Đối thủ đã rời phòng.'].filter(Boolean).join(' ')
     : offer === color ? 'Đã gửi lời xin hòa.' : ''

@@ -104,6 +104,11 @@ function Accuse({s,send}){
 }
 function RolesModal({cards,phase,onClose}){
  const [picked,pick]=useState(null)
+ useEffect(()=>{
+  const onKey=e=>{if(e.key==='Escape')onClose()}
+  window.addEventListener('keydown',onKey)
+  return ()=>window.removeEventListener('keydown',onKey)
+ },[onClose])
  const kinds=[...new Set(cards)]
  return <div className="wolfModalBackdrop" onClick={onClose}>
   <div className="wolfModal" role="dialog" aria-modal="true" aria-label="Các vai trò trong ván" onClick={e=>e.stopPropagation()}>

@@ -14,7 +14,7 @@ import match from '../memory/audio/match.mp3'
 import miss from '../memory/audio/miss.mp3'
 import flip from '../memory/audio/flip.mp3'
 import win from '../memory/audio/win.mp3'
-import {weapons,skills,types,traits,create,input,choose,advance,finalWave,maps,levels,place,wading,won} from './rules.mjs'
+import {weapons,skills,types,traits,create,input,choose,dash,advance,finalWave,maps,levels,place,wading,won} from './rules.mjs'
 import {draw,suits} from './scene'
 import './zombie.css'
 
@@ -141,9 +141,19 @@ export default function Zombie({player}){
   const clear=()=>{keys.clear();control.current={x:0,y:0};stick.current=null}
   const pause=()=>{clear();if(!online&&state.current?.phase==='play')set('pause')}
   const hide=()=>{if(document.hidden)pause()}
+  const onModal=e=>{if(e.detail?.open)pause()}
   const change=e=>{
-   if(e.altKey||e.ctrlKey||document.querySelector('dialog[open]'))return
-   if(e.code==='Escape')pause()
+   if(e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return
+   const game=state.current
+   if(e.type==='keydown'&&!e.repeat){
+    if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();pause();return}
+    if(e.code==='KeyR'&&!online){e.preventDefault();start();return}
+    if(e.code==='Space'&&!online&&game?.phase==='play'){e.preventDefault();if(dash(game,seat))audio.current.play('flip');return}
+    if(game?.phase==='upgrade'&&['Digit1','Digit2','Digit3'].includes(e.code)){
+     const idx=Number(e.code.slice(5))-1
+     if(game.players[seat]?.choices?.[idx]!==undefined){e.preventDefault();upgrade(idx);return}
+    }
+   }
    if(!arrows[e.code])return
    e.preventDefault()
    if(e.type==='keydown')keys.add(e.code)
@@ -151,11 +161,11 @@ export default function Zombie({player}){
    const u=control.current;u.x=u.y=0
    for(const k of keys){u.x+=arrows[k][0];u.y+=arrows[k][1]}
   }
-  window.addEventListener('blur',pause);document.addEventListener('visibilitychange',hide)
+  window.addEventListener('blur',pause);document.addEventListener('visibilitychange',hide);window.addEventListener('choivui:modal',onModal)
   window.addEventListener('keydown',change);window.addEventListener('keyup',change)
   frame=requestAnimationFrame(loop)
   return()=>{
-   clear();cancelAnimationFrame(frame);window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',hide)
+   clear();cancelAnimationFrame(frame);window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',hide);window.removeEventListener('choivui:modal',onModal)
    window.removeEventListener('keydown',change);window.removeEventListener('keyup',change)
   }
  },[page,online,seat])
@@ -210,12 +220,12 @@ export default function Zombie({player}){
     {boss&&<div className="zBoss">BOSS <progress value={boss.hp} max={boss.max}/></div>}
     {p.hp<=0&&<b className="zDown">Chờ đồng đội hồi sinh…</b>}
     {g.phase==='upgrade'&&<div className="zUpgrade">
-      <b>Cấp {g.level} · Chọn một kỹ năng {online&&Math.ceil(g.wait)+'s'}</b>
-      {p.choices?.length&&!pending.current?p.choices.map((id,i)=><button key={id} onClick={()=>upgrade(i)}>{skills[id][0]}<small>{skills[id][1]}</small></button>):<span>Chờ đồng đội chọn…</span>}
+      <b>Cấp {g.level} · Chọn một kỹ năng (phím 1–3) {online&&Math.ceil(g.wait)+'s'}</b>
+      {p.choices?.length&&!pending.current?p.choices.map((id,i)=><button key={id} onClick={()=>upgrade(i)}>[{i+1}] {skills[id][0]} · Lv.{p.stats[id]}→{p.stats[id]+1}<small>{skills[id][1]}</small></button>):<span>Chờ đồng đội chọn…</span>}
     </div>}
    </div>
-   <div className="zProgress"><b>{p.stats[9]?'★ ':''}{weapons[p.gun][0]}</b><progress value={g.xp} max={g.need}/><small>XP {g.xp}/{g.need}</small></div>
-   <small>{online?g.players.map((v,i)=>!v.left&&<span key={i}><i className="zSuit" style={{background:suits[i]}}/>{v.name} ♥{Math.ceil(v.hp)}　</span>):'Kéo để chạy hoặc dùng WASD / phím mũi tên'}</small>
+   <div className="zProgress"><b>{p.stats[9]?'★ ':''}{weapons[p.gun][0]}</b><progress value={g.xp} max={g.need}/><small>XP {g.xp}/{g.need}</small>{!online&&<button type="button" disabled={(p.dashCd||0)>0} onClick={()=>{if(dash(g,seat))audio.current.play('flip')}}>{(p.dashCd||0)>0?`⚡ ${Math.ceil(p.dashCd)}s`:'⚡ Lướt'}</button>}</div>
+   <small>{online?g.players.map((v,i)=>!v.left&&<span key={i}><i className="zSuit" style={{background:suits[i]}}/>{v.name} ♥{Math.ceil(v.hp)}　</span>):'WASD / mũi tên chạy · Space lướt né · 1–3 chọn kỹ năng · P/Esc dừng · R chơi lại'}</small>
   </>}
   {page==='pause'&&<><h2>Tạm dừng</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><button className="mode-switch" onClick={async()=>{if(await askUser('Bỏ ván đang chơi?'))menu()}}>⚙ Đổi chế độ</button></>}
   {page==='end'&&<>

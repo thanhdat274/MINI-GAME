@@ -19,7 +19,7 @@ module.exports=db=>{
   const fail=(error,status=400)=>send({error},status)
   if(op==='create'){
    db.prepare('DELETE FROM ocean_rooms WHERE touched<?').run(now-ttl)
-   const r={users:[user],ids:[me.id],public:d.public===true,map:[0,1,2,3].includes(d.map)?d.map:0,game:null}
+   const r={users:[user],ids:[me.id],public:d.public===true,map:[0,1,2,3,4].includes(d.map)?d.map:0,game:null}
    do{code=String(randomInt(100000,1000000))}while(!insert.run(code,JSON.stringify(r),now).changes)
    return reply(r,0)
   }

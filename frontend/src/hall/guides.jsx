@@ -292,7 +292,8 @@ export const guides = [
       'Nhấn giữ và kéo ngược từ bi cái để chỉnh hướng cùng lực bắn (hoặc dùng phím mũi tên + Cách), rồi thả tay.',
       'Đẩy được bi mục tiêu văng ra khỏi vòng phấn là ăn bi và được bắn tiếp ngay.',
       'Bắn trượt hoặc để bi cái dừng lại trong vòng (khi bật luật Chết vòng) sẽ đổi lượt cho đối thủ.',
-      'Trong chế độ đối kháng, ai ăn quá nửa số bi trước (5/9 hoặc 6/11) hoặc nhiều bi hơn khi dọn sạch vòng sẽ thắng.'
+      'Trong chế độ đối kháng, ai ăn quá nửa số bi trước (5/9, 6/11 hoặc 7/13) hoặc nhiều bi hơn khi dọn sạch vòng sẽ thắng.',
+      'Bộ bi Ringer xếp 13 viên hình chữ thập như giải quốc tế. Ăn bi thì bắn tiếp từ chỗ bi cái dừng, trượt thì nhặt bi cái lên và nhường lượt. Không phạt chết vòng.'
     ],
     figure: <MarblesRing/>,
     caption: 'Kéo ngược từ bi cái xanh để đẩy các viên bi màu văng khỏi vòng phấn trắng.',
@@ -378,7 +379,9 @@ export const guides = [
       { title: 'Luật riêng của từng bản đồ', items: [
         ['🍭 Vườn kẹo', 'bước vào cổng dịch chuyển là sang cổng bên kia.'],
         ['❄️ Băng tuyết', 'mặt băng trơn nên đi quá đà, bù lại ai cũng đẩy được bom.'],
-        ['🌋 Núi lửa', 'dung nham lan dần. Ô sắp bị phủ được báo trước vài giây.']
+        ['🌋 Núi lửa', 'dung nham lan dần. Ô sắp bị phủ được báo trước vài giây.'],
+        ['🌊 Tàu ngầm', 'cứ 5 giây một đợt nước đẩy mọi quả bom trôi tới vật cản. Mũi tên cạnh điểm số chỉ hướng đợt kế tiếp.'],
+        ['👻 Nhà ma', 'thùng ma hiện ra ở ô trống, ô sáng tím là sắp có thùng. Thùng không đè lên người, bom hay vật phẩm.']
       ] },
       { title: 'Vật phẩm', items: [
         ['🔥 💣 👟', 'lửa dài hơn, đặt được nhiều bom hơn, chạy nhanh hơn.'],
@@ -477,8 +480,9 @@ export const guides = [
       <text x="12" y="17" fontSize="15" textAnchor="middle" fill={ink}>{c}</text>
     </>}/>,
     caption: 'Vuốt trái để gộp bốn ô 2 thành hai ô 4. Bạn nhận 8 điểm và 1 sao trước khi ô mới xuất hiện.',
-    extras: [{ title: 'Bốn chế độ', items: [
-      ['Cổ điển', 'bàn 4×5, đích 2048.'],
+    extras: [{ title: 'Các chế độ', items: [
+      ['Cổ điển 4×4', 'bàn chuẩn của trò 2048, đích 2048.'],
+      ['4×5 Mở rộng', 'thêm một hàng nên dễ thở hơn, đích 2048.'],
       ['Bàn 5×5', 'rộng hơn, đích 4096.'],
       ['3 phút', 'ghi càng nhiều điểm càng tốt, có ô 512 là thắng.'],
       ['Đếm lượt', 'tạo ô 128 trong 95 lượt, 256 trong 190 lượt hoặc 512 trong 370 lượt.']
@@ -492,6 +496,7 @@ export const guides = [
     goal:'Mua đất, xây nhà và thu tiền thuê dọc Việt Nam. Người cuối cùng chưa phá sản là người thắng.',
     steps:[
       'Chọn Đấu máy, Cùng máy hoặc Online rồi chọn số người. Bàn 2–4 người có 40 ô. Từ 5 đến 10 người, bàn lần lượt có 52, 56, 60, 64, 72 và 80 ô. Phòng thiếu người thì chủ phòng thêm máy.',
+      'Chọn luật Chơi nhanh hoặc Cổ điển. Luật Cổ điển: phải đủ nhóm màu mới được xây, tiền thuê không tăng theo vòng và không bán đất cho ngân hàng, chỉ thế chấp. Các mục dưới đây về tăng tiền thuê, xây khi về lại đất mình và bán đất là của luật Chơi nhanh.',
       'Vốn đầu từ 2.500 đến 3.200 xu tùy cỡ bàn. Gieo hai xúc xắc rồi đi theo chiều kim đồng hồ. Đi tiến qua hoặc đến Xuất phát nhận 800 xu, kể cả khi đi bằng thẻ. Gieo đôi được đi tiếp, ba lần đôi liên tiếp thì vào tù. Bàn kinh điển 2 người tăng tiền thuê đất lên gấp đôi từ vòng 11 và gấp ba từ vòng 21.',
       'Bàn 3–10 người tăng tiền thuê đất từ vòng 17 theo lịch hiển thị khi chọn bàn. Với xúc xắc tốc độ, tiền thuê đất giảm một nửa trong 14 vòng đầu, bàn 8 và 9 người về cuối tăng tiếp tới ×8. Bàn 7 và 10 người luôn tăng tiếp đến vòng 44, tới ×9 và ×10. Khi tắt xúc xắc tốc độ, bàn 3–6 và 8–9 người tăng lên ×10 từ vòng 61, bàn 3–10 người lên ×18 từ vòng 81. Ga và tiện ích giữ giá cũ.',
       'Dừng ở đất, ga hoặc tiện ích còn trống thì được mua theo giá ghi trên ô. Không mua thì ngân hàng đấu giá cho mọi người, mỗi lần trả thêm ít nhất 10 xu. Nếu chọn Đấu giá kín thì mỗi người chỉ trả một lần, cao nhất được mua.',
@@ -530,8 +535,11 @@ export const guides = [
       {y===0 && x<3 && <path d={['M12 24V12H24','M0 12H24','M0 12H12V24'][x]} fill="none" stroke="#e63e64" strokeWidth="3"/>}
     </>}/>,
     caption: 'B chặn ở giữa, nhưng hai hình A vẫn nối được bằng đường vòng rẽ hai lần.',
-    extras: [{ title: 'Qua màn', items: [
-      ['20 màn', 'qua màn trước mới mở màn sau, màn sau khó hơn.'],
+    extras: [{ title: 'Kiểu bàn', items: [
+      ['Tự do', 'chọn chữ nhật, kim cương, vòng khuyên, chữ thập hoặc cái nơ. Ô trống trong bàn cũng là đường nối.'],
+      ['Kỷ lục', 'tính riêng cho từng kiểu bàn và độ khó.']
+    ] }, { title: 'Qua màn', items: [
+      ['25 màn', 'qua màn trước mới mở màn sau, màn sau khó hơn.'],
       ['Dồn hình', 'sau mỗi cặp, các hình còn lại dồn về một phía hoặc tách ra hai bên.'],
       ['🔒 Hình khóa', 'nối một cặp nằm sát bên để mở khóa.'],
       ['🧊 Hình băng', 'nối lần đầu chỉ làm tan băng, nối thêm lần nữa mới xóa được.']
@@ -607,6 +615,7 @@ export const guides = [
     </>}/>,
     caption: 'Cả tám ô đều tiếp giáp với quả mìn ở giữa.',
     extras: [{ title: 'Loại bàn và trợ giúp', items: [
+      ['Tùy chỉnh', 'từ 6×6 tới 30×24. Bàn không cần đoán chứa tối đa 22% mìn, bàn cổ điển 40%. Không lưu kỷ lục.'],
       ['Không cần đoán', 'bàn luôn suy luận ra được từ đầu tới cuối.'],
       ['Cổ điển', 'mìn rải ngẫu nhiên nên có lúc phải đoán.'],
       ['Mở nhanh', 'đủ cờ quanh một số thì bấm số đó để mở hết các ô còn lại. Cắm cờ sai là trúng mìn.'],
@@ -665,6 +674,11 @@ export const guides = [
         ['50 nước', 'mỗi bên đi 50 nước liền mà không ai ăn quân hay đi tốt.'],
         ['Xin hòa', 'trong phòng online, sau khi mỗi bên đã đi ít nhất một nước. Đối thủ đi tiếp nghĩa là từ chối.'],
         ['Hết giờ', 'trong phòng online, hết giờ là thua, nhưng nếu đối thủ chỉ còn vua thì hòa.']
+      ] },
+      { title: 'Cờ 960', items: [
+        ['Xếp quân', 'hàng quân sau tốt được xếp ngẫu nhiên, hai bên giống nhau. Vua luôn đứng giữa hai xe, hai tượng khác màu ô.'],
+        ['Nhập thành', 'bấm vua rồi bấm vào xe của mình. Vua và xe dừng ở đúng ô như cờ vua thường.'],
+        ['Tính điểm', 'ván Cờ 960 không tính sao và không tính Elo.']
       ] }
     ],
     tips: ['Đưa mã và tượng ra sớm, chiếm bốn ô giữa bàn.', 'Trước khi đi, xem nước vừa rồi của đối thủ đang đe dọa quân nào.'],
@@ -675,7 +689,7 @@ export const guides = [
     id: 'co-tuong', name: 'Cờ tướng', cover: 'xiangqi', people: '1–2 người',
     goal: 'Chiếu bí tướng đối thủ, hoặc làm đối thủ không còn nước nào để đi.',
     steps: [
-      'Quân đứng trên giao điểm. Bên Đỏ đi trước, sau đó hai bên thay phiên, mỗi lượt một nước. Đi vào chỗ có quân đối thủ là ăn quân đó.',
+      'Quân đứng trên giao điểm. Bên Đỏ đi trước (ván chấp quân thì bên được chấp đi trước), sau đó hai bên thay phiên, mỗi lượt một nước. Đi vào chỗ có quân đối thủ là ăn quân đó.',
       'Tướng đi một bước thẳng, sĩ đi một bước chéo, cả hai chỉ ở trong cung. Hai tướng không được đối mặt trên cùng một cột trống.',
       'Tượng đi chéo đúng hai bước, không qua sông, bị cản khi có quân nằm giữa đường.',
       'Xe đi thẳng bao xa cũng được. Pháo đi như xe, nhưng muốn ăn thì phải nhảy qua đúng một quân.',
@@ -685,6 +699,12 @@ export const guides = [
     figure: <Points label="Mã ở giữa đi được sáu chỗ, hai chỗ phía trên bị cản vì có tốt đứng sát trên đầu mã"/>,
     caption: 'Tốt đen đứng sát trên đầu nên mã không nhảy lên hai chỗ có dấu ×.',
     extras: [
+      { title: 'Cờ úp', items: [
+        ['Bày quân', 'chỉ tướng ngửa mặt, 15 quân còn lại bị xáo và úp xuống các ô xuất phát.'],
+        ['Nước đầu', 'quân úp đi theo quân vốn đứng ở ô đó, đi xong thì lật ra và từ đó đi theo mặt thật.'],
+        ['Sĩ, tượng đã lật', 'được ra khỏi cung và qua sông.'],
+        ['Ăn quân úp', 'chỉ người ăn biết đó là quân gì.']
+      ] },
       { title: 'Khi nào thua', items: [
         ['Chiếu bí', 'tướng đang bị chiếu và không còn cách nào thoát.'],
         ['Hết nước đi', 'tới lượt mà không còn nước hợp lệ nào cũng là thua, khác với cờ vua.'],
@@ -718,7 +738,7 @@ export const guides = [
     id: 'co-caro', name: 'Cờ caro', cover: 'caro', people: '1–2 người',
     goal: 'Xếp được 5 quân liền nhau trước đối thủ, theo hàng ngang, dọc hoặc chéo.',
     steps: [
-      'Bàn có 15 × 15 ô. X đi trước.',
+      'Bàn chuẩn có 15 × 15 ô, chơi máy hoặc cùng máy có thêm bàn 12 × 12 và 19 × 19. X đi trước.',
       'Hai bên thay phiên đặt một quân vào ô trống. Quân đã đặt không di chuyển nữa.',
       'Có từ 5 quân liền nhau là thắng, kể cả khi bị chặn hai đầu, trừ khi bật luật Chặn hai đầu.',
       'Kín bàn mà chưa ai thắng thì hòa.'
@@ -727,6 +747,8 @@ export const guides = [
     caption: 'X thắng dù một đầu đã bị chặn.',
     extras: [{ title: 'Luật và trợ giúp', items: [
       ['Chặn hai đầu', 'khi bật luật này, đúng 5 quân mà bị đối thủ chặn cả hai đầu thì chưa thắng. Mép bàn không tính là bị chặn.'],
+      ['Đúng 5 quân', 'khi bật luật này, 6 quân liền trở lên không được tính thắng.'],
+      ['Renju', 'X đi trước nên bị cấm ba kiểu nước: tạo hai ba thoáng, tạo hai bốn, hoặc nối từ 6 quân. Ô cấm có dấu gạch và không đặt được. X thắng khi đúng 5 quân, O thắng từ 5 quân trở lên.'],
       ['💡 Gợi ý', 'mỗi ván đấu máy có 3 lần.'],
       ['🔎 Xem lại ván', 'xem từng nước sau khi hết ván, có chỉ ra nước làm bên thua mất ván và nước nên đi thay.']
     ] }, { title: 'Phòng online', items: [
@@ -790,7 +812,7 @@ export const guides = [
       'Tung xúc xắc. Ra 1 hoặc 6 thì được đưa một ngựa ra ô xuất phát.',
       'Ngựa đi đúng số ô vừa tung và không nhảy qua được ngựa khác.',
       'Dừng đúng ô có ngựa đối thủ là đá nó về nhà.',
-      'Tung ra 6 hoặc đá được ngựa thì tung thêm, tối đa hai lượt thưởng liền nhau.',
+      'Tung ra 1, 6 hoặc đá được ngựa thì được tung thêm. Tung 6 lần thứ ba liên tiếp thì mất lượt. Chọn kiểu Quốc tế thì chỉ mặt 6 được thưởng.',
       'Ngựa phải dừng đúng cửa chuồng, rồi tung tiếp để lên các bậc từ 1 đến 6.'
     ],
     figure: <div className="guide-dice"><Dice n={1}/><Dice n={6}/></div>,
@@ -909,7 +931,7 @@ export const guides = [
     goal:'Khởi đầu với 10.000 xu. Định giá kho, trả giá và bán đồ để có tổng tài sản cao nhất.',
     steps:['Quan sát 6 thùng. Trả 60 xu để soi riêng một thùng mỗi ngày, trừ đấu mù.','Đến lượt, tăng ít nhất 100 xu hoặc bỏ cuộc đến hết phiên. Người cuối giữ giá mua kho.','Mở thùng, sửa đồ hỏng rồi bán hoặc giữ chờ giá tốt. Chuyển ngày sẽ tự nhận các thùng chưa mở.'],
     figure:<strong>📦　🔎　🔨　🪙</strong>,caption:'Đấu tốc độ giới hạn 8 giây một lượt. Online bình thường có 30 giây trả giá và 60 giây kiểm kho.',
-    tips:['Chợ đổi giá mỗi ngày. Khi sinh tồn, đồ có thể tự bán để trả phí thuê kho.','Chung máy nên chuyển thiết bị khi có màn che lượt. Sự nghiệp tự lưu trên trình duyệt.'],
+    tips:['Lúc chưa tới lượt vẫn mua, bán và sửa đồ được.','Chợ đổi giá mỗi ngày. Khi sinh tồn, đồ có thể tự bán để trả phí thuê kho.','Chung máy nên chuyển thiết bị khi có màn che lượt. Sự nghiệp tự lưu trên trình duyệt.'],
     score:'Tài sản bằng tiền mặt cộng giá bán đồ đang giữ. Người có tài sản cao nhất thắng. Sự nghiệp còn yêu cầu đạt 25.000 xu sau 15 ngày.',
     play:[['dau-gia-kho-hang-bi-an','Chơi ngay']]
   },
@@ -918,7 +940,7 @@ export const guides = [
     goal:'Xây điểm vui chơi, bán vé và cân đối doanh thu với mức hài lòng của khách.',
     steps:['Chọn ô đất rồi chọn công trình. Bắt đầu với ít nhất một trò chơi để đón khách.','Chỉnh giá vé, số nhân viên và xem dự báo trước khi mở cửa.','Kiểm tra báo cáo cuối ngày. Sửa công trình hỏng, nâng cấp và mở thêm đất.'],
     figure:<strong>🎡　🎟️　🎢　🍦</strong>,caption:'Một nhân viên phục vụ tốt 45 khách. Hãy chú ý thời tiết và sức chứa.',
-    tips:['Quầy hàng tăng doanh thu, vườn hoa giúp tăng mức hài lòng.','Online có 90 giây mỗi ngày. Khi hợp tác, người chưa chốt vẫn có thể chỉnh công viên chung.'],
+    tips:['Đặt quầy hàng cạnh trò chơi để bán thêm 1 xu mỗi khách, đặt vườn hoa cạnh trò chơi để hút thêm khách.','Online có 90 giây mỗi ngày. Khi hợp tác, người chưa chốt vẫn có thể chỉnh công viên chung.','Còn dưới 200 xu thì nhận được cứu trợ, mỗi ngày một lần và bị trừ 20% hài lòng.'],
     score:'Đối đầu tính tiền mặt, lượng khách, độ hài lòng và 70% giá trị công trình theo cấp. Hợp tác cùng thắng khi đạt mục tiêu.',
     play:[['quan-ly-cong-vien-giai-tri','Chơi ngay']]
   },
@@ -927,7 +949,7 @@ export const guides = [
     goal:'Đưa tất cả thành viên lên đỉnh núi. Đừng để dây căng kéo cả đội rơi xuống vực.',
     steps:['Dùng WASD và Space. Nhảy khi đứng yên để lấy đà hướng tới bậc kế tiếp, hoặc giữ hướng để tự điều chỉnh.','Giữ E khi đứng trên đá để neo và thu dây cứu người đang treo bên dưới.','Chung máy, người thứ hai dùng phím mũi tên, Enter để nhảy và Shift phải để neo.'],
     figure:<strong>🧗　⛓　🚩　🏔️</strong>,caption:'Mỗi bốn bậc có một trạm nghỉ. Trạm được kích hoạt khi cả đội đã vượt qua.',
-    tips:['Đợi bạn bắt kịp trước khi nhảy tiếp. Giữ neo khi có cảnh báo đá rơi.','Trên đỉnh băng, để ý gió và đà trượt.'],
+    tips:['Đợi bạn bắt kịp trước khi nhảy tiếp. Giữ neo khi có cảnh báo đá rơi.','Trên đỉnh băng, để ý gió và đà trượt.','Hang Pha Lê không có gió, nhưng bệ xanh ngọc co lại rồi nở ra. Hãy nhảy lúc bệ đang rộng.'],
     score:'Đua hai đội chia ghế xen kẽ, đội về đủ trước thắng. Thử thách một mạng kết thúc ngay khi có người rơi sâu. Kỷ lục thời gian lưu trên máy.',
     play:[['leo-nui-noi-day','Chơi ngay']]
   },
@@ -935,7 +957,7 @@ export const guides = [
     id:'hai-tac-san-kho-bau', name:'Hải tặc săn kho báu 3D', cover:'pirates', people:'1–20 người',
     goal:'Lái tàu trên quần đảo, săn rương, đấu hạm hoặc hợp sức hạ quái vật.',
     steps:['Dùng WASD, phím mũi tên hoặc cần cảm ứng. Bản đồ hướng Bắc lên trên.','Giữ Space bắn pháo tự ngắm trong 48 đơn vị. E bắn đạn nổ, Q thả mìn.','Rương vàng hồi 20 máu. Tránh lốc xoáy, bão đẩy tàu và sương mù hạn chế tầm nhìn.'],
-    figure:<strong>⛵　🧭　💰　🐙</strong>,caption:'Cảng A, B và C giao dịch với giá khác nhau trong Thế giới tự do.',
+    figure:<strong>⛵　🧭　💰　🐙</strong>,caption:'Trong Thế giới tự do, giá ở cảng A, B và C lên xuống liên tục: mua lúc rẻ, bán lúc đắt.',
     tips:['Trong Sinh tồn, ở trong vòng an toàn. Đấu đội xếp hai phe xen kẽ và bù chỗ trống bằng máy.','Phiêu lưu yêu cầu ba rương, một mạng và trở về cảng A.'],
     score:'Đấu máy cần 3 mạng, đấu đội cần 10 mạng, săn kho báu cần 6 rương. Nâng cấp lưu trên trình duyệt và chỉ áp dụng khi chơi riêng.',
     play:[['hai-tac-san-kho-bau','Chơi ngay']]
@@ -952,9 +974,9 @@ export const guides = [
   {
     id:'cau-long-sieu-cap', name:'Cầu lông siêu cấp', cover:'badminton', people:'1–4 người',
     goal:'Đưa cầu chạm sân đối phương. Chọn phông cao, bỏ nhỏ hoặc đập cầu khi cầu sang sân mình.',
-    steps:['Chọn đánh đơn hoặc đôi. Trong trận đôi người đứng trước đỡ cầu gần lưới, người phía sau đỡ cầu dài.','Nhân vật tự chạy. Khi thanh thời gian vào vùng xanh, bấm phím hoặc chạm nút đánh.','Ba lần trả cầu nạp đầy năng lượng để tung Sấm sét.'],
+    steps:['Chọn đánh đơn hoặc đôi. Trong trận đôi người đứng trước đỡ cầu gần lưới, người phía sau đỡ cầu dài.','Điểm của bên giao là số chẵn thì giao từ ô phải, số lẻ thì từ ô trái, cầu luôn bay chéo sân. Thắng pha cầu thì được giao tiếp. Đánh đôi, bên đang giao ghi điểm thì hai người đổi ô cho nhau.','Nhân vật tự chạy. Khi thanh thời gian vào vùng xanh, bấm phím hoặc chạm nút đánh.','Ba lần trả cầu nạp đầy năng lượng để tung Sấm sét.'],
     figure:<strong>🏸　⚡　🏆</strong>,caption:'Người 1 dùng A S D F, người 2 dùng J K L và dấu chấm phẩy.',
-    tips:['Đập cầu trước vùng đỏ. Khi quá muộn hãy phông cao cứu cầu.','Ở phòng online, ghế 1 và 3 cùng đội, ghế 2 và 4 cùng đội.'],
+    tips:['Đập cầu trước vùng đỏ. Khi quá muộn hãy phông cao cứu cầu.','Chọn 3 ván thì thắng 2 ván trước là thắng trận. Điểm về 0 sau mỗi ván, bên vừa thắng giao trước.','Ở phòng online, ghế 1 và 3 cùng đội, ghế 2 và 4 cùng đội.'],
     score:'Chạm mốc 5, 11 hoặc 21 điểm và dẫn hai điểm để thắng. Nếu giằng co, ai đạt mốc cộng 9 trước sẽ thắng.',
     play:[['cau-long-sieu-cap','Chơi ngay']]
   },
@@ -991,7 +1013,7 @@ export const guides = [
     goal:'Cảnh sát bắt cả đội cướp hoặc giữ thành phố 120 giây. Cướp gom đủ túi tiền và đưa một người qua cổng thoát.',
     steps:['Chọn đội và thành phố khi đấu máy. Online chia đội xen kẽ theo thứ tự vào phòng, chủ phòng chọn đội đầu tiên.','Di chuyển bằng WASD, phím mũi tên hoặc cần điều khiển cảm ứng. Nhấn Shift hoặc Tăng tốc để bứt phá.','Cảnh sát áp sát để bắt. Cướp chạm túi vàng để thu tiền chung. Khi đủ túi, chạy tới một trong hai cổng xanh ở phía bắc.','Chạm đồng đội đang bị bắt để cứu. Sau 15 giây, người bị bắt tự do nếu đội còn người chạy.'],
     figure:<strong>🚓　🏃　💰　🏁</strong>,caption:'Vòng trắng trên bản đồ nhỏ đánh dấu bạn. Xanh dương là cảnh sát, đỏ là cướp.',
-    tips:['Lách qua công viên để cắt đường đối thủ.','Tăng tốc hồi sau 7,5 giây. Có thể cứu đồng đội rồi cùng chạy qua cổng.'],
+    tips:['Lách qua công viên để cắt đường đối thủ.','Cảng đêm có bãi container che tầm nhìn, Trung tâm mua sắm có nhiều sân trống để chạy tắt.','Tăng tốc hồi sau 7,5 giây. Có thể cứu đồng đội rồi cùng chạy qua cổng.'],
     score:'Mỗi lần bắt, cứu hoặc nhặt túi được một điểm cá nhân. Thắng thua tính theo đội. Phòng từ hai người thật ghi kết quả online.',
     play:[['canh-sat-bat-cuop','Chơi ngay']]
   },
@@ -1016,7 +1038,7 @@ export const guides = [
   {
     id:'vuot-chuong-ngai-vat-3d', name:'Vượt chướng ngại vật 3D', cover:'dash', people:'1–30 người',
     goal:'Vượt ba đường đua trên mây và cán đích đầu tiên ở chung kết.',
-    steps:['Chọn đấu máy hoặc chơi online. Phòng dưới 6 người được bổ sung máy.','Nhân vật tự chạy. Nhấn A/D hoặc ←/→ để đổi làn, Space hoặc ↑ để nhảy. Điện thoại dùng các nút trên màn hình.','Nhảy qua búa xoay, tránh bóng lớn, giữ giữa cầu rung và tránh ô hồng sắp biến mất. Nếu ngã, bạn trở lại cờ gần nhất.','Hai vòng đầu giữ khoảng 55% người chạy nhanh nhất. Hết 48 giây, các suất còn lại xét theo quãng đường.'],
+    steps:['Chọn đấu máy hoặc chơi online. Phòng dưới 6 người được bổ sung máy.','Nhân vật tự chạy. Nhấn A/D hoặc ←/→ để đổi làn, Space hoặc ↑ để nhảy. Đang trên không, nhấn Shift hoặc ↓ để lao tới một lần. Điện thoại dùng các nút trên màn hình.','Nhảy qua búa xoay, tránh bóng lớn, giữ giữa cầu rung và tránh ô hồng sắp biến mất. Nếu ngã, bạn trở lại cờ gần nhất.','Hai vòng đầu giữ khoảng 55% người chạy nhanh nhất. Hết 48 giây, các suất còn lại xét theo quãng đường.'],
     figure:<strong>🏁　→　⚒️　→　🏆</strong>,caption:'Dấu vàng trên đầu chỉ nhân vật camera đang theo dõi.',
     tips:['Nhảy cách búa khoảng 4 mét.','Có thể xem tiếp khi bị loại.'],
     score:'Qua mỗi vòng nhận 1 sao, vô địch nhận thêm 3 sao. Sao mở khóa trang phục trên trình duyệt này. Online bỏ giữa trận tính thua, người ở lại cuối cùng được tính thắng.',
@@ -1036,7 +1058,7 @@ export const guides = [
     goal:'Đẩy đối thủ xuống biển và là chú chim cuối cùng đứng trên băng.',
     steps:['Chọn đấu máy hoặc mời bạn bè vào phòng bằng mã 6 số.','Chạm hoặc kéo từ chim có vòng vàng về phía muốn lao. Kéo xa để tăng lực, hoặc chỉnh bằng hai thanh trượt.','Nhấn Chốt hướng. Khi mọi người đã chọn xong, tất cả cùng lao. Online có 20 giây để chọn, hết giờ sẽ đứng yên.','Sau mỗi vòng, phần băng ngoài đường nét đứt sẽ tan.'],
     figure:<strong>🐧　➜　🐧　🌊</strong>,caption:'Va chạm truyền lực cho đối thủ.',
-    tips:['Nhắm vào giữa người đối thủ để đẩy mạnh hơn.','Khi ở sát mép, hãy ưu tiên trở về tâm.'],
+    tips:['Có ba sân, online thì chủ phòng chọn khi mở phòng: Băng tròn, Lỗ băng có hố nước ở giữa và Cột băng có bốn cột nảy mạnh.','Nhắm vào giữa người đối thủ để đẩy mạnh hơn.','Khi ở sát mép, hãy ưu tiên trở về tâm.'],
     score:'Người trụ lại cuối cùng thắng. Nếu tất cả cùng rơi thì hòa. Phòng có từ hai người thật được ghi kết quả online. Bỏ giữa trận tính thua, người ở lại cuối cùng được tính thắng.',
     play:[['chim-canh-cut-day-nhau','Chơi ngay']]
   },
@@ -1059,11 +1081,11 @@ export const guides = [
     play:[['cau-ca-thu-gian','Chơi ngay']]
   },
   {
-    id:'thu-thanh', name:'Thủ thành', cover:'tower', people:'1–2 người',
+    id:'thu-thanh', name:'Thủ thành', cover:'tower', people:'1–4 người',
     goal:'Giữ cổng thành còn ít nhất 1 máu sau 12 đợt quái, hoặc trụ lâu nhất ở chế độ Vô tận. Cứ 4 đợt có một boss.',
-    steps:['Chọn ô dấu +, chọn loại tháp rồi bấm Xây. Vòng tròn là tầm bắn.','Bấm Đợt để bắt đầu. Tháp tự đánh. Chọn tháp để nâng tới cấp 3, rồi chọn một trong hai hướng tiến hóa, hoặc bán thu lại 70% vàng đã bỏ ra.','Khi quái đông, dùng Băng để đóng băng 3 giây hoặc Lửa để gây sát thương toàn bản đồ.','Chơi online bằng mã phòng. Hai người dùng chung vàng, kỹ năng và máu thành. Chơi đơn có thể tăng tốc gấp đôi và lưu ván.'],
+    steps:['Chọn ô dấu +, chọn loại tháp rồi bấm Xây. Vòng tròn là tầm bắn.','Bấm Đợt để bắt đầu. Tháp tự đánh. Chọn tháp để nâng tới cấp 3, rồi chọn một trong hai hướng tiến hóa, hoặc bán thu lại 70% vàng đã bỏ ra.','Khi quái đông, dùng Băng để đóng băng 3 giây hoặc Lửa để gây sát thương toàn bản đồ.','Chơi online bằng mã phòng, đủ hai người là bắt đầu, tối đa bốn người và vào thêm được giữa trận. Cả đội dùng chung vàng, kỹ năng và máu thành. Chơi đơn có thể tăng tốc gấp đôi và lưu ván.'],
     figure:<strong>🏹　💣　❄️　⚡　🔮</strong>,caption:'Cung bắn nhanh, Pháo nổ lan, Băng làm chậm, Sét đánh nhiều mục tiêu, Phép xuyên giáp.',
-    tips:['Chọn góc cua để một tháp bắn được nhiều đoạn đường.','Dơi bay thẳng tới thành và Pháo không bắn trúng. Thầy thuốc hồi máu cho quái quanh mình. Slime chết sẽ tách làm hai.','Ngã ba sông và Đảo núi lửa có hai cổng quái, hãy chia tháp cho cả hai phía.','Boss lọt qua mất 6 máu, lính giáp và slime lớn mất 2, các quái khác mất 1.'],
+    tips:['Mỗi tháp chọn được cách ngắm: quái đi đầu, máu nhiều, máu ít hoặc gần nhất.','Chọn góc cua để một tháp bắn được nhiều đoạn đường.','Dơi bay thẳng tới thành và Pháo không bắn trúng. Thầy thuốc hồi máu cho quái quanh mình. Slime chết sẽ tách làm hai.','Ngã ba sông và Đảo núi lửa có hai cổng quái, hãy chia tháp cho cả hai phía.','Boss lọt qua mất 6 máu, lính giáp và slime lớn mất 2, các quái khác mất 1.'],
     score:'Khởi đầu với 240 vàng và 20 máu. Hạ quái nhận 3–75 vàng, hoàn thành mỗi đợt nhận thêm 45 vàng. Kỷ lục từng bản đồ lưu trên máy.',
     play:[['thu-thanh','Chơi ngay']]
   },
@@ -1087,10 +1109,10 @@ export const guides = [
   },
   {
     id:'dua-xe-mini-3d', name:'Đua xe mini 3D', cover:'race', people:'1–8 người',
-    goal:'Về đích đầu tiên sau 2–3 vòng. Giải vô địch gồm 4 hoặc 6 chặng, mỗi chặng một đường đua.',
+    goal:'Về đích đầu tiên sau 2–3 vòng. Giải vô địch gồm 4, 6 hoặc 8 chặng, mỗi chặng một đường đua.',
     steps:['Chọn xe, đường đua và độ khó. Online tạo phòng và gửi mã 6 số cho bạn bè.','Xe tự tăng ga. Dùng ← → hoặc A, D để lái và ↓ để phanh. Giữ Space khi vào cua để drift nạp Nitro.','Nhấn N hoặc Shift dùng 25 Nitro. Đi qua hộp vàng rồi nhấn E dùng vật phẩm. Điện thoại dùng nút trên màn hình.','Tên lửa bám xe phía trước, dầu làm trượt xe phía sau, khiên chặn đòn trong 5 giây và bình Nitro nạp đầy.'],
     figure:<strong>🏁 25 · 18 · 15 · 12 · 10 · 8 · 6 · 4</strong>,caption:'Điểm từng chặng cho các vị trí 1–8. Xe chưa về đích không có điểm. Nếu bằng điểm, thứ hạng chặng cuối quyết định.',
-    tips:['Dải xanh giúp tăng tốc, hố cát và bùn làm chậm xe, dung nham làm trượt bánh.','Sát mép đường xe sẽ chậm lại. Lái nhẹ trên tuyết vì bánh ít bám đường.','Tính giờ cho bạn chạy một mình với bóng của lần nhanh nhất.'],
+    tips:['Drift từ 0,75 giây rồi thả ra được tăng tốc ngắn, từ 1,6 giây được tăng tốc dài hơn. Nhấn Space trong nửa giây cuối trước khi xuất phát để vọt lên.','Dải xanh giúp tăng tốc, hố cát và bùn làm chậm xe, dung nham và đá lở trên đèo núi làm trượt bánh.','Ở sân bay đêm, luồng gió phản lực đẩy xe sang ngang. Bẻ lái ngược lại để không ra sát lề.','Sát mép đường xe sẽ chậm lại. Lái nhẹ trên tuyết vì bánh ít bám đường.','Tính giờ cho bạn chạy một mình với bóng của lần nhanh nhất.'],
     score:'Về nhất được 3 sao, hạng 2–3 được 2 sao, các xe khác về đích được 1 sao. Mỗi chặng có giới hạn khoảng 2 phút và kết thúc muộn nhất 18 giây sau xe dẫn đầu. Sao và kết quả từng chặng lưu trên trình duyệt.',
     play:[['dua-xe-mini-3d','Chơi ngay']]
   },
@@ -1099,7 +1121,7 @@ export const guides = [
     goal:'Giữ ít nhất một thành viên sống sót qua 12 đợt zombie, hoặc trụ càng lâu càng tốt ở chế độ Vô tận.',
     steps:['Chọn bản đồ, mục tiêu, độ khó và một trong 24 vũ khí. Vũ khí tự nhắm mục tiêu gần nhất trong tầm.','Kéo trên sân hoặc dùng WASD và phím mũi tên để chạy. Chấm đỏ trên radar là zombie.','Khi lên cấp, chọn một trong ba kỹ năng. Từ cấp 6 có thể gặp Tiến hóa vũ khí. Online cả đội có 12 giây, hết giờ sẽ tự chọn mục đầu tiên.','Nhặt ✚ để hồi 35 máu, ✸ để quét sạch quanh mình, ⚡ để đánh nhanh trong 8 giây.','Phối hợp online bằng mã phòng. Đứng gần đồng đội bị hạ trong 2 giây để hồi sinh họ.'],
     figure:<strong>3 · 6 · 9 · 12</strong>,caption:'Các đợt có boss: con đầu bắn tỏa, con thứ hai lao tới, con thứ ba gọi thêm zombie.',
-    tips:['Cận chiến đánh trúng mọi zombie ở gần và chỉ chịu 55% sát thương. Đạn nổ và tia xuyên phù hợp khi bị bao vây.','Zombie xanh lá phun axit từ xa, zombie cam phát nổ khi chết gần bạn.','Nghĩa trang có zombie chui lên từ mộ. Nhà máy có thùng dầu nổ. Phòng thí nghiệm có vũng axit gây mất máu.','Qua mỗi đợt, thành viên còn trong trận được hồi 20 máu.'],
+    tips:['Chơi một mình có thể nhấn Space để lướt, 3,2 giây một lần.','Cận chiến đánh trúng mọi zombie ở gần và chỉ chịu 55% sát thương. Đạn nổ và tia xuyên phù hợp khi bị bao vây.','Zombie xanh lá phun axit từ xa, zombie cam phát nổ khi chết gần bạn.','Nghĩa trang có zombie chui lên từ mộ. Nhà máy có thùng dầu nổ. Phòng thí nghiệm có vũng axit gây mất máu.','Bệnh viện có hai ô ✚ xanh, đứng trong đó để hồi máu. Nhà ga có tàu chạy qua, đường ray nháy đỏ 2 giây trước khi tàu tới. Tàu tông cả người lẫn zombie.','Qua mỗi đợt, thành viên còn trong trận được hồi 20 máu.'],
     score:'Đội chia sẻ kinh nghiệm. Zombie thường cho 1 XP, zombie giáp cho 2 XP, boss cho 8 XP. Kỷ lục cá nhân tính số zombie tự hạ trong một trận trên máy này.',
     play:[['sinh-ton-zombie','Chơi ngay']]
   },
@@ -1117,17 +1139,17 @@ export const guides = [
     goal:'Bơi tìm mồi, tránh sinh vật nguy hiểm và lớn lên qua 6 cấp.',
     steps:['Chọn vùng biển và loài cá. Nhấn giữ rồi kéo trên mặt biển hoặc dùng phím mũi tên, WASD để bơi.','Ăn cá nhỏ hơn. Tránh dấu đỏ, cá mập và sứa. Nhấn Space hoặc nút kỹ năng để tăng tốc, bật khiên hay hút cá tùy loài.','Sinh tồn có 3 mạng. Ăn 5 cá để lên một cấp. Đạt cấp 6 để thắng.','Vô tận: lớn tới cấp 12, đủ to thì ăn được cả cá mập. Cá voi sát thủ xuất hiện từ giây 45 và là con lớn nhất.','Online có 2–20 người, chủ phòng chọn bản đồ. Thi điểm trong 120 giây. Khi bị ăn, bạn hồi sinh và mất nửa tiến độ lớn nhưng giữ điểm.'],
     figure:<strong>🐟 → 🐠 → 🐡</strong>,caption:'Vòng sáng sau khi hồi sinh bảo vệ bạn trong 3 giây.',
-    tips:['Cá lớn hơn có thể ăn bạn trong đấu trường.','Đại dương mở rộng gấp 4 và có 5 cá mập. Chấm đỏ ở mép màn hình chỉ hướng cá voi sát thủ.','Đạt kỷ lục 100 và 300 điểm trên máy để mở khóa cá thiên thần và cá đèn lồng. Thi online thì mở sẵn mọi loài.'],
+    tips:['Cá lớn hơn có thể ăn bạn trong đấu trường.','Biển băng trơn: cá trượt theo đà, khó dừng, và tảng băng chắn đường mọi con cá.','Đại dương mở rộng gấp 4 và có 5 cá mập. Chấm đỏ ở mép màn hình chỉ hướng cá voi sát thủ.','Đạt kỷ lục 100 và 300 điểm trên máy để mở khóa cá thiên thần và cá đèn lồng. Thi online thì mở sẵn mọi loài.'],
     score:'Cá càng lớn càng nhiều điểm. Ăn đối thủ được 100 điểm. Vực phát sáng thưởng thêm 50% điểm.',
     play:[['ca-lon-nuot-ca-be','Chơi ngay']]
   },
   {
     id:'xep-gach', name:'Xếp gạch', cover:'blocks', people:'1–2 người',
     goal:'Xếp đầy hàng để dọn bàn và đừng để gạch chạm nóc.',
-    steps:['Cổ điển dùng bảng 10×20 và 7 khối chuẩn, cứ 7 khối liên tiếp là đủ 7 loại. Biến tấu dùng bảng 9×16, khối lạ và vật phẩm.','Gạch rơi dùng ← → để di chuyển, ↑ xoay, ↓ hạ, Space thả và C giữ khối. Có thể dùng nút dưới bàn hoặc vuốt ngang, chạm xoay, vuốt xuống để thả.','Ở Tự do, xóa được cả hàng và cột: kéo khối lên bảng hoặc chọn khối rồi chạm ô góc trên bên trái. Dùng hết ba khối sẽ được cấp thêm.','Đấu chung máy dùng A/D, W, S, F, Q cho người 1 và các phím mũi tên, Space, C cho người 2. Online chia sẻ mã phòng với bạn.'],
+    steps:['Cổ điển dùng bảng 10×20 và 7 khối chuẩn, cứ 7 khối liên tiếp là đủ 7 loại. Biến tấu dùng bảng 9×16, khối lạ và vật phẩm.','Sprint 40 là xóa 40 hàng nhanh nhất có thể.','Gạch rơi dùng ← → để di chuyển, ↑ xoay phải, Z xoay trái, ↓ hạ, Space thả và C giữ khối. Có thể dùng nút dưới bàn hoặc vuốt ngang, chạm xoay, vuốt xuống để thả.','Ở Tự do, xóa được cả hàng và cột: kéo khối lên bảng hoặc chọn khối rồi chạm ô góc trên bên trái. Dùng hết ba khối sẽ được cấp thêm.','Đấu chung máy dùng A/D, W, S, F, Q cho người 1 và các phím mũi tên, Space, C cho người 2. Online chia sẻ mã phòng với bạn.'],
     figure:<strong>🟪 🟪 🟪 🟪</strong>,caption:'Khi đối kháng, xóa 2, 3, 4 hàng gửi 1, 2, 3 hàng rác. Bộ tiêu chuẩn xóa 4 hàng gửi đủ 4.',
     tips:['Ở bộ tiêu chuẩn, khối chạm đáy còn nửa giây để dịch hoặc xoay. Xem trước được ba khối.','Ở Tự do và Biến tấu, búa phá một ô, bom phá vùng 3×3, đổi khối làm mới khối tiếp theo hoặc ba khối tự do. Mỗi vật phẩm dùng một lần trong ván đơn.','Bóng mờ cho biết khối sẽ đáp ở đâu. Đấu online bắt đầu khi có người thứ hai. Rời ván online đang chơi sẽ tính thua.'],
-    score:'Bộ tiêu chuẩn: xóa 1, 2, 3, 4 hàng được 100, 300, 500, 800 điểm nhân với cấp, thêm 50 điểm nhân cấp cho mỗi lượt xóa liên tiếp. Hạ mỗi ô được 1 điểm, thả mỗi ô được 2 điểm. Cứ 10 hàng lên một cấp và gạch rơi nhanh hơn. Biến tấu: mỗi khối rơi được 10 điểm, mỗi ô đặt tự do được 5 điểm, xóa n hàng hoặc cột được 100 × n² điểm, cộng thêm 50 điểm cho mỗi lượt liên tiếp có xóa. Bảng online xếp theo số trận thắng.',
+    score:'Bộ tiêu chuẩn: xóa 1, 2, 3, 4 hàng được 100, 300, 500, 800 điểm nhân với cấp, thêm 50 điểm nhân cấp cho mỗi lượt xóa liên tiếp. Hai lần xóa 4 hàng liền nhau thì lần sau nhân 1,5. Hạ mỗi ô được 1 điểm, thả mỗi ô được 2 điểm. Cứ 10 hàng lên một cấp và gạch rơi nhanh hơn. Biến tấu: mỗi khối rơi được 10 điểm, mỗi ô đặt tự do được 5 điểm, xóa n hàng hoặc cột được 100 × n² điểm, cộng thêm 50 điểm cho mỗi lượt liên tiếp có xóa. Bảng online xếp theo số trận thắng.',
     play:[['xep-gach','Chơi ngay']]
   },
   {
@@ -1135,7 +1157,7 @@ export const guides = [
     goal:'Khi hết giờ mỗi màn, tổng vật kéo được phải đạt mục tiêu. Phiêu lưu có 8 màn, Vô tận đào tới khi trượt mục tiêu.',
     steps:['Chờ móc quay đúng hướng rồi chạm sân, nhấn Space hoặc phím ↓ để thả.','Móc kéo vật chạm đầu tiên. Dùng thuốc nổ hoặc phím ↑ để bỏ vật đang kéo.','Sau mỗi màn, mua tời nhanh, thêm giờ, cỏ may mắn, sổ sưu tầm đá hoặc thuốc nổ. Có thể giữ xu cho màn sau.'],
     figure:<strong>💎 450 · 🪙 300 · 🪨 20</strong>,caption:'Kim cương nhỏ nhưng kéo nhanh và có giá trị cao nhất.',
-    tips:['Mỗi màn có 50 giây. Đạt mục tiêu rồi vẫn nên kéo tiếp để có thêm xu, hoặc bấm Qua màn để đi luôn.','Chuột chạy qua lại từ màn 2, chuột ôm kim cương từ màn 4. Móc trúng thùng TNT thì mọi vật quanh đó nổ tung.','Tời, đồng hồ, cỏ và sổ dùng cho màn kế tiếp. Thuốc nổ giữ được đến khi dùng.'],
+    tips:['Mỗi màn có 50 giây. Đạt mục tiêu rồi vẫn nên kéo tiếp để có thêm xu, hoặc bấm Qua màn để đi luôn.','Chuột chạy qua lại từ màn 2, chuột ôm kim cương từ màn 4. Móc trúng thùng TNT thì mọi vật quanh đó nổ tung, kéo theo các thùng TNT gần đó.','Tời, đồng hồ, cỏ và sổ dùng cho màn kế tiếp. Thuốc nổ giữ được đến khi dùng.'],
     score:'Tổng điểm cộng dồn giá trị vật kéo về. Mỗi điểm cũng cho một xu. Chi xu không làm giảm điểm. Kỷ lục lưu trên trình duyệt.',
     play:[['dao-vang','Chơi ngay']]
   },
@@ -1149,11 +1171,11 @@ export const guides = [
     play:[['tha-trai-cay','Chơi ngay']]
   },
   {
-    id:'chem-hoa-qua', name:'Chém hoa quả', cover:'fruit', people:'1 người',
+    id:'chem-hoa-qua', name:'Chém hoa quả', cover:'fruit', people:'1–2 người',
     goal:'Chém nhiều quả trong cùng một đường vuốt và tránh bom đen có dấu ×.',
-    steps:['Chọn Cổ điển, Siêu tốc hoặc Thư giãn.','Vuốt trên màn hình hoặc giữ và kéo chuột xuyên qua quả đang bay.','Ở Cổ điển, bỏ lỡ một quả mất một mạng, chém bom kết thúc ván. Siêu tốc kéo dài 60 giây và bom trừ 30 điểm. Thư giãn có 90 giây không bom.'],
+    steps:['Chọn Cổ điển, Siêu tốc, Thư giãn, Đấu máy hoặc Hai người.','Vuốt trên màn hình hoặc giữ và kéo chuột xuyên qua quả đang bay.','Ở Cổ điển, bỏ lỡ một quả mất một mạng, chém bom kết thúc ván. Siêu tốc kéo dài 60 giây và bom trừ 30 điểm. Thư giãn có 90 giây không bom.','Đấu máy và Hai người: mỗi bên một sân, quả như nhau, 60 giây, ai nhiều điểm hơn thì thắng. Một đường vuốt qua 3 quả sẽ ném một quả bom sang sân đối thủ. Hai người cần màn hình cảm ứng.'],
     figure:<strong>🍉 🍊 🍎</strong>,caption:'Một đường chém qua ba quả thường được 45 điểm.',
-    tips:['Đợi quả lên gần đỉnh quỹ đạo để dễ chém liên tiếp.','Nhấn Ⅱ để tạm dừng.'],
+    tips:['Quả băng làm chậm mọi thứ 4 giây, quả ×2 nhân đôi điểm trong 5 giây.','Đợi quả lên gần đỉnh quỹ đạo để dễ chém liên tiếp.','Nhấn Ⅱ để tạm dừng.'],
     score:'Quả thường 10 điểm, quả vàng 50 điểm. Mỗi quả tiếp theo trong cùng đường chém cách nhau tối đa 0,34 giây tăng thêm 5 điểm thưởng, tối đa 40 điểm thưởng mỗi quả. Kỷ lục lưu riêng theo chế độ trên máy.',
     play:[['chem-hoa-qua','Chơi ngay']]
   },
@@ -1232,10 +1254,20 @@ export const guides = [
     goal: 'Dọn hết nhóm bi của mình (trơn 1–7 hoặc sọc 9–15) rồi đưa bi 8 vào lỗ hợp lệ.',
     steps: [
       'Phá bi: Bi cái đặt trong vạch đầu bàn. Phá bi hợp lệ khi có ít nhất 1 bi vào lỗ hoặc 4 bi chạm băng.',
+      'Phá bi hỏng: Đối thủ chọn đánh tiếp thế bi đang có, tự phá lại hoặc bắt bạn phá lại. Bi 8 vào lỗ khi phá thì được đặt lại, người phá chọn đánh tiếp hoặc phá lại.',
+      'Rơi bi cái khi phá: Đối thủ đặt bi cái trong vạch đầu bàn. Cú đó phải đưa bi cái qua vạch trước khi chạm bi nằm sau vạch.',
       'Bàn mở: Sau cú phá bi, bàn vẫn mở. Người đầu tiên đánh vào lỗ hợp lệ sau đó sẽ nhận nhóm bi tương ứng.',
       'Lượt đánh: Đánh đúng nhóm bi của mình vào lỗ để tiếp tục lượt. Nếu vào bi của đối thủ hoặc trượt thì chuyển lượt.',
-      'Chiến thắng: Sau khi dọn hết nhóm bi, chọn lỗ (nếu bật luật Chọn lỗ bi 8) rồi đưa bi 8 vào đúng lỗ đó.'
+      'Chiến thắng: Sau khi dọn hết nhóm bi, chọn lỗ (trừ khi chơi luật Tự do) rồi đưa bi 8 vào đúng lỗ đó.',
+      'Chọn được 8 bóng hoặc 9 bóng ở màn hình bắt đầu. Các bước trên là luật 8 bóng.',
+      'Luật Chọn lỗ mọi cú: Trước mỗi cú phải báo một lỗ. Bi của bạn vào lỗ khác vẫn nằm trong lỗ nhưng bạn mất lượt.'
     ],
+    extras: [{ title: 'Luật 9 bóng', items: [
+      ['Chạm bi nhỏ nhất', 'mỗi cú bi cái phải chạm bi có số nhỏ nhất còn trên bàn trước. Sau đó bi nào vào lỗ cũng được đánh tiếp.'],
+      ['Thắng', 'đưa bi 9 vào lỗ trong một cú hợp lệ, kể cả ngay cú phá hoặc nhờ bi khác đẩy vào.'],
+      ['Phạm lỗi', 'đối thủ được đặt bi cái ở bất kỳ đâu. Bi 9 vào lỗ khi phạm lỗi thì được đặt lại. Phạm lỗi 3 cú liên tiếp là thua.'],
+      ['Đẩy bi', 'cú ngay sau cú phá hợp lệ được phép đẩy bi: không cần chạm bi nhỏ nhất hay chạm băng. Đối thủ chọn đánh thế đó hoặc nhường lại.']
+    ] }],
     tips: [
       'Trên điện thoại dọc bàn tự xoay đứng cho vừa màn hình; kéo trên bàn để ngắm, kéo thanh lực để bắn.',
       'Dùng nút − / + để ngắm tinh và nút áp-phê (Giữa / Trô / Kéo) để điều bi cái.'

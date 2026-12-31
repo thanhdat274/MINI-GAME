@@ -43,8 +43,9 @@ function Garage({ garage, change }) {
 }
 
 // Đường đua, bảng thông số và nút lái. `live` chứa ván đang chạy, `clock` là giờ của ván.
-function Track({ live, clock, sound, onDone, over }) {
+function Track({ live, clock, sound, onDone, over, paused, onPause, onRestart }) {
   const canvas = useRef(), pads = useRef(), held = useRef(new Map()), keys = useRef(0), done = useRef(onDone)
+  const hooks = useRef({ onPause, onRestart }); hooks.current = { onPause, onRestart }
   const [view, show] = useState(null)
   done.current = onDone
   const heard = useRef(sound); heard.current = sound
@@ -59,7 +60,7 @@ function Track({ live, clock, sound, onDone, over }) {
       before = now
       if (!live.current) return
       if (run !== live.current) { run = live.current; pen.reset(); seen = run.riders[run.me].s.ev?.t; beat = 9; coins = run.riders[run.me].s.coins; note = null; ended = false; next = 0 }
-      if (!run.frozen) {
+      if (!run.frozen && !run.userPaused) {
         let mask = keys.current
         for (const bit of held.current.values()) mask |= bit
         const at = clock()
@@ -91,11 +92,18 @@ function Track({ live, clock, sound, onDone, over }) {
     }
     frame = requestAnimationFrame(render)
     const typing = e => e.target.closest?.('input,select,textarea,dialog') || document.querySelector('dialog[open]')
-    const press = e => { if (!KEYS[e.code] || typing(e) || e.ctrlKey || e.metaKey) return; e.preventDefault(); keys.current |= KEYS[e.code] }
+    const press = e => {
+      if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return
+      if (!e.repeat && (e.code === 'KeyP' || e.code === 'Escape') && !live.current?.online) { e.preventDefault(); hooks.current.onPause?.(); return }
+      if (!e.repeat && e.code === 'KeyR' && !live.current?.online) { e.preventDefault(); hooks.current.onRestart?.(); return }
+      if (!KEYS[e.code]) return
+      e.preventDefault(); keys.current |= KEYS[e.code]
+    }
     const free = e => { if (KEYS[e.code]) keys.current &= ~KEYS[e.code] }
     const drop = () => { keys.current = 0; held.current.clear() }
-    window.addEventListener('keydown', press); window.addEventListener('keyup', free); window.addEventListener('blur', drop)
-    return () => { cancelAnimationFrame(frame); noise.close(); window.removeEventListener('keydown', press); window.removeEventListener('keyup', free); window.removeEventListener('blur', drop) }
+    const onModal = e => { if (e.detail?.open && !live.current?.online) { drop(); hooks.current.onPause?.(true) } }
+    window.addEventListener('keydown', press); window.addEventListener('keyup', free); window.addEventListener('blur', drop); window.addEventListener('choivui:modal', onModal)
+    return () => { cancelAnimationFrame(frame); noise.close(); window.removeEventListener('keydown', press); window.removeEventListener('keyup', free); window.removeEventListener('blur', drop); window.removeEventListener('choivui:modal', onModal) }
   }, [])
   const mode = live.current?.match.mode
   return <>
@@ -109,8 +117,9 @@ function Track({ live, clock, sound, onDone, over }) {
         {(mode === 'survival' || mode === 'free') && <b>{view.far} m</b>}
       </div>}
       {view && <div className="moto-nitro" role="meter" aria-label="Nitro" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(view.nitro)}><i style={{ width: view.nitro + '%' }}/></div>}
-      {view?.wait > 0 && view.wait < 4 && <strong className="moto-count">{view.wait}</strong>}
-      {view?.note && <p className="moto-note" role="status">{view.note}</p>}
+      {!paused && view?.wait > 0 && view.wait < 4 && <strong className="moto-count">{view.wait}</strong>}
+      {!paused && view?.note && <p className="moto-note" role="status">{view.note}</p>}
+      {paused && !over && <div className="moto-pause"><h2>Tạm dừng</h2><button type="button" className="primary" onClick={() => onPause?.(false)}>▶ Tiếp tục</button><button type="button" onClick={() => onRestart?.()}>↻ Chơi lại (R)</button></div>}
       {view?.done && live.current?.online && !live.current.frozen && <p className="moto-note">Bạn đã xong, đợi mọi người…</p>}
     </div>
     {!over && <div className="moto-pads" ref={pads}>{PADS.map(([bit, icon, label]) =>
@@ -136,17 +145,24 @@ export default function Moto({ player }) {
   const [mode, setMode] = useState('adventure'), [stage, setStage] = useState(() => nextStage(loadGarage(player)))
   const [rival, setRival] = useState('bot'), [level, setLevel] = useState(.5), [count, setCount] = useState(6), [theme, setTheme] = useState(0)
   const [s, set] = useState(null) // Trạng thái phòng online.
-  const [end, setEnd] = useState(null), [error, warn] = useState(''), [busy, wait] = useState(false), [playing, setPlaying] = useState(0)
+  const [end, setEnd] = useState(null), [error, warn] = useState(''), [busy, wait] = useState(false), [playing, setPlaying] = useState(0), [paused, setPaused] = useState(false)
   const live = useRef(null), offset = useRef(0), begin = useRef(0), last = useRef(0), pause = useRef(null), seq = useRef(0), pending = useRef(false), net = useRef(null), own = useRef(garage), paid = useRef('')
   const sound = useGameSounds('moto-sound', {})
   const online = mode !== 'adventure' && mode !== 'free' && rival === 'online'
   const change = g => { if (g) { own.current = g; setGarage(g); saveGarage(player, g) } }
 
-  // Chơi một mình thì đồng hồ dừng khi ẩn trang hoặc đang có hộp hỏi.
+  function togglePause(force) {
+    if (live.current?.online || end || !live.current) return
+    const next = typeof force === 'boolean' ? force : !live.current.userPaused
+    live.current.userPaused = next
+    setPaused(next)
+  }
+
+  // Chơi một mình thì đồng hồ dừng khi ẩn trang, đang tạm dừng hoặc có hộp hỏi.
   function clock() {
     if (live.current?.online) return Date.now() + offset.current
     const now = Date.now()
-    const still = document.hidden || !!document.querySelector('dialog[open]')
+    const still = document.hidden || !!live.current?.userPaused || !!document.querySelector('dialog[open]')
     if (pause.current !== null) { if (still) return pause.current - begin.current; begin.current += now - pause.current; pause.current = null }
     else if (still) pause.current = now
     // Trang bị treo lâu thì không bắt xe chạy bù.
@@ -158,7 +174,7 @@ export default function Moto({ player }) {
   function solo(at = stage, kind = mode) {
     const racers = kind === 'adventure' || kind === 'free' ? 1 : kind === 'team' ? Math.max(4, count) : count
     const g = own.current, seed = 1 + Math.floor(Math.random() * 2 ** 30)
-    begin.current = Date.now() + 3200; pause.current = null; last.current = 0
+    begin.current = Date.now() + 3200; pause.current = null; last.current = 0; setPaused(false)
     live.current = createRun({ config: { mode: kind, seed, stage: at, ...kind === 'free' && { theme } }, level, begin: () => 0, up: levelsOf(g),
       names: Array.from({ length: racers }, (_, i) => i ? 'Máy ' + i : 'Bạn'), bikes: Array.from({ length: racers }, (_, i) => i ? i % BIKES.length : g.bike) })
     setStage(at); setEnd(null); warn(''); go('play'); setPlaying(n => n + 1)
@@ -288,6 +304,7 @@ export default function Moto({ player }) {
   const bar = <div className="moto-bar">
     <b>{s ? `Phòng ${s.code}` : ''} {MODES[live.current?.match.mode || s?.room].icon} {live.current?.match.mode === 'adventure' ? `Màn ${stage + 1}: ${STAGES[stage].name}` : MODES[live.current?.match.mode || s?.room][s ? 'room' : 'name'] || MODES[live.current?.match.mode || s?.room].name}</b>
     <SoundButton sound={sound}/>
+    {!s && !end && live.current && <button type="button" aria-label="Tạm dừng" onClick={() => togglePause()}>{paused ? '▶' : '⏸'}</button>}
     {!s && !end && ['free', 'survival'].includes(live.current?.match.mode) && <button onClick={stopFree}>Kết thúc</button>}
     <button className="mode-switch" disabled={busy && !!s} onClick={leave}>⚙ Đổi chế độ</button>
   </div>
@@ -309,7 +326,8 @@ export default function Moto({ player }) {
     done.mode === 'team' ? done.happy ? 'Đội bạn thắng!' : 'Đội bạn thua' : done.winner < 0 ? 'Hòa!' : done.happy ? 'Bạn về nhất!' : `Bạn đứng thứ ${done.order.indexOf(done.me) + 1}`
   return <main className="moto">{bar}
     {error && <p role="alert">{error}</p>}
-    <Track key={playing} live={live} clock={clock} sound={sound} over={!!done} onDone={run => { if (!run.online) soloDone(run) }}/>
+    <Track key={playing} live={live} clock={clock} sound={sound} over={!!done} paused={paused} onPause={togglePause} onRestart={() => solo(stage, live.current?.match.mode || mode)} onDone={run => { if (!run.online) soloDone(run) }}/>
+    {!done && <small className="moto-hint">W/↑ Ga · S/↓ Phanh · A/D hoặc ←/→ Nghiêng · Space Nitro{!s ? ' · P/Esc tạm dừng · R chơi lại' : ''}</small>}
     {done && <section className="moto-end" ref={el => el?.scrollIntoView({ block: 'nearest' })}>
       <h2>{headline}</h2>
       {done.mode === 'adventure' && <p className="moto-stars" aria-label={done.stars + ' sao'}>{'★'.repeat(done.stars)}{'☆'.repeat(3 - done.stars)}</p>}

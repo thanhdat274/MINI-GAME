@@ -20,7 +20,7 @@ export function encounter(s,z,kind){
  const p=s.team[s.active],boss=kind==='boss',arena=kind==='arena'
  const id=boss?8+(z%4):arena?Math.floor(Math.random()*12):4*Math.floor(Math.random()*2)+habitat(z)[Math.floor(Math.random()*3)]
  const lv=arena?level(p):1+z*3+(boss?2:0)
- s.battle={kind,z,round:1,you:fighter(p.id,level(p),p.form),foe:fighter(id,lv,boss?1:arena?p.form:0)}
+ s.battle={kind,z,round:1,you:fighter(p.id,level(p),p.form),foe:fighter(id,lv,boss?(z>=4?2:1):arena?p.form:0)}
  s.log=boss?'Thủ lĩnh xuất hiện!':arena?'Trận đấu luyện bắt đầu.':'Một bạn thú hoang xuất hiện!'
 }
 export function chance(b){return Math.min(95,Math.round(18+80*(1-b.foe.hp/b.foe.max)))}

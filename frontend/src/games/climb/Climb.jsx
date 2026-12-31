@@ -11,7 +11,7 @@ import miss from '../memory/audio/miss.mp3'
 import win from '../memory/audio/win.mp3'
 import {Entering,FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
-import {maps,modes,goals,colors,wind,rock,side,top,rope,stride,distance,start,advance,input} from './rules.mjs'
+import {maps,routes,modes,goals,colors,wind,rock,side,top,rope,stride,distance,start,advance,input} from './rules.mjs'
 import {createView} from './scene.mjs'
 import './climb.css'
 
@@ -27,12 +27,13 @@ function Settings({values,set,min=1}){
  return <>
  <Choices title="Thử thách" columns={2} options={opts(modes)} value={mode} onChange={mode=>set({mode,size:mode===2?[4,6,8].find(v=>v>=size):size})}/>
  <p>{goals[mode]}</p>
- <Choices title="Tuyến núi" options={maps.map((v,i)=>[i,v,(12+4*i)+' bậc'])} value={map} onChange={map=>set({map})}/>
+ <Choices title="Tuyến núi" options={maps.map((v,i)=>[i,v,routes[i].length-1+' bậc'])} value={map} onChange={map=>set({map})}/>
  <Choices title="Quân số · Máy bù chỗ trống" columns={mode===2?3:4} options={sizes.filter(v=>v>=min).map(v=>[v,mode===2?v/2+'v'+v/2:String(v)])} value={size} onChange={size=>set({size})}/>
  </>
 }
-function Stage({game,clock,change}){
+function Stage({game,clock,change,onPause}){
  const canvas=useRef(),[fail,setFail]=useState(false)
+ const pauseRef=useRef(onPause);pauseRef.current=onPause
  useEffect(()=>{
   let view,frame
   try{view=createView(canvas.current)}catch{setFail(true);return}
@@ -48,8 +49,12 @@ function Stage({game,clock,change}){
   }
   render()
   function press(e){
+   if(e.target.closest('input,dialog,textarea')||game.current?.phase!=='play')return
+   if(e.type==='keydown'&&!e.repeat&&(e.code==='KeyP'||e.code==='Escape')&&!game.current?.code){
+    e.preventDefault();pauseRef.current?.();return
+   }
    const bit=first[e.code]||second[e.code]
-   if(!bit||e.target.closest('input,dialog,textarea')||game.current?.phase!=='play')return
+   if(!bit)return
    e.preventDefault()
    if(!e.repeat)change(bit,e.type==='keydown'?bit:0,game.current.pair&&second[e.code]?1:0)
   }
@@ -85,12 +90,25 @@ export default function Climb(){
  const [code,room]=useState(()=>startCode('climb'))
  const [page,go]=useState(code?'enter':'menu'),[kind,choose]=useState('solo')
  const [config,setup]=useState({mode:0,map:0,size:2})
- const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false)
+ const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false),[paused,setPaused]=useState(false)
  const game=useRef(null),offset=useRef(0),seq=useRef(0),pending=useRef(false),request=useRef(),held=useRef(0)
- const held2=useRef(0),[records,save]=useState(()=>{try{return JSON.parse(localStorage.getItem('climb-times'))||{}}catch{return {}}})
+ const held2=useRef(0),pausedAt=useRef(0),pausedRef=useRef(false),[records,save]=useState(()=>{try{return JSON.parse(localStorage.getItem('climb-times'))||{}}catch{return {}}})
+ pausedRef.current=paused
  const clock=()=>Date.now()+offset.current
+ function togglePause(force){
+  const g=game.current
+  if(!g||g.code||g.phase!=='play')return
+  const next=typeof force==='boolean'?force:!pausedRef.current
+  if(next===pausedRef.current)return
+  if(next){pausedAt.current=Date.now();held.current=0;held2.current=0}
+  else if(pausedAt.current){
+   const delta=Date.now()-pausedAt.current
+   g.at+=delta;g.begin+=delta;pausedAt.current=0
+  }
+  pausedRef.current=next;setPaused(next)
+ }
  function menu(){
-  seq.current++;game.current=null;held.current=0;set(null);go('menu');wait(false);pending.current=false
+  seq.current++;game.current=null;held.current=0;held2.current=0;pausedAt.current=0;pausedRef.current=false;setPaused(false);set(null);go('menu');wait(false);pending.current=false
   holdSeat('climb','');room('');warn('')
   if(location.search.includes('phong='))history.replaceState(null,'','/'+path)
  }
@@ -108,7 +126,7 @@ export default function Climb(){
  function local(){
   const {size,mode,map}=config
   const ids=Array.from({length:size},(_,i)=>i)
-  offset.current=0;held.current=0
+  offset.current=0;held.current=0;pausedAt.current=0;pausedRef.current=false;setPaused(false)
   const pair=kind==='pair'
   held2.current=0
   update({...start(size,mode,map,ids.slice(pair?2:1),Date.now()),pair,me:0,host:0,names:ids.map(i=>!i?'Bạn':pair&&i===1?'Người 2':'Máy '+i)})
@@ -146,14 +164,16 @@ export default function Climb(){
   if(!s)return
   if(!s.code){
    if(s.phase!=='play')return
+   const hide=()=>{if(document.hidden)togglePause(true)}
+   document.addEventListener('visibilitychange',hide)
    const timer=setInterval(()=>{
     const g=game.current
-    if(!g)return
+    if(!g||pausedRef.current||document.querySelector('dialog[open]'))return
     input(g,0,held.current)
     if(g.pair)input(g,1,held2.current)
     advance(g,clock());update(g)
    },33)
-   return ()=>clearInterval(timer)
+   return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',hide)}
   }
   let stop=false,t
   async function poll(){
@@ -186,22 +206,28 @@ export default function Climb(){
  <p>{names.map((v,i)=>(mode===2?i%2?'🔴 ':'🔵 ':'')+v).join(' · ')}</p>
  {host===me?<><Settings values={s} min={Math.max(2,names.length)} set={patch=>send('configure',patch)}/>
  <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu leo</button></>:<p>{maps[map]} · {modes[mode]} · Đợi chủ phòng</p>}
- </>:<>
- <div className="climbHud"><b>⛰ {p.best}/{top(s)}</b><b>🚩 {s.flags[team]}</b><b>Rơi {s.falls[team]}</b><b>⏱ {s.limit?Math.ceil((s.limit-tick)/30):(tick/30).toFixed(1)}s</b><SoundButton sound={sound}/></div>
+ </>:<div className="climbLayout">
+ <div className="climbMain">
+ <div className="climbHud"><b>⛰ {p.best}/{top(s)}</b><b>🚩 {s.flags[team]}</b><b>Rơi {s.falls[team]}</b><b>⏱ {s.limit?Math.ceil((s.limit-tick)/30):(tick/30).toFixed(1)}s</b>{!s.code&&phase==='play'&&<button type="button" aria-label="Tạm dừng" onClick={()=>togglePause()}>{paused?'▶':'⏸'}</button>}<SoundButton sound={sound}/></div>
  <div className="climbStage">
- <Stage key={s.begin} {...{game,clock,change}}/>
+ <Stage key={s.begin} {...{game,clock,change}} onPause={()=>togglePause()}/>
  <div className="climbStatus">{near.length>0&&<span className={tension>90?'taut':''}>Dây {tension}%</span>}<span>{maps[map]}</span></div>
- {phase==='play'&&<Pad change={change}/>}
- {phase==='play'&&s.pair&&<div className="climbSecond"><Pad change={(mask,value)=>change(mask,value,1)}/></div>}
- {phase==='play'&&(left>0||danger||wind(s)!==0||p.anchor||p.air>42)&&<strong>{left>0?left:danger?'Đá rơi · Giữ neo!':p.anchor?'⚓ Đang neo':p.air>42?'Cần kéo dây!':wind(s)>0?'Gió →':'← Gió'}</strong>}
+ {phase==='play'&&!paused&&<Pad change={change}/>}
+ {phase==='play'&&!paused&&s.pair&&<div className="climbSecond"><Pad change={(mask,value)=>change(mask,value,1)}/></div>}
+ {paused&&phase==='play'&&<div className="climbPause"><h2>Tạm dừng</h2><button type="button" className="primary" onClick={()=>togglePause(false)}>▶ Tiếp tục</button><button type="button" onClick={local}>↻ Chơi lại</button></div>}
+ {phase==='play'&&!paused&&(left>0||danger||wind(s)!==0||p.anchor||p.air>42)&&<strong>{left>0?left:danger?'Đá rơi · Giữ neo!':p.anchor?'⚓ Đang neo':p.air>42?'Cần kéo dây!':wind(s)>0?'Gió →':'← Gió'}</strong>}
  {phase==='end'&&<strong>{title}</strong>}
  </div>
  <div className="climbGoal">{phase==='end'?'Thời gian · '+(tick/30).toFixed(1)+'s':goals[mode]}</div>
  {phase==='end'?(host===me?<button className="primary" onClick={()=>s.code?send('start'):local()}>Chơi lại</button>:<p>Chờ chủ phòng mở trận mới.</p>):<>
- <small>WASD di chuyển · Space nhảy · E giữ neo {s.pair?' · Người 2 dùng ↑ ↓ ← →, Enter và Shift phải':''}</small>
+ <small>WASD di chuyển · Space nhảy · E giữ neo{!s.code?' · P/Esc tạm dừng':''}{s.pair?' · P2: ↑↓←→, Enter, Shift phải':''}</small>
  <p>Thả phím hướng rồi nhảy để tới vòng vàng. Chờ đồng đội bắt kịp.</p></>}
+ </div>
+ <aside className="climbSide">
  <div className="climbTeams">{s.players.map(q=><section key={q.i} style={{borderColor:colors[q.i]}}>{mode===2?q.i%2?'🔴 ':'🔵 ':''}{q.i===me?'★ ':''}{names[q.i]} · Bậc {q.best} · Cứu {q.rescues} {q.anchor?'⚓':''}</section>)}</div>
- </>}
  <button className="mode-switch" disabled={busy} onClick={async()=>{if(phase!=='play'||await askUser('Rời chuyến leo núi?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'Đổi chế độ'}</button>
+ </aside>
+ </div>}
+ {phase==='lobby'&&<button className="mode-switch" disabled={busy} onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'Đổi chế độ'}</button>}
  </main>
 }

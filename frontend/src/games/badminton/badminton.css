@@ -1,23 +1,23 @@
-main.birdGame{display:block;box-sizing:border-box;width:min(960px,97vw,145dvh);margin:8px auto;text-align:center}
-.birdGame>svg{width:100%;display:block;border-radius:18px 18px 0 0}
+main.birdGame{display:block;box-sizing:border-box;width:min(960px,97vw,145dvh);margin:8px auto;text-align:center;color:var(--ink)}
+.birdGame>svg{width:100%;display:block;border-radius:18px 18px 0 0;border:2px solid var(--border);border-bottom:0;box-sizing:border-box}
 .birdScore,.birdPads,.birdPads>div>div{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.birdScore{font-weight:800;font-size:clamp(12px,2vw,19px);margin:6px 0}
-.birdScore b{background:#135d9e;color:white;padding:7px 15px;border-radius:14px}
+.birdScore{font-weight:800;font-size:clamp(12px,2vw,19px);margin:6px 0;padding:6px 10px;background:var(--surface);border:2px solid var(--border);border-radius:16px}
+.birdScore b{background:var(--brand,#135d9e);color:white;padding:6px 14px;border-radius:12px}
 .birdScore b:last-child{background:#b74319}
-.birdMeter{position:relative;background:#304561;height:16px;border-radius:0 0 9px 9px;overflow:hidden}
+.birdMeter{position:relative;background:#304561;height:16px;border-radius:0 0 9px 9px;overflow:hidden;border:2px solid var(--border);border-top:0}
 .birdMeter i,.birdMeter b{position:absolute;inset:0}
 .birdMeter i{background:linear-gradient(to left,#ff7359 0 23%,#19c698 23%)}
 .birdMeter b{width:7px;background:#fff;box-shadow:0 0 5px #222;transform:translateX(-50%)}
-.birdGame>p{margin:9px 0;font-size:14px}
-.birdPads{margin:8px auto 14px;flex-wrap:wrap;max-width:900px}
-.birdPads>div{flex:1 1 340px;font-size:14px;min-width:0;overflow-wrap:anywhere}
-.birdPads button{flex:1;padding:8px 1px;min-height:54px;font-size:clamp(12px,1.6vw,16px);touch-action:manipulation;background:#a9fae4;color:#0f2741}
-.birdPads button:last-child{background:#ffe06b}
-.birdPads button:disabled{background:#cbd6e3;opacity:.75}
+.birdGame>p{margin:8px 0;font-size:14px;color:var(--ink)}
+.birdPads{margin:8px auto 12px;flex-wrap:wrap;max-width:900px}
+.birdPads>div{flex:1 1 340px;font-size:14px;min-width:0;overflow-wrap:anywhere;padding:8px;background:var(--surface);border:2px solid var(--border);border-radius:14px}
+.birdPads button{flex:1;padding:8px 1px;min-height:52px;font-size:clamp(12px,1.6vw,16px);touch-action:manipulation;background:var(--surface-soft,#a9fae4);color:var(--ink);border:2px solid var(--border);border-radius:12px}
+.birdPads button:last-child{background:var(--accent,#ffe06b);color:var(--accent-ink,#0f2741)}
+.birdPads button:disabled{opacity:.55}
 .birdPads small{display:block;font-weight:bold}
 .birdPads>div>div{margin-top:6px}
 .birdGame>button{min-height:44px;padding:7px 12px;font-size:14px;margin:3px}
-.birdResult{padding:24px;border-radius:20px;color:white;background:linear-gradient(135deg,#124775,#125756)}
+.birdResult{padding:24px;border-radius:20px;color:white;background:linear-gradient(135deg,#124775,#125756);border:2px solid var(--border)}
 @media(max-height:510px) and (orientation:landscape){
 main.birdGame{width:98vw;display:grid;grid-template-columns:63% 35%;gap:2px 1%}
 .birdGame>svg,.birdScore,.birdMeter{grid-column:1}

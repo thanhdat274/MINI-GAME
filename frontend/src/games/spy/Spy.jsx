@@ -1,7 +1,19 @@
 import React,{useEffect,useRef,useState} from 'react'
+import StartScreen,{Choices} from '../../StartScreen'
+import GameSelect from '../../ui/GameSelect'
+import SoundButton from '../../SoundButton'
+import useGameSounds from '../../useGameSounds'
+import {askUser} from '../../ask'
 import {act,lobby,defaults,packs,roles,view} from './rules.mjs'
 import Cover from './Cover'
+import flip from '../memory/audio/flip.mp3'
+import match from '../memory/audio/match.mp3'
+import miss from '../memory/audio/miss.mp3'
+import victory from '../caro/audio/victory.mp3'
+import loss from '../caro/audio/loss.mp3'
 import './spy.css'
+
+const soundFiles={flip,match,miss,victory,loss}
 
 const modes={local:['Chuyền điện thoại','Một máy cho cả nhóm'],voice:['Chơi trực tiếp','Mỗi người một máy, nói ngoài đời'],chat:['Chat online','Mô tả và thảo luận bằng tin nhắn']}
 const phases={wait:'Phòng chờ',deal:'Nhận mật thư',clue:'Mô tả từ khóa',talk:'Thảo luận',vote:'Bỏ phiếu kín',guess:'Cơ hội cuối',end:'Lật mặt'}
@@ -17,9 +29,7 @@ function Editor({send,label}){
 function Options({o,set}){
   const change=(key,v)=>set({...o,[key]:v})
   function select(label,key,choices){
-    return <label>{label}<select value={o[key]} onChange={e=>change(key,key==='topic'?e.target.value:Number(e.target.value))}>
-      {choices.map(x=><option key={x} value={x}>{x}{['seconds','talk'].includes(key)?' giây':''}</option>)}
-    </select></label>
+    return <GameSelect label={label} value={o[key]} options={choices.map(x=>[x,x+(['seconds','talk'].includes(key)?' giây':'')])} onChange={v=>change(key,v)}/>
   }
   return <>
     <div className="spyGrid">
@@ -52,7 +62,14 @@ export default function Spy({player}){
   const [names,list]=useState(['An','Bình','Chi','Dũng','Lan'])
   const [s,show]=useState(null),[error,warn]=useState(''),[now,clock]=useState(Date.now)
   const game=useRef(),lock=useRef(false),version=useRef(0),offset=useRef(0)
+  const sound=useGameSounds('spy:sound',soundFiles)
   const local=s?.mode==='local',p=s?.phase
+  function resetHome(){
+    version.current++;lock.current=false;game.current=null;offset.current=0
+    show(null);warn('');setCode('');go('home')
+    if(location.search.includes('phong='))history.replaceState(null,'',path)
+    window.scrollTo(0,0)
+  }
   function refresh(){
     const g=game.current
     const i=g.phase==='deal'?g.ready.length:g.phase==='vote'?g.order.find(j=>!(j in g.votes)):g.phase==='guess'?g.report.i:0
@@ -80,12 +97,13 @@ export default function Spy({player}){
         const next=await res.json()
         if(id!==version.current)return false
         if(!res.ok)throw Error(next.error||'Không thể vào phòng.')
-        if(next.left){location.assign(path);return true}
+        if(next.left){resetHome();return true}
         offset.current=next.now-Date.now()
         show(next)
         if(poll)warn(old=>old.startsWith('Mất kết nối')?'':old)
         if(!s)history.replaceState(null,'',path+'?phong='+next.code)
       }
+      if(!poll)sound.play('flip')
       return true
     }catch(e){if(id===version.current)warn(poll?'Mất kết nối, đang thử lại…':e.message)}
     finally{if(!poll)lock.current=false}
@@ -103,18 +121,24 @@ export default function Spy({player}){
     },1200)
     return()=>{clearInterval(timer);clearInterval(sync)}
   },[local,s?.step,s?.code])
+  useEffect(()=>{
+    if(!p)return
+    if(p==='end')sound.play('victory',.25)
+    else if(p==='vote'||p==='guess')sound.play('match',.2)
+  },[p])
   const setup=page==='setup'
   const me=s?.me,host=me===0,alive=s&&!s.out?.includes(me)
   const field=<label>Tên của bạn<input value={name} maxLength={24} onChange={e=>rename(e.target.value)}/></label>
   const report=s?.report
-  return <main className="spyGame">
-    <div className="spyBanner"><Cover/><div><small>{s?modes[s.mode][0]:'3–15 NGƯỜI • SUY LUẬN'}</small><h1>Ai là gián điệp?</h1></div></div>
+  if(!s&&page==='home')return <StartScreen path="/ai-la-gian-diep" start={()=>{go(o.mode==='join'?'join':'setup');warn('')}}>
+    <Choices title="Chế độ chơi" value={o.mode||'local'} onChange={m=>set({...o,mode:m})} options={[
+      ...Object.entries(modes).map(([id,[title,sub]])=>[id,title,sub]),
+      ['join','Vào phòng','Nhập mã phòng 6 số'],
+    ]}/>
+  </StartScreen>
+  return <main className="spyGame" onClickCapture={sound.enabled?sound.prepare:undefined}>
+    <div className="spyBanner"><Cover/><div className="spyHeadText"><small>{s?modes[s.mode][0]:'3–15 NGƯỜI • SUY LUẬN'}</small><h1>Ai là gián điệp?</h1></div><SoundButton sound={sound}/></div>
     <section>
-    {!s&&page==='home'&&<>
-      {Object.entries(modes).map(([mode,[title,sub]])=><button className="spyMode" key={mode} onClick={()=>{set({...o,mode});go('setup');warn('')}}>
-        <span>{title}<small>{sub}</small></span> →</button>)}
-      <button className="gold" onClick={()=>go('join')}>Vào phòng bằng mã</button>
-    </>}
     {!s&&page!=='home'&&<>
       <h2>{setup?modes[o.mode][0]:'Vào phòng'}</h2>
       {setup&&o.mode==='local'?<>
@@ -156,7 +180,7 @@ export default function Spy({player}){
         {alive&&!s.voted.includes(me)?<Ballot key={me} {...{s,me,send,local}}/>:'Đang chờ kết quả…'}
       </>}
       {p==='guess'&&<><b>{s.names[report.i]} được đoán từ của dân thường một lần!</b>
-        {me===report.i&&<Editor label="Nhập đúng từ có dấu" send={v=>send('guess',v)}/>}</>}
+        {me===report.i&&<Editor label="Nhập từ của dân thường (không cần dấu)" send={v=>send('guess',v)}/>}</>}
       {p==='end'&&<>
         <div className="secret"><h2>🏆 {s.win} thắng!</h2>Dân thường · {s.words[0]}<br/>Gián điệp · {s.words[1]}</div>
         {host?<button className="gold" onClick={()=>send('start')}>Chơi lại</button>:'Chờ chủ phòng chia lại bài'}
@@ -164,10 +188,10 @@ export default function Spy({player}){
       {s.mode==='chat'&&!!s.lines?.length&&<div className="spyLog">{[...s.lines].reverse().map(([i,t],j)=><div key={j}><b>{s.names[i]}</b> · {t}</div>)}</div>}
       {(!local||p!=='deal')&&<div className="spyPeople">{s.names.map((n,i)=><span key={i}>{!local&&i===0?'♛ ':''}{n}{!local&&i===me?' (bạn)':''}{s.out?.includes(i)?' ×':''}{s.roles?.[i]!=null?' · '+roles[s.roles[i]]:''}</span>)}</div>}
       {!local&&<small>Phòng {s.code} · Tải lại trang rồi vào lại bằng cùng trình duyệt để tiếp tục.</small>}
-      <button onClick={()=>{
+      <button className="mode-switch" onClick={async()=>{
         if(p==='wait')return send('leave')
-        if(p==='end'||confirm(local?'Rời màn chơi sẽ mất ván hiện tại. Tiếp tục?':'Ván vẫn tiếp tục. Hãy lưu mã phòng để vào lại. Rời màn chơi?'))location.assign(path)
-      }}>Về menu trò chơi</button>
+        if(p==='end'||await askUser(local?'Rời màn chơi sẽ mất ván hiện tại. Tiếp tục?':'Ván vẫn tiếp tục. Hãy lưu mã phòng để vào lại. Rời màn chơi?'))resetHome()
+      }}>⚙ Về menu trò chơi</button>
     </>}
     {error&&<b role="status">{error}</b>}
     <details><summary>Cách chơi</summary>

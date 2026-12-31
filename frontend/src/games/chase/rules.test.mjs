@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {maps,start,blocked,input,advance,side} from './rules.mjs'
 
-test('Khởi tạo đủ 5 thành phố Cảnh sát bắt cướp',()=>{
- assert.equal(maps.length,5)
+test('Khởi tạo đủ 7 thành phố Cảnh sát bắt cướp',()=>{
+ assert.equal(maps.length,7)
  for(let m=0;m<maps.length;m++){
   const g=start(6,0,m,[1,2,3,4,5],1000)
   assert.equal(g.players.length,6)

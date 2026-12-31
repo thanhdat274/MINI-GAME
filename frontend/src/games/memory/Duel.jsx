@@ -61,7 +61,7 @@ export default function Duel({ player, bot, size, theme, special, first, leave, 
         {names.map((name, t) => <div key={t} className={!done && turn === t ? 'on' : ''}><span>{name}</span><b>{scores[t]}</b></div>)}
         <SoundButton sound={sound}/>
       </div>
-      <div id="board" style={{ '--columns': columns }}>{deck.map((card, i) => {
+      <div id="board" style={{'--columns': columns,'--memory-rows': Math.ceil(deck.length/columns)}}>{deck.map((card, i) => {
         const taken = owner[i] !== null, visible = taken || open.includes(i) || peek.includes(i)
         const [icon, name] = specials[card] || [pictures[card], pictures[card]]
         return <button key={i} className={taken ? owner[i] < 0 ? 'used' : 'pair by' + owner[i] : ''} aria-pressed={visible}

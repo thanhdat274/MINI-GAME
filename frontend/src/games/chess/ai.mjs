@@ -88,7 +88,7 @@ export function evaluate(pos, style, me) {
 }
 
 const gain = (board, m) => {
-  const victim = Math.abs(board[m.to])
+  const victim = board[m.to] * board[m.from] < 0 ? Math.abs(board[m.to]) : 0
   return (victim ? 10 * VALUE[victim] - VALUE[Math.abs(board[m.from])] / 10 + 1000 : 0) + (m.promo ? VALUE[m.promo] * 5 : 0)
 }
 const same = (a, b) => a && a.from === b.from && a.to === b.to && a.promo === b.promo

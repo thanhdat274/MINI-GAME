@@ -54,14 +54,30 @@ export default function Claw({player}){
  const [page,go]=useState(code?'enter':'menu')
  const [config,setup]=useState({mode:0,level:1,theme:0,rounds:3,count:2})
  const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false)
- const [over,look]=useState(false),[now,time]=useState(Date.now),[open,show]=useState(false)
+ const [over,look]=useState(false),[now,time]=useState(Date.now),[open,show]=useState(false),[paused,setPaused]=useState(false)
  const id=player.type+':'+player.name
  const [album,keepAlbum]=useState(()=>stored('claw:album:'+id,emptyAlbum()))
  const [best,keepBest]=useState(()=>stored('claw:best:'+id,{}))
- const game=useRef(null),offset=useRef(0),request=useRef(),seq=useRef(0),pending=useRef(false)
+ const game=useRef(null),offset=useRef(0),request=useRef(),seq=useRef(0),pending=useRef(false),pauseAt=useRef(0)
  const pos=useRef({x:0,z:0}),held=useRef(new Set()),live=useRef({}),albumRef=useRef(album),moved=useRef(false),heard=useRef('')
  const clock=()=>Date.now()+offset.current
- const mine=(r=game.current)=>!!r?.game&&r.game.phase==='aim'&&(r.code?r.game.turn===r.me:r.game.mode===SHARED||r.game.turn===0)
+ const mine=(r=game.current)=>!paused&&!!r?.game&&r.game.phase==='aim'&&(r.code?r.game.turn===r.me:r.game.mode===SHARED||r.game.turn===0)
+ function togglePause(){
+  const r=game.current
+  if(!r||r.code||r.game?.phase==='end')return
+  setPaused(p=>{
+   if(!p){pauseAt.current=Date.now();held.current.clear();return true}
+   const dt=Date.now()-pauseAt.current
+   const gg=r.game
+   if(gg){
+    if(gg.deadline)gg.deadline+=dt
+    if(gg.until)gg.until+=dt
+    if(gg.at)gg.at+=dt
+   }
+   time(clock())
+   return false
+  })
+ }
  // Vị trí thật của móc: chỗ người chơi ngắm cộng độ lắc.
  function tip(){
   const g=live.current.g
@@ -106,11 +122,13 @@ export default function Claw({player}){
   set({...r})
  }
  function menu(){
+  setPaused(false)
   seq.current++;game.current=null;pending.current=false;held.current.clear();set(null);wait(false);warn('');go('menu')
   holdSeat('claw','');room('')
   if(location.search.includes('phong='))history.replaceState(null,'','/'+path)
  }
  function local(){
+  setPaused(false)
   const {mode,level,theme,rounds,count}=config,n=mode===BOT?2:mode===SHARED?count:1
   offset.current=0;heard.current='';sound.prepare()
   const names=mode===BOT?['Bạn','Máy']:mode===SHARED?Array.from({length:n},(_,i)=>'Người '+(i+1)):['Bạn']
@@ -142,13 +160,17 @@ export default function Claw({player}){
   else if(act(g,g.turn,move,clock()))update(r)
  }
  live.current.over=over
- const latest=useRef();latest.current={drop,aimAt}
+ const latest=useRef();latest.current={drop,aimAt,togglePause}
  const g=s?.game,playing=!!g&&g.phase!=='end'
  useEffect(()=>{if(page==='enter'&&!game.current)send('join')},[page])
  useEffect(()=>{
   if(!playing)return
   const typing=e=>e.target.closest('input,dialog,textarea')
   function press(e){
+   if(e.type==='keydown'&&!e.repeat&&!typing(e)&&!e.ctrlKey&&!e.metaKey){
+    if(e.code==='KeyC'){e.preventDefault();look(v=>!v);return}
+    if((e.code==='KeyP'||e.code==='Escape')&&!game.current?.code){e.preventDefault();latest.current.togglePause();return}
+   }
    if(e.code==='Space'&&!typing(e)){e.preventDefault();if(e.type==='keydown'&&!e.repeat)latest.current.drop();return}
    if(!keys[e.code])return
    if(e.type==='keyup')held.current.delete(e.code)
@@ -171,15 +193,17 @@ export default function Claw({player}){
   }
  },[playing])
  useEffect(()=>{
-  if(!playing)return
+  if(!playing||paused)return
+  const onModal=e=>{if(e.detail?.open&&!game.current?.code){pauseAt.current=Date.now();held.current.clear();setPaused(true)}}
+  window.addEventListener('choivui:modal',onModal)
   const timer=setInterval(()=>{
    const r=game.current
    if(!r)return
    if(!r.code&&advance(r.game,Date.now()))update(r)
    time(clock())
   },100)
-  return ()=>clearInterval(timer)
- },[playing])
+  return ()=>{clearInterval(timer);window.removeEventListener('choivui:modal',onModal)}
+ },[playing,paused])
  useEffect(()=>{
   if(!s?.code)return
   let stop=false,t
@@ -246,12 +270,14 @@ export default function Claw({player}){
    {g.rounds>0&&<b>Còn {Math.max(0,g.rounds-self.tries)} lượt</b>}
    {g.mode===FREE&&<b>🧸 {self.caught.length} thú</b>}
    {left!==null&&<b className={left<=5?'hurry':''}>⏱ {left}s</b>}
+   {!s.code&&playing&&<button type="button" onClick={togglePause} aria-label={paused?'Tiếp tục':'Tạm dừng'}>{paused?'▶':'Ⅱ'}</button>}
    <SoundButton sound={sound}/>
   </div>
   <div className="clawStage">
    <Stage key={(s.code||s.id)+':'+g.theme} live={live}/>
    {playing&&multi&&<span className="clawTurn">{turnName}</span>}
-   {fresh&&playing&&<strong className={d.win?'good':''} role="status">{d.win?`${faces[toy.animal]} ${toy.name} · +${d.points}`:d.timeout?'Hết giờ ngắm!':d.slip?'Suýt được! Thú tuột khỏi móc':'Trượt rồi!'}</strong>}
+   {paused&&playing&&<div className="clawEnd" role="status"><h2>Đang tạm dừng</h2><p>Nhấn P hoặc Esc để tiếp tục.</p><button type="button" className="primary" onClick={togglePause}>▶ Tiếp tục</button></div>}
+   {fresh&&playing&&!paused&&<strong className={d.win?'good':''} role="status">{d.win?`${faces[toy.animal]} ${toy.name} · +${d.points}`:d.timeout?'Hết giờ ngắm!':d.slip?'Suýt được! Thú tuột khỏi móc':'Trượt rồi!'}</strong>}
    {!playing&&<div className="clawEnd" role="status"><h2>{title}</h2><p>{num(self.score)} điểm · {self.caught.length} thú{g.players.length===1&&self.rare?' · '+self.rare+' thú hiếm':''}</p>
     {!multi&&<div className="clawCaught">{self.caught.slice(-8).map((id,i)=><Plush key={i} toy={toys[id]}/>)}</div>}</div>}
   </div>
@@ -263,7 +289,7 @@ export default function Claw({player}){
     <button type="button" className="clawView" aria-pressed={over} onClick={()=>look(!over)}>{over?'Nhìn trước':'Nhìn từ trên'}</button>
     <button type="button" className="primary clawDrop" disabled={!can||busy} onClick={drop}>Gắp!</button>
    </div>
-   <small>Kéo trên sàn máy hoặc dùng WASD để ngắm · Space để gắp{who.combo>1?' · 🔥 Chuỗi '+who.combo:''}</small>
+   <small>Kéo trên sàn máy hoặc dùng WASD để ngắm · Space để gắp · C đổi góc nhìn{!s.code?' · P tạm dừng':''}{who.combo>1?' · 🔥 Chuỗi '+who.combo:''}</small>
   </>:watching?names.length<8&&<button className="primary" disabled={busy} onClick={()=>send('seat')}>Vào ván sau</button>
    :host===me?<button className="primary" disabled={busy} onClick={()=>s.code?send('start'):local()}>Chơi lại</button>:<p>Chờ chủ phòng mở ván mới.</p>}
   {multi&&<div className="clawTeams">{g.players.map((p,i)=><section key={i} className={playing&&i===g.turn?'now':''}>

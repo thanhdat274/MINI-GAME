@@ -1,6 +1,10 @@
 .dashGame{display:block;margin:12px auto;text-align:center;max-width:1040px;width:96%;overflow-wrap:anywhere}
 .dashStage{position:relative;overflow:hidden;border:2px solid var(--border);border-radius:18px;background:#6acbff;box-shadow:0 6px 0 var(--shadow)}
 .dashStage canvas{display:block;width:100%;height:min(58dvh,580px);touch-action:none}
+.dashPause{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#152037e0;color:#fff}
+.dashPause h2{margin:0;color:#fff}
+.dashPause button{min-width:180px}
+@media(hover:hover) and (pointer:fine){.dashKeys{display:none!important}.dashStage canvas{height:min(calc(100dvh - 185px),640px)}}
 .dashHud,.dashKeys{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:12px 0;font-weight:800}
 .dashStatus,.dashStage strong{position:absolute;color:white;background:#201a50da;border-radius:16px;padding:8px 14px}
 .dashStatus{top:10px;left:10px}

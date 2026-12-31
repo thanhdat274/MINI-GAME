@@ -85,7 +85,21 @@ export default function Park(){
   choosePage(true)
  }
  const alert=error&&<p role="alert">{error}</p>
- if(!s&&!page&&!online)return <StartScreen path={path} start={begin} label={solo?'Tiếp tục · Ngày '+solo.day:'▶ Bắt đầu chơi'}>
+ const keyRef=useRef()
+ useEffect(()=>{
+  if(!game||game.phase==='end')return
+  const onKey=e=>{
+   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,dialog')||document.querySelector('dialog[open]'))return
+   const k=keyRef.current
+   if(!k||k.locked)return
+   if(e.key==='Enter'){e.preventDefault();k.move('open')}
+   else if(e.code==='KeyF'&&k.b&&k.b.health<100&&k.can(cost(k.b,'fix'))){e.preventDefault();k.move('fix')}
+   else if(e.code==='KeyU'&&k.b&&k.b.lv<3&&k.can(cost(k.b,'upgrade'))){e.preventDefault();k.move('upgrade')}
+  }
+  window.addEventListener('keydown',onKey)
+  return()=>window.removeEventListener('keydown',onKey)
+ },[Boolean(game),game?.phase])
+  if(!s&&!page&&!online)return <StartScreen path={path} start={begin} label={solo?'Tiếp tục · Ngày '+solo.day:'▶ Bắt đầu chơi'}>
  <Choices title="Chế độ" columns={2} value={mode} onChange={v=>{choose(v);store(load(v))}} options={modes.map((v,i)=>[i,v,i<3?'1 người':'Online · 2–4 người'])}/>
  <p>{goals[mode]}</p>
  {solo&&<button onClick={async()=>{if(await askUser('Xóa tiến trình chế độ này và xây lại từ đầu?')){persist(start(1,mode));choosePage(true)}}}>Chơi từ đầu</button>}
@@ -106,15 +120,31 @@ export default function Park(){
  const free=g.mode===1,ended=g.phase==='end',locked=ended||me<0||busy||g.ready[me]
  const f=forecast(g,p),r=p.report
  const can=n=>!locked&&(free||p.cash>=n)
- function move(op,id){
+ const broken=p.lots.flatMap((v,i)=>v&&v.health<100?[i]:[])
+ const fixAllCost=broken.reduce((sum,i)=>sum+cost(p.lots[i],'fix'),0)
+ function move(op,id,targetSlot=slot){
   if(locked)return
-  const d={op,slot,id,match:g.match,rev:g.rev[j],day:g.day}
+  const d={op,slot:targetSlot,id,match:g.match,rev:g.rev[j],day:g.day}
   if(op!=='open')sound.play(op==='build'?'shield':'flip')
   if(s)return send('move',d)
   const next=structuredClone(g)
   if(act(next,0,d))persist(next)
  }
- return <main className="parkGame">
+ async function fixAll(){
+  if(locked||!broken.length||!can(fixAllCost))return
+  sound.play('flip')
+  if(!s){
+   const next=structuredClone(g)
+   for(const i of broken)act(next,0,{op:'fix',slot:i,match:next.match,rev:next.rev[0],day:next.day})
+   persist(next);return
+  }
+  let rev=g.rev[j]
+  for(const i of broken){
+   await send('move',{op:'fix',slot:i,match:g.match,rev:rev++,day:g.day})
+  }
+ }
+ keyRef.current={locked,b,can,move}
+return <main className="parkGame">
  <div className="parkBar"><b>{modes[g.mode]} · Ngày {g.day}{limits[g.mode]?'/'+limits[g.mode]:''}</b>
  <b>🪙 {free?'∞':p.cash}</b><b>👥 {p.total}</b><b>😊 {p.rating}%</b><SoundButton sound={sound}/></div>
  <div className="parkMission">{goals[g.mode]} {g.mode===0&&' · '+count(p)+'/5 loại'} {s&&!ended&&' · ⏳ '+Math.max(0,Math.ceil((g.until-s.now)/1000))+'s'}</div>
@@ -130,7 +160,7 @@ export default function Park(){
  <div className="parkSky"><span>🎈</span><b>{events[event(g)]}</b><span>☁</span></div>
  <div className="parkLots">
  {p.lots.map((v,i)=><button key={i} aria-label={'Ô '+(i+1)+' '+(v?catalog[v.id][0]:i>=p.area?'chưa mở':'đất trống')} aria-pressed={slot===i} disabled={i>=p.area} onClick={()=>select(i)}>
- {v?<><Ride id={v.id}/><small>{v.health?'★'+v.lv:'🔧 Hỏng'}</small></>:i>=p.area?'🔒':'＋'}</button>)}
+ {v?<><Ride id={v.id}/><small>{v.health?'★'+v.lv:'🔧 Hỏng'}</small><span className="parkHp"><b style={{width:v.health+'%',background:v.health<35?'#e23d4d':v.health<70?'#f0a92b':'#2fae6c'}}/></span></>:i>=p.area?'🔒':'＋'}</button>)}
  {Array.from({length:Math.min(18,Math.ceil((r?.visitors||0)/9))},(_,i)=><i key={i} style={{top:i%2?'66%':'32%',background:['#ff5656','#3a7eef','#a552ce','#0b9476'][i%4],animationDelay:-i*1.71+'s',animationDuration:7+i%5+'s'}}/>)}
  </div>
  <div className="parkGate">✦　CÔNG VIÊN NẮNG MAI　✦</div>
@@ -140,20 +170,21 @@ export default function Park(){
  <label>Vé <input type="range" min="4" max="20" value={p.price} disabled={locked} onChange={e=>move('price',+e.target.value)}/> {p.price} xu</label>
  <label>Nhân viên <button disabled={locked||p.staff<=1} onClick={()=>move('staff',p.staff-1)}>−</button> {p.staff} <button disabled={locked||p.staff>=10} onClick={()=>move('staff',p.staff+1)}>+</button></label>
  <button disabled={!can(90)||p.promo} onClick={()=>move('promo')}>{p.promo?'Đã quảng cáo':'Quảng cáo · 90'}</button>
+ {broken.length>0&&<button disabled={!can(fixAllCost)} onClick={fixAll}>🔧 Bảo trì tất cả ({broken.length}) · {fixAllCost}</button>}
  {p.area<12&&<button disabled={!can(700)} onClick={()=>move('expand')}>Mở 4 ô · 700</button>}
- {!free&&p.cash<200&&<button disabled={locked} onClick={()=>move('aid')}>Cứu trợ lên 250 xu · −20% hài lòng</button>}
+ {!free&&p.cash<200&&<button disabled={locked||p.aid===g.day} onClick={()=>move('aid')}>{p.aid===g.day?'Đã nhận cứu trợ hôm nay':'Cứu trợ lên 250 xu · −20% hài lòng'}</button>}
  </div>}
  </div>
  {!ended&&<div className="parkPanel">
  <div className="parkForecast"><b>Dự báo · {f.visitors}/{f.demand} khách</b>
- <small>Sức chứa {f.capacity} · Hài lòng {f.rating}% · Lãi {f.profit} xu</small>
- <button className="primary" disabled={locked} onClick={()=>move('open')}>{me<0?'Đang xem':g.ready[me]?'Đợi người chơi khác':s?'Chốt ngày':'Mở cửa đón khách'}</button>
+ <small>Sức chứa {f.capacity} · Hài lòng {f.rating}% · Lãi {f.profit} xu{f.synergy>0?' · ✨ Cộng hưởng ×'+f.synergy:''}</small>
+ <button className="primary" disabled={locked} onClick={()=>move('open')}>{me<0?'Đang xem':g.ready[me]?'Đợi người chơi khác':s?'Chốt ngày':'Mở cửa đón khách'} <kbd>Enter</kbd></button>
  </div>
  {!f.capacity&&<p>Xây hoặc sửa trò chơi để đón khách.</p>}
  <h3>Ô {slot+1} · {b?catalog[b.id][0]:'Chọn công trình'}</h3>
  {b?<div className="parkDetails"><Ride id={b.id}/><b>Cấp {b.lv}/3 · Độ bền {b.health}%</b>
- <button disabled={b.lv>=3||!can(cost(b,'upgrade'))} onClick={()=>move('upgrade')}>{b.lv===3?'Đã đạt tối đa':'Nâng cấp · '+cost(b,'upgrade')}</button>
- <button disabled={b.health===100||!can(cost(b,'fix'))} onClick={()=>move('fix')}>Bảo trì · {cost(b,'fix')}</button>
+ <button disabled={b.lv>=3||!can(cost(b,'upgrade'))} onClick={()=>move('upgrade')}>{b.lv===3?'Đã đạt tối đa':'Nâng cấp · '+cost(b,'upgrade')+' [U]'}</button>
+ <button disabled={b.health===100||!can(cost(b,'fix'))} onClick={()=>move('fix')}>Bảo trì · {cost(b,'fix')} [F]</button>
  <button disabled={locked} onClick={async()=>{if(await askUser('Tháo '+catalog[b.id][0]+' ở ô '+(slot+1)+'?'))move('remove')}}>Tháo dỡ · +{free?0:cost(b,'remove')}</button>
  <small>Chọn ô trống trên bản đồ để xây tiếp.</small></div>:
  <div className="parkShop">{catalog.map(([name,price,a,c,sales],i)=><button key={i} disabled={!can(price)} onClick={()=>move('build',i)}>

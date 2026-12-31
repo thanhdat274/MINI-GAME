@@ -35,7 +35,7 @@ function moodOf(game, me, turns) {
   return 'play'
 }
 
-function Local({ restored, cpu, player, sound, level, side, marks, opponent, playing }) {
+function Local({ restored, cpu, player, sound, level, side, marks, onToggleMarks, opponent, playing }) {
   const [history, setHistory] = useState(() => replay(restored?.moves || []) || [emptyGame()])
   const [hints, setHints] = useState(() => restored?.hints ?? HINTS)
   const [seed, setSeed] = useState(() => restored?.seed || newSeed())
@@ -111,6 +111,21 @@ function Local({ restored, cpu, player, sound, level, side, marks, opponent, pla
 
   // Đấu máy thì lùi về đúng lượt gần nhất của mình, kể cả khi có bên bị mất lượt.
   const backTo = useMemo(() => cpu ? history.findLastIndex((g, i) => i < turns && g.turn === side) : turns - 1, [history])
+  useEffect(() => {
+    const onKey = e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target?.closest?.('input,textarea,select,dialog')) return
+      const k = e.key.toLowerCase()
+      if (reviewing && !practice) {
+        if (e.key === 'ArrowLeft' && at > 0) { e.preventDefault(); setAt(at - 1) }
+        else if (e.key === 'ArrowRight' && at < turns) { e.preventDefault(); setAt(at + 1) }
+        return
+      }
+      if (k === 'z' && !game.done && backTo >= 0) { e.preventDefault(); setTip(-1); setHistory(history.slice(0, backTo + 1)) }
+      else if (k === 'h' && !game.done && hints && !thinking && tip < 0) { e.preventDefault(); setTip(hint(game)); setHints(hints - 1) }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [reviewing, practice, at, turns, game, backTo, history, hints, thinking, tip])
   const review = () => setAt(turns)
   const shown = practice?.at(-1) ?? (reviewing ? history[at] : game)
   // Đứng ở ngay trước hoặc sau nước thua thì chỉ luôn nước nên đi.
@@ -141,6 +156,7 @@ function Local({ restored, cpu, player, sound, level, side, marks, opponent, pla
         <button disabled={!hints || thinking || tip >= 0} onClick={() => { setTip(hint(game)); setHints(hints - 1) }}>💡 Gợi ý ({hints})</button>
         <button onClick={again}>↻ Ván mới</button>
       </div>}
+      {!game.done && <button type="button" onClick={onToggleMarks}>🎯 Chấm ô đi được: {marks ? 'Bật' : 'Tắt'}</button>}
       {game.done && !practice && <div className="rv-row">
         <button className="primary" onClick={restart}>↻ Chơi lại</button>
         {reviewing ? <button onClick={() => setAt(null)}>Đóng xem lại</button> : <button onClick={review}>🔎 Xem lại ván</button>}
@@ -216,6 +232,7 @@ export default function Reversi({ player }) {
     </div>}
     <Choices title="Đánh dấu ô đi được" options={[[true, 'Hiện', 'Dễ chơi hơn'], [false, 'Ẩn', 'Tự tìm nước đi']]}
       value={marks} onChange={value => { setMarks(value); save('reversi:marks', value) }}/>
+    <Ranking mode={[level, 'local', 'room'][mode]}/>
   </StartScreen>
 
   return <main className="rv" onClickCapture={sound.enabled ? sound.prepare : undefined}>
@@ -224,6 +241,7 @@ export default function Reversi({ player }) {
       <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ<span> · {modes[mode][1]}{mode === 0 && ' · ' + levels[level]}</span></button>
     </div>
     {mode === 2 ? <Room sound={sound} player={player} exit={exit} marks={marks}/> :
-      <Local restored={restored} sound={sound} cpu={mode === 0} player={player} level={level} side={side} marks={marks} opponent={opponent} playing={playing}/>}
+      <Local restored={restored} sound={sound} cpu={mode === 0} player={player} level={level} side={side} marks={marks}
+        onToggleMarks={() => { const next = !marks; setMarks(next); save('reversi:marks', next) }} opponent={opponent} playing={playing}/>}
   </main>
 }

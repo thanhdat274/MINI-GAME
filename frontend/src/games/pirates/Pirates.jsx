@@ -14,7 +14,7 @@ import loss from '../caro/audio/loss.mp3'
 import draw from '../caro/audio/draw.mp3'
 import {Entering,FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
-import {modes,goals,ships,monsters,ports,islands,weather,storm,radius,trade,port,side,start,advance,input} from './rules.mjs'
+import {modes,goals,ships,monsters,ports,portPrice,islands,weather,storm,radius,trade,port,side,start,advance,input} from './rules.mjs'
 import {createView} from './scene.mjs'
 import './pirate.css'
 
@@ -52,8 +52,9 @@ function Radar({s}){
  <text x="84" y="12" fill="white" fontSize="15">N</text>
  </svg>
 }
-function Stage({game,clock,change}){
+function Stage({game,clock,change,onPause}){
  const canvas=useRef(),[fail,setFail]=useState(false)
+ const pauseRef=useRef(onPause);pauseRef.current=onPause
  useEffect(()=>{
   let view,frame
   try{view=createView(canvas.current)}catch{setFail(true);return}
@@ -69,8 +70,12 @@ function Stage({game,clock,change}){
   }
   render()
   function press(e){
+   if(e.target.closest('input,dialog,textarea')||game.current?.phase!=='play')return
+   if(e.type==='keydown'&&!e.repeat&&(e.code==='KeyP'||e.code==='Escape')&&!game.current?.code){
+    e.preventDefault();pauseRef.current?.();return
+   }
    const bit=bindings[e.code]
-   if(!bit||e.target.closest('input,dialog,textarea')||game.current?.phase!=='play')return
+   if(!bit)return
    e.preventDefault()
    if(!e.repeat)change(bit,e.type==='keydown'?bit:0)
   }
@@ -127,12 +132,25 @@ export default function Pirates({player}){
   }
   write({...b,gold,kills,chests,journeys,victories:won?[...new Set([...b.victories,g.mode])]:b.victories})
  }
- const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false)
- const game=useRef(null),offset=useRef(0),seq=useRef(0),pending=useRef(false),request=useRef(),held=useRef(0)
+ const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false),[paused,setPaused]=useState(false)
+ const game=useRef(null),offset=useRef(0),seq=useRef(0),pending=useRef(false),request=useRef(),held=useRef(0),pausedAt=useRef(0),pausedRef=useRef(false)
+ pausedRef.current=paused
  const clock=()=>Date.now()+offset.current
+ function togglePause(force){
+  const g=game.current
+  if(!g||g.code||g.phase!=='play')return
+  const next=typeof force==='boolean'?force:!pausedRef.current
+  if(next===pausedRef.current)return
+  if(next){pausedAt.current=Date.now();held.current=0}
+  else if(pausedAt.current){
+   const delta=Date.now()-pausedAt.current
+   g.at+=delta;g.begin+=delta;pausedAt.current=0
+  }
+  pausedRef.current=next;setPaused(next)
+ }
  function menu(){
   if(game.current?.phase==='play'&&!game.current.code)deposit(game.current)
-  seq.current++;game.current=null;held.current=0;set(null);go('menu');wait(false);pending.current=false
+  seq.current++;game.current=null;held.current=0;pausedAt.current=0;pausedRef.current=false;setPaused(false);set(null);go('menu');wait(false);pending.current=false
   holdSeat('pirates','');room('');warn('')
   if(location.search.includes('phong='))history.replaceState(null,'','/'+path)
  }
@@ -157,7 +175,7 @@ export default function Pirates({player}){
  function local(){
   const {mode,map,ship}=config,size=mode===6?1:mode===0?4:mode===1?2:config.size
   const ids=Array.from({length:size},(_,i)=>i)
-  offset.current=0;held.current=0;last.current=-1;game.current=null
+  offset.current=0;held.current=0;last.current=-1;game.current=null;pausedAt.current=0;pausedRef.current=false;setPaused(false)
   const prev=profile.journeys[mode]
   const g=prev?structuredClone(prev):{...start(size,mode,map,ids.slice(1),Date.now(),1,[ship],profile.level),me:0,host:0,names:ids.map(i=>i?'Máy '+i:'Bạn')}
   if(prev){
@@ -205,10 +223,12 @@ export default function Pirates({player}){
   if(!s)return
   if(!s.code){
    if(s.phase!=='play')return
+   const hide=()=>{if(document.hidden)togglePause(true)}
+   document.addEventListener('visibilitychange',hide)
    const timer=setInterval(()=>{
     const g=game.current
     if(!g)return
-    if(document.querySelector('dialog[open]')){g.at=Math.max(g.at,clock());return} // Đang hỏi hoặc xem hướng dẫn thì dừng ván.
+    if(pausedRef.current||document.querySelector('dialog[open]')){g.at=Math.max(g.at,clock());return}
     input(g,0,held.current)
     advance(g,clock());update(g)
     if(g.phase==='play'&&[0,6].includes(g.mode)&&Math.floor(g.tick/60)!==last.current){
@@ -216,7 +236,7 @@ export default function Pirates({player}){
      write({...bank.current,journeys:{...bank.current.journeys,[g.mode]:structuredClone(g)}})
     }
    },50)
-   return ()=>clearInterval(timer)
+   return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',hide)}
   }
   let stop=false,t
   async function poll(){
@@ -257,28 +277,34 @@ export default function Pirates({player}){
  <Fleet value={s.fleet[me]} select={ship=>send('pick',{ship})}/>
  {host===me?<><Settings online values={s} set={patch=>send('configure',patch)}/>
  <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu trận</button></>:<p>{modes[mode]} · Chờ chủ phòng</p>}
- </>:<>
+ </>:<div className="pirateLayout">
+ <div className="pirateMain">
  <div className="pirateHud"><b>♥ {p.hp}/{p.max}</b><b>🪙 {p.gold}</b><b>📦 {p.chests}</b><b>⚔ {p.kills}</b>
  <b>{mode===3?s.score.join(' : '):mode===2?'⛵ '+s.players.filter(v=>v.hp).length:['Nắng','Bão','Sương'][weather(s)]}</b>
- {!!s.limit&&<b>{Math.ceil((s.limit-tick)/20)}s</b>}<SoundButton sound={sound}/></div>
+ {!!s.limit&&<b>{Math.ceil((s.limit-tick)/20)}s</b>}{!s.code&&phase==='play'&&<button type="button" aria-label="Tạm dừng" onClick={()=>togglePause()}>{paused?'▶':'⏸'}</button>}<SoundButton sound={sound}/></div>
  <div className="pirateStage">
- <Stage key={s.begin} {...{game,clock,change}}/>
+ <Stage key={s.begin} {...{game,clock,change}} onPause={()=>togglePause()}/>
  <Radar s={s}/>
  <div className="pirateCompass"><span style={{transform:'rotate('+p.a+'rad)'}}>➤</span></div>
  {tick-p.found<24&&<div className="pirateFound">+15 vàng</div>}
  {s.boss&&<div className="pirateBoss">{monsters[s.map]}<progress max={s.boss.max} value={s.boss.hp}/></div>}
- {phase==='play'&&!p.dead&&<Pad {...{change,p,t:tick}}/>}
- {phase==='play'&&(remaining>0||!!p.dead)&&<strong>{remaining>0?remaining:mode===2?'Tàu đã chìm':'Hồi sinh · '+Math.ceil((p.dead-tick)/20)+'s'}</strong>}
+ {phase==='play'&&!p.dead&&!paused&&<Pad {...{change,p,t:tick}}/>}
+ {paused&&phase==='play'&&<div className="piratePause"><h2>Tạm dừng</h2><button type="button" className="primary" onClick={()=>togglePause(false)}>▶ Tiếp tục</button></div>}
+ {phase==='play'&&!paused&&(remaining>0||!!p.dead)&&<strong>{remaining>0?remaining:mode===2?'Tàu đã chìm':'Hồi sinh · '+Math.ceil((p.dead-tick)/20)+'s'}</strong>}
  {phase==='end'&&<strong>{result}</strong>}
  </div>
  <div className="pirateGoal">{modes[mode]} · {mission}</div>
+ {phase==='end'?(host===me?<button className="primary" onClick={()=>s.code?send('start'):local()}>Chơi lại</button>:<p>Chờ chủ phòng mở trận mới.</p>):<small>WASD / mũi tên lái tàu · Space bắn tự ngắm · E đạn nổ · Q mìn{!s.code?' · P/Esc tạm dừng':''}</small>}
+ </div>
+ <aside className="pirateSide">
  {mode===6&&<div className="pirateMarket">
- <b>Hàng {p.cargo}/8 · A 10 / B 20 / C 34 vàng</b>
- {q?<div>Cảng {q.name} {['Mua','Bán','Sửa · 8'].map((v,i)=><button key={v} disabled={!!p.dead||[p.gold<q.price||p.cargo>=8,!p.cargo,p.gold<8||p.hp===p.max][i]} onClick={()=>trade(game.current,['buy','sell','repair'][i])}>{v}</button>)}</div>:<small>Áp sát chữ A, B hoặc C để giao thương.</small>}
+ <b>Hàng {p.cargo}/8 · A {portPrice(s,0)} / B {portPrice(s,1)} / C {portPrice(s,2)} vàng</b>
+ {q?<div>Cảng {q.name} ({portPrice(s,ports.indexOf(q))}v) {['Mua','Bán','Sửa · 8'].map((v,i)=><button key={v} disabled={!!p.dead||[p.gold<portPrice(s,ports.indexOf(q))||p.cargo>=8,!p.cargo,p.gold<8||p.hp===p.max][i]} onClick={()=>trade(game.current,['buy','sell','repair'][i])}>{v}</button>)}</div>:<small>Giá cảng biến động theo chu kỳ · Áp sát A, B, C để giao thương.</small>}
  </div>}
- {phase==='end'?(host===me?<button className="primary" onClick={()=>s.code?send('start'):local()}>Chơi lại</button>:<p>Chờ chủ phòng mở trận mới.</p>):<small>WASD / mũi tên lái tàu · Space bắn tự ngắm · E đạn nổ · Q mìn</small>}
- <div className="pirateTeams">{s.players.slice().sort((a,b)=>mode===4?b.chests-a.chests:b.kills-a.kills).map(v=><section key={v.i} style={{borderColor:v.i===me?'gold':side(s,v.i)===side(s,me)?'cyan':'salmon'}}>{v.i===me?'★ ':''}{names[v.i]} · ♥ {v.hp} · ⚔ {v.kills} · 📦 {v.chests}</section>)}</div>
- </>}
+ <div className="pirateTeams">{s.players.slice().sort((a,b)=>mode===4?b.chests-a.chests:b.kills-a.kills).map(v=><section key={v.i} style={{borderLeftColor:v.i===me?'gold':side(s,v.i)===side(s,me)?'cyan':'salmon'}}>{v.i===me?'★ ':''}{names[v.i]} · ♥ {v.hp} · ⚔ {v.kills} · 📦 {v.chests}</section>)}</div>
  <button className="mode-switch" onClick={async()=>{if(phase!=='play'||!s.code&&[0,6].includes(mode)||await askUser(s.code?'Rời trận đấu?':'Bỏ trận đang chơi? Vàng đã nhặt vẫn được giữ.'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':[0,6].includes(mode)?'Lưu và về cảng':'Đổi chế độ'}</button>
+ </aside>
+ </div>}
+ {phase==='lobby'&&<button className="mode-switch" onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'Đổi chế độ'}</button>}
  </main>
 }

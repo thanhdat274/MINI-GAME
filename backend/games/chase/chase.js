@@ -1,5 +1,5 @@
 const {randomInt}=require('node:crypto')
-const {start,input,advance,side,valid}=require('../../../frontend/src/games/chase/rules.mjs')
+const {start,input,advance,side,valid,maps}=require('../../../frontend/src/games/chase/rules.mjs')
 const {keep,ending,attend,away,regroup,outcome,settle}=require('../../site/rooms')
 module.exports=db=>{
  const record=ending(db)
@@ -18,7 +18,7 @@ module.exports=db=>{
    send({...g,phase:g?.phase||'lobby',mode:r.mode,map:r.map,size:r.size,names:r.names,me:i,code,now,host:r.host??0})
   }
   if(op==='create'){
-   const r={mode:valid(d.mode,2)?d.mode:0,map:valid(d.map,3)?d.map:0,size:valid(d.size,21)&&d.size>=2?d.size:2,ids:[id],names:[name],public:d.public===true}
+   const r={mode:valid(d.mode,2)?d.mode:0,map:valid(d.map,maps.length)?d.map:0,size:valid(d.size,21)&&d.size>=2?d.size:2,ids:[id],names:[name],public:d.public===true}
    db.prepare('DELETE FROM chase_rooms WHERE touched<?').run(cut)
    do{code=String(randomInt(100000,1000000))}while(!insert.run(code,JSON.stringify(r),now).changes)
    return reply(r,0)
@@ -58,7 +58,7 @@ module.exports=db=>{
      if(i===(r.host??0))r.host=r.ids.findIndex(x=>!away(r,x,now))
     }
     dirty=true
-   }else if(!g&&op==='configure'&&i===0&&valid(d.mode,2)&&valid(d.map,3)&&valid(d.size,21)&&d.size>=2){
+   }else if(!g&&op==='configure'&&i===0&&valid(d.mode,2)&&valid(d.map,maps.length)&&valid(d.size,21)&&d.size>=2){
     r.mode=d.mode;r.map=d.map;r.size=d.size;dirty=true
    }else if(op==='start'&&i===(r.host??0)&&(ended||!g&&r.ids.length>=2)){
     if(ended)regroup(r,now)

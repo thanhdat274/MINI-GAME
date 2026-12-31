@@ -22,7 +22,7 @@
 .bw-frames .bw-now{background:var(--accent);color:var(--accent-ink)}
 .bw-frames .bw-now small{background:#201d3524;color:var(--accent-ink)}
 .bw-field{position:relative;overflow:hidden;border:3px solid var(--border);border-radius:20px;box-shadow:0 5px var(--shadow);background:#1b1638}
-.bw-view{height:clamp(280px,52dvh,540px);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.bw-view{height:clamp(260px,48dvh,480px);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .bw-ready{cursor:grab;touch-action:none}
 .bw-grab{cursor:grabbing}
 .bw-view canvas{display:block}

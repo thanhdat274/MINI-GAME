@@ -16,4 +16,11 @@
 .stickHeroes button{padding:6px 2px;border:2px solid var(--border);border-radius:12px;font-size:13px;background:var(--surface);color:var(--ink)}
 .stickHeroes button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 .stickHeroes button:disabled{opacity:.58}
+.stickStageWrap{position:relative}
+.stickPause{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#15162dd9;border-radius:16px;color:#fff}
+.stickPause h2{margin:0;color:#ffda50}
+.stickPads.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin:8px 0}
+.stickPads.two .stickPad{margin:0}
+.stickPadLabel{display:grid;place-items:center;padding:0 6px;font-weight:900;font-size:13px;background:var(--surface-soft);border-radius:8px;color:var(--ink)}
+.stickHud button{min-width:44px;min-height:40px;padding:4px 8px}
 @media(max-height:530px){.stickGame canvas{max-height:52dvh}.stickPad button{min-height:42px}}

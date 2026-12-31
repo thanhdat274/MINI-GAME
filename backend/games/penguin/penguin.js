@@ -1,5 +1,5 @@
 const {randomInt}=require('node:crypto')
-const {start,tick,move,live,bot}=require('../../../frontend/src/games/penguin/rules.mjs')
+const {ARENAS,start,tick,move,live,bot}=require('../../../frontend/src/games/penguin/rules.mjs')
 const {keep,ending,attend,away,regroup,outcome,settle}=require('../../site/rooms')
 module.exports=db=>{
  const record=ending(db)
@@ -14,11 +14,11 @@ module.exports=db=>{
   const name=String(d.nick||d.name||'Khách').slice(0,24)
   const reply=(r,i)=>{
    const g=r.game
-   send({...g,phase:g?.phase||'lobby',names:r.names,me:i,code,now,host:r.host??0,
+   send({...g,phase:g?.phase||'lobby',arena:g?.arena||r.arena||'classic',names:r.names,me:i,code,now,host:r.host??0,
     ready:Object.keys(g?.moves||{}).length,moves:g?.phase==='slide'?g.moves:{[i]:g?.moves[i]}})
   }
   if(op==='create'){
-   const r={ids:[id],names:[name],public:d.public===true}
+   const r={ids:[id],names:[name],public:d.public===true,arena:ARENAS.some(v=>v[0]===d.arena)?d.arena:'classic'}
    db.prepare('DELETE FROM penguin_rooms WHERE touched<?').run(cut)
    do{code=String(randomInt(100000,1000000))}while(!insert.run(code,JSON.stringify(r),now).changes)
    return reply(r,0)
@@ -61,7 +61,7 @@ module.exports=db=>{
     if(ended)regroup(r,now)
     // Mọi người đã đi hết thì ở lại phòng chờ đợi người mới.
     if(r.ids.length>=2){
-     r.game=start(r.ids.length,now,(r.match||0)+1);r.quit=[]
+     r.game=start(r.ids.length,now,(r.match||0)+1,r.arena);r.quit=[]
     }
     i=r.ids.indexOf(id);dirty=true
    }else if(op==='move'&&g&&g.round===d.round&&g.match===d.match&&now<g.until){

@@ -22,15 +22,24 @@ function duration(s){
  if(t<3600)return Math.floor(t/60)+'p '+t%60+'s'
  return Math.floor(t/3600)+'h '+Math.floor(t%3600/60)+'p'
 }
-function Fields({f,owner,now,send}){
+function Fields({f,owner,now,send,batch}){
  const [seed,choose]=useState(0)
  const [,name,,time,,need]=crops[seed]
  const current=level(f)>=need?seed:0
- return <>
- {owner&&<>
- <div className="farmSeeds">{crops.map(([icon,label,cost,,,lvl],i)=><button key={i} disabled={level(f)<lvl} aria-pressed={i===current} onClick={()=>choose(i)}>
- <span>{icon}</span>{label}<small>{level(f)<lvl?'🔒 Cấp '+lvl:cost?cost+' xu':'Miễn phí'}</small></button>)}</div>
- <p>{name} · {duration(time/(f.built[0]?2:1))} · Bán {price(f,current)} xu</p></>}
+ const dry=f.plots.flatMap((p,i)=>p&&!p.wet&&p.ready>now?[i]:[])
+ const ripeList=owner?f.plots.flatMap((p,i)=>p&&p.ready<=now?[i]:[]):[]
+ useEffect(()=>{
+  if(!owner)return
+  const onKey=e=>{
+   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,dialog'))return
+   const idx=['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6'].indexOf(e.code)
+   if(idx>=0&&crops[idx]&&level(f)>=crops[idx][5]){e.preventDefault();choose(idx)}
+  }
+  window.addEventListener('keydown',onKey)
+  return()=>window.removeEventListener('keydown',onKey)
+ },[owner,f.xp])
+ return <div className="farmFieldWrap">
+ <div className="farmFieldMain">
  <div className="farmLand">{f.plots.map((p,i)=>{
   const ripe=p&&p.ready<=now
   const label=!p?'Gieo':ripe?'Thu hoạch':!p.wet?'Tưới':'Đang lớn'
@@ -41,8 +50,19 @@ function Fields({f,owner,now,send}){
    <small>{!p?owner?'Gieo':'Trống':ripe?owner?'Thu hái':'Đã chín':(p.wet?crops[p.seed][0]:'💧')+duration((p.ready-now)/1000)}</small>
    {p&&!ripe&&<progress max={crops[p.seed][3]*1000} value={Math.max(0,crops[p.seed][3]*1000-p.ready+now)}/>}</button>
  })}</div>
- <p>{owner?'Chạm đất để gieo, chạm 💧 để tưới. Cây chín có viền vàng.':'Chạm ô có 💧 để tưới giúp chủ trại.'}</p>
- </>
+ <div className="farmBulk">
+  {dry.length>0&&<button onClick={()=>batch('water',dry)}>💧 Tưới tất cả ({dry.length})</button>}
+  {ripeList.length>0&&<button className="farmGold" onClick={()=>batch('harvest',ripeList)}>🧺 Thu tất cả ({ripeList.length})</button>}
+ </div>
+ </div>
+ <div className="farmFieldSide">
+ {owner&&<>
+ <div className="farmSeeds">{crops.map(([icon,label,cost,,,lvl],i)=><button key={i} disabled={level(f)<lvl} aria-pressed={i===current} onClick={()=>choose(i)}>
+ <kbd>{i+1}</kbd><span>{icon}</span>{label}<small>{level(f)<lvl?'🔒 Cấp '+lvl:cost?cost+' xu':'Miễn phí'}</small></button>)}</div>
+ <p>{name} · {duration(time/(f.built[0]?2:1))} · Bán {price(f,current)} xu</p></>}
+ <p>{owner?'Chạm đất để gieo (phím 1–6 chọn hạt), chạm 💧 để tưới. Cây chín có viền vàng.':'Chạm ô có 💧 để tưới giúp chủ trại.'}</p>
+ </div>
+ </div>
 }
 function Animals({f,owner,now,send}){
  return <div className="farmCards">{stock.map(([icon,label,cost,sec,,item,product],i)=>{
@@ -96,15 +116,16 @@ export default function Farm(){
  const [entering,enter]=useState(!!invited),[mode,choose]=useState('mine'),[text,write]=useState('')
  const [s,set]=useState(null),[tab,select]=useState(0),[error,warn]=useState(''),[message,notice]=useState('')
  const [now,clock]=useState(Date.now()),[working,lock]=useState(false)
- const state=useRef(null),pending=useRef(false),offset=useRef(0),serial=useRef(0)
+ const state=useRef(null),pending=useRef(false),offset=useRef(0),serial=useRef(0),audio=useRef(sound)
+ audio.current=sound
  async function load(op='sync',i,seed,code=state.current?.code||'',changing=false,key){
-  if(pending.current)return
+  if(pending.current)return false
   const active=op!=='sync'||changing
   if(active){pending.current=true;lock(true);notice('')}
   const ticket=++serial.current,prev=state.current
   try{
    const r=await post('farm/'+op,{code,i,seed,key,rev:prev?.farm.rev})
-   if(ticket!==serial.current)return
+   if(ticket!==serial.current)return false
    if(changing){
     if(prev&&!prev.owner&&prev.code!==r.code)post('farm/leave',{code:prev.code}).catch(()=>{})
     history.replaceState(null,'',path+(r.owner?'':'?trai='+r.code));select(0)
@@ -112,11 +133,25 @@ export default function Farm(){
    state.current=r;offset.current=r.now-Date.now();clock(r.now);set(r)
    if(active||!prev)warn('')
    if(r.message)notice(r.message)
+   if(active&&!changing){
+    if(op==='daily'||(prev&&level(r.farm)>level(prev.farm)))audio.current.play('win')
+    else if(['harvest','collect','sell','build','expand','buy'].includes(op))audio.current.play('match')
+    else audio.current.play('flip')
+   }
+   return true
   }catch(e){
-   if(ticket!==serial.current)return
+   if(ticket!==serial.current)return false
    warn(errorText(e))
+   if(active&&!changing)audio.current.play('miss')
    if(op!=='sync'&&e.status===409)setTimeout(()=>load(),100)
+   return false
   }finally{if(active&&ticket===serial.current){pending.current=false;lock(false);enter(false)}}
+ }
+ async function batch(op,indices){
+  for(const idx of indices){
+   const ok=await load(op,idx)
+   if(!ok)break
+  }
  }
  useEffect(()=>{
   if(invited)visit(invited)
@@ -160,7 +195,7 @@ export default function Farm(){
  {error&&<p role="alert">{error}</p>}
  </StartScreen>
  const {farm:f,owner}=s
- const props={f,owner,send:load,now},lv=level(f)
+ const props={f,owner,send:load,batch,now},lv=level(f)
  return <main className="farmGame">
  <div className="farmBanner"><Cover built={f.built} pens={f.pens}/>
  <h1>Trại của {f.name}</h1></div>

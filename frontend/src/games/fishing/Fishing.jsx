@@ -25,6 +25,7 @@ export default function Fishing({player}){
  const key='fishing:v1:'+player.type+':'+player.name
  const [invite]=useState(()=>startCode('fishing'))
  const [page,set]=useState(invite?'enter':'menu'),[mode,choose]=useState('solo'),[water,zone]=useState(0),holding=useRef(false),pressed=useRef(false),rest=useRef(0)
+ const [paused,setPaused]=useState(false),fromPlay=useRef(false),pauseAt=useRef(0)
  const [room,show]=useState(null),[code,type]=useState(invite),[error,warn]=useState(''),[busy,lock]=useState(false)
  const [solo,update]=useState(()=>angler(player.nick))
  const [data,store]=useState(()=>{try{return JSON.parse(read(key))||profile()}catch{return profile()}})
@@ -34,7 +35,17 @@ export default function Fishing({player}){
  const online=!!room,live=page==='play',p=room?.self||solo,phase=p.phase
  const pulling=phase==='wait'||phase==='bite',fighting=phase==='fight',sky=online?room?.sky??0:skyAt(Date.now(),water),found=Object.keys(data.album).length,catchFish=p.log.at(-1)
  function persist(v){wallet.current=v;save(key,JSON.stringify(v));store(v)}
+ function togglePause(){
+  if(online||!live)return
+  setPaused(q=>{
+   if(!q){pauseAt.current=Date.now();holding.current=false;return true}
+   const dt=Date.now()-pauseAt.current
+   update(old=>({...old,bite:old.bite?old.bite+dt:old.bite,until:old.until?old.until+dt:old.until}))
+   return false
+  })
+ }
  function menu(){
+  setPaused(false);fromPlay.current=false
   version.current++;show(null);update(angler(player.nick));set('menu');warn('');type('');last.current='idle';holdSeat('fishing','')
   if(location.search)history.replaceState(null,'','/cau-ca-thu-gian')
  }
@@ -83,14 +94,14 @@ export default function Fishing({player}){
   return()=>{stop=true;clearTimeout(timer)}
  },[online,page,code])
  useEffect(()=>{
-  if(!live||online||!pulling)return
+  if(!live||online||!pulling||paused)return
   const timer=setInterval(()=>update(old=>{
    const v={...old};tick(v,Date.now());v.ms=Math.max(0,v.until-Date.now());return v
   }),60)
   return()=>clearInterval(timer)
- },[live,online,pulling])
+ },[live,online,pulling,paused])
  useEffect(()=>{
-  if(!live||!fighting)return
+  if(!live||!fighting||paused)return
   let frame,last=performance.now()
   function pull(now){
    const dt=Math.min(.05,(now-last)/1000);last=now
@@ -101,7 +112,7 @@ export default function Fishing({player}){
   frame=requestAnimationFrame(pull)
   window.addEventListener('blur',off)
   return()=>{cancelAnimationFrame(frame);off();window.removeEventListener('blur',off)}
- },[live,fighting])
+ },[live,fighting,paused])
  useEffect(()=>{
   // Cá kéo dây thành công được cộng vào túi đúng một lần.
   if(online||phase!=='caught'||!p.catch)return
@@ -131,6 +142,10 @@ export default function Fishing({player}){
   if(!live)return
   const handle=e=>{
    if(e.type==='keyup'){if(e.code==='Space')holding.current=false;return}
+   if((e.code==='KeyP'||e.code==='Escape')&&!online&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!document.querySelector('dialog[open]')){
+    e.preventDefault();togglePause();return
+   }
+   if(paused)return
    if(e.code==='Space'&&!e.altKey&&!e.ctrlKey&&!document.querySelector('dialog[open]')){
     e.preventDefault()
     if(fighting)holding.current=true
@@ -139,7 +154,7 @@ export default function Fishing({player}){
   }
   window.addEventListener('keydown',handle);window.addEventListener('keyup',handle)
   return()=>{window.removeEventListener('keydown',handle);window.removeEventListener('keyup',handle)}
- },[live,pulling,phase,p.seq,busy])
+ },[live,pulling,phase,p.seq,busy,paused,online])
  const exit=<button disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời cuộc thi? Cá đã câu vẫn được giữ.'))request('leave')}}>Rời phòng</button>
  const status=error&&<span role="status">{error}</span>
  if(page==='enter')return <Entering/>
@@ -156,7 +171,14 @@ export default function Fishing({player}){
   <div className="fishBar">
    <h1>{live?waters[water][0]:'Câu cá thư giãn'}</h1>
    {live&&online?<b>⏱ {Math.ceil(room.left/1000)}s</b>:<b>🪙 {data.coins}</b>}
-   <SoundButton sound={sound}/>
+   <div style={{display:'flex',gap:6,alignItems:'center'}}>
+    {live&&!online&&<>
+     <button type="button" onClick={()=>{fromPlay.current=true;setPaused(false);set('gear')}} title="Tiệm đồ câu">🎣 Tiệm</button>
+     <button type="button" onClick={()=>{fromPlay.current=true;setPaused(false);set('tank')}} title="Bể cá">🐠 Bể ({data.tank.length}/8)</button>
+     <button type="button" onClick={togglePause} aria-label={paused?'Tiếp tục':'Tạm dừng'}>{paused?'▶':'Ⅱ'}</button>
+    </>}
+    <SoundButton sound={sound}/>
+   </div>
   </div>
   {page==='gear'&&<>
    <h2>Tiệm đồ câu</h2>
@@ -203,12 +225,12 @@ export default function Fishing({player}){
         <small>{tiers[tier(catchFish.id)]} · {catchFish.weight} kg</small>
         <small>{catchFish.perfect?'Giật chuẩn! ':''}+{catchFish.coins} xu {online&&' · +'+catchFish.points+' điểm'}</small></div></div>}
     </div>
-    <div role="status" className="fishStatus">{{idle:'Thả câu rồi chờ phao chìm nhé!',wait:'Phao đang nhấp nhô… Chờ dấu !',bite:'Cá cắn câu! Giật ngay!',early:'Bạn giật hơi sớm. Chờ dấu ! nhé.',miss:'Cá đã tuột mất!',fight:p.tension>72?'Dây sắp đứt! Thả tay ra!':surging(p)?'Cá đang vùng! Thả lỏng dây.':'Cá lớn! Giữ nút để thu dây.',snap:'Dây căng quá nên đứt mất!',away:'Cá chạy mất rồi!',caught:'Đã thêm vào bộ sưu tập.'}[phase]}</div>
+    <div role="status" className="fishStatus">{paused?'Đang tạm dừng (nhấn P để tiếp tục)':({idle:'Thả câu rồi chờ phao chìm nhé!',wait:'Phao đang nhấp nhô… Chờ dấu !',bite:'Cá cắn câu! Giật ngay!',early:'Bạn giật hơi sớm. Chờ dấu ! nhé.',miss:'Cá đã tuột mất!',fight:p.tension>72?'Dây sắp đứt! Thả tay ra!':surging(p)?'Cá đang vùng! Thả lỏng dây.':'Cá lớn! Giữ nút để thu dây.',snap:'Dây căng quá nên đứt mất!',away:'Cá chạy mất rồi!',caught:'Đã thêm vào bộ sưu tập.'}[phase])}</div>
     {fighting?<>
      <label>Thu dây<progress value={p.line} max="100"/></label>
      <label>Độ căng<progress className={p.tension>72?'fishTight':''} value={p.tension} max="100"/></label>
     </>:<progress value={phase==='bite'?p.ms:0} max={1650+skies[sky][3]+(online?0:data.gear[0]*280)}/>}
-    <button disabled={busy} className={'primary '+(phase==='bite'||fighting&&!surging(p)&&p.tension<72?'fishNow':'')}
+    <button disabled={busy||paused} className={'primary '+(phase==='bite'||fighting&&!surging(p)&&p.tension<72?'fishNow':'')}
      onClick={e=>{
       // Nhả tay sau khi thu dây không được tính là bấm thả câu.
       if(e.detail&&pressed.current){pressed.current=false;return}
@@ -222,7 +244,7 @@ export default function Fishing({player}){
   {online&&(page==='result'||live)&&<ol className="fishRanks">{ranking(room.players).map((v,i)=><li key={i}><b>{v.name}{room.players[room.seat]===v?' (bạn)':''}</b> · {v.count} cá · {v.score} điểm</li>)}</ol>}
   {status}
   {page==='result'&&<button className="primary" disabled={busy} onClick={()=>request('again')}>Thi lại cùng phòng</button>}
-  {['gear','tank'].includes(page)&&<button onClick={menu}>Quay lại</button>}
+  {['gear','tank'].includes(page)&&<button onClick={()=>{if(fromPlay.current){fromPlay.current=false;set('play')}else menu()}}>{fromPlay.current?'Quay lại câu cá':'Quay lại'}</button>}
   {(page==='result'||live&&!online)&&<button className="mode-switch" onClick={menu}>⚙ Đổi chế độ</button>}
  </main>
 }

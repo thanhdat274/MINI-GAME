@@ -33,7 +33,7 @@ function Station({g,o,doIt}){
   {o.stage==='pick'?<>
    <small>Chọn theo thứ tự</small>
    <div className="kRecipe">{want.map((v,i)=><span key={i} className={i===o.step?'current':''}>{i<o.step?'✓':ingredients[v]}</span>)}</div>
-   <div className="kPantry">{ingredients.map((v,i)=><button key={v} onClick={()=>doIt('pick',i)}><span>{v.split(' ')[0]}</span>{v.slice(v.indexOf(' ')+1)}</button>)}</div>
+   <div className="kPantry">{ingredients.map((v,i)=><button key={v} onClick={()=>doIt('pick',i)}><kbd>{i+1}</kbd><span>{v.split(' ')[0]}</span>{v.slice(v.indexOf(' ')+1)}</button>)}</div>
   </>:<>
    <div className="kDish">{o.stage==='burnt'?'💨':o.stage==='plate'?icon:o.stage==='cook'?(tea?'🫖':'🍳'):want.map(i=>ingredients[i].split(' ')[0]).join(' ')}</div>
    {o.stage==='prep'&&<button className="primary" onClick={()=>doIt('prep')}>{tea?'Lắc đều':'🔪 Sơ chế'} · {o.step}/2</button>}
@@ -148,9 +148,42 @@ export default function Kitchen({player}){
   },90)
   const pause=()=>{if(!online&&!g.end)set('pause')}
   const hide=()=>{if(document.hidden)pause()}
-  window.addEventListener('blur',pause);document.addEventListener('visibilitychange',hide)
-  return()=>{clearInterval(timer);window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',hide)}
+  const onModal=e=>{if(e.detail?.open)pause()}
+  window.addEventListener('blur',pause);document.addEventListener('visibilitychange',hide);window.addEventListener('choivui:modal',onModal)
+  return()=>{clearInterval(timer);window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',hide);window.removeEventListener('choivui:modal',onModal)}
  },[online,page,g])
+ const keyRef=useRef()
+ keyRef.current={order,g,online,doIt}
+ useEffect(()=>{
+  if(page!=='play'&&page!=='pause')return
+  const onKey=e=>{
+   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,dialog')||document.querySelector('dialog[open]'))return
+   const {order:o,g:game,online:isOnline,doIt:run}=keyRef.current
+   if(!isOnline&&(e.code==='KeyP'||e.key==='Escape')){e.preventDefault();set(p=>p==='play'?'pause':'play');return}
+   if(page!=='play'||!game)return
+   if(e.key==='Tab'){
+    const list=game.orders.filter(v=>v&&!v.leave)
+    if(list.length>1){e.preventDefault();const idx=list.indexOf(o);focus(list[(idx+1)%list.length].id);warn('')}
+    return
+   }
+   if(!o)return
+   if(o.stage==='pick'){
+    const idx=['Digit1','Digit2','Digit3','Digit4','Digit5'].indexOf(e.code)
+    if(idx>=0){e.preventDefault();run('pick',idx)}
+    return
+   }
+   if(e.code==='Space'){
+    e.preventDefault()
+    if(o.stage==='prep')run('prep')
+    else if(o.stage==='stove')run('stove')
+    else if(o.stage==='cook'&&game.time>=o.done)run('plate')
+    else if(o.stage==='plate')run(o.drink?'pour':'serve')
+    else if(o.stage==='burnt')run('redo')
+   }
+  }
+  window.addEventListener('keydown',onKey)
+  return()=>window.removeEventListener('keydown',onKey)
+ },[page])
  const exit=<button disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời ca trước khi kết thúc sẽ không nhận xu. Tiếp tục?'))request('leave')}}>Rời phòng</button>
  const live=page==='play'
  const status=error&&<b role="status">{error}</b>
@@ -189,7 +222,7 @@ export default function Kitchen({player}){
    {exit}
   </>}
   {live&&<>
-   <div className="kOrders">{g.orders.map((o,i)=>o?<button key={o.id} disabled={!!o.leave} aria-pressed={order===o} onClick={()=>{focus(o.id);warn('')}}>
+   <div className={'kOrders'+(g.orders.length>3?' kMany':'')}>{g.orders.map((o,i)=>o?<button key={o.id} disabled={!!o.leave} aria-pressed={order===o} className={o.stage==='cook'&&g.time>=o.done?'kBurning':''} onClick={()=>{focus(o.id);warn('')}}>
     <Customer id={o.id} mood={o.stage==='happy'?'happy':o.until-g.time<5?'angry':''}/>
     <b>{o.vip?'👑':'#'+o.id} {dishes[o.dish]}{o.drink||o.poured?' 🥤':''}</b>
     <progress max={o.patience} value={Math.max(0,o.until-g.time)} style={{accentColor:o.until-g.time<6?'#dc3043':'#189763'}}/>
@@ -197,7 +230,7 @@ export default function Kitchen({player}){
     {online&&o.chef!=null&&<small>👨‍🍳 {g.names[o.chef]}</small>}
    </button>:<span key={'empty'+i}>Ghế trống</span>)}</div>
    <Station g={g} o={order} doIt={doIt}/>
-   <small>Bếp {cooking(g)}/{g.pans} · Combo ×{g.combo} · Khách bỏ đi {g.lost} · Món hỏng {g.burnt}</small>
+   <small>Bếp {cooking(g)}/{g.pans} · Combo ×{g.combo} · Khách bỏ đi {g.lost} · Món hỏng {g.burnt} · Phím: 1–5 nguyên liệu, Space nấu/phục vụ, Tab đổi đơn{online?'':' · P tạm dừng'}</small>
   </>}
   {page==='pause'&&<><h2>Tạm dừng</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><button className="mode-switch" onClick={async()=>{if(await askUser('Bỏ ca này và không nhận xu?'))menu()}}>⚙ Đổi chế độ</button></>}
   {page==='end'&&<>

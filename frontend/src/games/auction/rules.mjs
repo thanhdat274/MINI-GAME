@@ -88,8 +88,10 @@ function next(g,t){
  else deal(g,t)
 }
 export function act(g,i,d,t){
- if(g.phase==='end'||i!==g.turn||d.rev!==g.rev||d.match!==g.match||!g.players[i]||g.players[i].out)return false
+ if(g.phase==='end'||d.rev!==g.rev||d.match!==g.match||!g.players[i]||g.players[i].out)return false
  const p=g.players[i],j=d.slot,k=d.op
+ const freeOp=['buy','sell','bulk','fix'].includes(k)
+ if(i!==g.turn&&!freeOp)return false
  if(k==='next'&&g.phase!=='bid'){
   if(g.phase==='unpack')for(let a=0;a<6;a++)unpack(g,a)
   reward(g,p);next(g,t)

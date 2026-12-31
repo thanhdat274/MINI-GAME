@@ -79,3 +79,37 @@ test('phòng 4 người, khán giả, điểm đồng đội và tái đấu',()
  assert.equal(call(1,'sync').game.winner,1)
  db.close()
 })
+
+test('giao cầu chéo sân theo điểm chẵn lẻ, đánh đôi xoay người giao',()=>{
+ const {evenServe,inBox}=require('../../../frontend/src/games/badminton/rules.mjs')
+ const g=start(4,21,1,[],0)
+ const lose=side=>{ // Đội side để cầu rơi.
+  while(g.receiver%2!==side)assert.ok(shot(g,0))
+  advance(g,g.at+g.ms)
+  const right=evenServe(g)
+  assert.equal(g.server,inBox(g,g.serving,right))
+  assert.equal(g.receiver,inBox(g,1-g.serving,right))
+ }
+ assert.deepEqual([g.server,g.receiver],[0,1])
+ lose(1) // Xanh giao và ghi điểm: vẫn người 0 giao, sang ô trái, người đỡ là 3.
+ assert.deepEqual([g.server,g.receiver],[0,3])
+ lose(0) // Cam giành quyền giao ở điểm 1: người ô trái là 3.
+ assert.deepEqual([g.server,g.receiver],[3,0])
+ lose(1) // Xanh được 2 điểm: người ô phải bây giờ là 2.
+ assert.deepEqual([g.server,g.receiver],[2,1])
+})
+
+test('trận 3 ván: thắng 2 ván mới hết trận, ván sau tính lại từ 0',()=>{
+ const g=start(2,5,1,[],0,1,false,3)
+ const win=side=>{
+  const n=g.scores.length
+  while(g.phase==='play'&&g.scores.length===n){
+   while(g.receiver%2===side)assert.ok(shot(g,0))
+   advance(g,g.at+g.ms)
+  }
+ }
+ win(0)
+ assert.deepEqual([g.phase,g.games,g.points,g.serving],['play',[1,0],[0,0],0])
+ win(1);assert.deepEqual([g.phase,g.games],['play',[1,1]])
+ win(1);assert.deepEqual([g.phase,g.winner,g.games,g.scores],['end',1,[1,2],[[5,0],[0,5],[0,5]]])
+})

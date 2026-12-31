@@ -68,7 +68,7 @@ const readers = {
   fishing: { ...shared, fresh: [30 * SECOND, 2 * MINUTE], read: r => !(r.end && Date.now() >= r.end) && r.ids.length && {
     host: r.players[0]?.name, count: r.ids.length, capacity: 8, playing: !!r.end, locked: !r.public, people: r.ids.map(id => ({ id })) } },
   tower: { ...shared, fresh: [30 * SECOND, 10 * MINUTE], read: r => !(['win','loss'].includes(r.game.phase)) && r.ids.length && {
-    host: r.names[0], count: r.ids.length, capacity: 2, playing: r.ids.length > 1, locked: !r.public, people: r.ids.map(id => ({ id })) } },
+    host: r.names[0], count: r.ids.length, capacity: 4, playing: r.ids.length > 1, locked: !r.public, people: r.ids.map(id => ({ id })) } },
   kitchen: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => !(r.game?.end) && r.ids.length && {
     host: r.names[0], count: r.ids.length, capacity: 4, playing: !!r.game, locked: !r.public, people: r.ids.map(id => ({ id })) } },
   blocks: { ...shared, table: 'block_rooms', fresh: [30 * SECOND, MINUTE], read: r => !(r.game?.end || r.closed) && r.ids.length && {

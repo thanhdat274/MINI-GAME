@@ -1,10 +1,10 @@
 .mkCode{width:100%;min-height:44px;padding:10px;font:inherit;border:2px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink)}
-.mkGame{display:block;margin:14px auto 32px;width:min(96%,760px);text-align:center;color:#282848;background:#fff9e9;border-radius:22px;overflow:clip;box-shadow:0 5px #263156,0 12px 24px #23274629;overflow-wrap:anywhere}
+.mkGame{display:block;margin:10px auto 16px;width:min(96%,760px);text-align:center;color:var(--ink);background:var(--surface);border:2px solid var(--border);border-radius:22px;overflow:clip;box-shadow:0 5px var(--shadow);overflow-wrap:anywhere}
 .mkGame .mkStore{position:relative;background:#88dfed;height:clamp(138px,31vw,185px);overflow:hidden}
 .mkStore svg{height:115%;width:100%;display:block}
 .mkGame .mkStore h1{letter-spacing:0;font-size:14px;position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:#222947ed;color:#fff5d6;padding:6px 16px;border-radius:14px 14px 0 0;margin:0;max-width:98%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .mkGame button,.mkGame input{min-height:44px;font:inherit;font-size:14px;font-weight:750;letter-spacing:0;padding:10px;border:0;border-radius:11px;min-width:0}
-.mkGame input{background:white;border:2px solid #c3c8d7;color:#242642;width:100%;margin:5px auto}
+.mkGame input{background:var(--surface);border:2px solid var(--border);color:var(--ink);width:100%;margin:5px auto}
 .mkGame button{background:#334d81;color:white;box-shadow:0 3px #1b2c52;cursor:pointer;touch-action:manipulation}
 .mkGame button:disabled{opacity:.5;cursor:default}
 .mkGame button:enabled:active{transform:translateY(2px)}
@@ -17,7 +17,7 @@
 .mkTabs{padding:10px 8px;gap:4px}
 .mkTabs button{flex:auto;padding:11px 3px;font-size:clamp(11px,3vw,15px);white-space:nowrap}
 .mkTabs button[aria-pressed=true]{background:#d54148;box-shadow:0 3px #a42533}
-.mkTabs button[aria-pressed=false]{background:#ede8d9;color:#363752;box-shadow:none}
+.mkTabs button[aria-pressed=false]{background:var(--surface-soft);color:var(--ink-muted);box-shadow:none}
 .mkGame fieldset{border:0;margin:0;min-width:0;padding:4px 14px 14px}
 .mkGame .mkLine{margin:7px 0}
 .mkFace,.mkWaiting span{display:inline-block;font-size:32px;line-height:1;vertical-align:middle}
@@ -25,9 +25,9 @@
 .mkBelt span{font-size:clamp(23px,6vw,38px);transition:transform .2s}
 .mkBelt .past{opacity:.3;transform:scale(.8)}
 .mkBelt .current{border-radius:10px;background:#fff4bd;box-shadow:0 0 0 3px #ffcd35;transform:translateY(-3px)}
-.mkReceipt,.mkGame article{padding:12px 15px;background:white;border:2px solid #e7e2d8;border-radius:14px;margin:10px 0}
+.mkReceipt,.mkGame article{padding:12px 15px;background:var(--surface-soft);color:var(--ink);border:2px solid var(--border);border-radius:14px;margin:10px 0}
 .mkReceipt{font-variant-numeric:tabular-nums;padding:6px 14px}
-.mkReceipt .mkTotal{border-top:2px dashed #ccc7bc;padding-top:8px}
+.mkReceipt .mkTotal{border-top:2px dashed var(--divider);padding-top:8px}
 .mkGame .mkMain{background:#087968;box-shadow:0 4px #075247;width:100%;padding:14px;font-size:17px;margin:7px 0}
 .mkMain i{display:inline-block;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 4px,#fff 4px 5px,transparent 5px 8px);vertical-align:middle;width:34px;height:21px;margin-right:6px}
 .mkCoins,.mkBuy{margin:12px 0}
@@ -39,10 +39,18 @@
 .mkGame label input{width:75px}
 .mkGame small{font-size:13px;letter-spacing:0;color:inherit;display:block}
 .mkGame p,.mkGame footer{font-size:14px;line-height:1.5;margin:10px 0}
-.mkGame footer{font-size:12px;color:#62657b;padding:0 10px}
+.mkGame footer{font-size:12px;color:var(--ink-muted);padding:0 10px}
 .mkToast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:12;pointer-events:none;border-radius:18px;padding:12px;background:#232742;color:white;max-width:90vw;width:max-content}
 @media(max-width:410px){.mkGame fieldset{padding:3px 8px 8px}.mkTabs{padding:9px 4px;gap:3px}.mkGame .mkLine{font-size:14px}.mkCoins button{padding:11px 4px}}
-@media(min-width:650px){.mkGame .mkStore{height:205px}.mkStore svg{height:140%;margin-top:-45px}.mkGame .mkStore h1{font-size:17px}}
+@media(min-width:650px){.mkGame .mkStore{height:130px}.mkStore svg{height:145%;margin-top:-36px}.mkGame .mkStore h1{font-size:16px}}
+.mkChangeBtns{display:flex;gap:6px}
+.mkGame kbd{display:inline-block;padding:1px 5px;border-radius:6px;background:#0002;font:700 11px/1.2 ui-monospace,monospace;vertical-align:middle}
+.mkStockAll{margin:0 0 10px!important;padding:10px!important;font-size:15px!important}
+@media(min-width:900px){
+ .mkGame{width:min(96%,980px)}
+ .mkCheckout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+ .mkCheckout .mkReceipt{margin:0}
+}
 .mkGame header span,.mkGame .mkLine span{color:inherit;letter-spacing:0}
 .mkGame .mkBelt .current{position:relative}
 .mkGame .mkBelt .current:after{content:"";position:absolute;left:-2px;right:-2px;top:15%;height:2px;background:#ed1637;box-shadow:0 0 4px #ff4677;animation:mkLaser 1.1s ease-in-out infinite alternate}

@@ -4,7 +4,7 @@ import {buzz} from '../../feel'
 // Phần dùng chung của ván trên máy và ván online: điều khiển, khung vẽ 2D/3D, bảng thông tin.
 import React, { useEffect, useRef } from 'react'
 import SoundButton from '../../SoundButton'
-import { W, H, ITEMS, MOBS, ROUND_TIME } from './rules.mjs'
+import { W, H, ITEMS, MOBS, ROUND_TIME, flowNext } from './rules.mjs'
 import { HEROES, THEMES } from './looks.mjs'
 import { createView as create2D } from './view2d.mjs'
 import { createSound } from './sound.mjs'
@@ -135,6 +135,8 @@ export function Pad({ controls }) {
   </div>
 }
 
+const ARROWS = { right: '➡️', down: '⬇️', left: '⬅️', up: '⬆️' }
+
 export function Hud({ s, wins, goal, me = -1 }) {
   return <div className="bomb-hud">{s.players.map(p => <div key={p.id} data-team={s.teams ? p.id >> 1 : undefined} className={p.alive ? '' : 'out'} style={{ '--hero': HEROES[p.id].color }}>
     <i aria-hidden="true">{p.alive ? HEROES[p.id].icon : '💀'}</i>
@@ -143,7 +145,8 @@ export function Hud({ s, wins, goal, me = -1 }) {
       <em><span title="Bom còn đặt được / sức chứa" style={{color:'inherit'}}>{ITEMS.bomb}{Math.max(0,p.cap-s.bombs.filter(b=>b.owner===p.id).length)}/{p.cap}</span> {ITEMS.fire}{p.range} {ITEMS.shoe}{Math.round((p.speed - 3.6) / 0.4) + 1}{p.shield && ' ' + ITEMS.shield}{p.kick && ' ' + ITEMS.kick}{p.pierce && ' ' + ITEMS.pierce}</em></div>
   </div>)}
     {s.mobs && <div style={{ '--hero': '#b3261e' }}><i aria-hidden="true">👹</i><div><b>Còn {s.mobs.length} quái vật</b>
-      <em>{Object.keys(MOBS).map(k => [k, s.mobs.filter(m => m.kind === k).length]).filter(x => x[1]).map(([k, n]) => MOBS[k].icon + n).join(' ')}</em></div></div>}</div>
+      <em>{Object.keys(MOBS).map(k => [k, s.mobs.filter(m => m.kind === k).length]).filter(x => x[1]).map(([k, n]) => MOBS[k].icon + n).join(' ')}</em></div></div>}
+    {s.map === 'flow' && <div className="bomb-flow" style={{ '--hero': '#1c9bb8' }}><i aria-hidden="true">{ARROWS[flowNext(s).dir]}</i><div><b>Dòng nước</b><em>{Math.ceil(flowNext(s).left)} giây nữa</em></div></div>}</div>
 }
 
 export function Bar({ time, mode, setMode, sound, children }) {

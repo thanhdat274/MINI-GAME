@@ -56,8 +56,11 @@ a{color:inherit;text-decoration:none}
 .gameCard footer{margin:0 16px 16px;color:var(--ink-soft);font-size:14px}
 .gameCard button{position:absolute;right:9px;top:9px;border-radius:50%;width:36px;height:36px;font-size:22px;padding:0;box-shadow:none;border-color:var(--border)}
 .gameCard button[aria-pressed=true]{color:#ff4d84}
-.back{display:flex;justify-content:space-between;align-items:center;gap:12px;width:min(1050px,92%);margin:22px auto 0;font-weight:bold}
-.library-link{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:10px 17px;border:2px solid var(--border);border-radius:14px;background:var(--surface-soft);box-shadow:0 3px var(--shadow);color:var(--ink);font-weight:700}
+.back{display:flex;justify-content:space-between;align-items:center;gap:10px;width:min(1050px,92%);margin:8px auto 0;font-weight:bold}
+.back-actions{display:flex;align-items:center;gap:8px;flex:none}
+.fs-toggle{flex:none;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:12px;background:var(--surface);color:var(--ink)}
+.fs-toggle[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.library-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:6px 14px;border:2px solid var(--border);border-radius:12px;background:var(--surface-soft);box-shadow:0 3px var(--shadow);color:var(--ink);font-weight:700}
 .library-link:hover{background:var(--lilac);transform:translateY(-2px)}
 .library-link:active{transform:translateY(2px);box-shadow:0 1px var(--shadow)}
 .library-link:focus-visible{outline:3px solid var(--brand);outline-offset:4px}
@@ -120,6 +123,6 @@ a{color:inherit;text-decoration:none}
 .cv-report :is(select,textarea){width:100%;min-width:0;font:inherit;color:var(--ink);background:var(--surface-soft);border:1px solid currentColor;border-radius:12px;padding:10px}
 .game-caption{font-size:17px;text-align:center;color:var(--ink)}
 :is(.back,.ship-bar){flex-wrap:wrap}
-:is(.back,.ship-bar) :is(button,.library-link){border-radius:16px;min-height:44px;touch-action:manipulation}
-:is(.back,.ship-bar) :focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+:is(.back,.ship-bar) :is(button,.library-link){border-radius:12px;min-height:40px;padding-block:6px;touch-action:manipulation}
+:is(.back,.ship-bar) :focus-visible{outline:3px solid var(--focus-ring,var(--brand));outline-offset:3px}
 @media(max-width:700px){.game-caption{display:none}}

@@ -87,3 +87,19 @@ test('Vô tận không dừng ở đợt 12, khó hơn thì zombie trâu hơn',(
  const [a,b]=[0,2].map(level=>{const g=create([{gun:0}],{level});g.seed=5;advance(g,.8);return g.enemies[0].max})
  assert.ok(b>a*1.8)
 })
+
+test('Bệnh viện hồi máu, Nhà ga có tàu báo trước rồi mới chạy',async()=>{
+ const {train}=await import('./rules.mjs')
+ const quiet=map=>{
+  const g=create([{name:'A',gun:0}],{map})
+  g.delay=1e9;return g
+ }
+ const h=quiet(4),p=h.players[0]
+ Object.assign(p,{x:180,y:150,hp:50});advance(h,2)
+ assert.ok(p.hp>55&&p.hp<57)
+ const s=quiet(5),q=s.players[0]
+ Object.assign(q,{x:450,y:200})
+ assert.equal(train(s),null)
+ advance(s,12);assert.ok(train(s).warn);assert.equal(q.hp,100)
+ advance(s,2.5);assert.ok(q.hp<=65&&q.hp>=60)
+})

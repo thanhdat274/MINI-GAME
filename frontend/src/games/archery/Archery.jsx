@@ -26,6 +26,7 @@ export default function Archery({ player }) {
   const [loading, setLoading] = useState(false)
   const [shared, setShared] = useState(null)    // Kỷ lục chung: { busy } | { best, position } | { error, retry }
   const [playing, setPlaying] = useState(false)
+  const [paused, setPaused] = useState(false)
   // Có link mời hoặc đang giữ ghế thì vào thẳng phòng.
   const [online, setOnline] = useState(() => Boolean(inviteCode() || hasSeat()))
   const [match, setMatch] = useState(() => newMatch())
@@ -64,6 +65,7 @@ export default function Archery({ player }) {
     setStage(index)
     setMatch(newMatch({ range: at.range, rule: at.rule, seed: ticket ? ticket.seed : Math.floor(Math.random() * 1e9), first: mode === 'solo' ? 0 : lastFirst.current }))
     setFlight(null)
+    setPaused(false)
     setRecord(false)
     setNews((mode === 'career' ? `${at.place}: ${at.note} ` : '') + (rangeOf(at.range).gust ? 'Nhìn cờ và chỉ số gió, ngắm lệch về phía ngược gió.' : 'Trong nhà không có gió, cứ ngắm thẳng tâm.'))
     setSay({ mood: 'start', beat: Math.floor(Math.random() * 9) })
@@ -132,12 +134,24 @@ export default function Archery({ player }) {
 
   // Máy ngắm một lúc rồi bắn.
   const versus = mode === 'bot' || mode === 'career'
-  const botTurn = playing && versus && !flight && !match.done && match.turn === 1
+  const botTurn = playing && !paused && versus && !flight && !match.done && match.turn === 1
   useEffect(() => {
     if (!botTurn) return
     const timer = setTimeout(() => fire(botShot(match, mode === 'career' ? foe.spread : level), false), 1100 + Math.random() * 800)
     return () => clearTimeout(timer)
   }, [botTurn, match])
+
+  useEffect(() => {
+    if (!playing || match.done) return
+    const onKey = e => {
+      if (e.code === 'KeyP' && !e.repeat && !e.ctrlKey && !e.metaKey && !document.querySelector('dialog[open]') && !e.target.closest?.('input,select,textarea')) {
+        e.preventDefault()
+        setPaused(p => !p)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [playing, match.done])
 
   if (online) return <Online sound={sound} choice={{ range, rule, team: size === 2 }} back={() => { setMode('online'); setOnline(false); window.scrollTo(0, 0) }}/>
   if (!playing) return <StartScreen path="ban-cung" start={start} label={mode === 'online' ? '🌐 Vào sảnh online' : loading ? 'Đang chuẩn bị…' : undefined}>
@@ -168,11 +182,17 @@ export default function Archery({ player }) {
   return <main className="archery">
     <div className="ac-bar">
       <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ</button>
+      {!match.done && <button className="mode-switch" onClick={() => setPaused(p => !p)}>{paused ? '▶ Tiếp tục' : '⏸ Dừng'}</button>}
       <button className="mode-switch" onClick={again}>Ván mới</button>
       <SoundButton sound={sound}/>
     </div>
     <Score match={match} names={names} turn={match.done ? null : match.turn}/>
-    <Field match={match} flight={flight} can={can} timed={mode !== 'solo'} gears={mode === 'local' ? [gear, gear] : [gear]} sound={sound} onShot={fire} onLanded={landed}>
+    <Field match={match} flight={flight} can={can} paused={paused} timed={mode !== 'solo'} gears={mode === 'local' ? [gear, gear] : [gear]} sound={sound} onShot={fire} onLanded={landed}>
+      {paused && !match.done && <div className="ac-end" role="alert">
+        <h2>Đang tạm dừng</h2>
+        <p>Nhấn P để tiếp tục trận đấu.</p>
+        <button className="primary" onClick={() => setPaused(false)}>▶ Tiếp tục</button>
+      </div>}
       {match.done && <div className="ac-end" role="alert">
         <h2>{mode === 'solo' ? `${match.points[0]}/${PERFECT} điểm` : versus ? match.winner ? (mode === 'career' ? foe.foe : bot.name) + ' thắng!' : mode === 'career' && stage === CAREER.length - 1 ? 'Huy chương vàng Olympic! 🥇' : 'Bạn thắng! 🏆' : names[match.winner] + ' thắng! 🏆'}</h2>
         <p>{mode === 'solo' ? (record ? '🎉 Kỷ lục mới! ' : `Kỷ lục: ${bestOf(match.range)}. `) + `${innersOf(match, 0)} mũi trúng vòng X.`

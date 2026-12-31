@@ -162,6 +162,22 @@ export default function Loto({ player }) {
   }, [running])
   useEffect(() => { if (s) window.scrollTo(0, 0) }, [s?.phase === 'lobby', s?.match])
 
+  useEffect(() => {
+    if (!s || !live) return
+    const onKey = e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target?.closest?.('input,textarea,select,dialog')) return
+      if (e.code === 'Space' && !paused && !s.winners.includes(s.me) && !(s.lock > 0)) {
+        e.preventDefault()
+        kinh()
+      } else if (e.key.toLowerCase() === 'p' && !s.code) {
+        e.preventDefault()
+        pause(!paused)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [s, live, paused, marks])
+
   // Đọc số mới. Vừa mở lại trang thì chỉ đọc số cuối cùng.
   const count = s?.called?.length || 0, rich = config.rich && s?.speed < 2
   useEffect(() => {

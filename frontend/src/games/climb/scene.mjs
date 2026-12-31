@@ -6,7 +6,8 @@ const palettes=[
  [0xffc888,0xbf705b,0x994c3a,0xf7be68,0x528257],
  [0x9bbcf4,0x647ba8,0x395279,0xe7fbff,0x236878],
  [0x592622,0x8a3324,0x421a16,0xff7b36,0x2b1210],
- [0xc8e7f5,0x6d9fb8,0x41708a,0xeef9ff,0x2b6e7d]
+ [0xc8e7f5,0x6d9fb8,0x41708a,0xeef9ff,0x2b6e7d],
+ [0x1b1440,0x3d2f78,0x2c2358,0x8f7bff,0x46e0e8]
 ]
 export function createView(canvas){
  const renderer=new T.WebGLRenderer({canvas,antialias:true})
@@ -41,7 +42,16 @@ export function createView(canvas){
  function terrain(g){
   const [sky,hill,stone,grass,leaf]=palettes[g.map]
   scene.background=new T.Color(sky);scene.fog=new T.Fog(sky,17,67)
-  for(let i=0;i<60;i++){
+  const cave=g.map===5
+  if(cave)for(let i=0;i<90;i++){ // Vách hang và pha lê phát sáng hai bên.
+   const s=i%2?1:-1,z=12-i*1.5,y=-z*.41,x=s*(9+i*37%13),tone=[0x46e0e8,0xd57bff,0x7f8dff,0xff8ad1][i%4]
+   mesh(scene,'peak',i%3?hill:stone,x+s*7,y-14,z,13,34+i%5*4,13)
+   const c=mesh(scene,'peak',tone,x,y-3+i%4,z,1.2+i%3*.6,5+i%5*1.6,1.2+i%3*.6)
+   c.rotation.z=-s*(.15+i%4*.12)
+   mats.get(tone).emissive.set(tone);mats.get(tone).emissiveIntensity=.55
+   if(i%3===0){const d=mesh(scene,'peak',hill,x*.8,y+17+i%5,z,3.4,10+i%6,3.4);d.rotation.x=Math.PI}
+  }
+  else for(let i=0;i<60;i++){
    const x=(i%2?1:-1)*(15+(i*73%32)),z=12-i*2.25,y=-z*.39+4+i*53%15
    const span=15+i%7
    mesh(scene,'peak',hill,x,y-21,z,span,42,span)
@@ -55,7 +65,7 @@ export function createView(canvas){
   for(const l of routes[g.map]){
    const o=group(scene,l.x,l.y,l.z),w=l.w,d=l.d
    const base=mesh(o,'box',stone,0,-2.1,0,w-.12,3.72,d-.12)
-   mesh(o,'box',l.moving?0xffab45:grass,0,-.16,0,w,.32,d)
+   mesh(o,'box',l.moving?0xffab45:l.pulse?0x46e0e8:grass,0,-.16,0,w,.32,d)
    for(let j=0;j<6;j++){
     const dx=(j%3-1)*w*.29
     mesh(o,'stone',j%2?hill:stone,dx,-3.7-j%3*.7,(j<3?-1:1)*d*.24,w*.58,5.5,d*.65)
@@ -118,6 +128,7 @@ export function createView(canvas){
   ledges.forEach(({o,boulder,warning,mark},i)=>{
    const l=ledge(g,i),r=rock(g,i)
    o.position.x=l.x
+   if(l.pulse)o.scale.x=l.w/routes[g.map][i].w
    mark.visible=i===(p.ground>=0?p.ground:p.best)+1
    mark.scale.setScalar(1.45+Math.sin(t*5)*.18)
    boulder.visible=r<39;warning.visible=r<37

@@ -32,22 +32,32 @@ export function start(n,mode,now=0,match=1){
 export const event=g=>[0,1,2,0,4,5,3][(g.day-1)%7]
 export function forecast(g,p){
  const e=event(g)
- let capacity=0,appeal=0,sales=0,upkeep=p.staff*26,green=0,active=0
- for(const b of p.lots){
+ let capacity=0,appeal=0,sales=0,upkeep=p.staff*26,green=0,active=0,synergy=0
+ const adj=i=>[i%4?i-1:-1,i%4<3?i+1:-1,i-4,i+4].filter(j=>j>=0&&j<p.lots.length)
+ for(let i=0;i<p.lots.length;i++){
+  const b=p.lots[i]
   if(!b||b.health<=0)continue
   const [, ,a,c,s,u]=catalog[b.id],scale=1+(b.lv-1)*.55
   const rain=e===2&&![5,9].includes(b.id)?.72:1
   capacity+=c*scale;appeal+=a*scale*rain
   if(c)active++
-  if(b.id===8)green+=b.lv
-  if(s)sales+=Math.round(s*scale)*(e===4&&b.id===6?2:1)
+  if(b.id===8){
+   green+=b.lv
+   const nearRides=adj(i).filter(j=>p.lots[j]&&p.lots[j].health>0&&catalog[p.lots[j].id][3]>0).length
+   if(nearRides){appeal+=nearRides*3*b.lv;synergy+=nearRides}
+  }
+  if(s){
+   const nearRides=adj(i).filter(j=>p.lots[j]&&p.lots[j].health>0&&catalog[p.lots[j].id][3]>0).length
+   sales+=Math.round(s*scale)*(e===4&&b.id===6?2:1)+(nearRides?1:0)
+   if(nearRides)synergy+=nearRides
+  }
   upkeep+=Math.round(u*scale)
  }
  const demand=Math.max(0,Math.floor((10+appeal+p.rating*.28+count(p)*3)*(1.45-p.price*.056)*[1,1.22,1,1.35,.93,1.27][e]+(p.promo?35:0)))
  const visitors=Math.min(Math.floor(capacity),demand)
  const rating=Math.max(0,Math.min(100,Math.round(77+green*6+Math.min(3,sales)*2+count(p)*2-Math.max(0,visitors-p.staff*45)*.45-Math.max(0,p.price-10)*3-Math.min(15,(demand-visitors)*.28)-(active?0:40))))
  const tickets=visitors*p.price,food=visitors*Math.min(9,sales)
- return {demand,capacity:Math.floor(capacity),visitors,rating,tickets,food,upkeep,profit:tickets+food-upkeep}
+ return {demand,capacity:Math.floor(capacity),visitors,rating,tickets,food,upkeep,profit:tickets+food-upkeep,synergy}
 }
 function finishDay(g,t){
  for(const p of g.parks){
@@ -107,8 +117,8 @@ export function act(g,i,d,t=0){
   if(p.area>=12||!spend(700))return false
   p.area=12;break
  case 'aid':
-  if(p.cash>=200||free)return false
-  p.cash=250;p.rating=Math.max(0,p.rating-20);break
+  if(p.cash>=200||free||p.aid===g.day)return false
+  p.aid=g.day;p.cash=250;p.rating=Math.max(0,p.rating-20);break
  default:return false
  }
  g.rev[j]++

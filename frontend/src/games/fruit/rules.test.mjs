@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {create,step,cut,hit} from './rules.mjs'
+import {create,step,cut,hit,pair,strike,robot} from './rules.mjs'
 const a={x:0,y:100},b={x:400,y:100},noop=()=>{}
 const fruit=(kind,x=100)=>({x,y:100,kind,r:30,vy:0,gravity:900,vx:0,angle:0,spin:0})
 test('Chém nhanh xuyên quả, tính combo một lần',()=>{
@@ -40,4 +40,16 @@ test('Rơi bom không mất mạng, rơi ba quả hết ván',()=>{
   step(g,400,.01,noop)
   assert.equal(!!g.end,kind===3)
  }
+})
+test('Đối kháng: hai sân ra quả giống nhau, liên chém ném bom sang đối thủ',()=>{
+ const [x,y]=pair('duel',7)
+ while(x.time<6){step(x,400,.02,noop);step(y,400,.02,noop)}
+ assert.deepEqual(x.items.map(f=>[f.kind,f.x]),y.items.map(f=>[f.kind,f.x]))
+ assert.equal(strike(x,2),0);assert.equal(y.gift,0)
+ assert.equal(strike(x,3),45);assert.equal(y.gift,1);assert.equal(x.gift,0)
+ step(y,400,.02,noop)
+ assert.equal(y.gift,0);assert.ok(y.items.some(f=>f.sent&&f.kind==='bomb'))
+ const [me,ai]=pair('bot',9)
+ while(!ai.end){step(me,400,.02,noop);step(ai,400,.02,noop);robot(ai,noop)}
+ assert.ok(ai.score>300&&me.score===0&&me.gift<=3)
 })

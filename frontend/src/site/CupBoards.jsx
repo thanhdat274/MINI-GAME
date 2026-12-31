@@ -1,4 +1,5 @@
 import React,{useState} from 'react'
+import GameSelect from '../ui/GameSelect'
 export const titles={caro:'Caro',chess:'Cờ vua',xiangqi:'Cờ tướng',prism:'UNO'}
 const pieces=['','♟','♞','♝','♜','♛','♚']
 const red=['','帥','仕','相','俥','炮','傌','兵']
@@ -58,8 +59,8 @@ export function Pieces({g,send,step,busy,kind,flip}){
       })}
     </div>
     <p>{step?'Nước '+step+' · '+g.moves[step-1].label:'Thế xuất phát'}</p>
-    {!china && legal.some(m=>m.promo)&&<label>Phong cấp <select value={promo} onChange={e=>setPromo(+e.target.value)}>
-      {[5,4,3,2].map((v,i)=><option key={v} value={v}>{['Hậu','Xe','Tượng','Mã'][i]}</option>)}
-    </select></label>}
+    {!china && legal.some(m=>m.promo)&&<GameSelect label="Phong cấp" value={promo}
+      options={[[5,'Hậu'],[4,'Xe'],[3,'Tượng'],[2,'Mã']]}
+      onChange={v=>setPromo(Number(v))}/>}
   </>
 }

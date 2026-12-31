@@ -108,3 +108,4 @@
 .tug-cup li{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:12px;background:var(--surface-soft);font-size:14px}
 .tug-cup .now{outline:3px solid var(--accent)}
 @media(max-height:520px) and (orientation:landscape){.tug-burst{width:140px;font-size:13px}}
+@media(max-height:340px){#root#root main.tug{overflow:hidden!important}#root#root .tug-pad{--size:78px!important;margin-top:0;align-content:start}.tug-bar,.tug-score{margin-bottom:6px}}

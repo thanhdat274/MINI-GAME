@@ -38,7 +38,9 @@ export const maps=[
  {name:'Bãi đỗ xe',note:'Rộng, ít vật cản',rocks:[[215,165,34],[690,410,34]],pools:[],barrels:[]},
  {name:'Nghĩa trang',note:'Zombie chui lên từ mộ',rocks:[[180,130,24],[450,120,24],[720,130,24],[270,290,24],[630,290,24],[180,450,24],[450,460,24],[720,450,24]],pools:[],barrels:[],graves:true},
  {name:'Nhà máy',note:'Bắn thùng dầu để nổ',rocks:[[300,185,46],[600,185,46],[300,395,46],[600,395,46]],pools:[],barrels:[[450,150],[450,430],[170,290],[730,290],[120,100],[780,480]]},
- {name:'Phòng thí nghiệm',note:'Tránh vũng axit',rocks:[[450,150,38],[450,430,38],[130,290,30],[770,290,30]],pools:[[260,170,58],[640,170,58],[260,410,58],[640,410,58]],barrels:[]}
+ {name:'Phòng thí nghiệm',note:'Tránh vũng axit',rocks:[[450,150,38],[450,430,38],[130,290,30],[770,290,30]],pools:[[260,170,58],[640,170,58],[260,410,58],[640,410,58]],barrels:[]},
+ {name:'Bệnh viện',note:'Đứng trong ô ✚ để hồi máu',rocks:[[300,120,32],[600,120,32],[300,460,32],[600,460,32],[130,290,28],[770,290,28]],pools:[],barrels:[],heal:[[180,150,46],[720,430,46]]},
+ {name:'Nhà ga',note:'Tàu lao qua, tránh đường ray',rocks:[[200,90,28],[450,90,28],[700,90,28],[200,440,30],[450,470,30],[700,440,30]],pools:[],barrels:[],rail:200}
 ]
 export const levels=[['Thường',1,1],['Khó',1.4,1.25],['Ác mộng',1.9,1.6]]
 export const loots=[['Cứu thương','✚','#5dff9b'],['Bom','✸','#ff8b52'],['Cuồng nộ','⚡','#ffe25d']]
@@ -58,6 +60,16 @@ export function place(g,o,r){
  o.x=clamp(o.x,r+2,W-r-2);o.y=clamp(o.y,r+2,H-r-2)
 }
 export const wading=(g,o)=>maps[g.map].pools.some(([x,y,r])=>Math.hypot(o.x-x,o.y-y)<r)
+// Nhà ga: cứ 14 giây một chuyến tàu, báo trước 2 giây. x là giữa tàu, null khi chưa chạy.
+export const railWidth=34,trainLength=300
+export function train(g){
+ const t=g.time%14
+ return maps[g.map].rail===undefined||t<11?null:{warn:t<13,x:t<13?null:-trainLength/2+(t-13)*(W+trainLength)}
+}
+const railed=(g,o,r)=>{
+ const at=train(g)
+ return !!at&&!at.warn&&Math.abs(o.y-maps[g.map].rail)<railWidth+r*.6&&Math.abs(o.x-at.x)<trainLength/2+r
+}
 export const won=g=>g.phase==='win'||!!g.endless&&g.wave>finalWave
 function wave(g){
  g.wave++;g.delay=.7
@@ -65,9 +77,20 @@ function wave(g){
  g.boss=g.wave%3===0
 }
 export function create(users,{map=0,level=0,endless=false}={}){
- const g={map,hard:level,endless,loot:[],barrels:maps[map].barrels.map(()=>0),players:users.map(({name,gun},i)=>({name,gun,x:W/2+(i-(users.length-1)/2)*50,y:H/2,hp:100,max:100,dx:0,dy:0,cool:0,angle:0,kills:0,guard:0,rage:0,revive:0,stats:skills.map(()=>0)})),
+ const g={map,hard:level,endless,loot:[],barrels:maps[map].barrels.map(()=>0),players:users.map(({name,gun},i)=>({name,gun,x:W/2+(i-(users.length-1)/2)*50,y:H/2,hp:100,max:100,dx:0,dy:0,cool:0,angle:0,kills:0,guard:0,rage:0,revive:0,dashCd:0,stats:skills.map(()=>0)})),
   enemies:[],shots:[],fx:[],wave:0,time:0,phase:'play',level:1,xp:0,need:5,kills:0,serial:0,seed:Math.floor(Math.random()*4294967296)}
  wave(g);return g
+}
+export function dash(g,i){
+ const p=g.players[i]
+ if(!p||p.hp<=0||p.left||g.phase!=='play'||(p.dashCd||0)>0)return false
+ const len=Math.hypot(p.dx,p.dy)
+ const ux=len>.05?p.dx/len:Math.cos(p.angle||0),uy=len>.05?p.dy/len:Math.sin(p.angle||0)
+ fx(g,'burst',p,p,28,'#7dd3fc')
+ p.x+=ux*88;p.y+=uy*88;place(g,p,16)
+ p.guard=Math.max(p.guard,.35);p.dashCd=3.2
+ fx(g,'burst',p,p,22,'#ffffff')
+ return true
 }
 export function input(g,i,x,y){
  const p=g.players[i],n=Math.max(1,Math.hypot(x,y))
@@ -208,10 +231,12 @@ function step(g,dt){
    if(p.revive>=2){p.hp=Math.round(p.max*.55);p.guard=2;p.revive=0}
    continue
   }
-  p.guard-=dt;p.cool-=dt;p.rage-=dt
+  p.guard-=dt;p.cool-=dt;p.rage-=dt;p.dashCd=Math.max(0,(p.dashCd||0)-dt)
   const wet=wading(g,p)
   if(wet)p.hp=Math.max(0,p.hp-5*dt)
   p.hp=Math.min(p.max,p.hp+1.5*dt*p.stats[5])
+  if(maps[g.map].heal?.some(([x,y,r])=>Math.hypot(p.x-x,p.y-y)<r))p.hp=Math.min(p.max,p.hp+3*dt)
+  if(railed(g,p,16)){hurt(g,p,35);if(p.hp<=0)continue}
   const s=155*(1+.15*p.stats[2])*(wet?.6:1)
   p.x+=p.dx*s*dt;p.y+=p.dy*s*dt;place(g,p,16)
   for(const o of g.loot)if(o.t>0&&dist(o,p)<32){
@@ -234,6 +259,7 @@ function step(g,dt){
   if(e.burn>0){e.burn-=dt;hit(g,g.players[e.owner],e,dt*12,null)}
   const p=nearest(g.players,e)
   if(!p||e.hp<=0)continue
+  if(railed(g,e,e.r)){hit(g,p,e,dt*(500+g.wave*60),null);if(e.hp<=0)continue}
   const a=Math.atan2(p.y-e.y,p.x-e.x),far=dist(p,e)
   // Trùm lao: chạy nhanh trong 0,8 giây cuối trước mỗi lần đổi nhịp.
   const rush=e.type===3&&e.kind===1&&e.shot<.8?4:1

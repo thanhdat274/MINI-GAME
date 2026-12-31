@@ -7,6 +7,9 @@
 .festHead{padding:12px;background:var(--surface);color:var(--ink);border:2px solid var(--border);border-bottom:0;border-radius:20px 20px 0 0;font-size:clamp(12px,3vw,17px)}
 .festHead span{display:inline-block;opacity:.6;margin:2px;font-size:clamp(13px,3.4vw,21px)}
 .festHead .active{opacity:1;background:var(--accent);color:var(--accent-ink);padding:3px;border-radius:9px}
+.festPauseBtn{min-width:40px;min-height:40px;padding:4px 8px;border-radius:10px}
+.festPaused{padding:36px 12px;display:grid;gap:12px;justify-items:center}
+.festPaused h3{margin:0;color:#ffe691;font-size:24px}
 .festArena,.festCrown,.festNext{color:white;padding:16px;background:radial-gradient(ellipse at top,#7455de,#392586);border-radius:0 0 22px 22px;box-shadow:0 5px #201a41}
 .festArena p{color:#efeaff;font-weight:650;font-size:clamp(14px,2.4vw,17px);margin:8px auto 14px}
 .festClock{height:10px;border-radius:10px;background:#2e205f;overflow:hidden}

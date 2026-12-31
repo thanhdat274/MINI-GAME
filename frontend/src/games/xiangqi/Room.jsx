@@ -18,8 +18,9 @@ export const hasSeat = player => !!readSeat(player)
 export const inviteCode = () => (location.pathname + location.search).match(/^\/co-tuong\?phong=(\d{6})$/)?.[1]
 
 // Chỉ đi thêm các nước mới để quân trượt từ thế cũ, dựng lại từ đầu khi ván đã khác.
-function follow(game, moves) {
-  if (!game || game.moves.length > moves.length || !game.moves.every((m, i) => m.from === moves[i][0] && m.to === moves[i][1])) game = createGame()
+function follow(game, moves, deal) {
+  // Cờ úp: máy chủ chỉ báo mặt quân đã lật, nên mỗi lần có tin mới thì dựng lại.
+  if (deal || game?.deal || !game || game.moves.length > moves.length || !game.moves.every((m, i) => m.from === moves[i][0] && m.to === moves[i][1])) game = createGame({ deal })
   for (const [from, to] of moves.slice(game.moves.length)) game = play(game, { from, to })
   return game
 }
@@ -35,7 +36,7 @@ function Clock({ left, since, running }) {
   return <time className={'xq-clock' + (seconds < 30 ? ' low' : '')}>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</time>
 }
 
-export default function Room({ player, sound, face, faceButton }) {
+export default function Room({ player, dark, sound, face, faceButton }) {
   const key = seatKey(player)
   const [seat, setSeat] = useState(() => readSeat(player))
   const [room, setRoom] = useState(null)
@@ -139,8 +140,8 @@ export default function Room({ player, sound, face, faceButton }) {
 
   // Nước vừa đi hiện ngay, không chờ máy chủ trả lời.
   const early = pending && room && pending.round === room.round && pending.ply === room.moves.length
-  const game = useMemo(() => room && (shown.current = follow(shown.current, early ? [...room.moves, pending.move] : room.moves)),
-    [room?.round, room?.moves.length, room?.moves.at(-1)?.join(), early])
+  const game = useMemo(() => room && (shown.current = follow(shown.current, early ? [...room.moves, pending.move] : room.moves, room.deal)),
+    [room?.round, room?.moves.length, room?.moves.at(-1)?.join(), room?.deal?.join(), early])
   const over = room?.over
 
   useEffect(() => {
@@ -158,11 +159,11 @@ export default function Room({ player, sound, face, faceButton }) {
       <p role="status">{offline ? 'Chưa kết nối được máy chủ. Đang thử lại…' : 'Đang vào lại phòng ' + seat.code + '…'}</p>
       <button type="button" onClick={forget}>Bỏ phòng này</button>
     </> : <>
-      <h2 className="xq-lobby-title">Phòng online</h2>
+      <h2 className="xq-lobby-title">Phòng online{dark ? ' · Cờ úp' : ''}</h2>
       <Choices title="Thời gian mỗi bên" options={MINUTES} value={minutes} onChange={setMinutes}/>
-      <button type="button" className="primary xq-wide" disabled={busy} onClick={() => act('quick', { minutes })}>⚡ Tìm trận</button>
+      <button type="button" className="primary xq-wide" disabled={busy} onClick={() => act('quick', { minutes, dark })}>⚡ Tìm trận</button>
       <p>Ghép ngay với người đang chờ. Chưa có ai thì bạn vào hàng chờ. Có thể gặp người chọn thời gian khác.</p>
-      <button type="button" className="xq-wide" disabled={busy} onClick={() => act('create', { minutes })}>Tạo phòng riêng</button>
+      <button type="button" className="xq-wide" disabled={busy} onClick={() => act('create', { minutes, dark })}>Tạo phòng riêng</button>
       <form className="xq-join" onSubmit={e => { e.preventDefault(); act('join', { code }) }}>
         <label htmlFor="xq-code">Đã có mã phòng?</label>
         <div>
@@ -181,7 +182,7 @@ export default function Room({ player, sound, face, faceButton }) {
     <p role="status">{offline ? 'Mất kết nối. Đang thử lại…' : room.open ? 'Đang tìm đối thủ… Giữ trang này mở để được ghép.' : 'Đang chờ đối thủ vào phòng…'}</p>
     {room.open && <p>Bạn cũng có thể mời thẳng một người bằng mã này:</p>}
     <Invite code={room.code} path="co-tuong"/>
-    <p>Mỗi bên có {room.minutes} phút, cộng {room.bonus} giây sau mỗi nước. Đồng hồ chạy ngay khi đối thủ vào, bên Đỏ được bốc ngẫu nhiên.</p>
+    <p>Mỗi bên có {room.minutes} phút, cộng {room.bonus} giây sau mỗi nước. Đồng hồ chạy ngay khi đối thủ vào, bên Đỏ được bốc ngẫu nhiên.{room.deal && ' Phòng này chơi cờ úp.'}</p>
     <button type="button" disabled={busy} onClick={() => act('leave')}>{room.open ? 'Thôi tìm' : 'Hủy phòng'}</button>
     {alert}
   </section>
@@ -192,7 +193,7 @@ export default function Room({ player, sound, face, faceButton }) {
   const status = over ? (over.reason === 'cancel' ? 'Ván đã hủy' : !over.winner ? 'Hòa cờ' : over.winner === color ? 'Bạn thắng!' : 'Bạn thua')
     : turn === color ? 'Đến lượt bạn' : 'Đối thủ đang nghĩ…'
   const scored = over && over.reason !== 'cancel' &&
-    (room.ranked ? 'Đã tính Elo.' : 'Ván giao hữu, không tính điểm vì hai bên dùng chung hồ sơ.')
+    (room.ranked ? 'Đã tính Elo.' : room.deal ? 'Cờ úp có phần may rủi nên không tính Elo.' : 'Ván giao hữu, không tính điểm vì hai bên dùng chung hồ sơ.')
   const detail = offline ? 'Mất kết nối. Đang thử lại…'
     : over ? [REASONS[over.reason] + '.', scored, room.left && over.reason !== 'left' && 'Đối thủ đã rời phòng.'].filter(Boolean).join(' ')
     : [offer === color && 'Đã gửi lời xin hòa.', back === color && 'Đã xin đi lại, chờ đối thủ đồng ý.'].filter(Boolean).join(' ')
@@ -205,7 +206,7 @@ export default function Room({ player, sound, face, faceButton }) {
     <button type="button" disabled={busy} onClick={() => act(action)}>{label}</button>
   </div>
 
-  return <Table game={game} over={over} face={face} flipped={color === BLACK !== turned}
+  return <Table game={game} me={color} over={over} face={face} flipped={color === BLACK !== turned}
     active={!over && !busy && !offline && turn === color} status={status} detail={detail}
     nameOf={side => room.names[at(side)] + (side === color ? ' (bạn)' : '')}
     noteOf={side => <small className="xq-elo">{room.ratings[at(side)] + (over ? room.gains[at(side)] || 0 : 0)}{over && room.gains[at(side)] !== null &&
@@ -226,7 +227,7 @@ export default function Room({ player, sound, face, faceButton }) {
       {over && !room.left && <button type="button" className="primary xq-wide" disabled={busy || again.includes(color)} onClick={() => act('again')}>
         {again.includes(color) ? 'Đang chờ đối thủ…' : again.length ? 'Đối thủ mời đấu lại: Đồng ý' : '↻ Đấu lại, đổi bên'}</button>}
     </>}>
-    {!room.ranked && <button type="button" disabled={busy || !!over || back !== 0 || game.moves.length < (color === RED ? 1 : 2)} onClick={() => act('back')}>Xin đi lại</button>}
+    {!room.ranked && !room.deal && <button type="button" disabled={busy || !!over || back !== 0 || game.moves.length < (color === RED ? 1 : 2)} onClick={() => act('back')}>Xin đi lại</button>}
     <button type="button" disabled={busy || !!over || offer !== 0 || game.moves.length < 2} onClick={() => act('draw')}>Xin hòa</button>
     {sure('resign', 'Đầu hàng')}
     <button type="button" onClick={() => setTurned(!turned)}>Xoay bàn</button>

@@ -27,7 +27,7 @@ export function create({box=0,daily='',duel=0}={}){
   if(duel){g.duel=true;g.seed=duel;g.tick=0}
   g.luck=g.seed^90210
   const current=pick(g)
-  return {...g,rest:0,current,next:current,aim:180,balls:[],serial:0,score:0,combo:0,peak:0,cool:0,danger:0,end:false}
+  return {...g,rest:0,current,next:pick(g),aim:180,balls:[],serial:0,score:0,combo:0,peak:0,cool:0,danger:0,end:false}
 }
 export function aim(g,x){
   const r=radius(g.current)+boxes[g.box][2]

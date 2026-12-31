@@ -14,6 +14,7 @@ import { SKINS, newGame, remainingCount, simulateShot, soloStars, winner } from 
 import { thinkShot } from './ai.mjs'
 import './marbles.css'
 
+const SETS = [[9, '9 viên', 'Ăn 5 là thắng'], [11, '11 viên', 'Ăn 6 là thắng'], [13, 'Ringer', '13 viên chữ thập']]
 const MODES = [
   ['bot', '🤖 Đấu máy', 'Thi bắn bi với máy'],
   ['local', '👥 Cùng máy', 'Hai người, một thiết bị'],
@@ -43,6 +44,7 @@ export default function Marbles({ player }) {
   const [difficulty, setDifficulty] = useState(() => read('marbles-diff') || 'medium')
   const [ringFoul, setRingFoul] = useState(true)
   const [obstacles, setObstacles] = useState(false)
+  const [count, setCount] = useState(9)
 
   const starsKey = JSON.stringify(['marbles-stars', player.type, player.name])
   const skinKey = JSON.stringify(['marbles-skin', player.type, player.name])
@@ -89,7 +91,7 @@ export default function Marbles({ player }) {
       setNews(`${nextMode === 'daily' ? '' : `Màn ${lv.id}: `}${lv.name} — ${lv.note}`)
       setBotMood({ mood: '', beat: 0 })
     } else {
-      setGame(newGame({ mode: 'versus', count: 9, ringFoul: rf, obstacles: obs }))
+      setGame(newGame({ mode: 'versus', count, ringFoul: rf, obstacles: obs }))
       setNews('Kéo ngược từ bi cái để canh góc và lực bắn!')
       setBotMood({ mood: nextMode === 'bot' ? 'start' : '', beat: Date.now() })
     }
@@ -203,18 +205,18 @@ export default function Marbles({ player }) {
       options={LEVELS.map((item, idx) => [idx, 'Màn ' + item.id, '★'.repeat(starMap[item.id] || 0) || '☆'])}/>}
     {mode === 'daily' && <p>📅 {lv.name}: {lv.targets.length} viên bi, tối đa {lv.maxShots} lượt. {dailyBest.day === day
       ? `Tốt nhất của bạn: ${dailyBest.turns} lượt ${'★'.repeat(dailyBest.stars)}` : 'Bạn chưa dọn sạch màn hôm nay.'}</p>}
+    {(mode === 'bot' || mode === 'local') && <Choices title="Bộ bi" options={SETS} value={count} onChange={setCount}/>}
     {(mode === 'bot' || mode === 'local') && <div className="entry-choices">
       <h2>Luật chơi</h2>
-      <label><input type="checkbox" checked={ringFoul} onChange={e => setRingFoul(e.target.checked)}/> Chết vòng: bi cái nằm lại trong vòng thì phạm luật</label>
+      <label hidden={count === 13}><input type="checkbox" checked={ringFoul} onChange={e => setRingFoul(e.target.checked)}/> Chết vòng: bi cái nằm lại trong vòng thì phạm luật</label>
       <label><input type="checkbox" checked={obstacles} onChange={e => setObstacles(e.target.checked)}/> Thêm gạch chắn trên sân</label>
     </div>}
   </StartScreen>
 
-  return <main className="marbles">
-    <div className="mb-head">
+  return <main className="marbles mb-live">
+    <div className="mb-head mb-head-compact">
       <div>
         <h1>Bắn bi</h1>
-        <p className="mb-sub">Canh góc và lực để đẩy bi mục tiêu văng ra khỏi vòng phấn!</p>
       </div>
       <div className="mb-tools">
         <button className={showSkins ? 'active' : ''} onClick={() => setShowSkins(v => !v)}>

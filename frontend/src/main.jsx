@@ -33,6 +33,7 @@ import './site/site.css'
 import './site/events.css'
 import './sidebar.css'
 import {useGameViewport} from './useGameViewport'
+import {useFit} from './useFit'
 
 const Arena = React.lazy(()=>import('./site/Arena'))
 const Shop = React.lazy(()=>import('./site/Shop'))
@@ -134,6 +135,33 @@ const pages = new Map([
   ['dem-hoi',[Party,'Đêm hội']]
 ])
 
+function FullscreenButton() {
+  const supported = typeof document !== 'undefined' && Boolean(document.fullscreenEnabled)
+  const [active, setActive] = useState(() => supported && Boolean(document.fullscreenElement))
+  useEffect(() => {
+    if (!supported) return
+    const sync = () => setActive(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', sync)
+    return () => document.removeEventListener('fullscreenchange', sync)
+  }, [supported])
+  if (!supported) return null
+  const label = active ? 'Thoát toàn màn hình' : 'Toàn màn hình'
+  function toggle() {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {})
+    } else {
+      document.documentElement.requestFullscreen?.().catch(() => {})
+    }
+  }
+  return <button type="button" className="fs-toggle" aria-label={label} title={label} aria-pressed={active} onClick={toggle}>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {active
+        ? <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+        : <path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/>}
+    </svg>
+  </button>
+}
+
 function App() {
   const [me, setMe] = useState()
   const [open, setOpen] = useState(false)
@@ -143,6 +171,7 @@ function App() {
   const [Page, pageTitle] = pages.get(section) || []
   const [Game, title] = games.get(route.split('?')[0]) || [null,pageTitle || (section === 'the-loai' && categories.find(c => c.id === page)?.name) || 'Kho game']
   useGameViewport(Game)
+  useFit(Game)
   useEffect(() => {
     function navigate() {
       setRoute(currentRoute())
@@ -209,7 +238,7 @@ function App() {
     </nav></header>
     {!Game && <Update/>}
     <LoadGuard at={route}>{Game ? <>
-      {Game!==Ship && <div className="back" role="navigation" aria-label={title}><BackToLibrary/><strong className="game-caption">{title}</strong>{guideOf(route) && <React.Suspense fallback={<button type="button" className="how-open" disabled><b aria-hidden="true">?</b> Cách chơi</button>}><HowToPlay id={guideOf(route)}/></React.Suspense>}</div>}
+      {Game!==Ship && <div className="back" role="navigation" aria-label={title}><BackToLibrary/><strong className="game-caption">{title}</strong><div className="back-actions"><FullscreenButton/>{guideOf(route) && <React.Suspense fallback={<button type="button" className="how-open" disabled><b aria-hidden="true">?</b> Cách chơi</button>}><HowToPlay id={guideOf(route)}/></React.Suspense>}</div></div>}
       <React.Suspense fallback={<main>Đang tải trò chơi…</main>}>
         <Game key={(Game===Chain ? 'chain' : route)+player.type + player.name} player={player}/>
       </React.Suspense>

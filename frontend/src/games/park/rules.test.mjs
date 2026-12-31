@@ -18,3 +18,15 @@ test('Xây công trình và qua ngày',()=>{
  advance(g,g.until+1000)
  assert.ok(g.day>=1)
 })
+
+test('Mỗi ngày chỉ nhận cứu trợ một lần',()=>{
+ const g=start(1,0,1000,1),p=g.parks[0]
+ p.cash=50
+ const aid=()=>act(g,0,{op:'aid',match:g.match,day:g.day,rev:g.rev[0]})
+ assert.ok(aid())
+ assert.equal(p.cash,250)
+ p.cash=50
+ assert.equal(aid(),false)
+ g.day++
+ assert.ok(aid())
+})

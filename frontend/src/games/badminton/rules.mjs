@@ -12,8 +12,8 @@ export function windowOf(g){
  const cross=(480-g.from)/(g.to-g.from)
  return Math.max(.56,cross+.045)
 }
-function launch(g,t,side,kind,x,y){
- const front=kind===1||kind===2&&g.rally%2===0
+function launch(g,t,side,kind,x,y,to2){
+ const front=to2??(kind===1||kind===2&&g.rally%2===0)
  const to=side?front?315:92:front?645:868
  const cross=(480-x)/(to-x)
  // Keep the trajectory above the tape, even on a short defensive lift.
@@ -27,12 +27,20 @@ function launch(g,t,side,kind,x,y){
  g.botTime=Math.random()<chance?t+ms*(u+(.98-u)*(.3+.58*Math.random())):0
  g.botShot=g.energy[receiver]>=100?3:Math.floor(Math.random()*(g.level?3:2))
 }
+// Người đứng ở ô phải (hoặc ô trái) của một đội lúc giao cầu. Đánh đơn thì luôn là chính người đó.
+export const inBox=(g,side,right)=>g.size===2?side:(g.right?.[side]??side)===side===right?side:side+2
+// Điểm của bên giao chẵn thì giao từ ô phải, lẻ thì từ ô trái, luôn giao chéo sân.
+export const evenServe=g=>g.points[g.serving]%2===0
 function serve(g,t,side){
- g.rally=0;g.hitter=side
- launch(g,t+1450,side,0,home(side,g.size),291)
+ g.serving=side;g.rally=0
+ const right=evenServe(g),server=inBox(g,side,right),front=inBox(g,1-side,right)>=2
+ g.hitter=g.server=server
+ // Người giao đứng sau vạch giao cầu ngắn.
+ const x=side?Math.max(660,home(server,g.size)):Math.min(300,home(server,g.size))
+ launch(g,t+1450,side,front?1:0,x,291,front)
 }
-export function start(size,goal,level,bots,t,match=1,practice=false){
- const g={size,goal,level,bots,match,practice,phase:'play',points:[0,0],energy:Array(size).fill(0),hits:Array(size).fill(0),best:0,serial:0}
+export function start(size,goal,level,bots,t,match=1,practice=false,sets=1){
+ const g={sets,games:[0,0],scores:[],size,goal,level,bots,match,practice,phase:'play',points:[0,0],right:[0,1],energy:Array(size).fill(0),hits:Array(size).fill(0),best:0,serial:0}
  serve(g,t,0)
  return g
 }
@@ -41,8 +49,14 @@ function point(g,t,side,reason){
  g.reason=reason
  g.last=side
  if(!g.practice&&g.points[side]>=g.goal&&(g.points[side]-g.points[1-side]>=2||g.points[side]===g.goal+9)){
-  g.phase='end';g.winner=side;return
+  g.scores.push([...g.points])
+  // Thắng 2 trong 3 ván mới thắng trận. Ván sau bên vừa thắng giao trước, điểm về 0.
+  if(++g.games[side]>g.sets/2){g.phase='end';g.winner=side;return}
+  g.points=[0,0];g.right=[0,1]
+  serve(g,t+1800,side);return
  }
+ // Bên đang giao ghi điểm thì hai người đổi ô rồi giao tiếp; giành lại quyền giao thì không đổi.
+ if(g.size===4&&g.serving===side)g.right[side]=g.right[side]===side?side+2:side
  serve(g,t,side)
 }
 function strike(g,i,k,t){

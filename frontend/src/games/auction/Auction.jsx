@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react'
 import StartScreen,{Choices} from '../../StartScreen'
+import GameSelect from '../../ui/GameSelect'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
 import {FindRoom} from '../../RoomLobby'
@@ -121,7 +122,8 @@ export default function Auction(){
   heard.current=true
  },[g?.turn,g?.phase,g?.day,g?.match])
  function move(op,slot,bid){
-  if(!g||busy||me!==g.turn||ended)return
+  const freeOp=['buy','sell','bulk','fix'].includes(op)
+  if(!g||busy||ended||(!freeOp&&me!==g.turn)||(freeOp&&(!g.players[me]||g.players[me].out)))return
   const d={match:g.match,rev:g.rev,op,slot,amount:bid}
   if(s)return send('move',d)
   const next=structuredClone(local),t=Date.now()
@@ -134,7 +136,7 @@ export default function Auction(){
  <Choices title="Chế độ" columns={2} options={modes.map((v,i)=>[i,v])} value={mode} onChange={choose}/>
  <p>{goals[mode]}</p>
  {mode>=4&&<Choices title="Đối thủ" options={[[false,'Đấu máy'],[true,'Online']]} value={remote} onChange={network}/>}
- {!onlineMode&&!(mode===0&&saved)&&<label>Số người {mode!==2&&'gồm cả máy'} <select value={n} onChange={e=>count(+e.target.value)}>{[2,3,4,5,6,7,8].map(i=><option key={i}>{i}</option>)}</select></label>}
+ {!onlineMode&&!(mode===0&&saved)&&<GameSelect label={'Số người'+(mode!==2?' gồm cả máy':'')} value={n} options={[2,3,4,5,6,7,8].map(i=>[i,String(i)])} onChange={count}/>}
  {!onlineMode&&mode!==2&&!(mode===0&&saved)&&<Choices title="Độ khó của máy" options={['Dễ','Vừa','Khó'].map((v,i)=>[i,v])} value={level} onChange={skill}/>}
  {mode!==0&&mode!==6&&<Choices title="Số phiên đấu giá" options={[3,5,10].map(v=>[v,v+' ngày'])} value={days} onChange={length}/>}
  {mode===0&&saved&&<button onClick={async()=>{if(await askUser('Xóa sự nghiệp đã lưu và chơi lại từ đầu?'))begin(true)}}>Sự nghiệp mới</button>}
@@ -153,7 +155,7 @@ export default function Auction(){
  if(g.mode===2&&access!==me&&!ended)return <main className="auctionGame"><section className="aucCurtain">
  <Box/><h2>Chuyển máy cho {names[me]}</h2>
  <p>Ngày {g.day} · Thông tin xem trước là riêng tư.</p><button className="primary" onClick={()=>hand(me)}>Nhận lượt</button></section>{exit}</main>
- const p=g.players[me],mine=g.turn===me&&!ended&&!busy,min=minimum(g),bidding=g.phase==='bid'
+ const p=g.players[me],mine=g.turn===me&&!ended&&!busy,canTrade=Boolean(p)&&!p.out&&!ended&&!busy,min=minimum(g),bidding=g.phase==='bid'
  const val=i=>i===me?wealth(g,p):g.players[i].value
  const ranking=g.players.map((_,i)=>i).sort((a,b)=>Number(g.players[a].out)-Number(g.players[b].out)||val(b)-val(a))
  const offer=g.offer,seconds=Math.max(0,Math.ceil((g.until-(s?.now??now))/1000))
@@ -196,14 +198,13 @@ export default function Auction(){
  <aside>
  {!ended&&<><h3>Tổng tài sản</h3>{summary}</>}
  {p&&<><div className="aucTabs">{['Túi ('+p.items.length+')','Chợ','Sổ đồ',...(g.mode===0?['Nhiệm vụ']:[])].map((label,i)=><button key={i} aria-pressed={tab===i} onClick={()=>setTab(i)}>{label}</button>)}</div>
- {!mine&&!ended&&<small>Đến lượt bạn mới được giao dịch.</small>}
  {tab===0&&<><p>Đã mua {p.won} kho · Đã sửa {p.fixed} món</p>
- {!!p.items.length&&<button disabled={!mine} onClick={()=>move('bulk')}>Bán tất cả · {money(wealth(g,p)-p.cash)}</button>}
+ {!!p.items.length&&<button disabled={!canTrade} onClick={()=>move('bulk')}>Bán tất cả · {money(wealth(g,p)-p.cash)}</button>}
  <div className="aucStock">{p.items.map((x,j)=><div key={j}><Item x={x} g={g}/>
- {x.broken&&<button disabled={!mine||repair(x)>p.cash} onClick={()=>move('fix',j)}>Sửa · {repair(x)}</button>}
- <button disabled={!mine} onClick={()=>move('sell',j)}>Bán</button></div>)}</div></>}
+ {x.broken&&<button disabled={!canTrade||repair(x)>p.cash} onClick={()=>move('fix',j)}>Sửa · {repair(x)}</button>}
+ <button disabled={!canTrade} onClick={()=>move('sell',j)}>Bán</button></div>)}</div></>}
  {tab===1&&<><h3>Tiệm đồ cũ</h3><Item g={g} x={offer}/>
- <button disabled={!mine||p.bought||p.cash<g.offerCost} onClick={()=>move('buy')}>{p.bought?'Đã mua':'Mua · '+money(g.offerCost)+' xu'}</button>
+ <button disabled={!canTrade||p.bought||p.cash<g.offerCost} onClick={()=>move('buy')}>{p.bought?'Đã mua':'Mua · '+money(g.offerCost)+' xu'}</button>
  <h3>Giá hôm nay so với giá gốc</h3>
  <div className="aucPrices">{warehouses.map((name,i)=><small key={i}>{icons[i]} {name} · {g.market[i]>=100?'+':''}{g.market[i]-100}%</small>)}</div></>}
  {tab===2&&<><h3>Đã tìm thấy {p.seen.length}/{catalog.length}</h3>

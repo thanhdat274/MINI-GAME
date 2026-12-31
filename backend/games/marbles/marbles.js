@@ -109,7 +109,7 @@ module.exports = function marbles(db, clock = Date.now) {
       if (count.get().n >= 1000) return fail('Máy chủ đang đầy phòng.')
       do { code = String(randomInt(100000, 1000000)) } while (get.get(code, 0))
       const settings = {
-        count: body.count === 11 ? 11 : 9,
+        count: [11, 13].includes(body.count) ? body.count : 9,
         ringFoul: body.ringFoul !== false,
         obstacles: Boolean(body.obstacles)
       }

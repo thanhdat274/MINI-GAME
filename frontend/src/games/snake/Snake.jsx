@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { askUser } from '../../ask'
 import { read, save } from '../../storage'
 import StartScreen, { Choices } from '../../StartScreen'
+import SoundButton from '../../SoundButton'
 import Canvas from './Canvas'
 import {
   createSnakeEngine,
@@ -430,12 +431,16 @@ export default function Snake({ player }) {
   const touchOriginRef = useRef(null)
   const bannerTimerRef = useRef(null)
   const hintTimerRef = useRef(null)
+  const [paused, setPaused] = useState(false)
+  const pausedRef = useRef(false)
+  pausedRef.current = paused
 
   const toggleMute = useCallback(() => {
     const next = sound.toggleMuted()
     setMuted(next)
     save('snake:muted', next ? '1' : '0')
   }, [])
+  const soundControl = { enabled: !muted, toggle: toggleMute }
 
   const pushPopup = useCallback((x, y, text, color = '#fde047', size = 16) => {
     effectsRef.current.popups.push({ x, y, text, color, size, life: 0.95, maxLife: 0.95 })
@@ -844,25 +849,53 @@ export default function Snake({ player }) {
     }
   }, [])
 
-  // Keyboard shortcuts: 1-5 quick emotes in match; Enter/Space instant replay on result overlay
+  // Keyboard shortcuts: 1-5 quick emotes in match; P/Esc pause & R restart in solo; Enter/Space instant replay on result overlay
   useEffect(() => {
     if (screen !== 'playing') return
+    const hide = () => {
+      if (document.hidden && !sessionRef.current?.online && !matchResult) setPaused(true)
+    }
+    const onModal = (e) => {
+      if (e.detail?.open && !sessionRef.current?.online && !matchResult) setPaused(true)
+    }
+    document.addEventListener('visibilitychange', hide)
+    window.addEventListener('choivui:modal', onModal)
     function onKey(e) {
       if (e.target && e.target.closest('input,textarea,select,[contenteditable]')) return
+      if (document.querySelector('dialog[open]')) return
       if (matchResult && !spectating) {
-        if (e.key === 'Enter' || e.key === ' ') {
+        if (e.key === 'Enter' || e.key === ' ' || e.code === 'KeyR') {
           e.preventDefault()
+          setPaused(false)
           handlePlayAgain()
         }
         return
       }
+      if (!e.repeat && !sessionRef.current?.online) {
+        if (e.code === 'KeyP' || e.code === 'Escape') {
+          e.preventDefault()
+          setPaused((v) => !v)
+          return
+        }
+        if (e.code === 'KeyR') {
+          e.preventDefault()
+          setPaused(false)
+          handlePlayAgain()
+          return
+        }
+      }
+      if (pausedRef.current) return
       const idx = Number(e.key) - 1
       if (idx >= 0 && idx < QUICK_EMOTES.length) {
         triggerEmote(QUICK_EMOTES[idx])
       }
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.removeEventListener('visibilitychange', hide)
+      window.removeEventListener('choivui:modal', onModal)
+    }
   })
 
   // Sync HUD from engine at ~12Hz
@@ -1213,6 +1246,7 @@ export default function Snake({ player }) {
             minimapRef={minimapRef}
             onTickHud={handleTickHud}
             onFirstMove={handleFirstMove}
+            pausedRef={pausedRef}
           />
 
           {/* HUD Overlay */}
@@ -1322,14 +1356,17 @@ export default function Snake({ player }) {
             {/* Top-Right: Controls & Live Leaderboard */}
             <div className="snake-hud-tr">
               <div className="snake-hud-actions">
-                <button
-                  className="snake-hud-btn"
-                  title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-                  aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-                  onClick={toggleMute}
-                >
-                  {muted ? '🔇' : '🔊'}
-                </button>
+                {!sess?.online && !matchResult && (
+                  <button
+                    className="snake-hud-btn"
+                    title={paused ? 'Tiếp tục (P)' : 'Tạm dừng (P)'}
+                    aria-label={paused ? 'Tiếp tục' : 'Tạm dừng'}
+                    onClick={() => setPaused((v) => !v)}
+                  >
+                    {paused ? '▶' : '⏸'}
+                  </button>
+                )}
+                <SoundButton sound={soundControl} className="snake-hud-btn" />
                 <button
                   className="snake-hud-btn"
                   title={isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}
@@ -1407,7 +1444,21 @@ export default function Snake({ player }) {
                   <span>{hud.canBoost ? (hud.boosting ? 'MAX' : 'Sẵn sàng') : 'Thiếu dài'}</span>
                 </div>
                 <div className={`snake-hint ${hintFaded ? 'is-faded' : ''}`}>
-                  Chuột / Phím mũi tên để lái · Giữ Chuột trái / Space để Tăng tốc · 1-5 Biểu cảm
+                  Chuột / WASD / Mũi tên để lái · Giữ Chuột trái / Space Tăng tốc · 1-5 Biểu cảm{!sess?.online ? ' · P/Esc Dừng · R Chơi lại' : ''}
+                </div>
+              </div>
+            )}
+
+            {paused && !sess?.online && !matchResult && (
+              <div className="snake-overlay" role="dialog" aria-label="Tạm dừng">
+                <div className="snake-result-card">
+                  <h2>⏸ Tạm dừng</h2>
+                  <p>Nhấn P hoặc Esc để tiếp tục.</p>
+                  <div className="snake-result-actions">
+                    <button type="button" className="primary" onClick={() => setPaused(false)}>▶ Tiếp tục</button>
+                    <button type="button" onClick={() => { setPaused(false); handlePlayAgain() }}>↻ Chơi lại (R)</button>
+                    <button type="button" onClick={handleChangeMode}>⚙ Đổi chế độ</button>
+                  </div>
                 </div>
               </div>
             )}

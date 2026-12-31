@@ -2,7 +2,7 @@ import {botTurn} from '../botTurn.mjs'
 import { askUser } from '../../ask'
 import { launch, localKey, localGame } from '../../returnPlay'
 import React, {useState,useEffect,useMemo,useRef} from 'react'
-import {emptyGame, place, computerMove, hint, losingMove} from './rules.mjs'
+import {emptyGame, place, computerMove, hint, losingMove, SIZES, sideOf} from './rules.mjs'
 import Room, {hasSeat,inviteCode} from './Room'
 import {Board,Players,Result} from './Table'
 import Ranking from './Ranking'
@@ -27,7 +27,7 @@ const newSeed = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n
 
 const HINTS = 3
 
-function Local({restored,cpu,player,sound,level,block,opponent,playing}) {
+function Local({restored,cpu,player,sound,level,block,exact,size,renju,opponent,playing}) {
   const [hints,setHints] = useState(()=>restored?.hints ?? HINTS)
   const [tip,setTip] = useState(-1)
   const [practice,setPractice] = useState(null)
@@ -35,8 +35,9 @@ function Local({restored,cpu,player,sound,level,block,opponent,playing}) {
   const [seed,setSeed] = useState(()=>restored?.seed || newSeed())
   const [saved,setSaved] = useState('')
   const [retry,setRetry] = useState(0)
+  const fresh = () => emptyGame(block, { size, exact, renju })
   const restart = ()=>{
-    setHistory([emptyGame(block)])
+    setHistory([fresh()])
     setHints(HINTS)
     setTip(-1)
     setAt(null)
@@ -45,26 +46,28 @@ function Local({restored,cpu,player,sound,level,block,opponent,playing}) {
     setSaved('')
   }
   const [history,setHistory] = useState(()=>{
-    const states = [emptyGame(block)]
+    const states = [fresh()]
     for (const index of restored?.moves || []) {
       const next = place(states.at(-1),index)
-      if (!next || next.done) return [emptyGame(block)]
+      if (!next || next.done) return [fresh()]
       states.push(next)
     }
     return states
   })
   const game = history.at(-1)
+  const side = sideOf(game)
+  const standard = side === 15 && !exact && !renju
   playing.current = history.length>1 && !game.done
   useEffect(()=>{
     save(localKey('caro',player), playing.current ? JSON.stringify({
-      seed,cpu,level,block,hints,opponent,moves:history.slice(1).map(g=>g.last)
+      seed,cpu,level,block,exact,size,renju,hints,opponent,moves:history.slice(1).map(g=>g.last)
     }) : '')
-  },[history,seed,cpu,level,block,hints,opponent,player])
+  },[history,seed,cpu,level,block,exact,size,renju,hints,opponent,player])
   const thinking = cpu && !game.done && game.turn === 'O'
   const names = [player.nick, cpu ? 'Máy' : opponent.trim() || 'Người chơi 2']
   const mode = cpu ? level : 'local'
   useEffect(()=>{
-    if (!game.done) return
+    if (!game.done || !standard) return
     let active = true
     setSaved('pending')
     fetch('/api/caro/finish',{
@@ -76,8 +79,8 @@ function Local({restored,cpu,player,sound,level,block,opponent,playing}) {
       if (active) setSaved('ok')
     }).catch(()=>{if (active) setSaved('failed')})
     return ()=>{active=false}
-  },[game,history,mode,seed,retry,player.name,player.type,opponent])
-  const notice = saved==='ok' ? 'Đã lưu kết quả' : saved==='failed' ?
+  },[game,history,mode,seed,retry,player.name,player.type,opponent,standard])
+  const notice = !standard ? 'Ván tùy chỉnh không ghi bảng xếp hạng.' : saved==='ok' ? 'Đã lưu kết quả' : saved==='failed' ?
     <button onClick={()=>setRetry(retry+1)}>Chưa lưu được · Thử lại</button> : 'Đang lưu kết quả…'
   // Máy chủ lưu đối thủ là "Máy"; trên màn hình thì hiện tên nhân vật.
   const bot = cpu ? byLevel[level] : null
@@ -93,7 +96,7 @@ function Local({restored,cpu,player,sound,level,block,opponent,playing}) {
   const shown = practice?.at(-1) ?? (at===null ? game : history[at])
   // Đứng ở ngay trước hoặc sau nước thua thì chỉ luôn nước nên đi.
   const better = verdict && verdict.better>=0 && (at===verdict.at || at===verdict.at-1) ? verdict.better : -1
-  const cell = i => 'hàng '+(Math.floor(i/15)+1)+', cột '+(i%15+1)
+  const cell = i => 'hàng '+(Math.floor(i/side)+1)+', cột '+(i%side+1)
   useEffect(()=>{
     if (!thinking) return
     return botTurn(() => new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' }),
@@ -102,6 +105,24 @@ function Local({restored,cpu,player,sound,level,block,opponent,playing}) {
         if(next) setHistory(h => h.at(-1)===game ? [...h,next] : h)
       },440)
   },[game,thinking,level,seed])
+  useEffect(()=>{
+    const onKey = e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target?.closest?.('input,textarea,select,dialog')) return
+      const k = e.key.toLowerCase()
+      if (at !== null && !practice) {
+        if (e.key === 'ArrowLeft' && at > 0) { e.preventDefault(); setAt(at - 1) }
+        else if (e.key === 'ArrowRight' && at < turns) { e.preventDefault(); setAt(at + 1) }
+        return
+      }
+      if (k === 'z' && history.length > 1 && !game.done) {
+        e.preventDefault(); setTip(-1); setHistory(history.slice(0, cpu && !thinking ? -2 : -1))
+      } else if (k === 'h' && hints && !thinking && !game.done && tip < 0) {
+        e.preventDefault(); setTip(hint(game)); setHints(hints - 1)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  },[at,practice,turns,history,game,cpu,thinking,hints,tip])
   const status = game.done ? (game.line.length ? name(game.cells[game.last])+' thắng!' : 'Hòa cờ!') :
     thinking ? name('O')+' đang nghĩ…' : 'Lượt của '+name(game.turn)+' · '+game.turn
   return <>
@@ -166,6 +187,12 @@ export default function Caro({player}) {
   const [started,setStarted] = useState(!!restored || mode===2 || launch('nhanh'))
   const [level,setLevel] = useState(()=>restored ? restored.level : Object.hasOwn(levels,read('caro:level')) ? read('caro:level') : 'medium')
   const [block,setBlock] = useState(()=>restored ? !!restored.block : read('caro:block')==='true')
+  const [exact,setExact] = useState(()=>restored ? !!restored.exact : read('caro:exact')==='true')
+  const [renju,setRenju] = useState(()=>restored ? !!restored.renju : read('caro:renju')==='true')
+  const [size,setSize] = useState(()=>{
+    const v = Number(restored?.size || read('caro:size'))
+    return SIZES.includes(v) ? v : 15
+  })
   const opponentKey = 'caro:opponent:'+player.type+':'+player.name
   const [opponent,setOpponent] = useState(()=>restored?.opponent || read(opponentKey) || '')
   const playing = useRef(false) // Ván trên máy đang dở thì hỏi trước khi bỏ.
@@ -192,17 +219,25 @@ export default function Caro({player}) {
       <input type="text" className="entry-name" aria-label="Tên khách chơi quân O" maxLength={20} value={opponent} placeholder="Người chơi 2"
         onChange={e=>{setOpponent(e.target.value); save(opponentKey,e.target.value)}}/>
     </div>}
-    <Choices title={mode===2 ? 'Luật khi bạn tạo phòng' : 'Luật thắng'} options={[[false,'Tự do','Đủ 5 quân là thắng'],[true,'Chặn hai đầu','5 quân bị chặn cả hai đầu thì chưa thắng']]}
-      value={block} onChange={value=>{setBlock(value); save('caro:block',value)}}/>
+    <Choices title={mode===2 ? 'Luật khi bạn tạo phòng' : 'Kiểu luật'} options={[[false,'Caro','Luật quen thuộc'],[true,'Renju','Quân X có nước cấm']]}
+      value={renju} onChange={value=>{setRenju(value); save('caro:renju',value)}}/>
+    {!renju && <Choices title="Luật thắng" options={[[false,'Tự do','Đủ 5 quân là thắng'],[true,'Chặn hai đầu','5 quân bị chặn cả hai đầu thì chưa thắng']]}
+      value={block} onChange={value=>{setBlock(value); save('caro:block',value)}}/>}
+    {mode!==2 && !renju && <>
+      <Choices title="Luật hơn 5 quân" options={[[false,'5 quân trở lên','6+ quân vẫn thắng'],[true,'Đúng 5 quân','6+ quân không thắng']]}
+        value={exact} onChange={value=>{setExact(value); save('caro:exact',value)}}/>
+      <Choices title="Kích thước bàn" options={SIZES.map(s=>[s,`${s} × ${s}`,s===12?'Nhanh':s===15?'Tiêu chuẩn':'Rộng'])}
+        value={size} onChange={value=>{setSize(value); save('caro:size',String(value))}}/>
+    </>}
   </StartScreen>
   return <main className="caro" onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="caro-heading">
-      <small>✦ CHIẾN THUẬT · 15 × 15</small>
+      <small>✦ CHIẾN THUẬT · {mode===2 || renju ? '15 × 15' : `${size} × ${size}`}</small>
       <div className="caro-title"><h1>Cờ caro</h1><SoundButton sound={sound}/></div>
-      <p>X đi trước. Nối ít nhất 5 quân theo hàng ngang, dọc hoặc chéo để thắng.{block && mode!==2 && ' Đúng 5 quân mà bị chặn cả hai đầu thì chưa thắng.'}</p>
+      <p>X đi trước. {renju && mode!==2 ? 'X phải nối đúng 5 quân và không được đi vào ô cấm, O nối từ 5 quân là thắng.' : <>Nối {exact && mode!==2 ? 'đúng' : 'ít nhất'} 5 quân theo hàng ngang, dọc hoặc chéo để thắng.{block && mode!==2 && ' Đúng 5 quân mà bị chặn cả hai đầu thì chưa thắng.'}</>}</p>
       <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {modes[mode][1]}{mode===0 && ' · '+levels[level]}</button>
     </div>
-    {mode===2 ? <Room sound={sound} player={player} exit={exit} block={block}/> : <Local restored={restored} sound={sound} cpu={mode===0} player={player}
-      level={level} block={block} opponent={opponent} playing={playing}/>}
+    {mode===2 ? <Room sound={sound} player={player} exit={exit} block={block} renju={renju}/> : <Local restored={restored} sound={sound} cpu={mode===0} player={player}
+      level={level} block={block} exact={exact} size={size} renju={renju} opponent={opponent} playing={playing}/>}
   </main>
 }

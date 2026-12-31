@@ -791,3 +791,10 @@ main.ps{
 .ps-more>summary{cursor:pointer;padding:10px 14px;border:2px solid var(--border);border-radius:14px;background:var(--surface-soft);font-weight:700;font-size:14px;list-style:none}
 .ps-more>summary::-webkit-details-marker{display:none}
 .ps-more[open]>summary{margin-bottom:10px}
+.ps-opt-item{display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:#14122d99;border:1px solid #ffffff1c;border-radius:14px;font-size:12px;font-weight:700;color:#c5bfe6}
+.ps-gselect{width:100%}
+.ps-gselect .gs-btn{width:100%;background:#282254;border-color:#958ae355;color:#fff;min-height:38px}
+.ps-sort-btn{min-height:32px;padding:4px 10px;font-size:12px}
+.ps-hand-many{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;padding-bottom:10px;scrollbar-width:thin}
+.ps-hand-many .ps-card{flex:none;margin-inline:-6px}
+.ps-hand-many .ps-card:enabled:hover{z-index:2;margin-inline:2px}

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseFen, legalMoves, applyMove, createGame, play, undo, result, current, squareIndex, START, Q, N, WHITE, BLACK } from './rules.mjs'
+import { shuffleBack, validBack, K, R, parseFen, legalMoves, applyMove, createGame, play, undo, result, current, squareIndex, START, Q, N, WHITE, BLACK } from './rules.mjs'
 import { chooseMove } from './ai.mjs'
 
 const perft = (pos, depth) => {
@@ -66,5 +66,38 @@ test('máy thấy chiếu hết và luôn đi nước hợp lệ', () => {
     const next = play(game, chooseMove(current(game), { level: game.moves.length % 2 ? 'easy' : 'medium' }))
     assert.notEqual(next, game)
     game = next
+  }
+})
+
+test('Cờ 960: hàng quân hợp lệ, nhập thành vào xe, số nước khớp bảng perft', () => {
+  for (let i = 0; i < 200; i++) assert.ok(validBack(shuffleBack()))
+  assert.ok(!validBack('krrbbnnq') && !validBack('rnbkqbrn'.replace('n', 'x')))
+  const count = (pos, depth) => depth ? legalMoves(pos).reduce((n, m) => n + count(applyMove(pos, m), depth - 1), 0) : 1
+  assert.equal(count(current(createGame(undefined, 'rnbqkbnr')), 3), 8902)
+  // Hai thế đầu trong bảng perft Fischer Random công khai.
+  const from = (fen, home) => ({ ...parseFen(fen), home })
+  assert.equal(count(from('bqnb1rkr/pp3ppp/3ppn2/2p5/5P2/P2P4/NPP1P1PP/BQ1BNRKR w KQkq - 2 9', [6, 7, 5]), 3), 12189)
+  assert.equal(count(from('2nnrbkr/p1qppppp/8/1ppb4/6PP/3PP3/PPP2P2/BQNNRBKR w KQkq - 1 9', [6, 7, 4]), 3), 18002)
+  // Vua f1, xe g1 và e1 (hàng trống): nhập thành hai cánh.
+  const set = createGame(undefined, 'bbqnrkrn'), pos = current(set)
+  const board = pos.board.slice()
+  for (const sq of [56, 57, 58, 59, 63]) board[sq] = 0
+  const game = { ...set, positions: [{ ...pos, board, ids: pos.ids.map((id, sq) => board[sq] ? id : -1) }] }
+  const short = play(game, { from: 61, to: 62 }), long = play(game, { from: 61, to: 60 })
+  assert.deepEqual([current(short).board[62], current(short).board[61], short.moves[0].san, short.moves[0].captured], [K, R, 'O-O', 0])
+  assert.deepEqual([current(long).board[58], current(long).board[59], current(long).kings[0], long.moves[0].san], [K, R, 58, 'O-O-O'])
+  assert.equal(new Set(current(long).ids.filter(id => id >= 0)).size, current(long).board.filter(Boolean).length)
+  assert.equal(current(long).castle, 12)
+})
+
+test('Cờ 960: máy chơi hết ván luôn đi nước hợp lệ', () => {
+  for (let n = 0; n < 4; n++) {
+    let game = createGame(undefined, shuffleBack())
+    while (!result(game) && game.moves.length < 60) {
+      const next = play(game, chooseMove(current(game), { level: 'easy' }))
+      assert.notEqual(next, game)
+      assert.equal(current(next).board.indexOf(K), current(next).kings[0])
+      game = next
+    }
   }
 })

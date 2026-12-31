@@ -6,7 +6,9 @@ const districts=[
  ['#342945','#206092','#329586','#6861b5','#ac5187','#4c71a0','#615981'],
  ['#ffce93','#42b6bb','#d6bd62','#a9515a','#d58c51','#659ba0','#ffbf75'],
  ['#f5d7b5','#5b8f7a','#87b86f','#d99b52','#b85d43','#7e8e99','#efe0c9'],
- ['#b8c9d4','#456270','#6d9973','#d99c38','#788591','#5e7382','#d8e0e5']
+ ['#b8c9d4','#456270','#6d9973','#d99c38','#788591','#5e7382','#d8e0e5'],
+ ['#101a38','#0b2f55','#3a4a63','#d8543c','#2f7fc4','#e0a12f','#3f9a6b'],
+ ['#ffe9d2','#c9b79c','#8fc98a','#ff7f9f','#5bb8d8','#ffb648','#a78bdc']
 ]
 export function createView(canvas){
  const renderer=new T.WebGLRenderer({canvas,antialias:true})
@@ -46,8 +48,12 @@ export function createView(canvas){
   world.background=color.set(palette[0]).clone()
   world.fog=new T.Fog(palette[0],50,117)
   box(palette[1],50,-2,50,300,1,300)
-  box('#36425b',50,-.55,50,109,1.1,109)
-  for(let i=0;i<=100;i+=20){
+  const mall=g.map===6,port=g.map===5
+  box(mall?'#efe3d0':port?'#2a3350':'#36425b',50,-.55,50,109,1.1,109)
+  if(mall)for(let i=0;i<=100;i+=20)for(let j=0;j<=100;j+=4)if(!(Math.abs(cx-i)>44&&Math.abs(cz-j)>42)){
+   box('#d9c4a4',i,.012,j,2,.02,2);box('#d9c4a4',j,.012,i,2,.02,2)
+  }
+  if(!mall)for(let i=0;i<=100;i+=20){
    for(let j=2;j<100;j+=4){
     if(j%20===2||j%20===18)continue
     box('#ffda75',i,.012,j,.11,.02,2)
@@ -71,6 +77,30 @@ export function createView(canvas){
      ball(g.map===2?'#ff9131':'#24885e',x+dx,2.35,z+dz,2.5,3,2.5)
      ball(g.map===2?gold:'#78c951',x+dx,3.25,z+dz,1.9,2,1.9)
     }
+    continue
+   }
+   if(port){ // Bãi container, cứ vài khối có một cần cẩu.
+    const high=Math.abs(cx-x)<7.5&&z>cz&&z-cz<16?1:3
+    for(let r=0;r<3;r++)for(let j=0;j<Math.min(high,1+(i*5+r*2)%3);j++){
+     const cz1=z-4.1+r*4.1,tone=palette[3+(i*3+r*2+j)%4]
+     box(tone,x,1.35+j*2.6,cz1,11.6,2.5,3.6)
+     for(const dx of [-4.4,-2.2,0,2.2,4.4])box('#0d1530',x+dx,1.35+j*2.6,cz1+1.82,.14,2.2,.05)
+    }
+    if(i%6===1&&high>1){
+     for(const dx of [-5,5])box('#ffb02e',x+dx,5.5,z,.6,11,.6)
+     box('#ffb02e',x,11,z,15,.7,.9);box('#ffb02e',x+2,9.6,z,.14,2.6,.14)
+    }
+    for(const dx of [-6.2,6.2]){box('#5c6a86',x+dx,2.6,z+6.2,.18,5.2,.18);ball('#fff2a8',x+dx,5.3,z+6.2,.9,.7,.9)}
+    continue
+   }
+   if(mall){ // Cửa hàng thấp, mái hiên màu và tủ kính sáng.
+    const tone=palette[3+(i*7)%4]
+    box('#fff8ec',x,1.5,z,12,3,12);box(tone,x,3.15,z,12.5,.5,12.5);box('#fffdf6',x,3.5,z,10.6,.25,10.6)
+    for(const dx of [-4,0,4])for(const s of [-1,1]){
+     box('#9fe3f2',x+dx,1.4,z+6.03*s,3,1.9,.07);box('#9fe3f2',x+6.03*s,1.4,z+dx,.07,1.9,3)
+     box(dx?tone:white,x+dx,2.62,z+6.5*s,3.6,.16,1);box(dx?tone:white,x+6.5*s,2.62,z+dx,1,.16,3.6)
+    }
+    box(tone,x,4.2,z,5.4,1.1,.5);box(white,x,4.2,z+.28,4.2,.34,.05)
     continue
    }
    const close=Math.abs(cx-x)<7.5&&z>cz&&z-cz<16

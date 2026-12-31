@@ -38,6 +38,10 @@ function round(s){
   s.order=s.names.map((_,i)=>i).filter(i=>!s.out.includes(i))
   const start=(s.round-1)%s.order.length
   s.order.push(...s.order.splice(0,start))
+  if(s.round===1&&s.roles[s.order[0]]===2){
+    const k=s.order.findIndex(i=>s.roles[i]!==2)
+    if(k>0)s.order.push(...s.order.splice(0,k))
+  }
   s.turn=s.order[0]
   s.lines=[]
   s.votes={}
@@ -107,7 +111,7 @@ export function act(s,i,a,value){
     if(!timeout)s.votes[i]=value
     if(timeout||Object.keys(s.votes).length===s.order.length)tally(s)
   }else if(p==='guess'&&(timeout||a==='guess'&&i===s.report.i)){
-    finish(s,!timeout&&clean(value).toLowerCase()===s.words[0].toLowerCase())
+    finish(s,!timeout&&fold(value)===fold(s.words[0]))
   }else check(false)
 }
 export function view(s,me){

@@ -1,4 +1,4 @@
-// Pure 8-ball pool (WPA) rules, 2D physics, raycast aiming, and AI.
+// Pure 8-ball and 9-ball pool (WPA) rules, 2D physics, raycast aiming, and AI.
 // Zero React or DOM dependencies so it can be unit-tested with `node --test`.
 
 export const TABLE_W = 1000
@@ -96,14 +96,36 @@ export function createRack() {
   return balls
 }
 
-export function newMatch({ mode = 'bot', level = 'medium', callPocket = '8ball' } = {}) {
+// Bida 9 bóng: chín bi xếp hình thoi, bi 1 ở đỉnh, bi 9 ở giữa.
+export function createNineRack() {
+  const rest = shuffle([2, 3, 4, 5, 6, 7, 8])
+  const spacing = BALL_R * 2.02
+  const balls = [makeBall(0, 200, FOOT_Y)]
+  ;[1, 2, 3, 2, 1].forEach((size, row) => {
+    for (let col = 0; col < size; col++) {
+      const id = row === 0 ? 1 : row === 2 && col === 1 ? 9 : rest.pop()
+      balls.push(makeBall(id, FOOT_X + row * spacing * Math.sqrt(3) / 2, FOOT_Y + (col - (size - 1) / 2) * spacing))
+    }
+  })
+  return balls
+}
+export const isNine = state => state.kind === '9'
+export const lowestBall = balls => Math.min(...balls.filter(b => b.id && !b.pocketed).map(b => b.id))
+
+export function newMatch({ mode = 'bot', level = 'medium', callPocket = '8ball', kind = '8' } = {}) {
+  if (kind === '9') callPocket = 'free'
   return {
-    balls: createRack(),
+    kind,
+    fouls: [0, 0], // Số lỗi liên tiếp, chỉ dùng cho 9 bóng.
+    canPush: false,
+    pushing: false,
+    balls: kind === '9' ? createNineRack() : createRack(),
     turn: 0,
     groups: [null, null],
     isBreak: true,
     ballInHand: 'kitchen',
     calledPocket: null,
+    choice: null,
     winner: null,
     winReason: null,
     lastEvent: 'Phá bi! Có thể kéo bi cái trong vạch đầu bàn rồi kéo lực bắn.',
@@ -141,7 +163,9 @@ export function createShotEvents() {
     railsAfterContact: new Set(),
     breakRails: new Set(),
     maxHitSpeed: 0,
-    railHit: false
+    railHit: false,
+    crossed: false, // Bi cái đã qua vạch đầu bàn trước khi chạm bi.
+    behind: false // Bi chạm đầu tiên nằm sau vạch mà bi cái chưa qua vạch.
   }
 }
 
@@ -166,6 +190,12 @@ export function spotBall(balls, id) {
   }
   ball.x = Math.min(TABLE_W - BALL_R - 4, Math.max(BALL_R + 4, x))
   ball.y = y
+}
+
+// Bi cái đặt lại sau lỗi. Trong vạch đầu bàn thì phải đặt sẵn sau vạch, không để ở điểm cuối bàn.
+function returnCue(balls, zone) {
+  spotBall(balls, 0)
+  if (zone === 'kitchen') Object.assign(getBall(balls, 0), clampCueBall(balls, 200, FOOT_Y, zone))
 }
 
 export function clampCueBall(balls, x, y, zone = 'anywhere') {
@@ -211,6 +241,7 @@ export function stepPhysics(balls, dt = 1, events = null) {
       if (b.pocketed) continue
       b.x += b.vx * h
       b.y += b.vy * h
+      if (events && b.id === 0 && events.firstHit === null && b.x >= HEAD_X) events.crossed = true
 
       // Check pocket capture
       for (const p of POCKETS) {
@@ -286,7 +317,10 @@ export function stepPhysics(balls, dt = 1, events = null) {
 
         const isCueFirst = events && events.firstHit === null && (a.id === 0 || b.id === 0)
         if (events) {
-          if (isCueFirst) events.firstHit = a.id === 0 ? b.id : a.id
+          if (isCueFirst) {
+            events.firstHit = a.id === 0 ? b.id : a.id
+            events.behind = !events.crossed && (a.id === 0 ? b : a).x < HEAD_X
+          }
           if (rel > events.maxHitSpeed) events.maxHitSpeed = rel
         }
 
@@ -330,7 +364,45 @@ export function stepPhysics(balls, dt = 1, events = null) {
   }
 }
 
+// Luật 9 bóng quốc tế (WPA): chạm bi số nhỏ nhất trước, bi 9 vào lỗ hợp lệ lúc nào cũng thắng.
+function evaluateNine(state, events) {
+  const balls = state.balls.map(b => ({ ...b }))
+  const { turn } = state, opp = 1 - turn
+  const pocketed = events.pocketed || [], potted = pocketed.filter(id => id)
+  const scratch = pocketed.includes(0), nine = pocketed.includes(9)
+  const pushed = state.pushing && state.canPush
+  // Lúc này bi đã lăn xong, nên bi nhỏ nhất trước cú đánh phải tính cả bi vừa vào lỗ.
+  const lowest = Math.min(lowestBall(balls), ...(potted.length ? potted : [Infinity]))
+  const base = { ...state, balls, isBreak: false, ballInHand: null, calledPocket: null, choice: null, foul: null,
+    canPush: false, pushing: false, shots: state.shots + 1 }
+  let foul = null
+  if (scratch) foul = 'Rơi bi cái'
+  else if (!pushed) {
+    if ((events.firstHit ?? null) === null) foul = 'Không chạm bi nào'
+    else if (events.firstHit !== lowest) foul = `Phải chạm bi ${lowest} trước`
+    else if (!potted.length && (state.isBreak ? (events.breakRails?.size || 0) < 4 : !events.railsAfterContact?.size))
+      foul = state.isBreak ? 'Phá bi chưa đủ 4 bi chạm băng' : 'Không có bi chạm băng sau va chạm'
+  }
+  if (foul) {
+    if (nine) spotBall(balls, 9)
+    if (scratch) spotBall(balls, 0)
+    const fouls = state.fouls.map((n, i) => i === turn ? n + 1 : n)
+    if (fouls[turn] >= 3) return { ...base, fouls, foul, winner: opp, winReason: 'three-fouls', lastEvent: `${foul}. Phạm lỗi 3 cú liên tiếp nên thua ván.` }
+    return { ...base, fouls, foul, turn: opp, ballInHand: 'anywhere',
+      lastEvent: `Lỗi: ${foul}! ${fouls[turn] === 2 ? 'Đã 2 lỗi liên tiếp, thêm lỗi nữa là thua. ' : ''}Đối thủ đặt bi cái tự do.` }
+  }
+  const fouls = state.fouls.map((n, i) => i === turn ? 0 : n)
+  if (pushed) {
+    if (nine) spotBall(balls, 9)
+    return { ...base, fouls, turn: opp, choice: ['play', 'pass'], lastEvent: 'Đã đẩy bi. Người kế tiếp chọn đánh thế này hoặc nhường lại.' }
+  }
+  if (nine) return { ...base, fouls, winner: turn, winReason: 'win-9', lastEvent: state.isBreak ? 'Bi 9 vào lỗ ngay cú phá!' : 'Đưa bi 9 vào lỗ hợp lệ.' }
+  return { ...base, fouls, canPush: state.isBreak, turn: potted.length ? turn : opp,
+    lastEvent: potted.length ? `Vào bi ${potted.join(', ')}. Đánh tiếp, chạm bi ${lowestBall(balls)} trước.` : `Chuyển lượt. Chạm bi ${lowestBall(balls)} trước.` }
+}
+
 export function evaluateShot(state, events) {
+  if (isNine(state) && state.mode !== 'practice') return evaluateNine(state, events)
   const balls = state.balls.map(b => ({ ...b }))
   const turn = state.turn
   const opp = 1 - turn
@@ -342,16 +414,17 @@ export function evaluateShot(state, events) {
   const breakRails = events.breakRails || new Set()
 
   const cueScratched = pocketed.includes(0)
-  const eightPocketed = pocketed.includes(8)
-  const objectPocketed = pocketed.filter(id => id !== 0 && id !== 8)
+  const last = isNine(state) ? 9 : 8 // Bi phải vào cuối cùng.
+  const eightPocketed = pocketed.includes(last)
+  const objectPocketed = pocketed.filter(id => id !== 0 && id !== last)
 
   // Practice mode: never switch turns, scratch resets cue ball in hand
   if (state.mode === 'practice') {
     if (cueScratched) spotBall(balls, 0)
     if (eightPocketed) {
-      const othersLeft = balls.some(b => b.id !== 0 && b.id !== 8 && !b.pocketed)
+      const othersLeft = balls.some(b => b.id !== 0 && b.id !== last && !b.pocketed)
       if (othersLeft) {
-        spotBall(balls, 8)
+        spotBall(balls, last)
       } else {
         return {
           ...state,
@@ -387,7 +460,7 @@ export function evaluateShot(state, events) {
   if (state.isBreak) {
     if (eightPocketed) spotBall(balls, 8)
     if (cueScratched) {
-      spotBall(balls, 0)
+      returnCue(balls, 'kitchen')
       return {
         ...state,
         balls,
@@ -395,13 +468,14 @@ export function evaluateShot(state, events) {
         groups,
         isBreak: false,
         ballInHand: 'kitchen',
+        choice: eightPocketed ? ['play', 'self'] : null,
         calledPocket: null,
         foul: 'Rơi bi cái khi phá bi',
         lastEvent: 'Lỗi! Rơi bi cái khi phá bi. Đối thủ đặt bi trong vạch đầu bàn.',
         shots: state.shots + 1
       }
     }
-    const legalBreak = objectPocketed.length >= 1 || breakRails.size >= 4
+    const legalBreak = objectPocketed.length >= 1 || eightPocketed || breakRails.size >= 4
     if (!legalBreak) {
       return {
         ...state,
@@ -409,25 +483,27 @@ export function evaluateShot(state, events) {
         turn: opp,
         groups,
         isBreak: false,
-        ballInHand: 'kitchen',
+        ballInHand: null,
+        choice: ['play', 'self', 'back'],
         calledPocket: null,
         foul: 'Phá bi không hợp lệ',
-        lastEvent: 'Phá bi chưa đủ lực (cần vào lỗ hoặc ≥4 bi chạm băng).',
+        lastEvent: 'Phá bi chưa đủ lực (cần vào lỗ hoặc ≥4 bi chạm băng). Đối thủ được chọn.',
         shots: state.shots + 1
       }
     }
-    const keepsTurn = objectPocketed.length > 0
+    const keepsTurn = objectPocketed.length > 0 || eightPocketed
     return {
       ...state,
       balls,
       turn: keepsTurn ? turn : opp,
       groups, // Table stays open after break per WPA rules
+      choice: eightPocketed ? ['play', 'self'] : null,
       isBreak: false,
       ballInHand: null,
       calledPocket: null,
       foul: null,
       lastEvent: eightPocketed
-        ? 'Bi 8 vào lỗ khi phá — đặt lại điểm cuối bàn. Bàn mở!'
+        ? 'Bi 8 vào lỗ khi phá, đã đặt lại điểm cuối bàn. Đánh tiếp hoặc phá lại.'
         : keepsTurn
           ? `Phá bi đẹp! Vào bi ${objectPocketed.join(', ')}. Bàn vẫn mở, đánh tiếp.`
           : 'Phá bi hợp lệ. Bàn mở — chuyển lượt.',
@@ -444,6 +520,8 @@ export function evaluateShot(state, events) {
     foul = 'Rơi bi cái'
   } else if (firstHit === null) {
     foul = 'Không chạm bi nào'
+  } else if (state.ballInHand === 'kitchen' && events.behind) {
+    foul = 'Bi cái chưa qua vạch đầu bàn'
   } else if (myGroup === null) {
     if (firstHit === 8) foul = 'Chạm bi 8 trước khi có nhóm bi'
   } else if (onEight) {
@@ -487,7 +565,7 @@ export function evaluateShot(state, events) {
         shots: state.shots + 1
       }
     }
-    if (state.callPocket === '8ball' && pocketedAt[8] !== state.calledPocket) {
+    if (state.callPocket !== 'free' && pocketedAt[8] !== state.calledPocket) {
       return {
         ...state,
         balls,
@@ -534,24 +612,26 @@ export function evaluateShot(state, events) {
   // Assign groups on open table when a legal object ball is pocketed
   let message = ''
   let keepsTurn = false
-  if (myGroup === null && objectPocketed.length > 0) {
-    const firstObjGroup = groupOf(objectPocketed[0])
+  // Luật chọn lỗ mọi cú: chỉ bi vào đúng lỗ đã báo mới được tính, bi khác vẫn nằm trong lỗ.
+  const counted = state.callPocket === 'all' ? objectPocketed.filter(id => pocketedAt[id] === state.calledPocket) : objectPocketed
+  if (myGroup === null && counted.length > 0) {
+    const firstObjGroup = groupOf(counted[0])
     groups[turn] = firstObjGroup
     groups[opp] = oppositeGroup(firstObjGroup)
     keepsTurn = true
     message = `Vào bi ${objectPocketed.join(', ')}! Bạn chọn ${groupName(firstObjGroup)}.`
   } else if (myGroup !== null) {
-    const myPocketed = objectPocketed.filter(id => groupOf(id) === myGroup)
+    const myPocketed = counted.filter(id => groupOf(id) === myGroup)
     if (myPocketed.length > 0) {
       keepsTurn = true
       message = `Đánh tốt! Vào bi ${myPocketed.join(', ')}. Đánh tiếp.`
     } else {
       message = objectPocketed.length
-        ? `Vào bi đối thủ — chuyển lượt.`
+        ? objectPocketed.some(id => groupOf(id) === myGroup) ? 'Vào sai lỗ đã báo, chuyển lượt.' : 'Vào bi đối thủ, chuyển lượt.'
         : 'Chuyển lượt.'
     }
   } else {
-    message = 'Chuyển lượt.'
+    message = objectPocketed.length ? 'Vào sai lỗ đã báo. Bàn vẫn mở, chuyển lượt.' : 'Chuyển lượt.'
   }
 
   return {
@@ -566,6 +646,26 @@ export function evaluateShot(state, events) {
     shots: state.shots + 1
   }
 }
+
+// Quyền chọn sau cú phá: play đánh tiếp thế bi này, self tự phá lại, back bắt đối thủ phá lại.
+export const CHOICE_LABELS = { play: 'Đánh tiếp', self: 'Tự phá lại', back: 'Bắt đối thủ phá lại', pass: 'Nhường lại' }
+export function chooseAfterBreak(state, pick) {
+  if (!state.choice?.includes(pick)) return null
+  if (isNine(state)) return pick === 'pass'
+    ? { ...state, choice: null, turn: 1 - state.turn, lastEvent: `Bị nhường lại. Chạm bi ${lowestBall(state.balls)} trước.` }
+    : { ...state, choice: null, lastEvent: `Đánh tiếp thế này. Chạm bi ${lowestBall(state.balls)} trước.` }
+  if (pick === 'play') return { ...state, choice: null, foul: null, lastEvent: state.ballInHand ? 'Đặt bi cái trong vạch đầu bàn rồi đánh ra ngoài vạch.' : 'Đánh tiếp thế bi hiện tại. Bàn mở.' }
+  return {
+    ...newMatch(state),
+    turn: pick === 'self' ? state.turn : 1 - state.turn,
+    shots: state.shots,
+    lastEvent: 'Xếp lại bi. Phá bi lần nữa!'
+  }
+}
+
+// Cú này có phải báo lỗ trước không.
+export const needsCall = (state, player = state.turn) => !state.isBreak && !state.choice &&
+  (state.callPocket === 'all' || state.callPocket === '8ball' && isOnEight(state, player))
 
 export function computeAimPreview(balls, angle, maxDist = 1100) {
   const cue = getBall(balls, 0)
@@ -650,7 +750,9 @@ export function chooseBotShot(state, level = 'medium') {
   const myGroup = state.groups[state.turn]
   const onEight = myGroup !== null && remainingInGroup(balls, myGroup).length === 0
   let targets
-  if (onEight) {
+  if (isNine(state)) {
+    targets = balls.filter(b => b.id === lowestBall(balls))
+  } else if (onEight) {
     targets = balls.filter(b => b.id === 8 && !b.pocketed)
   } else if (myGroup) {
     targets = balls.filter(b => !b.pocketed && groupOf(b.id) === myGroup)
@@ -661,6 +763,8 @@ export function chooseBotShot(state, level = 'medium') {
 
   let placeCue = null
   if (state.ballInHand) {
+    // Đặt trong vạch thì ưu tiên bi nằm ngoài vạch.
+    if (state.ballInHand === 'kitchen' && targets.some(b => b.x >= HEAD_X)) targets = targets.filter(b => b.x >= HEAD_X)
     const t = targets[0]
     const zone = state.ballInHand === 'kitchen' ? 'kitchen' : 'anywhere'
     const tx = zone === 'kitchen' ? Math.min(HEAD_X - 20, 200) : Math.max(BALL_R + 40, t.x - 160)
@@ -720,7 +824,7 @@ export function chooseBotShot(state, level = 'medium') {
   return {
     angle: best.angle + jitter,
     power: state.isBreak ? BREAK_POWER : best.power,
-    calledPocket: onEight ? best.calledPocket : null,
+    calledPocket: onEight || state.callPocket === 'all' ? best.calledPocket : null,
     placeCue
   }
 }
@@ -731,9 +835,10 @@ export function launchShot(state, { angle, power, spinX = 0, spinY = 0, placeCue
   const cue = getBall(balls, 0)
   if (!cue) return balls
 
-  if (state.ballInHand && placeCue) {
+  if (state.ballInHand && (placeCue || state.ballInHand === 'kitchen')) {
     const zone = state.ballInHand === 'kitchen' ? 'kitchen' : 'anywhere'
-    const pos = clampCueBall(balls, placeCue.x, placeCue.y, zone)
+    const spot = placeCue || cue
+    const pos = clampCueBall(balls, spot.x, spot.y, zone)
     cue.x = pos.x
     cue.y = pos.y
   }
@@ -761,6 +866,7 @@ export function simulateShot(state, shot) {
     {
       ...state,
       balls,
+      pushing: Boolean(state.pushing || shot.push),
       calledPocket: calledPocket !== null ? calledPocket : state.calledPocket
     },
     events

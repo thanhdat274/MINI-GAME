@@ -82,7 +82,7 @@ body:has(.ship-players) header{display:none}
 .ship-replay{flex:0 0 100%;display:grid;gap:8px;max-width:620px;margin:0 auto;padding:12px;background:var(--surface);border:3px solid var(--ship-border);border-radius:20px}
 .ship-replay span{color:inherit}
 .ship-replay input{width:100%;margin:0;padding:0;border:0;accent-color:var(--violet)}
-.ship-versus{text-align:center;margin-top:10vh}
+.ship-versus{text-align:center;margin-top:10dvh}
 .ship-versus>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
 .ship-versus div div{min-width:0;overflow-wrap:anywhere}
 .ship-versus strong{display:block;margin-top:10px}

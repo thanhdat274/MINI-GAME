@@ -60,7 +60,7 @@
 .site-tables b{color:light-dark(#0b7a57,#5eead4)}
 .site-tables small{width:100%}
 .site-play{max-width:620px}
-.site-board{width:min(100%,calc(100vh - 300px));min-width:min(100%,300px);margin:12px auto}
+.site-board{width:min(100%,calc(100dvh - 300px));min-width:min(100%,300px);margin:12px auto}
 .site-board i{font-style:normal}
 .site-pairs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:460px;margin:14px auto}
 .site-pairs button{aspect-ratio:1;padding:0;font-size:clamp(28px,9vw,50px);background:#7444eb;color:white}
@@ -86,7 +86,7 @@
 .bot-say i{font-size:34px;line-height:1}
 .bot-say p{margin:0;padding:9px 14px;border:2px solid var(--border);border-radius:16px 16px 16px 4px;background:var(--surface);color:var(--ink);font-size:14px;animation:bot-say .25s ease-out}
 @keyframes bot-say{from{opacity:0;transform:translateY(6px)}}
-.moment{position:fixed;inset:0;width:100vw;height:100vh;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none}
+.moment{position:fixed;inset:0;width:100vw;height:100dvh;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none}
 .moment i{position:absolute;left:50%;top:45%;font-style:normal;font-size:36px;animation:moment-burst 1.3s ease-out both}
 .moment strong{position:absolute;left:50%;top:45%;white-space:nowrap;font-size:clamp(38px,9vw,84px);color:#ffda50;-webkit-text-stroke:3px #201d35;paint-order:stroke fill;text-shadow:0 5px #201d35;animation:moment-text 1.4s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes moment-burst{from{transform:translate(-50%,-50%) rotate(var(--a)) translateX(0) scale(.4)}60%{opacity:1}to{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateX(var(--d)) scale(1.1)}}

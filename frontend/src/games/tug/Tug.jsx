@@ -156,13 +156,16 @@ export default function Tug({ player }) {
       if (!event.repeat) pull(codes[event.code], event.timeStamp)
     }
     const hide = () => { if (document.hidden) pause() }
+    const modal = e => { if (e.detail?.open) pause() }
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     document.addEventListener('visibilitychange', hide)
+    window.addEventListener('choivui:modal', modal)
     return () => {
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
       document.removeEventListener('visibilitychange', hide)
+      window.removeEventListener('choivui:modal', modal)
     }
   }, [running, game.mode, sound.enabled])
 

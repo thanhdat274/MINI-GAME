@@ -55,3 +55,8 @@ main.blocksPlay.blocksPair{width:min(98%,720px)}
 .brickBurst{position:absolute;pointer-events:none;top:0;left:0;background:linear-gradient(110deg,#64defa,#fff8b3,#e78bff);box-shadow:0 0 12px #c5fbff;animation:brickSpark .4s ease-out forwards}
 @keyframes brickSpark{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.15)}}
 @media(prefers-reduced-motion:reduce){.brickBurst{animation:none;opacity:.3}}
+@media(hover:hover) and (pointer:fine){
+ .brickKeys{display:none!important}
+ .brickGrid{width:min(100%,max(210px,calc((100dvh - 235px)*var(--ratio))))}
+ .freeBoard .brickGrid{width:min(100%,max(260px,calc(100dvh - 260px)))}
+}

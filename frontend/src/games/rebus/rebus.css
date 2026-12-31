@@ -110,7 +110,7 @@
 @keyframes rebus-in{from{transform:scale(.95);opacity:.3}}
 @keyframes rebus-pop{0%{transform:translateY(18px) scale(.5);opacity:0}60%{transform:translateY(-7px) scale(1.12);opacity:1}}
 @keyframes rebus-gain{0%{transform:translateY(16px) scale(.6);opacity:0}20%,65%{transform:none;opacity:1}100%{transform:translateY(-26px);opacity:0}}
-@keyframes rebus-fall{to{transform:translate(var(--s),105vh) rotate(600deg);opacity:.4}}
+@keyframes rebus-fall{to{transform:translate(var(--s),105dvh) rotate(600deg);opacity:.4}}
 .rebus-cells.shake{animation:rebus-shake .35s}
 @keyframes rebus-shake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
 }

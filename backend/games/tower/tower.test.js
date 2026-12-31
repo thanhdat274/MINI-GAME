@@ -12,7 +12,8 @@ test('Hai người cùng xây và nâng chỉ trả một lần',()=>{
  }
  code=send('create',0).code
  send('join',1)
- send('join',2,403)
+ send('join',2);send('join',3)
+ send('join',4,403)
  const build={op:'build',i:0,kind:0}
  send('act',0,200,build)
  const r=send('act',1,200,build)

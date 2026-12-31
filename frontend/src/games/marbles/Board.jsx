@@ -343,26 +343,35 @@ export default function Board({
     }
   }
 
-  function onKeyDown(e) {
-    if (!canShoot || playback) return
-    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'Enter', 'a', 'A', 'd', 'D'].includes(e.key)) {
-      e.preventDefault()
-    } else return
+  const kbRef = useRef({})
+  kbRef.current = { canShoot, playback, kbAim, shooterX, shooterY, canPlace, sound, onShoot }
 
-    const cur = kbAim || { angle: Math.atan2(CY - shooterY, CX - shooterX), power: 0.72 }
-    if (e.key === 'ArrowLeft') setKbAim({ ...cur, angle: cur.angle - 0.045 })
-    else if (e.key === 'ArrowRight') setKbAim({ ...cur, angle: cur.angle + 0.045 })
-    else if (e.key === 'ArrowUp') setKbAim({ ...cur, power: Math.min(1, cur.power + 0.05) })
-    else if (e.key === 'ArrowDown') setKbAim({ ...cur, power: Math.max(0.1, cur.power - 0.05) })
-    else if ((e.key === 'a' || e.key === 'A' || e.key === 'd' || e.key === 'D') && canPlace) {
-      const a = Math.atan2(shooterY - CY, shooterX - CX) + (e.key.toLowerCase() === 'a' ? -0.14 : 0.14)
-      setPlacedPos(clampLaunchPos(CX + Math.cos(a) * LAUNCH_R, CY + Math.sin(a) * LAUNCH_R))
-    } else if (e.key === ' ' || e.key === 'Enter') {
-      sound?.play('shoot', cur.power)
-      onShoot({ x: shooterX, y: shooterY, angle: cur.angle, power: cur.power })
-      setKbAim(null)
+  useEffect(() => {
+    const onKeyDown = e => {
+      const { canShoot: cs, playback: pb, kbAim: ka, shooterX: sx, shooterY: sy, canPlace: cp, sound: snd, onShoot: fire } = kbRef.current
+      if (!cs || pb || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || e.target.closest?.('input,select,textarea')) return
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'Enter', 'a', 'A', 'd', 'D'].includes(e.key)) {
+        if ((e.key === ' ' || e.key === 'Enter') && e.target.closest?.('button,a')) return
+        e.preventDefault()
+      } else return
+
+      const cur = ka || { angle: Math.atan2(CY - sy, CX - sx), power: 0.72 }
+      if (e.key === 'ArrowLeft') setKbAim({ ...cur, angle: cur.angle - 0.045 })
+      else if (e.key === 'ArrowRight') setKbAim({ ...cur, angle: cur.angle + 0.045 })
+      else if (e.key === 'ArrowUp') setKbAim({ ...cur, power: Math.min(1, cur.power + 0.05) })
+      else if (e.key === 'ArrowDown') setKbAim({ ...cur, power: Math.max(0.1, cur.power - 0.05) })
+      else if ((e.key === 'a' || e.key === 'A' || e.key === 'd' || e.key === 'D') && cp) {
+        const a = Math.atan2(sy - CY, sx - CX) + (e.key.toLowerCase() === 'a' ? -0.14 : 0.14)
+        setPlacedPos(clampLaunchPos(CX + Math.cos(a) * LAUNCH_R, CY + Math.sin(a) * LAUNCH_R))
+      } else if (e.key === ' ' || e.key === 'Enter') {
+        snd?.play('shoot', cur.power)
+        fire({ x: sx, y: sy, angle: cur.angle, power: cur.power })
+        setKbAim(null)
+      }
     }
-  }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   // Vòng lặp vẽ Canvas chuẩn 60Hz (chạy mượt đúng tốc độ trên cả màn 60Hz, 120Hz và 144Hz)
   useEffect(() => {
@@ -645,7 +654,6 @@ export default function Board({
       onPointerUp={e => releaseDrag(e, true)}
       onPointerCancel={e => releaseDrag(e, false)}
       onLostPointerCapture={e => releaseDrag(e, false)}
-      onKeyDown={onKeyDown}
     />
     {canShoot && !playback && !dragging && <p className="mb-tip">
       {canPlace

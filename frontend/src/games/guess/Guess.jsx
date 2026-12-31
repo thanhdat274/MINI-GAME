@@ -75,13 +75,9 @@ export default function Guess({ player }) {
     {leveled && <Choices title="Cấp độ" value={level} onChange={id => { save(own('level'), id); setLevel(id) }} columns={2}
       options={Object.entries(LEVELS).map(([id, { name, icon, who }]) => [id, icon + ' ' + name, who])}/>}
     {mode === 'free' && <Choices title="Chủ đề" options={TOPICS.map(t => [t.id, t.icon + ' ' + t.name])} value={topic} onChange={setTopic} columns={2}/>}
-    {mode === 'free' && canHard && <div className="entry-choices">
-      <h2>Luật chơi</h2>
-      <label><input type="checkbox" checked={hard} onChange={e => {
-        setHard(e.target.checked)
-        save(own('hard'), e.target.checked ? '1' : '0')
-      }}/> ⚔️ Khó: phải dùng lại các chữ đã đoán đúng</label>
-    </div>}
+    {mode === 'free' && canHard && <Choices title="Luật chơi" value={hard}
+      onChange={v => { setHard(v); save(own('hard'), v ? '1' : '0') }}
+      options={[[false, 'Thường', 'Đoán tự do'], [true, '⚔️ Khó', 'Phải dùng lại các chữ đã đoán đúng']]}/>}
     <p className="entry-note">{{
       today: 'Hôm nay ai chơi cấp này cũng đoán cùng một từ. Mỗi người một lần, tính cả thời gian.',
       blitz: 'Đoán càng nhiều từ càng tốt trong 90 giây. Mỗi từ đúng được thêm 10 giây và nhân điểm combo, tối đa ×4. Kỷ lục: ' + (Number(read(own('blitz-' + level))) || 0) + ' điểm.',
@@ -537,6 +533,7 @@ function Tiles({ shape, text, marks }) {
 
 function Grid({ now, over, move, busy, sound, allowPowerups }) {
   const [value, setValue] = useState('')
+  const [showKeys, setShowKeys] = useState(true)
   const { shape, rows, limit, tray } = now, field = useRef(null), colors = keyMarks(rows, now.pruned)
   const typing = canType && !tray
   useEffect(() => { if (typing && !over) field.current?.focus({ preventScroll: true }) }, [])
@@ -547,27 +544,38 @@ function Grid({ now, over, move, busy, sound, allowPowerups }) {
     if (complete(word, shape) && await move({ word })) setValue('')
   }
   const total = shape.reduce((a, b) => a + b), last = value.split(' ').at(-1), ready = complete(value, shape)
-  return <>
-    <div className="guess-grid" style={{ '--n': total + (shape.length - 1) / 2 }}>
-      {rows.map(({ text, marks }, i) => <div key={i} className="guess-row"><Tiles shape={shape} text={text} marks={marks}/></div>)}
-      {!over && Array.from({ length: limit - rows.length }, (_, i) => <div key={'e' + i} className={'guess-row' + (i ? ' later' : ' current')} aria-hidden={i > 0}><Tiles shape={shape} text={i ? '' : value}/></div>)}
-    </div>
-    {!over && <form onSubmit={send}>
-      {typing && <input ref={field} value={value} aria-label={`Gõ từ có ${shape.join(' và ')} chữ`} placeholder="Gõ từ rồi nhấn Enter" autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={40}
-        onChange={e => setValue(e.nativeEvent.isComposing ? e.target.value : telex(e.target.value, shape))}
-        onCompositionEnd={e => setValue(telex(e.target.value, shape))}/>}
-      <div className={'guess-keys' + (tray ? ' small' : '')} aria-label="Bàn phím chữ" role="group">
-        {(tray ? [tray] : lines).map((line, i) => <div key={i}>{[...line].map(c => <button key={c} type="button" className={colors[c] || ''}
-          aria-label={c + (colors[c] ? ', ' + labels[colors[c]] : '')} onClick={() => tap(c)}>{c}</button>)}</div>)}
-        <div className="tones">{TONES.map(([tone, name, sample]) => <button key={tone} type="button" aria-pressed={toneOf(last) === tone} disabled={!last}
-          aria-label={'Dấu ' + name} onClick={() => tap(tone)}><b>{sample}</b><small>{name}</small></button>)}</div>
-        <div className="wide"><button type="button" disabled={!value} onClick={() => tap('back')}>⌫ Xóa</button>
-          {now.level === 'la' && !now.hint && <button type="button" disabled={busy} onClick={() => move({ hint: true })}>💡 Gợi ý (−1)</button>}
-          {allowPowerups && !now.revealed && <button type="button" disabled={busy} onClick={() => move({ reveal: true })}>🔍 Mở 1 chữ (−2)</button>}
-          {allowPowerups && !tray && !now.pruned?.length && <button type="button" disabled={busy} onClick={() => move({ prune: true })}>✂️ Bỏ 4 chữ (−1)</button>}
-          <button className="send" disabled={!ready || busy}>Đoán</button></div>
+  return <div className="guess-board-layout">
+    <div className="guess-grid-col">
+      <div className="guess-grid" style={{ '--n': total + (shape.length - 1) / 2 }}>
+        {rows.map(({ text, marks }, i) => <div key={i} className="guess-row"><Tiles shape={shape} text={text} marks={marks}/></div>)}
+        {!over && Array.from({ length: limit - rows.length }, (_, i) => <div key={'e' + i} className={'guess-row' + (i ? ' later' : ' current')} aria-hidden={i > 0}><Tiles shape={shape} text={i ? '' : value}/></div>)}
       </div>
-    </form>}
-    <ul className="guess-legend"><li><i className="ok"/>Đúng chỗ</li><li><i className="tone"/>Sai dấu</li><li><i className="near"/>Sai chỗ</li><li><i className="no"/>Không có</li></ul>
-  </>
+    </div>
+    <div className="guess-pad-col">
+      {!over && <form onSubmit={send}>
+        {typing && <div className="guess-type-row">
+          <input ref={field} value={value} aria-label={`Gõ từ có ${shape.join(' và ')} chữ`} placeholder="Gõ từ rồi nhấn Enter" autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={40}
+            onChange={e => setValue(e.nativeEvent.isComposing ? e.target.value : telex(e.target.value, shape))}
+            onCompositionEnd={e => setValue(telex(e.target.value, shape))}/>
+          <button type="button" className="guess-pill guess-kb-toggle" aria-pressed={showKeys} onClick={() => setShowKeys(v => !v)}>
+            {showKeys ? '⌨️ Ẩn phím' : '⌨️ Hiện phím'}
+          </button>
+        </div>}
+        <div className={'guess-keys' + (tray ? ' small' : '')} aria-label="Bàn phím chữ" role="group">
+          {(!typing || showKeys) && <>
+            {(tray ? [tray] : lines).map((line, i) => <div key={i}>{[...line].map(c => <button key={c} type="button" className={colors[c] || ''}
+              aria-label={c + (colors[c] ? ', ' + labels[colors[c]] : '')} onClick={() => tap(c)}>{c}</button>)}</div>)}
+            <div className="tones">{TONES.map(([tone, name, sample]) => <button key={tone} type="button" aria-pressed={toneOf(last) === tone} disabled={!last}
+              aria-label={'Dấu ' + name} onClick={() => tap(tone)}><b>{sample}</b><small>{name}</small></button>)}</div>
+          </>}
+          <div className="wide"><button type="button" disabled={!value} onClick={() => tap('back')}>⌫ Xóa</button>
+            {now.level === 'la' && !now.hint && <button type="button" disabled={busy} onClick={() => move({ hint: true })}>💡 Gợi ý (−1)</button>}
+            {allowPowerups && !now.revealed && <button type="button" disabled={busy} onClick={() => move({ reveal: true })}>🔍 Mở 1 chữ (−2)</button>}
+            {allowPowerups && !tray && !now.pruned?.length && <button type="button" disabled={busy} onClick={() => move({ prune: true })}>✂️ Bỏ 4 chữ (−1)</button>}
+            <button className="send" disabled={!ready || busy}>Đoán</button></div>
+        </div>
+      </form>}
+      <ul className="guess-legend"><li><i className="ok"/>Đúng chỗ</li><li><i className="tone"/>Sai dấu</li><li><i className="near"/>Sai chỗ</li><li><i className="no"/>Không có</li></ul>
+    </div>
+  </div>
 }

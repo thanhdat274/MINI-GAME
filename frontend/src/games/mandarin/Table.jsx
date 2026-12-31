@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import GameSelect from '../../ui/GameSelect'
 import Board from './Board'
 import { play, points } from './rules.mjs'
 
@@ -75,5 +76,4 @@ export const Ways = ({ chosen, go }) => <div className="oaq-ways">
 
 export const Hint = () => <p className="oaq-hint">Mẹo: vuốt ô sang trái hoặc phải để rải luôn. Trên máy tính, chọn ô rồi bấm phím ← →.</p>
 
-export const Speed = ({ value, onChange }) => <label>Tốc độ rải <select value={value} onChange={e => onChange(e.target.value)}>
-  {Object.entries(speeds).map(([id, [label]]) => <option key={id} value={id}>{label}</option>)}</select></label>
+export const Speed = ({ value, onChange }) => <GameSelect label="Tốc độ rải" value={value} options={Object.entries(speeds).map(([id, [label]]) => [id, label])} onChange={onChange}/>

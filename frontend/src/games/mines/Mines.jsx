@@ -7,7 +7,7 @@ import {read,save} from '../../storage'
 import StartScreen,{Choices} from '../../StartScreen'
 import SoundButton from '../../SoundButton'
 import useSounds from '../memory/useSounds'
-import {fresh,hint,levels,move} from './game.mjs'
+import {custom,fresh,hint,levels,limits,mostMines,move} from './game.mjs'
 import './mines.css'
 
 export function Icon({flag}) {
@@ -38,16 +38,30 @@ function explain(game,tip) {
   return why+', nên ô '+cellName(level,tip.cell)+(tip.flagged?' an toàn, cờ ở đó đang sai.':' an toàn.')
 }
 
+// Nút trừ, ô gõ số, nút cộng. Gõ dở thì chưa đổi, rời ô mới chốt lại cho đúng khoảng.
+function Stepper({label,value,min,max,step=1,onChange}) {
+  const [text,type]=useState(null)
+  const set=n=>{type(null);onChange(Math.max(min,Math.min(max,Math.round(Number(n)||min))))}
+  return <div className="xpStep"><span>{label}<small>{min}–{max}</small></span>
+    <button type="button" aria-label={'Bớt '+label.toLowerCase()} disabled={value<=min} onClick={()=>set(value-step)}>−</button>
+    <input type="number" inputMode="numeric" aria-label={label} min={min} max={max} value={text??value}
+      onChange={e=>type(e.target.value)} onBlur={()=>text!==null&&set(text)} onKeyDown={e=>{if(e.key==='Enter'&&text!==null)set(text)}}/>
+    <button type="button" aria-label={'Thêm '+label.toLowerCase()} disabled={value>=max} onClick={()=>set(value+step)}>+</button>
+  </div>
+}
+
 export default function Mines({player}) {
   const [restored] = useState(()=>launch('tiep') && localGame('mines',player))
   const [playing,setPlaying] = useState(()=>!!restored || launch('nhanh'))
   const [game,setGame] = useState(()=>{
-    const level = restored && levels.find(l=>l.name===restored.level.name)
+    const level = restored && (levels.find(l=>l.name===restored.level.name) || (restored.level.name==='Tùy chỉnh' && restored.level))
     return level ? { ...restored, level, start:Date.now()-restored.elapsed } : fresh(levels[0],true)
   })
   useBoardSave('mines',player,playing,game)
   const [clock,tick]=useState(Date.now)
   const [mark,setMark]=useState(false)
+  const [allowQ,setAllowQ]=useState(false)
+  const [size,setSize]=useState(()=>{try{return custom(JSON.parse(read('mines:custom'))||{cols:12,rows:12,mines:22},true)}catch{return custom({cols:12,rows:12,mines:22},true)}})
   const [tip,setTip]=useState(null)
   const sound=useSounds('mines')
   const [zoom,setZoom]=useState(false)
@@ -57,7 +71,7 @@ export default function Mines({player}) {
   const {level,cells,status,start,end,fair,hints=0}=game
   const lost=status==='lost', won=status==='won'
   const seconds=start?Math.max(0,Math.floor(((end??clock)-start)/1000)):0
-  const key=JSON.stringify(['mines',player.type,player.name,level.cols])
+  const key=JSON.stringify(['mines',player.type,player.name,level.name==='Tùy chỉnh'?'custom':level.cols])
   const best=read(key)
   useEffect(()=>{
     if(status!=='playing') return
@@ -66,14 +80,14 @@ export default function Mines({player}) {
   },[status,start])
   useEffect(()=>()=>clearTimeout(hold.current),[])
   function play(i,flag) {
-    const next=move(game,i,flag)
+    const next=move(game,i,flag,Date.now(),Math.random,allowQ)
     if(next===game) return
     if(next.status==='won'||next.status==='lost') finishGame('mines',next.status==='won'?1:-1)
     setTip(null)
     sound.play(next.status==='lost'?'miss':next.status==='won'?'win':flag&&!cells[i].open?'match':'flip')
-    if(next.status==='won'&&!hints) {
+    if(next.status==='won'&&!hints&&level.name!=='Tùy chỉnh') {
       const time=Math.floor((next.end-next.start)/1000)
-      if(best===null||time<Number(best)) save(key,String(time))
+      if(level.name!=='Tùy chỉnh'&&(best===null||time<Number(best))) save(key,String(time))
     }
     setGame(next)
   }
@@ -100,15 +114,44 @@ export default function Mines({player}) {
     setPlaying(false)
     window.scrollTo(0,0)
   }
+  const keyRef=useRef()
+  keyRef.current={reset,level,help,status}
+  useEffect(()=>{
+    if(!playing) return
+    const onKey=e=>{
+      if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,dialog')||document.querySelector('dialog[open]')) return
+      if(e.code==='KeyR'){ e.preventDefault(); keyRef.current.reset(keyRef.current.level) }
+      else if(e.code==='KeyF'){ e.preventDefault(); setMark(m=>!m) }
+      else if(e.code==='KeyH'&&keyRef.current.status==='playing'){ e.preventDefault(); keyRef.current.help() }
+    }
+    window.addEventListener('keydown',onKey)
+    return ()=>window.removeEventListener('keydown',onKey)
+  },[playing])
+  function makeCustom(next,easy=fair) {
+    const clean=custom(next,easy)
+    setSize(clean)
+    save('mines:custom',JSON.stringify(clean))
+    reset(clean,easy)
+  }
   if(!playing) return <StartScreen path="do-min" start={()=>{sound.play('flip');setPlaying(true)}}>
-    <Choices title="Độ khó" value={level.name} onChange={name=>reset(levels.find(l=>l.name===name))}
-      options={levels.map(l=>[l.name,l.name,l.cols+'×'+l.rows+' · '+l.mines+' mìn'])}/>
-    <Choices title="Loại bàn" value={fair} onChange={value=>reset(level,value)}
+    <Choices title="Độ khó" value={level.name} onChange={name=>{
+      if(name==='Tùy chỉnh') makeCustom(size)
+      else reset(levels.find(l=>l.name===name))
+    }}
+      options={[...levels.map(l=>[l.name,l.name,l.cols+'×'+l.rows+' · '+l.mines+' mìn']),['Tùy chỉnh','Tùy chỉnh','Tự chọn kích thước']]}/>
+    {level.name==='Tùy chỉnh'&&<div className="xpCustom">
+      <Stepper label="Cột" value={level.cols} min={limits.cols[0]} max={limits.cols[1]} onChange={cols=>makeCustom({...level,cols})}/>
+      <Stepper label="Hàng" value={level.rows} min={limits.rows[0]} max={limits.rows[1]} onChange={rows=>makeCustom({...level,rows})}/>
+      <Stepper label="Mìn" value={level.mines} min={3} max={mostMines(level,fair)} onChange={mines=>makeCustom({...level,mines})}/>
+    </div>}
+    <Choices title="Loại bàn" value={fair} onChange={value=>level.name==='Tùy chỉnh'?makeCustom(level,value):reset(level,value)}
       options={[[true,'Không cần đoán','Luôn suy luận ra được'],[false,'Cổ điển','Có lúc phải đoán']]}/>
-    <p className="entry-note">🏆 {best===null?'Chưa có kỷ lục ở mức này':'Kỷ lục mức này: '+best+' giây'}</p>
+    <Choices title="Đánh dấu nghi ngờ (?)" value={allowQ} onChange={setAllowQ}
+      options={[[false,'Tắt','Chỉ cắm / bỏ cờ'],[true,'Bật','Cờ → ? → trống']]}/>
+    <p className="entry-note">🏆 {level.name==='Tùy chỉnh'?'Bàn tùy chỉnh không lưu kỷ lục':best===null?'Chưa có kỷ lục ở mức này':'Kỷ lục mức này: '+best+' giây'}</p>
     <p className="entry-note"><a href="/thu-thach/mines">📅 Bàn chung hôm nay, mỗi người một lượt</a></p>
   </StartScreen>
-  return <main className={'xpMine cols'+level.cols} style={{'--cols':level.cols,'--rows':level.rows}}>
+  return <main className={'xpMine cols'+level.cols+(level.cols<=level.rows*1.5?' xpSide':'')} style={{'--cols':level.cols,'--rows':level.rows}}>
     <div className="xpTitle"><Icon/>Dò mìn<a href="/" aria-label="Đóng">×</a></div>
     <div className="xpMenu"><button onClick={leave}>⚙ Đổi độ khó · {level.name}</button>
       <button aria-pressed={mark} onClick={()=>setMark(!mark)}><Icon flag/>Cờ</button>
@@ -128,15 +171,15 @@ export default function Mines({player}) {
         <Counter label="Giây" value={seconds}/>
       </div>
       {level.cols>9&&<div className="xpHint">
-        {(zoom||level.cols===30)&&<span>Vuốt ngang để xem hết bàn</span>}
+        {(zoom||level.cols>20)&&<span>Vuốt ngang để xem hết bàn</span>}
         <button aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{zoom?'− Thu nhỏ':'+ Phóng to'}</button>
       </div>}
       <div ref={scroll} className="xpScroll"><div className={'xpGrid'+(zoom?' zoom':'')} onContextMenu={e=>e.preventDefault()}>
         {cells.map((c,i)=>{
           const wrong=lost&&c.flag&&!c.mine
-          const content=c.flag?<Icon flag/>:lost&&c.mine?<Icon/>:c.open&&c.count||''
+          const content=c.flag?<Icon flag/>:c.question&&!lost?'?':lost&&c.mine?<Icon/>:c.open&&c.count||''
           return <button key={i} className={(c.hit?'hit':c.open||lost&&c.mine&&!c.flag?'opened':'')+(tip?.cell===i?' xpTip':tip?.from.includes(i)?' xpFrom':'')}
-            aria-label={Math.floor(i/level.cols)+1+', '+(i%level.cols+1)+' · '+(wrong?'Cờ sai':c.flag?'Cờ':lost&&c.mine?'Mìn':c.open?c.count:'Chưa mở')}
+            aria-label={Math.floor(i/level.cols)+1+', '+(i%level.cols+1)+' · '+(wrong?'Cờ sai':c.flag?'Cờ':c.question?'Nghi ngờ':lost&&c.mine?'Mìn':c.open?c.count:'Chưa mở')}
             style={{color:c.open?['','blue','green','red','navy','maroon','teal','black','gray'][c.count]:undefined}}
             onPointerDown={e=>{
               if(!e.isPrimary) return
@@ -161,8 +204,8 @@ export default function Mines({player}) {
     </div>
     <div className="xpFoot" role="status">
       <strong>{won?'Bạn thắng! '+seconds+' giây':lost?'Trúng mìn! Bấm mặt buồn để chơi lại.':tip?tip.text:mark?'Chế độ cắm cờ':status==='ready'?'Lượt mở đầu luôn an toàn':'Còn '+(cells.length-level.mines-cells.filter(c=>c.open).length)+' ô an toàn'}</strong>
-      <div>Kỷ lục {level.name.toLowerCase()} · {best===null?'—':best+' giây'}</div>
-      {won&&hints?'Ván có dùng gợi ý không tính kỷ lục':'Nhấn giữ hoặc chuột phải để cắm cờ. Đủ cờ quanh một số thì bấm số đó để mở nhanh.'}
+      <div>{level.name==='Tùy chỉnh'?'Bàn tùy chỉnh':<>Kỷ lục {level.name.toLowerCase()} · {best===null?'—':best+' giây'}</>}</div>
+      {won&&hints?'Ván có dùng gợi ý không tính kỷ lục':'Chuột phải/giữ để cắm cờ · Bấm số đủ cờ để mở nhanh · Phím: F cờ · H gợi ý · R chơi lại.'}
     </div>
   </main>
 }

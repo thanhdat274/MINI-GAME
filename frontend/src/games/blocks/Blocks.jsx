@@ -34,7 +34,7 @@ export default function Blocks({player}){
  const sound=useGameSounds('blocks:sound',files),audio=useRef(sound)
  audio.current=sound
  const g=ref.current,online=!!room,seat=room?.seat??0
- const best=(m,s=m==='classic'||std&&kits.includes(m))=>Number(read(key+':best:'+m+(s?':chuan':'')))||0
+ const best=(m,s=['classic','sprint'].includes(m)||std&&kits.includes(m))=>Number(read(key+':best:'+m+(s?':chuan':'')))||0
  const unlocked=()=>Number(read(key+':quest'))||1
  const snapshot=()=>{try{return JSON.parse(read(key))}catch{return null}}
  function menu(){
@@ -42,7 +42,7 @@ export default function Blocks({player}){
    if(location.search)history.replaceState(null,'','/xep-gach')
  }
  function start(mode,level=1,resume=false,same=std){
-   const game=resume?snapshot():create(mode,level,mode==='classic'||same&&kits.includes(mode))
+   const game=resume?snapshot():create(mode,level,['classic','sprint'].includes(mode)||same&&kits.includes(mode))
    if(!game)return
    ref.current=game;prev.current=game.boards[0].lines
    save(key,JSON.stringify(game));set('play')
@@ -129,39 +129,44 @@ export default function Blocks({player}){
  },[online,page,busy,code])
  useEffect(()=>{
    if(page!=='play'||!online)return
-   let last=performance.now()
-   const timer=setInterval(()=>{
-     const now=performance.now()
+   let last=performance.now(),raf=0
+   function tick(now){
+     raf=requestAnimationFrame(tick)
      // Gạch vẫn rơi đều giữa hai lần đồng bộ, máy chủ quyết định kết quả.
      if(ref.current&&!ref.current.end)advance(ref.current,Math.min(.5,(now-last)/1000))
      last=now;render(n=>n+1)
-   },65)
-   return()=>clearInterval(timer)
+   }
+   raf=requestAnimationFrame(tick)
+   return()=>cancelAnimationFrame(raf)
  },[page,online])
  useEffect(()=>{
    if(page!=='play'||online)return
-   let last=performance.now(),saved=last,timer
+   let last=performance.now(),saved=last,raf=0
    function persist(){save(key,g.end?'':JSON.stringify(g))}
-   function frame(){
-     const now=performance.now()
+   function frame(now){
+     raf=requestAnimationFrame(frame)
      advance(g,Math.min(.5,(now-last)/1000));last=now
      if(now-saved>1200){persist();saved=now}
      update()
    }
    const pause=()=>{if(!g.end)set('pause')}
    const hide=()=>{if(document.hidden)pause()}
-   timer=setInterval(frame,65)
+   const onModal=e=>{if(e.detail?.open)pause()}
+   raf=requestAnimationFrame(frame)
    window.addEventListener('blur',pause)
    window.addEventListener('pagehide',persist)
    document.addEventListener('visibilitychange',hide)
-   return()=>{clearInterval(timer);persist();window.removeEventListener('blur',pause);window.removeEventListener('pagehide',persist);document.removeEventListener('visibilitychange',hide)}
+   window.addEventListener('choivui:modal',onModal)
+   return()=>{cancelAnimationFrame(raf);persist();window.removeEventListener('blur',pause);window.removeEventListener('pagehide',persist);document.removeEventListener('visibilitychange',hide);window.removeEventListener('choivui:modal',onModal)}
  },[page,online,g])
  useEffect(()=>{
-   if(page!=='play')return
+   if(!['play','pause','result'].includes(page))return
    function keys(e){
      if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]'))return
-     if(e.key==='Escape'&&!online){set('pause');return}
-     if(g.mode==='free')return
+     if(!online&&!e.repeat&&e.code==='KeyR'&&g){e.preventDefault();start(g.mode,g.level,false,!!g.boards[0].std);return}
+     if(!online&&!e.repeat&&(e.code==='Escape'||e.code==='KeyP')&&page!=='result'){e.preventDefault();set(page==='pause'?'play':'pause');return}
+     if(page!=='play'||g.mode==='free')return
+     if(e.code==='KeyZ'&&!e.repeat){e.preventDefault();send(seat,'turnCCW');return}
      const j=arrows.indexOf(e.code),k=letters.indexOf(e.code)
      if(j<0&&k<0)return
      e.preventDefault()
@@ -195,6 +200,7 @@ export default function Blocks({player}){
    <div className="blocksBar">
      <b>{playing?modes[g.mode][0]:'Xếp gạch'}</b>
      {playing&&g.mode==='rush'&&<strong>{Math.max(0,Math.ceil(120-g.time))}s</strong>}
+     {playing&&g.mode==='sprint'&&<strong>{a.lines}/40 · {g.time.toFixed(1)}s</strong>}
      {playing&&quest&&<small>Ải {g.level} · {labels[quest[0]]} {a[quest[0]]}/{quest[1]}</small>}
      <SoundButton sound={sound}/>
      {playing&&(online?<button disabled={busy} onClick={async()=>{if(await askUser('Rời trận sẽ tính thua. Bạn vẫn rời?'))request('leave')}}>Rời</button>:<button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button>)}
@@ -210,11 +216,11 @@ export default function Blocks({player}){
    {page==='rank'&&<><h2>Top 10 online</h2>{rows.length?rows.map((r,i)=><b key={i}>{i+1}. {r.name} · {r.wins} trận thắng</b>):!busy&&'Chưa có người thắng.'}</>}
    {playing&&<>
      <div className="blocksBoards">{g.boards.map((b,i)=><Board key={i} {...{g,i,send,update}} title={g.boards.length===1?'Bạn':names[i]+(i===seat&&online?' (bạn)':'')} enabled={g.mode==='duo'||i===seat}/>)}</div>
-     <small>{g.mode==='free'?'Kéo khối hoặc chọn rồi chạm ô góc trên trái':g.mode==='duo'?'P1 · A D W S F Q  /  P2 · ← → ↑ ↓ Space C':'Chạm xoay · Vuốt ngang di chuyển · Vuốt xuống thả · ⇄ Giữ'}</small>
+     <small>{g.mode==='free'?'Kéo khối hoặc chọn rồi chạm ô góc trên trái':g.mode==='duo'?'P1 · A D W S F Q  /  P2 · ← → ↑ ↓ Space C':'←→ di chuyển · ↑ xoay · Z xoay ngược · Space thả · C giữ · P dừng · R chơi lại'}</small>
    </>}
    {page==='pause'&&<><h2>Tạm dừng · {modes[g.mode][0]}</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><small>Ván được lưu, lần sau chọn Chơi tiếp.</small><button className="mode-switch" onClick={menu}>⚙ Đổi chế độ</button></>}
    {page==='result'&&<>
-     <h2>{g.boards.length===2?g.winner===null?'Hòa':names[g.winner]+' thắng!':quest&&g.winner===0?g.level===8?'Hoàn thành 8 ải!':'Qua ải!':g.mode==='rush'&&g.time>=120?'Hết giờ!':'Hết chỗ đặt gạch'}</h2>
+     <h2>{g.boards.length===2?g.winner===null?'Hòa':names[g.winner]+' thắng!':g.mode==='sprint'&&g.winner===0?'⚡ Xong 40 hàng trong '+g.time.toFixed(2)+'s!':quest&&g.winner===0?g.level===8?'Hoàn thành 8 ải!':'Qua ải!':g.mode==='rush'&&g.time>=120?'Hết giờ!':'Hết chỗ đặt gạch'}</h2>
      {g.boards.map((b,i)=><b key={i}>{g.boards.length===2?names[i]+' · ':''}{b.score} điểm · {b.lines} hàng</b>)}
      {quest&&g.winner===0&&g.level<8&&<button className="primary" onClick={()=>start('quest',g.level+1)}>Ải tiếp theo</button>}
      {!online&&<button onClick={()=>start(g.mode,g.level,false,!!a.std)}>Chơi lại</button>}

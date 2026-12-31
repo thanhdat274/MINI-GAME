@@ -1,4 +1,4 @@
-import {edible,maps,species} from './rules.mjs'
+import {edible,floes,maps,species} from './rules.mjs'
 const tau=Math.PI*2
 function ellipse(c,x,y,w,h,color){
  c.beginPath();c.ellipse(x,y,w,h,0,0,tau);c.fillStyle=color;c.fill()
@@ -107,6 +107,13 @@ export function draw(canvas,g,seat,t,stick){
  }
  c.save();c.scale(scale,scale);c.translate(-x,-y)
  c.strokeStyle='#b4ffff55';c.lineWidth=3;c.strokeRect(0,0,g.w,g.h)
+ if(g.map===4)for(const [a,b,r] of floes){
+  ellipse(c,a,b+6,r+4,r,'#0d335c55')
+  c.beginPath()
+  for(let i=0;i<9;i++)c.lineTo(a+Math.cos(i*tau/9+a)*r*(i%2?.92:1.06),b+Math.sin(i*tau/9+a)*r*(i%2?.92:1.06))
+  c.closePath();c.fillStyle='#eefaff';c.fill();c.strokeStyle='#8fcdea';c.lineWidth=4;c.stroke()
+  line(c,a-r*.5,b-r*.1,a,b-r*.45,'#b7e2f5',4);line(c,a,b-r*.45,a+r*.3,b+r*.3,'#b7e2f5',4)
+ }
  for(const f of g.sea)if(!(f.wait>0)&&f.x>x-65&&f.y>y-65&&f.x<x+w/scale+65&&f.y<y+h/scale+65)fish(c,f,t,p,false,g)
  for(const f of g.players)if(f!==p&&!f.left)fish(c,f,t,p,true,g)
  if(p.skill>0&&p.skin===0){

@@ -15,9 +15,12 @@ export default function Solo({ mode, pic, pace, resume, player, sound, exit, aga
     const saved = free(mode) && resume && loadSave(player, pic)
     return { board: empty(pic), ms: 0, misses: 0, ...saved, id: gameId(), over: '', best: 0 }
   })
-  const latest = useRef(game)
+  const [paused, setPaused] = useState(false)
+  const latest = useRef(game), pausedRef = useRef(false)
+  pausedRef.current = paused
   const put = next => { latest.current = next; setGame(next) }
   const { board, ms, misses, over } = game
+  const canPause = !free(mode) && !over
   const limit = mode === 'timed' ? timeLimit(pic) * paces.find(p => p[0] === pace)[2] : 0
   const rival = mode === 'bot' ? botPainted(pic, pace, ms) : 0
   const keep = () => {
@@ -25,20 +28,27 @@ export default function Solo({ mode, pic, pace, resume, player, sound, exit, aga
     if (free(mode)) store(player, over ? null : { board, ms: Math.round(ms), misses }, 'save', pic.id)
   }
 
-  // Đồng hồ chỉ cộng thời gian; mở tab khác thì chế độ thư giãn dừng, các chế độ còn lại vẫn chạy.
+  // Đồng hồ chỉ cộng thời gian; tạm dừng khi người chơi bấm P/Esc hoặc ẩn tab.
   useEffect(() => {
     if (over) return
     let last = performance.now()
     const timer = setInterval(() => {
       const now = performance.now(), passed = now - last, g = latest.current
       last = now
-      if (g.over || free(mode) && document.hidden) return
+      if (g.over || pausedRef.current || (free(mode) && document.hidden)) return
       const next = { ...g, ms: g.ms + passed }
       if (limit && next.ms >= limit || mode === 'bot' && botPainted(pic, pace, next.ms) >= total(pic)) next.over = 'loss'
       put(next)
     }, 200)
-    return () => clearInterval(timer)
-  }, [over])
+    const onKey = e => {
+      if (!canPause || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea,select') || document.querySelector('dialog[open]')) return
+      if (e.code === 'KeyP' || e.code === 'Escape') { e.preventDefault(); setPaused(v => !v) }
+    }
+    const onHide = () => { if (document.hidden && canPause) setPaused(true) }
+    window.addEventListener('keydown', onKey)
+    document.addEventListener('visibilitychange', onHide)
+    return () => { clearInterval(timer); window.removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onHide) }
+  }, [over, canPause])
   useEffect(() => { keep() }, [board, over])
   useEffect(() => {
     window.addEventListener('pagehide', keep)
@@ -88,12 +98,13 @@ export default function Solo({ mode, pic, pace, resume, player, sound, exit, aga
     {limit ? <div className={limit - ms < 10000 ? 'tm-hot' : ''}>Giờ<b>{clock(Math.max(0, limit - ms) + 999)}</b></div> : <div>Thời gian<b>{clock(ms)}</b></div>}
     {mode === 'careful' ? <div>Tim<b aria-label={HEARTS - misses + ' tim'}>{'❤️'.repeat(HEARTS - misses)}{'🤍'.repeat(misses)}</b></div>
       : mode === 'bot' ? <div>🤖 Máy<b>{Math.floor(rival / total(pic) * 100)}%</b></div> : <div>Tô sai<b>{misses}</b></div>}
+    {canPause && <button type="button" aria-label="Tạm dừng" onClick={() => setPaused(v => !v)}>{paused ? '▶' : '⏸'}</button>}
   </>
   const note = mode === 'careful' ? 'Kéo nhầm sang số khác cũng mất tim. Các ô cùng số không được tô sáng.'
-    : mode === 'timed' || mode === 'daily' ? 'Tô sai cộng thêm 3 giây.'
+    : mode === 'timed' || mode === 'daily' ? 'Tô sai cộng thêm 3 giây. Nhấn P tạm dừng.'
       : mode === 'bot' ? `Bạn ${Math.floor(painted(board) / total(pic) * 100)}% · Máy ${Math.floor(rival / total(pic) * 100)}%. Xong trước để thắng!`
-        : 'Chọn màu rồi chạm hoặc kéo qua ô sáng. Tranh được tự lưu.'
-  return <Studio {...{ pic, board, sound, onPaint, top, note }} strict={mode === 'careful'} highlight={mode !== 'careful'} bucket={free(mode)}
+        : 'Chọn màu rồi chạm hoặc kéo qua ô sáng. Phím B cọ, G đổ màu, H tìm ô.'
+  return <Studio {...{ pic, board, sound, onPaint, top, note }} locked={paused} cover={paused && <div><h2>⏸ Tạm dừng</h2><button type="button" className="primary" onClick={() => setPaused(false)}>▶ Tiếp tục</button></div>} strict={mode === 'careful'} highlight={mode !== 'careful'} bucket={free(mode)}
     onHint={free(mode) ? () => {} : undefined} exit={['⚙ Đổi chế độ · ' + names[mode], leave]}
     result={over && <>
       <h2>{over === 'win' ? mode === 'bot' ? '🏆 Bạn nhanh hơn máy!' : '🎨 Tranh hoàn thành!' : mode === 'timed' ? '⏰ Hết giờ' : mode === 'bot' ? '🤖 Máy xong trước' : '💔 Hết tim'}</h2>

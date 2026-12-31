@@ -53,7 +53,7 @@ export default function Placement({room,deadline,busy,submit}) {
   }
   function key(event,index) {
     const step = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key]
-    if (event.key==='Enter' || event.key===' ') {
+    if (event.key==='Enter' || event.key===' ' || event.code==='KeyR') {
       event.preventDefault()
       setShips(rotate(ships,index,rules))
     } else if (step) {

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import GameSelect from '../../ui/GameSelect'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
 import { later, retryDelay } from '../../later'
@@ -202,14 +203,8 @@ export default function Room({ sound, skin, quick }) {
           <div className="mb-card">
             <h3>Tạo phòng riêng</h3>
             <div className="mb-opts">
-              <label>
-                Số bi mục tiêu:
-                <select value={count} onChange={e => setCount(Number(e.target.value))}>
-                  <option value={9}>9 viên (ăn 5 thắng)</option>
-                  <option value={11}>11 viên (ăn 6 thắng)</option>
-                </select>
-              </label>
-              <label className="mb-check">
+              <GameSelect label="Số bi mục tiêu" value={count} options={[[9,'9 viên (ăn 5 thắng)'],[11,'11 viên (ăn 6 thắng)'],[13,'13 viên Ringer (ăn 7 thắng)']]} onChange={setCount}/>
+              <label className="mb-check" hidden={count === 13}>
                 <input type="checkbox" checked={ringFoul} onChange={e => setRingFoul(e.target.checked)}/>
                 Luật chết trong vòng
               </label>

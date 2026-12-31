@@ -37,8 +37,9 @@ function Radar({s}){
  <circle cx={s.players[s.me].x} cy={s.players[s.me].y} r="5" strokeWidth="1.8" stroke="white" fill="none"/>
  </svg>
 }
-function Stage({game,clock,change}){
+function Stage({game,clock,change,onPause}){
  const canvas=useRef(),[fail,setFail]=useState(false)
+ const pauseRef=useRef(onPause);pauseRef.current=onPause
  useEffect(()=>{
   let view,frame
   try{view=createView(canvas.current)}catch{setFail(true);return}
@@ -54,8 +55,12 @@ function Stage({game,clock,change}){
   }
   render()
   function press(e){
+   if(e.target.closest('input,dialog,textarea')||game.current?.phase!=='play')return
+   if(e.type==='keydown'&&!e.repeat&&(e.code==='KeyP'||e.code==='Escape')&&!game.current?.code){
+    e.preventDefault();pauseRef.current?.();return
+   }
    const bit=bindings[e.code]
-   if(!bit||e.target.closest('input,dialog,textarea')||game.current?.phase!=='play')return
+   if(!bit)return
    e.preventDefault()
    if(!e.repeat)change(bit,e.type==='keydown'?bit:0)
   }
@@ -91,11 +96,24 @@ export default function Chase(){
  const [code,room]=useState(()=>startCode('chase'))
  const [page,go]=useState(code?'enter':'menu'),[kind,choose]=useState('solo')
  const [config,setup]=useState({mode:0,map:0,size:6})
- const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false)
- const game=useRef(null),offset=useRef(0),seq=useRef(0),pending=useRef(false),request=useRef(),held=useRef(0)
+ const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false),[paused,setPaused]=useState(false)
+ const game=useRef(null),offset=useRef(0),seq=useRef(0),pending=useRef(false),request=useRef(),held=useRef(0),pausedAt=useRef(0),pausedRef=useRef(false)
+ pausedRef.current=paused
  const clock=()=>Date.now()+offset.current
+ function togglePause(force){
+  const g=game.current
+  if(!g||g.code||g.phase!=='play')return
+  const next=typeof force==='boolean'?force:!pausedRef.current
+  if(next===pausedRef.current)return
+  if(next){pausedAt.current=Date.now();held.current=0}
+  else if(pausedAt.current){
+   const delta=Date.now()-pausedAt.current
+   g.at+=delta;g.begin+=delta;pausedAt.current=0
+  }
+  pausedRef.current=next;setPaused(next)
+ }
  function menu(){
-  seq.current++;game.current=null;held.current=0;set(null);go('menu');wait(false);pending.current=false
+  seq.current++;game.current=null;held.current=0;pausedAt.current=0;pausedRef.current=false;setPaused(false);set(null);go('menu');wait(false);pending.current=false
   holdSeat('chase','');room('');warn('')
   if(location.search.includes('phong='))history.replaceState(null,'','/'+path)
  }
@@ -106,7 +124,7 @@ export default function Chase(){
  function local(){
   const {size,mode,map}=config
   const ids=Array.from({length:size},(_,i)=>i)
-  offset.current=0;held.current=0
+  offset.current=0;held.current=0;pausedAt.current=0;pausedRef.current=false;setPaused(false)
   update({...start(size,mode,map,ids.slice(1),Date.now()),me:0,host:0,names:ids.map(i=>i?'Máy '+i:'Bạn')})
  }
  async function send(op,patch={}){
@@ -141,13 +159,15 @@ export default function Chase(){
   if(!s)return
   if(!s.code){
    if(s.phase!=='play')return
+   const hide=()=>{if(document.hidden)togglePause(true)}
+   document.addEventListener('visibilitychange',hide)
    const timer=setInterval(()=>{
     const g=game.current
-    if(!g)return
+    if(!g||pausedRef.current||document.querySelector('dialog[open]'))return
     input(g,0,held.current)
     advance(g,clock());update(g)
    },50)
-   return ()=>clearInterval(timer)
+   return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',hide)}
   }
   let stop=false,t
   async function poll(){
@@ -175,20 +195,26 @@ export default function Chase(){
  <p>{names.map((v,i)=>(side(s,i)?'🔴 ':'🔵 ')+v).join(' · ')}</p>
  {host===me?<><Settings values={s} set={patch=>send('configure',patch)}/>
  <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu trận</button></>:<p>{maps[map]} · Chờ chủ phòng</p>}
- </>:<>
- <div className="chaseHud"><b>{p.team?'🔴 Cướp':'🔵 Cảnh sát'}</b><b>💰 {s.loot}/{s.need}</b><b>🔒 {taken}/{s.players.filter(v=>v.team).length}</b><b>⏱ {Math.ceil(seconds-tick/20)}s</b><SoundButton sound={sound}/></div>
+ </>:<div className="chaseLayout">
+ <div className="chaseMain">
+ <div className="chaseHud"><b>{p.team?'🔴 Cướp':'🔵 Cảnh sát'}</b><b>💰 {s.loot}/{s.need}</b><b>🔒 {taken}/{s.players.filter(v=>v.team).length}</b><b>⏱ {Math.ceil(seconds-tick/20)}s</b>{!s.code&&phase==='play'&&<button type="button" aria-label="Tạm dừng" onClick={()=>togglePause()}>{paused?'▶':'⏸'}</button>}<SoundButton sound={sound}/></div>
  <div className="chaseStage">
- <Stage key={s.begin} {...{game,clock,change}}/>
+ <Stage key={s.begin} {...{game,clock,change}} onPause={()=>togglePause()}/>
  <Radar s={s}/>
- {phase==='play'&&<Pad {...{change,p,t:tick}}/>}
- {phase==='play'&&(remaining>0||p.jail>tick)&&<strong>{remaining>0?remaining:'Bị bắt · '+Math.ceil((p.jail-tick)/20)+'s'}</strong>}
+ {phase==='play'&&!paused&&<Pad {...{change,p,t:tick}}/>}
+ {paused&&phase==='play'&&<div className="chasePause"><h2>Tạm dừng</h2><button type="button" className="primary" onClick={()=>togglePause(false)}>▶ Tiếp tục</button><button type="button" onClick={local}>↻ Chơi lại</button></div>}
+ {phase==='play'&&!paused&&(remaining>0||p.jail>tick)&&<strong>{remaining>0?remaining:'Bị bắt · '+Math.ceil((p.jail-tick)/20)+'s'}</strong>}
  {phase==='end'&&<strong>🏆 {teams[winner]} thắng!</strong>}
  </div>
  <div className="chaseGoal">{phase==='end'?(winner===p.team?'Bạn thắng!':'Đội bạn đã thua.'):(event&&tick-event.t<36?names[event.i]+' '+event.what:p.team?s.loot===s.need?'Chạy tới cổng xanh phía bắc!':'Nhặt túi vàng · Chạm đồng đội để cứu':'Áp sát để bắt cướp · Bảo vệ hai cổng phía bắc')}</div>
- {phase==='end'?(host===me?<button className="primary" onClick={()=>s.code?send('start'):local()}>Chơi lại</button>:<p>Chờ chủ phòng mở trận mới.</p>):<small>WASD / ← ↑ ↓ → di chuyển · Shift tăng tốc</small>}
+ {phase==='end'?(host===me?<button className="primary" onClick={()=>s.code?send('start'):local()}>Chơi lại</button>:<p>Chờ chủ phòng mở trận mới.</p>):<small>WASD / ← ↑ ↓ → di chuyển · Shift tăng tốc{!s.code?' · P/Esc tạm dừng':''}</small>}
+ </div>
+ <aside className="chaseSide">
  <div className="chaseTeams">{teams.map((label,i)=><section key={i} style={{borderColor:colors[i]}}><b>{label}</b>
  {s.players.filter(q=>q.team===i).map(q=><div key={q.i}>{q.jail?'🔒 ':''}{q.i+1}. {names[q.i]} {q.i===me?'★':''} · {q.points}đ</div>)}</section>)}</div>
- </>}
  <button className="mode-switch" onClick={async()=>{if(phase!=='play'||await askUser('Rời trận đấu?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'Đổi chế độ'}</button>
+ </aside>
+ </div>}
+ {phase==='lobby'&&<button className="mode-switch" onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'Đổi chế độ'}</button>}
  </main>
 }

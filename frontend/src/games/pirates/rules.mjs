@@ -4,6 +4,13 @@ export const ships=[['Én Gió',14,85,18],['Hải Ưng',11,110,23],['Thiết Gi�
 export const monsters=['Bạch tuộc Tím','Cá mập Vây Đỏ']
 export const islands=[[27,28,9],[149,38,10],[82,147,10],[55,75,8],[121,104,10],[88,35,7],[31,125,8],[151,144,6],[106,65,5],[67,112,6]].map(([x,y,r])=>({x,y,r}))
 export const ports=islands.slice(0,3).map(({x,y,r},i)=>({x:x+r+4,y,price:[10,20,34][i],name:'ABC'[i]}))
+export function portPrice(g,i){
+ const base=ports[i]?.price??20
+ if(!g||g.mode!==6)return base
+ // Giá hàng biến động theo chu kỳ ~25 giây, lệch pha giữa 3 cảng để tránh mua-bán cố định 1 tuyến.
+ const wave=Math.sin((g.tick||0)/170+i*2.1)
+ return Math.max(8,Math.round(20+wave*12+(i-1)*2))
+}
 export const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export const valid=(v,n)=>Number.isInteger(v)&&v>=0&&v<n
 export const side=(g,i)=>g.mode===5?0:g.mode===3?i%2:g.mode===0&&i?1:i
@@ -54,8 +61,9 @@ export function input(g,i,k){
 export function trade(g,op){
  const p=g.players[0],q=port(p)
  if(g.mode!==6||!q||p.dead)return
- if(op==='buy'&&p.gold>=q.price&&p.cargo<8){p.gold-=q.price;p.cargo++}
- if(op==='sell'&&p.cargo){p.gold+=q.price;p.cargo--}
+ const price=portPrice(g,ports.indexOf(q))
+ if(op==='buy'&&p.gold>=price&&p.cargo<8){p.gold-=price;p.cargo++}
+ if(op==='sell'&&p.cargo){p.gold+=price;p.cargo--}
  if(op==='repair'&&p.gold>=8&&p.hp<p.max){p.gold-=8;p.hp=p.max}
 }
 function nearest(p,arr){

@@ -1,4 +1,5 @@
 import React,{useState} from 'react'
+import GameSelect from '../../ui/GameSelect'
 import {built,fees} from './trade.mjs'
 import {pledge} from './city.mjs'
 import Clock from './Clock'
@@ -60,9 +61,7 @@ export default function Deals({room,map,send,busy,bands=defaultBands}){
     })}
     {!draft?<button onClick={()=>edit({to:peers[0],give:[],take:[],cash:0,card:0})}>+ Tạo đề nghị</button>:
     <article>
-      <label>Giao dịch với <select disabled={!!draft.id} value={other} onChange={e=>edit({...draft,to:+e.target.value,take:[],cash:0,card:0})}>
-        {peers.map(j=><option key={j} value={j}>{j+1}. {names[j]}</option>)}
-      </select></label>
+      <GameSelect label="Giao dịch với" disabled={!!draft.id} value={other} options={peers.map(j=>[j,(j+1)+'. '+names[j]])} onChange={v=>edit({...draft,to:+v,take:[],cash:0,card:0})}/>
       <p>Bạn đưa · {describe(draft.give,cash,card)}</p>{assets(seat,'give')}
       <p>Bạn nhận · {describe(draft.take,-cash,-card)}</p>{assets(other,'take')}
       <label>Xu bạn trả <input type="number" min="0" value={cash>0?cash:''} placeholder="0" onChange={e=>edit({...draft,cash:Math.max(0,+e.target.value)})}/></label>

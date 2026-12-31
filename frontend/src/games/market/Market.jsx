@@ -18,8 +18,32 @@ const path='/quan-ly-sieu-thi'
 const tabs=['Thu ngân','Hàng hóa','Nâng cấp','Sổ sách','Chơi chung']
 const people=['👩🏻','👨🏽','👵🏻','🧑🏻‍🦱','👨🏻‍🦳','👩🏽‍🦰']
 function Checkout({g,now,send,switchTo}){
- const [change,setChange]=useState(0)
+ const [coins,setCoins]=useState([])
+ const change=coins.reduce((a,b)=>a+b,0)
  const b=g.bill
+ const done=b&&b.scanned===b.items.length
+ const keyRef=useRef()
+ keyRef.current={b,done,change,coins,send}
+ useEffect(()=>{
+  if(!b)return
+  const onKey=e=>{
+   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,dialog')||document.querySelector('dialog[open]'))return
+   const {b:bill,done:isDone,change:ch,coins:cs,send:go}=keyRef.current
+   if(!bill)return
+   if(!isDone&&e.code==='Space'){e.preventDefault();go('scan',{i:bill.scanned,bill:bill.id});return}
+   if(isDone){
+    if(e.key==='Enter'){e.preventDefault();go('pay',{bill:bill.id,value:ch});return}
+    if(e.key==='Backspace'&&cs.length){e.preventDefault();setCoins(list=>list.slice(0,-1));return}
+    const idx=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code)
+    if(idx>=0){
+     const v=[1,2,5,10][idx]
+     if(ch+v<=bill.cash){e.preventDefault();setCoins(list=>[...list,v])}
+    }
+   }
+  }
+  window.addEventListener('keydown',onKey)
+  return()=>window.removeEventListener('keydown',onKey)
+ },[Boolean(b)])
  if(!b){
   const any=g.inventory.some((v,i)=>v.shelf&&v.price<=limit(g,i))
   const broke=g.money<3&&g.inventory.every(v=>!v.back&&!v.shelf)
@@ -28,24 +52,25 @@ function Checkout({g,now,send,switchTo}){
   {!any&&<><p>Hãy xếp hàng lên kệ hoặc giảm giá các món quá đắt.</p>
   {broke?<button onClick={()=>send('aid')}>Nhận 3 quả táo tiếp vốn</button>:<button onClick={()=>switchTo(1)}>Xem hàng hóa</button>}</>}</div>
  }
- const done=b.scanned===b.items.length
  const amount=b.items.slice(0,b.scanned).reduce((sum,v)=>sum+v.price,0)
- return <>
+ return <div className="mkCheckout">
+ <div className="mkCheckoutMain">
  <div className="mkLine"><b><span className="mkFace">{people[(b.id-1)%people.length]}</span> Khách #{b.id}</b><b>Đã quét {b.scanned}/{b.items.length}</b></div>
  <div className="mkBelt">{b.items.map(({i},j)=><span key={j} className={j<b.scanned?'past':j===b.scanned?'current':''}>{goods[i][0]}</span>)}</div>
+ {!done?<>
+ <button className="mkMain" onClick={()=>send('scan',{i:b.scanned,bill:b.id})}><i aria-hidden="true"/> {g.owned.scanner?'Quét cả giỏ':'Quét mã · '+goods[b.items[b.scanned].i][1]} <kbd>Space</kbd></button>
+ {g.on.cashier&&!b.scanned?<p>Thu ngân tự thanh toán sau {Math.max(0,Math.ceil((b.arrived+delay(g)-now)/1000))} giây</p>:<p>Quét đủ hàng (Space) để nhận tiền và trả lại tiền thừa.</p>}
+ </>:<>
+ <div className="mkLine"><b>Trả lại · {change} xu</b><div className="mkChangeBtns"><button disabled={!coins.length} onClick={()=>setCoins(list=>list.slice(0,-1))} title="Hoàn tác 1 đồng (Backspace)">↶ Bớt</button><button disabled={!coins.length} onClick={()=>setCoins([])}>Nhập lại</button></div></div>
+ <div className="mkCoins">{[1,2,5,10].map((v,idx)=><button key={v} disabled={change+v>b.cash} onClick={()=>setCoins(list=>[...list,v])}>+{v} xu <kbd>{idx+1}</kbd></button>)}</div>
+ <button className="mkMain" onClick={()=>send('pay',{bill:b.id,value:change})}>Xác nhận thanh toán <kbd>Enter</kbd></button></>}
+ </div>
  <div className="mkReceipt">
  {b.items.slice(0,b.scanned).map(({i,price},j)=><div className="mkLine" key={j}><span>{goods[i][1]}</span><span>{price} xu</span></div>)}
  <div className="mkLine mkTotal"><b>Tổng cộng</b><b>{amount} xu</b></div>
  {done&&<div className="mkLine"><b>Khách đưa</b><b>{b.cash} xu</b></div>}
  </div>
- {!done?<>
- <button className="mkMain" onClick={()=>send('scan',{i:b.scanned,bill:b.id})}><i aria-hidden="true"/> {g.owned.scanner?'Quét cả giỏ':'Quét mã · '+goods[b.items[b.scanned].i][1]}</button>
- {g.on.cashier&&!b.scanned?<p>Thu ngân tự thanh toán sau {Math.max(0,Math.ceil((b.arrived+delay(g)-now)/1000))} giây</p>:<p>Quét đủ hàng để nhận tiền và trả lại tiền thừa.</p>}
- </>:<>
- <div className="mkLine"><b>Trả lại · {change} xu</b><button onClick={()=>setChange(0)}>Nhập lại</button></div>
- <div className="mkCoins">{[1,2,5,10].map(v=><button key={v} disabled={change+v>b.cash} onClick={()=>setChange(change+v)}>+{v} xu</button>)}</div>
- <button className="mkMain" onClick={()=>send('pay',{bill:b.id,value:change})}>Xác nhận thanh toán</button></>}
- </>
+ </div>
 }
 function Item({g,send,i}){
  const v=g.inventory[i],cap=capacity(g)
@@ -105,15 +130,16 @@ export default function Market(){
  const [invited]=useState(()=>new URLSearchParams(location.search).get('shop')||'')
  const [entering,enter]=useState(!!invited),[mode,choose]=useState('mine'),[text,write]=useState('')
  const [s,set]=useState(null),[tab,select]=useState(0),[notice,tell]=useState(''),[busy,lock]=useState(false),[now,time]=useState(Date.now())
- const current=useRef(null),pending=useRef(false),seq=useRef(0),offset=useRef(0)
+ const current=useRef(null),pending=useRef(false),seq=useRef(0),offset=useRef(0),audio=useRef(sound)
+ audio.current=sound
  async function send(op,data={}){
-  if(pending.current)return
+  if(pending.current)return false
   const prev=current.current,join=op==='join',active=op!=='sync'
   const ticket=++seq.current
   if(active){pending.current=true;lock(true);tell('')}
   try{
    const r=await post('market/'+(join?'sync':op),{code:prev?.code,rev:prev?.g.rev,...data})
-   if(ticket!==seq.current)return
+   if(ticket!==seq.current)return false
    if(join){
     if(prev&&!prev.owner&&prev.code!==r.code)post('market/leave',{code:prev.code}).catch(()=>{})
     history.replaceState(null,'',path+(r.owner?'':'?shop='+r.code));select(0)
@@ -121,11 +147,29 @@ export default function Market(){
    offset.current=r.now-Date.now();time(r.now)
    current.current=r;set(r)
    if(r.message)tell(r.message)
+   if(active&&!join){
+    if(op==='expand')audio.current.play('win')
+    else if(['pay','upgrade'].includes(op))audio.current.play('match')
+    else audio.current.play('flip')
+   }
+   return true
   }catch(e){
-   if(ticket!==seq.current)return
+   if(ticket!==seq.current)return false
    tell(errorText(e))
+   if(active&&!join)audio.current.play('miss')
    if(!join&&active&&e.status===409)setTimeout(()=>send('sync'),100)
+   return false
   }finally{if(active&&ticket===seq.current){pending.current=false;lock(false);enter(false)}}
+ }
+ async function stockAll(){
+  const g0=current.current?.g
+  if(!g0)return
+  const cap=capacity(g0)
+  const list=g0.inventory.slice(0,unlocked(g0)).flatMap((v,i)=>v.back>0&&v.shelf<cap?[i]:[])
+  for(const i of list){
+   const ok=await send('stock',{i})
+   if(!ok)break
+  }
  }
  const visit=code=>{if(!current.current)enter(true);return send('join',{code})}
  async function menu(){
@@ -167,7 +211,7 @@ export default function Market(){
  {notice&&<div role="status" className="mkToast">{notice}</div>}
  <fieldset disabled={busy} key={s.code}>
  {tab===0&&<Checkout key={g.serial} {...{g,now,send}} switchTo={select}/>}
- {tab===1&&<div className="mkItems">{goods.slice(0,unlocked(g)).map((_,i)=><Item key={i} {...{g,i,send}}/>)}</div>}
+ {tab===1&&<>{g.inventory.slice(0,unlocked(g)).some(v=>v.back>0&&v.shelf<capacity(g))&&<button className="mkMain mkStockAll" onClick={stockAll}>📦 Xếp tất cả hàng lên kệ</button>}<div className="mkItems">{goods.slice(0,unlocked(g)).map((_,i)=><Item key={i} {...{g,i,send}}/>)}</div></>}
  {tab===2&&<Upgrade {...{g,send}}/>}
  {tab===3&&<Books g={g}/>}
  {tab===4&&<Team s={s} visit={visit}/>}

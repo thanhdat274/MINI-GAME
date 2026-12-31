@@ -71,7 +71,7 @@ module.exports=db=>{
     i=r.ids.indexOf(id);dirty=true
    }else if(op==='sync'&&g&&g.round===d.round&&g.match===d.match){
     const b=g.runners.find(b=>b.i===i)
-    if(b&&(b.lane!==d.lane||b.jump!==d.jump)&&input(g,i,d.lane,d.jump))dirty=true
+    if(b&&(b.lane!==d.lane||b.jump!==d.jump||b.dive!==d.dive)&&input(g,i,d.lane,d.jump,d.dive))dirty=true
    }else if(!['sync','join'].includes(op))return send({error:'Cần chủ phòng và ít nhất hai người.'},409)
    if(!dirty)return reply(r,i)
    if(update.run(JSON.stringify(r),now,code,row.rev).changes){

@@ -1,7 +1,7 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
 const {DatabaseSync}=require('node:sqlite')
-const {start,advance,input,trade,ports,dist,weather,side}=require('../../../frontend/src/games/pirates/rules.mjs')
+const {start,advance,input,trade,portPrice,ports,dist,weather,side}=require('../../../frontend/src/games/pirates/rules.mjs')
 test('đủ bảy chế độ, hai quái vật và kết thúc theo luật',()=>{
  for(let mode=0;mode<7;mode++)for(const map of [0,1]){
   const g=start(mode===6?1:4,mode,map,[],10000)
@@ -20,13 +20,15 @@ test('đủ bảy chế độ, hai quái vật và kết thúc theo luật',()=>
 })
 test('giao thương, giới hạn hàng, vũ khí và thời tiết',()=>{
  const g=start(1,6,0,[],0)
- const p=g.players[0]
- p.gold=100
+ const p=g.players[0],buy=portPrice(g,0),sell=portPrice(g,2)
+ p.gold=buy*10
  for(let i=0;i<10;i++)trade(g,'buy')
  assert.equal(p.cargo,8)
+ assert.equal(p.gold,buy*2)
  Object.assign(p,ports[2])
  trade(g,'sell')
- assert.equal(p.gold,54)
+ assert.equal(p.gold,buy*2+sell)
+ for(let tick=0;tick<3000;tick+=50)for(const i of [0,1,2]){const v=portPrice({...g,tick},i);assert.ok(v>=8&&v<=34)}
  assert.equal(input(g,0,128),false)
  input(g,0,112)
  advance(g,g.begin+50)

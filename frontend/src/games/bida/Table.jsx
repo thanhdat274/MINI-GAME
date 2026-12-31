@@ -59,6 +59,72 @@ export default function Table({
   const logicalH = portrait ? TABLE_W + RAIL * 2 : TABLE_H + RAIL * 2
 
   const canInteract = !state.winner && !isMoving && !isBotTurn
+  const kbChargeRef = useRef(null)
+  const powerRef = useRef(power)
+  powerRef.current = power
+
+  // Keyboard controls: Left/Right aim (Shift for fine aim), Space hold/release to shoot
+  useEffect(() => {
+    if (!canInteract) {
+      if (kbChargeRef.current) {
+        clearInterval(kbChargeRef.current)
+        kbChargeRef.current = null
+      }
+      return
+    }
+    const down = e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || e.target.closest?.('button,input,select,a')) return
+      if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+        e.preventDefault()
+        const step = e.shiftKey ? 0.008 : 0.035
+        setAimAngle(a => a + (e.code === 'ArrowLeft' ? -step : step))
+      } else if (e.code === 'Space' && !e.repeat && !kbChargeRef.current) {
+        e.preventDefault()
+        let dir = 1
+        let val = 2
+        setPower(val)
+        kbChargeRef.current = setInterval(() => {
+          val += dir * 0.65
+          if (val >= MAX_POWER) { val = MAX_POWER; dir = -1 }
+          else if (val <= 1.5) { val = 1.5; dir = 1 }
+          setPower(Math.round(val * 10) / 10)
+        }, 30)
+      } else if (e.code === 'Escape' && kbChargeRef.current) {
+        clearInterval(kbChargeRef.current)
+        kbChargeRef.current = null
+        setPower(0)
+      }
+    }
+    const up = e => {
+      if (e.code === 'Space' && kbChargeRef.current) {
+        e.preventDefault()
+        clearInterval(kbChargeRef.current)
+        kbChargeRef.current = null
+        const p = powerRef.current
+        setPower(0)
+        if (p >= 1.5) onShoot(p)
+      }
+    }
+    const blur = () => {
+      if (kbChargeRef.current) {
+        clearInterval(kbChargeRef.current)
+        kbChargeRef.current = null
+        setPower(0)
+      }
+    }
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    window.addEventListener('blur', blur)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+      window.removeEventListener('blur', blur)
+      if (kbChargeRef.current) {
+        clearInterval(kbChargeRef.current)
+        kbChargeRef.current = null
+      }
+    }
+  }, [canInteract, setAimAngle, setPower, onShoot])
 
   // Convert pointer event to world table coordinates (0..TABLE_W, 0..TABLE_H)
   function pointerToWorld(e) {
@@ -121,14 +187,12 @@ export default function Table({
     dragRef.current = null
   }
 
-  // Pull-back power bar
+  // Pull-back power bar (always horizontal X axis for reliable control on both desktop and mobile portrait)
   function updatePowerFromEvent(e) {
     const bar = powerBarRef.current
     if (!bar) return 0
     const rect = bar.getBoundingClientRect()
-    const ratio = portrait
-      ? (e.clientY - rect.top) / rect.height
-      : (e.clientX - rect.left) / rect.width
+    const ratio = (e.clientX - rect.left) / rect.width
     const clamped = Math.max(0, Math.min(1, ratio))
     const val = Math.round(clamped * MAX_POWER * 10) / 10
     setPower(val)
@@ -392,13 +456,13 @@ export default function Table({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        aria-label="Bàn bida 8 bóng"
+        aria-label={`Bàn bida ${state.kind || 8} bóng`}
       />
 
       <div className="bida-controls" aria-label="Điều khiển cú đánh">
         <div
           ref={powerBarRef}
-          className={`bida-power ${portrait ? 'vertical' : ''}`}
+          className="bida-power"
           role="slider"
           aria-label="Lực bắn"
           aria-valuemin={0}
@@ -412,9 +476,9 @@ export default function Table({
         >
           <div
             className="bida-power-fill"
-            style={portrait ? { height: `${pct}%` } : { width: `${pct}%` }}
+            style={{ width: `${pct}%` }}
           />
-          <span className="bida-power-label">Lực {pct}%</span>
+          <span className="bida-power-label">Lực {pct}% · Phím ←/→ ngắm, giữ Space đánh</span>
         </div>
 
         <div className="bida-subcontrols">

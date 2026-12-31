@@ -229,3 +229,9 @@ test('race ranks answers by speed, continues from the quickest and ends by point
   game=endRound(game,small)
   assert.equal(game.winner,2)
 })
+
+test('đua từ mà không ai ghi điểm thì hòa',()=>{
+  let game=createRace(seats(2),'mot hai',1)
+  game=endRound(game,small)
+  assert.equal(game.winner,-1)
+})

@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { askUser } from '../../ask'
 import StartScreen, { Choices } from '../../StartScreen'
+import SoundButton from '../../SoundButton'
 import { read, save } from '../../storage'
-import Course from './Course3D'
+import Course3D from './Course3D'
+import Course2D from './Course'
 import {
   MAPS,
   advanceTurn,
@@ -104,6 +106,8 @@ export default function Golf({ player }) {
   const [playerCount, setPlayerCount] = useState(2)
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const [view3d, setView3d] = useState(true)
   const [banner, setBanner] = useState('')
 
   const [state, setState] = useState(() =>
@@ -137,7 +141,7 @@ export default function Golf({ player }) {
 
   // Continuous animation loop for moving obstacles, water ripples, and physics
   useEffect(() => {
-    if (!playing) return
+    if (!playing || paused) return
     let last = performance.now()
     const loop = (now) => {
       const dtMs = Math.min(40, now - last)
@@ -195,7 +199,7 @@ export default function Golf({ player }) {
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current)
     }
-  }, [playing, player, showBanner])
+  }, [playing, paused, player, showBanner])
 
   const shoot = useCallback((angle, power) => {
     const cur = stateRef.current
@@ -223,7 +227,7 @@ export default function Golf({ player }) {
 
   // Auto-shoot for Bot turn
   useEffect(() => {
-    if (!playing || state.status !== 'aiming') return
+    if (!playing || paused || state.status !== 'aiming') return
     if (!currentPlayer?.isBot) return
     const t = setTimeout(() => {
       const cur = stateRef.current
@@ -232,11 +236,24 @@ export default function Golf({ player }) {
       shoot(angle, power)
     }, 650)
     return () => clearTimeout(t)
-  }, [playing, state.status, state.turn, state.holeIndex, currentPlayer, shoot])
+  }, [playing, paused, state.status, state.turn, state.holeIndex, currentPlayer, shoot])
+
+  useEffect(() => {
+    if (!playing || state.status === 'match-done') return
+    const onKey = e => {
+      if (e.code === 'KeyP' && !e.repeat && !e.ctrlKey && !e.metaKey && !document.querySelector('dialog[open]') && !e.target.closest?.('input,select,textarea')) {
+        e.preventDefault()
+        setPaused(p => !p)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [playing, state.status])
 
   function startMatch() {
     setState(newMatch({ mode, map, level, holesCount, playerCount, playerName: player?.name || 'Bạn' }))
     setBanner('')
+    setPaused(false)
     setPlaying(true)
   }
 
@@ -297,11 +314,20 @@ export default function Golf({ player }) {
           <button
             type="button"
             className="golf-icon-btn"
-            onClick={() => setMuted(m => !m)}
-            aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+            onClick={() => setView3d(v => !v)}
+            title={view3d ? 'Chuyển góc nhìn 2D từ trên' : 'Chuyển góc nhìn 3D'}
           >
-            {muted ? '🔇' : '🔊'}
+            {view3d ? '2D' : '3D'}
           </button>
+          <button
+            type="button"
+            className="golf-icon-btn"
+            onClick={() => setPaused(p => !p)}
+            aria-label={paused ? 'Tiếp tục' : 'Tạm dừng'}
+          >
+            {paused ? '▶' : 'Ⅱ'}
+          </button>
+          <SoundButton sound={{ enabled: !muted, toggle: () => setMuted(m => !m) }} />
           <button type="button" className="mode-switch" onClick={changeMode}>
             ⚙ Đổi chế độ
           </button>
@@ -309,15 +335,37 @@ export default function Golf({ player }) {
       </div>
 
       <div className="golf-stage">
-        <Course
-          course={course}
-          players={state.players}
-          balls={state.balls}
-          turn={state.turn}
-          time={state.time}
-          canAim={state.status === 'aiming' && !currentPlayer?.isBot}
-          onShoot={shoot}
-        />
+        {view3d ? (
+          <Course3D
+            course={course}
+            players={state.players}
+            balls={state.balls}
+            turn={state.turn}
+            time={state.time}
+            canAim={!paused && state.status === 'aiming' && !currentPlayer?.isBot}
+            onShoot={shoot}
+          />
+        ) : (
+          <Course2D
+            course={course}
+            players={state.players}
+            balls={state.balls}
+            turn={state.turn}
+            time={state.time}
+            canAim={!paused && state.status === 'aiming' && !currentPlayer?.isBot}
+            onShoot={shoot}
+          />
+        )}
+
+        {paused && state.status !== 'match-done' && (
+          <div className="golf-overlay">
+            <div className="golf-result-card">
+              <h2>Đang tạm dừng</h2>
+              <p>Hố {state.holeIndex + 1}/{state.holesCount} · {course.name}</p>
+              <button type="button" className="primary" onClick={() => setPaused(false)}>▶ Tiếp tục (P)</button>
+            </div>
+          </div>
+        )}
 
         {banner && (
           <div className="golf-banner" role="status">
@@ -369,7 +417,7 @@ export default function Golf({ player }) {
       {state.status !== 'match-done' && <Scorecard state={state} />}
 
       <p className="golf-hint">
-        Kéo ngược trên sân để ngắm và chỉnh lực, thả tay để đánh bóng vào hố.
+        Kéo ngược trên sân (Esc để hủy) hoặc dùng ←/→ ngắm, ↑/↓ chỉnh lực, Space đánh · P tạm dừng.
       </p>
     </main>
   )
