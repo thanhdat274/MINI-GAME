@@ -176,7 +176,7 @@ export default function Room({ sound, speed, setSpeed, earn }) {
   }
 
   return <>
-    {waiting ? <div className="oaq-invite"><h2>Mời bạn vào phòng</h2><Invite code={room.code} path="o-an-quan"/></div>
+    {waiting ? <div className="oaq-invite"><Invite code={room.code} path="o-an-quan" people={room.names.filter(Boolean)} me={0} size={2} rules={[['Quan non', room.game.protect ? 'Không được ăn' : 'Được ăn'], ['Tính điểm', room.ranked ? 'Có' : 'Ván giao hữu']]}/></div>
       : <p className="oaq-code">Phòng <strong>{room.code}</strong>{!room.ranked && ' · Ván giao hữu, không tính điểm'}{!room.game.protect && ' · Được ăn quan non'}</p>}
     <Table game={game} frame={film.frame} names={names} over={waiting || (settled && over)} active={open} chosen={chosen}
       onChoose={at => setChosen(chosen === at ? 0 : at)} onPlay={go}/>

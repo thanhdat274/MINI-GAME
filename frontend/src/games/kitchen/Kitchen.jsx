@@ -214,10 +214,10 @@ export default function Kitchen({player}){
    <b>{icon} {title}</b><small>Đội nấu ở quán người mở phòng chọn, bếp chuẩn cấp 1 cho công bằng.</small>
   </FindRoom>}
   {page==='wait'&&<>
-   <h2>Phòng chờ · {icon} {title}</h2><b>{shifts[room.shift][0]}</b>
-   <Invite code={code} path="nha-hang-toc-do"/>
-   {room.names.map((name,i)=><b key={i}>{i?'':'♛ '}{name}</b>)}
-   <small>Cùng làm một đơn hoặc chia nhau phục vụ. Mỗi người ở lại hết ca nhận toàn bộ doanh thu.</small>
+   <h2>Phòng chờ</h2>
+   <Invite code={code} path="nha-hang-toc-do" people={room.names} me={room.seat} size={4} busy={busy} change={room.seat===0?v=>request('configure',v):undefined}
+    rules={[['Quán',room.shop,shops.map((v,i)=>[i,v[1]+' '+v[0]]),'shop'],['Ca làm',room.shift,shifts.map((v,i)=>[i,v[0]]),'shift']]}
+    note="Cùng làm một đơn hoặc chia nhau phục vụ. Ai ở lại hết ca đều nhận toàn bộ doanh thu."/>
    {room.seat===0?<button className="primary" disabled={busy||room.names.length<2} onClick={()=>request('start')}>Mở cửa · {room.names.length}/4</button>:'Chờ chủ phòng…'}
    {exit}
   </>}
@@ -230,7 +230,7 @@ export default function Kitchen({player}){
     {online&&o.chef!=null&&<small>👨‍🍳 {g.names[o.chef]}</small>}
    </button>:<span key={'empty'+i}>Ghế trống</span>)}</div>
    <Station g={g} o={order} doIt={doIt}/>
-   <small>Bếp {cooking(g)}/{g.pans} · Combo ×{g.combo} · Khách bỏ đi {g.lost} · Món hỏng {g.burnt} · Phím: 1–5 nguyên liệu, Space nấu/phục vụ, Tab đổi đơn{online?'':' · P tạm dừng'}</small>
+   <small>Bếp {cooking(g)}/{g.pans} · Combo ×{g.combo} · Khách bỏ đi {g.lost} · Món hỏng {g.burnt}<span className="keys-only"> · Phím: 1–5 nguyên liệu, Space nấu/phục vụ, Tab đổi đơn{online?'':' · P tạm dừng'}</span></small>
   </>}
   {page==='pause'&&<><h2>Tạm dừng</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><button className="mode-switch" onClick={async()=>{if(await askUser('Bỏ ca này và không nhận xu?'))menu()}}>⚙ Đổi chế độ</button></>}
   {page==='end'&&<>

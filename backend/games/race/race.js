@@ -1,6 +1,6 @@
 const {randomInt}=require('node:crypto')
 const who=require('../../core/who')
-const {keep,ending}=require('../../site/rooms')
+const {keep,ending,configure}=require('../../site/rooms')
 const {create,advance,order,cars,tracks}=require('../../../frontend/src/games/racing/rules.mjs')
 module.exports=db=>{
  const record=ending(db)
@@ -23,7 +23,7 @@ module.exports=db=>{
    do{code=String(randomInt(100000,1000000))}while(!insert.run(code,JSON.stringify(r),now).changes)
    return reply(r,0)
   }
-  if(!['join','sync','start','leave','again'].includes(op))return fail('Yêu cầu không hợp lệ.')
+  if(!['join','sync','start','configure','leave','again'].includes(op))return fail('Yêu cầu không hợp lệ.')
   for(let tries=0;tries<8;tries++){
    const row=get.get(code)
    if(!row||row.touched<cutoff)return fail('Phòng đã đóng hoặc hết hạn.',404)
@@ -41,6 +41,9 @@ module.exports=db=>{
      if(close.run(code,row.rev).changes)return send({left:true})
      continue
     }
+   }else if(op==='configure'){
+    if(i!==0||r.game)return fail('Chỉ chủ phòng đổi được trước khi bắt đầu.',403)
+    configure(r,d,{track:tracks.map((_,j)=>j)})
    }else if(op==='start'){
     if(r.game||i!==0||r.ids.length<2)return fail('Chủ phòng cần ít nhất 2 người để bắt đầu.')
     r.game=create(r.track,r.users);r.at=now;r.keys=r.users.map(()=>({}))

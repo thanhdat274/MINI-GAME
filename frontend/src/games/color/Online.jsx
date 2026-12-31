@@ -6,7 +6,7 @@ import { Entering, FindRoom } from '../../RoomLobby'
 import Invite from '../ship/Invite'
 import Studio from './Studio'
 import { Scores } from './Party'
-import { FREEZE, colorAt, count, levels, painted, picture, seatColors, styles, total } from './rules.mjs'
+import { FREEZE, colorAt, count, inLevel, levels, painted, picture, styles, total } from './rules.mjs'
 import { clock } from './store'
 
 const path = 'to-mau-theo-so'
@@ -25,14 +25,14 @@ export default function Online({ code: given, settings, sound, exit }) {
     set(null); enter(false); wait(false)
     if (location.search.includes('phong=')) history.replaceState(null, '', '/' + path)
   }
-  async function send(op) {
+  async function send(op, patch) {
     if (sending.current) return
     const id = ++seq.current, old = room.current, ops = op === 'sync' ? queue.current.slice(0, 80) : []
     sending.current = true
     if (op !== 'sync') wait(true)
     try {
       const r = op === 'quick' ? await joinAny('color', settings)
-        : await post('color/' + op, { ...op === 'create' && settings, code: old?.code || code, match: old?.match, ops: ops.map(o => [o.cell, o.color]) })
+        : await post('color/' + op, { ...op === 'create' && settings, ...patch, code: old?.code || code, match: old?.match, ops: ops.map(o => [o.cell, o.color]) })
       if (id !== seq.current) return
       if (r.left) { out(); return }
       if (!old) { holdSeat('color', r.code); type(r.code) }
@@ -87,9 +87,9 @@ export default function Online({ code: given, settings, sound, exit }) {
   }
   if (phase === 'lobby') return <main className="tm-room">
     <h1>Phòng {state.code}</h1>
-    <p><b>{styleName}</b> · {about}. Tranh {state.pic ? picture(state.pic).name : 'ngẫu nhiên'}, cỡ {levels.find(l => l.id === state.level).name.toLowerCase()}.</p>
-    <Invite code={state.code} path={path}/>
-    <ul className="tm-scores">{names.map((name, i) => <li key={i} style={{ '--seat': seatColors[i] }}><i/>{name}{i === me ? ' (bạn)' : ''}{i === host && <b>Chủ phòng</b>}</li>)}</ul>
+    <Invite code={state.code} path={path} people={names} host={host} me={me} size={4} busy={busy} change={host === me ? v => send('configure', v) : undefined}
+      rules={[['Cách chơi', style, styles.map(s => [s[0], s[1]]), 'style'], ['Cỡ tranh', state.level, [['auto', 'Tự động theo số người'], ...levels.map(l => [l.id, l.name + ' · ' + l.size + '×' + l.size])], 'level'],
+        state.level !== 'auto' && ['Tranh', state.pic || '', [['', 'Ngẫu nhiên'], ...inLevel(state.level).map(p => [p.id, p.name])], 'pic']]} note={about + '.'}/>
     {error && <p role="alert">{error}</p>}
     {host === me ? <button className="primary" disabled={names.length < 2 || busy} onClick={() => send('start')}>{names.length < 2 ? 'Chờ thêm người vào phòng…' : 'Bắt đầu trận · ' + names.length + ' người'}</button>
       : <p role="status">Chờ chủ phòng bắt đầu…</p>}

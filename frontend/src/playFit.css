@@ -207,18 +207,24 @@
 
 /* ---------- Điện thoại ngang: thanh điều hướng thành cột nhỏ bên trái ---------- */
 @media (orientation:landscape) and (max-height:540px){
-  :root:has(#root > main:not(.game-entry,.hall)):has(#root > .back,#root > main.ship){--topbar-h:0px;--nav-h:0px;--play-h:calc(100dvh - 10px)}
-  #root#root:has(> main:not(.game-entry,.hall)):has(> .back,> main.ship) > header{display:none}
-  #root#root:has(> main:not(.game-entry)) > .back{
+  :root:has(#root > main:not(.hall)):has(#root > .back,#root > main.ship){--topbar-h:0px;--nav-h:0px;--play-h:calc(100dvh - 10px)}
+  #root#root:has(> main:not(.hall)):has(> .back,> main.ship) > header{display:none}
+  #root#root:has(> main:not(.hall)) > .back{
     position:fixed;z-index:30;left:max(5px,env(safe-area-inset-left));top:5px;width:46px;margin:0;padding:0;
     display:flex;flex-direction:column;gap:6px
   }
-  #root#root:has(> main:not(.game-entry)) > .back .game-caption{display:none}
-  #root#root:has(> main:not(.game-entry)) > .back .back-actions{display:flex;flex-direction:column;gap:6px;margin:0}
-  #root#root:has(> main:not(.game-entry)) > .back :is(.library-link,button){
+  #root#root:has(> main:not(.hall)) > .back .game-caption{display:none}
+  #root#root:has(> main:not(.hall)) > .back .back-actions{display:flex;flex-direction:column;gap:6px;margin:0}
+  #root#root:has(> main:not(.hall)) > .back :is(.library-link,button){
     width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;font-size:0;gap:0
   }
-  #root#root:has(> main:not(.game-entry)) > .back button b{font-size:19px}
+  #root#root:has(> main:not(.hall)) > .back button b{font-size:19px}
+  /* Bắn tàu không có thanh .back nên thanh riêng cũng thành cột nhỏ. */
+  #root#root:has(.ship-entry-bar) > header{display:none}
+  #root#root .ship-entry-bar{position:fixed;z-index:30;left:max(5px,env(safe-area-inset-left));top:5px;width:46px;margin:0;padding:0}
+  #root#root .ship-entry-bar .ship-bar{flex-direction:column;gap:6px;margin:0}
+  #root#root .ship-entry-bar .ship-bar :is(.library-link,button){width:44px;height:44px;min-height:44px;margin:0;padding:0;display:grid;place-items:center;font-size:0;gap:0}
+  #root#root .ship-entry-bar .ship-bar button b{font-size:19px}
   #root#root:has(> .back) > main:not(.game-entry){
     width:calc(100% - 64px);max-width:none;margin:0 6px 0 auto;padding-block:5px;
     height:calc(100dvh - 2px);min-height:0;overflow-x:clip;overflow-y:auto

@@ -1,6 +1,6 @@
 const {randomInt}=require('node:crypto')
 const {start,advance,hit}=require('../../../frontend/src/games/badminton/rules.mjs')
-const {keep,attend,away,regroup,ending,settle}=require('../../site/rooms')
+const {keep,attend,away,regroup,ending,settle,configure}=require('../../site/rooms')
 module.exports=(db,clock=Date.now)=>{
  const record=ending(db)
  db.exec('CREATE TABLE IF NOT EXISTS badminton_rooms(code TEXT PRIMARY KEY,data TEXT,touched INTEGER,rev INTEGER)')
@@ -57,6 +57,8 @@ module.exports=(db,clock=Date.now)=>{
      if(i===(r.host??0))r.host=r.ids.findIndex(x=>!away(r,x,now))
     }
     dirty=true
+   }else if(op==='configure'&&!g&&i===(r.host??0)){
+    dirty=configure(r,d,{size:[2,4].filter(n=>n>=r.ids.length),goal:[5,11,21],sets:[1,3],court:[0,1,2]})||dirty
    }else if(op==='start'&&i===(r.host??0)&&(!g||ended)&&r.ids.length===r.size){
     if(ended)regroup(r,now)
     if(r.ids.length===r.size)r.game=start(r.size,r.goal,1,[],now,(r.match||0)+1,false,r.sets||1)

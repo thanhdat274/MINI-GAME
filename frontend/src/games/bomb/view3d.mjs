@@ -33,6 +33,7 @@ export function createView(canvas, theme) {
   sun.shadow.normalBias = 0.03
   Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10 })
   scene.add(sun)
+  renderer.shadowMap.autoUpdate = false
   const flash = new THREE.PointLight(theme.fire[1], 0, 9)
   scene.add(flash)
 
@@ -78,6 +79,9 @@ export function createView(canvas, theme) {
     floor.setColorAt(i, tint.set((x + y) % 2 ? theme.a : theme.b))
   }
 
+  // Màu ô sàn đổi sẵn một lần, khỏi đọc chuỗi màu cho từng ô ở mỗi khung hình.
+  const plain = [theme.b, theme.a].map(c => new THREE.Color(c))
+
   // Gộp các khối cùng chất liệu thành một lần vẽ, màu nằm ở từng đỉnh.
   function merge(parts, material) {
     const shapes = parts.map(part => {
@@ -90,11 +94,13 @@ export function createView(canvas, theme) {
     for (const shape of shapes) shape.dispose()
     return m
   }
+  // Hai bàn chân của mọi nhân vật vẽ chung một lần.
+  const feet = many(ball, std('#ffffff'), 32), step = new THREE.Matrix4()
+  feet.receiveShadow = false
   const heroSkin = std('#ffffff', { vertexColors: true }), heroEyes = std('#ffffff', { vertexColors: true, roughness: 0.2 })
   function makeHero(id) {
-    const look = HEROES[id], skin = std(look.color), dark = std(look.dark), white = std('#ffffff'), black = std('#201d35', { roughness: 0.2 })
+    const look = HEROES[id], skin = std(look.color), dark = std(look.dark), sole = new THREE.Color(look.dark), white = std('#ffffff'), black = std('#201d35', { roughness: 0.2 })
     const root = new THREE.Group(), body = new THREE.Group()
-    const feet = [-1, 1].map(s => mesh(ball, dark, s * 0.14, 0.09, 0, 0.12, 0.09, 0.16))
     const parts = []
     parts.push(mesh(ball, dark, 0, 0.32, 0, 0.24, 0.26, 0.21), mesh(ball, skin, 0, 0.72, 0, 0.36, 0.33, 0.33), mesh(ball, white, 0, 0.64, 0.24, 0.17, 0.12, 0.11), mesh(ball, black, 0, 0.7, 0.345, 0.045, 0.035, 0.03))
     for (const s of [-1, 1]) {
@@ -104,24 +110,18 @@ export function createView(canvas, theme) {
       else parts.push(mesh(ball, skin, s * 0.25, 1, 0, 0.13, 0.13, 0.09))
     }
     body.add(merge(parts.filter(p => p.material !== black), heroSkin), merge(parts.filter(p => p.material === black), heroEyes))
-    for (const m of [skin, white, black]) m.dispose()
+    for (const m of [skin, dark, white, black]) m.dispose()
     const shield = mesh(ball, new THREE.MeshStandardMaterial({ color: '#5fe3ff', transparent: true, opacity: 0.28, depthWrite: false }), 0, 0.6, 0, 0.68)
     shield.castShadow = false
-    root.add(...feet, body, shield)
+    root.add(body, shield)
     scene.add(root)
-    return { root, body, feet, shield, dead: 0 }
+    return { root, body, sole, shield, dead: 0 }
   }
   const heroes = []
 
-  const bombSkin = std('#2a2540', { roughness: 0.2, metalness: 0.3 }), rope = std('#c79a5b'), spark = glow('#ffd23e')
-  const bombs = Array.from({ length: 24 }, () => {
-    const g = new THREE.Group(), skin = bombSkin.clone()
-    const light = mesh(ball, spark, 0.16, 0.9, 0, 0.07)
-    g.add(mesh(ball, skin, 0, 0.38, 0, 0.36), mesh(cube, rope, 0.1, 0.78, 0, 0.09, 0.2, 0.09), light)
-    g.visible = false
-    scene.add(g)
-    return { g, skin, light }
-  })
+  const shells = many(ball, std('#ffffff', { roughness: 0.2, metalness: 0.3 }), 24), ropes = many(cube, std('#c79a5b'), 24), fuses = many(ball, glow('#ffd23e'), 24, false)
+  shells.receiveShadow = ropes.receiveShadow = false
+  const DARK = new THREE.Color('#2a2540'), ALERT = new THREE.Color('#e02d40')
   const itemSkins = Object.fromEntries(Object.entries(ITEMS).map(([type, icon]) => [type, new THREE.SpriteMaterial({ map: texture(128, c => {
     c.fillStyle = '#201d35'; c.beginPath(); c.roundRect(6, 6, 116, 116, 34); c.fill()
     c.fillStyle = '#fffdf6'; c.beginPath(); c.roundRect(13, 13, 102, 102, 28); c.fill()
@@ -140,9 +140,17 @@ export function createView(canvas, theme) {
   const frost = many(cube, new THREE.MeshBasicMaterial({ color: '#9fe6ff', transparent: true, opacity: 0.5, depthWrite: false }), 16, false)
   const items = [], fallen = new Map()
   const RED = new THREE.Color('#ff2840'), HOT = new THREE.Color('#ff7a1e'), SPOOK = new THREE.Color('#c78bff'), GOLD = new THREE.Color('#ffc02e')
-  let clock = 0, built = '', lit = true
+  const LAVA_RED = new THREE.Color('#ff4a12')
+  let clock = 0, built = [], lit = true, turn = 0
 
-  const finish = (target, n) => { target.count = n; target.instanceMatrix.needsUpdate = true; if (target.instanceColor) target.instanceColor.needsUpdate = true }
+  // Chỉ gửi phần đang dùng lên card màn hình; không có gì thì bỏ hẳn lần vẽ.
+  const finish = (target, n) => {
+    target.count = n
+    target.visible = n > 0
+    if (n) for (const [data, size] of [[target.instanceMatrix, 16], [target.instanceColor, 3]]) if (data) {
+      data.clearUpdateRanges(); data.addUpdateRange(0, n * size); data.needsUpdate = true
+    }
+  }
 
   return {
     resize(width, height, ratio, rich) {
@@ -168,9 +176,8 @@ export function createView(canvas, theme) {
       camera.lookAt(0, 0, 0)
 
       // Tường và thùng chỉ dựng lại khi bàn đổi hoặc có tường đang rơi.
-      const grid = s.grid.join('')
-      if (grid !== built || fallen.size) {
-        built = grid
+      if (fallen.size || s.grid.some((cell, i) => cell !== built[i])) {
+        built = [...s.grid]
         let w = 0, c = 0
         for (let i = 0; i < W * H; i++) {
           const x = X(i % W), z = Z(Math.floor(i / W))
@@ -184,10 +191,10 @@ export function createView(canvas, theme) {
       const warn = new Set(closingSoon(s)), warm = new Set((s.warm || []).map(w => w.cell))
       const glowing = warn.size > 0 || warm.size > 0 || s.grid.includes(LAVA)
       if (glowing || lit) for (let i = 0; i < W * H; i++) {
-        tint.set((i % W + Math.floor(i / W)) % 2 ? theme.a : theme.b)
+        tint.copy(plain[(i % W + Math.floor(i / W)) % 2])
         if (warn.has(i)) tint.lerp(RED, 0.55 + Math.sin(clock * 16) * 0.35)
         if (warm.has(i)) tint.lerp(theme.warm ? SPOOK : HOT, 0.55 + Math.sin(clock * 14) * 0.35)
-        if (s.grid[i] === LAVA) tint.set('#ff4a12').lerp(GOLD, 0.3 + Math.sin(clock * 2 + i) * 0.25)
+        if (s.grid[i] === LAVA) tint.copy(LAVA_RED).lerp(GOLD, 0.3 + Math.sin(clock * 2 + i) * 0.25)
         floor.setColorAt(i, tint)
       }
       if (glowing || lit) floor.instanceColor.needsUpdate = true
@@ -199,16 +206,16 @@ export function createView(canvas, theme) {
       })
       for (const m of [halo, ...flames]) finish(m, s.fires.length)
 
-      bombs.forEach(({ g, skin, light }, i) => {
-        const b = s.bombs[i]
-        g.visible = Boolean(b)
-        if (!b) return
-        const [x, y] = bombSpot(b), hot = b.fuse < 0.8
-        g.position.set(X(x), 0, Z(y))
-        g.scale.setScalar(1 + Math.sin(clock * (hot ? 26 : 9)) * 0.07)
-        skin.color.set(hot && Math.sin(clock * 26) > 0 ? '#e02d40' : '#2a2540')
-        light.scale.setScalar(0.06 + Math.random() * 0.07)
-      })
+      const live = Math.min(24, s.bombs.length)
+      for (let i = 0; i < live; i++) {
+        const b = s.bombs[i], [bx, by] = bombSpot(b), x = X(bx), z = Z(by), hot = b.fuse < 0.8
+        const k = 1 + Math.sin(clock * (hot ? 26 : 9)) * 0.07
+        put(shells, i, x, 0.38 * k, z, 0.36 * k)
+        shells.setColorAt(i, hot && Math.sin(clock * 26) > 0 ? ALERT : DARK)
+        ropes.setMatrixAt(i, step.makeScale(0.09 * k, 0.2 * k, 0.09 * k).setPosition(x + 0.1 * k, 0.78 * k, z))
+        put(fuses, i, x + 0.16 * k, 0.9 * k, z, (0.06 + Math.random() * 0.07) * k)
+      }
+      for (const m of [shells, ropes, fuses]) finish(m, live)
 
       while (items.length < s.items.length) { const sprite = new THREE.Sprite(itemSkins.fire); scene.add(sprite); items.push(sprite) }
       items.forEach((sprite, i) => {
@@ -238,6 +245,7 @@ export function createView(canvas, theme) {
       cold.forEach((o, i) => put(frost, i, X(o.x), 0.55, Z(o.y), 0.95))
       finish(frost, cold.length)
 
+      let soles = 0
       for (const p of s.players) {
         const h = heroes[p.id] ||= makeHero(p.id)
         h.dead = p.alive ? 0 : h.dead + dt * 1.6
@@ -247,13 +255,23 @@ export function createView(canvas, theme) {
         const turn = ANGLE[p.face] - h.root.rotation.y
         h.root.rotation.y += p.alive ? Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 16) : dt * 14
         const swing = p.moving ? Math.sin(clock * 14) : 0
-        h.feet[0].position.z = swing * 0.15; h.feet[1].position.z = -swing * 0.15
+        if (h.root.visible) {
+          h.root.updateMatrix()
+          for (const s of [-1, 1]) {
+            step.makeScale(0.12, 0.09, 0.16).setPosition(s * 0.14, 0.09, -s * swing * 0.15).premultiply(h.root.matrix)
+            feet.setMatrixAt(soles, step); feet.setColorAt(soles++, h.sole)
+          }
+        }
         h.body.position.y = p.moving ? Math.abs(swing) * 0.08 : Math.sin(clock * 3 + p.id) * 0.015
         h.shield.visible = p.shield
       }
 
+      finish(feet, soles)
+
       dust.list.forEach((p, i) => { put(sparks, i, X(p.x), p.z, Z(p.y), p.size * 1.4, p.life * 9); sparks.setColorAt(i, tint.set(p.color)) })
       finish(sparks, dust.list.length)
+      // Bóng đổ vẽ lại cách một khung hình.
+      renderer.shadowMap.needsUpdate = ++turn % 2 === 0
       renderer.render(scene, camera)
     },
     dispose() {

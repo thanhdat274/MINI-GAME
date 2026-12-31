@@ -152,9 +152,10 @@ export default function Badminton(){
   if(s.code&&me>=0)send('leave')
   else menu()
  }
- if(!g)return <main className="birdGame"><h2>Phòng {code} · {names.length}/{s.size}</h2>
- <Invite code={code} path={path}/><p>{s.size===4?'Đánh đôi':'Đánh đơn'} · {s.goal} điểm{s.sets===3?' · Thắng 2 trong 3 ván':''} · {courts[s.court]}</p>
- {team.map((v,i)=><p key={v}>{v} · {names.filter((_,j)=>j%2===i).join(' + ')||'Đang chờ'}</p>)}{alert}
+ if(!g)return <main className="birdGame"><h2>Phòng {code}</h2>{alert}
+ <Invite code={code} path={path} people={names.map((name,i)=>({name,tag:'Đội '+team[i%2]}))} host={host} me={me} size={s.size} busy={busy} change={host===me?v=>send('configure',v):undefined}
+  rules={[['Thể thức',s.size,[[2,'Đánh đơn'],[4,'Đánh đôi']].filter(v=>v[0]>=names.length),'size'],['Điểm mỗi ván',s.goal,[5,11,21].map(v=>[v,v+' điểm']),'goal'],
+   ['Số ván',s.sets,[[1,'1 ván'],[3,'Thắng 2 trong 3']],'sets'],['Sân',s.court,courts.map((v,i)=>[i,v]),'court']]}/>
  {host===me?<button className="primary" disabled={busy||names.length!==s.size} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>Chờ chủ phòng bắt đầu</p>}
  <button onClick={leave}>Rời phòng</button></main>
  const u=progress(g,now),ready=u>=windowOf(g)&&u<1&&!paused
@@ -168,9 +169,7 @@ export default function Badminton(){
  <div className="birdPads">{seats.map((seat,j)=><div key={seat}>
  <strong>{names[seat]} · {team[seat%2]} {seat>=2?'trước lưới':g.size===4?'cuối sân':''} · ⚡ {g.energy[seat]}%</strong>
  <div>{shots.map((v,k)=><button key={v} disabled={!ready||seat!==g.receiver||busy||k===3&&g.energy[seat]<100} onClick={()=>strike(j,k)}>
- {v}<small>{['ASDF','JKL;'][j][k]}</small></button>)}</div></div>)}</div>
- {!s.code&&<button onClick={toggle}>{paused?'Tiếp tục':'Tạm dừng'}</button>}
- <SoundButton sound={{enabled:!muted,toggle:()=>mute(!muted)}}/>
+ {v}<small className="keys-only">{['ASDF','JKL;'][j][k]}</small></button>)}</div></div>)}</div>
  </>:<section className="birdResult">
  <h2>🏆 Đội {team[g.winner]} chiến thắng!</h2>
  {g.sets>1&&g.scores.length>0&&<p>Tỉ số các ván (Xanh – Cam): {g.scores.map(v=>v.join('–')).join(', ')}</p>}
@@ -178,6 +177,10 @@ export default function Badminton(){
  {names.map((v,i)=><p key={i}>{v} · {team[i%2]} · {g.hits[i]} cú đánh</p>)}
  {(!s.code||host===me)&&<button className="primary" onClick={()=>s.code?send('start'):local()}>Chơi lại</button>}
  </section>}
- <button className="mode-switch" disabled={busy} onClick={leave}>{s.code?'Rời phòng':'Đổi chế độ'}</button>
+ <div className="birdTools">
+ {playing&&!s.code&&<button onClick={toggle}>{paused?'▶ Tiếp tục':'Ⅱ Tạm dừng'}</button>}
+ <button className="mode-switch" disabled={busy} onClick={leave}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
+ <SoundButton sound={{enabled:!muted,toggle:()=>mute(!muted)}}/>
+ </div>
  </main>
 }

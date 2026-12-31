@@ -144,6 +144,6 @@ export default function Orchard({player}){
      </div>
    <div className="orchardTools">{Object.entries(tools).map(([id,[icon,label]],idx)=><button key={id} disabled={phase!=='play'||!g.tools[id]} onClick={()=>tool(id)}>{icon} {label} ×{g.tools[id]} <kbd>{idx+1}</kbd></button>)}</div>
    <div className="orchardChain" aria-label="Thứ tự ghép quả">{fruits.map((_,k)=><Icon key={k} k={k}/>)}</div>
-   <small>{g.daily?'Còn '+g.left+' lần thả':boxes[g.box][0]} · Kéo rồi thả · Phím ←→/AD, Space, 1–2</small>
+   <small>{g.daily?'Còn '+g.left+' lần thả':boxes[g.box][0]} · Kéo rồi thả<span className="keys-only"> · Phím ←→/AD, Space, 1–2</span></small>
  </main>
 }

@@ -592,7 +592,7 @@ function makeGift(kind) {
 
 // ── Tạo trình dựng khung hình ─────────────────────────────────────────────────
 export function createView(canvas, calm = calmMode()) {
-  const g = canvas.getContext('2d')
+  const g = canvas.getContext('2d', { alpha: false })
 
   // 6 khung hình đập cánh mượt cho mỗi hạng gà
   const FLAPS = [-1, -0.55, 0, 0.55, 1, 0.25]
@@ -837,14 +837,28 @@ export function createView(canvas, calm = calmMode()) {
   let ratio = 1, parts = [], ringsFx = [], texts = [], splats = [], flashes = []
   let shake = 0, blastFlash = 0, clock = 0, back = null, wash = 0, warp = 0
 
+  // Bản sao đúng cỡ đang hiện trên màn hình, để khỏi thu nhỏ ảnh lớn ở mỗi khung hình.
+  let zoom = 1
+  const sized = img => {
+    if (zoom >= S) return img.c
+    if (img.zoom !== zoom) {
+      const c = img.near = document.createElement('canvas'), p = c.getContext('2d')
+      c.width = Math.ceil(img.w * zoom); c.height = Math.ceil(img.h * zoom)
+      p.imageSmoothingQuality = 'high'
+      p.drawImage(img.c, 0, 0, c.width, c.height)
+      img.zoom = zoom
+    }
+    return img.near
+  }
   const put = (img, x, y, a = 0, sx = 1, sy = sx) => {
+    const c = sx > 1.15 ? img.c : sized(img)
     if (a || sx !== sy) {
       g.save(); g.translate(x, y); if (a) g.rotate(a); if (sx !== sy) g.scale(sx, sy)
       const s = sx === sy ? sx : 1
-      g.drawImage(img.c, -img.w * s / 2, -img.h * s / 2, img.w * s, img.h * s)
+      g.drawImage(c, -img.w * s / 2, -img.h * s / 2, img.w * s, img.h * s)
       g.restore()
     } else {
-      g.drawImage(img.c, x - img.w * sx / 2, y - img.h * sx / 2, img.w * sx, img.h * sx)
+      g.drawImage(c, x - img.w * sx / 2, y - img.h * sx / 2, img.w * sx, img.h * sx)
     }
   }
 
@@ -883,7 +897,13 @@ export function createView(canvas, calm = calmMode()) {
       wash = back && !calm ? 1 : 0
       back = { look, image: scene(look), old: back?.image }
     }
-    g.drawImage(back.image, 0, 0, W, H)
+    if (!back.near) {
+      const c = back.near = document.createElement('canvas'), p = c.getContext('2d', { alpha: false })
+      c.width = canvas.width; c.height = canvas.height
+      p.imageSmoothingQuality = 'high'
+      p.drawImage(back.image, 0, 0, c.width, c.height)
+    }
+    g.drawImage(back.near, 0, 0, W, H)
     if (wash > 0) {
       wash = Math.max(0, wash - dt * 0.9)
       g.globalAlpha = wash
@@ -1213,7 +1233,7 @@ export function createView(canvas, calm = calmMode()) {
   }
 
   return {
-    resize(w, h, r) { ratio = r; canvas.width = Math.round(w * r); canvas.height = Math.round(h * r) },
+    resize(w, h, r) { ratio = r; canvas.width = Math.round(w * r); canvas.height = Math.round(h * r); zoom = Math.max(canvas.width / W, canvas.height / H); if (back) back.near = null },
     react(events) {
       for (const e of events) {
         if (e.type === 'foe') {

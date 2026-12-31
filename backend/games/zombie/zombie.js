@@ -1,6 +1,6 @@
 const {randomInt}=require('node:crypto')
 const who=require('../../core/who')
-const {keep,ending}=require('../../site/rooms')
+const {keep,ending,configure}=require('../../site/rooms')
 const {create,advance,input,choose,weapons,maps,levels,won}=require('../../../frontend/src/games/zombie/rules.mjs')
 module.exports=db=>{
  const record=ending(db)
@@ -24,7 +24,7 @@ module.exports=db=>{
    do{code=String(randomInt(100000,1000000))}while(!insert.run(code,JSON.stringify(r),now).changes)
    return reply(r,0)
   }
-  if(!['join','sync','start','leave','again'].includes(op))return fail('Yêu cầu không hợp lệ.')
+  if(!['join','sync','start','configure','leave','again'].includes(op))return fail('Yêu cầu không hợp lệ.')
   for(let tries=0;tries<6;tries++){
    const row=get.get(code)
    if(!row||row.touched<cutoff)return fail('Không tìm thấy phòng.',404)
@@ -42,6 +42,9 @@ module.exports=db=>{
      if(close.run(code,row.rev).changes)return send({left:true})
      continue
     }
+   }else if(op==='configure'){
+    if(i!==0||r.game)return fail('Chỉ chủ phòng đổi được trước khi bắt đầu.',403)
+    configure(r.rule||={map:0,level:0,endless:false},d,{map:maps.map((_,j)=>j),level:levels.map((_,j)=>j),endless:[true,false]})
    }else if(op==='start'){
     if(r.game||i!==0||r.ids.length<2)return fail('Chủ phòng cần ít nhất 2 người để bắt đầu.')
     r.game=create(r.users,r.rule);r.at=now

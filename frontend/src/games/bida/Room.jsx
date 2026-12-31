@@ -306,7 +306,7 @@ export default function Room({ kind, callPocket, onExit, onFinish }) {
         </div>
       </div>
 
-      {room.names.length < 2 && <Invite code={room.code} path="bida-8-bong" />}
+      {room.names.length < 2 && <Invite code={room.code} path="bida-8-bong" people={room.names} me={room.seat} size={2} rules={[['Luật chơi', isNine(g) ? '9 bóng' : '8 bóng'], ['Bắt đầu', 'Khi đủ hai người']]} note={isNine(g) ? 'Chạm bi nhỏ nhất trước, vào bi 9 là thắng.' : 'Dọn hết nhóm bi của mình rồi mới đánh bi 8.'}/>}
 
       {room.names.length === 2 && (
         <>

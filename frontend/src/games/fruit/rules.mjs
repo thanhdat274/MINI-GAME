@@ -39,7 +39,7 @@ export function robot(g,emit,random=Math.random){
   return n
 }
 export function create(mode){
-  return {mode,score:0,lives:3,time:0,limit:{classic:0,rush:60,zen:90,bot:60,duel:60}[mode],next:0,wave:0,items:[],combo:0,best:0,last:-1,slow:0,double:0}
+  return {mode,score:0,lives:3,time:0,limit:{classic:0,rush:60,zen:90,bot:60,duel:60}[mode],next:.9,wave:0,items:[],combo:0,best:0,last:-1,slow:0,double:0}
 }
 export function hit(a,b,f){
   const dx=b.x-a.x,dy=b.y-a.y
@@ -89,7 +89,7 @@ function launch(g,w){
   const random=g.random||Math.random
   const level=Math.min(1,g.time/60)
   const bomb=g.mode!=='zen'&&g.wave>1&&random()<.3+.22*level
-  const count=Math.min(Math.floor(w/84)||1,2+Math.floor(random()*(2+level*2))+(g.mode==='rush'?1:0))
+  const count=Math.min(g.wave<2?g.wave+1:9,Math.floor(w/84)||1,2+Math.floor(random()*(2+level*2))+(g.mode==='rush'?1:0))
   const danger=bomb&&count>1?Math.floor(random()*count):-1
   const range=Math.min(w-100,(count-1)*138)
   const left=50+random()*(w-range-100)

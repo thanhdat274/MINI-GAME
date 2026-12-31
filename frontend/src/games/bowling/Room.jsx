@@ -158,11 +158,10 @@ export default function Room({ sound, choice, back }) {
     const count = names.filter(Boolean).length
     return <main className="bowling">{bar}<section className="bw-card">
       <h1>Đang chờ người chơi…</h1>
-      <p className="bw-note">{room.capacity} người · {room.game.frames} lượt. Đủ người là vào ván.</p>
-      <ul className="bw-seats">{Array.from({ length: room.capacity }, (_, i) => <li key={i} style={{ '--team': COLORS[i] }} className={names[i] ? '' : 'bw-empty'}>{names[i] || 'Ghế trống'}</li>)}</ul>
+      <p className="bw-note">Đủ người là vào ván.</p>
       {room.capacity > 2 && (room.host ? <button className="primary bw-go" disabled={busy || count < 2} onClick={() => { sound.prepare(); act('start') }}>{count < 2 ? 'Cần ít nhất 2 người' : `▶ Bắt đầu với ${count} người`}</button>
         : <p className="bw-note">Chủ phòng có thể bắt đầu sớm.</p>)}
-      {alerts}<Invite code={room.code} path="bowling"/>
+      {alerts}<Invite code={room.code} path="bowling" people={room.names} host={room.boss} me={me} size={room.capacity} rules={[['Số người', room.capacity + ' người'], ['Số lượt ném', room.game.frames + ' lượt']]}/>
     </section></main>
   }
 

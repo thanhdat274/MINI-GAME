@@ -4,8 +4,20 @@ export const skins=[
 export const courses=[
  ['Bến mây','hammer','tiles','ball','bridge','hammer','tiles'],
  ['Đảo kẹo','bridge','ball','hammer','tiles','bridge','ball','hammer'],
- ['Đỉnh cầu vồng','tiles','hammer','ball','bridge','tiles','ball','hammer','bridge']
+ ['Đỉnh cầu vồng','tiles','hammer','ball','bridge','tiles','ball','hammer','bridge'],
+ ['Vịnh san hô','ball','tiles','hammer','ball','bridge','tiles'],
+ ['Đồi hoa đào','hammer','hammer','bridge','tiles','ball','tiles','bridge'],
+ ['Sa mạc vàng','bridge','tiles','hammer','tiles','ball','hammer','ball'],
+ ['Lâu đài đêm','ball','bridge','hammer','tiles','ball','hammer','tiles','bridge']
 ]
+// Ba đường của một ván: chọn ngẫu nhiên, không trùng, đường dài hơn để vòng sau.
+export function pickMap(rand=Math.random){
+ const all=courses.map((_,i)=>i),map=[]
+ while(map.length<3)map.push(...all.splice(Math.floor(rand()*all.length),1))
+ return map.sort((a,b)=>courses[a].length-courses[b].length)
+}
+// Phòng mở từ bản cũ chưa có map thì chạy ba đường đầu.
+export const courseOf=g=>g.map?.[g.round]??g.round
 export const length=r=>(courses[r].length)*18
 export const obstacles=courses.map(c=>c.slice(1).map((kind,i)=>({kind,z:18*(i+1),i})))
 export const tilt=(o,t)=>Math.sin(t*3+o.i)*.21
@@ -19,9 +31,9 @@ function round(g,ids,now){
  g.limit=g.round===2?1:Math.ceil(ids.length*.55)
  g.runners=ids.map((i,j)=>({i,x:(j%5-2)*2.4,lane:j%5-2,z:-Math.floor(j/5)*1.25,y:0,vy:0,falls:0,stun:0,jump:0,dive:0,diving:0,dived:false}))
 }
-export function start(n,now,bots=[],match=1){
+export function start(n,now,bots=[],match=1,rand=Math.random){
  if(!Number.isInteger(n)||n<6||n>30)throw Error('Cần 6–30 vận động viên.')
- const g={round:-1,bots,match}
+ const g={round:-1,bots,match,map:pickMap(rand)}
  round(g,Array.from({length:n},(_,i)=>i),now)
  return g
 }
@@ -45,7 +57,7 @@ function run(g,b){
  const baseSpeed=ai?6.35+((b.i*73+g.round*13)%20)*.075:8.15
  const speed=b.diving>0?baseSpeed*1.55:baseSpeed
  if(b.diving>0)b.diving--
- const o=obstacles[g.round].find(o=>Math.abs(o.z-b.z)<9)
+ const o=obstacles[courseOf(g)].find(o=>Math.abs(o.z-b.z)<9)
  if(ai&&o){
   const d=o.z-b.z
   if(o.kind==='bridge')b.lane=0
@@ -90,7 +102,7 @@ export function advance(g,now){
  while(g.at+50<=now){
   g.at+=50;g.time=(g.at-g.begin)/1000
   for(const b of g.runners)if(!b.done)run(g,b)
-  for(const b of rank(g))if(!b.done&&b.z>=length(g.round)&&g.order.length<g.limit){
+  for(const b of rank(g))if(!b.done&&b.z>=length(courseOf(g))&&g.order.length<g.limit){
    g.order.push(b.i);b.done=g.order.length
   }
   if(g.order.length>=g.limit||g.time>=48){

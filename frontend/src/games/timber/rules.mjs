@@ -1,7 +1,9 @@
 export const modes=['Cổ điển','Đấu máy','Chung thiết bị','Online','Đếm ngược','Thử thách','Sinh tồn']
 export const colors=['Đỏ','Vàng','Xanh']
 export const color=id=>(id+Math.floor(id/3))%3
-const fresh=()=>Array.from({length:15},(_,i)=>[3*i,3*i+1,3*i+2])
+// Đông người thì tháp cao hơn để ai cũng có lượt rút: 15, 18 (như bộ Jenga thật) hoặc 21 tầng.
+export const layersFor=n=>n<5?15:n<9?18:21
+const fresh=n=>Array.from({length:layersFor(n)},(_,i)=>[3*i,3*i+1,3*i+2])
 export const slots=g=>g.rows.at(-1).includes(null)?g.rows.at(-1).flatMap((v,i)=>v===null?[i]:[]):[0,1,2]
 // Project the mass above each contact onto the supporting strips along its narrow axis.
 export function margin(rows,skip=-1){
@@ -43,7 +45,7 @@ function turn(g,t){
 }
 export function start(n,mode,t,seconds=20,match=1){
  if(!Number.isInteger(n)||n<1||n>12)throw Error('Số người không hợp lệ')
- const g={rows:fresh(),phase:'play',seed:Math.floor(Math.random()*1000),match,mode,seconds,turn:0,alive:Array.from({length:n},(_,i)=>i),recent:Array(n).fill(0),scores:Array(n).fill(0),moves:0,best:15,held:null,rev:0}
+ const g={rows:fresh(n),phase:'play',seed:Math.floor(Math.random()*1000),match,mode,seconds,turn:0,alive:Array.from({length:n},(_,i)=>i),recent:Array(n).fill(0),scores:Array(n).fill(0),moves:0,best:layersFor(n),held:null,rev:0}
  turn(g,t)
  return g
 }
@@ -66,7 +68,7 @@ export function lose(g,t,reason,i=g.turn){
 }
 export function tick(g,t){
  if(g.phase==='fall'&&t>=g.restart){
-  g.phase='play';g.rows=fresh();g.held=null;g.rev++;g.reason=null;turn(g,t);return true
+  g.phase='play';g.rows=fresh(g.scores.length);g.held=null;g.rev++;g.reason=null;turn(g,t);return true
  }
  if(g.phase==='play'&&g.until&&t>=g.until){lose(g,t,'Hết giờ');return true}
  return false

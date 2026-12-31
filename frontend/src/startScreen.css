@@ -1,5 +1,5 @@
 /* Màn hình bắt đầu: vừa đúng một màn hình, nút Bắt đầu luôn nhìn thấy.
-   Nhiều lựa chọn thì chỉ khung lựa chọn cuộn, trang không cuộn. #root#root để thắng luật chung cũ. */
+   Nhiều lựa chọn thì khung lựa chọn lật trang ngang, không cuộn. #root#root để thắng luật chung cũ. */
 .game-entry{
   --tint:light-dark(#eee6ff,#2a2640);--tint-strong:var(--brand);
   --entry-room:calc(100dvh - var(--topbar-h,0px) - 78px)
@@ -33,19 +33,38 @@
 /* Khung lựa chọn tự chia hai cột khi đủ rộng. */
 #root#root .game-entry .entry-options{
   grid-area:options;min-width:0;max-height:calc(var(--entry-room) - 46px);padding:14px 14px 4px;
-  overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--tint-strong) transparent;
+  overflow:hidden;
   border:2px solid var(--divider);border-radius:18px;background:var(--surface)
 }
-/* Chia cột ở khung trong, không giới hạn chiều cao, để phần dư cuộn xuống chứ không chảy sang cột bị che. */
 #root#root .entry-columns{columns:270px 2;column-gap:18px}
+/* Quá một màn hình: cột cao cố định, phần dư chảy sang trang bên phải. */
+#root#root .game-entry .entry-options[data-turns]{display:flex;flex-direction:column;gap:6px;height:var(--page-h);padding-bottom:7px}
+#root#root .entry-options[data-turns] .entry-columns{flex:1 1 0;min-height:0;column-fill:auto;overflow:hidden}
+.entry-pager{display:none}
+#root#root .entry-options[data-turns] .entry-pager{display:flex;flex:none;align-items:center;justify-content:space-between;gap:10px;padding-top:7px;border-top:2px solid var(--divider)}
+#root#root .entry-pager button{
+  flex:none;width:56px;min-height:44px;margin:0;padding:0;border:2px solid var(--tint-strong);border-radius:12px;box-shadow:none;
+  background:var(--tint);color:var(--tint-strong);font-size:15px
+}
+#root#root .entry-pager button:disabled{opacity:.35}
+.entry-pager span{display:grid;justify-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--ink-muted)}
+.entry-pager i{display:flex;gap:6px}
+.entry-pager i b{width:8px;height:8px;border-radius:8px;background:var(--divider);box-shadow:inset 0 0 0 1px var(--ink-soft)}
+.entry-pager i b[data-on]{width:22px;background:var(--tint-strong);box-shadow:none}
 #root#root .entry-columns>*{break-inside:avoid;margin-top:0}
 #root#root .entry-columns>:is(p,small,.muted){overflow-wrap:anywhere}
-#root#root .entry-options .entry-choices{margin-bottom:12px;overflow-wrap:anywhere}
+#root#root .entry-options .entry-choices{margin-bottom:12px;overflow-wrap:break-word}
 #root#root .entry-options .entry-choices h2{
   display:flex;align-items:center;gap:7px;margin:0 0 7px;font-size:13.5px;line-height:1.3;color:var(--ink)
 }
 #root#root .entry-options .entry-choices h2::before{content:"";flex:none;width:8px;height:16px;border-radius:4px;background:var(--tint-strong)}
+/* Tối đa --columns nút một hàng, ít hơn khi từ dài nhất không vừa. */
+#root#root .entry-options .entry-choices>div[role=group][style*="--word"]{
+  --least:max(var(--with-note),calc(var(--word)*8.6px + 20px));gap:7px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,max(var(--least),calc((100% - (var(--columns) - 1)*7px)/var(--columns) - .1px))),1fr))
+}
 #root#root .entry-options .entry-choices button{
+  overflow-wrap:break-word;
   min-height:44px;padding:5px 7px;border:2px solid var(--divider);border-radius:12px;box-shadow:none;
   background:var(--surface-subtle);font-size:14px;line-height:1.25
 }
@@ -84,8 +103,8 @@
   #root#root .game-entry .entry-options{max-height:none;height:100%;padding:10px 10px 0}
 }
 @media(orientation:landscape) and (max-height:540px){
-  .game-entry{--entry-room:calc(100dvh - var(--topbar-h,52px) - 62px)}
-  #root#root .game-entry,#root#root .game-entry.with-choices{margin-top:4px;padding:10px;gap:8px 12px;border-width:2px;border-radius:18px;box-shadow:0 3px var(--shadow)}
+  .game-entry{--entry-room:calc(100dvh - 8px)}
+  #root#root .game-entry,#root#root .game-entry.with-choices{width:calc(100% - 64px);max-width:none;margin:4px 6px 0 auto;padding:10px;gap:8px 12px;border-width:2px;border-radius:18px;box-shadow:0 3px var(--shadow)}
   #root#root .game-entry{grid-template-columns:minmax(0,200px) minmax(0,1fr)}
   #root#root .game-entry.with-choices{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
   #root#root .with-choices .entry-cover{height:clamp(64px,26dvh,104px)}
@@ -101,4 +120,12 @@
 /* Ma sói luôn là cảnh đêm nên màn hình bắt đầu dùng bảng màu tối. */
 #root#root .game-entry:has(.wolfSetup){color-scheme:dark;color:var(--ink)}
 #root#root .entry-columns .wolfSetup{margin-top:0;break-inside:auto}
-@media(orientation:landscape) and (max-height:540px){#root#root .game-entry{margin-bottom:0;max-height:calc(var(--entry-room) - 6px)}}
+@media(orientation:landscape) and (max-height:540px){#root#root .game-entry{margin-bottom:0}}
+
+/* Đường dẫn trong khung lựa chọn trông như nút bấm. */
+#root#root .entry-link a{
+  display:flex;align-items:center;min-height:44px;padding:6px 12px;border:2px solid var(--divider);border-radius:12px;
+  background:var(--tint);color:var(--tint-strong);font-weight:700;text-decoration:none
+}
+#root#root .entry-link a::after{content:'→';margin-left:auto;padding-left:8px}
+#root#root .entry-link a:hover{border-color:var(--tint-strong)}

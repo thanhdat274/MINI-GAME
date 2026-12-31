@@ -246,9 +246,9 @@ export default function Claw({player}){
  const exit=<button className="mode-switch" disabled={busy} onClick={leave}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
  if(!g)return <main className="clawGame">
   {error&&<p role="alert">{error}</p>}
-  <h2>Phòng {s.code} · {names.length}/8</h2><Invite code={s.code} path={path}/>
-  <p>{names.map((v,i)=>(i===host?'👑 ':'')+v).join(' · ')}</p>
-  <p>{themes[s.theme]} · {s.rounds} lượt mỗi người</p>
+  <h2>Phòng {s.code}</h2>
+  <Invite code={s.code} path={path} people={names} host={host} me={me} size={8} busy={busy} change={host===me?v=>send('configure',v):undefined}
+   rules={[['Máy gắp',s.theme,themes.map((v,i)=>[i,v]),'theme'],['Số lượt gắp',s.rounds,[3,5,8].map(v=>[v,v+' lượt']),'rounds']]}/>
   {watching?names.length<8?<button className="primary" disabled={busy} onClick={()=>send('join')}>Vào phòng</button>:<p>Phòng đã đủ người.</p>
    :host===me?<button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>{names.length<2?'Chờ thêm người':'Bắt đầu gắp'}</button>:<p>Đợi chủ phòng bắt đầu.</p>}
   {exit}
@@ -289,7 +289,7 @@ export default function Claw({player}){
     <button type="button" className="clawView" aria-pressed={over} onClick={()=>look(!over)}>{over?'Nhìn trước':'Nhìn từ trên'}</button>
     <button type="button" className="primary clawDrop" disabled={!can||busy} onClick={drop}>Gắp!</button>
    </div>
-   <small>Kéo trên sàn máy hoặc dùng WASD để ngắm · Space để gắp · C đổi góc nhìn{!s.code?' · P tạm dừng':''}{who.combo>1?' · 🔥 Chuỗi '+who.combo:''}</small>
+   <small>Kéo trên sàn máy để ngắm<span className="keys-only"> · WASD ngắm, Space gắp, C đổi góc nhìn{!s.code?', P tạm dừng':''}</span>{who.combo>1?' · 🔥 Chuỗi '+who.combo:''}</small>
   </>:watching?names.length<8&&<button className="primary" disabled={busy} onClick={()=>send('seat')}>Vào ván sau</button>
    :host===me?<button className="primary" disabled={busy} onClick={()=>s.code?send('start'):local()}>Chơi lại</button>:<p>Chờ chủ phòng mở ván mới.</p>}
   {multi&&<div className="clawTeams">{g.players.map((p,i)=><section key={i} className={playing&&i===g.turn?'now':''}>

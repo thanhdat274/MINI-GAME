@@ -61,7 +61,7 @@ function Actions({g,p,send}){
  <div className="isBag">{['wood','stone','seed','raw','gem'].map(k=><span key={k}>{items[k]} ×{p.bag[k]}</span>)}</div>
  <p>{p.tools.map(k=>recipes[k][0]).join(' · ')}</p>
  <p>Nhà gỗ có kho chung để cả nhóm góp tài nguyên.</p>
- <p>Chạm cây, đá, suối hoặc thú để đi tới và tương tác. Phím: WASD/mũi tên đi, E/Space tương tác, 1–4 ăn uống, M toàn đảo.</p>
+ <p>Chạm cây, đá, suối hoặc thú để đi tới và tương tác.<span className="keys-only"> Phím: WASD/mũi tên đi, E/Space tương tác, 1–4 ăn uống, M toàn đảo.</span></p>
  </>
 }
 function Workshop({p,send,build}){

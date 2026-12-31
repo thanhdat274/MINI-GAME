@@ -221,16 +221,17 @@ export default function Festival(){
  return <main className="festGame">
  {error&&<p role="alert">{error}</p>}
  {phase==='lobby'?<>
- <h2>Phòng {s.code} · {names.length}/30</h2><Invite code={s.code} path={path}/>
- <p>{names.join(' · ')}</p>
- {host===me?<><Settings values={s} change={v=>send('configure',v)}/>
- <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Khai mạc</button></>:<p>{lengths[s.mode]} vòng · Đợi chủ phòng khai mạc</p>}
+ <h2>Phòng {s.code}</h2>
+ <Invite code={s.code} path={path} people={names} host={host} me={me} size={30} busy={busy} change={host===me?v=>send('configure',v):undefined}
+  rules={[['Thể thức',s.mode,lengths.map((n,i)=>[i,['Chớp nhoáng','Tiêu chuẩn','Toàn năng'][i]+' · '+n+' vòng']),'mode'],['Người tối thiểu',s.size,[2,4,8,16,30].map(n=>[n,n+' người']),'size']]} note="Thiếu người thì máy bù chỗ trống."/>
+ {host===me?
+ <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Khai mạc</button>:<p>Đợi chủ phòng khai mạc</p>}
  </>:<>
  <div className="festHead"><b>{phase==='end'?'🏆 Chung cuộc':'Vòng '+(round+1)+'/'+order.length}</b>
  <div>{order.map((k,j)=><span className={j===round?'active':''} key={k}>{games[k][0]}</span>)}</div><div style={{display:'flex',gap:6,alignItems:'center'}}><b>👥 {names.length}</b>{!s.code&&phase==='play'&&<button className="festPauseBtn" aria-label={paused?'Tiếp tục':'Tạm dừng'} onClick={togglePause}>{paused?'▶':'Ⅱ'}</button>}<SoundButton sound={sound}/></div></div>
  {phase==='play'?<div className={'festArena'+(s.second&&now>=s.begin?' duoPlay':'')}>
  <div className="festClock"><i style={{width:Math.min(100,left*100/duration)+'%'}}/></div>
- <h2>{current[0]} {current[1]} · {Math.min(14,Math.ceil(left/1000))}s</h2><p>{current[2]}{s.q?.options?.length===1?' (Bấm Space/Enter hoặc 1)':''}</p>
+ <h2>{current[0]} {current[1]} · {Math.min(14,Math.ceil(left/1000))}s</h2><p>{current[2]}{s.q?.options?.length===1?<span className="keys-only"> (Bấm Space/Enter hoặc 1)</span>:''}</p>
  {paused?<div className="festPaused"><h3>Đang tạm dừng</h3><button className="primary" onClick={togglePause}>▶ Tiếp tục</button></div>:
  now<s.begin?<div className="festCountdown">{Math.ceil((s.begin-now)/1000)}</div>:
  <div className={s.second?'festDuo':''}>

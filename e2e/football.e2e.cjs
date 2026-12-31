@@ -20,7 +20,7 @@ async function run(){
  const click=(p,s)=>p.locator('main button').filter({hasText:s}).first().click()
  const ok=p=>p.locator('.cv-ask .primary').click()
  const go=p=>click(p,'Bắt đầu chơi')
- const field=p=>p.locator('.footballLive>svg')
+ const field=p=>p.locator('.footballLive svg[aria-label="Sân bóng"]')
  const menu=async()=>{await a.getByLabel('Tạm dừng',{exact:true}).click();await click(a,'Đổi chế độ');await ok(a)}
  await go(a)
  await field(a).waitFor()

@@ -86,7 +86,7 @@ export default function Table({
                 <button type="button" className="ludo-roll-btn" disabled={!canRoll} onClick={onRoll}>
                   {rolling ? 'Đang tung…' : choices.length ? 'Chọn ngựa để đi' : '🎲 Tung xúc xắc'}
                 </button>
-                <p className="ludo-keys">Phím cách để tung, phím 1–4 để chọn ngựa</p>
+                <p className="ludo-keys keys-only">Phím cách để tung, phím 1–4 để chọn ngựa</p>
               </div>
             </>
           )}

@@ -51,8 +51,9 @@ function Athlete({x,floor,i,active,jump,angle,run,label}){
 export default function Court({g,t,names,court}){
  const u=progress(g,t),p=position(g,t),a=position(g,t-18)
  const ready=u>=windowOf(g),before=t<g.at
- return <svg viewBox="0 0 960 475" aria-label="Sân cầu lông">
- <Arena court={court}/>
+ return <div className="layers">
+ <svg viewBox="0 0 960 475" aria-hidden="true"><Arena court={court}/></svg>
+ <svg viewBox="0 0 960 475" aria-label="Sân cầu lông">
  {names.map((name,i)=>{
   const active=g.receiver===i,dir=i%2?-1:1
   const x=home(i,g.size)
@@ -85,4 +86,5 @@ export default function Court({g,t,names,court}){
  {before&&g.server!==undefined&&<text textAnchor="middle" fontSize="18" fontWeight="800" y="46" fill="white" stroke="#102543" strokeWidth="5" paintOrder="stroke">{names[g.server].slice(0,14)} giao từ ô {evenServe(g)?'phải':'trái'}, chéo sân</text>}
  </g>
  </svg>
+ </div>
 }

@@ -72,6 +72,11 @@
 .bomb-seats i{font-style:normal;font-size:28px}
 .bomb-seats .empty{opacity:.55}
 .bomb-seats button{padding:0;width:44px;height:44px;flex:none}
+.bomb-seats [data-team="0"]{background:color-mix(in srgb,#3b82f6 14%,var(--surface))}
+.bomb-seats [data-team="1"]{background:color-mix(in srgb,#ef4444 14%,var(--surface))}
+.bomb-teams{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 14px}
+.bomb-teams button{min-height:44px}
+.bomb-teams p{flex:1 0 100%;margin:0}
 .bomb-invite .ship-invite{display:grid;grid-template-columns:120px 1fr;gap:10px 14px;align-items:center;background:var(--surface);border:3px solid var(--border);border-radius:18px;padding:12px}
 .bomb-invite .ship-invite svg{display:block;width:100%;border-radius:10px}
 .bomb-invite .ship-invite div{display:grid;gap:8px;min-width:0}

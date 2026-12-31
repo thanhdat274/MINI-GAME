@@ -10,8 +10,33 @@ const boards = {
   72: ['aKaGbTbbCccUcGdKd','eCeGfTffKggUgGhCh','iKiGjTjjCkkUkGlKl','mCmGnTnnKooUoGpCp'],
   80: ['aKaGbTbbCccUcGdCdKd','eCeGfTffKggUgGhKhCh','iKiGjTjjCkkUkGlClKl','mCmmGnTnnKooUoGKpCp']
 }
-const places = 'Sa Pa|Bắc Hà|Lào Cai|Hà Giang|Đồng Văn|Cao Bằng|Ba Bể|Mộc Châu|Mai Châu|Hà Nội|Tây Hồ|Hạ Long|Cát Bà|Hải Phòng|Ninh Bình|Tam Cốc|Sầm Sơn|Vinh|Cửa Lò|Đồng Hới|Huế|Lăng Cô|Đà Nẵng|Hội An|Tam Kỳ|Lý Sơn|Quy Nhơn|Tuy Hòa|Nha Trang|Cam Ranh|Đà Lạt|Bảo Lộc|Buôn Ma Thuột|Pleiku|Kon Tum|Phan Rang|Mũi Né|Phan Thiết|Vũng Tàu|Biên Hòa|Sài Gòn|Thủ Đức|Cần Thơ|Mỹ Tho|Bến Tre|Sóc Trăng|Cà Mau|Phú Quốc'.split('|')
-const stations = ['Hà Nội','Vinh','Đà Nẵng','Sài Gòn','Hải Phòng','Huế','Nha Trang','Biên Hòa']
+// Mỗi bản đồ có 48 địa danh xếp từ lô rẻ đến lô đắt và 8 điểm đỗ. Luật, giá và thứ tự ô giống hệt nhau.
+// stop: tên điểm đỗ thay cho nhà ga, ride: phương tiện, đổi cả trong lời của thẻ.
+export const themes = {
+  viet:{ name:'Dọc miền Việt', stop:'ga', ride:'tàu', icon:'🚆',
+    places:'Sa Pa|Bắc Hà|Lào Cai|Hà Giang|Đồng Văn|Cao Bằng|Ba Bể|Mộc Châu|Mai Châu|Hà Nội|Tây Hồ|Hạ Long|Cát Bà|Hải Phòng|Ninh Bình|Tam Cốc|Sầm Sơn|Vinh|Cửa Lò|Đồng Hới|Huế|Lăng Cô|Đà Nẵng|Hội An|Tam Kỳ|Lý Sơn|Quy Nhơn|Tuy Hòa|Nha Trang|Cam Ranh|Đà Lạt|Bảo Lộc|Buôn Ma Thuột|Pleiku|Kon Tum|Phan Rang|Mũi Né|Phan Thiết|Vũng Tàu|Biên Hòa|Sài Gòn|Thủ Đức|Cần Thơ|Mỹ Tho|Bến Tre|Sóc Trăng|Cà Mau|Phú Quốc'.split('|'),
+    stations:['Hà Nội','Vinh','Đà Nẵng','Sài Gòn','Hải Phòng','Huế','Nha Trang','Biên Hòa'] },
+  mientay:{ name:'Miền Tây sông nước', stop:'bến tàu', ride:'tàu', icon:'🛥️',
+    places:'Đất Mũi|Năm Căn|Cà Mau|Đầm Dơi|U Minh|Sông Đốc|Gành Hào|Giá Rai|Bạc Liêu|Ngã Năm|Vĩnh Châu|Kế Sách|Sóc Trăng|Duyên Hải|Trà Cú|Tiểu Cần|Trà Vinh|Ba Tri|Mỏ Cày|Chợ Lách|Bến Tre|Gò Công|Cai Lậy|Cái Bè|Mỹ Tho|Đức Hòa|Tân An|Tràm Chim|Gáo Giồng|Cao Lãnh|Sa Đéc|Bình Minh|Vĩnh Long|Vị Thanh|Ngã Bảy|Tân Châu|Trà Sư|Núi Sam|Châu Đốc|Long Xuyên|Rạch Giá|Hà Tiên|Nam Du|Phong Điền|Cái Răng|Bình Thủy|Ninh Kiều|Phú Quốc'.split('|'),
+    stations:['Cần Thơ','Mỹ Tho','Châu Đốc','Rạch Giá','Hà Tiên','Trần Đề','Sa Đéc','Năm Căn'] },
+  taynguyen:{ name:'Tây Nguyên đại ngàn', stop:'bến xe', ride:'xe', icon:'🚌',
+    places:"Đắk Glei|Tu Mơ Rông|Ngọc Linh|Ngọc Hồi|Bờ Y|Sa Thầy|Ia Ly|Kon Rẫy|Kon Plông|Măng Đen|Kon Tum|Kbang|Kon Ka Kinh|An Khê|Kông Chro|Ia Pa|Ayun Pa|Phú Thiện|Chư Sê|Chư Prông|Đức Cơ|Chư Păh|Biển Hồ|Pleiku|Ea Súp|Buôn Đôn|Cư M'gar|Ea Kar|M'Đrắk|Krông Pắc|Buôn Hồ|Hồ Lắk|Dray Nur|Cư Jút|Buôn Ma Thuột|Đắk Mil|Đắk Song|Tà Đùng|Gia Nghĩa|Di Linh|Bảo Lộc|Đức Trọng|Đơn Dương|Langbiang|Tuyền Lâm|Trại Mát|Cam Ly|Đà Lạt".split('|'),
+    stations:['Kon Tum','Pleiku','Buôn Ma Thuột','Đà Lạt','An Khê','Gia Nghĩa','Bảo Lộc','Buôn Hồ'] },
+  thegioi:{ name:'Vòng quanh thế giới', stop:'sân bay', ride:'máy bay', icon:'✈️',
+    places:'Hà Nội|Viêng Chăn|Phnôm Pênh|Yangon|Dhaka|Kathmandu|Colombo|Manila|Jakarta|Kuala Lumpur|Băng Cốc|New Delhi|Mumbai|Cairo|Nairobi|Casablanca|Cape Town|Havana|Lima|Bogotá|Santiago|Buenos Aires|Rio|Mexico City|Athens|Istanbul|Lisbon|Budapest|Praha|Warszawa|Berlin|Vienna|Madrid|Barcelona|Rome|Venice|Amsterdam|Stockholm|Seoul|Bắc Kinh|Thượng Hải|Sydney|Dubai|Singapore|Tokyo|Paris|London|New York'.split('|'),
+    stations:['Nội Bài','Changi','Haneda','Heathrow','Incheon','JFK','Orly','Doha'] }
+}
+export const themeOf = g => themes[g?.theme] || themes.viet
+const title = s => s[0].toUpperCase()+s.slice(1)
+// Lời thẻ viết theo tàu và ga, bản đồ khác thì đổi sang phương tiện và điểm đỗ của bản đồ đó.
+export function cardText(text,g) {
+  const {stop,ride} = themeOf(g)
+  if (stop==='ga') return text
+  const swap = (from,to) => { text = text.replace(new RegExp('(^|[ ,])('+from+')(?=[ ,]|$)','gi'),(m,a,b)=>a+(b[0]===b[0].toUpperCase()?title(to):to)) }
+  swap('sân ga|ga',stop)
+  if (ride!=='tàu') swap('tàu',ride)
+  return text
+}
 const utilities = ['Điện lực','Cấp nước','Viễn thông','Điện gió']
 // Giá mua rồi tiền thuê: đất trống, 1–4 nhà, khách sạn.
 const deeds = [
@@ -27,6 +52,8 @@ const deeds = [
 const houseCost = row => row<5 ? 50 : row<11 ? 100 : row<17 ? 150 : 200
 export const names = { G:'Ga', U:'Tiện ích', C:'Cơ hội', K:'Khí vận', T:'Thuế' }
 
+export const boardSizes = [40,52,56,60,64,72,80]
+export const startCashes = [1500,2000,2500,3000,4000]
 export const sizeFor = n => n<=4 ? 40 : [52,56,60,64,72,80][n-5] ?? 80
 // Bàn dài hơn thì lâu mới về Xuất phát, nên vốn đầu tăng theo số ô.
 export const startCashFor = size => ({40:2500,48:2700,52:2700,56:2800,60:2900,64:3000,72:3100,80:3200})[size] ?? 2500
@@ -37,9 +64,10 @@ const cache = {}
 export function mapFor(input) {
   const n = typeof input==='number' ? input : input.players.length
   const size = typeof input==='number' ? sizeFor(n) : input.boardSize ?? (n<=4 ? 40 : n<=6 ? 48 : n<=8 ? 64 : 80)
-  return cache[size] ||= build(size)
+  const theme = themes[input?.theme] ? input.theme : 'viet'
+  return cache[theme+size] ||= build(size,themes[theme])
 }
-function build(size) {
+function build(size,{places,stations,stop}) {
   const plots = boards[size].join('').match(/[a-p]/g).length
   const seen = { G:0, U:0, T:0 }, groups = {}
   let city = 0
@@ -47,7 +75,7 @@ function build(size) {
   return boards[size].flatMap((side,s) => {
     const corner = ['Xuất phát','Thăm tù','Bãi đỗ xe','Đi tù'][s]
     return [{ type:corner, name:corner, price:0 }, ...[...side].map(c => {
-      if (c==='G') return { type:'Ga', name:'Ga '+stations[seen.G++], price:200 }
+      if (c==='G') return { type:'Ga', name:title(stop)+' '+stations[seen.G++], price:200 }
       if (c==='U') return { type:'Tiện ích', name:utilities[seen.U++], price:150 }
       if (c==='T') return seen.T++%2
         ? { type:'Thuế', name:'Thuế xa xỉ', price:0, tax:100 }

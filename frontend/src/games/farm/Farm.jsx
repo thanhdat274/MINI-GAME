@@ -60,7 +60,7 @@ function Fields({f,owner,now,send,batch}){
  <div className="farmSeeds">{crops.map(([icon,label,cost,,,lvl],i)=><button key={i} disabled={level(f)<lvl} aria-pressed={i===current} onClick={()=>choose(i)}>
  <kbd>{i+1}</kbd><span>{icon}</span>{label}<small>{level(f)<lvl?'🔒 Cấp '+lvl:cost?cost+' xu':'Miễn phí'}</small></button>)}</div>
  <p>{name} · {duration(time/(f.built[0]?2:1))} · Bán {price(f,current)} xu</p></>}
- <p>{owner?'Chạm đất để gieo (phím 1–6 chọn hạt), chạm 💧 để tưới. Cây chín có viền vàng.':'Chạm ô có 💧 để tưới giúp chủ trại.'}</p>
+ <p>{owner?<>Chạm đất để gieo<span className="keys-only"> (phím 1–6 chọn hạt)</span>, chạm 💧 để tưới. Cây chín có viền vàng.</>:'Chạm ô có 💧 để tưới giúp chủ trại.'}</p>
  </div>
  </div>
 }

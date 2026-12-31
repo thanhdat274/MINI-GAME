@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {sizer,baker} from '../../three-kit.mjs'
+import {lightMode} from '../../quality'
 import {toys,clamp,dropMs} from './rules.mjs'
 const palettes=[
  [0xffc8ce,0xff6388,0xffe5d0,0x993c69],
@@ -8,8 +10,8 @@ const palettes=[
 const ink=0x302442,cream=0xfff4d9
 const smooth=x=>{const u=clamp(x,0,1);return u*u*(3-2*u)}
 export function mount(canvas,ref){
- const renderer=new T.WebGLRenderer({canvas,antialias:true})
- renderer.setPixelRatio(Math.min(1.7,devicePixelRatio))
+ const renderer=new T.WebGLRenderer({canvas,antialias:!lightMode()})
+ const fit=sizer(renderer,canvas,1.7),baked=baker(),{bake}=baked
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-7,7,6,-6,.1,80)
  const [sky,trim,floor,dark]=palettes[ref.current.g.theme]
  scene.background=new T.Color(sky)
@@ -28,7 +30,12 @@ export function mount(canvas,ref){
   const m=part(parent,'ring',c,x,y,z,r)
   m.rotation.x=Math.PI/2;return m
  }
+ const dolls=new Map()
  function plush(id){
+  if(!dolls.has(id)){const o=doll(id);o.removeFromParent();dolls.set(id,bake(o))}
+  const o=dolls.get(id).clone();scene.add(o);return o
+ }
+ function doll(id){
   const a=toys[id],c=a.color,k=a.animal,o=group(),head=group(o)
   head.position.y=1.05;head.rotation.x=-.38
   ball(o,c,0,.53,0,1.05,1,.86)
@@ -79,13 +86,16 @@ export function mount(canvas,ref){
  const chute={x:-4.16,z:3.32}
  part(cabinet,'cube',dark,chute.x,.03,chute.z,2.45,.12,1.03)
  part(cabinet,'cube',ink,chute.x,.105,chute.z,2.22,.09,.9)
+ bake(cabinet)
  const crane=group(),claw=group(crane),arms=[]
  const cable=part(crane,'rod',ink,0,4,0,.105,1,.105)
  const rail=part(scene,'cube',dark,0,5,0,11.8,.13,.13)
- part(crane,'cube',dark,0,5,0,1.15,.38,.73)
- part(crane,'cube',trim,0,4.93,0,1.04,.4,.82)
- part(claw,'rod',0x54637b,0,0,0,.78,.42,.78)
- part(claw,'rod',0xffb22e,0,.05,0,.8,.22,.8)
+ const cart=group(crane),hub=group(claw)
+ part(cart,'cube',dark,0,5,0,1.15,.38,.73)
+ part(cart,'cube',trim,0,4.93,0,1.04,.4,.82)
+ part(hub,'rod',0x54637b,0,0,0,.78,.42,.78)
+ part(hub,'rod',0xffb22e,0,.05,0,.8,.22,.8)
+ bake(cart);bake(hub)
  for(let i=0;i<3;i++){
   const root=group(claw),arm=group(root)
   root.rotation.y=Math.PI*2*i/3+Math.PI/2
@@ -94,7 +104,7 @@ export function mount(canvas,ref){
   ball(arm,0xffb333,.72,-.72,0,.21)
   part(arm,'rod',0x596687,.57,-1.08,0,.14,.8,.14).rotation.z=-.39
   ball(arm,ink,.405,-1.45,0,.195)
-  arms.push(arm)
+  arms.push(bake(arm))
  }
  const target=group(),cursor=ring(target,0xff303f,0,0,0,1.64)
  const beam=part(target,'rod',0xe32a53,0,1,0,.039,2,.039)
@@ -110,12 +120,11 @@ export function mount(canvas,ref){
  }
  canvas.addEventListener('pointerdown',aim);canvas.addEventListener('pointermove',aim)
  let frame,lastX=0,lastZ=0
- function paint(){
+ function paint(now=performance.now()){
   frame=requestAnimationFrame(paint)
   const {g,over,pos,clock}=ref.current
-  const w=canvas.clientWidth,h=canvas.clientHeight
-  if(!w||!h)return
-  if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false)
+  if(!fit(now))return
+  const w=canvas.width,h=canvas.height
   const top=over&&g.phase==='aim'
   const half=Math.max(6.45*h/w,top?4.5:5.22)
   cam.left=-half*w/h;cam.right=-cam.left;cam.top=half;cam.bottom=-half
@@ -163,6 +172,6 @@ export function mount(canvas,ref){
   cancelAnimationFrame(frame)
   canvas.removeEventListener('pointerdown',aim);canvas.removeEventListener('pointermove',aim)
   for(const o of [...Object.values(geo),...mats.values()])o.dispose()
-  renderer.dispose()
+  baked.dispose();renderer.dispose()
  }
 }

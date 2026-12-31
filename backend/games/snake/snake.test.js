@@ -214,12 +214,12 @@ test('royale mode: zone shrinking, survivor winner detection, no respawn, and re
   const p2 = await call('join', 'Bo', { code: p1.code })
   await call('start', null, { code: p1.code, seat: p1.seat })
 
-  // During 10s grace period, zoneRadius remains 1800.
+  // During 10s grace period, zoneRadius giữ nguyên cỡ sân cho 2 rắn.
   wait(5000)
   const sGrace = await call('sync', null, { code: p1.code, seat: p1.seat, snake: { x: 0, y: 0, alive: true } })
-  assert.equal(sGrace.zoneRadius, 1800)
+  assert.equal(sGrace.zoneRadius, 1200)
 
-  // After grace + 60s (halfway through 120s shrink), zoneRadius is halfway between 1800 and 220 (= 1010).
+  // After grace + 60s (halfway through 120s shrink), zoneRadius is halfway between 1200 and 220.
   await call('sync', null, { code: p1.code, seat: p2.seat, snake: { x: 10, y: 10, alive: true } })
   for (let i = 0; i < 11; i++) {
     wait(6000)
@@ -227,7 +227,7 @@ test('royale mode: zone shrinking, survivor winner detection, no respawn, and re
     await call('sync', null, { code: p1.code, seat: p2.seat, snake: { x: 10, y: 10, alive: true } })
   }
   const sMid = await call('sync', null, { code: p1.code, seat: p1.seat, snake: { x: 0, y: 0, alive: true, score: 420 } })
-  assert.ok(sMid.zoneRadius < 1800 && sMid.zoneRadius > 220)
+  assert.ok(sMid.zoneRadius < 1200 && sMid.zoneRadius > 220)
 
   // Respawn is forbidden in royale mode.
   const noRespawn = await call('respawn', null, { code: p1.code, seat: p2.seat })
@@ -434,4 +434,33 @@ test('Sinh tồn tìm trận nhanh phải chờ đủ người rồi mới bắt
   assert.equal(p1.room.status, 'waiting')
   const p2 = await call('quick', 'Bo', { mode: 'royale' })
   assert.equal(p2.code, p1.code)
+})
+
+test('Đấu đội online: chia đội, đổi đội, cộng điểm cả đội kể cả người đã rời', async () => {
+  const { call, wait } = setup()
+  const a = await call('create', 'An', { mode: 'team', public: true })
+  const at = who => ({ code: a.code, seat: who.seat })
+  assert.equal(a.room.status, 'waiting')
+  assert.equal((await call('start', 'An', at(a))).httpStatus, 409)
+  const b = await call('join', 'Bo', { code: a.code }), c = await call('join', 'Cu', { code: a.code })
+  const teams = room => room.players.map(p => p.team).join()
+  assert.equal(teams(c.room), 'blue,red,blue')
+  assert.equal(teams(await call('team', 'Cu', at(c))), 'blue,red,red')
+  await call('team', 'An', at(a))
+  // Cả ba cùng một đội thì lúc bắt đầu máy chủ chuyển bớt một người.
+  const s = await call('start', 'An', at(a))
+  assert.equal(s.httpStatus, 200)
+  assert.equal(teams(s.room), 'red,red,blue')
+  assert.equal((await call('team', 'An', at(a))).httpStatus, 409)
+  wait(1000)
+  const sync = (name, who, score, more = {}) => call('sync', name, { ...at(who), snake: { x: 0, y: 0, angle: 0, length: 20, score, alive: true }, ...more })
+  await sync('An', a, 30); await sync('Bo', b, 50); await sync('Cu', c, 60)
+  let r = await sync('An', a, 30)
+  assert.deepEqual(r.teams, { blue: 60, red: 80 })
+  await call('leave', 'Bo', at(b))
+  r = await sync('An', a, 30)
+  assert.deepEqual(r.teams, { blue: 60, red: 80 })
+  for (let i = 0; i < 40 && r.status === 'playing'; i++) { wait(5000); await sync('Cu', c, 60); r = await sync('An', a, 30) }
+  assert.equal(r.status, 'ended')
+  assert.deepEqual(r.winner, { team: 'red', name: 'Đội Đỏ', score: 80 })
 })

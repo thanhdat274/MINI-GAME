@@ -1,6 +1,6 @@
 .football h1{letter-spacing:0}
 main.football{display:grid;grid-template-columns:minmax(0,1fr);width:min(96%,480px);max-width:none;gap:12px;margin:12px auto 24px;border:2px solid var(--border);box-shadow:0 5px var(--shadow);padding:14px;border-radius:22px;background:var(--surface);color:var(--ink);text-align:center;overflow-wrap:anywhere}
-.football>svg{display:block;width:100%;border-radius:14px}
+.football>:is(svg,.layers){display:block;width:100%;border-radius:14px}
 .football h1,.football h2,.football p{margin:0}
 .football h1{font-size:clamp(21px,5vw,30px)}
 .fcBar,.fcControls,.fcControls>div{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
@@ -23,7 +23,7 @@ main.footballLive{width:min(98%,1000px,max(360px,calc((100dvh - 305px)*1.9)));ga
 }
 @media(orientation:landscape) and (max-height:540px){
  main.footballLive{position:fixed;z-index:90;inset:0;width:100%;margin:0;height:100dvh;grid-template-rows:36px minmax(0,1fr) 48px;border:0;border-radius:0;padding:5px;gap:4px}
- .footballLive>svg{height:100%}
+ .footballLive>:is(svg,.layers){height:100%}
  .footballLive>small{display:none}
  .fcControls{flex-wrap:nowrap}
  .fcControls button{font-size:14px}

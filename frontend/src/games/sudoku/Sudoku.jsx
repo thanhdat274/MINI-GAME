@@ -528,7 +528,7 @@ export default function Sudoku({ player }) {
       <Choices title="Độ khó" value={selectedDiff} onChange={setSelectedDiff} columns={2}
         options={DIFFICULTIES.map(d => [d.id, d.label, cluesOf(selectedKind, d.id) + ' ô có sẵn'])}/>
       <p className="entry-note">🏆 {best ? 'Kỷ lục: ' + formatTime(best) : 'Chưa có kỷ lục ở mức này'}</p>
-      <p className="entry-note"><a href="/thu-thach/sudoku">📅 Đề chung hôm nay, mỗi người một lượt</a></p>
+      <p className="entry-note entry-link"><a href="/thu-thach/sudoku">📅 Đề chung hôm nay, mỗi người một lượt</a></p>
     </StartScreen>
   }
 

@@ -202,10 +202,13 @@ export default function Climb(){
  return <main className="climbGame">
  {error&&<p role="alert">{error}</p>}
  {phase==='lobby'?<>
- <h2>Phòng {s.code} · {names.length}/{s.size}</h2><Invite code={s.code} path={path}/>
- <p>{names.map((v,i)=>(mode===2?i%2?'🔴 ':'🔵 ':'')+v).join(' · ')}</p>
- {host===me?<><Settings values={s} min={Math.max(2,names.length)} set={patch=>send('configure',patch)}/>
- <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu leo</button></>:<p>{maps[map]} · {modes[mode]} · Đợi chủ phòng</p>}
+ <h2>Phòng {s.code}</h2>
+ <Invite code={s.code} path={path} people={names.map((name,i)=>({name,tag:mode===2&&(i%2?'Đội đỏ':'Đội xanh')}))} host={host} me={me} size={s.size} busy={busy}
+  change={host===me?v=>send('configure',v.mode===2?{...v,size:[4,6,8].find(n=>n>=s.size)}:v):undefined}
+  rules={[['Thử thách',mode,opts(modes),'mode'],['Tuyến núi',map,maps.map((v,i)=>[i,v+' · '+(routes[i].length-1)+' bậc']),'map'],
+   ['Quân số',s.size,(mode===2?[4,6,8]:[2,3,4,5,6,7,8]).filter(v=>v>=names.length).map(v=>[v,mode===2?v/2+'v'+v/2:v+' người']),'size']]} note={goals[mode]+' Máy bù chỗ trống.'}/>
+ {host===me?
+ <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu leo</button>:<p>Đợi chủ phòng bắt đầu</p>}
  </>:<div className="climbLayout">
  <div className="climbMain">
  <div className="climbHud"><b>⛰ {p.best}/{top(s)}</b><b>🚩 {s.flags[team]}</b><b>Rơi {s.falls[team]}</b><b>⏱ {s.limit?Math.ceil((s.limit-tick)/30):(tick/30).toFixed(1)}s</b>{!s.code&&phase==='play'&&<button type="button" aria-label="Tạm dừng" onClick={()=>togglePause()}>{paused?'▶':'⏸'}</button>}<SoundButton sound={sound}/></div>
@@ -220,14 +223,14 @@ export default function Climb(){
  </div>
  <div className="climbGoal">{phase==='end'?'Thời gian · '+(tick/30).toFixed(1)+'s':goals[mode]}</div>
  {phase==='end'?(host===me?<button className="primary" onClick={()=>s.code?send('start'):local()}>Chơi lại</button>:<p>Chờ chủ phòng mở trận mới.</p>):<>
- <small>WASD di chuyển · Space nhảy · E giữ neo{!s.code?' · P/Esc tạm dừng':''}{s.pair?' · P2: ↑↓←→, Enter, Shift phải':''}</small>
- <p>Thả phím hướng rồi nhảy để tới vòng vàng. Chờ đồng đội bắt kịp.</p></>}
+ <small className="keys-only">WASD di chuyển · Space nhảy · E giữ neo{!s.code?' · P/Esc tạm dừng':''}{s.pair?' · P2: ↑↓←→, Enter, Shift phải':''}</small>
+ <p className="keys-only">Thả phím hướng rồi nhảy để tới vòng vàng. Chờ đồng đội bắt kịp.</p></>}
  </div>
  <aside className="climbSide">
  <div className="climbTeams">{s.players.map(q=><section key={q.i} style={{borderColor:colors[q.i]}}>{mode===2?q.i%2?'🔴 ':'🔵 ':''}{q.i===me?'★ ':''}{names[q.i]} · Bậc {q.best} · Cứu {q.rescues} {q.anchor?'⚓':''}</section>)}</div>
- <button className="mode-switch" disabled={busy} onClick={async()=>{if(phase!=='play'||await askUser('Rời chuyến leo núi?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'Đổi chế độ'}</button>
+ <button className="mode-switch" disabled={busy} onClick={async()=>{if(phase!=='play'||await askUser('Rời chuyến leo núi?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
  </aside>
  </div>}
- {phase==='lobby'&&<button className="mode-switch" disabled={busy} onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'Đổi chế độ'}</button>}
+ {phase==='lobby'&&<button className="mode-switch" disabled={busy} onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>}
  </main>
 }

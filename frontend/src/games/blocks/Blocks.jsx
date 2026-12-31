@@ -210,13 +210,13 @@ export default function Blocks({player}){
    </FindRoom>}
    {page==='wait'&&<>
      <h2>Phòng chờ</h2><p>Trận bắt đầu ngay khi đối thủ vào.</p>
-     <Invite code={code} path="xep-gach"/>
+     <Invite code={code} path="xep-gach" people={room?.names||[]} me={0} size={2} rules={[['Thể thức','Đấu 1v1'],['Cách thắng','Trụ lại sau cùng']]}/>
      <button disabled={busy} onClick={()=>request('leave')}>Rời phòng</button>
    </>}
    {page==='rank'&&<><h2>Top 10 online</h2>{rows.length?rows.map((r,i)=><b key={i}>{i+1}. {r.name} · {r.wins} trận thắng</b>):!busy&&'Chưa có người thắng.'}</>}
    {playing&&<>
      <div className="blocksBoards">{g.boards.map((b,i)=><Board key={i} {...{g,i,send,update}} title={g.boards.length===1?'Bạn':names[i]+(i===seat&&online?' (bạn)':'')} enabled={g.mode==='duo'||i===seat}/>)}</div>
-     <small>{g.mode==='free'?'Kéo khối hoặc chọn rồi chạm ô góc trên trái':g.mode==='duo'?'P1 · A D W S F Q  /  P2 · ← → ↑ ↓ Space C':'←→ di chuyển · ↑ xoay · Z xoay ngược · Space thả · C giữ · P dừng · R chơi lại'}</small>
+     <small>{g.mode==='free'?'Kéo khối hoặc chọn rồi chạm ô góc trên trái':g.mode==='duo'?<span className="keys-only">P1 · A D W S F Q  /  P2 · ← → ↑ ↓ Space C</span>:<span className="keys-only">←→ di chuyển · ↑ xoay · Z xoay ngược · Space thả · C giữ · P dừng · R chơi lại</span>}</small>
    </>}
    {page==='pause'&&<><h2>Tạm dừng · {modes[g.mode][0]}</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><small>Ván được lưu, lần sau chọn Chơi tiếp.</small><button className="mode-switch" onClick={menu}>⚙ Đổi chế độ</button></>}
    {page==='result'&&<>

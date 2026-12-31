@@ -58,7 +58,7 @@ module.exports=db=>{
      if(i===(r.host??0))r.host=r.ids.findIndex(x=>!away(r,x,now))
     }
     dirty=true
-   }else if(!g&&op==='configure'&&i===0&&valid(d.mode,2)&&valid(d.map,maps.length)&&valid(d.size,21)&&d.size>=2){
+   }else if(!g&&op==='configure'&&i===(r.host??0)&&valid(d.mode,2)&&valid(d.map,maps.length)&&valid(d.size,21)&&d.size>=2){
     r.mode=d.mode;r.map=d.map;r.size=d.size;dirty=true
    }else if(op==='start'&&i===(r.host??0)&&(ended||!g&&r.ids.length>=2)){
     if(ended)regroup(r,now)

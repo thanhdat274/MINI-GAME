@@ -1,6 +1,6 @@
 const {randomInt}=require('node:crypto')
 const {ARENAS,start,tick,move,live,bot}=require('../../../frontend/src/games/penguin/rules.mjs')
-const {keep,ending,attend,away,regroup,outcome,settle}=require('../../site/rooms')
+const {keep,ending,attend,away,regroup,outcome,settle,configure}=require('../../site/rooms')
 module.exports=db=>{
  const record=ending(db)
  db.exec('CREATE TABLE IF NOT EXISTS penguin_rooms(code TEXT PRIMARY KEY,data TEXT,touched INTEGER,rev INTEGER)')
@@ -57,6 +57,8 @@ module.exports=db=>{
      if(i===(r.host??0))r.host=r.ids.findIndex(x=>!away(r,x,now))
     }
     dirty=true
+   }else if(op==='configure'&&!g&&i===(r.host??0)){
+    dirty=configure(r,d,{arena:ARENAS.map(a=>a[0])})||dirty
    }else if(op==='start'&&i===(r.host??0)&&(ended||!g&&r.ids.length>=2)){
     if(ended)regroup(r,now)
     // Mọi người đã đi hết thì ở lại phòng chờ đợi người mới.

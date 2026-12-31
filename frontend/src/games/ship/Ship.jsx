@@ -97,7 +97,7 @@ export default function ShipGame({player}) {
   const [practice]=useState(()=>isOffline()||new URLSearchParams(location.search).has('tap'))
   const [started,setStarted]=useState(false)
   if (practice && !started) return <>
-    <div className="ship"><div className="ship-bar"><BackToLibrary/><HowToPlay small id="ban-tau"/></div></div>
+    <div className="ship ship-entry-bar"><div className="ship-bar"><BackToLibrary/><HowToPlay small id="ban-tau"/></div></div>
     <StartScreen path="ban-tau" start={()=>setStarted(true)}><p>Ván tập với máy khi không có mạng. Ván tự lưu trên máy này và không tính hạng.</p></StartScreen>
   </>
   return practice?<Practice player={player}/>:<ConnectedShip player={player}/>

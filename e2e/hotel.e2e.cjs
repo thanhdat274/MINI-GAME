@@ -67,7 +67,7 @@ async function run(){
   const [a,b,c]=await Promise.all([open(phone),open({...phone,colorScheme:'dark'}),open(desk)])
   await a.goto(url);await click(a,'Đấu đội');await click(a,'Online ·');await go(a);await click(a,'Tạo phòng')
   await a.locator('h2').filter({hasText:'Phòng'}).waitFor();await a.waitForURL(/phong=/)
-  await b.goto(a.url());await b.locator('.hotel-people li').nth(1).waitFor();await a.locator('.hotel-people li').nth(1).waitFor()
+  await b.goto(a.url());await b.locator('.room-seats li:not(.room-free)').nth(1).waitFor();await a.locator('.room-seats li:not(.room-free)').nth(1).waitFor()
   await shot(a,'room-375');await click(a,'Bắt đầu')
   await Promise.all([a,b].map(p=>p.locator('.hotel-lobby button').first().waitFor()))
   await click(b,'Xây');await b.locator('.hotel-room').nth(4).waitFor()
@@ -77,9 +77,9 @@ async function run(){
   await click(b,'Rời phòng');await yes(b);await button(b,'Bắt đầu chơi').waitFor()
   // Tìm trận: hai người chọn cùng chế độ thì vào chung phòng.
   await click(a,'Rời phòng');await yes(a);await button(a,'Bắt đầu chơi').waitFor();await c.goto(url)
-  for(const p of [a,c]){await click(p,'Đoàn khách lớn');await click(p,'Online ·');await go(p);await click(p,'Tìm trận');await p.locator('.hotel-people').waitFor()}
-  await c.locator('.hotel-people li').nth(1).waitFor()
-  await a.locator('.hotel-people li').nth(1).waitFor();await click(a,'Bắt đầu')
+  for(const p of [a,c]){await click(p,'Đoàn khách lớn');await click(p,'Online ·');await go(p);await click(p,'Tìm trận');await p.locator('.room-seats').waitFor()}
+  await c.locator('.room-seats li:not(.room-free)').nth(1).waitFor()
+  await a.locator('.room-seats li:not(.room-free)').nth(1).waitFor();await click(a,'Bắt đầu')
   await Promise.all([a,c].map(p=>p.locator('.hotel-lobby button').first().waitFor()))
   await click(c,'Xây');await a.locator('.hotel-room').nth(5).waitFor()
   console.log('phòng online, tải lại, tìm trận OK')

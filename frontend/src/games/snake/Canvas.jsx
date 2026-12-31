@@ -73,41 +73,44 @@ function isTouchDevice() {
   )
 }
 
-// Lưới lục giác lặp đều nên chỉ dựng nét một lần cho cỡ màn hình rồi dời theo camera.
+// Lưới lục giác lặp đều nên chỉ vẽ một mảnh rồi lát kín màn hình, khỏi kẻ lại từng cạnh mỗi khung hình.
 // Mỗi ô vẽ 3 cạnh, 3 cạnh còn lại là của ô bên cạnh.
 const HEX_DX = HEX_SIZE * 1.5
 const HEX_DY = HEX_SIZE * Math.sqrt(3)
-let hexPath = null
-let hexCols = 0
-let hexRows = 0
+const HEX_SHARP = 2
+let hexTile = null
 
-function drawHexGrid(ctx, camX, camY, viewW, viewH, zoom) {
-  const cols = Math.ceil(viewW / zoom / HEX_DX) + 4
-  const rows = Math.ceil(viewH / zoom / HEX_DY) + 4
-  if (!hexPath || cols > hexCols || rows > hexRows) {
-    hexCols = cols
-    hexRows = rows
-    hexPath = new Path2D()
-    for (let col = 0; col < cols; col++) {
-      for (let row = 0; row < rows; row++) {
-        const cx = col * HEX_DX
-        const cy = row * HEX_DY + (col & 1 ? HEX_DY * 0.5 : 0)
-        hexPath.moveTo(cx + HEX_SIZE, cy)
-        hexPath.lineTo(cx + HEX_SIZE / 2, cy + HEX_DY / 2)
-        hexPath.lineTo(cx - HEX_SIZE / 2, cy + HEX_DY / 2)
-        hexPath.lineTo(cx - HEX_SIZE, cy)
-      }
+function hexPattern(ctx) {
+  if (hexTile) return hexTile
+  const tile = document.createElement('canvas')
+  tile.width = Math.round(HEX_DX * 2 * HEX_SHARP)
+  tile.height = Math.round(HEX_DY * HEX_SHARP)
+  const sx = tile.width / (HEX_DX * 2)
+  const sy = tile.height / HEX_DY
+  const t = tile.getContext('2d')
+  t.scale(sx, sy)
+  t.strokeStyle = 'rgba(92, 114, 195, 0.12)'
+  t.lineWidth = 1.2
+  t.beginPath()
+  for (let col = -1; col < 4; col++) {
+    for (let row = -2; row < 3; row++) {
+      const cx = col * HEX_DX
+      const cy = row * HEX_DY + (col & 1 ? HEX_DY * 0.5 : 0)
+      t.moveTo(cx + HEX_SIZE, cy)
+      t.lineTo(cx + HEX_SIZE / 2, cy + HEX_DY / 2)
+      t.lineTo(cx - HEX_SIZE / 2, cy + HEX_DY / 2)
+      t.lineTo(cx - HEX_SIZE, cy)
     }
   }
-  // Dời theo bước 2 cột để cột chẵn, lẻ không đổi chỗ.
-  const x = (Math.floor((camX - viewW / (2 * zoom)) / (HEX_DX * 2)) * 2 - 1) * HEX_DX
-  const y = (Math.floor((camY - viewH / (2 * zoom)) / HEX_DY) - 1) * HEX_DY
-  ctx.save()
-  ctx.translate(x, y)
-  ctx.strokeStyle = 'rgba(92, 114, 195, 0.12)'
-  ctx.lineWidth = 1.2
-  ctx.stroke(hexPath)
-  ctx.restore()
+  t.stroke()
+  hexTile = ctx.createPattern(tile, 'repeat')
+  hexTile.setTransform(new DOMMatrix([1 / sx, 0, 0, 1 / sy, 0, 0]))
+  return hexTile
+}
+
+function drawHexGrid(ctx, camX, camY, viewW, viewH, zoom) {
+  ctx.fillStyle = hexPattern(ctx)
+  ctx.fillRect(camX - viewW / zoom / 2 - 40, camY - viewH / zoom / 2 - 40, viewW / zoom + 80, viewH / zoom + 80)
 }
 
 // reach: khoảng cách từ tâm đấu trường tới góc xa nhất đang thấy.

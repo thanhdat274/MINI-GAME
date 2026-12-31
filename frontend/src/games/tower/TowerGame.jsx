@@ -172,8 +172,9 @@ export default function TowerGame({player}){
     <b>{maps[map].name} · {endless?'Vô tận':'12 đợt'} · {levels[hard][0]}</b><small>2–4 người cùng xây tháp và dùng chung vàng, kỹ năng, máu thành. Đủ hai người là bắt đầu, người sau vào thêm được.</small>
   </FindRoom>}
   {page==='wait'&&<>
-    <h2>Phòng chờ</h2><p>Chờ đồng đội · {maps[map].name}</p>
-    <Invite code={code} path="thu-thanh"/>
+    <h2>Phòng chờ</h2><p>Có thêm một đồng đội là bắt đầu, người sau vẫn vào được.</p>
+    <Invite code={code} path="thu-thanh" people={room.names} me={room.seat} size={4}
+     rules={[['Bản đồ',maps[room.game.map].name],['Mục tiêu',room.game.endless?'Vô tận':waves+' đợt'],['Độ khó',levels[room.game.hard||0][0]]]} note="Dùng chung vàng, kỹ năng và máu thành."/>
     {leave}
   </>}
   {live&&<>
@@ -201,7 +202,7 @@ export default function TowerGame({player}){
      </div>
     </div>:<>
      <div className="tdTypes">{types.map(([name,cost,,, ,color],i)=><button key={name} style={{background:color}} aria-pressed={kind===i} onClick={()=>pick(i)}>{i+1}. {name}<small>{cost} 🪙</small></button>)}</div>
-     <small>{types[kind][6]} · Phím: 1–5 tháp, Q/W kỹ năng, F tốc độ, Space gọi đợt</small>
+     <small>{types[kind][6]}<span className="keys-only"> · Phím: 1–5 tháp, Q/W kỹ năng, F tốc độ, Space gọi đợt</span></small>
      <button className="primary" disabled={busy||index===null||g.gold<types[kind][1]} onClick={()=>command('build')}>{index===null?'Chọn ô + trên bản đồ':g.gold<types[kind][1]?'Chưa đủ vàng':'Xây tháp '+types[kind][0]+' · '+types[kind][1]+' 🪙'}</button>
     </>}
     {online&&<small>{(v=>v.length?'Cùng chơi với '+v.join(', '):'Đồng đội đã rời trận')(room.names.filter((_,i)=>i!==room.seat&&!room.away.includes(i)))}</small>}

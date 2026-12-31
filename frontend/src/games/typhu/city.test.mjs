@@ -2,7 +2,7 @@ import {rankPoints} from './rank.mjs'
 import {pause} from './pace.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { CARD_LAP, create, current, mapFor, play, drop, fee, options, total, alive, salaryFor, startCashFor, stock, sale } from './city.mjs'
+import { CARD_LAP, create, current, mapFor, play, drop, fee, options, total, alive, salaryFor, startCashFor, stock, sale, takeCost, themes } from './city.mjs'
 import { cards } from './map.mjs'
 import { ranking, buildHint, landPrice } from './city.mjs'
 import { act, timeout, think, worth, cover, nextBidder, robotSale, agrees, pitch } from './bot.mjs'
@@ -842,4 +842,49 @@ test('Luật cổ điển: máy chơi trọn ván 30 vòng',()=>{
       else act(g,current(g),rand)
     }
   }
+})
+
+test('Bốn bản đồ đủ 48 nơi và 8 ga, cỡ bàn nào cũng không trùng tên',()=>{
+  for(const [id,t] of Object.entries(themes)){
+    assert.equal(new Set(t.places).size,48,id)
+    assert.equal(new Set(t.stations).size,8,id)
+    for(let n=2;n<=10;n++){
+      const map=mapFor(create(n,0,{theme:id})), names=map.filter(c=>c.price).map(c=>c.name)
+      assert.equal(new Set(names).size,names.length,id+n)
+      assert.deepEqual(map.map(c=>c.price),mapFor(create(n)).map(c=>c.price),id+n)
+    }
+  }
+  assert.equal(create(2,0,{theme:'toString'}).theme,undefined)
+  assert.equal(create(2,0,{theme:'viet'}).theme,undefined)
+})
+const owned=(rule={},lot={},cash=2000)=>{
+  const g=create(2,0,{takeover:true,...rule}), map=mapFor(g)
+  g.land={3:{id:1,level:1,...lot}};g.dice=[1,2];g.players[0].cash=cash
+  play(g,0,'roll',null,dice(1,2))
+  return {g,map,cost:takeCost(map[3],{level:1,...lot})}
+}
+test('Mua lại đất: trả thuê xong được mua gấp đôi giá trị, tiền về chủ cũ',()=>{
+  const {g,map,cost}=owned()
+  assert.equal(g.phase,'seize')
+  assert.equal(cost,2*(map[3].price+map[3].house))
+  const [me,foe]=g.players.map(p=>p.cash)
+  play(g,0,'take')
+  assert.deepEqual({id:g.land[3].id,level:g.land[3].level},{id:0,level:1})
+  assert.deepEqual(g.players.map(p=>p.cash),[me-cost,foe+cost])
+  assert.notEqual(g.phase,'seize')
+})
+test('Bỏ qua thì đất giữ nguyên; tắt luật, luật cổ điển, khách sạn, thế chấp hay thiếu xu thì không được hỏi',()=>{
+  const {g}=owned()
+  play(g,0,'pass')
+  assert.equal(g.land[3].id,1)
+  assert.notEqual(g.phase,'seize')
+  for(const [rule,lot,cash] of [[{takeover:false}],[{strict:true}],[{},{level:5}],[{},{loan:true}],[{},{},60]])assert.notEqual(owned(rule,lot,cash).g.phase,'seize')
+})
+test('Máy chỉ mua lại khi được trọn nhóm hoặc phá nhóm, và còn đủ tiền dự phòng',()=>{
+  const {g,map}=owned()
+  assert.deepEqual(think(g,0),['pass'])
+  for(const i of lots(map,map[3].group))if(i!==3)g.land[i]={id:0,level:0}
+  assert.deepEqual(think(g,0),['take'])
+  g.players[0].cash=300
+  assert.deepEqual(think(g,0),['pass'])
 })

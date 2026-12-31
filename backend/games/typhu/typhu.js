@@ -1,6 +1,6 @@
 const {randomInt,randomUUID,randomBytes}=require('node:crypto')
 const who=require('../../core/who')
-const {create,current,play,drop,leaders}=require('../../../frontend/src/games/typhu/city.mjs')
+const {create,current,play,drop,leaders,boardSizes,startCashes,themes}=require('../../../frontend/src/games/typhu/city.mjs')
 const {act,timeout,cover,nextBidder,robotSale}=require('../../../frontend/src/games/typhu/bot.mjs')
 const {trade,prune,hustle}=require('../../../frontend/src/games/typhu/trade.mjs')
 const {rankPoints,REPEAT}=require('../../../frontend/src/games/typhu/rank.mjs')
@@ -13,12 +13,24 @@ const ABSENT=70000
 // Thời gian cho mỗi bước. Máy và người vắng mặt đi nhanh để cả bàn không phải chờ.
 // Bàn đông thì mỗi bước ngắn lại: từ 6 người, rồi từ 8 người.
 const PACES=[
-  {from:8,roll:15000,deal:15000,visit:15000,debt:40000,auction:8000,bid:5000,robot:900,robotBid:400},
-  {from:6,roll:20000,deal:20000,visit:20000,debt:45000,auction:10000,bid:8000,robot:1300,robotBid:600},
-  {from:0,roll:30000,deal:30000,visit:30000,debt:60000,auction:12000,bid:8000,robot:1600,robotBid:700}
+  {from:8,roll:15000,deal:15000,visit:15000,seize:15000,debt:40000,auction:8000,bid:5000,robot:900,robotBid:400},
+  {from:6,roll:20000,deal:20000,visit:20000,seize:20000,debt:45000,auction:10000,bid:8000,robot:1300,robotBid:600},
+  {from:0,roll:30000,deal:30000,visit:30000,seize:30000,debt:60000,auction:12000,bid:8000,robot:1600,robotBid:700}
 ]
 const SEALED=10000 // Đấu giá kín: mỗi lô một lượt trả giá.
-const paceOf=r=>PACES.find(p=>r.players.length>=p.from)
+const paceOf=r=>{
+  const pace=PACES.find(p=>r.players.length>=p.from),turn=r.turn*1000
+  return turn?{...pace,roll:turn,deal:turn,visit:turn,seize:turn}:pace
+}
+const TURNS=[0,15,30,45,60]
+// Luật chủ phòng đổi được ở phòng chờ. Giá trị lạ thì bỏ qua.
+function configure(r,b){
+  const pick=(key,list)=>{if(list.includes(b[key]))r[key]=b[key]}
+  pick('limit',[0,16,30]);pick('board',[0,...boardSizes]);pick('cash',[0,...startCashes]);pick('turn',TURNS);pick('theme',Object.keys(themes))
+  for(const key of ['speed','strict','trade','takeover','public'])pick(key,[true,false])
+  if([0,1,2].includes(b.bidding)){r.auction=b.bidding>0;r.sealed=b.bidding===2}
+  if(Number.isInteger(b.capacity)&&b.capacity>=Math.max(2,r.players.length)&&b.capacity<=10)r.capacity=b.capacity
+}
 const present=(p,now,r)=>!p.left&&!p.away&&p.seen>now-(r.game?GRACE:LOBBY)
 const online=(p,now)=>!p.bot&&!p.left&&!p.away&&p.seen>now-OFFLINE
 const absent=(p,now)=>!online(p,now)&&(p.left||p.away||p.closed||p.seen<=now-ABSENT)
@@ -80,7 +92,7 @@ module.exports=function typhu(db,clock=Date.now){
     const seen=r.players.map(p=>online(p,now)),seconds=Math.max(0,Math.ceil((r.until-now)/1000))
     if(known===r.version)return {unchanged:true,version:r.version,seconds,online:seen,trades:trades.map(t=>t.id)}
     return {trades,code:r.code,invite:r.invite,online:seen,token:r.tokens[seat],seat,names:r.players.map(p=>p.name),bots:r.players.map(p=>!!p.bot),host:r.host,
-      limit:r.limit,capacity:r.capacity,sealed:!!r.sealed,speed:!!r.speed,strict:!!r.strict,rp:r.rp||{},version:r.version,phase:game?.phase||'lobby',
+      limit:r.limit,capacity:r.capacity,sealed:!!r.sealed,speed:!!r.speed,strict:!!r.strict,board:r.board||0,cash:r.cash||0,turn:r.turn||0,auction:r.auction!==false,trade:r.trade!==false,theme:r.theme||'viet',takeover:!!r.takeover,public:!!r.public,rp:r.rp||{},version:r.version,phase:game?.phase||'lobby',
       seconds,
       // Giá kín của người khác không được gửi xuống trình duyệt.
       game:game&&{...game,decks:undefined,...(sale?.bids&&{sale:{...sale,bids:sale.bids.filter(a=>a[0]===seat)}})}}
@@ -148,7 +160,8 @@ module.exports=function typhu(db,clock=Date.now){
       do{code=String(randomInt(100000,1000000))}while(get.get(code,0))
       r={code,invite:randomBytes(12).toString('base64url'),players:[],tokens:[],host:0,game:null,until:0,next:0,version:0,public:b.public===true,
         capacity:[2,3,4,5,6,7,8,9,10].includes(b.capacity)?b.capacity:4,limit:[16,30].includes(b.limit)?b.limit:0,
-        sealed:b.sealed===true,speed:b.speed===true,strict:b.strict===true}
+        sealed:b.sealed===true,speed:b.speed===true,strict:b.strict===true,takeover:b.takeover===true,
+        theme:typeof b.theme==='string'&&Object.hasOwn(themes,b.theme)?b.theme:'viet'}
     }else{
       const row=typeof code==='string'&&get.get(code,now-LOBBY)
       if(!row)return fail('Phòng không tồn tại hoặc đã hết hạn.',404)
@@ -218,6 +231,9 @@ module.exports=function typhu(db,clock=Date.now){
     }else if(action==='start'){
       if(g||seat!==r.host||r.players.length<2||b.version!==r.version)return fail('Chờ đủ người hoặc cập nhật lại phòng.')
       r.game=create(r.players.length,r.limit,r);r.match=randomUUID();r.scored=[];r.rp={};r.asked={};timer(r,now)
+    }else if(action==='config'){
+      if(g||seat!==r.host)return fail('Chỉ chủ phòng đổi luật được khi chưa bắt đầu.')
+      configure(r,b)
     }else if(action==='bot'){
       if(g||seat!==r.host)return fail('Chỉ chủ phòng thêm bớt máy khi chưa bắt đầu.')
       if(b.op==='add'){

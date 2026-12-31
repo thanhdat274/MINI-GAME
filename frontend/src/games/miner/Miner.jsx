@@ -19,7 +19,7 @@ const Rocks=React.memo(function Rocks({items}){
 })
 function Mine({g,cast}){
  const {x,y}=tip(g),[dirt,vein,deep]=soil[region(g)]
- return <svg viewBox="0 0 480 480" role="button" tabIndex={0} aria-label="Thả móc" onPointerDown={e=>{if(e.button===0)cast()}} onClick={e=>{if(e.detail===0)cast()}}>
+ return <div className="layers"><svg viewBox="0 0 480 480" aria-hidden="true">
    <path fill={dirt} d="M0 0H480V480H0Z"/>
    <path fill={vein} d="M0 106 150 191 90 228 234 294 0 246ZM480 128 385 208 428 229 271 300 480 278ZM0 395 106 371 219 440 480 327V480H0Z"/>
    <path fill={deep} d="M0 460 95 437 150 466 265 447 349 462 422 432 480 459V480H0Z"/>
@@ -33,13 +33,15 @@ function Mine({g,cast}){
    <rect x="212" y="20" width="56" height="30" rx="10" fill="#33203e"/>
    <path d="M228 31v7m24-7v7" stroke="#87ffec" strokeWidth="6" strokeLinecap="round"/>
    <Rocks items={g.items}/>
+  </svg>
+  <svg viewBox="0 0 480 480" role="button" tabIndex={0} aria-label="Thả móc" onPointerDown={e=>{if(e.button===0)cast()}} onClick={e=>{if(e.detail===0)cast()}}>
    {g.items.filter(o=>o.vx).map(o=><g key={o.id} transform={o.vx<0?'translate('+2*o.x+' 0) scale(-1 1)':undefined}><Ore kind={o.kind} x={o.x} y={o.y}/></g>)}
    <path d={'M240 62L'+x+' '+y} stroke="#2a1826" strokeWidth="7"/>
    <path d={'M240 62L'+x+' '+y} stroke="#ffd487" strokeWidth="3"/>
    {g.held&&<Ore kind={g.held.kind} x={x} y={y}/>}
    <g transform={'translate('+x+' '+y+') rotate('+(-g.angle*180/Math.PI)+')'}><Hook/></g>
    {g.notice?.life>0&&<text x={Math.max(60,Math.min(420,g.notice.x))} y={g.notice.y-48*(1-g.notice.life)} textAnchor="middle" fontSize="29" fontWeight="900" stroke="#311b35" strokeWidth="5" paintOrder="stroke" fill="#fff397">{g.notice.text}</text>}
- </svg>
+ </svg></div>
 }
 export default function Miner({player}){
  const key='miner:best:'+player.type+':'+player.name
@@ -136,7 +138,7 @@ export default function Miner({player}){
        <button disabled={page!=='play'||!g.held||!g.bomb} onClick={blast}>🧨 Phá ×{g.bomb}</button>
      </div>
      {g.earned>=g.target&&<button className="mineGo" disabled={page!=='play'} onClick={()=>{if(skip(g))audio.current.play('win')}}>✓ Đủ mục tiêu · Qua màn</button>}
-     <small>{regions[region(g)]} · Space/↓ thả móc · ↑ phá vật · P tạm dừng{g.earned>=g.target?' · Enter qua màn':''}</small>
+     <small>{regions[region(g)]}<span className="keys-only"> · Space/↓ thả móc · ↑ phá vật · P tạm dừng{g.earned>=g.target?' · Enter qua màn':''}</span></small>
    </>}
    {page==='shop'&&<>
      <h2>Qua màn {g.level} · +{g.earned}</h2>

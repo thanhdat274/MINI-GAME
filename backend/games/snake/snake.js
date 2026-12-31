@@ -2,19 +2,41 @@ const { randomInt, randomUUID } = require('node:crypto')
 const who = require('../../core/who')
 const { BOT_NAMES } = require('../../../frontend/src/games/snake/bots.mjs')
 
-const MODES = ['endless', 'royale', 'timed']
-// Đấu đội và Giữ vương miện chỉ chơi với máy, không có phòng online.
-const SOLO_MODES = ['team', 'crown']
+const MODES = ['endless', 'royale', 'timed', 'team']
+// Giữ vương miện chỉ chơi với máy, không có phòng online.
+const SOLO_MODES = ['crown']
 const DIFFICULTIES = ['easy', 'medium', 'hard', 'online']
-const RANKING_MODES = ['all', 'solo', 'online', ...MODES]
+const RANKING_MODES = ['all', 'solo', 'online', 'endless', 'royale', 'timed']
 const POWERUP_TYPES = ['magnet', 'shield', 'double', 'turbo']
 
 const ARENA_RADIUS = 1800
+// Phòng ít rắn thì sân nhỏ lại để còn gặp nhau. Rắn máy (5 con) cũng tính.
+const arenaFor = room => {
+  const n = room.players.length + (room.bots ? 5 : 0)
+  return n < 3 ? 1200 : n < 5 ? 1450 : n < 7 ? 1650 : ARENA_RADIUS
+}
+const arenaOf = room => room.arena || ARENA_RADIUS
 const MIN_ZONE_RADIUS = 220
 const ROYALE_GRACE_MS = 10000
 const ROYALE_SHRINK_MS = 120000
 const TIMED_DURATION_MS = 180000
 const MAX_PLAYERS = 8
+const TEAM_NAMES = { blue: 'Đội Xanh', red: 'Đội Đỏ' }
+const hasClock = room => room.mode === 'timed' || room.mode === 'team'
+const other = team => team === 'blue' ? 'red' : 'blue'
+const side = (room, team) => room.players.filter(p => p.team === team)
+// Người mới vào đội đang ít người hơn.
+const nextTeam = room => side(room, 'blue').length <= side(room, 'red').length ? 'blue' : 'red'
+// Điểm đội gồm cả điểm của người đã rời giữa trận.
+function teamScores(room) {
+  const sum = team => (room.gone?.[team] || 0) + side(room, team).reduce((n, p) => n + p.score, 0)
+  return { blue: sum('blue'), red: sum('red') }
+}
+function keepScore(room, p) {
+  if (room.mode !== 'team' || room.status !== 'playing' || !p.team) return
+  room.gone ??= { blue: 0, red: 0 }
+  room.gone[p.team] += p.score
+}
 const MAX_ROOMS = 1000
 const ROOM_TTL_MS = 3600000
 const STALE_MS = 12000
@@ -79,14 +101,14 @@ function cleanSegments(segments) {
 }
 
 function computeZoneRadius(room, now) {
-  if (room.mode !== 'royale' || room.status !== 'playing' || !room.startedAt) return ARENA_RADIUS
+  if (room.mode !== 'royale' || room.status !== 'playing' || !room.startedAt) return arenaOf(room)
   const elapsed = Math.max(0, now - room.startedAt - ROYALE_GRACE_MS)
   const progress = Math.min(1, elapsed / ROYALE_SHRINK_MS)
-  return Math.round(ARENA_RADIUS - (ARENA_RADIUS - MIN_ZONE_RADIUS) * progress)
+  return Math.round(arenaOf(room) - (arenaOf(room) - MIN_ZONE_RADIUS) * progress)
 }
 
 function computeTimeLeft(room, now) {
-  if (room.mode !== 'timed') return null
+  if (!hasClock(room)) return null
   if (room.status === 'waiting') return TIMED_DURATION_MS
   if (room.status === 'ended' || !room.startedAt) return 0
   return Math.max(0, TIMED_DURATION_MS - (now - room.startedAt))
@@ -110,13 +132,14 @@ function refillArena(room, zoneRadius) {
 
 function spawnPlayer(room, { id, name }, skin, now) {
   const seat = 's' + randomUUID().slice(0, 8)
-  const [x, y] = randomPointInCircle(room, ARENA_RADIUS * 0.65)
+  const [x, y] = randomPointInCircle(room, arenaOf(room) * 0.65)
   const angle = Math.round(nextRand(room) * Math.PI * 2 * 100) / 100
   const player = {
     seat,
     id,
     name,
     skin: cleanSkin(skin),
+    ...(room.mode === 'team' && { team: nextTeam(room) }),
     alive: true,
     x,
     y,
@@ -130,13 +153,15 @@ function spawnPlayer(room, { id, name }, skin, now) {
     lastSeen: now
   }
   room.players.push(player)
+  // Vào giữa ván thì sân chỉ nới ra, không co lại đè lên rắn đang chơi.
+  room.arena = room.status === 'playing' && room.mode !== 'royale' ? Math.max(arenaOf(room), arenaFor(room)) : arenaFor(room)
   if (!room.hostSeat) room.hostSeat = seat
   if (room.players.length >= 2) room.hadMultiple = true
   return player
 }
 
 function resetPlayerForMatch(room, p, now) {
-  const [x, y] = randomPointInCircle(room, ARENA_RADIUS * 0.65)
+  const [x, y] = randomPointInCircle(room, arenaOf(room) * 0.65)
   p.alive = true
   p.x = x
   p.y = y
@@ -158,13 +183,23 @@ function startMatch(room, now) {
   room.food = []
   room.powerups = []
   room.hadMultiple = room.players.length >= 2
+  if (room.mode === 'team') {
+    delete room.gone
+    // Dồn hết về một đội thì chuyển bớt một người sang.
+    for (const team of ['blue', 'red']) if (!side(room, team).length) room.players.at(-1).team = team
+  }
+  room.arena = arenaFor(room)
   for (const p of room.players) resetPlayerForMatch(room, p, now)
-  refillArena(room, ARENA_RADIUS)
+  refillArena(room, arenaOf(room))
 }
 
 function pruneStale(room, now) {
   const before = room.players.length
-  room.players = room.players.filter(p => now - p.lastSeen <= STALE_MS)
+  room.players = room.players.filter(p => {
+    if (now - p.lastSeen <= STALE_MS) return true
+    keepScore(room, p)
+    return false
+  })
   if (room.players.length !== before) {
     if (!room.players.some(p => p.seat === room.hostSeat)) {
       room.hostSeat = room.players[0]?.seat || null
@@ -183,7 +218,13 @@ function champion(players) {
 
 function evaluateMatchEnd(room, now) {
   if (room.status !== 'playing') return
-  if (room.mode === 'timed') {
+  if (room.mode === 'team') {
+    if (computeTimeLeft(room, now) > 0) return
+    room.status = 'ended'
+    const { blue, red } = teamScores(room)
+    const team = blue === red ? null : blue > red ? 'blue' : 'red'
+    room.winner = { team, name: team ? TEAM_NAMES[team] : 'Hòa', score: Math.max(blue, red) }
+  } else if (room.mode === 'timed') {
     if (computeTimeLeft(room, now) <= 0) {
       room.status = 'ended'
       const top = champion(room.players)
@@ -214,13 +255,15 @@ function snapshot(room, now) {
     hostSeat: room.hostSeat,
     startedAt: room.startedAt,
     now,
-    arenaRadius: ARENA_RADIUS,
+    arenaRadius: room.status === 'waiting' ? arenaFor(room) : arenaOf(room),
     zoneRadius,
     timeLeft,
+    ...(room.mode === 'team' && { teams: teamScores(room) }),
     players: room.players.map(p => ({
       seat: p.seat,
       name: p.name,
       skin: p.skin,
+      ...(p.team && { team: p.team }),
       isHost: p.seat === room.hostSeat,
       alive: p.alive,
       x: p.x,
@@ -354,8 +397,8 @@ module.exports = function snake(db, clock = Date.now) {
       killFeed: []
     }
     const player = spawnPlayer(room, me, opts.skin, now)
-    if (autoPlay) startMatch(room, now)
-    else refillArena(room, ARENA_RADIUS)
+    if (autoPlay && mode !== 'team') startMatch(room, now)
+    else refillArena(room, arenaOf(room))
     persistRoom(room, now)
     return [{ code, seat: player.seat, room: snapshot(room, now) }]
   }
@@ -369,8 +412,8 @@ module.exports = function snake(db, clock = Date.now) {
     if (room.players.length >= MAX_PLAYERS) return [{ error: 'Phòng đã đủ 8 người chơi.' }, 409]
     if (room.status === 'ended') return [{ error: 'Trận đấu đã kết thúc.' }, 409]
     if (room.status === 'playing' && room.mode === 'royale') return [{ error: 'Trận Sinh tồn đã bắt đầu.' }, 409]
-    if (room.status === 'playing' && room.mode === 'timed' && computeTimeLeft(room, now) <= 15000) {
-      return [{ error: 'Trận Đua điểm sắp kết thúc.' }, 409]
+    if (room.status === 'playing' && hasClock(room) && computeTimeLeft(room, now) <= 15000) {
+      return [{ error: 'Trận đấu sắp kết thúc.' }, 409]
     }
     const player = spawnPlayer(room, me, skin, now)
     persistRoom(room, now)
@@ -467,12 +510,12 @@ module.exports = function snake(db, clock = Date.now) {
           if (room.players.length >= MAX_PLAYERS) continue
           if (room.status === 'ended') continue
           if (room.status === 'playing' && room.mode === 'royale') continue
-          if (room.status === 'playing' && room.mode === 'timed' && computeTimeLeft(room, now) <= 15000) continue
+          if (room.status === 'playing' && hasClock(room) && computeTimeLeft(room, now) <= 15000) continue
           if (room.players.some(p => p.id === me.id)) continue
           return joinExistingRoom(room, me, body.skin, now)
         }
-        // Sinh tồn không cho vào giữa trận, nên phải chờ ở phòng thì hai người tìm trận mới gặp nhau.
-        return createNewRoom(me, { ...body, mode, public: true }, now, mode !== 'royale')
+        // Sinh tồn không cho vào giữa trận, Đấu đội cần đủ hai đội, nên phải chờ ở phòng.
+        return createNewRoom(me, { ...body, mode, public: true }, now, mode !== 'royale' && mode !== 'team')
       })
       return send(...result)
     }
@@ -499,9 +542,28 @@ module.exports = function snake(db, clock = Date.now) {
         // Sinh tồn một người với rắn máy: máy chủ không biết ván đã xong nên phải cho mở ván mới.
         const alone = room.mode === 'royale' && !room.players.some(p => p !== me && p.alive)
         if (room.status === 'playing' && !alone) return [{ code: room.code, seat: me.seat, room: snapshot(room, now) }]
+        if (room.mode === 'team' && room.players.length < 2) return [{ error: 'Đấu đội cần ít nhất hai người.' }, 409]
         startMatch(room, now)
         persistRoom(room, now)
         return [{ code: room.code, seat: me.seat, room: snapshot(room, now) }]
+      })
+      return send(...result)
+    }
+
+    // Đổi đội ở phòng chờ hoặc sau khi xong trận.
+    if (action === 'team') {
+      const result = runTx(() => {
+        const room = loadRoom(body.code, now)
+        if (!room) return [{ error: 'Phòng đã đóng hoặc hết hạn.' }, 404]
+        pruneStale(room, now)
+        const me = room.players.find(p => p.seat === body.seat)
+        if (!me) return [{ error: 'Bạn không thuộc phòng này.' }, 403]
+        if (room.mode !== 'team' || room.status === 'playing') return [{ error: 'Chỉ đổi đội trước khi bắt đầu trận.' }, 409]
+        if (side(room, other(me.team)).length >= MAX_PLAYERS / 2) return [{ error: 'Đội bên kia đã đủ 4 người.' }, 409]
+        me.team = other(me.team)
+        me.lastSeen = now
+        persistRoom(room, now)
+        return [snapshot(room, now)]
       })
       return send(...result)
     }
@@ -522,7 +584,7 @@ module.exports = function snake(db, clock = Date.now) {
         me.y = y
         me.angle = Math.round(nextRand(room) * Math.PI * 2 * 100) / 100
         me.length = 10
-        me.score = room.mode === 'timed' ? Math.floor(me.score * 0.5) : 0
+        if (room.mode !== 'team') me.score = room.mode === 'timed' ? Math.floor(me.score * 0.5) : 0
         me.boosting = false
         me.shield = true
         me.segments = [[x, y]]
@@ -540,6 +602,7 @@ module.exports = function snake(db, clock = Date.now) {
         if (!room) return [{ ok: true, deleted: true }]
         const idx = room.players.findIndex(p => p.seat === body.seat)
         if (idx < 0) return [{ error: 'Bạn không thuộc phòng này.' }, 403]
+        keepScore(room, room.players[idx])
         room.players.splice(idx, 1)
         if (!room.players.length) {
           deleteRoom.run(room.code)
@@ -605,7 +668,8 @@ module.exports = function snake(db, clock = Date.now) {
           const killer = diedBy && !bot
             ? room.players.find(p => p.seat !== me.seat && (p.seat === diedBy || p.name === diedBy))
             : null
-          if (killer) {
+          // Đấu đội: không tính công hạ đồng đội.
+          if (killer && !(room.mode === 'team' && killer.team === me.team)) {
             killer.kills = (killer.kills || 0) + 1
             room.killFeed.push({
               id: room.nextEventId++,

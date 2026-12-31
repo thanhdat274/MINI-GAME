@@ -14,7 +14,10 @@ export function portPrice(g,i){
 export const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export const valid=(v,n)=>Number.isInteger(v)&&v>=0&&v<n
 export const side=(g,i)=>g.mode===5?0:g.mode===3?i%2:g.mode===0&&i?1:i
-export const radius=g=>g.mode===2?Math.max(5,126-g.tick*.06):999
+// Ít tàu thì vùng biển Sinh tồn hẹp hơn và ít rương hơn, để không phải đi tìm nhau quá lâu.
+export const ring=n=>n<5?92:n<8?108:126
+export const chestsFor=n=>n<5?14:n<8?17:n<15?20:26
+export const radius=g=>g.mode===2?Math.max(5,(g.ring||126)-g.tick*.06*(g.ring||126)/126):999
 export const weather=g=>Math.floor(g.tick/420)%3
 export const storm=g=>({x:90+48*Math.sin(g.tick/220),y:90+42*Math.cos(g.tick/190)})
 const center={x:90,y:90}
@@ -40,7 +43,7 @@ function chest(g){
  return p
 }
 export function start(n,mode,map,bots,now,match=1,fleet=[],level=0){
- const g={mode,map,bots,match,phase:'play',tick:0,at:now+1800,begin:now+1800,players:[],shots:[],loot:[],stock:0,level,score:[0,0],limit:[0,1800,2400,3600,3000,3000,0][mode]}
+ const g={mode,map,bots,match,phase:'play',tick:0,at:now+1800,begin:now+1800,players:[],shots:[],loot:[],stock:0,level,ring:ring(n),score:[0,0],limit:[0,1800,2400,3600,3000,3000,0][mode]}
  if(mode===5)g.boss={x:90,y:90,hp:220*n,max:220*n,a:0}
  for(let i=0;i<n;i++){
   const type=valid(fleet[i],3)?fleet[i]:i%3
@@ -49,7 +52,7 @@ export function start(n,mode,map,bots,now,match=1,fleet=[],level=0){
  }
  g.players.forEach(p=>spawn(g,p))
  if([0,6].includes(mode))g.loot.push({x:52,y:28})
- while(g.loot.length<19)g.loot.push(chest(g))
+ while(g.loot.length<chestsFor(n))g.loot.push(chest(g))
  return g
 }
 export function input(g,i,k){

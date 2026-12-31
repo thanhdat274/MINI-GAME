@@ -39,6 +39,7 @@ function swap(r,t) {
 export function trade(r,seat,b,now) {
   const g = r.game
   if (!g || g.phase==='end' || g.players[seat].out) return 'Bạn không thể giao dịch lúc này.'
+  if (g.noTrade) return 'Phòng này không cho giao dịch.'
   prune(r,now)
   const t = r.trades.find(a=>a.id===b.id)
   if (b.id!==undefined && (!t || ![t.from,t.to].includes(seat))) return 'Đề nghị đã hết hạn hoặc bị hủy.'
@@ -66,7 +67,7 @@ export function trade(r,seat,b,now) {
 // Đầu lượt, máy thỉnh thoảng hỏi mua lô cuối của nhóm. Mỗi lô chỉ hỏi lại sau vài vòng.
 export function hustle(r,id,now,rand=Math.random) {
   const g = r.game
-  if (g.phase!=='roll' || rand()>.35) return
+  if (g.noTrade || g.phase!=='roll' || rand()>.35) return
   const asked = r.asked ||= {}, n = g.players.length
   const next = pitch(g,id,i=>r.players[g.land[i].id].left || asked[i]!==undefined && g.turn-asked[i]<4*n)
   if (!next) return

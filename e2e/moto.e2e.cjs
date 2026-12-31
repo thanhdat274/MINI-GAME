@@ -62,7 +62,7 @@ async function run(){
   await a.waitForURL(/phong=\d{6}/)
   const code=a.url().match(/phong=(\d{6})/)[1]
   await b.goto(root+'?phong='+code)
-  await b.locator('.moto-people li').nth(1).waitFor();await a.locator('.moto-people li').nth(1).waitFor()
+  await b.locator('.room-seats li:not(.room-free)').nth(1).waitFor();await a.locator('.room-seats li:not(.room-free)').nth(1).waitFor()
   await shot(a,'lobby-phone');assert.ok(await wide(a)<=0,'Phòng chờ cuộn ngang')
   let syncs=0,bad=[];b.on('response',r=>{if(r.url().includes('/api/moto/')){syncs++;if(!r.ok())bad.push(r.status())}})
   await click(a,/Xuất phát/)

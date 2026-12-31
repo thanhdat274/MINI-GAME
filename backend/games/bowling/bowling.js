@@ -62,7 +62,7 @@ module.exports = function bowling(db, clock = Date.now) {
   // Không ai ngồi hai ghế thì mới tính xếp hạng.
   const ranked = room => new Set(room.players.map(p => p.id)).size === room.players.length
   const view = (room, seat) => ({
-    code: room.code, token: room.tokens[seat], seat, capacity: room.capacity, host: hostSeat(room) === seat,
+    code: room.code, token: room.tokens[seat], seat, capacity: room.capacity, host: hostSeat(room) === seat, boss: hostSeat(room),
     names: room.players.map(p => p && p.name), phase: !room.started ? 'lobby' : room.game.done ? 'end' : 'play',
     game: room.game, log: room.log, round: room.round, again: room.again, present: present(room), counted: room.counted, version: room.version
   })

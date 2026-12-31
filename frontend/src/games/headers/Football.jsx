@@ -186,25 +186,27 @@ export default function Football(){
    <small>Trận {seconds} giây, bắt đầu khi có người thứ hai. Rời trận hoặc mất kết nối quá 15 giây sẽ tính thua.</small>
   </FindRoom>}
   {page==='wait'&&<>
-   <h2>Phòng chờ · {seconds} giây · {pitches[room.pitch][0]}{room.shootout?' · Hòa thì luân lưu':''}</h2><p>Trận bắt đầu ngay khi đối thủ vào.</p>
-   <Invite code={code} path="bong-da-dau-to"/>
+   <h2>Phòng chờ</h2><p>Trận bắt đầu ngay khi đối thủ vào.</p>
+   <Invite code={code} path="bong-da-dau-to" people={room.names} me={seat} size={2}
+    rules={[['Sân',pitches[room.pitch][0]],['Thời gian',room.seconds+' giây'],['Khi hòa',room.shootout?'Sút luân lưu':'Tính hòa']]}/>
    {leave}
   </>}
   {live&&<>
-   {g.pens?<Penalty g={g} seat={seat} duo={duo} names={names}/>:<svg viewBox="0 0 800 420" aria-label="Sân bóng">
-    <Stadium pitch={g.pitch}/>
+   {g.pens?<Penalty g={g} seat={seat} duo={duo} names={names}/>:<div className="layers">
+   <svg viewBox="0 0 800 420" aria-hidden="true"><Stadium pitch={g.pitch}/></svg>
+   <svg viewBox="0 0 800 420" aria-label="Sân bóng">
     {g.players.map((p,i)=><g key={i}><ellipse cx={p.x} cy="370" rx="39" ry="7" fill="#13264855"/><Player p={p} red={i===1}/>{heroes[g.heroes[i]][5]&&<text x={p.x} y={p.y-128} textAnchor="middle" fontSize="24">{heroes[g.heroes[i]][5]}</text>}</g>)}
     <ellipse cx={g.ball.x} cy="370" rx="16" ry="4" fill="#19284366"/>
     <Ball b={g.ball}/>
     {g.freeze>0&&<text x="400" y="180" textAnchor="middle" fill="#ffe663" fontWeight="900" fontSize="46" stroke="#202044" strokeWidth="7" paintOrder="stroke">{g.last!==null?'VÀO!':g.extra?'BÀN THẮNG VÀNG':Math.ceil(g.freeze)}</text>}
-   </svg>}
+   </svg></div>}
    <div className="fcControls">{(duo?[0,1]:[seat]).map(i=><div key={i} className={i?'red':'blue'}>
     {(g.pens?[['Trái',0],['Giữa',2],['Phải',1]]:[['←',0],['→',1],['Nhảy',2],['Sút',3]]).map(([label,k])=><button key={k} aria-label={label+' '+(i?'đỏ':'xanh')}
       onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);press(i,k,true)}}
       onPointerUp={()=>press(i,k,false)} onLostPointerCapture={()=>press(i,k,false)}
       onClick={e=>{if(!e.detail)taps.current[i].add(k)}}>{label}</button>)}
    </div>)}</div>
-   <small>{g.pens?(g.pens.show?'Lượt tiếp theo sắp bắt đầu':duo?[0,1].map(i=>(i?'Đỏ':'Xanh')+(g.pens.picks[i]===null?' đang chọn':' đã chọn')).join(' · '):g.pens.picks[seat]===null?'Chọn trái, giữa hoặc phải. Thủ môn đoán trùng hướng là cản được.':'Bạn chọn '+sides[g.pens.picks[seat]]+', chờ đối thủ…'):duo?'Xanh · A D W F　|　Đỏ · ← → ↑ Space':'← → di chuyển · ↑ nhảy · Space sút'}</small>
+   <small>{g.pens?(g.pens.show?'Lượt tiếp theo sắp bắt đầu':duo?[0,1].map(i=>(i?'Đỏ':'Xanh')+(g.pens.picks[i]===null?' đang chọn':' đã chọn')).join(' · '):g.pens.picks[seat]===null?'Chọn trái, giữa hoặc phải. Thủ môn đoán trùng hướng là cản được.':'Bạn chọn '+sides[g.pens.picks[seat]]+', chờ đối thủ…'):duo?<span className="keys-only">Xanh · A D W F　|　Đỏ · ← → ↑ Space</span>:<span className="keys-only">← → di chuyển · ↑ nhảy · Space sút</span>}</small>
   </>}
   {page==='pause'&&<><h2>Tạm dừng · {g.score.join(' – ')}</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><button className="mode-switch" onClick={async()=>{if(await askUser('Bỏ trận đang đá?'))menu()}}>⚙ Đổi chế độ</button></>}
   {page==='end'&&<>

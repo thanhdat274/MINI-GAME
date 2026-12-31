@@ -259,15 +259,12 @@ export default function Hotel({player}){
  }
  const {game:g,phase,me,names,host,mode}=s,leaveButton=<button className="mode-switch" onClick={leave}>{s.code?'Rời phòng':g?.mode===6?'⚙ Lưu và ra ngoài':'⚙ Đổi chế độ'}</button>
  if(phase==='lobby')return <main className="hotel-game">
-  <h2>Phòng {s.code} · {names.length}/4</h2><Invite code={s.code} path={path}/>
+  <h2>Phòng {s.code}</h2>
   {error&&<p role="alert">{error}</p>}
-  <ul className="hotel-people">{names.map((name,i)=><li key={i}>{mode===3?(i%2?'🔴 ':'🔵 '):''}{i===host?'👑 ':''}{name}{i===me?' (bạn)':''}</li>)}</ul>
-  {host===me?<>
-   <Choices title="Chế độ" columns={2} options={online.map(i=>[i,modes[i][0],modes[i][1]])} value={mode} onChange={mode=>request('configure',{mode})}/>
-   <Rules value={s} set={p=>request('configure',p)}/>
-  </>:<p><b>{modes[mode][0]}</b> · {levels[s.level]}. Chờ chủ phòng bắt đầu.</p>}
-  <p>{modes[mode][2]}.{mode===3||mode===4?' Máy lấp chỗ còn trống.':''}</p>
-  {host===me&&<button className="primary" disabled={busy||names.length<2} onClick={()=>request('start')}>{names.length<2?'Chờ thêm người chơi':'▶ Bắt đầu'}</button>}
+  <Invite code={s.code} path={path} people={names.map((name,i)=>({name,tag:mode===3&&(i%2?'Đội đỏ':'Đội xanh')}))} host={host} me={me} size={4} busy={busy} change={host===me?v=>request('configure',v):undefined}
+   rules={[['Chế độ',mode,online.map(i=>[i,modes[i][0]]),'mode'],mode===5&&['Đoàn khách',s.group,groups.map((v,i)=>[i,v[0]]),'group'],['Độ khó',s.level,levels.map((v,i)=>[i,v]),'level']]}
+   note={modes[mode][2]+'.'+(mode===3||mode===4?' Máy lấp chỗ còn trống.':'')}/>
+  {host===me?<button className="primary" disabled={busy||names.length<2} onClick={()=>request('start')}>{names.length<2?'Chờ thêm người chơi':'▶ Bắt đầu'}</button>:<p>Chờ chủ phòng bắt đầu.</p>}
   {leaveButton}
  </main>
 
@@ -349,7 +346,7 @@ export default function Hotel({player}){
  </div>}
  {error&&<p role="alert">{error}</p>}
  {!solo&&<p className="hotel-tip">{names.map((x,i)=>(mode===3?(i%2?'🔴 ':'🔵 '):'')+x+(i===me?' (bạn)':'')).join(' · ')}</p>}
- <small className="hotel-keys-hint">Phím 1–6 chọn khách · U nâng phòng{solo?' · P tạm dừng · R chơi lại':''}</small>
+ <small className="hotel-keys-hint keys-only">Phím 1–6 chọn khách · U nâng phòng{solo?' · P tạm dừng · R chơi lại':''}</small>
  {leaveButton}
  </div>
  </main>

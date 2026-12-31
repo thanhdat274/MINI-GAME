@@ -5,7 +5,7 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 import {pixelRatio} from '../../pixels.mjs'
 import {lightMode} from '../../quality'
 import {cellRect,cellAt,bandOf,stand} from './grid.mjs'
-import {SIDES,FACE,surroundings,park,town,figure,buildings,train} from './scenery.mjs'
+import {SIDES,FACE,surroundings,park,town,figure,buildings,station,looks} from './scenery.mjs'
 
 const SIZE=12,TOP=.0,FOV=30
 const calm=()=>calmMode()
@@ -36,9 +36,9 @@ const badge=(n,color)=>texture(96,96,c=>{
 
 // Vẽ mặt bàn lên một tấm ảnh. Chữ xoay theo góc nhìn để luôn đọc được.
 function paint(c,px,p){
-  const {map,side,cells,view,bands,icons,colors}=p,size=side+2
+  const {map,side,cells,view,bands,icons,colors}=p,size=side+2,look=looks[p.theme]||looks.viet
   c.setTransform(px/size,0,0,px/size,0,0)
-  c.fillStyle='#2f5d50';c.fillRect(0,0,size,size)
+  c.fillStyle=look.line;c.fillRect(0,0,size,size)
   c.textAlign='center';c.textBaseline='middle'
   const write=(text,y,big,wide,weight=700)=>{
     c.font=weight+' 20px Arial'
@@ -47,7 +47,7 @@ function paint(c,px,p){
   }
   map.forEach((a,i)=>{
     const r=cellRect(i,side),edge=Math.floor(i/side),corner=i%side===0,own=cells[i],gap=.025
-    c.fillStyle='#e6f2da';c.fillRect(r.x+gap,r.y+gap,r.w-gap*2,r.h-gap*2)
+    c.fillStyle=look.cell;c.fillRect(r.x+gap,r.y+gap,r.w-gap*2,r.h-gap*2)
     if(own.owner!==undefined){c.globalAlpha=own.loan?.25:.62;c.fillStyle=own.loan?'#5b6070':colors[own.owner];c.fillRect(r.x+gap,r.y+gap,r.w-gap*2,r.h-gap*2);c.globalAlpha=1}
     const band=a.type==='Đất',d=.34,ox=[0,-1,0,1][edge],oy=[1,0,-1,0][edge]
     if(band){
@@ -96,9 +96,9 @@ function build(host,props,onFail){
   renderer.shadowMap.enabled=!light
   renderer.shadowMap.type=THREE.PCFShadowMap
   renderer.shadowMap.autoUpdate=false
-  const scene=new THREE.Scene()
-  scene.background=new THREE.Color('#b9d3dc')
-  scene.fog=new THREE.Fog('#b9d3dc',42,78)
+  const scene=new THREE.Scene(),{theme}=props.current,look=looks[theme]||looks.viet
+  scene.background=new THREE.Color(look.sky)
+  scene.fog=new THREE.Fog(look.sky,42,78)
   scene.add(new THREE.HemisphereLight('#fffdf2','#8d9c8a',1.55))
   const sun=new THREE.DirectionalLight('#fff0cf',2.3)
   sun.position.set(9,20,-5);sun.castShadow=true
@@ -107,10 +107,10 @@ function build(host,props,onFail){
   scene.add(sun)
 
   const material=solid()
-  const streets=surroundings().mesh(material)
+  const streets=surroundings(theme).mesh(material)
   streets.position.y=-.36
   scene.add(streets)
-  const slab=new THREE.Mesh(new RoundedBoxGeometry(SIZE+.3,.42,SIZE+.3,3,.12),new THREE.MeshStandardMaterial({color:'#3f7a68',roughness:.6}))
+  const slab=new THREE.Mesh(new RoundedBoxGeometry(SIZE+.3,.42,SIZE+.3,3,.12),new THREE.MeshStandardMaterial({color:look.slab,roughness:.6}))
   slab.position.y=-.235;slab.castShadow=slab.receiveShadow=true
   scene.add(slab)
   const px=innerWidth<900||light?2048:3072
@@ -127,7 +127,7 @@ function build(host,props,onFail){
     return '#d9b08c'
   }
   const middle={tilt:new THREE.Group(),top:new THREE.Group()}
-  middle.tilt.add(park(half).mesh(material));middle.top.add(town(half,near).mesh(material))
+  middle.tilt.add(park(half,theme).mesh(material));middle.top.add(town(half,near).mesh(material))
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(4.6,.72),new THREE.MeshBasicMaterial({transparent:true,map:texture(1024,160,c=>{
     c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='900 124px Arial';c.fillText('CỜ TỶ PHÚ',512,88,980)})}))
   const front=new THREE.Group()
@@ -151,7 +151,7 @@ function build(host,props,onFail){
   scene.add(ring)
   map.forEach((a,i)=>{
     if(a.type!=='Ga')return
-    const b=bandOf(i,side),t=train(b.along).mesh(material)
+    const b=bandOf(i,side),t=station(b.along,theme).mesh(material)
     t.position.set(b.x,0,b.y);ring.add(t)
   })
   const mark=new THREE.Group(),yellow=new THREE.MeshBasicMaterial({color:'#ffd21f'})
@@ -352,13 +352,13 @@ function build(host,props,onFail){
 export default function Board3D(p){
   const host=useRef(null),world=useRef(null),props=useRef(p),seen=useRef(p.rolls)
   props.current=p
-  const {side,cells,at,on,picked,view,zoom,focus,dice,rolls,rollMs,onFail}=p
+  const {theme,side,cells,at,on,picked,view,zoom,focus,dice,rolls,rollMs,onFail}=p
   useEffect(()=>{
     world.current=build(host.current,props,onFail)
     return ()=>{world.current?.destroy();world.current=null}
-  },[side])
-  useEffect(()=>world.current?.sync(),[side,cells,at.join(),on,picked,view,dice.join()])
-  useEffect(()=>world.current?.aim(true),[side,view,zoom,zoom&&focus])
+  },[side,theme])
+  useEffect(()=>world.current?.sync(),[side,theme,cells,at.join(),on,picked,view,dice.join()])
+  useEffect(()=>world.current?.aim(true),[side,theme,view,zoom,zoom&&focus])
   useEffect(()=>{
     if(seen.current===rolls)return
     seen.current=rolls

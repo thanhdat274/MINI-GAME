@@ -31,7 +31,8 @@ main.wolfGame{display:block;max-width:none}
 .wolfTree1{fill:#0a171a}
 .wolfTree2{fill:#070d15}
 .wolfLeaf{fill:#12282a}
-.wolfFog{fill:#8fa3b8;opacity:.05;animation:wolfDrift 26s ease-in-out infinite alternate}
+/* Trình duyệt vẽ lại cả hình SVG mỗi lần nhích, nên cho nhích khoảng 12 lần mỗi giây thay vì 60. */
+.wolfFog{fill:#8fa3b8;opacity:.05;animation:wolfDrift 26s steps(96) infinite alternate}
 .wolfFly{fill:#c8dc6a;animation:wolfFly 3.6s steps(4) infinite}
 .sun .wolfGrass{fill:#23382a}
 .sun .wolfGround{fill:#4a3b2d}
@@ -198,9 +199,9 @@ main.wolfGame{display:block;max-width:none}
 }
 .wolfFlameOuter{transform-origin:16px 21px;animation:wolfFlame .65s steps(2) infinite}
 .wolfFlameInner{transform-origin:16px 20px;animation:wolfFlame .45s steps(2) infinite reverse}
-.wolfSpark1{animation:wolfSpark 1.4s infinite}
-.wolfSpark2{animation:wolfSpark 1.9s .4s infinite}
-.wolfSpark3{animation:wolfSpark 1.6s .8s infinite}
+.wolfSpark1{animation:wolfSpark 1.4s steps(7) infinite}
+.wolfSpark2{animation:wolfSpark 1.9s steps(9) .4s infinite}
+.wolfSpark3{animation:wolfSpark 1.6s steps(8) .8s infinite}
 
 .wolfWinBanner,.wolfAccusedPill,.wolfCenterLog{position:relative}
 .wolfGame .wolfWinBanner{
@@ -465,7 +466,7 @@ main.wolfGame{display:block;max-width:none}
   bottom:4px;
   background:#f5c542;
   color:#1e1a0e;
-  font-size:9px;
+  font-size:10.5px;
   font-weight:800;
   text-align:center;
   padding:2px 3px;

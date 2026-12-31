@@ -142,7 +142,7 @@ export default function Golf({ player }) {
   // Continuous animation loop for moving obstacles, water ripples, and physics
   useEffect(() => {
     if (!playing || paused) return
-    let last = performance.now()
+    let last = performance.now(), wait = 0
     const loop = (now) => {
       const dtMs = Math.min(40, now - last)
       last = now
@@ -190,7 +190,14 @@ export default function Golf({ player }) {
           setState({ ...cur, balls: nextBalls, time: cur.time + dtMs / 1000 })
         }
       } else if (cur.status === 'aiming') {
-        setState(prev => ({ ...prev, time: prev.time + dtMs / 1000 }))
+        // Hố không có vật cản chạy thì lúc ngắm chỉ có cờ và mặt nước động, 30 hình mỗi giây là đủ.
+        const { movers, spinners } = currentCourse(cur)
+        wait += dtMs
+        if (movers.length || spinners.length || wait > 30) {
+          const step = wait / 1000
+          wait = 0
+          setState(prev => ({ ...prev, time: prev.time + step }))
+        }
       }
 
       rafRef.current = requestAnimationFrame(loop)

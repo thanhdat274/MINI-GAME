@@ -1,6 +1,7 @@
 .farmGame{display:block;width:min(96%,780px);margin:10px auto 16px;background:var(--surface);color:var(--ink);border:2px solid var(--border);border-radius:24px;box-shadow:0 6px var(--shadow);text-align:center;overflow:clip;font-weight:650;position:relative}
 .farmGame svg{display:block;width:100%}
-.farmGame .farmBlades{animation:farmWind 15s linear infinite}
+/* Trình duyệt vẽ lại cả hình SVG mỗi lần nhích, nên cho nhích khoảng 12 lần mỗi giây thay vì 60. */
+.farmGame .farmBlades{animation:farmWind 15s steps(180) infinite}
 @keyframes farmWind{to{transform:rotate(360deg)}}
 .farmBanner{position:relative;background:#70d9f7;max-height:340px;overflow:hidden}
 .farmBanner svg{margin-top:min(0px,calc(340px - min(57.6vw,468px)))}

@@ -34,7 +34,8 @@ main.fishGame{display:grid;grid-template-columns:minmax(0,1fr);width:min(96%,650
 .fishFloat{animation:fishBob 1s infinite alternate ease-in-out}
 .fishBite{animation:fishPull .23s infinite alternate ease-in-out}
 .tankSwim{animation:tankGlide 4s infinite alternate ease-in-out}
-.pondRipples{animation:pondFlow 3s infinite alternate ease-in-out}
+/* Trình duyệt vẽ lại cả hình SVG mỗi lần nhích, nên cho nhích khoảng 12 lần mỗi giây thay vì 60. */
+.pondRipples{animation:pondFlow 3s infinite alternate steps(36)}
 @media(prefers-reduced-motion:reduce){.fishGame svg g{animation:none}.fishGame .fishBite{transform:translateY(23px)}}
 @media(max-width:480px){main.fishGame{padding:10px;gap:10px}.fishGame button,.fishBar b{font-size:14px}.fishGame small{font-size:12px}.fishCatch{width:90%}}
 @media(orientation:landscape) and (max-height:540px){

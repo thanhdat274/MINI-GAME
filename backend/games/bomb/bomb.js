@@ -20,6 +20,12 @@ function clean(input, old) {
   }
 }
 
+// Đội 2–2: mỗi người thuộc đội 0 (xanh) hoặc 1 (đỏ), mỗi đội tối đa hai người.
+const side = (room, team) => room.slots.filter(p => p.team === team)
+const freeTeam = room => side(room, 0).length <= side(room, 1).length ? 0 : 1
+// Chỗ ngồi trong trận: đội xanh ngồi hai chỗ đầu, đội đỏ hai chỗ sau, chỗ trống là của máy.
+const lineup = room => [0, 1].flatMap(team => [0, 1].map(i => side(room, team)[i] || null))
+
 module.exports = function bomb(db, clock = Date.now) {
   db.exec(`PRAGMA busy_timeout=3000;
     CREATE TABLE IF NOT EXISTS bomb_rooms(code TEXT PRIMARY KEY, state TEXT NOT NULL, updated INTEGER NOT NULL);
@@ -47,7 +53,7 @@ module.exports = function bomb(db, clock = Date.now) {
   const view = (room, me, on, now) => ({
     code: room.code, token: me.token, me: me.pid, host: room.host, public: room.public, phase: room.phase, match: room.match,
     settings: room.settings, roster: room.roster, last: room.last, version: room.version,
-    slots: room.slots.map(p => ({ pid: p.pid, name: p.name, online: now - (on.get(p.pid)?.seen ?? 0) < FRESH, conn: on.get(p.pid)?.conn || '' }))
+    slots: room.slots.map(p => ({ pid: p.pid, name: p.name, team: p.team, online: now - (on.get(p.pid)?.seen ?? 0) < FRESH, conn: on.get(p.pid)?.conn || '' }))
   })
   const presence = code => new Map(people.all(code).map(p => [p.pid, p]))
   const quiet = (on, pid, now) => now - (on.get(pid)?.seen ?? 0)
@@ -69,7 +75,7 @@ module.exports = function bomb(db, clock = Date.now) {
     let { code } = body
     let pub = body.public === true
     if (action === 'quick') {
-      const found = open.all(now - 15000).find(row => { const r = JSON.parse(row.state); return r.slots.length < SEATS && !r.slots.some(p => p.id === me.id) })
+      const found = open.all(now - 15000).find(row => { const r = JSON.parse(row.state); return Boolean(r.settings.teams) === (body.settings?.teams === true) && r.slots.length < SEATS && !r.slots.some(p => p.id === me.id) })
       action = found ? 'join' : 'create'
       if (found) code = found.code
       pub = true
@@ -94,7 +100,7 @@ module.exports = function bomb(db, clock = Date.now) {
       if (slot) slot.token = randomUUID()
       else {
         if (room.slots.length >= SEATS) return fail('Phòng đã đủ 4 người.')
-        slot = { pid: randomUUID().slice(0, 8), id: me.id, name: me.name, token: randomUUID() }
+        slot = { pid: randomUUID().slice(0, 8), id: me.id, name: me.name, token: randomUUID(), team: freeTeam(room) }
         room.slots.push(slot)
       }
       room.host ||= slot.pid
@@ -123,18 +129,25 @@ module.exports = function bomb(db, clock = Date.now) {
         stop(room, null)
         room.host = (room.slots.find(p => quiet(on, p.pid, now) < FRESH) || room.slots[0]).pid
       }
+    } else if (action === 'team') {
+      if (room.phase !== 'lobby') return fail('Trận đang diễn ra.')
+      if (!room.settings.teams) return fail('Phòng này không chia đội.')
+      if (side(room, 1 - slot.team).length >= 2) return fail('Đội bên kia đã đủ 2 người.')
+      slot.team = 1 - slot.team
     } else if (action === 'tidy') { if (!tidy(room, on, now, slot.pid)) return [view(room, slot, on, now)] }
-    else if (['settings', 'start', 'finish', 'kick'].includes(action)) {
+    else if (['settings', 'start', 'finish', 'kick', 'shuffle'].includes(action)) {
       if (room.host !== slot.pid) return fail('Chỉ chủ phòng làm được việc này.', 403)
       if (action === 'finish') {
         if (room.phase !== 'play' || body.match !== room.match) return [view(room, slot, on, now)]
         const won = Number.isInteger(body.winner) ? room.roster[body.winner] : null
-        const game = randomUUID()
+        const game = randomUUID(), teamed = room.settings.teams && room.roster.length === SEATS
+        // Hai người cùng đội thắng toàn máy thì không tính là thắng người.
+        const versus = teamed ? [0, 2].every(i => room.roster[i].pid || room.roster[i + 1].pid) : room.roster.filter(p => p.pid).length > 1
         for (const player of room.slots) {
           if (won && room.roster.some(p => p.pid === player.pid))
-            result('bomb', game, player, (room.settings.teams && room.roster.length === 4 ? room.roster[body.winner ^ 1].pid === player.pid : false) || won.pid === player.pid ? 1 : -1, room.roster.filter(p => p.pid).length > 1, now)
+            result('bomb', game, player, teamed && room.roster[body.winner ^ 1].pid === player.pid || won.pid === player.pid ? 1 : -1, versus, now)
         }
-        stop(room, won ? { name: won.name, hero: body.winner } : null)
+        stop(room, won ? { name: teamed ? body.winner < 2 ? 'Đội xanh' : 'Đội đỏ' : won.name, hero: body.winner } : null)
       } else if (room.phase !== 'lobby') return fail('Trận đang diễn ra.')
       else if (action === 'settings') {
         room.settings = clean(body.settings, room.settings)
@@ -142,8 +155,14 @@ module.exports = function bomb(db, clock = Date.now) {
       } else if (action === 'kick') {
         if (body.pid === slot.pid) return fail('Không thể tự mời mình ra.', 400)
         room.slots = room.slots.filter(p => p.pid !== body.pid)
+      } else if (action === 'shuffle') {
+        // Đủ 4 người thì đổi người cùng đội với chủ phòng, lần lượt qua cả ba cách chia.
+        const rest = room.slots.filter(p => p !== slot), mate = rest.findIndex(p => p.team === slot.team)
+        if (!room.settings.teams || rest.length < 3) return fail('Chỉ xếp lại đội khi phòng đủ 4 người.')
+        rest.forEach((p, i) => { p.team = i === (mate + 1) % 3 ? slot.team : 1 - slot.team })
       } else {
-        const roster = room.slots.map(p => ({ pid: p.pid, name: p.name }))
+        const roster = room.settings.teams ? lineup(room).map((p, i) => p ? { pid: p.pid, name: p.name } : { pid: null, name: 'Máy ' + HEROES[i] })
+          : room.slots.map(p => ({ pid: p.pid, name: p.name }))
         for (let n = 0; n < room.settings.bots && roster.length < SEATS; n++) roster.push({ pid: null, name: 'Máy ' + HEROES[roster.length] })
         if (roster.length < 2) return fail('Cần thêm bạn bè hoặc máy để bắt đầu.')
         Object.assign(room, { phase: 'play', match: room.match + 1, roster, last: null, started: now })

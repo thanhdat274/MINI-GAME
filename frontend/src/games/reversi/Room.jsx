@@ -169,7 +169,7 @@ export default function Room({player, exit, sound, marks}) {
   </button>
   return <>
     <div className="rv-top">
-      {waiting && <Invite code={room.code} path="co-lat"/>}
+      {waiting && <Invite code={room.code} path="co-lat" people={room.names.filter(Boolean)} me={0} size={2} rules={[['Bàn cờ', '8 × 8'], ['Màu quân', 'Đổi sau mỗi ván']]}/>}
       <Players game={game} names={names} mark={mark}/>
       <p className="rv-turn" role="status">{message}</p>
       {slow && <div className="rv-slow"><p>Đối thủ đã hơn 2 phút chưa đi.</p><button className="primary" disabled={busy} onClick={()=>act('claim')}>{turnsOf(game) > 1 ? 'Nhận thắng' : 'Kết thúc ván'}</button></div>}

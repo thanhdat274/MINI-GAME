@@ -11,7 +11,7 @@ import win from '../memory/audio/win.mp3'
 import StartScreen,{Choices} from '../../StartScreen'
 import {Entering,FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
-import {start,advance,input,rank,courses,length,skins} from './rules.mjs'
+import {start,advance,input,rank,courses,courseOf,length,skins} from './rules.mjs'
 import {scene} from './scene.mjs'
 import './dash.css'
 
@@ -189,14 +189,15 @@ export default function Dash(){
  return <main className="dashGame">
  {error&&<p role="alert">{error}</p>}
  {phase==='lobby'?<>
- <h2>Phòng {s.code} · {names.length}/30</h2><Invite code={s.code} path={path}/>
- <p>{names.join(' · ')}</p>
+ <h2>Phòng {s.code}</h2>
+ <Invite code={s.code} path={path} people={names} host={host} me={me} size={30}
+  rules={[['Số vòng','3 vòng, loại dần'],['Số người tối thiểu','6, máy bù chỗ trống'],['Đường đua','Ngẫu nhiên 3 trong '+courses.length+' đường'],['Mỗi vòng','48 giây']]}/>
  {host===me?<button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu đua</button>:<p>Đợi chủ phòng xuất phát…</p>}
  </>:<>
- <div className="dashHud"><b>{round===2?'Chung kết':'Vòng '+(round+1)} · {courses[round][0]}</b><span>🏁 {order.length}/{s.limit}</span><span>⏱ {Math.ceil(48-s.time)}s</span>{!s.code&&phase!=='end'&&<button type="button" aria-label="Tạm dừng" onClick={()=>togglePause()}>{paused?'▶':'⏸'}</button>}<SoundButton sound={sound}/></div>
+ <div className="dashHud"><b>{round===2?'Chung kết':'Vòng '+(round+1)} · {courses[courseOf(s)][0]}</b><span>🏁 {order.length}/{s.limit}</span><span>⏱ {Math.ceil(48-s.time)}s</span>{!s.code&&phase!=='end'&&<button type="button" aria-label="Tạm dừng" onClick={()=>togglePause()}>{paused?'▶':'⏸'}</button>}<SoundButton sound={sound}/></div>
  <div className="dashStage">
  <Stage {...{game,clock,control,action}} onPause={()=>togglePause()} onRestart={solo}/>
- <div className="dashStatus">{focus.i===me?'Hạng '+(sorted.indexOf(mine)+1)+'/'+sorted.length:'Xem '+names[focus.i]} · {Math.max(0,Math.ceil(length(round)-focus.z))} m</div>
+ <div className="dashStatus">{focus.i===me?'Hạng '+(sorted.indexOf(mine)+1)+'/'+sorted.length:'Xem '+names[focus.i]} · {Math.max(0,Math.ceil(length(courseOf(s))-focus.z))} m</div>
  {paused&&phase!=='end'&&<div className="dashPause"><h2>Tạm dừng</h2><button type="button" className="primary" onClick={()=>togglePause(false)}>▶ Tiếp tục</button><button type="button" onClick={solo}>↻ Chơi lại (R)</button></div>}
  {phase==='race'&&!paused&&remain>0&&<strong>{remain}</strong>}
  {phase==='race'&&!paused&&!!mine?.stun&&<strong>Về cờ!</strong>}
@@ -207,8 +208,8 @@ export default function Dash(){
  {phase==='end'?<>{host===me?<button className="primary" onClick={()=>s.code?send('start'):solo()}>Chơi lại</button>:<p>Chờ chủ phòng mở ván mới</p>}
  <p>{sorted.map((b,i)=>(i+1)+'. '+names[b.i]).join(' · ')}</p></>:mine?<>
  <div className="dashKeys">{[[-1,'←'],[1,'→'],[0,'Nhảy ↑'],['dive','Lao ⚡']].map(([dir,label])=><button key={dir} onClick={()=>action(dir)}>{label}</button>)}</div>
- <small>Tự chạy · A/D hoặc ←→ đổi làn · Space nhảy · Shift/S lao trên không{!s.code?' · P tạm dừng · R chơi lại':''}</small></>:<p>Bạn đã bị loại · Đang xem cuộc đua</p>}
+ <small className="keys-only">Tự chạy · A/D hoặc ←→ đổi làn · Space nhảy · Shift/S lao trên không{!s.code?' · P tạm dừng · R chơi lại':''}</small></>:<p>Bạn đã bị loại · Đang xem cuộc đua</p>}
  </>}
- <div><button className="mode-switch" onClick={async()=>{if(['lobby','end'].includes(phase)||!mine||await askUser('Rời cuộc đua?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'Đổi chế độ'}</button></div>
+ <div><button className="mode-switch" onClick={async()=>{if(['lobby','end'].includes(phase)||!mine||await askUser('Rời cuộc đua?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button></div>
  </main>
 }

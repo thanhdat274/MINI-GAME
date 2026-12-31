@@ -55,4 +55,11 @@ const ending = db => {
   return (src, code, ids, names, results, now) =>
     record.all(src, code + '-' + now, ids.map((id, i) => [id, names[i], results[i]]), true, now)
 }
-module.exports = { keep, ending, attend, away, regroup, outcome, settle }
+// Chủ phòng đổi luật ở phòng chờ: chỉ nhận khóa và giá trị có trong `rules`, còn lại bỏ qua.
+// Trả về true khi có mục thật sự đổi.
+function configure(room, asked, rules) {
+  let changed = false
+  for (const key in rules) if (rules[key].includes(asked[key]) && room[key] !== asked[key]) { room[key] = asked[key]; changed = true }
+  return changed
+}
+module.exports = { keep, configure, ending, attend, away, regroup, outcome, settle }

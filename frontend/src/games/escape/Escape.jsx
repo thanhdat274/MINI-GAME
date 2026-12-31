@@ -219,12 +219,12 @@ export default function Escape({ player }) {
   const name = i => i === s.me ? 'Bạn' : s.names[i]
 
   if (s.phase === 'lobby') return <main className="esc-wrap">{alert}
-    <h2>Phòng {s.code} · {s.names.length}/{s.size} người</h2>
-    <Invite code={s.code} path={path}/>
-    <ul className="esc-team">{s.names.map((n, i) => <li key={i}>{i === s.host && '👑 '}{n}{i === s.me && ' (bạn)'}</li>)}</ul>
-    {s.me === s.host ? <><Settings setup={s.setup} set={patch => send('configure', { ...s.setup, ...patch })}/>
-      <button className="primary" disabled={s.names.length < 2 || busy} onClick={() => send('start')}>{s.names.length < 2 ? 'Đợi thêm một người nữa' : 'Bắt đầu giải mã'}</button></> :
-      <p>{s.setup.theme < 0 ? '🎲 Phòng ngẫu nhiên' : themes[s.setup.theme].icon + ' ' + themes[s.setup.theme].name} · {levels[s.setup.level].name} · {s.setup.timed ? levels[s.setup.level].limit + ' phút' : 'Thong thả'}. Đợi chủ phòng bắt đầu.</p>}
+    <h2>Phòng {s.code}</h2>
+    <Invite code={s.code} path={path} people={s.names} host={s.host} me={s.me} size={s.size} busy={busy} change={s.me === s.host ? v => send('configure', { ...s.setup, ...v }) : undefined}
+      rules={[['Căn phòng', s.setup.theme, [[-1, '🎲 Ngẫu nhiên'], ...themes.map((t, i) => [i, t.icon + ' ' + t.short])], 'theme'], ['Độ khó', s.setup.level, levels.map(l => [l.id, l.name]), 'level'],
+        ['Tính giờ', s.setup.timed, true, 'timed']]} note={`${levels[s.setup.level].locks} khóa, ${levels[s.setup.level].hints} gợi ý, ${s.setup.timed ? levels[s.setup.level].limit + ' phút' : 'không giới hạn giờ'}.`}/>
+    {s.me === s.host ? <button className="primary" disabled={s.names.length < 2 || busy} onClick={() => send('start')}>{s.names.length < 2 ? 'Đợi thêm một người nữa' : 'Bắt đầu giải mã'}</button> :
+      <p>Đợi chủ phòng bắt đầu.</p>}
     {exit}
   </main>
 

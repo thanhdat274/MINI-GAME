@@ -161,7 +161,7 @@ main{margin:5dvh auto;gap:5%}
 aside{flex:1}
 h1{font-size:clamp(44px,6vw,76px);letter-spacing:-.035em;margin:12px 0}
 p{line-height:1.5;color:var(--ink-muted)}
-small{font-weight:bold;letter-spacing:2px;color:var(--brand-deep)}
+small{font-weight:600;color:var(--ink-muted)}
 .row{display:flex;gap:10px;margin:18px 0}
 .row>*{flex:1}
 .active,.primary,#profile{background:var(--accent);color:var(--accent-ink);border-color:var(--border)}
@@ -338,3 +338,7 @@ input[type="range"]:not(:disabled):hover::-moz-range-thumb{transform:scale(1.1);
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+/* Cảnh SVG hai lớp: nền đứng yên ở dưới, vật chuyển động ở trên, trình duyệt khỏi vẽ lại nền mỗi khung hình. */
+.layers{position:relative;display:block;overflow:hidden}
+.layers>svg{display:block;width:100%;height:100%}
+.layers>svg+svg{position:absolute;inset:0;will-change:transform}

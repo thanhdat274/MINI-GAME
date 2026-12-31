@@ -349,7 +349,7 @@ export default function Wolves({player}){
   <header className="wolfBanner">
    <h1>Ma sói</h1>
    <h2>{labels[phase]} {s.day>0&&phase!=='end'&&s.o.mode!=='once'?'· '+s.day:''} {s.until>0&&' · '+Math.max(0,Math.ceil((s.until-time)/1000))+'s'}</h2>
-   <p>{isNight?'Cả làng đang ngủ…':modes[s.o.mode]+(s.code?' · Phòng '+s.code+' · '+s.names[s.me]+(host?' · Chủ phòng':''):'')}</p>
+   <p>{isNight?'Cả làng đang ngủ…':modes[s.o.mode]+(s.code?' · Phòng '+s.code+' · '+s.names[s.me]+(host?' · Chủ phòng':phase==='lobby'?' · Chủ phòng '+s.names[0]:''):'')}</p>
   </header>
   <div className="wolfTopTools">
    <Narrator s={s}/>

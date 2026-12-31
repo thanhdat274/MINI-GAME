@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {sizer,stamper,stamps} from '../../three-kit.mjs'
+import {lightMode} from '../../quality'
 import {city,colors,exits} from './rules.mjs'
 
 const districts=[
@@ -11,42 +13,36 @@ const districts=[
  ['#ffe9d2','#c9b79c','#8fc98a','#ff7f9f','#5bb8d8','#ffb648','#a78bdc']
 ]
 export function createView(canvas){
- const renderer=new T.WebGLRenderer({canvas,antialias:true})
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
+ const renderer=new T.WebGLRenderer({canvas,antialias:!lightMode()})
+ const fit=sizer(renderer,canvas,1.6),{put,send}=stamps('YXZ')
  const world=new T.Scene(),camera=new T.PerspectiveCamera(47,1,.1,190)
  const material=new T.MeshStandardMaterial({roughness:.85})
- const bricks=new T.InstancedMesh(new T.BoxGeometry(),material,4800)
- const balls=new T.InstancedMesh(new T.SphereGeometry(.5,12,9),material,750)
- const rings=new T.InstancedMesh(new T.TorusGeometry(1,.065,6,32),material,80)
+ const bricks=stamper(new T.BoxGeometry(),material,4800)
+ const balls=stamper(new T.SphereGeometry(.5,12,9),material,750)
+ const rings=stamper(new T.TorusGeometry(1,.065,6,32),material,80)
  const pieces=[bricks,balls,rings]
  const lamp=new T.DirectionalLight(0xfff3da,2.05)
  lamp.position.set(-14,24,8)
  world.add(new T.HemisphereLight(0xffffff,0xb4a3c6,1.9),lamp)
- for(const mesh of pieces){mesh.frustumCulled=false;world.add(mesh)}
- const obj=new T.Object3D(),color=new T.Color()
+ world.add(...pieces)
  function draw(mesh,c,x,y,z,w,h,d,ay=0,ax=0,az=0){
-  obj.position.set(x,y,z);obj.rotation.set(ax,ay,az,'YXZ');obj.scale.set(w,h,d)
-  obj.updateMatrix();mesh.setMatrixAt(mesh.count,obj.matrix);mesh.setColorAt(mesh.count++,color.set(c))
+  put(mesh,c,x,y,z,w,h,d,ax,ay,az)
  }
  const box=(...a)=>draw(bricks,...a),ball=(...a)=>draw(balls,...a)
  function circle(c,x,y,z,r){draw(rings,c,x,y,z,r,r,r,0,Math.PI/2)}
  const white='#fff9ea',dark='#171f36',gold='#ffce21',mint='#26ff9c'
- let cx,cz
+ let cx,cz,shown=-1
  const seen=new Map()
  function paint(g,now){
-  const width=canvas.clientWidth,height=canvas.clientHeight
-  if(!width||!height)return
-  const ratio=renderer.getPixelRatio()
-  if(canvas.width!==Math.floor(width*ratio)||canvas.height!==Math.floor(height*ratio)){
-   renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix()
-  }
+  if(!fit(now))return
+  const aspect=canvas.width/canvas.height
+  if(Math.abs(camera.aspect-aspect)>1e-4){camera.aspect=aspect;camera.updateProjectionMatrix()}
   const me=g.players[g.me],palette=districts[g.map],t=now/1000
   cx=T.MathUtils.lerp(cx??me.x,me.x,.24);cz=T.MathUtils.lerp(cz??me.y,me.y,.24)
-  const zoom=width<height?1.17:1
+  const zoom=aspect<1?1.17:1
   camera.position.set(cx,23*zoom,cz+16*zoom);camera.lookAt(cx,0,cz-2)
   for(const mesh of pieces)mesh.count=0
-  world.background=color.set(palette[0]).clone()
-  world.fog=new T.Fog(palette[0],50,117)
+  if(shown!==g.map){shown=g.map;world.background=new T.Color(palette[0]);world.fog=new T.Fog(palette[0],50,117)}
   box(palette[1],50,-2,50,300,1,300)
   const mall=g.map===6,port=g.map===5
   box(mall?'#efe3d0':port?'#2a3350':'#36425b',50,-.55,50,109,1.1,109)
@@ -162,7 +158,7 @@ export function createView(canvas){
     for(let j=0;j<8;j++)box('#aebed4',x+1.3*Math.sin(j*.785),1.5,z+1.3*Math.cos(j*.785),.13,3,.13)
    }
   }
-  for(const mesh of pieces){mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true}
+  pieces.forEach(send)
   renderer.render(world,camera)
  }
  return {paint,dispose(){

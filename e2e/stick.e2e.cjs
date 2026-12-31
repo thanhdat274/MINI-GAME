@@ -47,7 +47,7 @@ async function run(){
  await click(a,/Tạo phòng riêng/)
  const code=(await a.locator('.stickGame h2').filter({hasText:'Phòng '}).first().innerText()).match(/[0-9]{6}/)[0]
  await b.goto(root+'?phong='+code)
- await click(a,/Đấu đội/)
+ await a.locator('.room-rules .gs-btn').first().click();await a.getByRole('option',{name:/Đấu đội/}).click()
  await click(a,/Bắt đầu trận/)
  await b.locator('.stickGame canvas').waitFor()
  assert.ok((await b.locator('.stickGame canvas').boundingBox()).width>600)

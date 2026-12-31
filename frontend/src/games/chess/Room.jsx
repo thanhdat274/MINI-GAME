@@ -193,8 +193,8 @@ export default function Room({ player, fischer, sound, view, setView, look, look
       <h1>{room.open ? 'Chơi nhanh' : room.back ? 'Phòng Cờ 960' : 'Phòng cờ vua'}</h1>
       <p role="status">{offline ? 'Mất kết nối. Đang thử lại…' : room.open ? 'Đang tìm đối thủ… Giữ trang này mở để được ghép.' : 'Đang chờ đối thủ vào phòng…'}</p>
       {room.open && <p>Bạn cũng có thể mời thẳng một người bằng mã này:</p>}
-      <Invite code={room.code} path="co-vua"/>
-      <p>Mỗi bên có {room.minutes} phút, cộng {room.bonus} giây sau mỗi nước. Đồng hồ chạy ngay khi đối thủ vào, màu quân được bốc ngẫu nhiên.</p>
+      <Invite code={room.code} path="co-vua" people={room.names.filter(Boolean)} me={0} size={2} rules={[['Kiểu bàn', room.back ? 'Cờ 960' : 'Cờ vua thường'], ['Mỗi bên', room.minutes + ' phút'], ['Cộng mỗi nước', room.bonus + ' giây'], ['Màu quân', 'Bốc ngẫu nhiên']]}/>
+      <p>Đồng hồ chạy ngay khi đối thủ vào.</p>
       <button type="button" disabled={busy} onClick={() => act('leave')}>{room.open ? 'Thôi tìm' : 'Hủy phòng'}</button>
       {error && <p className="chess-alert" role="alert">{error}</p>}
     </section>

@@ -59,7 +59,7 @@ function Checkout({g,now,send,switchTo}){
  <div className="mkBelt">{b.items.map(({i},j)=><span key={j} className={j<b.scanned?'past':j===b.scanned?'current':''}>{goods[i][0]}</span>)}</div>
  {!done?<>
  <button className="mkMain" onClick={()=>send('scan',{i:b.scanned,bill:b.id})}><i aria-hidden="true"/> {g.owned.scanner?'Quét cả giỏ':'Quét mã · '+goods[b.items[b.scanned].i][1]} <kbd>Space</kbd></button>
- {g.on.cashier&&!b.scanned?<p>Thu ngân tự thanh toán sau {Math.max(0,Math.ceil((b.arrived+delay(g)-now)/1000))} giây</p>:<p>Quét đủ hàng (Space) để nhận tiền và trả lại tiền thừa.</p>}
+ {g.on.cashier&&!b.scanned?<p>Thu ngân tự thanh toán sau {Math.max(0,Math.ceil((b.arrived+delay(g)-now)/1000))} giây</p>:<p>Quét đủ hàng<span className="keys-only"> (Space)</span> để nhận tiền và trả lại tiền thừa.</p>}
  </>:<>
  <div className="mkLine"><b>Trả lại · {change} xu</b><div className="mkChangeBtns"><button disabled={!coins.length} onClick={()=>setCoins(list=>list.slice(0,-1))} title="Hoàn tác 1 đồng (Backspace)">↶ Bớt</button><button disabled={!coins.length} onClick={()=>setCoins([])}>Nhập lại</button></div></div>
  <div className="mkCoins">{[1,2,5,10].map((v,idx)=><button key={v} disabled={change+v>b.cash} onClick={()=>setCoins(list=>[...list,v])}>+{v} xu <kbd>{idx+1}</kbd></button>)}</div>

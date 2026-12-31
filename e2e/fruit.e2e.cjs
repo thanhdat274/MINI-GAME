@@ -23,8 +23,8 @@ async function run(){
   const client=await p.context().newCDPSession(p)
   const dispatch=(type,x,y)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]})
   await p.waitForTimeout(600)
-  for(let i=1;i<9;i++){
-    const yy=y+height*i/10
+  for(let i=1;i<33;i++){
+    const yy=y+height*(1+(i-1)%8)/10
     if(touch){
       await dispatch('touchStart',x+4,yy)
       await dispatch('touchMove',x+width-4,yy)
