@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {lightMode} from '../../quality'
+import {sizer} from '../../three-kit.mjs'
 import {track,tracks,cars,lapOf,spots,away} from './rules.mjs'
 
 const yaw=p=>Math.atan2(p.dx,p.dz)
@@ -171,7 +172,7 @@ function vehicle(id){
 }
 export function scene(canvas,g,seat){
  const low=lightMode(),renderer=new T.WebGLRenderer({canvas,antialias:!low,alpha:false})
- renderer.setPixelRatio(Math.min(low?1:1.5,devicePixelRatio||1))
+ const fit=sizer(renderer,canvas,1.5)
  const world=new T.Scene(),camera=new T.PerspectiveCamera(58,1,.12,380)
  const lap=lapOf(g.id),[, ,sky,ground]=tracks[g.id]
  world.background=new T.Color(sky);world.fog=new T.Fog(sky,48,215)
@@ -209,12 +210,11 @@ export function scene(canvas,g,seat){
  })
  const oil=Array.from({length:16},()=>object(new T.CylinderGeometry(1.65,1.65,.05,12),'#191128'))
  const rockets=Array.from({length:12},()=>object(new T.SphereGeometry(.52,8,6),'#ff4422'))
- let w,h
  function draw(game){
-  if(w!==canvas.clientWidth||h!==canvas.clientHeight){
-   w=canvas.clientWidth;h=canvas.clientHeight
-   if(!w||!h)return
-   renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?74:58;camera.updateProjectionMatrix()
+  if(!fit(performance.now()))return
+  const aspect=canvas.width/canvas.height
+  if(Math.abs(camera.aspect-aspect)>1e-4){
+   camera.aspect=aspect;camera.fov=aspect<1?74:58;camera.updateProjectionMatrix()
   }
   const me=game.drivers[seat],eye=track(game.id,me.d-9,me.x*.88),look=track(game.id,me.d+9,me.x*.56)
   camera.position.set(eye.x,5.2,eye.z);camera.lookAt(look.x,.8,look.z)

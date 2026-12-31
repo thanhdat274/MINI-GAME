@@ -27,8 +27,9 @@ main.parkGame{display:block;box-sizing:border-box;width:min(1080px,96%);margin:1
  .parkPanel h3{margin:6px}
  .parkOps,.parkReport,.parkForecast{padding:7px 9px;margin:6px auto}
 }
-.parkLots i{position:absolute;pointer-events:none;left:0;width:7px;height:9px;border-radius:4px;animation:parkWalk linear infinite}
-.parkLots i:before{content:'';position:absolute;top:-4px;left:0;background:#ffd39c;border-radius:50%;width:7px;height:7px;box-shadow:0 -2px #604239}
+.parkLots i{position:absolute;pointer-events:none;left:-4%;width:107%;height:9px;animation:parkWalk linear infinite}
+.parkLots i:after{content:'';position:absolute;top:0;left:0;width:7px;height:9px;border-radius:4px;background:currentColor}
+.parkLots i:before{content:'';z-index:1;position:absolute;top:-4px;left:0;background:#ffd39c;border-radius:50%;width:7px;height:7px;box-shadow:0 -2px #604239}
 .parkGate{display:inline-block;font-size:13px;background:#bb3e4f;color:white;font-weight:900;letter-spacing:1px;padding:7px 14px;border-radius:10px 10px 0 0;border:3px solid #ffda75;border-bottom:none}
 .parkOps,.parkReport,.parkForecast,.parkFinal,.parkList{margin:9px auto;border-radius:14px;padding:10px;background:var(--surface-soft);color:var(--ink);border:1.5px solid var(--divider);font-size:14px}
 .parkOps label{display:flex;align-items:center;gap:5px;font-weight:700}
@@ -44,9 +45,10 @@ main.parkGame{display:block;box-sizing:border-box;width:min(1080px,96%);margin:1
 .parkShop small{font-size:11px;letter-spacing:0;color:inherit}
 .parkDetails svg{max-width:145px}
 .parkDetails button{width:90%}
-.parkWheel{transform-origin:50px 37px;animation:parkSpin 16s linear infinite}
-.parkDrop{animation:parkRide 3s ease-in-out infinite}
-@keyframes parkWalk{from{left:-4%}to{left:103%}}
+/* Trình duyệt vẽ lại cả hình SVG mỗi lần nhích, nên cho nhích khoảng 12 lần mỗi giây thay vì 60. */
+.parkWheel{transform-origin:50px 37px;animation:parkSpin 16s steps(200) infinite}
+.parkDrop{animation:parkRide 3s steps(12) infinite}
+@keyframes parkWalk{to{transform:translateX(100%)}}
 @keyframes parkSpin{to{transform:rotate(360deg)}}
 @keyframes parkRide{60%{transform:translateY(0)}80%,100%{transform:translateY(33px)}}
 @media(max-width:760px){.parkLayout{grid-template-columns:100%;gap:6px}.parkLots{gap:12px 7px}.parkBar{padding:6px}.parkSky{font-size:19px}.parkMission{font-size:12px}.parkOps,.parkReport{font-size:12px;padding:6px}.parkPanel h3{margin:6px}.parkDetails svg{max-width:92px}}

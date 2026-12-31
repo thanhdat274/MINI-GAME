@@ -1,3 +1,5 @@
+import {pixelRatio} from '../../pixels.mjs'
+import {lightMode} from '../../quality'
 import { CHUNK, TPS, BIKES, NITRO, GAS, BACK, FRONT, hash, stormAt, teamOf } from './rules.mjs'
 import { calmMode } from '../../feedback.mjs'
 // Vẽ toàn bộ đường đua bằng canvas 2D nên chạy được cả trên điện thoại yếu.
@@ -14,7 +16,7 @@ export function painter(canvas) {
   const ctx = canvas.getContext('2d')
   let W = 0, H = 0, S = 30, camX = 0, camY = 0, fresh = true, dust = [], shake = 0
   function fit() {
-    const box = canvas.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1)
+    const box = { width: canvas.clientWidth, height: canvas.clientHeight }, dpr = pixelRatio(box.width, box.height, devicePixelRatio || 1, lightMode())
     const w = Math.round(box.width * dpr), h = Math.round(box.height * dpr)
     if (!w || !h) return false
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }

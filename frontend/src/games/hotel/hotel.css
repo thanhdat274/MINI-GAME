@@ -27,7 +27,7 @@ main.hotel-live{width:min(97%,660px);--roof:#e2574f;--wall:#f6d9a8;--sign:#ffd04
 .hotel-goal{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;font-weight:700;font-size:15px}
 .hotel-game progress{display:block;width:100%;height:6px;appearance:none;border:0;border-radius:9px;overflow:hidden;background:#0003}
 .hotel-game progress::-webkit-progress-bar{background:#0000}
-.hotel-game progress::-webkit-progress-value{background:#2fae6c;border-radius:9px;transition:width .25s linear}
+.hotel-game progress::-webkit-progress-value{background:#2fae6c;border-radius:9px}
 .hotel-game progress::-moz-progress-bar{background:#2fae6c}
 .hotel-goal progress{height:12px;background:var(--surface-soft)}
 .hotel-race{display:flex;gap:6px}

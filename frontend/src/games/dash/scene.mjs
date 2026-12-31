@@ -1,9 +1,11 @@
 import * as T from 'three'
+import {sizer,stamper,stamps} from '../../three-kit.mjs'
+import {lightMode} from '../../quality'
 import {obstacles,courseOf,length,skins,roll,spin,tile,tilt} from './rules.mjs'
 
 export function scene(canvas){
- const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false})
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
+ const renderer=new T.WebGLRenderer({canvas,antialias:!lightMode(),alpha:false})
+ const fit=sizer(renderer,canvas,1.5),{put,send}=stamps()
  const world=new T.Scene(),camera=new T.PerspectiveCamera(58,1,.1,155)
  const sky=['#78d5ff','#ffc6e5','#a398ff','#7fe6dc','#ffd9e8','#ffdf9e','#3b3f86']
  const floors=['#5689e5','#9954d5','#595fcb','#2a8fa8','#d0608f','#c9803a','#6a49b8']
@@ -11,15 +13,11 @@ export function scene(canvas){
  sun.position.set(6,12,4)
  world.add(new T.HemisphereLight(0xffffff,0xaba9ff,2.05),sun)
  const mat=new T.MeshStandardMaterial({roughness:.73})
- const box=new T.InstancedMesh(new T.BoxGeometry(),mat,900)
- const orb=new T.InstancedMesh(new T.SphereGeometry(.5,14,10),mat,950)
- const obj=new T.Object3D(),color=new T.Color()
- for(const mesh of [box,orb]){mesh.frustumCulled=false;world.add(mesh)}
+ const box=stamper(new T.BoxGeometry(),mat,900)
+ const orb=stamper(new T.SphereGeometry(.5,14,10),mat,950)
+ world.add(box,orb)
  function draw(mesh,c,x,y,z,w,h,d,az=0,ay=0,ax=0){
-  obj.position.set(x,y,-z);obj.rotation.set(ax,ay,az);obj.scale.set(w,h,d)
-  obj.updateMatrix()
-  mesh.setMatrixAt(mesh.count,obj.matrix)
-  mesh.setColorAt(mesh.count++,color.set(c))
+  put(mesh,c,x,y,-z,w,h,d,ax,ay,az)
  }
  const cube=(...a)=>draw(box,...a),ball=(...a)=>draw(orb,...a)
  const white='#fff9ef',ink='#26305a',pink='#ff4275',gold='#ffcb23'
@@ -50,18 +48,16 @@ export function scene(canvas){
  }
  let old=-1,cz=null,cx=0
  function paint(g,focus){
-  const w=canvas.clientWidth,h=canvas.clientHeight
-  if(!w||!h)return
-  if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio())){
-   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
-  }
+  if(!fit(performance.now()))return
+  const aspect=canvas.width/canvas.height
+  if(Math.abs(camera.aspect-aspect)>1e-4){camera.aspect=aspect;camera.updateProjectionMatrix()}
   const r=courseOf(g),t=g.time,end=length(r)
   if(old!==r){
    old=r;cz=null;world.background=new T.Color(sky[r]);world.fog=new T.Fog(sky[r],34,96)
   }
   cz=cz===null?focus.z:T.MathUtils.lerp(cz,focus.z,.22)
   cx=T.MathUtils.lerp(cx,focus.x,.17)
-  camera.position.set(cx*.82,6.3,-cz+(w/h<1?10:8))
+  camera.position.set(cx*.82,6.3,-cz+(aspect<1?10:8))
   camera.lookAt(cx*.78,.7,-cz-4.3)
   box.count=orb.count=0
   const floor=floors[r]
@@ -132,7 +128,7 @@ export function scene(canvas){
    const bridge=obstacles[r].find(o=>o.kind==='bridge'&&Math.abs(o.z-b.z)<5)
    person(b,t,g.skins[b.i]??0,b===focus,bridge)
   }
-  for(const mesh of [box,orb]){mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true}
+  send(box);send(orb)
   renderer.render(world,camera)
  }
  return {paint,dispose(){

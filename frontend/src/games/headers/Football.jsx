@@ -192,13 +192,14 @@ export default function Football(){
    {leave}
   </>}
   {live&&<>
-   {g.pens?<Penalty g={g} seat={seat} duo={duo} names={names}/>:<svg viewBox="0 0 800 420" aria-label="Sân bóng">
-    <Stadium pitch={g.pitch}/>
+   {g.pens?<Penalty g={g} seat={seat} duo={duo} names={names}/>:<div className="layers">
+   <svg viewBox="0 0 800 420" aria-hidden="true"><Stadium pitch={g.pitch}/></svg>
+   <svg viewBox="0 0 800 420" aria-label="Sân bóng">
     {g.players.map((p,i)=><g key={i}><ellipse cx={p.x} cy="370" rx="39" ry="7" fill="#13264855"/><Player p={p} red={i===1}/>{heroes[g.heroes[i]][5]&&<text x={p.x} y={p.y-128} textAnchor="middle" fontSize="24">{heroes[g.heroes[i]][5]}</text>}</g>)}
     <ellipse cx={g.ball.x} cy="370" rx="16" ry="4" fill="#19284366"/>
     <Ball b={g.ball}/>
     {g.freeze>0&&<text x="400" y="180" textAnchor="middle" fill="#ffe663" fontWeight="900" fontSize="46" stroke="#202044" strokeWidth="7" paintOrder="stroke">{g.last!==null?'VÀO!':g.extra?'BÀN THẮNG VÀNG':Math.ceil(g.freeze)}</text>}
-   </svg>}
+   </svg></div>}
    <div className="fcControls">{(duo?[0,1]:[seat]).map(i=><div key={i} className={i?'red':'blue'}>
     {(g.pens?[['Trái',0],['Giữa',2],['Phải',1]]:[['←',0],['→',1],['Nhảy',2],['Sút',3]]).map(([label,k])=><button key={k} aria-label={label+' '+(i?'đỏ':'xanh')}
       onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);press(i,k,true)}}

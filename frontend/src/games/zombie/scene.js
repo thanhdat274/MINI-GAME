@@ -1,3 +1,5 @@
+import {pixelRatio} from '../../pixels.mjs'
+import {lightMode} from '../../quality'
 import {W,H,maps,loots,train,trainLength,railWidth} from './rules.mjs'
 export const suits=['#45efe2','#ffb34f','#da99ff','#8ebaff']
 function dot(c,x,y,r,color){
@@ -34,8 +36,14 @@ function rock(c,map,x,y,r){
   dot(c,x+r*.9,y-r*.4,4,'#ffe9a8');dot(c,x+r*.9,y+r*.4,4,'#ffe9a8')
  }
 }
-function terrain(c,g){
- const map=g.map
+// Nền không đổi trong cả ván nên chỉ vẽ một lần cho mỗi cỡ màn hình.
+let floor,floorKey=''
+function ground(map,k){
+ const key=map+'/'+k
+ if(key===floorKey)return floor
+ floorKey=key;floor??=document.createElement('canvas')
+ floor.width=Math.ceil(W*k);floor.height=Math.ceil(H*k)
+ const c=floor.getContext('2d');c.scale(k,k)
  const grad=c.createRadialGradient(450,290,45,450,290,540)
  grad.addColorStop(0,floors[map][0]);grad.addColorStop(1,floors[map][1])
  c.fillStyle=grad;c.fillRect(0,0,W,H)
@@ -49,6 +57,11 @@ function terrain(c,g){
  if(map===0)for(const y of [105,475])for(let x=10;x<900;x+=64)box(c,x,y,35,4,'#ffe9ad25')
  c.strokeStyle='#86ccff24';c.lineWidth=5;c.beginPath();c.arc(450,290,82,0,Math.PI*2);c.stroke()
  box(c,410,278,80,24,'#91aff220');box(c,438,250,24,80,'#91aff220')
+ return floor
+}
+function terrain(c,g,k){
+ const map=g.map,flat=ground(map,k)
+ c.drawImage(flat,0,0,flat.width/k,flat.height/k)
  for(const [x,y,r] of maps[map].pools){
   dot(c,x,y,r,'#4fae3a66');dot(c,x,y,r-7,'#8df04a77')
   for(let i=0;i<5;i++)dot(c,x+Math.cos(i*2.4)*r*.55,y+Math.sin(i*2.4)*r*.55,3+Math.sin(g.time*3+i)*2,'#e2ffb4aa')
@@ -102,9 +115,10 @@ function enemy(c,e,t){
   box(c,e.x-r,e.y-r-9,r*2,4,'#191630');box(c,e.x-r,e.y-r-9,r*2*e.hp/e.max,4,'#ff577e')
  }
 }
-export function draw(canvas,g,seat,stick){
- const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio||1,2)
+export function draw(canvas,g,seat,stick,light=lightMode()){
+ const w=canvas.clientWidth,h=canvas.clientHeight
  if(!w||!h)return
+ const d=pixelRatio(w,h,devicePixelRatio||1,light)
  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){
   canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)
  }
@@ -112,7 +126,7 @@ export function draw(canvas,g,seat,stick){
  const scale=Math.max(w/W,h/H)
  const ox=Math.max(0,Math.min(W-w/scale,p.x-w/scale/2)),oy=Math.max(0,Math.min(H-h/scale,p.y-h/scale/2))
  c.setTransform(d*scale,0,0,d*scale,-ox*scale*d,-oy*scale*d)
- terrain(c,g)
+ terrain(c,g,d*scale)
  for(const e of g.enemies)enemy(c,e,g.time)
  const rolling=train(g)
  if(rolling&&!rolling.warn){

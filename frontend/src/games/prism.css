@@ -798,3 +798,13 @@ main.ps{
 .ps-hand-many{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;padding-bottom:10px;scrollbar-width:thin}
 .ps-hand-many .ps-card{flex:none;margin-inline:-6px}
 .ps-hand-many .ps-card:enabled:hover{z-index:2;margin-inline:2px}
+
+/* Điện thoại thấp: chồng bài nằm cạnh ô thông báo để thấy đủ bài trên tay. */
+@media (orientation:portrait) and (max-width:480px) and (max-height:640px){
+  .ps-live .ps-table{grid-template-columns:auto minmax(0,1fr)}
+  .ps-live .ps-table>:not(.ps-piles,.ps-turn,.ps-picker){grid-column:1/-1}
+  .ps-live .ps-piles{gap:6px}
+  .ps-live .ps-piles :is(.ps-draw,.ps-card){width:58px;min-width:0;font-size:13px}
+  .ps-live .ps-turn b{font-size:14px}
+  .ps-live .ps-turn p{font-size:13px}
+}

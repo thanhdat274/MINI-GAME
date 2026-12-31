@@ -24,7 +24,7 @@
 .esc-spot:focus-visible .esc-hit{stroke:#fff;fill:#7444eb66}
 .esc-spot.call .esc-hit{stroke:#ffda50;fill:#ffda5055;animation:esc-call .8s ease-in-out infinite alternate}
 .esc-sign{pointer-events:none}
-.esc-host{animation:esc-bob 2.4s ease-in-out infinite alternate}
+.esc-host{animation:esc-bob 2.4s steps(15) infinite alternate}
 @keyframes esc-call{to{fill:#ffda5011}}
 @keyframes esc-bob{to{transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){.esc-host,.esc-spot.call .esc-hit{animation:none}}

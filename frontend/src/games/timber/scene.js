@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {pixelRatio} from '../../pixels.mjs'
+import {lightMode} from '../../quality'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import * as C from 'cannon-es'
@@ -22,8 +24,7 @@ function grain(id){
 }
 export function mount(canvas,ref){
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.1,120)
- const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true})
- renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+ const renderer=new T.WebGLRenderer({canvas,antialias:!lightMode(),alpha:true})
  const controls=new OrbitControls(cam,canvas)
  controls.minDistance=6;controls.maxDistance=52;controls.maxPolarAngle=Math.PI*.53
  controls.enablePan=false
@@ -57,7 +58,7 @@ export function mount(canvas,ref){
  const resize=new ResizeObserver(()=>{
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(!w||!h)return
-  renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();fit()
+  renderer.setPixelRatio(pixelRatio(w,h,devicePixelRatio,lightMode()));renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();fit()
  })
  resize.observe(canvas)
  function collapse(){

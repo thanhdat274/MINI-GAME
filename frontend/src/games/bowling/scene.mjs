@@ -83,12 +83,19 @@ export function createScene(box, { calm = false } = {}) {
   scene.add(lamp)
 
   const paint = (color, more) => new THREE.MeshLambertMaterial({ color, ...more })
-  const glow = color => new THREE.MeshBasicMaterial({ color })
   const mesh = (geometry, material, x = 0, y = 0, z = 0, parent = scene) => {
     const m = new THREE.Mesh(geometry, material)
     m.position.set(x, y, z)
     parent.add(m)
     return m
+  }
+  // Đồ đứng yên cùng loại chất liệu gộp thành một lần vẽ, màu nằm ở từng đỉnh.
+  const still = { paint: [], glow: [] }
+  const fixed = (kind, geometry, color, x = 0, y = 0, z = 0) => {
+    const c = new THREE.Color(color), n = geometry.attributes.position.count, data = new Float32Array(n * 3)
+    for (let i = 0; i < n; i++) c.toArray(data, i * 3)
+    geometry.deleteAttribute('uv')
+    still[kind].push(geometry.translate(x, y, z).setAttribute('color', new THREE.BufferAttribute(data, 3)))
   }
   const boxOf = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z)
   const flat = (w, d, x = 0, y = 0, z = 0) => new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate(x, y, z)
@@ -97,23 +104,28 @@ export function createScene(box, { calm = false } = {}) {
   const wood = laneMap(), sides = [-PITCH, PITCH]
   mesh(flat(LANE * 2, END, 0, 0, -END / 2), paint('#ffffff', { map: wood, transparent: true, opacity: light ? 1 : 0.84 })).renderOrder = 1
   mesh(mergeGeometries(sides.map(x => flat(LANE * 2, END, x, 0, -END / 2))), paint('#cfc4de', { map: wood }))
-  mesh(flat(12, 8, 0, -0.012, 4), paint('#caa06a'))
+  fixed('paint', flat(12, 8, 0, -0.012, 4), '#caa06a')
   const lanes = [0, ...sides]
-  mesh(mergeGeometries(lanes.flatMap(x => [-1, 1].map(s => flat(0.23, END, x + s * (LANE + 0.115), -0.075, -END / 2)))), paint('#37305c'))
-  mesh(mergeGeometries([-1.5, -0.5, 0.5, 1.5].map(x => boxOf(PITCH - (LANE + 0.23) * 2, 0.12, END, x * PITCH, -0.03, -END / 2))), paint('#6a4bbd'))
-  mesh(mergeGeometries([-1.5, -0.5, 0.5, 1.5].map(x => boxOf(0.05, 0.02, END, x * PITCH, 0.04, -END / 2))), glow('#ff5fa8'))
-  mesh(flat(8.4, FAR + 1, 0, -0.62, -FAR / 2), paint('#120f26'))
+  fixed('paint', mergeGeometries(lanes.flatMap(x => [-1, 1].map(s => flat(0.23, END, x + s * (LANE + 0.115), -0.075, -END / 2)))), '#37305c')
+  fixed('paint', mergeGeometries([-1.5, -0.5, 0.5, 1.5].map(x => boxOf(PITCH - (LANE + 0.23) * 2, 0.12, END, x * PITCH, -0.03, -END / 2))), '#6a4bbd')
+  fixed('glow', mergeGeometries([-1.5, -0.5, 0.5, 1.5].map(x => boxOf(0.05, 0.02, END, x * PITCH, 0.04, -END / 2))), '#ff5fa8')
+  fixed('paint', flat(8.4, FAR + 1, 0, -0.62, -FAR / 2), '#120f26')
   // Vách ngăn cạnh ky, hố sau và bảng hiệu phía trên.
-  mesh(mergeGeometries([-1.5, -0.5, 0.5, 1.5].map(x => boxOf(PITCH - (LANE + 0.23) * 2, 1, 2.6, x * PITCH, 0.45, -(HEAD + 1.0)))), paint('#4b3a94'))
-  mesh(boxOf(9, 2.2, 0.1, 0, 0.4, -FAR), paint('#241d49'))
+  fixed('paint', mergeGeometries([-1.5, -0.5, 0.5, 1.5].map(x => boxOf(PITCH - (LANE + 0.23) * 2, 1, 2.6, x * PITCH, 0.45, -(HEAD + 1.0)))), '#4b3a94')
+  fixed('paint', boxOf(9, 2.2, 0.1, 0, 0.4, -FAR), '#241d49')
   const sign = signMap()
   mesh(new THREE.PlaneGeometry(PITCH * 3, 1.15), new THREE.MeshBasicMaterial({ map: sign }), 0, 1.5, -(HEAD - 0.35))
-  mesh(boxOf(PITCH * 3, 0.05, 0.05, 0, 0.92, -(HEAD - 0.34)), glow('#ffda50'))
-  mesh(boxOf(14, 3.4, 0.2, 0, 3.7, -(HEAD - 0.2)), paint('#33296b'))
-  mesh(mergeGeometries([-1, 1].map(s => boxOf(0.2, 6, 32, s * 3.7, 2, -8))), paint('#3a2f78'))
-  mesh(mergeGeometries([-1, 1].flatMap(s => [1.2, 1.55].map(y => boxOf(0.06, 0.07, 26, s * 3.58, y, -7)))), glow('#36d6e7'))
-  mesh(boxOf(8, 0.2, 32, 0, 3.6, -8), paint('#2a2258'))
-  mesh(mergeGeometries([2, 6, 10, 14].map(z => boxOf(3.4, 0.06, 0.5, 0, 3.48, -z))), glow('#fff2d0'))
+  fixed('glow', boxOf(PITCH * 3, 0.05, 0.05, 0, 0.92, -(HEAD - 0.34)), '#ffda50')
+  fixed('paint', boxOf(14, 3.4, 0.2, 0, 3.7, -(HEAD - 0.2)), '#33296b')
+  fixed('paint', mergeGeometries([-1, 1].map(s => boxOf(0.2, 6, 32, s * 3.7, 2, -8))), '#3a2f78')
+  fixed('glow', mergeGeometries([-1, 1].flatMap(s => [1.2, 1.55].map(y => boxOf(0.06, 0.07, 26, s * 3.58, y, -7)))), '#36d6e7')
+  fixed('paint', boxOf(8, 0.2, 32, 0, 3.6, -8), '#2a2258')
+  fixed('glow', mergeGeometries([2, 6, 10, 14].map(z => boxOf(3.4, 0.06, 0.5, 0, 3.48, -z))), '#fff2d0')
+  mesh(mergeGeometries(still.paint), paint('#ffffff', { vertexColors: true }))
+  mesh(mergeGeometries(still.glow), new THREE.MeshBasicMaterial({ vertexColors: true }))
+  for (const geometry of [...still.paint, ...still.glow]) geometry.dispose()
+  scene.traverse(o => { o.updateMatrix(); o.matrixAutoUpdate = false })
+  camera.matrixAutoUpdate = lamp.matrixAutoUpdate = true
 
   // Ky
   const pinForm = pinShape(), pinPaint = paint('#ffffff', { vertexColors: true })
@@ -131,8 +143,18 @@ export function createScene(box, { calm = false } = {}) {
   if (twin) scene.add(mirror)
   // Hình lật ngược nên phải vẽ mặt trong.
   const mirrorPaint = twin && paint('#ffffff', { vertexColors: true, side: THREE.DoubleSide })
-  const pins = SPOTS.map(() => ({ body: mesh(pinForm, pinPaint), ghost: twin && mesh(pinForm, mirrorPaint, 0, 0, 0, mirror), shadow: blot(0.24) }))
-  for (const p of pins) p.body.matrixAutoUpdate = true
+  const ten = (geometry, material, parent = scene) => {
+    const m = new THREE.InstancedMesh(geometry, material, 10)
+    m.frustumCulled = false
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+    parent.add(m)
+    return m
+  }
+  const bodies = ten(pinForm, pinPaint), ghosts = twin && ten(pinForm, mirrorPaint, mirror), shades = ten(shadeForm, shadePaint)
+  shades.renderOrder = 2
+  const pin = new THREE.Object3D()
+  const clearPins = () => { bodies.count = shades.count = 0; if (ghosts) ghosts.count = 0 }
+  const sendPins = () => { for (const m of [bodies, ghosts, shades]) if (m) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true } }
 
   // Bóng
   const ballForm = new THREE.SphereGeometry(BALL, light ? 20 : 32, light ? 14 : 22)
@@ -147,7 +169,7 @@ export function createScene(box, { calm = false } = {}) {
   tip.renderOrder = 3
 
   const state = { x: 0, a: 0, s: 0, p: 0.8, by: 0, armed: false, pull: 0, held: 0 }
-  let standing = ALL, rackAt = -1e9, flight = null, back = null, stopped = false, frame = 0, last = 0, slow = 0, seen = 0
+  let standing = ALL, rackAt = -1e9, flight = null, back = null, stopped = false, frame = 0, last = 0, slow = 0, seen = 0, shown = ''
   const axis = new THREE.Vector3(), left = new THREE.Vector3(-1, 0, 0), side = new THREE.Vector3(0, 0, -1)
   const eye = new THREE.Vector3(), look = new THREE.Vector3()
 
@@ -157,27 +179,28 @@ export function createScene(box, { calm = false } = {}) {
     renderer.setPixelRatio(pixelRatio(w, h, ratio, lowPower()))
     renderer.setSize(w, h)
     camera.aspect = w / h
+    shown = ''
   }
   const watch = new ResizeObserver(resize)
   watch.observe(box)
   resize()
 
-  function setPin(i, x, z, y, dir, tilt, roll = 0) {
-    const { body, ghost, shadow } = pins[i]
-    body.visible = shadow.visible = true
-    body.quaternion.identity()
+  function setPin(x, z, y, dir, tilt, roll = 0) {
+    pin.quaternion.identity()
     if (tilt) {
-      body.quaternion.setFromAxisAngle(axis.set(-dir.z, 0, -dir.x), tilt * Math.PI / 2)
-      body.rotateY(roll)
+      pin.quaternion.setFromAxisAngle(axis.set(-dir.z, 0, -dir.x), tilt * Math.PI / 2)
+      pin.rotateY(roll)
     }
     // Ky ngã quanh giữa thân nên lùi gốc lại và nâng lên bằng bán kính.
     const shift = tilt * 0.16
-    body.position.set(x - (dir?.x || 0) * shift, y + tilt * 0.056, -z + (dir?.z || 0) * shift)
-    shadow.position.set(x, 0.004, -z)
-    shadow.visible = z < END && y > -0.05
-    if (ghost) { ghost.visible = z < END && y > -0.05; ghost.position.copy(body.position); ghost.quaternion.copy(body.quaternion) }
+    pin.position.set(x - (dir?.x || 0) * shift, y + tilt * 0.056, -z + (dir?.z || 0) * shift)
+    pin.updateMatrix()
+    bodies.setMatrixAt(bodies.count++, pin.matrix)
+    // Ky rơi xuống hố sau thì không còn bóng và hình phản chiếu.
+    if (z >= END || y <= -0.05) return
+    if (ghosts) ghosts.setMatrixAt(ghosts.count++, pin.matrix)
+    shades.setMatrixAt(shades.count++, place.makeScale(0.24, 0.24, 0.24).setPosition(x, 0.004, -z))
   }
-  const hidePin = i => { const p = pins[i]; p.body.visible = p.shadow.visible = false; if (p.ghost) p.ghost.visible = false }
   function setBall(x, z, turn, lean, y = BALL) {
     ball.visible = true
     ball.position.set(x, y, -z)
@@ -191,6 +214,7 @@ export function createScene(box, { calm = false } = {}) {
   // Dựng lại ky. drop: thả ky từ trên xuống.
   function rack(mask, drop = true) {
     standing = mask
+    shown = ''
     rackAt = drop && !calm ? performance.now() : -1e9
   }
   // Diễn một cú ném: hit() khi bóng chạm ky, settled() khi ky đứng yên, done() khi xem xong.
@@ -211,14 +235,16 @@ export function createScene(box, { calm = false } = {}) {
     setBall(x, z, f.turn, (x - frames[0][0]) * 5, BALL - (sunk ? 0.07 : 0) - fall + f.lift * (1 - clamp01(z / 0.8) ** 2))
     if (z > FAR - 0.25) ball.visible = false
     const now = Math.min(f.time, frames.length * step)
+    clearPins()
     for (let n = 0; n < 10; n++) {
-      if (!(standing & 1 << n)) { hidePin(n); continue }
+      if (!(standing & 1 << n)) continue
       const px = mid(2 + n * 2), pz = mid(3 + n * 2), t = falls[n] && now >= falls[n].t ? now - falls[n].t : 0
-      if (!t) { setPin(n, px, pz, 0, null, 0); continue }
+      if (!t) { setPin(px, pz, 0, null, 0); continue }
       const tilt = ease(clamp01(t / 0.34)), away = pz > END ? Math.min(0.55, (pz - END) * 1.8 + t * 0.1) : 0
       const hop = Math.sin(clamp01(t / 0.42) * Math.PI) * 0.09
-      setPin(n, px, pz, hop - away, falls[n], tilt, Math.min(t, 1) * 5)
+      setPin(px, pz, hop - away, falls[n], tilt, Math.min(t, 1) * 5)
     }
+    sendPins()
     if (f.phase === 0 && (hitAt !== null ? f.time >= hitAt : f.sim.gutter && sunk)) { f.phase = 1; f.hit() }
     if (f.phase < 2 && f.time >= frames.length * step) { f.phase = 2; f.endAt = f.time; f.settled() }
     if (f.phase === 2 && f.time > f.endAt + (f.rate > 1 ? 1.4 : 1.15)) { flight = null; back = calm ? null : { at: performance.now() }; f.done() }
@@ -242,7 +268,9 @@ export function createScene(box, { calm = false } = {}) {
     ball.material = skins[state.by]
     if (ballGhost) ballGhost.material = ball.material
     const drop = clamp01((now - rackAt) / 520), y = (1 - drop * drop) * 0.75
-    for (let i = 0; i < 10; i++) standing & 1 << i ? setPin(i, SPOTS[i][0], SPOTS[i][1], y, null, 0) : hidePin(i)
+    clearPins()
+    for (let i = 0; i < 10; i++) if (standing & 1 << i) setPin(SPOTS[i][0], SPOTS[i][1], y, null, 0)
+    sendPins()
     guide.visible = tip.visible = state.armed
     if (state.armed) {
       const path = pathOf(state, 10.2, DOTS + 1)
@@ -264,10 +292,15 @@ export function createScene(box, { calm = false } = {}) {
     if (stopped) return
     frame = requestAnimationFrame(tick)
     // Cảnh tĩnh chỉ cần 20 hình mỗi giây.
-    if (last && now - last < 49 && !flight && !back && !state.armed && now - rackAt > 700) return
+    const quiet = !flight && !back && now - rackAt > 700
+    if (last && now - last < 49 && quiet && !state.armed) return
     const gap = Math.min(0.1, (now - last) / 1000)
     last = now
     api.onFrame(now, gap)
+    // Không ai chạm vào thì khung hình cũ vẫn đúng, khỏi vẽ lại.
+    const { x, a, s, p, by, armed, pull, held } = state, pose = quiet ? [x, a, s, p, by, armed, pull, held].join() : ''
+    if (pose && pose === shown) return
+    shown = pose
     if (flight) { ball.material = skins[flight.by]; if (ballGhost) ballGhost.material = ball.material; guide.visible = tip.visible = false; drawFlight(gap) }
     else drawReady(now)
     renderer.render(scene, camera)
@@ -283,7 +316,7 @@ export function createScene(box, { calm = false } = {}) {
       return (b.x - a.x) * camera.aspect / (b.y - a.y)
     },
     hurry() { if (flight) flight.rate = 3 },
-    stop() { flight = null },
+    stop() { flight = null; shown = '' },
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ratio }),
     dispose() {
       stopped = true

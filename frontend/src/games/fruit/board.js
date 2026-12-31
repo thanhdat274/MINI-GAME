@@ -1,3 +1,5 @@
+import {pixelRatio} from '../../pixels.mjs'
+import {lightMode} from '../../quality'
 import {cut,robot,step,strike} from './rules.mjs'
 const tau=Math.PI*2
 const skins={
@@ -58,9 +60,9 @@ export function mount(canvas,g,notify,sound,auto=false){
   let w=600,id,last=performance.now(),effects=[],hud=''
   const pointers=new Map() // pointerId -> { prev, trail, sliced, lastX, lastY }
   const resize=()=>{
-    const scale=Math.min(devicePixelRatio||1,2)
     const width=canvas.clientWidth,height=canvas.clientHeight
     if(!width||!height)return
+    const scale=pixelRatio(width,height,devicePixelRatio||1,lightMode())
     const next=600*width/height
     for(const f of g.items){f.x*=next/w;f.vx*=next/w}
     w=next;canvas.width=width*scale;canvas.height=height*scale

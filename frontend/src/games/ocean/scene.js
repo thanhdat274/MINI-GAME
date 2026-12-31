@@ -1,10 +1,23 @@
+import {pixelRatio} from '../../pixels.mjs'
+import {lightMode} from '../../quality'
 import {edible,floesOf,maps,species} from './rules.mjs'
 const tau=Math.PI*2
 function ellipse(c,x,y,w,h,color){
  c.beginPath();c.ellipse(x,y,w,h,0,0,tau);c.fillStyle=color;c.fill()
 }
+// Nét vẽ và dải màu của cá dùng lại qua các khung hình.
+const shapes=new Map(),scales=new Map()
 function path(c,d,color){
- c.fillStyle=color;c.fill(new Path2D(d))
+ if(!shapes.has(d))shapes.set(d,new Path2D(d))
+ c.fillStyle=color;c.fill(shapes.get(d))
+}
+function skin(c,hue){
+ if(!scales.has(hue)){
+  const grad=c.createLinearGradient(0,-17,0,17)
+  grad.addColorStop(0,'#fff5c9');grad.addColorStop(.28,hue);grad.addColorStop(.76,hue);grad.addColorStop(1,'#fff7d3')
+  scales.set(hue,grad)
+ }
+ return scales.get(hue)
 }
 function line(c,x,y,a,b,color,width){
  c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.strokeStyle=color;c.lineWidth=width;c.stroke()
@@ -43,9 +56,7 @@ function fish(c,f,t,me,player,g){
  c.restore()
  path(c,shark?'M-12 -8 L-14 -27 Q1 -22 8 -8':'M-12 -10 Q-6 -25 10 -12',hue)
  if(player&&f.skin===1)path(c,'M-13 5L-20 29 7 12 0-30-13-11','#43abc9')
- const grad=c.createLinearGradient(0,-17,0,17)
- grad.addColorStop(0,'#fff5c9');grad.addColorStop(.28,hue);grad.addColorStop(.76,hue);grad.addColorStop(1,'#fff7d3')
- ellipse(c,0,0,shark?30:24,shark?12:16,grad)
+ ellipse(c,0,0,shark?30:24,shark?12:16,skin(c,hue))
  if(!shark){
   c.save();c.clip()
   for(const x of [-14,0])line(c,x,-16,x-4,16,player?'#fff9d8':'#ffffff77',player?6:4)
@@ -81,7 +92,7 @@ export function draw(canvas,g,seat,t,stick){
  const c=canvas.getContext('2d'),p=g.players[seat]
  const w=canvas.clientWidth,h=canvas.clientHeight
  if(!w||!h)return
- const ratio=Math.min(devicePixelRatio||1,2)
+ const ratio=pixelRatio(w,h,devicePixelRatio||1,lightMode())
  if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
   canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)
  }

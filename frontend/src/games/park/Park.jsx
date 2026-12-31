@@ -161,7 +161,7 @@ return <main className="parkGame">
  <div className="parkLots">
  {p.lots.map((v,i)=><button key={i} aria-label={'Ô '+(i+1)+' '+(v?catalog[v.id][0]:i>=p.area?'chưa mở':'đất trống')} aria-pressed={slot===i} disabled={i>=p.area} onClick={()=>select(i)}>
  {v?<><Ride id={v.id}/><small>{v.health?'★'+v.lv:'🔧 Hỏng'}</small><span className="parkHp"><b style={{width:v.health+'%',background:v.health<35?'#e23d4d':v.health<70?'#f0a92b':'#2fae6c'}}/></span></>:i>=p.area?'🔒':'＋'}</button>)}
- {Array.from({length:Math.min(18,Math.ceil((r?.visitors||0)/9))},(_,i)=><i key={i} style={{top:i%2?'66%':'32%',background:['#ff5656','#3a7eef','#a552ce','#0b9476'][i%4],animationDelay:-i*1.71+'s',animationDuration:7+i%5+'s'}}/>)}
+ {Array.from({length:Math.min(18,Math.ceil((r?.visitors||0)/9))},(_,i)=><i key={i} style={{top:i%2?'66%':'32%',color:['#ff5656','#3a7eef','#a552ce','#0b9476'][i%4],animationDelay:-i*1.71+'s',animationDuration:7+i%5+'s'}}/>)}
  </div>
  <div className="parkGate">✦　CÔNG VIÊN NẮNG MAI　✦</div>
  </div>

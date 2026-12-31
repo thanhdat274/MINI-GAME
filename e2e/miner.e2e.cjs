@@ -21,7 +21,7 @@ async function run(){
   await p.locator('main button').filter({hasText:'Bắt đầu chơi'}).waitFor()
   await p.clock.pauseAt(Date.now()+60000)
   await click('Bắt đầu chơi')
-  const svg=p.locator('.mineStage>svg')
+  const svg=p.locator('.mineStage svg[role=button]')
   if(touch)await svg.tap()
   else await p.keyboard.press('Space')
   await p.clock.resume()

@@ -199,6 +199,7 @@ export function createScene(host, { calm = false, colors = [] } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: !light, powerPreference: light ? 'low-power' : 'high-performance' })
   renderer.shadowMap.enabled = !light
   renderer.shadowMap.type = THREE.PCFShadowMap
+  renderer.shadowMap.autoUpdate = false
   host.appendChild(renderer.domElement)
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 20, 6000)
   scene.add(new THREE.HemisphereLight('#ffffff', '#93a3c8', 2))
@@ -222,6 +223,7 @@ export function createScene(host, { calm = false, colors = [] } = {}) {
   let world = null, moving = [], course = null, turned = false, first = 0
   const view = { target: new THREE.Vector3(), distance: 900 }
   const state = { balls: [], turn: 0, time: 0, canAim: false, aim: null }
+  let dirty = true, awake = 0, drawn = 0 // Chỉ vẽ lại khi có gì đó đổi.
 
   function add(geometry, material, x = 0, y = 0, z = 0, shadow = false) {
     const m = new THREE.Mesh(geometry, material)
@@ -377,6 +379,7 @@ export function createScene(host, { calm = false, colors = [] } = {}) {
       const b = state.balls[state.turn]
       pole.material.opacity = flag.material.opacity = b && Math.hypot(b.x - course.hole.x, b.y - course.hole.y) < 60 ? 0.5 : 1
     })
+    dirty = true
     fit(points)
   }
 
@@ -491,6 +494,8 @@ export function createScene(host, { calm = false, colors = [] } = {}) {
       if (d.life <= 0) drops.splice(i, 1)
     }
     bits.count = drops.length
+    bits.visible = drops.length > 0
+    if (!bits.visible) return
     drops.forEach((d, i) => { bits.setMatrixAt(i, place.makeScale(d.life + 0.3, d.life + 0.3, d.life + 0.3).setPosition(d.x, d.y, d.z)); bits.setColorAt(i, tint.set(d.color)) })
     bits.instanceMatrix.needsUpdate = true
     if (bits.instanceColor) bits.instanceColor.needsUpdate = true
@@ -500,6 +505,7 @@ export function createScene(host, { calm = false, colors = [] } = {}) {
   function resize() {
     const { clientWidth: w, clientHeight: h } = host
     if (!w || !h) return
+    dirty = true
     renderer.setPixelRatio(pixelRatio(w, h, ratio, light))
     renderer.setSize(w, h)
     camera.aspect = w / h
@@ -515,12 +521,20 @@ export function createScene(host, { calm = false, colors = [] } = {}) {
   watch.observe(host)
   resize()
 
-  let frame = 0, last = performance.now()
+  let frame = 0, rest = 0, last = performance.now()
   function tick(now) {
     frame = requestAnimationFrame(tick)
+    if (!course) return
+    // Bóng lăn, đang ngắm, vừa đổi hố: vẽ đủ mọi khung. Còn lại chỉ vẽ khi đồng hồ của ván nhích.
+    if (state.balls.some((b, i) => pieces[i] && (b.x !== pieces[i].x || b.y !== pieces[i].y || b.inHole && pieces[i].sink < 1))) awake = now + 500
+    const busy = now < awake || first < 1 || drops.length > 0
+    if (!busy && !dirty && state.time === drawn) { last = now; return }
     const gap = Math.min(0.05, (now - last) / 1000), real = (now - last) / 1000
     last = now
-    if (!course) return
+    // Bóng đổ của cờ phất chậm nên bốn khung mới vẽ lại một lần.
+    if (busy || dirty || course.movers.length || course.spinners.length || ++rest % 4 === 0) renderer.shadowMap.needsUpdate = true
+    dirty = false
+    drawn = state.time
     for (const move of moving) move(state.time, gap)
     drawBalls(gap)
     drawBits(gap)
@@ -530,7 +544,7 @@ export function createScene(host, { calm = false, colors = [] } = {}) {
     look(view.distance * (1 + left * 0.45), left * 0.5)
     renderer.render(scene, camera)
     // Máy yếu thì giảm độ nét.
-    if (real < 0.2) { slow += real; if (++seen === 60) { if (slow / seen > 0.034 && ratio > 1) { ratio = 1; resize() } slow = seen = 0 } }
+    if (busy && real < 0.2) { slow += real; if (++seen === 60) { if (slow / seen > 0.034 && ratio > 1) { ratio = 1; resize() } slow = seen = 0 } }
   }
   frame = requestAnimationFrame(tick)
 
@@ -539,6 +553,7 @@ export function createScene(host, { calm = false, colors = [] } = {}) {
     canvas: renderer.domElement,
     info: renderer.info,
     update(next) {
+      if (next.aim !== state.aim || next.canAim !== state.canAim || next.turn !== state.turn || next.balls !== state.balls) dirty = true
       Object.assign(state, next)
       if (next.course && next.course !== course) {
         course = next.course

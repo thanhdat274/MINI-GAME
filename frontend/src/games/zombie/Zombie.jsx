@@ -104,7 +104,7 @@ export default function Zombie({player}){
  }
  useEffect(()=>{
   if(page!=='play')return
-  let frame,previous=performance.now(),hud=0,kills=g.kills,level=g.level,life=p.hp
+  let frame,previous=performance.now(),hud=0,shown='',kills=g.kills,level=g.level,life=p.hp
   const keys=new Set()
   function loop(now){
    const dt=Math.min(.09,Math.max(0,(now-previous)/1000));previous=now
@@ -134,7 +134,13 @@ export default function Zombie({player}){
    else if(game.kills>kills)audio.current.play('match')
    kills=game.kills;level=game.level;life=me.hp
    draw(canvas.current,game,seat,stick.current)
-   if(now-hud>80){hud=now;render(n=>n+1)}
+   if(now-hud>80){
+    hud=now
+    // Chỉ dựng lại giao diện khi số trên màn hình đổi.
+    const boss=game.enemies.find(e=>e.type===3)
+    const sum=[game.phase,game.wave,game.level,game.kills,game.xp,game.need,Math.ceil(game.wait),boss&&Math.ceil(boss.hp),me.choices,me.stats,me.gun,pending.current?.level,Math.ceil(me.dashCd||0),(me.dashCd||0)>0,...game.players.map(v=>[Math.ceil(v.hp),v.left])].join()
+    if(sum!==shown){shown=sum;render(n=>n+1)}
+   }
    if(['win','loss'].includes(game.phase)){end(game);return}
    frame=requestAnimationFrame(loop)
   }
