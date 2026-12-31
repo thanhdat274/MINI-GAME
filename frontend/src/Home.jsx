@@ -7,6 +7,10 @@ import EscapeCover from './games/escape/Cover'
 import PiratesCover from './games/pirates/Cover'
 import PetsCover from './games/pets/Cover'
 import BadmintonCover from './games/badminton/Cover'
+import SiegeCover from './games/siege/Cover'
+import RailCover from './games/rail/Cover'
+import MovingCover from './games/moving/Cover'
+import BridgeCover from './games/bridge/Cover'
 import TimberCover from './games/timber/Cover'
 import FestivalCover from './games/festival/Cover'
 import ChaseCover from './games/chase/Cover'
@@ -583,6 +587,10 @@ export const catalog = [
   {id:'pirates',group:'hanh-dong',path:'hai-tac-san-kho-bau',name:'Hải tặc săn kho báu 3D',detail:'1–20 người · 7 chế độ · Online',Cover:PiratesCover},
   {id:'pets',group:'hanh-dong',path:'thu-phuc-thu-cung',name:'Thu phục thú cưng',detail:'1–10 người · Phiêu lưu & Online',Cover:PetsCover},
   {id:'badminton',group:'hanh-dong',path:'cau-long-sieu-cap',name:'Cầu lông siêu cấp',detail:'1–4 người · Đánh đơn, đôi & Online',Cover:BadmintonCover},
+  {id:'siege',group:'co',path:'may-ban-da',name:'Máy bắn đá công thành',detail:'1–8 người · 3 chiến trường · Online',Cover:SiegeCover},
+  {id:'rail',group:'mo-phong',path:'dieu-phoi-duong-sat',name:'Điều phối đường sắt 3D',detail:'1–4 người · Phối hợp · Online',Cover:RailCover},
+  {id:'moving',group:'hanh-dong',path:'chuyen-nha',name:'Chuyển nhà siêu quậy 3D',detail:'1–4 người · 5 bản đồ · Online',Cover:MovingCover},
+  {id:'bridge',group:'mo-phong',path:'xay-cau',name:'Kỹ sư xây cầu 3D',detail:'1–4 người · 50 màn · Online',Cover:BridgeCover},
   {id:'timber',group:'hanh-dong',path:'rut-go',name:'Rút gỗ 3D',detail:'1–12 người · 7 chế độ · Online',Cover:TimberCover},
   {id:'festival',group:'hanh-dong',path:'dai-hoi-mini-game',name:'Đại hội mini game',detail:'1–30 người · 8 trò · Đấu máy & Online',Cover:FestivalCover},
   {id:'chase',group:'hanh-dong',path:'canh-sat-bat-cuop',name:'Cảnh sát bắt cướp',detail:'1–20 người · Thành phố 3D · Đấu máy & Online',Cover:ChaseCover},

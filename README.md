@@ -416,3 +416,18 @@ Ba chế độ: Đấu máy (2–10 người tính cả bạn), Cùng máy (2–
 Kiểm thử giao diện sau khi build: `node e2e/typhu.e2e.cjs`.
 
 **Chia sẻ tạm qua Internet** — Sau khi build, chạy `node typhu-public.mjs` rồi mở đường hầm HTTPS đến `http://127.0.0.1:3359` bằng `cloudflared tunnel --url http://127.0.0.1:3359`. Dùng đường dẫn `/co-ty-phu` trên tên miền được cấp. Bản này chỉ dùng khách và bộ nhớ tạm. Khi dừng dịch vụ, phòng không được lưu. Khởi động lại đường hầm sẽ đổi link.
+
+## Kỹ sư xây cầu 3D (/xay-cau)
+
+50 màn, tự do hoặc phòng 2–4 người. Dựng giàn tam giác trên mặt đường có sẵn. Mô phỏng giàn phẳng bước 1/480 giây, tải hai trục di động, cáp chỉ chịu kéo. Máy chủ kiểm tra lại cầu nộp trong 5 phút, xếp theo chi phí rồi thứ tự nộp. Thông số được cân chỉnh cho trò chơi.
+
+## Chuyển nhà siêu quậy 3D (/chuyen-nha)
+
+Chơi đơn hoặc hợp tác 2–4 người. WASD di chuyển, E nâng/thả, Q/R xoay, Space ném. Đưa đồ vào xe, hạn chế va đập. Máy chủ mô phỏng chuyển động từ lệnh người chơi. Năm bản đồ có cửa sổ, nền băng, băng chuyền hoặc sàn nâng.
+
+## Máy bắn đá công thành (/may-ban-da)
+
+Đấu máy, cùng máy hoặc phòng 2, 4, 8 người. Chỉnh góc, lực và loại đạn để phá thành. Mỗi lượt online có 35 giây. Sau 32 lượt so số khối còn lại.
+
+### Điều phối đường sắt 3D (/dieu-phoi-duong-sat)
+Chơi đơn hoặc hợp tác 2–4 người. Đóng mở hai tín hiệu trước cầu, chuyển ba ghi để đưa tàu về đúng ga A–D. Sai ga hoặc va chạm mất tim. Có ba ca tính giờ và chế độ vô tận.

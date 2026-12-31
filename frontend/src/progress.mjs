@@ -48,6 +48,10 @@ export const GAMES = {
   pirates: { name:'Hải tặc săn kho báu 3D', icon:'🏴‍☠️', path:'hai-tac-san-kho-bau' },
   pets: { name:'Thu phục thú cưng', icon:'🐾', path:'thu-phuc-thu-cung' },
   badminton: { name:'Cầu lông siêu cấp', icon:'🏸', path:'cau-long-sieu-cap' },
+  siege: {name:'Máy bắn đá công thành',icon:'🏰',path:'may-ban-da'},
+  rail: {name:'Điều phối đường sắt 3D',icon:'🚂',path:'dieu-phoi-duong-sat'},
+  moving: {name:'Chuyển nhà siêu quậy 3D',icon:'🚚',path:'chuyen-nha'},
+  bridge: {name:'Kỹ sư xây cầu 3D',icon:'🌉',path:'xay-cau'},
   timber: { name:'Rút gỗ 3D', icon:'🪵', path:'rut-go' },
   festival: { name:'Đại hội mini game', icon:'🎪', path:'dai-hoi-mini-game' },
   loto: { name:'Lô tô', icon:'🎱', path:'lo-to' },
@@ -78,7 +82,7 @@ export const GAME_GROUPS = {
   puzzle: ['stars','mines','link','sudoku','memory','orchard','color','sokoban','escape'],
   board: ['caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves','tienlen'],
   folk: ['tug','loto','marbles','mandarin'],
-  action: ['claw','auction','park','climb','pirates','pets','badminton','timber','festival','chase','stick','moto','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks'],
+  action: ['claw','auction','park','climb','pirates','pets','badminton','siege','rail','moving','bridge','timber','festival','chase','stick','moto','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks'],
   word: ['guess','rebus','chain']
 }
 export const GAME_IDS = Object.keys(GAMES).filter(id=>id!=='daily')

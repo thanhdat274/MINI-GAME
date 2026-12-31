@@ -1,0 +1,20 @@
+main.rr-game{display:block;max-width:1100px;width:min(100%,1100px);margin:auto;text-align:center;color:var(--ink)}
+.rr-select,.rr-bar{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1vw,16px);flex-wrap:wrap;padding:5px 0}
+.rr-select select{padding:10px;border-radius:12px;background:var(--surface);color:var(--ink)}
+.rr-map{position:relative;width:min(100%,calc((100dvh - 290px)*1.625));min-width:min(100%,360px);aspect-ratio:26/16;margin:auto;overflow:hidden;border-radius:20px;background:#6cc2dd;box-shadow:0 5px 0 #234557}
+.rr-map canvas{display:block;width:100%;height:100%}
+.rr-badge,.rr-map .rr-point{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border:2px solid white;border-radius:50%;color:white;box-shadow:0 2px 4px #13283c77;padding:0;line-height:1;width:clamp(20px,3vw,32px);aspect-ratio:1;min-height:0;font-size:clamp(12px,1.6vw,18px);pointer-events:none}
+.rr-map .rr-point{pointer-events:auto;opacity:1;width:clamp(22px,3vw,36px)}
+.rr-map .rr-point:hover{transform:translate(-50%,-50%) scale(1.08)}
+.rr-point:after{content:'';position:absolute;width:44px;height:44px}
+.rr-train{border-radius:5px;z-index:1;translate:0 -5px}
+.rr-controls{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:12px auto 0;max-width:800px}
+.rr-controls button{display:grid;min-width:0;grid-template-columns:minmax(0,1fr);background:#183450;color:white;padding:7px 1px;font-size:clamp(11px,1.3vw,15px);border-radius:12px}
+.rr-controls strong{font-size:1.25em}
+.rr-controls small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rr-end,.rr-note{position:absolute;z-index:3;color:white;background:#102843de}
+.rr-end{inset:0;display:grid;place-content:center;gap:15px;font-size:20px}
+.rr-note{bottom:3%;left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:10px;width:max-content;max-width:100%}
+@media(max-width:600px){.rr-bar,.rr-note{font-size:12px}.rr-bar button{padding:6px}.rr-game{padding:2px}}
+
+.rr-controls button:disabled{opacity:.85;background:#364961}.rr-controls small{color:white}

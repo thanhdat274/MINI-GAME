@@ -1046,6 +1046,42 @@ export const guides = [
     play:[['cau-long-sieu-cap','Chơi ngay']]
   },
   {
+    id:'may-ban-da', name:'Máy bắn đá công thành', cover:'siege', people:'1–8 người',
+    goal:'Phá hết thành đối phương. Nhắm vào chân tháp để các tầng phía trên đổ theo.',
+    steps:['Kéo trên chiến trường hoặc chỉnh góc và lực. Đường chấm cho biết đoạn đầu quỹ đạo.','Xem chiều gió trước mỗi lượt. Chọn đạn rồi bấm Bắn.','Đá tảng dùng vô hạn. Đạn tách ba tỏa ở đỉnh, đá nảy bật hai lần, băng giá khóa đạn đặc biệt của đối thủ một lượt khi trúng.'],
+    figure:<strong>🏰　☄　🏰</strong>,caption:'Gió đổi sau mỗi phát. Đạn có thể phá cả thành mình.',
+    tips:['Đá nảy hữu ích khi bắn thấp. Phá từ hai khối dưới cùng một cột để làm sập phần trên.','Online chia đội xen kẽ theo thứ tự vào. Mỗi lượt 35 giây, hết giờ máy tự bắn.'],
+    score:'Đội còn nhiều khối hơn sau 32 lượt thắng nếu cả hai thành vẫn đứng.',
+    play:[['may-ban-da','Chơi ngay']]
+  },
+  {
+    id:'dieu-phoi-duong-sat', name:'Điều phối đường sắt 3D',cover:'rail',people:'1–4 người',
+    goal:'Đưa tàu về đúng ga ghi trên đầu tàu trước khi hết giờ.',
+    steps:['Tàu chạy từ trái sang phải. Đèn đỏ giữ tàu trước điểm nhập làn. Khi hai tàu sắp tới cùng lúc, chặn một bên rồi mở lại khi tàu trước qua cầu.','Bấm ghi giữa để chọn nhánh AB hoặc CD, sau đó chọn ga trên nhánh đó trước khi đầu tàu qua ghi.','Online chia việc theo tên trên các nút. Nếu bạn rời trận, đồng đội tiếp quản.'],
+    figure:<strong>🚂 B → AB → B</strong>,caption:'Đường vàng là hướng đã chọn.',
+    tips:['Đừng để hai tàu bám nhau quá sát trên đoạn chung.','Sai ga hoặc va chạm làm mất một tim.'],
+    score:'Đạt chỉ tiêu để thắng. Nếu không mắc lỗi, nhận ba sao. Chế độ vô tận kéo dài đến khi hết tim.',
+    play:[['dieu-phoi-duong-sat','Chơi ngay']]
+  },
+  {
+    id:'chuyen-nha', name:'Chuyển nhà siêu quậy 3D', cover:'moving', people:'1–4 người',
+    goal:'Đưa tất cả đồ đạc qua vạch sọc vàng vào thùng xe trước khi hết giờ.',
+    steps:['Dùng WASD, phím mũi tên hoặc cần điều khiển để đi. Đứng sát món đồ có vòng sáng rồi nhấn E hoặc Nâng.','Giữ Q hoặc R để xoay khi đang khiêng. Đi cùng hướng với bạn để khiêng nhanh hơn. Nhấn E để thả, Space để ném theo hướng nhìn.','Đưa đồ vào đuôi xe bên phải. Xe tự xếp hàng. Ở chung cư, đợi sàn nâng hạ xuống.'],
+    figure:<strong>📦　→　🚚</strong>,caption:'Hai người có thể nâng cùng một món đồ.',
+    tips:['Ném qua cửa sổ có bệ vàng bên cạnh lối chính. Bình sứ, ti vi và đèn dễ hỏng khi va mạnh.','Trên băng hãy phanh sớm. Băng chuyền đẩy đồ về phía xe.'],
+    score:'Một sao khi chuyển đủ đồ, thêm một sao nếu không hỏng đồ và một sao nếu dùng dưới 65% thời gian. Cả đội chung kết quả.',
+    play:[['chuyen-nha','Chơi ngay']]
+  },
+  {
+    id:'xay-cau', name:'Kỹ sư xây cầu 3D', cover:'bridge', people:'1–4 người',
+    goal:'Đưa xe qua sông với chi phí thấp nhất. Hai chốt vàng là gối cố định.',
+    steps:['Mặt đường đã lát sẵn. Chọn vật liệu rồi kéo giữa hai chốt hoặc chạm lần lượt hai đầu.','Dựng các tam giác chung cạnh để phân tải. Chọn Xóa rồi chạm giữa thanh để tháo.','Thử tải để xem độ võng và ứng suất. Thanh đỏ sắp gãy. Sửa thiết kế rồi thử lại.'],
+    figure:<strong>▲ △ ▲ △ ▲</strong>,caption:'Gỗ rẻ, thép khỏe, cáp chỉ chịu kéo.',
+    tips:['Gỗ và thép dài tối đa √5 ô, cáp tối đa 5 ô. Các thanh chỉ nối tại đầu mút.','Chế độ tự do không giới hạn ngân sách.'],
+    score:'Online có 5 phút để nộp một cầu vượt thử tải. Chi phí thấp nhất thắng, bằng tiền ưu tiên người nộp trước.',
+    play:[['xay-cau','Chơi ngay']]
+  },
+  {
     id:'rut-go', name:'Rút gỗ 3D', cover:'timber', people:'1–12 người',
     goal:'Rút một thanh rồi đặt lên đỉnh. Giữ tháp đứng vững qua lượt của mình.',
     steps:['Chạm thanh dưới tầng hoàn chỉnh cao nhất. Xoay góc nhìn bằng cách kéo nền, cuộn hoặc chụm hai ngón để zoom.','Kéo dọc thanh ra một trong hai phía hoặc dùng nút rút. Kéo nhẹ để giảm rung.','Chọn vị trí đặt trên đỉnh. Khi chơi thử thách, chỉ được lấy màu hoặc số yêu cầu.'],
