@@ -231,10 +231,10 @@
   cursor: grab;
 }
 
-/* Vertical swipes still scroll the page on phones */
+/* Để pan-y thì ngón tay xê dịch chút xíu là Safari hủy cú chạm vào quân */
 .ludo-board-3d canvas {
   display: block;
-  touch-action: pan-y;
+  touch-action: none;
 }
 
 .ludo-board-3d:active {
@@ -779,5 +779,34 @@
 .ludo-start-block .ludo-chip { min-height: 44px; }
 .ludo-topbar .mode-switch { margin: 0; }
 .ludo-left { margin: 8px 0 0; text-align: center; font-weight: 700; }
-.pawn-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.pawn-options button{min-height:44px;padding:6px 3px;background:var(--accent);color:var(--accent-ink);font-size:14px}
+/* Nút tung và hàng nút chọn ngựa cao bằng nhau để đổi qua lại mà không xê dịch gì. */
+#root .ludo-dice-box .ludo-roll-btn{min-height:54px;margin:0}
+.pawn-options{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;min-height:54px}
+#root#root#root .ludo-dice-box .pawn-options button{display:grid;place-content:center;gap:2px;min-width:0;min-height:54px;margin:0;padding:4px 2px;border:2.5px solid var(--border);border-radius:12px;background:var(--accent);color:var(--accent-ink);line-height:1.15;white-space:nowrap;overflow:hidden}
+#root#root#root .ludo-dice-box .pawn-options button.kick{background:#c42449;color:#fff}
+.pawn-options b{font-size:14px}
+.pawn-options small{color:inherit;font-size:13px;font-weight:700}
+
+/* Điện thoại và máy tính bảng dọc: bảng nút giữ nguyên chiều cao, bàn cờ lấy phần còn lại. */
+@media (max-width:1150px) and (orientation:portrait){
+  #root#root#root .ludo-live:not(.ludo-over) .ludo-stage{flex:1 1 0;min-height:130px;width:100%;container-type:size;display:grid;place-items:center}
+  #root#root#root .ludo-live:not(.ludo-over) .ludo-panel{flex:0 0 auto;overflow:visible}
+  #root .ludo-live:not(.ludo-over) .ludo-board-2d{width:min(100cqw,100cqh - 6px)}
+  #root .ludo-live:not(.ludo-over) .ludo-board-3d-wrap{width:min(100cqw,100cqh - 60px)}
+}
+@media (max-width:740px) and (orientation:portrait){
+  /* Lượt của ai đã có ở dòng thông báo và bảng điểm. */
+  #root#root#root .ludo-live .ludo-turn-badge{display:none}
+  /* Bảng kết quả đã có đủ hạng từng người. */
+  #root#root#root .ludo-over .ludo-scoreboard{display:none}
+  /* Phòng online: đồng hồ một dòng, lời cảm xúc nổi lên trên, nhường chỗ cho bàn cờ. */
+  #root#root#root .ludo-live .ludo-clock{display:flex;align-items:center;gap:10px;padding:4px 12px;font-size:14px;white-space:nowrap}
+  #root#root#root .ludo-live .ludo-clock .ludo-progress{flex:1 1 0;margin:0}
+  #root#root#root .ludo-live .ludo-social{position:relative;margin:0}
+  #root#root#root .ludo-live .ludo-emote-feed{position:absolute;inset:auto 0 100%;min-height:0;pointer-events:none;z-index:3}
+  #root .ludo-live:not(.ludo-over) .ludo-board-3d-wrap{position:relative;width:min(100cqw,100cqh - 8px)}
+  #root#root#root .ludo-live:not(.ludo-over) .ludo-3d-hint{position:absolute;right:6px;bottom:6px;margin:0}
+  #root#root#root .ludo-live .ludo-top-actions{width:100%}
+  #root#root#root .ludo-live .ludo-top-actions > :not(.sound){flex:1 1 auto}
+  #root#root#root .ludo-live .ludo-panel > .ludo-message:first-child{height:48px;padding:4px 10px;font-size:14px;line-height:1.3;display:flex;align-items:center;overflow:hidden}
+}

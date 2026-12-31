@@ -15,7 +15,7 @@
 .sk-move{transition:transform .09s linear}
 .sk-stuck{filter:drop-shadow(0 0 .14px #ff2e3d) drop-shadow(0 0 .08px #ff2e3d)}
 .sk-nav{display:flex;gap:6px;margin:0 0 12px}
-.sk-nav>button:first-child,.sk-nav>button:last-child{flex:none;width:44px;min-height:44px;padding:0}
+.sk-nav>button:not(.mode-switch){flex:none;width:44px;min-height:44px;padding:0}
 .sk-nav .mode-switch{flex:1;margin:0}
 .sk-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;background:#201d35e8;color:#fff;text-align:center}
 .sk-end h2{margin:0;color:#ffda50;font-size:24px}
@@ -34,6 +34,13 @@
 .sk-levels button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 .sk-levels button:disabled{opacity:.5;cursor:default;box-shadow:none}
 .sk-levels small{display:block;min-height:14px;font-size:12px;letter-spacing:0;color:inherit}
+.sk-parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.sk-parts button{display:grid;justify-items:center;gap:3px;min-height:44px;margin:0;padding:6px 2px;font-size:13px;line-height:1.1}
+.sk-parts button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.sk-parts svg{width:34px;border-radius:6px}
+.sk-maker .sk-board svg{cursor:crosshair}
+.sk-try{width:100%;min-height:44px;margin:0 0 10px}
+.sk-end input{width:min(90%,320px);min-height:44px;padding:4px 8px;border-radius:10px}
 @media(pointer:coarse){.sk-pads{display:flex}.sk-keys{display:none}}
 @media(max-width:740px) and (orientation:portrait){
 .sk-game{grid-template-columns:minmax(0,1fr);grid-template-areas:none;grid-template-rows:none;gap:8px;max-width:520px;margin-top:6px}
@@ -48,6 +55,11 @@
 .sk-game .sk-note{min-height:1.4em;font-size:13px;text-align:center}
 .sk-board{order:-1;border-radius:14px;margin-bottom:6px;width:min(100%,calc((100dvh - 365px)*var(--cols)/var(--rows)))}
 .sk-pads{display:flex;order:-1}
+.sk-parts{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0;order:-1}
+.sk-parts button{font-size:12px;padding:4px 1px}
+.sk-parts svg{width:28px}
+.sk-try{margin:0}
+.sk-maker .sk-note{min-height:2.7em}
 .sk-keys{display:none}
 }
 @media(orientation:landscape) and (max-height:540px){
@@ -63,6 +75,13 @@
 .sk-board{width:min(100%,calc((100dvh - 20px)*var(--cols)/var(--rows)));min-width:0}
 .sk-end h2{font-size:18px}
 .sk-end strong{font-size:24px}
+/* Vẽ màn: bảng ở giữa, món để vẽ và nút nằm hai bên. */
+.sk-maker{grid-template-columns:auto minmax(150px,300px);grid-template-areas:"board side";justify-content:center}
+.sk-maker .sk-board{width:min(56vw,calc((100dvh - 70px)*var(--cols)/var(--rows)))}
+.sk-maker .sk-parts{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 0 6px}
+.sk-maker .sk-parts button{font-size:10px;padding:3px 0}
+.sk-maker .sk-parts svg{width:22px}
+.sk-try{margin:0 0 6px}
 /* Hai người ngồi hai bên bàn, thông tin nằm một hàng phía trên. */
 .sk-coop{grid-template-columns:150px minmax(0,1fr) 150px;grid-template-areas:"side side side" "pads board pads2"}
 .sk-coop .sk-board{width:min(100%,calc((100dvh - 74px)*var(--cols)/var(--rows)))}

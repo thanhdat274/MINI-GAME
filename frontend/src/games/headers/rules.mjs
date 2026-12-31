@@ -1,3 +1,4 @@
+import {cleanWeather} from '../../climate.mjs'
 export const ground=370, radius=18
 // Tên, ghi chú, độ bám của cầu thủ, độ nảy, giữ tốc độ khi chạm đất, trọng lực bóng, trọng lực người
 export const pitches=[
@@ -15,14 +16,18 @@ export const heroes=[
 ]
 // Đối thủ, sân và mức máy ở từng vòng cúp
 export const rounds=[['Tứ kết',1,1,0],['Bán kết',2,2,2],['Chung kết',3,3,3]]
+// Gió đẩy bóng, mỗi khoảng 6 giây đổi hướng một lần nên hai bên chịu như nhau.
+export const windOf=g=>g.weather===1?Math.sin((g.clock||0)*.52):0
+// Độ bám, tốc độ chạy, độ nảy, giữ tốc độ khi chạm đất, sức cản: mưa thì trơn và bóng lướt, tuyết thì chậm.
+const climates=[[1,1,1,0,0],[1,1,1,0,0],[.42,1,.78,.75,0],[.75,.84,.62,-.8,.42]]
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 function kickoff(g){
  g.ball={x:400,y:88,vx:g.score[0]===g.score[1]?0:g.last===0?64:-64,vy:0,angle:0}
  g.players=[190,610].map(x=>({x,y:ground,vx:0,vy:0,kick:0,cool:0,stride:0}))
  g.freeze=g.last==null?1.8:1.6
 }
-export function create(seconds=60,bot=0,pitch=0,picked=[0,0],shootout=false){
- const g={shootout,pens:null,pitch:pitches[pitch]?pitch:0,heroes:[0,1].map(i=>heroes[picked[i]]?picked[i]:0),left:seconds,bot,score:[0,0],last:null,end:false,extra:false,winner:null,hits:0,think:0}
+export function create(seconds=60,bot=0,pitch=0,picked=[0,0],shootout=false,weather=0){
+ const g={weather:cleanWeather(weather),clock:0,shootout,pens:null,pitch:pitches[pitch]?pitch:0,heroes:[0,1].map(i=>heroes[picked[i]]?picked[i]:0),left:seconds,bot,score:[0,0],last:null,end:false,extra:false,winner:null,hits:0,think:0}
  kickoff(g)
  return g
 }
@@ -103,11 +108,14 @@ function step(g,keys,dt){
   }
  }
  const b=g.ball,[a,z]=g.players
- const [,,grip,bounce,roll,fall,weight]=pitches[g.pitch]
+ const [,,hold,spring,slide,fall,weight]=pitches[g.pitch]
+ const [wet,slow,soft,skid,drag]=climates[g.weather]||climates[0]
+ const grip=hold*wet,bounce=spring*soft,roll=skid<0?slide*(1+skid*.06):slide+(1-slide)*skid
+ g.clock=(g.clock||0)+dt
  for(const [i,p] of g.players.entries()){
   const k=i&&g.bot?defend(g,dt):keys[i]||{},[,,run,leap]=heroes[g.heroes[i]]
   p.kick=Math.max(0,p.kick-dt);p.cool=Math.max(0,p.cool-dt)
-  p.vx+=((k.dir||0)*(i&&g.bot?(165+g.bot*33)*run/264:run)-p.vx)*dt*grip
+  p.vx+=((k.dir||0)*(i&&g.bot?(165+g.bot*33)*run/264:run)*slow-p.vx)*dt*grip
   if(k.jump&&p.y===ground)p.vy=-leap
   p.vy+=weight*dt;p.y=Math.min(ground,p.y+p.vy*dt)
   if(p.y===ground)p.vy=0
@@ -118,6 +126,7 @@ function step(g,keys,dt){
   const mid=clamp((a.x+z.x)/2,114,686)
   a.x=mid-42;z.x=mid+42
  }
+ b.vx+=(windOf(g)*230-b.vx*drag)*dt
  b.vy+=fall*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.angle+=b.vx*dt/radius
  for(const [i,p] of g.players.entries()){
   const sign=i?-1:1

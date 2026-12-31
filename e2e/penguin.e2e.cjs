@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
+const pick=require('./pick.cjs')
 process.env.DB_PATH=':memory:'
 delete process.env.TURSO_DATABASE_URL
 delete process.env.VERCEL
@@ -35,6 +36,8 @@ async function run(){
  await click(a,/Tạo phòng riêng/)
  const code=(await a.locator('.pengRow b').first().innerText()).slice(-6)
  await b.goto(root+'?phong='+code)
+ await pick(a,'.room-rules button','Băng nứt')
+ await b.getByText('Ô băng nứt sẽ vỡ thành hố cuối vòng').first().waitFor({state:'attached'})
  await click(a,/Bắt đầu trận/)
  await b.locator('.pengIce').waitFor()
  assert.ok((await b.locator('.pengIce').boundingBox()).width>400,'Sân băng bị co ở màn rộng')

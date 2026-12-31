@@ -611,6 +611,10 @@ export const guides = [
       ['Chỗ đặt chung', 'thùng nào vào ô viền xanh nào cũng được.'],
       ['Điều khiển', 'người 1 dùng W A S D, người 2 dùng phím mũi tên. Trên điện thoại mỗi người có một cụm nút.'],
       ['Nhường đường', 'hai người không đi xuyên qua nhau. Đi lại sẽ lùi bước vừa đi, của ai cũng vậy.']
+    ] }, { title: 'Tự vẽ màn', items: [
+      ['Vẽ', 'chọn Tường, Chỗ đặt, Thùng hoặc Người rồi chạm vào ô. Kéo để vẽ tường liền nhau.'],
+      ['Giải thử', 'phải tự giải được một lần thì mới có link, nên màn nào gửi đi cũng giải được.'],
+      ['Đố bạn', 'gửi link cho bạn bè. Số bước của bạn là mốc để họ vượt qua. Màn tự vẽ không tính vào 30 màn và không cộng điểm.']
     ] }],
     tips: ['Đừng đẩy thùng vào góc không có chỗ đặt, vì sẽ không lấy ra được.', 'Nghĩ xem thùng nào cần vào trước để không chặn đường thùng sau.'],
     score: 'Mỗi màn được 1 đến 3 sao theo số bước, hiện sẵn trong ván. Kỷ lục là số bước ít nhất, lưu trên thiết bị, tính riêng cho một mình và hai người. Mỗi lần xong màn được cộng điểm vào bảng xếp hạng chung.',
@@ -631,6 +635,7 @@ export const guides = [
     caption: 'Cả tám ô đều tiếp giáp với quả mìn ở giữa.',
     extras: [{ title: 'Loại bàn và trợ giúp', items: [
       ['Tùy chỉnh', 'từ 6×6 tới 30×24. Bàn không cần đoán chứa tối đa 22% mìn, bàn cổ điển 40%. Không lưu kỷ lục.'],
+      ['Ô lục giác', 'mỗi ô chỉ có 6 ô liền kề, không tính đường chéo. Kỷ lục tính riêng với ô vuông.'],
       ['Không cần đoán', 'bàn luôn suy luận ra được từ đầu tới cuối.'],
       ['Cổ điển', 'mìn rải ngẫu nhiên nên có lúc phải đoán.'],
       ['Mở nhanh', 'đủ cờ quanh một số thì bấm số đó để mở hết các ô còn lại. Cắm cờ sai là trúng mìn.'],
@@ -849,7 +854,7 @@ export const guides = [
     play: [['co-lat', 'Chơi ngay']]
   },
   {
-    id: 'o-an-quan', name: 'Ô ăn quan', cover: 'mandarin', people: '1–2 người',
+    id: 'o-an-quan', name: 'Ô ăn quan', cover: 'mandarin', people: '1–4 người',
     goal: 'Ăn được nhiều điểm hơn đối thủ. Mỗi dân 1 điểm, mỗi quan 10 điểm.',
     steps: [
       'Bàn có hai ô quan ở hai đầu và 10 ô dân. Mỗi ô dân có 5 dân; hàng dưới là của bạn.',
@@ -857,11 +862,16 @@ export const guides = [
       'Rải hết mà ô kế tiếp là ô dân có quân thì bốc lên rải tiếp.',
       'Ô kế tiếp trống, ô sau nữa có quân thì ăn hết ô đó. Cứ cách một ô trống như vậy thì được ăn tiếp.',
       'Gặp ô quan còn quân, hoặc hai ô trống liền nhau, thì hết lượt.',
-      'Khi hai ô quan đều bị ăn hết là tàn ván. Dân còn trên hàng nào thuộc về người giữ hàng đó.'
+      'Khi mọi ô quan đều bị ăn hết là tàn ván. Dân còn trên hàng nào thuộc về người giữ hàng đó.'
     ],
     figure: <Sowing/>,
     caption: 'Rải tới ô thứ hai là hết, cách một ô trống thì ăn 4 dân.',
-    extras: [{ title: 'Trường hợp riêng', items: [
+    extras: [{ title: 'Bàn 3 và 4 người', items: [
+      ['Bàn chơi', '3 người ngồi quanh bàn tam giác có 3 quan, 4 người quanh bàn vuông có 4 quan. Mỗi người giữ 5 ô dân ở một cạnh.'],
+      ['Lượt đi', 'đi lần lượt quanh bàn, chọn rải xuôi hay ngược chiều kim đồng hồ.'],
+      ['Kết thúc', 'ăn hết mọi quan thì tàn ván, ai nhiều điểm nhất thắng.'],
+      ['Phòng online', 'chủ phòng chọn số người. Ai rời ván thì máy đi thay ghế đó.']
+    ] }, { title: 'Trường hợp riêng', items: [
       ['Hết dân trên hàng nhà', 'phải bỏ 5 dân đã ăn ra rải lại mỗi ô một dân. Không đủ thì vay, bị trừ vào điểm.'],
       ['Quan non', 'ô còn quan mà có dưới 5 dân thì chưa được ăn. Tắt được bằng ô Cấm ăn quan non.'],
       ['Ván quá dài', 'sau 200 lượt thì dừng lại tính điểm.']
@@ -1041,7 +1051,7 @@ export const guides = [
     goal:'Đưa cầu chạm sân đối phương. Chọn phông cao, bỏ nhỏ hoặc đập cầu khi cầu sang sân mình.',
     steps:['Chọn đánh đơn hoặc đôi. Trong trận đôi người đứng trước đỡ cầu gần lưới, người phía sau đỡ cầu dài.','Điểm của bên giao là số chẵn thì giao từ ô phải, số lẻ thì từ ô trái, cầu luôn bay chéo sân. Thắng pha cầu thì được giao tiếp. Đánh đôi, bên đang giao ghi điểm thì hai người đổi ô cho nhau.','Nhân vật tự chạy. Khi thanh thời gian vào vùng xanh, bấm phím hoặc chạm nút đánh.','Ba lần trả cầu nạp đầy năng lượng để tung Sấm sét.'],
     figure:<strong>🏸　⚡　🏆</strong>,caption:'Người 1 dùng A S D F, người 2 dùng J K L và dấu chấm phẩy.',
-    tips:['Đập cầu trước vùng đỏ. Khi quá muộn hãy phông cao cứu cầu.','Chọn 3 ván thì thắng 2 ván trước là thắng trận. Điểm về 0 sau mỗi ván, bên vừa thắng giao trước.','Ở phòng online, ghế 1 và 3 cùng đội, ghế 2 và 4 cùng đội.'],
+    tips:['Đập cầu trước vùng đỏ. Khi quá muộn hãy phông cao cứu cầu.','Chọn 3 ván thì thắng 2 ván trước là thắng trận. Điểm về 0 sau mỗi ván, bên vừa thắng giao trước.','Ở phòng online, ghế 1 và 3 cùng đội, ghế 2 và 4 cùng đội.','Thời tiết chọn trước trận: gió đổi hướng sau mỗi điểm và đẩy cầu đi lệch, mưa làm cầu nhanh và thấp, tuyết làm cầu chậm và bổng.'],
     score:'Chạm mốc 5, 11 hoặc 21 điểm và dẫn hai điểm để thắng. Nếu giằng co, ai đạt mốc cộng 9 trước sẽ thắng.',
     play:[['cau-long-sieu-cap','Chơi ngay']]
   },
@@ -1159,7 +1169,7 @@ export const guides = [
     goal:'Đẩy đối thủ xuống biển và là chú chim cuối cùng đứng trên băng.',
     steps:['Chọn đấu máy hoặc mời bạn bè vào phòng bằng mã 6 số.','Chạm hoặc kéo từ chim có vòng vàng về phía muốn lao. Kéo xa để tăng lực, hoặc chỉnh bằng hai thanh trượt.','Nhấn Chốt hướng. Khi mọi người đã chọn xong, tất cả cùng lao. Online có 20 giây để chọn, hết giờ sẽ đứng yên.','Sau mỗi vòng, phần băng ngoài đường nét đứt sẽ tan.'],
     figure:<strong>🐧　➜　🐧　🌊</strong>,caption:'Va chạm truyền lực cho đối thủ.',
-    tips:['Sân băng rộng theo số chim: dưới 4 con sân nhỏ, trên 10 con sân rất rộng.','Có ba sân, online thì chủ phòng chọn khi mở phòng: Băng tròn, Lỗ băng có hố nước ở giữa và Cột băng có bốn cột nảy mạnh.','Nhắm vào giữa người đối thủ để đẩy mạnh hơn.','Khi ở sát mép, hãy ưu tiên trở về tâm.'],
+    tips:['Sân băng rộng theo số chim: dưới 4 con sân nhỏ, trên 10 con sân rất rộng.','Có năm sân, online thì chủ phòng chọn: Băng tròn, Lỗ băng có hố nước ở giữa, Cột băng có bốn cột nảy mạnh, Băng nứt và Băng trôi.','Băng nứt: ô có viền đỏ sẽ vỡ khi cả đàn sắp dừng và thành hố nước từ đó về sau. Trượt qua kịp thì không sao.','Băng trôi: mỗi vòng mũi tên trên băng chỉ hướng và quãng cả đàn sẽ bị đẩy, đứng yên cũng trôi.','Nhắm vào giữa người đối thủ để đẩy mạnh hơn.','Khi ở sát mép, hãy ưu tiên trở về tâm.'],
     score:'Người trụ lại cuối cùng thắng. Nếu tất cả cùng rơi thì hòa. Phòng có từ hai người thật được ghi kết quả online. Bỏ giữa trận tính thua, người ở lại cuối cùng được tính thắng.',
     play:[['chim-canh-cut-day-nhau','Chơi ngay']]
   },
@@ -1231,7 +1241,7 @@ export const guides = [
     goal:'Đưa bóng vào khung thành đối thủ nhiều lần hơn trước khi hết giờ.',
     steps:['Chọn cầu thủ, sân, thời gian rồi đấu máy, đá Cúp 3 vòng, hai người chung máy hoặc online.','Xanh tấn công sang phải, đỏ sang trái. Dùng A, D di chuyển, W nhảy và F sút cho xanh. Đỏ dùng ← →, ↑ và Space.','Trên màn hình cảm ứng, giữ nút di chuyển và chạm Nhảy hoặc Sút. Khi chơi riêng có thể dùng một trong hai bộ phím.'],
     figure:<strong>🔵 → ⚽ ← 🔴</strong>,caption:'Nhảy đón bóng để đánh đầu. Sút khi bóng gần chân.',
-    tips:['Đừng bỏ trống khung thành khi bóng đang bay cao.','Sân băng trơn trượt, bãi biển làm bóng ít nảy, mặt trăng khiến cả bóng lẫn người bay lâu.','Tia chớp chạy nhanh, Lò xo nhảy cao, Chân sắt sút căng. Cúp đi qua ba sân và ba đối thủ.','Online bắt đầu khi bạn thứ hai vào phòng. Rời trận hoặc mất kết nối quá 15 giây sẽ tính thua.'],
+    tips:['Đừng bỏ trống khung thành khi bóng đang bay cao.','Sân băng trơn trượt, bãi biển làm bóng ít nảy, mặt trăng khiến cả bóng lẫn người bay lâu.','Thời tiết chọn trước trận: gió đẩy bóng và đổi chiều dần, mưa làm sân trơn, bóng lướt nhanh, tuyết làm người chạy chậm, bóng ì. Cúp luôn đá trời quang.','Tia chớp chạy nhanh, Lò xo nhảy cao, Chân sắt sút căng. Cúp đi qua ba sân và ba đối thủ.','Online bắt đầu khi bạn thứ hai vào phòng. Rời trận hoặc mất kết nối quá 15 giây sẽ tính thua.'],
     score:'Mỗi bàn được một điểm. Nếu hết giờ mà hòa thì đá theo lựa chọn trước trận. Bàn thắng vàng: ai ghi bàn tiếp theo thì thắng. Luân lưu: người sút và thủ môn cùng chọn kín trái, giữa hoặc phải, trùng hướng là cản được. Mỗi bên 5 lượt, vẫn hòa thì sút tiếp từng cặp.',
     play:[['bong-da-dau-to','Chơi ngay']]
   },
@@ -1334,20 +1344,20 @@ export const guides = [
     id: 'lat-anh', name: 'Lật ảnh', cover: 'memory', people: '1–2 người',
     goal: 'Tìm đủ các cặp hình giống nhau với ít lượt lật nhất.',
     steps: [
-      'Chọn số cặp hình, từ 4 đến 18 cặp.',
-      'Mỗi lượt lật hai thẻ. Giống nhau thì giữ nguyên, khác nhau thì úp lại.',
-      'Nhớ vị trí đã thấy và ghép hết các cặp để hoàn thành.'
+      'Chọn Cặp đôi hoặc Bộ ba, rồi chọn số hình.',
+      'Cặp đôi: mỗi lượt lật hai thẻ. Bộ ba: mỗi lượt lật ba thẻ. Giống nhau thì giữ nguyên, khác nhau thì úp lại.',
+      'Nhớ vị trí đã thấy và ghép hết thẻ để hoàn thành.'
     ],
     figure: <Cards/>,
     caption: 'Hai thẻ giống nhau là một cặp.',
     extras: [{ title: 'Đấu máy và Cùng máy', items: [
-      ['Lượt chơi', 'lật trúng cặp thì được đi tiếp, trượt thì sang lượt người kia. Hết thẻ, ai nhiều điểm hơn thắng.'],
+      ['Lượt chơi', 'lật trúng cặp hoặc bộ ba thì được đi tiếp, trượt thì sang lượt người kia. Hết thẻ, ai nhiều điểm hơn thắng.'],
       ['👁️ Mắt thần', 'soi 4 thẻ trong chốc lát.'],
       ['🌀 Lốc xoáy', 'đảo các thẻ chưa mở.'],
-      ['⭐ Sao vàng', 'cặp kế tiếp trong lượt được 2 điểm.']
+      ['⭐ Sao vàng', 'cặp hoặc bộ kế tiếp trong lượt được 2 điểm.']
     ] }],
     tips: ['Lật thẻ mới trước, thẻ đã nhớ sau: nếu trùng thì ghép được ngay.', 'Đi theo hàng để dễ nhớ vị trí.'],
-    score: 'Chơi Một mình, hoàn thành một bàn được 1 điểm mỗi cặp trên bảng chung. Mỗi số cặp có kỷ lục riêng. Ít lượt hơn xếp trên, bằng lượt thì ai nhanh hơn xếp trên.',
+    score: 'Chơi Một mình, hoàn thành một bàn được 1 điểm mỗi hình trên bảng chung. Mỗi cỡ bàn có kỷ lục riêng, cặp đôi và bộ ba xếp hạng riêng. Ít lượt hơn xếp trên, bằng lượt thì ai nhanh hơn xếp trên.',
     play: [['lat-anh', 'Chơi ngay']]
   },
   {

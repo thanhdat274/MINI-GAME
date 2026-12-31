@@ -1,5 +1,7 @@
 const { randomUUID, randomInt } = require('node:crypto')
 const sizes = [4, 6, 8, 10, 12, 15, 18]
+const trios = [4, 6, 8, 10, 12], TRIO = 300 // Bàn bộ ba n hình lưu cỡ là 300 + n để xếp hạng riêng.
+const boards = [...sizes, ...trios.map(n => TRIO + n)]
 
 module.exports = function memory(db) {
   db.exec(`
@@ -35,17 +37,18 @@ module.exports = function memory(db) {
     const guest = req.headers.cookie?.match(/(?:^|; *)cvGuest=([a-f0-9-]{36})(?:;|$)/)?.[1] || randomUUID()
     const player = member ? 'user:' + member : 'guest:' + guest
     const route = req.url.match(/^\/memory\/ranking\/(\d+)$/)
-    if (req.method === 'GET' && route && sizes.includes(Number(route[1]))) return send(leaderboard.all(Number(route[1]),player))
+    if (req.method === 'GET' && route && boards.includes(Number(route[1]))) return send(leaderboard.all(Number(route[1]),player))
     if (req.method !== 'POST') return send({},404)
 
     if (req.url === '/memory/start') {
       const { size, name } = body
-      if (!sizes.includes(size) || typeof name !== 'string' || !name.trim() || name.length > 20)
+      const group = body.group === 3 ? 3 : 2
+      if (!(group === 3 ? trios : sizes).includes(size) || typeof name !== 'string' || !name.trim() || name.length > 20)
         return send({error:'Thông tin ván chơi không hợp lệ.'},400)
       if (body.type !== (member ? 'user' : 'guest') || (member && member !== name))
         return send({error:'Phiên đã thay đổi. Hãy tải lại trang.'},409)
       if (!member) res.setHeader('Set-Cookie','cvGuest='+guest+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
-      const deck = Array.from({length:2*size}, (_,i) => i % size)
+      const deck = Array.from({length:group*size}, (_,i) => i % size)
       for (let i=deck.length-1; i>0; i--) {
         const j = randomInt(i+1)
         ;[deck[i],deck[j]] = [deck[j],deck[i]]
@@ -53,7 +56,7 @@ module.exports = function memory(db) {
       const id = randomUUID()
       const start = Date.now()
       expire.run(start-lifetime)
-      deal.run(id,JSON.stringify({player, name:body.nick || member || name.trim(), size, deck, start}),start)
+      deal.run(id,JSON.stringify({player, name:body.nick || member || name.trim(), size, group, deck, start}),start)
       return send({id,deck})
     }
     if (req.url !== '/memory/finish') return send({},404)
@@ -62,22 +65,23 @@ module.exports = function memory(db) {
     const saved = typeof id === 'string' && find.get(id,Date.now()-lifetime)
     const game = saved && JSON.parse(saved.state)
     if (!game || game.player !== player) return expired()
-    const {deck,size,name,start} = game
+    const {deck,size,name,start,group=2} = game
     const invalid = () => send({error:'Lượt lật không hợp lệ.'},400)
-    if (!Array.isArray(moves) || moves.length % 2) return invalid()
+    if (!Array.isArray(moves) || moves.length % group) return invalid()
     const matched = new Set()
-    for (let i=0; i<moves.length; i+=2) {
-      const a=moves[i], b=moves[i+1]
-      if (a === b || [a,b].some(n=>!Number.isInteger(n) || deck[n] === undefined || matched.has(deck[n]))) return invalid()
-      if (deck[a] === deck[b]) matched.add(deck[a])
+    for (let i=0; i<moves.length; i+=group) {
+      const turn=moves.slice(i,i+group), [a]=turn
+      if (new Set(turn).size !== group || turn.some(n=>!Number.isInteger(n) || deck[n] === undefined || matched.has(deck[n]))) return invalid()
+      if (turn.every(n=>deck[n] === deck[a])) matched.add(deck[a])
     }
     if (matched.size !== size) return invalid()
     const now = Date.now()
     const seconds = Math.floor((now-start)/1000)
     // Gửi trùng thì chỉ lần xóa được ván mới ghi điểm.
     if (!remove.run(id).changes) return expired()
-    insert.run(id,player,name,size,moves.length/2,seconds,now)
-    return send({seconds, position:leaderboard.all(size,player).find(row=>row.mine).position})
+    const board = group === 3 ? TRIO + size : size
+    insert.run(id,player,name,board,moves.length/group,seconds,now)
+    return send({seconds, position:leaderboard.all(board,player).find(row=>row.mine).position})
   }
 }
 

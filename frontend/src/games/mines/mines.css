@@ -47,6 +47,13 @@ main.xpMine.cols9 {--tile:clamp(44px,(100dvh - 320px)/9,66px)}
   .cols16 .xpGrid.zoom {min-width:608px}
   .cols16 .xpGrid:not(.zoom) button:not(.opened,.hit,:active) {border-width:2px}
 }
+/* Ô lục giác: mỗi ô rộng 2 cột lưới, hàng lẻ lùi 1 cột, hàng dưới chồng lên 1/4 chiều cao. */
+.xpHex .xpGrid {grid-template-columns:repeat(calc(2*var(--cols) + 1),minmax(0,1fr));background:#7d7d7d;padding-bottom:calc(28.87% / (var(--cols) + .5))}
+.xpHex .xpGrid button,.xpMine.xpHex .xpGrid button:enabled:is(:active,:hover),.xpMine.xpHex .xpGrid button:is(.opened,.hit) {aspect-ratio:1/1.1547;margin:0 0 -28.87%;min-width:0;border:0;clip-path:polygon(50% 2.5%,97% 26%,97% 74%,50% 97.5%,3% 74%,3% 26%)}
+.xpMine.xpHex .xpGrid button:not(.opened,.hit,.xpTip,.xpFrom) {background:linear-gradient(150deg,#fff 12%,#cfcfcf 38%,#b4b4b4 78%,#929292)}
+.xpMine.xpHex .xpGrid button.opened:not(.xpTip,.xpFrom),.xpMine.xpHex .xpGrid button:enabled:active {background:#e2e2e2}
+.xpHex .xpGrid button {font-size:clamp(12px,54cqw / var(--cols),38px)}
+.xpHex .xpGrid button svg {inset:18%;width:64%;height:64%}
 .xpHint {align-items:center;justify-content:space-between;gap:4px;margin-bottom:7px;font-size:13px}
 .xpHint span {color:#222}
 .xpMine .xpHint button,.xpMine .xpHint button:enabled:is(:hover,:active) {

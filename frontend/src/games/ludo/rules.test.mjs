@@ -1,12 +1,22 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createGame, getLegalMoves, applyRoll, applyMove, movePath, chooseBotMove, DOOR_PROGRESS, QUICK_PAWNS, QUICK_ROUNDS } from './rules.mjs'
-import { BOLT_CELLS, SHIELD_CELLS } from './board.mjs'
+import { BOLT_CELLS, SHIELD_CELLS, getPawnGridPos, nearestMove } from './board.mjs'
 
 const twoPlayers = [
   { colorIdx: 0, name: 'Đỏ', isBot: false },
   { colorIdx: 2, name: 'Vàng', isBot: true }
 ]
+
+test('a tap near a pawn or its destination picks that pawn', () => {
+  const state = { ...createGame(twoPlayers), phase: 'move', dice: 6 }
+  const moves = getLegalMoves(state, 6)
+  const move = moves.at(-1)
+  const [col, row] = getPawnGridPos(0, move.pawnIdx, state.players[0].pawns[move.pawnIdx])
+  assert.equal(nearestMove(state, moves, col + 0.5, row - 0.4, 1), move.pawnIdx)
+  assert.equal(nearestMove(state, moves, 7, 7, 1), null)
+  assert.equal(nearestMove(state, [], col, row, 1), null)
+})
 
 test('deploy from yard only on 1 or 6', () => {
   const state = createGame(twoPlayers)

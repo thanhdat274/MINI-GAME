@@ -7,7 +7,7 @@ const sources = {
   game_results: "SELECT src,game,player,name,res,online,finished,0,CASE src WHEN 'typhu' THEN (SELECT rp FROM game_ranks k WHERE k.src=r.src AND k.game=r.game AND k.player=r.player) END FROM game_results r",
   snake_scores: "SELECT 'snake',id,player_id,player_name,CASE won WHEN 1 THEN 1 ELSE -1 END,difficulty='online',played_at,0,NULL FROM snake_scores",
   sudoku_games: "SELECT 'sudoku',game,player,name,1,0,finished,0,NULL FROM sudoku_games WHERE finished IS NOT NULL",
-  memory_results: "SELECT 'memory' AS src,game,player,name,1 AS res,0 AS online,finished,size AS pairs,NULL FROM memory_results",
+  memory_results: "SELECT 'memory' AS src,game,player,name,1 AS res,0 AS online,finished,size%100 AS pairs,NULL FROM memory_results",
   caro_scores: "SELECT 'caro',game,player,name,outcome,mode='room',finished,0,NULL FROM caro_scores WHERE player NOT LIKE 'local:%'",
   reversi_scores: "SELECT 'reversi',game,player,name,outcome,mode='room',finished,0,NULL FROM reversi_scores WHERE player NOT LIKE 'local:%'",
   chain_scores: "SELECT 'chain',game,player,name,CASE won WHEN 1 THEN 1 ELSE -1 END,mode='room',finished,0,NULL FROM chain_scores WHERE player NOT LIKE 'local:%'",

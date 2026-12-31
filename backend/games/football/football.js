@@ -1,3 +1,4 @@
+const {cleanWeather}=require('../../../frontend/src/climate.mjs')
 const {randomInt}=require('node:crypto')
 const who=require('../../core/who')
 const {ending}=require('../../site/rooms')
@@ -15,10 +16,10 @@ module.exports=db=>{
   let code=String(d.code)
   const now=Date.now(),cutoff=now-3600000
   const hero=heroes[d.hero]?Number(d.hero):0
-  const reply=(r,i)=>send({code,pitch:r.pitch||0,seat:i,names:r.names,game:secret(r.game,i),shootout:!!r.shootout,seconds:r.seconds,keys:r.game?.pens?r.keys.map((k,j)=>j===i?k:{}):r.keys})
+  const reply=(r,i)=>send({code,pitch:r.pitch||0,weather:r.weather||0,seat:i,names:r.names,game:secret(r.game,i),shootout:!!r.shootout,seconds:r.seconds,keys:r.game?.pens?r.keys.map((k,j)=>j===i?k:{}):r.keys})
   if(op==='create'){
    db.prepare('DELETE FROM football_rooms WHERE touched<?').run(cutoff)
-   const r={names:[me.name],ids:[me.id],public:d.public===true,keys:[{},{}],heroes:[hero],pitch:pitches[d.pitch]?Number(d.pitch):0,shootout:d.shootout===true,seconds:[60,90,120].includes(d.seconds)?d.seconds:60,game:null}
+   const r={names:[me.name],ids:[me.id],public:d.public===true,keys:[{},{}],heroes:[hero],pitch:pitches[d.pitch]?Number(d.pitch):0,weather:cleanWeather(d.weather),shootout:d.shootout===true,seconds:[60,90,120].includes(d.seconds)?d.seconds:60,game:null}
    do{code=String(randomInt(100000,1000000))}while(!insert.run(code,JSON.stringify(r),now).changes)
    return reply(r,0)
   }
@@ -34,7 +35,7 @@ module.exports=db=>{
    if(i<0){
     if(!['join','again'].includes(op)||r.game)return send({error:'Phòng đã đủ hai người.'},403)
     r.names.push(me.name);r.heroes.push(hero);i=r.ids.push(me.id)-1
-    if(i){r.game=create(r.seconds,0,r.pitch,r.heroes,!!r.shootout);r.at=now;r.seen=[now,now]}
+    if(i){r.game=create(r.seconds,0,r.pitch,r.heroes,!!r.shootout,r.weather);r.at=now;r.seen=[now,now]}
    }else if(!r.game){
     if(op==='leave'){
      if(remove.run(code,row.rev).changes)return send({left:true})

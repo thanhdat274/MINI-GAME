@@ -74,3 +74,21 @@ test('Bàn tự chọn: ép về khoảng hợp lệ và luôn xếp được b�
   for(let h;g.status==='playing'&&(h=hint(g));) g=move(g,h.cell)
   assert.equal(g.status,'won')
 })
+
+test('Bàn lục giác: 6 ô kề hai chiều, lần mở đầu an toàn, suy luận ra hết bàn',()=>{
+  const small={cols:5,rows:5,hex:true}
+  assert.deepEqual(around(small,12).sort((a,b)=>a-b),[6,7,11,13,16,17])
+  assert.deepEqual(around(small,6).sort((a,b)=>a-b),[1,2,5,7,11,12])
+  for(let i=0;i<25;i++) for(const j of around(small,i)) assert.ok(around(small,j).includes(i))
+  for(const level of levels.map(l=>({...l,hex:true}))) for(let n=0;n<(level.cols===30?4:15);n++) {
+    let game=move(fresh(level,true),Math.floor(level.cols*level.rows/2),false,0)
+    assert.equal(game.cells.filter(c=>c.mine).length,level.mines)
+    game.cells.forEach((c,i)=>assert.equal(c.count,around(level,i).filter(j=>game.cells[j].mine).length))
+    while(game.status==='playing') {
+      const step=hint(game)
+      assert.ok(step&&!game.cells[step.cell].mine)
+      game=move(game,step.cell)
+    }
+    assert.equal(game.status,'won')
+  }
+})

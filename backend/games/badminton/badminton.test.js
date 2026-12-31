@@ -113,3 +113,20 @@ test('trận 3 ván: thắng 2 ván mới hết trận, ván sau tính lại t�
  win(1);assert.deepEqual([g.phase,g.games],['play',[1,1]])
  win(1);assert.deepEqual([g.phase,g.winner,g.games,g.scores],['end',1,[1,2],[[5,0],[0,5],[0,5]]])
 })
+test('thời tiết: gió đổi nhịp cầu theo chiều, mưa nhanh hơn, tuyết chậm hơn, cầu vẫn qua lưới',()=>{
+ const time=w=>start(2,5,1,[],0,1,false,1,w).ms
+ assert.ok(time(2)<time(0)&&time(0)<time(3))
+ const g=start(2,5,1,[],0,1,false,1,1)
+ assert.equal(g.ms<time(0),g.wind>0)
+ for(const w of [1,2,3]){
+  const h=start(4,21,1,[],0,1,false,1,w)
+  for(let i=0;i<300;i++){
+   const cross=(480-h.from)/(h.to-h.from)
+   assert.ok(position(h,h.at+cross*h.ms).y<280&&windowOf(h)<.86)
+   for(let j=0;j<=20;j++)assert.ok(position(h,h.at+h.ms*j/20).y>0)
+   if(i%40===39)advance(h,h.at+h.ms)
+   else assert.ok(shot(h,i%3,windowOf(h)+.05))
+  }
+ }
+ assert.equal(start(2,5,1,[],0,1,false,1,'x').weather,0)
+})

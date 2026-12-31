@@ -107,6 +107,51 @@ test('luật quan non theo người tạo phòng', () => {
   assert.equal(call('create', 'An', { protect: false }).game.protect, false)
 })
 
+test('bàn bốn người: chờ đủ ghế, bỏ ván thì máy đi thay, xong ván ghi đủ bốn kết quả', () => {
+  const { call, roll, scores, time } = setup(), a = call('create', 'An', { size: 4 })
+  assert.equal(call('create', 'Xa', { size: 9 }).size, 2)
+  const seats = [a, ...['Bo', 'Chi', 'Du'].map(name => call('join', name, { code: a.code }))]
+  assert.deepEqual([seats[1].names.length, seats[3].names.length, seats[3].game.taken.length], [2, 4, 4])
+  assert.equal(call('join', 'Em', { code: a.code }).status, 409)
+  let room = roll(seats, seats[3], 5)
+  assert.equal(room.game.turn, 1)
+  call('leave', '', seats[1])
+  room = call('state', '', seats[0])
+  assert.deepEqual([room.out, room.game.turn, room.left, room.game.turns], [[1], 2, null, 6])
+  time.now += 121000
+  room = call('claim', '', seats[0])
+  assert.deepEqual([room.out, room.game.turn], [[1, 2], 3])
+  room = roll(seats, room)
+  assert.equal(room.game.done, true)
+  const rows = Object.fromEntries(scores())
+  assert.deepEqual([rows.Bo, rows.Chi, rows.An, rows.Du], [-1, -1, winner(room.game, 0, [1, 2]), winner(room.game, 3, [1, 2])])
+  // Hai người ở lại đồng ý thì phòng trở về chờ thêm người.
+  call('again', '', seats[0])
+  room = call('again', '', seats[3])
+  assert.deepEqual([room.names, room.seat, room.game.turns, room.again], [['An', 'Du'], 1, 0, []])
+})
+
+test('bàn ba người: còn một người thì người đó thắng, chủ phòng đổi luật khi chờ', () => {
+  const { call, scores, time } = setup(), a = call('create', 'An', { size: 3 }), b = call('join', 'Bo', { code: a.code })
+  assert.equal(call('configure', '', { ...b, size: 4 }).status, 409)
+  let room = call('configure', '', { code: a.code, token: a.token, size: 4, protect: false })
+  assert.deepEqual([room.size, room.protect, room.game.taken.length, room.game.protect], [4, false, 4, false])
+  assert.equal(call('configure', '', { code: a.code, token: a.token, size: 1 }).size, 4)
+  call('configure', '', { code: a.code, token: a.token, size: 3 })
+  const c = call('join', 'Chi', { code: a.code })
+  assert.equal(call('configure', '', { code: a.code, token: a.token, size: 4 }).status, 409)
+  call('leave', '', a)
+  room = call('leave', '', b)
+  room = call('state', '', c)
+  assert.deepEqual([room.left, room.results], [1, [-1, -1, 1]])
+  assert.deepEqual(scores(), [['An', -1], ['Bo', -1], ['Chi', 1]])
+  // Ở phòng chờ, ai đóng trang lâu thì nhường ghế.
+  const x = call('create', 'An', { size: 3 }), y = call('join', 'Bo', { code: x.code })
+  for (let n = 0; n < 5; n++) { time.now += 16000; room = call('state', '', y) }
+  assert.deepEqual([room.names, room.seat], [['Bo'], 0])
+  assert.equal(call('state', '', x).status, 403)
+})
+
 test('chạy được trên Turso, kết quả vào cấp độ và bảng xếp hạng chung', async () => {
   const turso = await startTurso()
   try {

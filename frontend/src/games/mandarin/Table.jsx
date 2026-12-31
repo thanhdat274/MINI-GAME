@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import GameSelect from '../../ui/GameSelect'
 import Board from './Board'
+import Ring from './Ring'
 import { play, points } from './rules.mjs'
 
 export const speeds = { slow: ['Chậm', 420], normal: ['Vừa', 210], fast: ['Nhanh', 90] }
@@ -40,15 +41,16 @@ export function tell(names, side, next, frames) {
   const count = frames.filter(f => f.gain).length
   const result = count > 1 ? 'ăn liên tiếp ' + count + ' ô, +' + gain + ' điểm!' :
     gain ? 'ăn qua một ô trống, +' + gain + ' điểm!' : 'không ăn được quân nào.'
-  const reason = next.done ? 'Hai bên thu dân còn lại trên hàng mình.' : frames.find(f => f.reason)?.reason
+  const reason = next.done ? 'Mọi người thu dân còn lại trên hàng mình.' : frames.find(f => f.reason)?.reason
   return [names[side], result, reason, refill && names[next.turn] + ' hết dân, phải rải lại 5 dân.'].filter(Boolean).join(' ')
 }
 
 // Hướng trên màn hình → chiều đi quanh vòng: hàng trên đi ngược hàng dưới.
-export const wayOf = (at, way) => (way === 'right') === (at < 6) ? 1 : -1
+// Bàn 3–4 người đã đưa sẵn chiều đi là 1 hoặc -1.
+export const wayOf = (at, way) => typeof way === 'number' ? way : (way === 'right') === (at < 6) ? 1 : -1
 
-export function Table({ game, frame, names, icons = [], over, active, chosen, onChoose, onPlay }) {
-  const view = frame || { ...game, hand: 0, kind: '', at: -1 }
+export function Table({ game, frame, names, icons = [], out, over, active, chosen, onChoose, onPlay }) {
+  const view = frame || { ...game, hand: 0, kind: '', at: -1 }, seats = game.taken.length, picked = active.includes(chosen) ? chosen : 0
   const seat = side => {
     const { quan, dan } = view.taken[side], total = points(view.taken[side])
     return <div className={'oaq-seat' + (!over && game.turn === side ? ' current' : '')}>
@@ -58,9 +60,10 @@ export function Table({ game, frame, names, icons = [], over, active, chosen, on
     </div>
   }
   return <div className="oaq-table">
+    {seats > 2 ? <Ring view={view} seats={seats} turn={game.turn} over={over} names={names} icons={icons} out={out} active={active} chosen={picked} onChoose={onChoose} onPlay={onPlay}/> : <>
     {seat(1)}
-    <Board view={view} turn={game.turn} names={names} active={active} chosen={active.includes(chosen) ? chosen : 0} onChoose={onChoose} onPlay={onPlay}/>
-    {seat(0)}
+    <Board view={view} turn={game.turn} names={names} active={active} chosen={picked} onChoose={onChoose} onPlay={onPlay}/>
+    {seat(0)}</>}
     {frame && <div className="oaq-caption">{frame.kind === 'capture'
       ? (frame.chain > 1 ? 'Liên tiếp ×' + frame.chain : 'Qua một ô trống') + ' · +' + frame.gain + ' điểm'
       : frame.kind === 'refill' ? 'Hết dân trên hàng nhà, rải lại 5 dân.' :
@@ -69,11 +72,14 @@ export function Table({ game, frame, names, icons = [], over, active, chosen, on
   </div>
 }
 
-export const Ways = ({ chosen, go }) => <div className="oaq-ways">
+export const Ways = ({ chosen, go, seats = 2 }) => seats > 2 ? <div className="oaq-ways">
+  <button disabled={!chosen} onClick={() => go(chosen, -1)}><i aria-hidden="true">↻</i> Xuôi kim đồng hồ</button>
+  <button disabled={!chosen} onClick={() => go(chosen, 1)}><i aria-hidden="true">↺</i> Ngược kim đồng hồ</button>
+</div> : <div className="oaq-ways">
   <button disabled={!chosen} onClick={() => go(chosen, 'left')}><i aria-hidden="true">←</i> Rải sang trái</button>
   <button disabled={!chosen} onClick={() => go(chosen, 'right')}>Rải sang phải <i aria-hidden="true">→</i></button>
 </div>
 
-export const Hint = () => <p className="oaq-hint">Mẹo: vuốt ô sang trái hoặc phải để rải luôn. Trên máy tính, chọn ô rồi bấm phím ← →.</p>
+export const Hint = ({ seats = 2 }) => <p className="oaq-hint">Mẹo: {seats > 2 ? 'vuốt dọc theo hàng để rải luôn.' : 'vuốt ô sang trái hoặc phải để rải luôn.'} Trên máy tính, chọn ô rồi bấm phím mũi tên.</p>
 
 export const Speed = ({ value, onChange }) => <GameSelect label="Tốc độ rải" value={value} options={Object.entries(speeds).map(([id, [label]]) => [id, label])} onChange={onChange}/>

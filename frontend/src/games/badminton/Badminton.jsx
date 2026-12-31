@@ -7,13 +7,14 @@ import Invite from '../ship/Invite'
 import {askUser} from '../../ask'
 import SoundButton from '../../SoundButton'
 import {advance,hit,start,shots,courts,team,progress,windowOf} from './rules.mjs'
+import {weathers} from '../../climate.mjs'
 import Court from './Court'
 import './badminton.css'
 const path='cau-long-sieu-cap'
 const buttons=[['KeyA','KeyS','KeyD','KeyF'],['KeyJ','KeyK','KeyL','Semicolon']]
 export default function Badminton(){
  const [mode,choose]=useState(0),[size,format]=useState(2),[goal,target]=useState(5),[sets,series]=useState(1)
- const [court,pick]=useState(0),[level,difficulty]=useState(1),[coop,pair]=useState(false)
+ const [court,pick]=useState(0),[level,difficulty]=useState(1),[coop,pair]=useState(false),[weather,blow]=useState(0)
  const [code,type]=useState(()=>startCode('badminton')),[online,lobby]=useState(!!code)
  const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false)
  const [now,time]=useState(Date.now),[muted,mute]=useState(false),[paused,pause]=useState(false)
@@ -46,7 +47,7 @@ export default function Badminton(){
   const id=++seq.current
   if(op!=='sync'){lock.current=true;wait(true)}
   try{
-   const data={code,size,goal,sets,court,...patch}
+   const data={code,size,goal,sets,court,weather,...patch}
    const r=op==='quick'?await joinAny('badminton',data):await post('badminton/'+op,data)
    if(seq.current!==id)return
    if(r.left)return menu()
@@ -76,7 +77,7 @@ export default function Badminton(){
   const bots=names.flatMap((_,i)=>seats.includes(i)?[]:[i])
   const t=Date.now()
   time(t);pause(false)
-  set({names,seats,court,game:start(size,goal,level,bots,t,(g?.match||0)+1,mode===2,mode===2?1:sets)})
+  set({names,seats,court,game:start(size,goal,level,bots,t,(g?.match||0)+1,mode===2,mode===2?1:sets,weather)})
  }
  const seats=s?.code?(s.me<0?[]:[s.me]):s?.seats||[]
  const playing=g?.phase==='play'
@@ -142,6 +143,7 @@ export default function Badminton(){
  {mode!==2?<Choices title="Điểm thắng · Cách biệt 2" options={[5,11,21].map(v=>[v,String(v)])} value={goal} onChange={target}/>:<p>Luyện trả cầu không giới hạn điểm.</p>}
  {mode!==2&&<Choices title="Số ván" options={[[1,'1 ván','Đánh nhanh'],[3,'3 ván','Thắng 2 ván trước']]} value={sets} onChange={series}/>}
  <Choices title="Sân thi đấu" options={courts.map((v,i)=>[i,v])} value={court} onChange={pick}/>
+ <Choices title="Thời tiết" columns={2} options={[[0,'Trời quang','Cầu bay chuẩn'],[1,'Gió','Đổi hướng mỗi điểm'],[2,'Mưa','Cầu nhanh và thấp'],[3,'Tuyết','Cầu chậm và bổng']]} value={weather} onChange={blow}/>
  <p>Tự chạy và giao cầu. Chờ vạch vào vùng xanh rồi chọn cú đánh.</p>
  </StartScreen>
  const alert=error&&<p role="alert">{error}</p>
@@ -155,7 +157,7 @@ export default function Badminton(){
  if(!g)return <main className="birdGame"><h2>Phòng {code}</h2>{alert}
  <Invite code={code} path={path} people={names.map((name,i)=>({name,tag:'Đội '+team[i%2]}))} host={host} me={me} size={s.size} busy={busy} change={host===me?v=>send('configure',v):undefined}
   rules={[['Thể thức',s.size,[[2,'Đánh đơn'],[4,'Đánh đôi']].filter(v=>v[0]>=names.length),'size'],['Điểm mỗi ván',s.goal,[5,11,21].map(v=>[v,v+' điểm']),'goal'],
-   ['Số ván',s.sets,[[1,'1 ván'],[3,'Thắng 2 trong 3']],'sets'],['Sân',s.court,courts.map((v,i)=>[i,v]),'court']]}/>
+   ['Số ván',s.sets,[[1,'1 ván'],[3,'Thắng 2 trong 3']],'sets'],['Sân',s.court,courts.map((v,i)=>[i,v]),'court'],['Thời tiết',s.weather||0,weathers.map((v,i)=>[i,v]),'weather']]}/>
  {host===me?<button className="primary" disabled={busy||names.length!==s.size} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>Chờ chủ phòng bắt đầu</p>}
  <button onClick={leave}>Rời phòng</button></main>
  const u=progress(g,now),ready=u>=windowOf(g)&&u<1&&!paused

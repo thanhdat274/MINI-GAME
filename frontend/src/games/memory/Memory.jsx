@@ -6,7 +6,7 @@ import Ranking from './Ranking'
 import { clock, memoryRequest } from './scores'
 import useSounds from './useSounds'
 import BackToLibrary from '../../BackToLibrary'
-import { levels, themes, pickPictures, shuffle } from './pictures'
+import { columnsOf, levels, trios, themes, pickPictures, shuffle } from './pictures'
 
 import Duel from './Duel'
 import { minds, specials } from './duelRules.mjs'
@@ -23,11 +23,13 @@ export function CardBack() {
   </svg>
 }
 
-function Stats({ seconds, turns, pairs, size }) {
+const wordOf = group => group === 3 ? 'bộ' : 'cặp'
+
+function Stats({ seconds, turns, pairs, size, group }) {
   return <dl className="memory-stats">
     <div><dt>Thời gian</dt><dd>{clock(seconds)}</dd></div>
     <div><dt>Lượt lật</dt><dd>{turns}</dd></div>
-    <div><dt>Cặp đúng</dt><dd>{pairs}/{size}</dd></div>
+    <div><dt>{group === 3 ? 'Bộ' : 'Cặp'} đúng</dt><dd>{pairs}/{size}</dd></div>
   </dl>
 }
 
@@ -43,11 +45,11 @@ function Result({ stats, record, restart, close, status, saving, sound }) {
     <button aria-label="Đóng kết quả" className="dismiss" onClick={() => ref.current.close()}>×</button>
     <div className="trophy" aria-hidden="true">✦ 🏆 ✦</div>
     <h2 id="result-title">{stats.turns === stats.size ? 'Hoàn hảo!' : 'Thắng rồi!'}</h2>
-    <p>{record ? 'Kỷ lục mới trên máy này!' : 'Bạn đã tìm đủ tất cả các cặp hình.'}</p>
+    <p>{record ? 'Kỷ lục mới trên máy này!' : 'Bạn đã tìm đủ tất cả các ' + wordOf(stats.group) + ' hình.'}</p>
     <Stats {...stats}/>
-    <p>Chuỗi tốt nhất: {stats.chain} cặp · {Math.round(stats.size/stats.turns*100)}% lượt đúng</p>
+    <p>Chuỗi tốt nhất: {stats.chain} {wordOf(stats.group)} · {Math.round(stats.size/stats.turns*100)}% lượt đúng</p>
     <p role="status">{status}</p>
-    {!saving && <Ranking size={stats.size}/>}
+    {!saving && <Ranking size={stats.size} group={stats.group}/>}
     <button className="primary" onClick={() => restart()}>↻ Chơi lại</button>
     <BackToLibrary/>
   </dialog>
@@ -55,6 +57,7 @@ function Result({ stats, record, restart, close, status, saving, sound }) {
 
 export default function Memory({ player }) {
   const [size, setSize] = useState(6)
+  const [group, setGroup] = useState(2)
   const [theme, setTheme] = useState(() => {
     const saved = read('memory:theme')
     return themes.includes(saved) ? saved : themes[0]
@@ -68,24 +71,27 @@ export default function Memory({ player }) {
     <Choices title="Chế độ" value={mode} onChange={setMode} columns={3} options={[
       ['solo', '🧠 Một mình', 'Có xếp hạng'], ['bot', '🤖 Đấu máy', 'Ai nhớ giỏi hơn'], ['local', '👥 Cùng máy', 'Hai người']]}/>
     {mode === 'bot' && <Choices title="Độ khó" value={level} onChange={setLevel} options={minds.map(m => [m.id, m.name, m.note])}/>}
-    <Choices title="Số cặp hình" options={levels.map(n => [n, n + ' cặp'])} value={size} onChange={setSize} columns={3}/>
+    <Choices title="Kiểu bộ" value={group} onChange={n => { setGroup(n); if (n === 3 && !trios.includes(size)) setSize(trios.at(-1)) }}
+      options={[[2, '🃏 Cặp đôi', 'Lật 2 thẻ mỗi lượt'], [3, '🎴 Bộ ba', 'Lật 3 thẻ mỗi lượt']]}/>
+    <Choices title={group === 3 ? 'Số bộ hình' : 'Số cặp hình'} options={(group === 3 ? trios : levels).map(n => [n, n + ' ' + wordOf(group)])} value={size} onChange={setSize} columns={3}/>
     <Choices title="Bộ hình" options={themes.map(name => [name, name])} value={theme} columns={3}
       onChange={name => { save('memory:theme', name); setTheme(name) }}/>
     {mode !== 'solo' && <Choices title="Thẻ đặc biệt" value={special} onChange={setSpecial}
-      options={[[true, 'Có', Object.values(specials).map(s => s[0]).join(' ')], [false, 'Không', 'Chỉ có các cặp hình']]}/>}
+      options={[[true, 'Có', Object.values(specials).map(s => s[0]).join(' ')], [false, 'Không', 'Chỉ có các thẻ hình']]}/>}
   </StartScreen>
-  if (mode !== 'solo') return <Duel key={round} player={player} bot={mode === 'bot' ? level : null} size={size} theme={theme} special={special}
+  if (mode !== 'solo') return <Duel key={round} player={player} bot={mode === 'bot' ? level : null} size={size} group={group} theme={theme} special={special}
     first={round % 2} leave={() => { setPlaying(false); window.scrollTo(0, 0) }} restart={() => setRound(round + 1)}/>
-  return <Game key={round} player={player} size={size} theme={theme}
+  return <Game key={round} player={player} size={size} group={group} theme={theme}
     leave={() => { setPlaying(false); window.scrollTo(0, 0) }} restart={() => setRound(round + 1)}/>
 }
 
-function Game({ player, size, restart, leave, theme }) {
+function Game({ player, size, group, restart, leave, theme }) {
   const sound = useSounds()
-  const key = JSON.stringify(['memory', player.type, player.name, size])
+  const key = JSON.stringify(['memory', player.type, player.name, size, ...group === 3 ? [3] : []])
+  const word = wordOf(group)
   const [pictures] = useState(() => pickPictures(theme, size))
-  const [deck, setDeck] = useState(() => shuffle([...pictures, ...pictures]))
-  const columns = size <= 8 ? 4 : size === 10 ? 5 : 6
+  const [deck, setDeck] = useState(() => shuffle(Array(group).fill(pictures).flat()))
+  const columns = columnsOf(deck.length)
   const game = useRef({moves:[]})
   const [busy,setBusy] = useState(false)
   const [status,setStatus] = useState('')
@@ -102,7 +108,7 @@ function Game({ player, size, restart, leave, theme }) {
   const won = matched.length === size
   const record = won && (!previousBest || turns < previousBest)
   const best = record ? turns : previousBest
-  const stats = { seconds, turns, pairs: matched.length, size, chain:run.best }
+  const stats = { seconds, turns, pairs: matched.length, size, group, chain:run.best }
 
   function togglePause() {
     if (start === null || won) return
@@ -124,18 +130,18 @@ function Game({ player, size, restart, leave, theme }) {
   }, [start, won, paused, elapsed])
 
   useEffect(() => {
-    if (open.length !== 2 || paused) return
+    if (open.length !== group || paused) return
     const timer = setTimeout(() => setOpen([]), 950)
     return () => clearTimeout(timer)
   }, [open, paused])
 
   async function flip(index) {
-    if (busy || paused || open.length === 2 || won) return
+    if (busy || paused || open.length === group || won) return
     sound.play('flip')
     if (start === null) {
       setBusy(true)
       try {
-        const round = await memoryRequest('start', {size,...player})
+        const round = await memoryRequest('start', {size,group,...player})
         game.current.id = round.id
         setDeck(round.deck.map(n => pictures[n]))
       } catch (error) {
@@ -146,9 +152,9 @@ function Game({ player, size, restart, leave, theme }) {
       setStart(performance.now())
     }
     game.current.moves.push(index)
-    if (!open.length) return setOpen([index])
+    if (open.length < group - 1) return setOpen([...open, index])
     setTurns(turns + 1)
-    if (deck[open[0]] !== deck[index]) {
+    if (open.some(i => deck[i] !== deck[index])) {
       setRun(prev=>({...prev,now:0}))
       sound.play('miss', 0.23)
       return setOpen([...open, index])
@@ -181,16 +187,16 @@ function Game({ player, size, restart, leave, theme }) {
     <aside>
       <small>✦ TRÍ NHỚ · 1 NGƯỜI</small>
       <h1>Lật ảnh</h1>
-      <p>Lật hai thẻ mỗi lượt. Tìm đủ các cặp hình giống nhau với ít lượt nhất!</p>
+      <p>Lật {group === 3 ? 'ba' : 'hai'} thẻ mỗi lượt. Tìm đủ các {word} hình giống nhau với ít lượt nhất!</p>
       <button className="mode-switch" onClick={async () => {
         if (start === null || won || await askUser('Bỏ ván đang chơi để chọn lại?')) leave()
-      }}>⚙ Đổi chế độ · {size} cặp · {theme}</button>
+      }}>⚙ Đổi chế độ · {size} {group === 3 ? 'bộ ba' : 'cặp'} · {theme}</button>
       <Stats {...stats}/>
       <div className="memory-actions">
         <button id="restart" onClick={() => restart()}>↻ Chơi lại</button>
         <div id="best">🏆 {best ? 'Kỷ lục · ' + best + ' lượt' : 'Chưa có kỷ lục'}</div>
       </div>
-      <Ranking size={size}/>
+      <Ranking size={size} group={group}/>
       {status && <p role="status">{status}</p>}
     </aside>
     <section aria-label="Bàn lật ảnh">
@@ -206,7 +212,7 @@ function Game({ player, size, restart, leave, theme }) {
         <div id="board" style={{'--columns': columns,'--memory-rows': Math.ceil(deck.length/columns)}}>{deck.map((picture,i) => {
           const pair = matched.includes(picture)
           const visible = !paused && (pair || open.includes(i))
-          return <button key={i} className={pair && !paused ? 'pair' : ''} disabled={busy || paused || visible || open.length === 2}
+          return <button key={i} className={pair && !paused ? 'pair' : ''} disabled={busy || paused || visible || open.length === group}
             aria-pressed={visible} aria-label={visible ? picture : 'Thẻ ' + (i+1)} onClick={() => flip(i)}>
             <span className="card-turn" aria-hidden="true">
               <span className="card-back"><CardBack/></span>
@@ -219,8 +225,8 @@ function Game({ player, size, restart, leave, theme }) {
           <button type="button" className="primary" onClick={togglePause}>▶ Tiếp tục</button>
         </div>}
       </div>
-      <div className="hint" role="status">{won ? 'Đã tìm đủ các cặp hình!' : start === null ?
-        'Lật thẻ đầu tiên để bắt đầu tính giờ' : run.now>1 ? '🔥 '+run.now+' cặp liên tiếp · Còn '+(size-matched.length)+' cặp' : 'Đã tìm thấy ' + matched.length + ' trong ' + size + ' cặp'}</div>
+      <div className="hint" role="status">{won ? 'Đã tìm đủ các ' + word + ' hình!' : start === null ?
+        'Lật thẻ đầu tiên để bắt đầu tính giờ' : run.now>1 ? '🔥 '+run.now+' '+word+' liên tiếp · Còn '+(size-matched.length)+' '+word : 'Đã tìm thấy ' + matched.length + ' trong ' + size + ' ' + word}</div>
     </section>
     {won && !dismissed && <Result sound={sound} stats={stats} record={record} restart={restart} status={status} saving={busy} close={() => setDismissed(true)}/>}
   </main>

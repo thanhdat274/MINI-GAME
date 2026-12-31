@@ -1,10 +1,10 @@
 import React, { useRef } from 'react'
 import { isQuan } from './rules.mjs'
 
-const SHOWN = 24 // Đông hơn nữa thì đọc số.
+export const SHOWN = 24 // Đông hơn nữa thì đọc số.
 const spin = Math.PI * (3 - Math.sqrt(5))
 // Mỗi viên có chỗ cố định theo thứ tự, nên thêm dân không làm xô các viên đã nằm.
-const spot = (at, i, ring) => {
+export const spot = (at, i, ring) => {
   const far = Math.sqrt((i % 12 + .6) / 12) * 30, turn = i * spin + at * 1.7 + (i >= 12 ? .8 : 0)
   // Ô còn quan thì dân nằm quanh quan.
   const [dx, dy] = ring ? [36 + i % 2 * 5, 27 + i % 2 * 4] : [far, far * .8]

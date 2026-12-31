@@ -51,3 +51,18 @@ export function getPawnGridPos(playerIdx, pawnIdx, pawn) {
   if (pawn.zone === 'track') return TRACK_COORDS[pawn.pos]
   return HOME_COORDS[playerIdx][pawn.step - 1]
 }
+
+// Chạm vào ô (x, y) thì đi ngựa nào: lấy ngựa đi được hoặc ô đích gần nhất trong tầm `reach` ô.
+export function nearestMove(state, moves, x, y, reach) {
+  let best = null, near = reach
+  for (const move of moves) {
+    const { colorIdx, pawns } = state.players[state.turn]
+    const target = { zone: move.targetZone, pos: move.targetPos, step: move.targetStep }
+    for (const place of [pawns[move.pawnIdx], target]) {
+      const [col, row] = getPawnGridPos(colorIdx, move.pawnIdx, place)
+      const away = Math.hypot(col - x, row - y)
+      if (away < near) { near = away; best = move.pawnIdx }
+    }
+  }
+  return best
+}

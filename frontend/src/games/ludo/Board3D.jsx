@@ -331,6 +331,14 @@ export default function Board3D(props) {
       options.push(...targets.filter(t => t.visible))
       let node = raycaster.intersectObjects(options, true)[0]?.object
       while (node && node.userData.pawnIdx === undefined && !node.userData.dice) node = node.parent
+      if (node || e.pointerType !== 'touch') return node?.userData
+      // Ngón tay che mất quân nhỏ: chạm lệch thì lấy thứ gần nhất trong tầm 28px.
+      let near = 28
+      for (const option of options) {
+        const at = option.getWorldPosition(new THREE.Vector3()).project(camera)
+        const away = Math.hypot(rect.left + (at.x + 1) / 2 * rect.width - e.clientX, rect.top + (1 - at.y) / 2 * rect.height - e.clientY)
+        if (away < near) { near = away; node = option }
+      }
       return node?.userData
     }
     const onDown = e => {
@@ -342,7 +350,7 @@ export default function Board3D(props) {
         return
       }
       if (e.pointerId !== drag.id) return
-      if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 6) drag.moved = true
+      if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > (e.pointerType === 'touch' ? 14 : 6)) drag.moved = true
       if (drag.moved) {
         view.goal = null
         view.yaw -= (e.clientX - drag.x) * 0.008

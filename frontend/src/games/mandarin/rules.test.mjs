@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { computerMove, isQuan, moves, newGame, play, points, rowOf, winner, turned } from './rules.mjs'
+import { SEATS, computerMove, isQuan, moves, newGame, play, points, rowOf, winner, turned } from './rules.mjs'
 
 const seeded = seed => () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
 const sum = list => list.reduce((a, b) => a + b, 0)
@@ -77,6 +77,41 @@ test('ván ngẫu nhiên luôn kết thúc, giữ đủ 70 điểm, khung hình 
     }
     assert.equal(total(g), 70)
     assert.ok(g.dan.every((n, i) => isQuan(i) || !n))
+  }
+})
+
+test('bàn 3 và 4 người: đủ quân, đủ lượt, xoay bàn đúng, máy mạnh thắng nhiều hơn', () => {
+  for (const seats of SEATS.slice(1)) {
+    const all = seats * 35
+    let turns = 0, capped = 0
+    for (let seed = 1; seed <= 120; seed++) {
+      const random = seeded(seed)
+      let g = newGame({ first: seed % seats, protect: seed % 3 > 0, seats })
+      while (!g.done) {
+        const list = moves(g), frames = [], [from, dir] = list[Math.floor(random() * list.length)]
+        assert.ok(list.length && list.every(([at]) => Math.floor(at / 6) === g.turn))
+        const next = play(g, from, dir, frames)
+        for (const f of frames) assert.equal(sum(f.dan) + sum(f.quan) * 10 + sum(f.taken.map(points)) + f.hand, all)
+        if (!next.done) assert.equal(next.turn, (g.turn + 1) % seats)
+        for (let side = 1; side < seats; side++) {
+          const at = turned.at(from, side, seats)
+          assert.equal(turned.back(at, side, seats), from)
+          assert.deepEqual(play(turned(g, side), at, dir), turned(next, side))
+        }
+        g = next
+      }
+      turns += g.turns; capped += g.turns >= 200
+      assert.ok(g.taken.filter((_, i) => winner(g, i) > 0).length <= 1)
+    }
+    let wins = 0
+    for (let i = 0; i < 40; i++) {
+      const random = seeded(i + 1), me = i % seats
+      let g = newGame({ seats })
+      while (!g.done) g = play(g, ...computerMove(g, g.turn === me ? 'medium' : 'easy', { random, budget: 8 }))
+      wins += winner(g, me) > 0
+    }
+    console.log(seats, 'người: trung bình', turns / 120, 'lượt, chạm trần', capped, 'vừa thắng', wins, '/40')
+    assert.ok(wins > 40 / seats)
   }
 })
 
