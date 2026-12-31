@@ -41,16 +41,16 @@ function chance(...parts) {
 }
 
 // Tính lại hiệp từ đầu tới `time`. roster: [{ pid, team, gone }], pid null là máy, gone là nhịp mà máy vào kéo thay.
-export function replay({ seed, round, size, level, roster }, hits, time, wait = WAIT) {
+export function replay({ seed, round, size, level, ground, roster }, hits, time, wait = WAIT) {
   const skill = levels.find(l => l.id === level)
   const sides = [0, 1].map(team => roster.map((p, seat) => ({ ...p, seat })).filter(p => p.team === team))
   const blank = () => sides.map(list => list.map(() => null))
-  let game = { ...fresh('online', level), size, round, hits: blank(), last: blank() }
+  let game = { ...fresh('online', level, 0, ground), size, round, hits: blank(), last: blank() }
   const bot = (p, n) => !p.pid || (p.gone !== null && n >= p.gone)
   for (let n = 0; game.status === 'play' && time >= beatTime(n) + SETTLE; n++) {
     if (time < beatTime(n) + wait && sides.flat().some(p => !bot(p, n) && !(hits[p.pid]?.length > n))) break
     game = resolve(game, sides.map(list => list.map(p => bot(p, n)
-      ? roll(skill, () => chance(seed, round, n, p.seat)) : names[hits[p.pid]?.[n]] || 'miss')))
+      ? roll(skill, () => chance(seed, round, n, p.seat), ground) : names[hits[p.pid]?.[n]] || 'miss')))
   }
   return game
 }

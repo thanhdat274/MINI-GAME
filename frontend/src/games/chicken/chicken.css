@@ -1,7 +1,7 @@
 .ga{display:block;width:min(560px,94%,max(300px,calc((100dvh - 172px)*.75)));margin:8px auto 28px}
 .ga:has(>.ga-card){width:min(620px,94%)}
 .ga-bar{position:relative;z-index:6;display:flex;gap:8px;margin-bottom:8px}
-.ga-bar button{flex:1;margin:0;padding:8px 4px}
+.ga-bar button{flex:1 1 auto;margin:0;padding:8px 4px;white-space:nowrap}
 .ga-bar .sound-toggle{flex:none;width:46px;display:grid;place-items:center}
 .ga button:disabled{opacity:.55;cursor:default;box-shadow:none}
 .ga-hud{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin-bottom:8px;color:var(--ink)}

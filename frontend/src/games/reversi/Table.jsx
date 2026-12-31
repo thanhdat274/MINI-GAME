@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { cellName, countOf, flipsOf, legal, size } from './rules.mjs'
+import { cellName, countOf, flipsOf, legal, sizeOf } from './rules.mjs'
 import BackToLibrary from '../../BackToLibrary'
 import SoundButton from '../../SoundButton'
 
@@ -20,10 +20,11 @@ export function Players({ game, names, mark }) {
   </>
 }
 
-const far = (a, b) => Math.max(Math.abs(a % size - b % size), Math.abs(Math.floor(a / size) - Math.floor(b / size)))
+const far = (a, b, size) => Math.max(Math.abs(a % size - b % size), Math.abs(Math.floor(a / size) - Math.floor(b / size)))
 
 export function Board({ game, onMove, disabled, sound, mark, marks = true, tip = -1 }) {
   const previous = useRef(game)
+  const size = sizeOf(game.cells), lines = Array.from({ length: size }, (_, i) => i)
   const [hover, setHover] = useState(-1)
   const [wrong, setWrong] = useState('')
   const open = disabled ? [] : legal(game)
@@ -38,32 +39,32 @@ export function Board({ game, onMove, disabled, sound, mark, marks = true, tip =
       return
     }
     // Đi lại, xem lại hoặc nối lại phòng thì không kêu.
-    if (before === game || before.cells[game.last]) return
+    if (before === game || before.cells.length !== game.cells.length || before.cells[game.last]) return
     const piece = game.cells[game.last]
     sound.play(piece)
     if (game.done) sound.play(!game.winner ? 'draw' : mark && mark !== game.winner ? 'loss' : 'victory', 0.8)
   }, [game, mark, sound])
   function choose(i) {
     if (open.includes(i)) return onMove(i)
-    setWrong('Ô ' + cellName(i) + ' không kẹp được quân nào.')
+    setWrong('Ô ' + cellName(i, size) + ' không kẹp được quân nào.')
   }
-  return <div className="rv-frame">
-    <div className="rv-letters" aria-hidden="true">{[...'abcdefgh'].map(c => <b key={c}>{c}</b>)}</div>
-    <div className="rv-numbers" aria-hidden="true">{[1, 2, 3, 4, 5, 6, 7, 8].map(n => <b key={n}>{n}</b>)}</div>
-    <div className="rv-board" role="group" aria-label="Bàn cờ lật" onPointerLeave={() => setHover(-1)}>
+  return <div className="rv-frame" style={{ '--n': size }}>
+    <div className="rv-letters" aria-hidden="true">{lines.map(n => <b key={n}>{'abcdefghij'[n]}</b>)}</div>
+    <div className="rv-numbers" aria-hidden="true">{lines.map(n => <b key={n}>{n + 1}</b>)}</div>
+    <div className="rv-board" role="group" aria-label={'Bàn cờ lật ' + size + ' × ' + size} onPointerLeave={() => setHover(-1)}>
       {game.cells.map((piece, i) => {
         const can = open.includes(i)
         return <button key={i} type="button" tabIndex={can ? 0 : -1}
           disabled={disabled || game.done || !!piece || (marks && !can)}
-          aria-label={'Ô ' + cellName(i) + (piece ? ', quân ' + PIECES[piece].toLowerCase() : can && marks ? ', đi được, lật ' + flipsOf(game.cells, i, game.turn).length + ' quân' : ', trống')}
+          aria-label={'Ô ' + cellName(i, size) + (piece ? ', quân ' + PIECES[piece].toLowerCase() : can && marks ? ', đi được, lật ' + flipsOf(game.cells, i, game.turn).length + ' quân' : ', trống')}
           className={(can && marks ? 'can ' + game.turn : '') + (game.last === i ? ' latest' : '') + (tip === i ? ' tip' : '') + (will.includes(i) ? ' will' : '')}
           onPointerEnter={e => { if (e.pointerType === 'mouse' && marks) setHover(i) }}
           onFocus={e => { if (marks && e.target.matches(':focus-visible')) setHover(i) }} onBlur={() => setHover(-1)}
           onClick={() => choose(i)}>
-          {piece ? <span className="rv-piece" style={{ '--wait': game.last >= 0 && game.flips.includes(i) ? far(i, game.last) * 70 + 'ms' : '0ms' }}><Disc piece={piece}/></span> : null}
+          {piece ? <span className="rv-piece" style={{ '--wait': game.last >= 0 && game.flips.includes(i) ? far(i, game.last, size) * 70 + 'ms' : '0ms' }}><Disc piece={piece}/></span> : null}
         </button>
       })}
-      {[[2, 2], [6, 2], [2, 6], [6, 6]].map(([x, y]) => <i key={x + '-' + y} className="rv-star" style={{ left: x * 12.5 + '%', top: y * 12.5 + '%' }}/>)}
+      {[2, size - 2].flatMap(y => [2, size - 2].map(x => <i key={x + '-' + y} className="rv-star" style={{ left: x * 100 / size + '%', top: y * 100 / size + '%' }}/>))}
     </div>
     {game.passed && <p className="rv-toast" key={game.last} aria-hidden="true">{PIECES[game.passed]} hết nước đi, mất lượt!</p>}
     {wrong && <p className="rv-wrong" role="status">{wrong}</p>}

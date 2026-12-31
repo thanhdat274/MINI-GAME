@@ -464,3 +464,28 @@ test('Đấu đội online: chia đội, đổi đội, cộng điểm cả đ�
   assert.equal(r.status, 'ended')
   assert.deepEqual(r.winner, { team: 'red', name: 'Đội Đỏ', score: 80 })
 })
+
+test('sân đấu: chủ phòng chọn và đổi, tìm nhanh ưu tiên cùng sân, mồi không nằm trong đá', async () => {
+  const { rocksOf } = require('../../../frontend/src/games/snake/maps.mjs')
+  const { call } = setup()
+  const a = await call('create', 'An', { mode: 'team', map: 'rocks', bots: false })
+  assert.equal(a.room.map, 'rocks')
+  const b = await call('join', 'Bo', { code: a.code })
+  assert.equal(b.room.map, 'rocks')
+  assert.equal((await call('map', 'Bo', { code: a.code, seat: b.seat, map: 'ice' })).httpStatus, 403)
+  assert.equal((await call('map', 'An', { code: a.code, seat: a.seat, map: 'toString' })).httpStatus, 400)
+  assert.equal((await call('map', 'An', { code: a.code, seat: a.seat, map: 'portal' })).map, 'portal')
+  await call('map', 'An', { code: a.code, seat: a.seat, map: 'rocks' })
+  const started = (await call('start', 'An', { code: a.code, seat: a.seat })).room
+  assert.equal(started.map, 'rocks')
+  for (const item of [...started.food, ...started.powerups, ...started.players])
+    for (const r of rocksOf('rocks', started.arenaRadius)) assert.ok(Math.hypot(item.x - r.x, item.y - r.y) > r.r)
+  assert.equal((await call('map', 'An', { code: a.code, seat: a.seat, map: 'ice' })).httpStatus, 409)
+  const dead = await call('sync', 'Bo', { code: a.code, seat: b.seat, snake: { alive: false }, diedBy: 'rock' })
+  assert.equal(dead.killFeed.at(-1).reason, 'rock')
+
+  const ice = await call('create', 'Ca', { mode: 'timed', map: 'ice' })
+  await call('create', 'Du', { mode: 'timed', map: 'classic' })
+  assert.equal((await call('quick', 'Em', { mode: 'timed', map: 'ice' })).code, ice.code)
+  assert.notEqual((await call('quick', 'Gi', { mode: 'timed', map: 'portal' })).code, undefined)
+})

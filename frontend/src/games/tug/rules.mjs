@@ -14,6 +14,16 @@ export const levels = [
   { id: 'hard', name: 'Khó', note: 'Hiếm khi sai', perfect: .82, good: .15 }
 ]
 
+// Sân kéo. pull: khăn dịch xa hay gần, good: sức của cú Được, slip: trượt chân bị lôi ngược bao nhiêu,
+// glide: phần đà của nhịp trước còn trôi sang nhịp sau.
+export const grounds = {
+  yard: { icon: '🏡', name: 'Sân đất', note: 'Chắc chân, luật chuẩn', pull: 1, good: 1, slip: 0, glide: 0 },
+  sand: { icon: '🏖️', name: 'Bãi cát', note: 'Lún chân, bấm Được kéo rất yếu', pull: 1, good: .3, slip: 0, glide: 0 },
+  mud: { icon: '🐃', name: 'Ruộng bùn', note: 'Kéo nặng, trượt chân bị lôi đi', pull: .75, good: 1, slip: 2, glide: 0 },
+  ice: { icon: '🧊', name: 'Sân băng', note: 'Khăn trôi theo đà, dễ trượt', pull: .7, good: 1, slip: 1, glide: .5 }
+}
+export const cleanGround = id => Object.hasOwn(grounds, id ?? '') ? id : 'yard'
+
 // Giải làng: thắng lần lượt từng đội, thua quá LIVES trận là dừng.
 export const LIVES = 2
 export const foes = [
@@ -45,16 +55,16 @@ export const beatTime = n => times[n]
 export const END = times[0] - gap(0) + LIMIT
 
 const round = () => ({
-  status: 'play', beat: 0, perfects: [0, 0], rope: 0, streak: [0, 0], cheer: [false, false], winner: null, half: [null, null], charge: [0, 0], burst: [0, 0]
+  status: 'play', beat: 0, perfects: [0, 0], rope: 0, drift: 0, streak: [0, 0], cheer: [false, false], winner: null, half: [null, null], charge: [0, 0], burst: [0, 0]
 })
 // special: số bất kỳ khác 0 để có nhịp đặc biệt và Bung sức, 0 là chỉ có nhịp thường.
-export function fresh(mode, level, special = 0) {
+export function fresh(mode, level, special = 0, ground = 'yard') {
   const size = mode === 'bot' ? 3 : 1
   const blank = () => [0, 1].map(() => Array(size).fill(null))
-  return { mode, level, special, size, round: 1, wins: [0, 0], hits: blank(), last: blank(), ...round() }
+  return { mode, level, special, ground: cleanGround(ground), size, round: 1, wins: [0, 0], hits: blank(), last: blank(), ...round() }
 }
 export function nextRound(game) {
-  const { hits, last } = fresh(game.mode, game.level, game.special)
+  const { hits, last } = fresh(game.mode, game.level, game.special, game.ground)
   return { ...game, ...round(), round: game.round + 1, hits, last }
 }
 
@@ -97,9 +107,10 @@ export function burst(game, team) {
   return { ...game, charge: game.charge.map((n, t) => t === team ? 0 : n), burst: game.burst.map((n, t) => t === team ? BURST : n) }
 }
 
-export function roll({ perfect, good }, random) {
+// Sân trơn thì nửa số lần lỡ nhịp của máy là trượt chân, cho công bằng với người bấm.
+export function roll({ perfect, good }, random, ground) {
   const n = random()
-  return n < perfect ? 'perfect' : n < perfect + good ? 'good' : 'miss'
+  return n < perfect ? 'perfect' : n < perfect + good ? 'good' : grounds[ground]?.slip && n > (1 + perfect + good) / 2 ? 'slip' : 'miss'
 }
 // Đồng đội máy bắt nhịp theo bạn: bạn càng bấm Chuẩn liên tiếp, họ càng kéo đều.
 export const mate = streak => ({ perfect: .35 + .1 * Math.min(5, streak), good: .15 + .07 * (5 - Math.min(5, streak)) })
@@ -110,7 +121,7 @@ function settle(game, random) {
     return hit === 'perfect' ? n + 1 : hit === 'good' ? n : 0
   })
   const last = game.hits.map((list, t) => list.map((hit, i) => {
-    if (game.mode === 'bot' && (t || i)) return roll(t ? skill(game.level) : mate(streak[0]), random)
+    if (game.mode === 'bot' && (t || i)) return roll(t ? skill(game.level) : mate(streak[0]), random, game.ground)
     return hit || 'miss'
   }))
   if (!game.special) return { ...resolve(game, last), streak }
@@ -123,13 +134,16 @@ function settle(game, random) {
 
 // Kéo khăn theo kết quả một nhịp của mọi người: last[đội][người].
 export function resolve(game, last, boost = [1, 1]) {
+  const { pull, good, slip, glide } = grounds[cleanGround(game.ground)]
+  const power = { perfect: force.perfect, good: force.good * good, slip: -slip }
   const cheer = last.map(list => list.length > 1 && list.every(hit => hit === 'perfect'))
   const [red, blue] = last.map((list, t) =>
-    list.reduce((sum, hit) => sum + (force[hit] || 0), 0) / list.length * (cheer[t] ? 1.5 : 1) * boost[t])
-  const rope = Math.max(-EDGE, Math.min(EDGE, Math.round((game.rope + (blue - red) * PULL) * 100) / 100))
+    list.reduce((sum, hit) => sum + (power[hit] || 0), 0) / list.length * (cheer[t] ? 1.5 : 1) * boost[t])
+  const drift = Math.round(((blue - red) * PULL * pull + glide * (game.drift || 0)) * 100) / 100
+  const rope = Math.max(-EDGE, Math.min(EDGE, Math.round((game.rope + drift) * 100) / 100))
   const beat = game.beat + 1
   const perfects = last.map((team, i) => (game.perfects?.[i] || 0) + Number(team[0] === 'perfect'))
-  const next = { ...game, beat, rope, last, cheer, perfects, hits: last.map(list => list.map(() => null)) }
+  const next = { ...game, beat, rope, drift, last, cheer, perfects, hits: last.map(list => list.map(() => null)) }
   const late = beatTime(beat) > END
   if (Math.abs(rope) < EDGE && !(late && (rope || beatTime(beat) > END + EXTRA))) return next
   const winner = rope < 0 ? 0 : rope > 0 ? 1 : null

@@ -336,7 +336,7 @@ input[type="range"]:not(:disabled):hover::-moz-range-thumb{transform:scale(1.1);
 .game-kbd{display:inline-block;font-family:inherit;font-size:11px;font-weight:700;line-height:1;padding:2px 6px;border-radius:6px;border:1px solid var(--border);background:var(--surface-soft);color:var(--ink-muted);margin-left:6px;vertical-align:middle}
 @media(hover:none){.game-kbd{display:none}}
 @media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}
 }
 /* Cảnh SVG hai lớp: nền đứng yên ở dưới, vật chuyển động ở trên, trình duyệt khỏi vẽ lại nền mỗi khung hình. */
 .layers{position:relative;display:block;overflow:hidden}

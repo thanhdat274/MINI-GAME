@@ -3,6 +3,7 @@ import {lightMode} from '../../quality'
 import {calmMode} from '../../feedback.mjs'
 import React, { useEffect, useRef } from 'react'
 import { getSkin, getSegmentColor } from './skins.mjs'
+import { portalOpen } from './maps.mjs'
 import { TEAMS } from './engine.mjs'
 
 const POWERUP_META = {
@@ -167,6 +168,77 @@ function drawArenaBoundary(ctx, state, time, reach) {
     }
   }
   ctx.restore()
+}
+
+// Mỗi viên đá có dáng méo riêng, tính một lần từ vị trí.
+const rockShapes = new Map()
+function rockShape(r) {
+  const key = r.x + ',' + r.y
+  let path = rockShapes.get(key)
+  if (path) return path
+  path = new Path2D()
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2
+    const d = r.r * (0.93 + 0.1 * Math.sin(i * 2.4 + r.x * 0.7 + r.y * 0.3))
+    path.lineTo(r.x + Math.cos(a) * d, r.y + Math.sin(a) * d)
+  }
+  path.closePath()
+  rockShapes.set(key, path)
+  return path
+}
+
+function drawRocks(ctx, rocks, minX, maxX, minY, maxY) {
+  for (const r of rocks) {
+    if (r.x < minX - r.r || r.x > maxX + r.r || r.y < minY - r.r || r.y > maxY + r.r) continue
+    const shape = rockShape(r)
+    ctx.fillStyle = '#4b5568'
+    ctx.fill(shape)
+    ctx.save()
+    ctx.clip(shape)
+    ctx.fillStyle = '#77839a'
+    ctx.beginPath()
+    ctx.arc(r.x - r.r * 0.22, r.y - r.r * 0.28, r.r * 0.78, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#a3aec2'
+    ctx.beginPath()
+    ctx.arc(r.x - r.r * 0.36, r.y - r.r * 0.44, r.r * 0.36, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.restore()
+    ctx.strokeStyle = '#fca5a5'
+    ctx.lineWidth = 3
+    ctx.stroke(shape)
+  }
+}
+
+const PORTAL_COLORS = ['#c084fc', '#2dd4bf', '#fb923c']
+// Hai cổng thông nhau cùng màu. Cổng đóng thì chỉ còn vành mờ.
+function drawPortals(ctx, state, time, minX, maxX, minY, maxY) {
+  for (const p of state.portals) {
+    if (p.x < minX - 80 || p.x > maxX + 80 || p.y < minY - 80 || p.y > maxY + 80) continue
+    const open = portalOpen(p, state.zoneRadius)
+    ctx.save()
+    ctx.translate(p.x, p.y)
+    ctx.globalAlpha = open ? 1 : 0.25
+    ctx.fillStyle = 'rgba(8, 6, 26, 0.9)'
+    ctx.strokeStyle = PORTAL_COLORS[p.pair]
+    ctx.lineWidth = 7
+    ctx.beginPath()
+    ctx.arc(0, 0, p.r, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    if (open) {
+      ctx.rotate(time * 1.6)
+      ctx.lineWidth = 5
+      ctx.lineCap = 'round'
+      for (let k = 0; k < 3; k++) {
+        ctx.rotate((Math.PI * 2) / 3)
+        ctx.beginPath()
+        ctx.arc(p.r * 0.3, 0, p.r * 0.42, 0.2, 2.5)
+        ctx.stroke()
+      }
+    }
+    ctx.restore()
+  }
 }
 
 function drawFood(ctx, food, minX, maxX, minY, maxY, time) {
@@ -575,6 +647,21 @@ function drawMinimap(miniCanvas, state, focusSnake, leaderId) {
     ctx.stroke()
   }
 
+  ctx.fillStyle = '#8b97ad'
+  for (const r of state.rocks) {
+    ctx.beginPath()
+    ctx.arc(half + r.x * scale, half + r.y * scale, Math.max(2, r.r * scale), 0, Math.PI * 2)
+    ctx.fill()
+  }
+  for (const p of state.portals) {
+    if (!portalOpen(p, state.zoneRadius)) continue
+    ctx.beginPath()
+    ctx.arc(half + p.x * scale, half + p.y * scale, 3.4, 0, Math.PI * 2)
+    ctx.strokeStyle = PORTAL_COLORS[p.pair]
+    ctx.lineWidth = 2
+    ctx.stroke()
+  }
+
   ctx.fillStyle = 'rgba(250, 204, 21, 0.55)'
   for (let i = 0; i < state.food.length; i++) {
     const f = state.food[i]
@@ -791,7 +878,8 @@ export default function Canvas({
       if (focusSnake) {
         const baseZoom = clamp(1.1 - Math.log10(Math.max(10, focusSnake.length || 12)) * 0.24, 0.56, 1.02)
         const targetZoom = clamp(baseZoom - (focusBoosting ? 0.045 : 0), 0.52, 1.02)
-        if (!cam.initialized) {
+        // Vừa dịch chuyển hoặc hồi sinh ở xa thì nhảy thẳng tới, không lướt qua cả sân.
+        if (!cam.initialized || Math.hypot(focusSnake.x - cam.x, focusSnake.y - cam.y) > 900) {
           cam.x = focusSnake.x
           cam.y = focusSnake.y
           cam.zoom = targetZoom
@@ -861,7 +949,7 @@ export default function Canvas({
       ctx.save()
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-      ctx.fillStyle = '#070a16'
+      ctx.fillStyle = state.map === 'ice' ? '#12304a' : '#070a16'
       ctx.fillRect(0, 0, width, height)
 
       ctx.translate(width / 2 + shakeX, height / 2 + shakeY)
@@ -877,6 +965,8 @@ export default function Canvas({
 
       drawHexGrid(ctx, cam.x, cam.y, width, height, cam.zoom)
       drawArenaBoundary(ctx, state, time, Math.hypot(Math.abs(cam.x) + halfW, Math.abs(cam.y) + halfH))
+      drawPortals(ctx, state, time, minX, maxX, minY, maxY)
+      drawRocks(ctx, state.rocks, minX, maxX, minY, maxY)
       drawFood(ctx, state.food, minX, maxX, minY, maxY, time)
       drawMagnetBeams(ctx, state.snakes, state.food, minX, maxX, minY, maxY, time)
       drawPowerups(ctx, state.powerups, minX, maxX, minY, maxY, time)

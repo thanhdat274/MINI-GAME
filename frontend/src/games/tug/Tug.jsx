@@ -5,9 +5,9 @@ import { read, save } from '../../storage'
 import SoundButton from '../../SoundButton'
 import StartScreen, { Choices } from '../../StartScreen'
 import useGameSounds from '../../useGameSounds'
-import { Arena, PullButton, files, teams, tones, track, useFit, words } from './parts'
+import { Arena, PullButton, files, groundOptions, teams, tones, track, useFit, words } from './parts'
 import Online, { hasSeat, inviteCode } from './Room'
-import { CHARGE, LIMIT, LIVES, advance, burst, cupNext, foes, fresh, kindAt, levels, nextRound, press, release } from './rules.mjs'
+import { CHARGE, LIMIT, LIVES, advance, burst, cleanGround, cupNext, foes, fresh, grounds, kindAt, levels, nextRound, press, release } from './rules.mjs'
 import './tug.css'
 
 export default function Tug({ player }) {
@@ -27,6 +27,8 @@ export default function Tug({ player }) {
   const area = useRef(null)
   const running = playing && !paused && game.status === 'play'
   const [special, setSpecial] = useState(true)
+  const [ground, chooseGround] = useState(() => cleanGround(read('tug:ground')))
+  const setGround = id => { chooseGround(id); save('tug:ground', id) }
   const cupKey = JSON.stringify(['tug-cup', player.type, player.name])
   const [cup, setCup] = useState(() => {
     try {
@@ -37,6 +39,8 @@ export default function Tug({ player }) {
   })
   const inCup = String(game.level).startsWith('cup')
   const key = id => JSON.stringify(['tug-v1', player.type, player.name, id])
+  // Mỗi sân tính số trận thắng riêng, sân đất giữ khóa cũ.
+  const record = (id, place) => place === 'yard' ? id : id + ':' + place
   const wonOf = id => Number(read(key(id))) || 0
 
   function update(next) {
@@ -52,7 +56,10 @@ export default function Tug({ player }) {
         const now = cupNext(cup, good)
         setCup(now)
         save(cupKey, now.step === foes.length || now.lost >= LIVES ? '' : JSON.stringify(now))
-      } else if (next.mode === 'bot' && good) save(key(next.level), String(wonOf(next.level) + 1))
+      } else if (next.mode === 'bot' && good) {
+        const id = record(next.level, next.ground)
+        save(key(id), String(wonOf(id) + 1))
+      }
       sound.play(good ? 'win' : 'miss')
     } else sound.play(good ? 'match' : 'miss')
   }
@@ -71,11 +78,11 @@ export default function Tug({ player }) {
     if (over) setCup({ step: 0, lost: 0 })
     return fresh('bot', foes[over ? 0 : cup.step].id, seed())
   }
-  const again = () => inCup ? cupMatch() : fresh(game.mode, game.level, game.special && seed())
+  const again = () => inCup ? cupMatch() : fresh(game.mode, game.level, game.special && seed(), game.ground)
   function start() {
     sound.prepare()
     if (mode === 'online') return setOnline(true)
-    begin(mode === 'cup' ? cupMatch() : fresh(mode, level, special ? seed() : 0))
+    begin(mode === 'cup' ? cupMatch() : fresh(mode, level, special ? seed() : 0, ground))
     setPlaying(true)
   }
   function pause() {
@@ -176,13 +183,14 @@ export default function Tug({ player }) {
       ['online', '🌐 Chơi online', '2–8 người, chia hai đội']]}/>
     {mode === 'bot' && <>
       <Choices title="Độ khó" value={level} onChange={setLevel} options={levels.map(l => [l.id, l.name, l.note])}/>
-      <p className="entry-note">🏆 Số trận thắng mức {levels.find(l => l.id === level).name}: {wonOf(level)}</p>
+      <p className="entry-note">🏆 Số trận thắng mức {levels.find(l => l.id === level).name}, {grounds[ground].name.toLowerCase()}: {wonOf(record(level, ground))}</p>
     </>}
     {mode === 'cup' && <>
       <ol className="tug-cup">{foes.map((f, i) => <li key={f.id} className={i === cup.step % foes.length ? 'now' : ''}>
         <b>{i < cup.step ? '✓ ' : ''}{f.name}</b><span>{f.note}</span></li>)}</ol>
       <p className="entry-note">Được thua {LIVES - 1} trận, thua trận thứ {LIVES} là dừng giải.{cup.lost && cup.lost < LIVES ? ' Bạn đã thua ' + cup.lost + '.' : ''}</p>
     </>}
+    {(mode === 'bot' || mode === 'local') && <Choices title="Sân kéo" value={ground} onChange={setGround} columns={2} options={groundOptions}/>}
     {(mode === 'bot' || mode === 'local') && <Choices title="Kiểu nhịp" value={special} onChange={setSpecial} options={[
       [true, 'Đủ kiểu', 'Nhịp giữ, nhịp đôi, Bung sức'], [false, 'Nhịp thường', 'Chỉ bấm một lần']]}/>}
   </StartScreen>

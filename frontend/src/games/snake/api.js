@@ -50,6 +50,10 @@ export function switchTeam(payload) {
   return post('team', payload)
 }
 
+export function changeMap(payload) {
+  return post('map', payload)
+}
+
 export function respawnInRoom(payload) {
   return post('respawn', payload)
 }

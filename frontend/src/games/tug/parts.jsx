@@ -4,7 +4,9 @@ import flip from '../memory/audio/flip.mp3'
 import match from '../memory/audio/match.mp3'
 import miss from '../memory/audio/miss.mp3'
 import win from '../memory/audio/win.mp3'
-import { END, LIMIT, beatAt, beatTime, gap } from './rules.mjs'
+import { END, LIMIT, beatAt, beatTime, cleanGround, gap, grounds } from './rules.mjs'
+
+export const groundOptions = Object.entries(grounds).map(([id, g]) => [id, g.icon + ' ' + g.name, g.note])
 
 // Tiếng trống ngắn tự tạo (WAV 8 bit), khỏi cần thêm tệp âm thanh.
 function drum() {
@@ -50,13 +52,46 @@ function Puller({ team, index, hit, beat, you, gap }) {
   </g>
 }
 
+// Cảnh nền của từng sân, vẽ rộng hơn khung nhìn để phủ kín khi khung bè ngang. Mặt sân bắt đầu ở y = 121.
+const wide = { x: -400, width: 1200 }
+const views = {
+  yard: <>
+    <rect {...wide} height="165" fill="#a9dcf7"/><circle cx="352" cy="28" r="14" fill="#ffda50"/>
+    <path d="M-400 96H0Q60 66 130 92T270 88T400 92H800V165H-400Z" fill="#8fd19a"/>
+    <rect y="121" {...wide} height="44" fill="#e8c58c"/>
+  </>,
+  sand: <>
+    <rect {...wide} height="165" fill="#bfeaf5"/><circle cx="352" cy="28" r="14" fill="#ffda50"/>
+    <rect y="86" {...wide} height="40" fill="#4fb8dc"/>
+    <path d="M0 98q12-6 24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0" fill="none" stroke="#fff" strokeWidth="2" opacity=".7"/>
+    <g transform="translate(-16 -4)"><path d="M30 114C34 92 32 78 24 62" fill="none" stroke="#a06a35" strokeWidth="6" strokeLinecap="round"/>
+    <path d="M24 62Q4 52-4 66Q12 58 24 62Q12 40-2 44Q16 46 24 62Q28 38 46 40Q30 48 24 62Q44 50 54 64Q38 58 24 62" fill="#3a9c5b" stroke="#201d35" strokeWidth="1.5" strokeLinejoin="round"/></g>
+    <path d="M-400 118H0Q50 112 100 118T200 117T300 118T400 116H800V165H-400Z" fill="#f7df9e"/>
+    <g fill="#d9b96b"><circle cx="24" cy="146" r="2"/><circle cx="70" cy="156" r="1.6"/><circle cx="120" cy="136" r="1.6"/><circle cx="178" cy="148" r="2"/><circle cx="232" cy="138" r="1.6"/><circle cx="288" cy="156" r="2"/><circle cx="338" cy="138" r="1.6"/><circle cx="384" cy="150" r="2"/></g>
+  </>,
+  mud: <>
+    <rect {...wide} height="165" fill="#b9c9d6"/>
+    <path d="M-400 96H0Q60 66 130 92T270 88T400 92H800V165H-400Z" fill="#7fae74"/>
+    <path d="M12 121V106M18 121V102M24 121V108M372 121V106M378 121V101M385 121V108" stroke="#3f7d3f" strokeWidth="3" strokeLinecap="round"/>
+    <rect y="120" {...wide} height="45" fill="#b58a5f"/>
+    <g fill="#8a5f3b"><ellipse cx="42" cy="142" rx="26" ry="5"/><ellipse cx="124" cy="154" rx="20" ry="4"/><ellipse cx="200" cy="136" rx="17" ry="4"/><ellipse cx="286" cy="153" rx="24" ry="5"/><ellipse cx="362" cy="139" rx="22" ry="4"/></g>
+    <g fill="none" stroke="#d9b98f" strokeWidth="2" strokeLinecap="round"><path d="M30 140h14M115 153h10M276 151h13M352 138h11"/></g>
+  </>,
+  ice: <>
+    <rect {...wide} height="165" fill="#cfe4f7"/>
+    <path d="M-400 100L-300 62L-210 98L-120 56L0 100L46 52L84 92L128 44L186 98L236 58L282 96L332 48L400 100L490 58L590 98L690 62L800 100V165H-400Z" fill="#9dbfe0"/>
+    <path d="M46 52L32 67L42 64L50 70L59 65ZM128 44L112 61L124 58L132 65L144 59ZM236 58L223 69L234 67L246 71ZM332 48L316 65L328 61L338 67L348 62Z" fill="#fff"/>
+    <path d="M-400 108H0Q60 96 130 107T270 105T400 107H800V165H-400Z" fill="#fff"/>
+    <rect y="120" {...wide} height="45" fill="#c4ecfb"/>
+    <g fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"><path d="M18 140L52 130M30 152L78 138M108 156L136 147M214 134L232 128M262 154L306 140M330 150L366 138"/></g>
+  </>
+}
+
 // shown(đội, người): kết quả đang hiện trên đầu. you: [đội, người] của mình.
-export function Arena({ game: { rope, last, beat, cheer, status }, shown, you, side }) {
-  return <svg viewBox="0 0 400 165" role="img" aria-label={'Khăn đang ở ' + (rope ? 'phía ' + side(rope < 0 ? 0 : 1) : 'giữa sân')}>
-    <rect width="400" height="165" fill="#a9dcf7"/>
-    <circle cx="352" cy="28" r="14" fill="#ffda50"/>
-    <path d="M0 96Q60 66 130 92T270 88T400 92V165H0Z" fill="#8fd19a"/>
-    <rect y="121" width="400" height="44" fill="#e8c58c"/>
+export function Arena({ game: { ground, rope, last, beat, cheer, status }, shown, you, side }) {
+  const place = cleanGround(ground)
+  return <svg viewBox="0 0 400 165" role="img" aria-label={grounds[place].name + '. Khăn đang ở ' + (rope ? 'phía ' + side(rope < 0 ? 0 : 1) : 'giữa sân')}>
+    {views[place]}
     <path d="M200 121V152" stroke="#201d35" strokeWidth="2" strokeDasharray="4 4"/>
     <path d="M155 121V152" stroke="#c92549" strokeWidth="5"/><path d="M245 121V152" stroke="#2367d1" strokeWidth="5"/>
     <g className="tug-rope" style={{ transform: `translateX(${rope * .45}px)` }}>
@@ -66,6 +101,7 @@ export function Arena({ game: { rope, last, beat, cheer, status }, shown, you, s
         hit={shown(team, i)} beat={beat} gap={list.length > 3 ? 26 : 33} you={you?.[0] === team && you[1] === i}/>))}
       <path d="M194 91H206V101L209 121L200 115L191 121L194 101Z" fill="#e63e64" stroke="#201d35" strokeWidth="2.5" strokeLinejoin="round"/>
     </g>
+    {place !== 'yard' && <text x="200" y="20" textAnchor="middle" fontSize="13" fontWeight="700" fill="#201d35">{grounds[place].name}</text>}
     {cheer.map((on, team) => on && status === 'play' && <text key={team + '-' + beat} className="tug-cheer"
       x={team ? 305 : 95} y="24" textAnchor="middle" fontSize="18" fontWeight="900">HÒ DÔ!</text>)}
   </svg>

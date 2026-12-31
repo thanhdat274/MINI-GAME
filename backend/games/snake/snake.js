@@ -1,6 +1,7 @@
 const { randomInt, randomUUID } = require('node:crypto')
 const who = require('../../core/who')
 const { BOT_NAMES } = require('../../../frontend/src/games/snake/bots.mjs')
+const { MAPS, cleanMap, clearPoint, portalsOf, rocksOf } = require('../../../frontend/src/games/snake/maps.mjs')
 
 const MODES = ['endless', 'royale', 'timed', 'team']
 // Giữ vương miện chỉ chơi với máy, không có phòng online.
@@ -63,10 +64,12 @@ function nextRand(room) {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296
 }
 
-function randomPointInCircle(room, radius) {
+// Rơi trúng đá hoặc cổng thì dời ra ngoài mép.
+function randomPointInCircle(room, radius, gap = 24) {
   const angle = nextRand(room) * Math.PI * 2
   const r = Math.sqrt(nextRand(room)) * radius
-  return [Math.round(Math.cos(angle) * r), Math.round(Math.sin(angle) * r)]
+  const { x, y } = clearPoint(Math.cos(angle) * r, Math.sin(angle) * r, [...rocksOf(room.map, arenaOf(room)), ...portalsOf(room.map)], gap)
+  return [Math.round(x), Math.round(y)]
 }
 
 function cleanSkin(skin) {
@@ -132,7 +135,7 @@ function refillArena(room, zoneRadius) {
 
 function spawnPlayer(room, { id, name }, skin, now) {
   const seat = 's' + randomUUID().slice(0, 8)
-  const [x, y] = randomPointInCircle(room, arenaOf(room) * 0.65)
+  const [x, y] = randomPointInCircle(room, arenaOf(room) * 0.65, 110)
   const angle = Math.round(nextRand(room) * Math.PI * 2 * 100) / 100
   const player = {
     seat,
@@ -161,7 +164,7 @@ function spawnPlayer(room, { id, name }, skin, now) {
 }
 
 function resetPlayerForMatch(room, p, now) {
-  const [x, y] = randomPointInCircle(room, arenaOf(room) * 0.65)
+  const [x, y] = randomPointInCircle(room, arenaOf(room) * 0.65, 110)
   p.alive = true
   p.x = x
   p.y = y
@@ -250,6 +253,7 @@ function snapshot(room, now) {
     code: room.code,
     status: room.status,
     mode: room.mode,
+    map: cleanMap(room.map),
     public: room.public,
     bots: room.bots,
     hostSeat: room.hostSeat,
@@ -380,6 +384,7 @@ module.exports = function snake(db, clock = Date.now) {
     const room = {
       code,
       mode,
+      map: cleanMap(opts.map),
       public: isPublic,
       bots,
       status: 'waiting',
@@ -502,9 +507,11 @@ module.exports = function snake(db, clock = Date.now) {
       const mode = body.mode === undefined ? 'endless' : body.mode
       if (!MODES.includes(mode)) return send({ error: 'Chế độ chơi không hợp lệ.' }, 400)
       const result = runTx(() => {
-        const candidates = findPublic.all(mode, now - STALE_MS)
-        for (const row of candidates) {
-          const room = JSON.parse(row.state)
+        // Ưu tiên phòng cùng sân, không có thì vào phòng nào còn chỗ.
+        const map = cleanMap(body.map)
+        const candidates = findPublic.all(mode, now - STALE_MS).map(row => JSON.parse(row.state))
+          .sort((a, b) => (cleanMap(b.map) === map) - (cleanMap(a.map) === map))
+        for (const room of candidates) {
           pruneStale(room, now)
           if (!room.players.length) { deleteRoom.run(room.code); continue }
           if (room.players.length >= MAX_PLAYERS) continue
@@ -568,6 +575,25 @@ module.exports = function snake(db, clock = Date.now) {
       return send(...result)
     }
 
+    // Chủ phòng đổi sân trước khi bắt đầu trận.
+    if (action === 'map') {
+      if (!Object.hasOwn(MAPS, body.map)) return send({ error: 'Sân đấu không hợp lệ.' }, 400)
+      const result = runTx(() => {
+        const room = loadRoom(body.code, now)
+        if (!room) return [{ error: 'Phòng đã đóng hoặc hết hạn.' }, 404]
+        pruneStale(room, now)
+        const me = room.players.find(p => p.seat === body.seat)
+        if (!me) return [{ error: 'Bạn không thuộc phòng này.' }, 403]
+        if (room.hostSeat !== me.seat) return [{ error: 'Chỉ chủ phòng mới đổi được sân.' }, 403]
+        if (room.status === 'playing') return [{ error: 'Chỉ đổi sân trước khi bắt đầu trận.' }, 409]
+        room.map = body.map
+        me.lastSeen = now
+        persistRoom(room, now)
+        return [snapshot(room, now)]
+      })
+      return send(...result)
+    }
+
     if (action === 'respawn') {
       const result = runTx(() => {
         const room = loadRoom(body.code, now)
@@ -578,7 +604,7 @@ module.exports = function snake(db, clock = Date.now) {
         if (room.status !== 'playing') return [{ error: 'Trận đấu chưa bắt đầu hoặc đã kết thúc.' }, 409]
         if (room.mode === 'royale') return [{ error: 'Không thể hồi sinh trong chế độ Sinh tồn.' }, 409]
         const zoneRadius = computeZoneRadius(room, now)
-        const [x, y] = randomPointInCircle(room, Math.max(120, zoneRadius * 0.6))
+        const [x, y] = randomPointInCircle(room, Math.max(120, zoneRadius * 0.6), 110)
         me.alive = true
         me.x = x
         me.y = y
@@ -681,7 +707,7 @@ module.exports = function snake(db, clock = Date.now) {
               at: now
             })
           } else {
-            const reason = diedBy === 'wall' ? 'wall' : diedBy === 'zone' ? 'zone' : (diedBy ? 'kill' : 'crash')
+            const reason = diedBy === 'wall' ? 'wall' : diedBy === 'zone' ? 'zone' : diedBy === 'rock' ? 'rock' : (diedBy ? 'kill' : 'crash')
             room.killFeed.push({
               id: room.nextEventId++,
               killer: reason === 'kill' ? diedBy : null,
@@ -702,7 +728,8 @@ module.exports = function snake(db, clock = Date.now) {
               const lx = Math.round(cleanNum(orb.x, me.x, -ARENA_RADIUS, ARENA_RADIUS))
               const ly = Math.round(cleanNum(orb.y, me.y, -ARENA_RADIUS, ARENA_RADIUS))
               const lv = cleanInt(orb.v, 5, 1, 25)
-              room.food.push({ id: room.nextFoodId++, x: lx, y: ly, v: lv, c: i % 8, loot: 1 })
+              const spot = clearPoint(lx, ly, rocksOf(room.map, arenaOf(room)), 10)
+              room.food.push({ id: room.nextFoodId++, x: Math.round(spot.x), y: Math.round(spot.y), v: lv, c: i % 8, loot: 1 })
             }
           }
         } else if (s && s.alive === false) {

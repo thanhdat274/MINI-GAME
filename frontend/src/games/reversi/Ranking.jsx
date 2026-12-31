@@ -1,35 +1,41 @@
 import React, { useEffect, useRef, useState } from 'react'
 
 const categories = {all:'Tổng',room:'Phòng',local:'Cùng máy',easy:'Dễ',medium:'Trung bình',hard:'Khó'}
+// Mỗi cỡ bàn xếp hạng riêng.
+const boards = [6,8,10]
 
-export default function Ranking({mode='all'}) {
+export default function Ranking({mode='all',size=8}) {
   const ref = useRef(null)
   const [filter,setFilter] = useState(null)
+  const [board,setBoard] = useState(size)
   const [rows,setRows] = useState(null)
   const [error,setError] = useState(false)
-  function select(next) {
-    if (next === filter) return
+  function select(next,cells=board) {
+    if (next === filter && cells === board) return
     setRows(null)
     setError(false)
     setFilter(next)
+    setBoard(cells)
   }
   useEffect(()=>{
     if (!filter) return
     const controller = new AbortController()
-    fetch('/api/reversi/ranking/'+filter,{signal:controller.signal})
+    fetch('/api/reversi/ranking/'+filter+(board===8 ? '' : '-'+board),{signal:controller.signal})
       .then(res=>res.ok ? res.json() : Promise.reject())
       .then(data=>{if (!controller.signal.aborted) setRows(data)})
       .catch(()=>{if (!controller.signal.aborted) setError(true)})
     return ()=>controller.abort()
-  },[filter])
+  },[filter,board])
 
   const mine = rows?.find(row=>row.mine)
   return <>
-    <button className="rv-rank-open" onClick={()=>{select(mode);ref.current.showModal()}}>🏆 Bảng xếp hạng</button>
+    <button className="rv-rank-open" onClick={()=>{select(mode,size);ref.current.showModal()}}>🏆 Bảng xếp hạng</button>
     <dialog className="rv-dialog rv-ranks" aria-label="Bảng xếp hạng Cờ lật" ref={ref} onClose={()=>select(null)}>
       <button className="rv-close" aria-label="Đóng bảng xếp hạng" onClick={()=>ref.current.close()}>×</button>
       <small>CỜ LẬT · TOP 10</small>
       <h2>Bảng xếp hạng</h2>
+      <div className="rv-filters">{boards.map(n=>
+        <button key={n} aria-pressed={board===n} onClick={()=>select(filter,n)}>{n} × {n}</button>)}</div>
       <div className="rv-filters">{Object.entries(categories).map(([key,label])=>
         <button key={key} aria-pressed={filter===key} onClick={()=>select(key)}>{label}</button>)}</div>
       <p>Thắng +3 · Hòa +1 · Thua +0</p>

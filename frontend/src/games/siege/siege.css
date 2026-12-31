@@ -1,0 +1,17 @@
+main.sg-game{display:block;width:min(1120px,96vw);text-align:center;margin:6px auto;color:var(--ink);font-size:clamp(13px,1.55vw,16px)}
+.sg-bar,.sg-aim,.sg-info,.sg-ammo{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0}
+.sg-side{width:34%;text-align:left}
+.sg-side>div{height:10px;background:#28365725;border-radius:8px;overflow:hidden}
+.sg-side i{display:block;background:#2376e7;height:100%}
+.sg-1{order:3;text-align:right}
+.sg-1 i{background:#e83a51;float:right}
+.sg-field{height:clamp(200px,calc(100dvh - 390px),535px);position:relative;border-radius:17px;overflow:hidden}
+.sg-field canvas{width:100%;height:100%;cursor:crosshair;touch-action:none;display:block}
+.sg-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#132145ac;color:white;font-size:26px}
+.sg-game button{min-height:44px;font:inherit;font-weight:700;padding:6px 12px}
+.sg-ammo button[aria-pressed=true]{background:#283455;color:#fff}
+.sg-aim label{display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}
+.sg-aim input{width:clamp(90px,18vw,245px);margin:0;min-height:36px;accent-color:#217a95;cursor:pointer}
+.sg-aim button.primary{width:auto;min-width:110px;background:#ffbd30;color:#202334}
+.sg-info{flex-wrap:wrap;overflow-wrap:anywhere}
+@media(max-width:620px){.sg-bar,.sg-ammo,.sg-info,.sg-aim{gap:4px}.sg-game button{padding:5px 6px}.sg-field{height:60vw}.sg-aim label{flex-direction:column;flex:1}.sg-aim input{width:27vw}.sg-aim button.primary{min-width:70px}.sg-ammo button{flex:1}.sg-side{width:31%}.sg-info b{max-width:44%}}

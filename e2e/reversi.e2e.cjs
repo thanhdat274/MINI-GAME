@@ -44,9 +44,10 @@ async function run() {
   }
 
   try {
-    await Promise.all([
+    // Mỗi lúc chạy vài việc thôi để máy không quá tải.
+    const jobs = [
       // Mọi cỡ màn hình: màn bắt đầu, vào ván, không cuộn ngang.
-      ...Object.keys(screens).map(async (size, i) => {
+      ...Object.keys(screens).map((size, i) => async () => {
         const page = await open(size, '/co-lat', { dark: i % 2 === 1 })
         await page.getByRole('button', { name: /Bắt đầu chơi/ }).waitFor()
         assert.equal(await page.locator('.rv-board').count(), 0)
@@ -60,8 +61,24 @@ async function run() {
         assert.equal(await page.getByRole('button', { name: 'Đấu máy', exact: true }).count(), 0)
       }),
 
+      // Hai cỡ bàn còn lại, ở máy tính và điện thoại.
+      ...[[6, 'may'], [6, 'nho'], [10, 'nho'], [10, 'ngang']].map(([n, size]) => async () => {
+        const page = await open(size)
+        await click(page, new RegExp('^' + n + ' × ' + n))
+        await start(page)
+        assert.equal(await page.locator('.rv-board > button').count(), n * n)
+        await page.locator('.can').first().click()
+        await page.waitForFunction(() => document.querySelectorAll('.rv-board .rv-piece').length === 6)
+        await page.waitForTimeout(700)
+        await fits(page, n + '-' + size)
+        await shot(page, n + '-' + size)
+        await page.goto(root + '/co-lat?tiep')
+        await page.locator('.rv-board').waitFor()
+        assert.equal(await page.locator('.rv-board > button').count(), n * n)
+      }),
+
       // Cùng máy: đi, đi lại, gợi ý, đổi chế độ, chơi tiếp, ẩn dấu.
-      (async () => {
+      async () => {
         const page = await open('may')
         await click(page, /^Cùng máy/)
         await page.getByLabel('Tên người chơi cùng').fill('Bạn Lan')
@@ -84,10 +101,10 @@ async function run() {
         await click(page, 'Đổi chế độ')
         await page.locator('dialog[open] button.primary').click()
         await page.getByRole('button', { name: /Bắt đầu chơi/ }).waitFor()
-      })(),
+      },
 
       // Đi từng nước tới hết ván với máy Dễ, rồi xem lại.
-      (async () => {
+      async () => {
         const page = await open('cao')
         await click(page, /^Dễ/)
         await start(page)
@@ -130,10 +147,10 @@ async function run() {
         await page.locator('.rv-ranks[open] table').waitFor()
         await page.waitForTimeout(300)
         await shot(page, 'xep-hang')
-      })(),
+      },
 
       // Hai người vào phòng, mời bằng đường dẫn, tải lại vẫn ở trong phòng.
-      (async () => {
+      async () => {
         const [a, b] = [await open('may', '/co-lat', { dark: true }), await open('nho')]
         await click(a, /^Phòng online/)
         await shot(a, 'chon-online')
@@ -141,11 +158,18 @@ async function run() {
         await shot(a, 'sanh')
         await click(a, 'Tạo phòng riêng')
         await a.locator('.ship-invite').waitFor()
+        // Chủ phòng đổi cỡ bàn, người được mời vào thấy đúng bàn đó.
+        assert.equal(await a.locator('.rv-board > button').count(), 64)
+        await a.getByLabel('Cỡ bàn').click()
+        await a.getByRole('option', { name: '10 × 10' }).click()
+        await a.waitForFunction(() => document.querySelectorAll('.rv-board > button').length === 100)
         await a.waitForTimeout(400)
         await shot(a, 'cho-ban')
         const code = (await a.locator('.ship-invite strong').innerText()).trim()
         await b.goto(root + '/co-lat?phong=' + code)
         await b.locator('.rv-board').waitFor()
+        assert.equal(await b.locator('.rv-board > button').count(), 100)
+        await b.getByText('Bàn 10 × 10').waitFor()
         await a.locator('.can').first().click()
         await b.getByText(/Đến lượt bạn/).waitFor()
         await b.locator('.can').first().click()
@@ -158,10 +182,10 @@ async function run() {
         await click(a, 'Rời phòng')
         if (await a.locator('dialog[open] button.primary').count()) await a.locator('dialog[open] button.primary').click()
         await b.locator('.rv-result[open]').getByText('Bạn thắng!').waitFor()
-      })(),
+      },
 
       // Tìm trận nhanh ghép hai người.
-      (async () => {
+      async () => {
         const pages = await Promise.all([open('may'), open('cao')])
         for (const page of pages) {
           await click(page, /^Phòng online/)
@@ -170,10 +194,10 @@ async function run() {
           await page.locator('.rv-board').waitFor()
         }
         await pages[0].getByText(/Đến lượt bạn|Chờ đối thủ · /).waitFor()
-      })(),
+      },
 
       // Kho và trang hướng dẫn.
-      (async () => {
+      async () => {
         const page = await open('may', '/')
         const card = page.locator('a[href="/co-lat"]').first()
         await card.scrollIntoViewIfNeeded()
@@ -184,8 +208,9 @@ async function run() {
         await page.getByText(/kẹp được ít nhất một quân/).first().waitFor()
         await page.waitForTimeout(300)
         await shot(page, 'cach-choi')
-      })()
-    ])
+      }
+    ]
+    await Promise.all(Array.from({ length: 5 }, async () => { while (jobs.length) await jobs.shift()() }))
     assert.deepEqual(errors, [])
     console.log('Cờ lật: đạt')
   } finally {

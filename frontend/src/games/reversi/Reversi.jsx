@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { botTurn } from '../botTurn.mjs'
 import { askUser } from '../../ask'
 import { launch, localGame, localKey } from '../../returnPlay'
-import { cellName, computerMove, emptyGame, hint, other, place, replay, turningPoint } from './rules.mjs'
+import { cellName, cleanSize, computerMove, cornersOf, emptyGame, hint, other, place, replay, sizeOf, turningPoint } from './rules.mjs'
 import Room, { hasSeat, inviteCode } from './Room'
 import { Board, PIECES, Players, Result } from './Table'
 import Ranking from './Ranking'
@@ -24,19 +24,19 @@ const modes = [[0, 'Đấu máy'], [1, 'Cùng máy'], [2, 'Phòng online']]
 const levels = { easy: 'Dễ', medium: 'Trung bình', hard: 'Khó' }
 const newSeed = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('')
 const newWorker = () => new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' })
-const corners = [0, 7, 56, 63]
+const boards = [[6, '6 × 6', 'Ván nhanh'], [8, '8 × 8', 'Bàn chuẩn'], [10, '10 × 10', 'Ván dài']]
 const HINTS = 3
 
 // Máy vui khi chiếm góc hoặc lật nhiều quân, buồn khi bạn làm được như vậy.
 function moodOf(game, me, turns) {
   if (game.done) return !game.winner ? 'draw' : game.winner === me ? 'lose' : 'win'
   if (turns < 3) return 'start'
-  if (corners.includes(game.last) || game.flips.length > 6) return game.cells[game.last] === me ? 'bad' : 'good'
+  if (cornersOf(sizeOf(game.cells)).includes(game.last) || game.flips.length > 6) return game.cells[game.last] === me ? 'bad' : 'good'
   return 'play'
 }
 
-function Local({ restored, cpu, player, sound, level, side, marks, onToggleMarks, opponent, playing }) {
-  const [history, setHistory] = useState(() => replay(restored?.moves || []) || [emptyGame()])
+function Local({ restored, size, cpu, player, sound, level, side, marks, onToggleMarks, opponent, playing }) {
+  const [history, setHistory] = useState(() => replay(restored?.moves || [], size) || [emptyGame(size)])
   const [hints, setHints] = useState(() => restored?.hints ?? HINTS)
   const [seed, setSeed] = useState(() => restored?.seed || newSeed())
   const [tip, setTip] = useState(-1)
@@ -57,7 +57,7 @@ function Local({ restored, cpu, player, sound, level, side, marks, onToggleMarks
   playing.current = turns > 0 && !game.done
 
   function restart() {
-    setHistory([emptyGame()])
+    setHistory([emptyGame(size)])
     setHints(HINTS)
     setSeed(newSeed())
     setTip(-1)
@@ -72,9 +72,9 @@ function Local({ restored, cpu, player, sound, level, side, marks, onToggleMarks
 
   useEffect(() => {
     save(localKey('reversi', player), playing.current ? JSON.stringify({
-      seed, cpu, level, side, marks, hints, opponent, moves: history.slice(1).map(g => g.last)
+      seed, size, cpu, level, side, marks, hints, opponent, moves: history.slice(1).map(g => g.last)
     }) : '')
-  }, [history, seed, cpu, level, side, marks, hints, opponent, player])
+  }, [history, seed, size, cpu, level, side, marks, hints, opponent, player])
 
   useEffect(() => {
     if (!thinking) return
@@ -90,7 +90,7 @@ function Local({ restored, cpu, player, sound, level, side, marks, onToggleMarks
     setSaved('pending')
     fetch('/api/reversi/finish', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-      body: JSON.stringify({ ...player, mode, seed, side, opponent: guest, moves: history.slice(1).map(g => g.last) })
+      body: JSON.stringify({ ...player, mode, size, seed, side, opponent: guest, moves: history.slice(1).map(g => g.last) })
     }).then(async res => {
       const data = await res.json()
       if (!res.ok || !data.saved) throw new Error(data.error)
@@ -156,7 +156,7 @@ function Local({ restored, cpu, player, sound, level, side, marks, onToggleMarks
         <button disabled={!hints || thinking || tip >= 0} onClick={() => { setTip(hint(game)); setHints(hints - 1) }}>💡 Gợi ý ({hints})</button>
         <button onClick={again}>↻ Ván mới</button>
       </div>}
-      {!game.done && <button type="button" onClick={onToggleMarks}>🎯 Chấm ô đi được: {marks ? 'Bật' : 'Tắt'}</button>}
+      {!game.done && <button type="button" className="rv-marks" onClick={onToggleMarks}>🎯 Chấm ô đi được: {marks ? 'Bật' : 'Tắt'}</button>}
       {game.done && !practice && <div className="rv-row">
         <button className="primary" onClick={restart}>↻ Chơi lại</button>
         {reviewing ? <button onClick={() => setAt(null)}>Đóng xem lại</button> : <button onClick={review}>🔎 Xem lại ván</button>}
@@ -177,15 +177,15 @@ function Local({ restored, cpu, player, sound, level, side, marks, onToggleMarks
         </div>
         <p role="status">{verdict === undefined ? 'Đang tìm nước thua…' : !game.winner ? 'Ván hòa, không có nước thua.' :
           !verdict ? 'Không thấy nước nào sai lớn. Bên thắng hơn dần từng chút.' :
-          <>Nước {verdict.at} của {name(history[verdict.at - 1].turn)} (ô {cellName(history[verdict.at].last)}) thiệt nhất ván. Nên đi ô {cellName(verdict.better)}{better >= 0 && at === verdict.at - 1 ? ', ô đang viền sáng' : ''}.</>}</p>
+          <>Nước {verdict.at} của {name(history[verdict.at - 1].turn)} (ô {cellName(history[verdict.at].last, size)}) thiệt nhất ván. Nên đi ô {cellName(verdict.better, size)}{better >= 0 && at === verdict.at - 1 ? ', ô đang viền sáng' : ''}.</>}</p>
         {verdict && at !== verdict.at - 1 && <button onClick={() => setAt(verdict.at - 1)}>Xem nước nên đi</button>}
       </div>}
       {bot && !reviewing && <BotSay bot={bot} mood={moodOf(game, side, turns)} beat={game.done ? 0 : Math.floor(turns / 6)}/>}
       {game.done && <p role="status">{notice}</p>}
-      <Ranking mode={mode}/>
+      <Ranking mode={mode} size={size}/>
     </div>
     {game.done && !reviewing && <Result sound={sound} game={game} names={names} bad={cpu && game.winner === other(side)}
-      mode={cpu ? 'Đấu máy · ' + levels[level] : 'Hai người cùng máy'} title={cpu && game.winner === other(side) ? 'Bạn thua!' : status}>
+      mode={(cpu ? 'Đấu máy · ' + levels[level] : 'Hai người cùng máy') + ' · ' + size + ' × ' + size} title={cpu && game.winner === other(side) ? 'Bạn thua!' : status}>
       <p role="status">{notice}</p>
       <button className="primary" onClick={restart}>↻ Chơi lại</button>
       <button onClick={review}>🔎 Xem lại ván</button>
@@ -199,6 +199,7 @@ export default function Reversi({ player }) {
   // Có link mời hoặc đang giữ ghế thì vào thẳng phòng.
   const [started, setStarted] = useState(!!restored || mode === 2 || launch('nhanh'))
   const [level, setLevel] = useState(() => [restored?.level, read('reversi:level')].find(id => Object.hasOwn(levels, id ?? '')) || 'medium')
+  const [size, setSize] = useState(() => cleanSize(restored ? restored.size : read('reversi:size')))
   const [side, setSide] = useState(() => (restored?.side || read('reversi:side')) === 'W' ? 'W' : 'B')
   const [marks, setMarks] = useState(() => restored ? restored.marks !== false : read('reversi:marks') !== 'false')
   const opponentKey = 'reversi:opponent:' + player.type + ':' + player.name
@@ -223,6 +224,7 @@ export default function Reversi({ player }) {
   if (!started) return <StartScreen path="co-lat" start={() => setStarted(true)} label={mode === 2 ? '🌐 Vào sảnh online' : undefined}>
     <Choices title="Chế độ chơi" options={modes} value={mode} onChange={setMode}/>
     {mode === 0 && <Choices title="Độ khó" options={Object.entries(levels)} value={level} onChange={id => { setLevel(id); save('reversi:level', id) }}/>}
+    {mode !== 2 && <Choices title="Cỡ bàn" options={boards} value={size} onChange={n => { setSize(n); save('reversi:size', n) }}/>}
     {mode !== 2 && <Choices title="Bạn cầm quân" options={[['B', '⚫ Đen', 'Đi trước'], ['W', '⚪ Trắng', 'Đi sau']]}
       value={side} onChange={id => { setSide(id); save('reversi:side', id) }}/>}
     {mode === 1 && <div className="entry-choices">
@@ -232,16 +234,16 @@ export default function Reversi({ player }) {
     </div>}
     <Choices title="Đánh dấu ô đi được" options={[[true, 'Hiện', 'Dễ chơi hơn'], [false, 'Ẩn', 'Tự tìm nước đi']]}
       value={marks} onChange={value => { setMarks(value); save('reversi:marks', value) }}/>
-    <Ranking mode={[level, 'local', 'room'][mode]}/>
+    <Ranking mode={[level, 'local', 'room'][mode]} size={mode === 2 ? 8 : size}/>
   </StartScreen>
 
-  return <main className="rv" onClickCapture={sound.enabled ? sound.prepare : undefined}>
+  return <main className={'rv' + (mode !== 2 && size === 10 ? ' rv-big' : '')} onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="rv-head">
       <h1>Cờ lật</h1><SoundButton sound={sound}/>
-      <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ<span> · {modes[mode][1]}{mode === 0 && ' · ' + levels[level]}</span></button>
+      <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ<span> · {modes[mode][1]}{mode === 0 && ' · ' + levels[level]}{mode !== 2 && ' · ' + size + ' × ' + size}</span></button>
     </div>
     {mode === 2 ? <Room sound={sound} player={player} exit={exit} marks={marks}/> :
-      <Local restored={restored} sound={sound} cpu={mode === 0} player={player} level={level} side={side} marks={marks}
+      <Local restored={restored} size={size} sound={sound} cpu={mode === 0} player={player} level={level} side={side} marks={marks}
         onToggleMarks={() => { const next = !marks; setMarks(next); save('reversi:marks', next) }} opponent={opponent} playing={playing}/>}
   </main>
 }

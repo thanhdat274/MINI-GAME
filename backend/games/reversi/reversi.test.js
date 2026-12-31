@@ -55,6 +55,34 @@ test('ván phòng lưu một lần cho cả hai, chơi lại thì đổi màu, t
   assert.equal(call('join',{code:self.code,name:'A'},'a').ranked,false)
 })
 
+test('chủ phòng đổi cỡ bàn lúc chờ, cả hai chơi và chơi lại đúng cỡ đó, xếp hạng riêng',()=>{
+  const s = setup(), {call,table} = s, a = call('create',{name:'A'},'a')
+  assert.equal(call('board',{...a,size:6}).game.cells.length,36)
+  assert.equal(call('board',{...a,size:7}).game.cells.length,64)
+  call('board',{...a,size:6})
+  const b = call('join',{code:a.code,name:'B'},'b')
+  assert.equal(b.game.cells.length,36)
+  assert.equal(call('board',{...a,size:10}).status,409)
+  finishRoom(s,a,b)
+  assert.deepEqual([table('room').length,table('all').length,table('room-6').length,table('all-6').length,table('room-10').length],[0,0,2,2,0])
+  for (const mode of ['room-7','room-8x','nope']) assert.equal(call('ranking',{mode}).status,400)
+  call('again',a)
+  assert.equal(call('again',b).game.cells.length,36)
+  const quick = call('quick',{name:'C'},'c')
+  assert.equal(call('board',{...quick,size:6}).status,409)
+})
+
+test('đấu máy bàn 6 × 6 và 10 × 10 lưu đúng cỡ, khai sai cỡ thì bị từ chối',()=>{
+  const {call} = setup()
+  for (const size of [6,10]) {
+    const {moves} = play('hard','B',size), body = {name:'A',mode:'hard',side:'B',seed,moves}
+    assert.equal(call('finish',body).status,400)
+    for (let i=0;i<2;i++) assert.equal(call('finish',{...body,size}).saved,true)
+    assert.equal(call('ranking',{mode:'hard-'+size})[0].games,1)
+  }
+  assert.deepEqual(call('ranking',{mode:'hard'}),[])
+})
+
 test('tìm trận ghép người lạ, bỏ qua phòng riêng và không tự ghép',()=>{
   const {call,clock} = setup()
   call('create',{name:'Kín',open:true},'x')
@@ -90,8 +118,8 @@ test('bỏ ván hoặc để đối thủ chờ quá lâu thì thua',()=>{
 })
 
 const seed = 'ab'.repeat(16)
-const play = (mode,side) => {
-  let game = emptyGame()
+const play = (mode,side,size=8) => {
+  let game = emptyGame(size)
   const moves = []
   while (!game.done) {
     const move = mode!=='local' && game.turn!==side ? computerMove(game,mode,seed) : legal(game)[0]

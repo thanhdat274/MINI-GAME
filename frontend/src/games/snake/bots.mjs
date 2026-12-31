@@ -72,7 +72,7 @@ export function pickBotName(usedNames = [], rng = Math.random) {
 }
 
 // Compute minimum squared clearance from point (px, py) to all other alive snakes
-function pointDanger(px, py, bot, snakes, safeRadius, predictEnemy) {
+function pointDanger(px, py, bot, snakes, safeRadius, predictEnemy, rocks) {
   let danger = 0
 
   // Arena / royale zone boundary danger
@@ -81,6 +81,12 @@ function pointDanger(px, py, bot, snakes, safeRadius, predictEnemy) {
   if (wallGap <= 0) return 1e6
   if (wallGap < 140) {
     danger += ((140 - wallGap) / 140) * 600
+  }
+
+  for (let i = 0; i < rocks.length; i++) {
+    const gap = Math.hypot(px - rocks[i].x, py - rocks[i].y) - rocks[i].r - bot.radius
+    if (gap < 10) return 1e5
+    if (gap < 40) danger += (40 - gap) * 6
   }
 
   for (let i = 0; i < snakes.length; i++) {
@@ -128,7 +134,7 @@ function pointDanger(px, py, bot, snakes, safeRadius, predictEnemy) {
   return danger
 }
 
-function evaluateRay(bot, angle, distances, snakes, safeRadius, predictEnemy) {
+function evaluateRay(bot, angle, distances, snakes, safeRadius, predictEnemy, rocks) {
   let totalDanger = 0
   const cos = Math.cos(angle)
   const sin = Math.sin(angle)
@@ -137,7 +143,7 @@ function evaluateRay(bot, angle, distances, snakes, safeRadius, predictEnemy) {
     const px = bot.x + cos * d
     const py = bot.y + sin * d
     const weight = 1.4 - i * 0.25
-    const ptDanger = pointDanger(px, py, bot, snakes, safeRadius, predictEnemy)
+    const ptDanger = pointDanger(px, py, bot, snakes, safeRadius, predictEnemy, rocks)
     totalDanger += ptDanger * Math.max(0.35, weight)
     if (ptDanger >= 1e5) {
       // Immediate obstruction closer = much worse
@@ -152,17 +158,22 @@ export function computeBotInput(bot, state, difficulty = 'medium', _dt = 1 / 60,
   const cfg = DIFFICULTY_CONFIG[difficulty] || DIFFICULTY_CONFIG.medium
   const safeRadius = Math.min(state.arenaRadius, state.zoneRadius || state.arenaRadius)
   const snakes = state.snakes || []
+  const rocks = state.rocks || []
+  // Trên băng phải nhìn theo hướng đang trượt và né tường sớm hơn.
+  const icy = state.map === 'ice'
+  const wallMargin = cfg.wallMargin * (icy ? 1.5 : 1)
+  const heading = icy ? Math.atan2(bot.vy, bot.vx) : bot.angle
 
   // 1. Urgent wall / royale zone avoidance
   const distFromCenter = Math.hypot(bot.x, bot.y)
-  if (distFromCenter > safeRadius - cfg.wallMargin) {
+  if (distFromCenter > safeRadius - wallMargin) {
     const inward = Math.atan2(-bot.y, -bot.x)
     // Check if straight inward is safe; if not, pick safest angle biased inward
     let bestAngle = inward
     let bestScore = Infinity
     for (let i = 0; i < RAY_OFFSETS.length; i++) {
       const cand = normalizeAngle(inward + RAY_OFFSETS[i] * 0.6)
-      const danger = evaluateRay(bot, cand, cfg.lookahead, snakes, safeRadius, cfg.predictEnemy)
+      const danger = evaluateRay(bot, cand, cfg.lookahead, snakes, safeRadius, cfg.predictEnemy, rocks)
       const turnPenalty = Math.abs(normalizeAngle(cand - inward)) * 35
       if (danger + turnPenalty < bestScore) {
         bestScore = danger + turnPenalty
@@ -174,13 +185,13 @@ export function computeBotInput(bot, state, difficulty = 'medium', _dt = 1 / 60,
   }
 
   // 2. Check immediate forward danger
-  const forwardDanger = evaluateRay(bot, bot.angle, cfg.lookahead, snakes, safeRadius, cfg.predictEnemy)
+  const forwardDanger = evaluateRay(bot, heading, cfg.lookahead, snakes, safeRadius, cfg.predictEnemy, rocks)
   if (forwardDanger > 180) {
     let safestAngle = bot.angle
     let lowestDanger = forwardDanger
     for (let i = 1; i < RAY_OFFSETS.length; i++) {
       const cand = normalizeAngle(bot.angle + RAY_OFFSETS[i])
-      const d = evaluateRay(bot, cand, cfg.lookahead, snakes, safeRadius, cfg.predictEnemy)
+      const d = evaluateRay(bot, cand, cfg.lookahead, snakes, safeRadius, cfg.predictEnemy, rocks)
       const turnCost = Math.abs(RAY_OFFSETS[i]) * 18
       if (d + turnCost < lowestDanger) {
         lowestDanger = d + turnCost
@@ -266,7 +277,7 @@ export function computeBotInput(bot, state, difficulty = 'medium', _dt = 1 / 60,
         const leadY = rival.y + Math.sin(rival.angle) * 115
         if (Math.hypot(leadX, leadY) < safeRadius - 120) {
           const cand = Math.atan2(leadY - bot.y, leadX - bot.x)
-          const candDanger = evaluateRay(bot, cand, cfg.lookahead.slice(0, 2), snakes, safeRadius, cfg.predictEnemy)
+          const candDanger = evaluateRay(bot, cand, cfg.lookahead.slice(0, 2), snakes, safeRadius, cfg.predictEnemy, rocks)
           if (candDanger < 120 && rng() < cfg.cutoffAggression) {
             cutoffAngle = cand
             break
@@ -284,7 +295,7 @@ export function computeBotInput(bot, state, difficulty = 'medium', _dt = 1 / 60,
     wantBoost = true
   } else if (bestTarget) {
     desiredAngle = Math.atan2(bestTarget.y - bot.y, bestTarget.x - bot.x)
-    const targetDanger = evaluateRay(bot, desiredAngle, cfg.lookahead.slice(0, 2), snakes, safeRadius, cfg.predictEnemy)
+    const targetDanger = evaluateRay(bot, desiredAngle, cfg.lookahead.slice(0, 2), snakes, safeRadius, cfg.predictEnemy, rocks)
     if (targetDanger > 180) {
       // Abort unsafe food target
       desiredAngle = bot.angle

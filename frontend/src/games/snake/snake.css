@@ -1203,6 +1203,11 @@
   .snake-hud-tc > .snake-milestone-banner + .snake-killfeed { margin-top: 0; }
 }
 
+/* Chủ phòng đổi sân ở phòng chờ */
+.snake-map-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; }
+.snake-map-pick button { min-height: 44px; margin: 0; padding: 4px 8px; font-size: 14px; line-height: 1.15; }
+.snake-map-pick button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+
 /* Điện thoại: phòng chờ gọn trong một màn hình, kể cả khi đủ 8 người. */
 @media (max-width: 740px) {
   .snake-page:has(.snake-waiting) { margin: 8px auto; }
