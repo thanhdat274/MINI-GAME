@@ -421,6 +421,25 @@
   color: var(--ink-muted);
 }
 
+.snake-teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.snake-team {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 10px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.snake-team > span { color: var(--ink-muted); }
+
 /* ── Leaderboard Panel ── */
 .snake-rank-controls {
   display: flex;
@@ -1178,5 +1197,46 @@
   .snake-hud:has(.snake-mode-banner) .snake-hud-actions { margin-bottom: 38px; }
   .snake-hud-tc > .snake-milestone-banner { margin-top: 134px; }
   .snake-hud-tc > .snake-killfeed { margin-top: 134px; }
+  .snake-hud-tc > .snake-respawn { margin-top: 134px; }
+  .snake-hud-tc > .snake-respawn ~ .snake-milestone-banner,
+  .snake-hud-tc > .snake-respawn ~ .snake-killfeed,
   .snake-hud-tc > .snake-milestone-banner + .snake-killfeed { margin-top: 0; }
+}
+
+/* Điện thoại: phòng chờ gọn trong một màn hình, kể cả khi đủ 8 người. */
+@media (max-width: 740px) {
+  .snake-page:has(.snake-waiting) { margin: 8px auto; }
+  .snake-page:has(.snake-waiting) .snake-header { flex-wrap: nowrap; gap: 8px; margin-bottom: 8px; }
+  .snake-page:has(.snake-waiting) .snake-title-group { min-width: 0; }
+  .snake-page:has(.snake-waiting) .snake-title-group small { display: none; }
+  .snake-page:has(.snake-waiting) .snake-title-row h1 { font-size: 19px; letter-spacing: -.5px; }
+  .snake-page:has(.snake-waiting) .snake-header-actions { flex: none; gap: 6px; }
+  .snake-page:has(.snake-waiting) .snake-header-actions button { min-height: 44px; margin: 0; padding-block: 0; white-space: nowrap; }
+  .snake-waiting { gap: 8px; padding-top: 4px; }
+  .snake-waiting .snake-card { padding: 10px; border-radius: 16px; }
+  .snake-waiting .snake-card h2 { margin: 0 0 6px; font-size: 15px; }
+  .snake-waiting .snake-card p { margin: 6px 0 0; font-size: 14px; }
+  .snake-waiting .snake-card:last-child > p { display: none; }
+  .snake-waiting .snake-room-code-box { padding: 8px; margin-bottom: 8px; }
+  .snake-waiting .snake-room-code { font-size: 26px; line-height: 1.1; margin: 0 0 6px; }
+  .snake-waiting .snake-btn-row { gap: 8px; }
+  .snake-waiting .snake-btn-row button { min-height: 44px; padding: 0 6px; font-size: 14px; white-space: nowrap; }
+  .snake-waiting .snake-room-meta { gap: 4px; margin: 8px 0; }
+  .snake-waiting .snake-meta-chip { padding: 2px 7px; font-size: 11.5px; }
+  .snake-waiting .snake-cta { min-height: 46px; margin: 0; padding-block: 0; }
+  .snake-waiting .snake-teams,
+  .snake-waiting .snake-player-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; }
+  .snake-waiting .snake-teams { margin-bottom: 8px; }
+  .snake-waiting .snake-team { gap: 4px; min-width: 0; padding: 6px; font-size: 14px; }
+  .snake-waiting .snake-player-chip { gap: 6px; min-width: 0; padding: 4px 6px; border-radius: 10px; }
+  .snake-waiting .snake-player-chip .p-name { font-size: 12.5px; }
+  .snake-waiting .snake-player-chip .p-badge { display: none; }
+  .snake-waiting .snake-skin-swatch { flex: none; width: 18px; height: 18px; }
+  .snake-waiting .snake-teams + button { min-height: 44px; margin: 0; padding-block: 0; }
+}
+
+/* Điện thoại xoay ngang: hai khung đứng cạnh nhau. */
+@media (min-width: 560px) and (max-width: 950px) and (max-height: 480px) {
+  .snake-waiting { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .snake-waiting .snake-btn-row button { gap: 4px; padding: 0 2px; font-size: 12.5px; }
 }

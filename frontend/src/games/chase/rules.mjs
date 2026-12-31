@@ -13,11 +13,13 @@ export const blocked=(map,x,y)=>{
  const b=city[map][Math.floor(x/20)+5*Math.floor(y/20)]
  return !!b&&!b.park&&Math.abs(x-b.x)<6.65&&Math.abs(y-b.y)<6.65
 }
+// Càng đông càng nhiều túi tiền: Cướp phải gom đủ số túi rồi mới thoát, trên phố luôn dư 4 túi (tối đa 12).
+export const needFor=n=>Math.min(9,3+Math.floor(n/3))
 export function start(n,mode,map,bots,now,match=1){
  if(!Number.isInteger(n)||n<2||n>20||!valid(mode,2)||!valid(map,maps.length))throw Error('Thiết lập trận không hợp lệ.')
  const points=[[20,60],[80,60],[40,40],[60,40],[0,40],[100,40],[20,20],[80,20],[40,80],[60,80],[40,20],[60,20]]
- const g={mode,map,bots,match,phase:'play',begin:now+3000,at:now+3000,tick:0,need:Math.min(9,3+Math.floor(n/3)),
-  bags:points.map(([x,y],i)=>({x:map===2?100-x:x,y:map===1?100-y:y,i})),loot:0,events:[]}
+ const g={mode,map,bots,match,phase:'play',begin:now+3000,at:now+3000,tick:0,need:needFor(n),
+  bags:points.slice(0,needFor(n)+4).map(([x,y],i)=>({x:map===2?100-x:x,y:map===1?100-y:y,i})),loot:0,events:[]}
  g.players=Array.from({length:n},(_,i)=>{
   const team=side(g,i),slot=Math.floor(i/2)
   return {i,team,x:[40,60,20,80,0,100,30,70,10,90][slot],y:team?100:0,dx:0,dy:team?-1:1,moving:false,keys:0,until:0,boost:0,cool:0,jail:0,safe:0,points:0}

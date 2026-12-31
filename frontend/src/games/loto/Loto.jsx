@@ -237,14 +237,12 @@ export default function Loto({ player }) {
   const alert = error && <p role="alert" className="loto-error">{error}</p>
   if (phase === 'lobby') return <main className="loto loto-lobby">
     {alert}
-    <h2>Phòng {s.code} · {names.length}/30</h2>
-    <Invite code={s.code} path={path}/>
-    <ul className="loto-people">{names.map((n, i) => <li key={i} className={i === me ? 'me' : ''}>{i === host && '👑 '}{n}{s.wins[i] > 0 && <b> 🏆{s.wins[i]}</b>}</li>)}</ul>
-    {boss ? <>
-      <Settings values={s} change={v => send('configure', v)}/>
-      <Choices title="Số người tối thiểu · Máy bù chỗ trống" value={s.size} onChange={size => send('configure', { size })} options={[2, 5, 10, 20, 30].map(n => [n, String(n)])}/>
-      <button className="primary" disabled={names.length < 2 || busy} onClick={() => send('start')}>{names.length < 2 ? 'Chờ thêm một người' : 'Phát vé'}</button>
-    </> : <p className="loto-note">{s.tickets} vé · {goals[s.goal - 1][0]} · {s.auto ? 'Tự động đánh dấu' : 'Tự tay đánh dấu'} · Gọi {speeds[s.speed][0].toLowerCase()}<br/>Đợi chủ phòng phát vé.</p>}
+    <h2>Phòng {s.code}</h2>
+    <Invite code={s.code} path={path} people={names.map((name, i) => ({ name, tag: s.wins[i] > 0 && '🏆 ' + s.wins[i] }))} host={host} me={me} size={30} busy={busy} change={boss ? v => send('configure', v) : undefined}
+      rules={[['Vé mỗi người', s.tickets, [1, 2, 3].map(n => [n, n + ' vé']), 'tickets'], ['Luật Kinh', s.goal, goals.map((g, i) => [i + 1, g[0]]), 'goal'], ['Tự đánh dấu', s.auto, true, 'auto'],
+        ['Tốc độ gọi', s.speed, speeds.map((v, i) => [i, v[0] + ' · ' + v[1] / 1000 + ' giây']), 'speed'], ['Người tối thiểu', s.size, [2, 5, 10, 20, 30].map(n => [n, n + ' người']), 'size']]} note="Thiếu người thì máy bù chỗ trống."/>
+    {boss ? <button className="primary" disabled={names.length < 2 || busy} onClick={() => send('start')}>{names.length < 2 ? 'Chờ thêm một người' : 'Phát vé'}</button>
+      : <p className="loto-note">Đợi chủ phòng phát vé.</p>}
     {exit}
   </main>
 

@@ -60,7 +60,7 @@ module.exports=(db,clock=Date.now)=>{
      if(i===(r.host??0))r.host=r.ids.findIndex(x=>!away(r,x,now))
     }
     dirty=true
-   }else if(op==='configure'&&!g&&i===0){
+   }else if(op==='configure'&&!g&&i===(r.host??0)){
     Object.assign(r,setup(d));dirty=true
    }else if(op==='start'&&i===(r.host??0)&&(ended||!g&&r.ids.length>=2)){
     if(ended)regroup(r,now)

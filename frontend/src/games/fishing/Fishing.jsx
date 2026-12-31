@@ -56,13 +56,13 @@ export default function Fishing({player}){
   else{warn('Bể đã đủ 8 cá. Chọn một cá trong bể để thay.');return}
   warn('');persist(v)
  }
- async function request(op){
+ async function request(op,extra={}){
   if(pending.current)return
   const poll=op==='sync'
   if(!poll){pending.current=true;lock(true);warn('')}
   const id=++version.current
   try{
-   const data={code,water,seq:p.seq}
+   const data={code,water,seq:p.seq,...extra}
    const r=op==='quick'?await joinAny('fishing',data):await post('fishing/'+op,data)
    if(id!==version.current)return
    if(op==='leave'){menu();return}
@@ -173,8 +173,8 @@ export default function Fishing({player}){
    {live&&online?<b>⏱ {Math.ceil(room.left/1000)}s</b>:<b>🪙 {data.coins}</b>}
    <div style={{display:'flex',gap:6,alignItems:'center'}}>
     {live&&!online&&<>
-     <button type="button" onClick={()=>{fromPlay.current=true;setPaused(false);set('gear')}} title="Tiệm đồ câu">🎣 Tiệm</button>
-     <button type="button" onClick={()=>{fromPlay.current=true;setPaused(false);set('tank')}} title="Bể cá">🐠 Bể ({data.tank.length}/8)</button>
+     <button type="button" onClick={()=>{fromPlay.current=true;setPaused(false);set('gear')}} aria-label="Tiệm đồ câu" title="Tiệm đồ câu">🎣<span className="fishWord"> Tiệm</span></button>
+     <button type="button" onClick={()=>{fromPlay.current=true;setPaused(false);set('tank')}} aria-label="Bể cá" title="Bể cá">🐠<span className="fishWord"> Bể</span> {data.tank.length}/8</button>
      <button type="button" onClick={togglePause} aria-label={paused?'Tiếp tục':'Tạm dừng'}>{paused?'▶':'Ⅱ'}</button>
     </>}
     <SoundButton sound={sound}/>
@@ -212,9 +212,9 @@ export default function Fishing({player}){
     <small>Mọi người dùng cùng loại cần và mồi. Điểm dựa trên độ hiếm, cân nặng và thời điểm giật.</small>
   </FindRoom>}
   {page==='wait'&&<>
-   <h2>Phòng chờ</h2><b>{waters[water][0]} · {room.players.length}/8</b>
-   <Invite code={code} path="cau-ca-thu-gian"/>
-   {room.players.map((v,i)=><span key={i}>{i===0?'♛ ':''}{v.name}</span>)}
+   <h2>Phòng chờ</h2>
+   <Invite code={code} path="cau-ca-thu-gian" people={room.players.map(v=>v.name)} me={room.seat} size={8} busy={busy} change={room.seat===0?v=>request('configure',v):undefined}
+    rules={[['Vùng nước',room.water,waters.map((v,i)=>[i,v[0]]),'water'],['Thời gian','90 giây']]} note="Mọi người dùng cùng loại cần và mồi."/>
    {room.seat===0?<button className="primary" disabled={busy||room.players.length<2} onClick={()=>request('start')}>Bắt đầu thi</button>:'Chờ chủ phòng bắt đầu…'}
    {exit}
   </>}
@@ -237,7 +237,7 @@ export default function Fishing({player}){
       cast()
      }}
      onPointerDown={e=>{pressed.current=fighting;if(fighting){e.currentTarget.setPointerCapture(e.pointerId);holding.current=true}}} onPointerUp={()=>{holding.current=false}} onLostPointerCapture={()=>{holding.current=false}}>{fighting?'Giữ để thu dây':pulling?'Giật cần':'Thả câu'}</button>
-    <small>{skies[sky][0]} · {online?'Cần và mồi tiêu chuẩn':levels[0][data.gear[0]]+' · '+levels[1][data.gear[1]]} · Chạm nút hoặc nhấn Space</small>
+    <small>{skies[sky][0]} · {online?'Cần và mồi tiêu chuẩn':levels[0][data.gear[0]]+' · '+levels[1][data.gear[1]]}<span className="keys-only"> · Bấm nút hoặc nhấn Space</span></small>
     {online&&exit}
   </>}
   {page==='result'&&<h2>🏆 Kết quả cuộc thi</h2>}

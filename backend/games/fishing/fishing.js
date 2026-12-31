@@ -1,6 +1,6 @@
 const {randomInt,randomUUID}=require('node:crypto')
 const who=require('../../core/who')
-const {keep,ending}=require('../../site/rooms')
+const {keep,ending,configure}=require('../../site/rooms')
 const {angler,play,tick,waters,skies}=require('../../../frontend/src/games/fishing/rules.mjs')
 module.exports=db=>{
  const record=ending(db)
@@ -30,7 +30,7 @@ module.exports=db=>{
    do{code=String(randomInt(100000,1000000))}while(!insert.run(code,JSON.stringify(r),now).changes)
    return reply(r,0)
   }
-  if(!['join','sync','start','leave','cast','pull','again'].includes(op))return fail('Lệnh không hợp lệ.')
+  if(!['join','sync','start','configure','leave','cast','pull','again'].includes(op))return fail('Lệnh không hợp lệ.')
   for(let tries=0;tries<8;tries++){
    const row=get.get(code)
    if(!row||row.touched<cutoff)return fail('Phòng đã đóng hoặc hết hạn.',404)
@@ -49,6 +49,9 @@ module.exports=db=>{
      if(remove.run(code,row.rev).changes)return send({left:true})
      continue
     }
+   }else if(op==='configure'){
+    if(i!==0||r.end)return fail('Chỉ chủ phòng đổi được trước khi bắt đầu.',403)
+    configure(r,d,{water:waters.map((_,j)=>j)})
    }else if(op==='start'){
     if(i!==0||r.end||r.ids.length<2)return fail('Chủ phòng cần ít nhất 2 người để bắt đầu.')
     r.end=now+90000;r.sky=randomInt(skies.length)

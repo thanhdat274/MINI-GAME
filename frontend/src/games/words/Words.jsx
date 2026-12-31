@@ -32,7 +32,7 @@ function Finish({winner,reason,names,chain,cpu,again,setup,payload}) {
     <b>Đã nối {chain.length-1} từ · Từ cuối “{chain.at(-1)}”</b>
     <SaveResult payload={payload}/>
     <button className="primary" onClick={again}>↻ Chơi lại</button>
-    <button onClick={setup}>Đổi chế độ</button>
+    <button onClick={setup}>⚙ Đổi chế độ</button>
     <BackToLibrary/>
   </dialog>
 }

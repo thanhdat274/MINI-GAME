@@ -68,7 +68,7 @@ module.exports=(db,clock=Date.now)=>{
      if(i===(r.host??0))r.host=r.ids.findIndex(x=>!away(r,x,now))
     }
     dirty=true
-   }else if(!g&&op==='configure'&&i===0&&modeOK(d.mode)&&valid(d.map,maps.length)&&sizeOK(d.mode,d.size)&&d.size>=r.ids.length){
+   }else if(!g&&op==='configure'&&i===(r.host??0)&&modeOK(d.mode)&&valid(d.map,maps.length)&&sizeOK(d.mode,d.size)&&d.size>=r.ids.length){
     r.mode=d.mode;r.map=d.map;r.size=d.size;dirty=true
    }else if(op==='start'&&i===(r.host??0)&&(ended||!g&&r.ids.length>=2)){
     if(ended)regroup(r,now)

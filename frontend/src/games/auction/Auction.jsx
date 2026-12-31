@@ -145,11 +145,12 @@ export default function Auction(){
  async function leave(){
   if(!g||ended||g.mode===0||me<0||await askUser('Rời phiên đấu giá hiện tại?'))s&&me>=0?send('leave'):menu()
  }
- const exit=<button className="mode-switch" disabled={busy} onClick={leave}>{s?'Rời phòng':g?.mode===0?'Lưu và thoát':'Đổi chế độ'}</button>
+ const exit=<button className="mode-switch" disabled={busy} onClick={leave}>{s?'Rời phòng':g?.mode===0?'⚙ Lưu và thoát':'⚙ Đổi chế độ'}</button>
  if(!g)return <main className="auctionGame">
- <h2>Phòng {code} · {names.length}/12</h2><Invite code={code} path={path}/>
- <p>{modes[s.mode]} · {s.mode===6?10:s.days} ngày</p>
- <p>{names.join(' · ')}</p>{alert}
+ <h2>Phòng {code}</h2>{alert}
+ <Invite code={code} path={path} people={names} host={s.host} me={me} size={12} busy={busy} change={me===s.host?v=>send('configure',v):undefined}
+  rules={[['Thể thức',s.mode,[3,4,5,6].map(i=>[i,i===3?'Tiêu chuẩn':modes[i]]),'mode'],['Số ngày',s.mode===6?10:s.days,[3,5,10].map(d=>[d,d+' ngày']),s.mode===6?'':'days']]}
+  note={goals[s.mode]}/>
  {me===s.host?<button className="primary" disabled={busy||names.length<2} onClick={()=>send('start')}>Mở phiên đấu giá</button>:<p>Chờ chủ phòng mở phiên.</p>}
  {exit}</main>
  if(g.mode===2&&access!==me&&!ended)return <main className="auctionGame"><section className="aucCurtain">

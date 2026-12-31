@@ -87,3 +87,33 @@ test('rời giữa trận tính là thua, trận hai người thì người ở 
   assert.equal(s.phase, 'lobby')
   assert.deepEqual([s.last.name, s.last.left], ['An', 'Bo'])
 })
+
+test('Đội 2–2: chia đội, đổi đội, xếp lại, máy lấp chỗ và ghi kết quả theo đội', () => {
+  const { call } = setup(), a = call('create', 'An', { settings: { teams: true } })
+  assert.equal(call('sync', 'An', seat(a)).settings.teams, true)
+  const b = call('join', 'Bo', { code: a.code })
+  assert.deepEqual(b.slots.map(p => p.team), [0, 1])
+  assert.deepEqual(call('team', 'Bo', seat(b)).slots.map(p => p.team), [0, 0])
+  assert.deepEqual(call('start', 'An', seat(a)).roster.map(p => p.name), ['An', 'Bo', 'Máy Ếch', 'Máy Gấu'])
+  assert.equal(call('team', 'Bo', seat(b)).status, 409)
+  assert.deepEqual(call('finish', 'An', { ...seat(a), match: 1, winner: 1 }).last, { name: 'Đội xanh', hero: 1 })
+  const c = call('join', 'Cu', { code: a.code })
+  assert.equal(c.slots[2].team, 1)
+  assert.equal(call('team', 'Cu', seat(c)).status, 409)
+  assert.equal(call('shuffle', 'An', seat(a)).status, 409)
+  call('join', 'Di', { code: a.code })
+  assert.equal(call('shuffle', 'Bo', seat(b)).status, 403)
+  const mates = new Set([1, 2, 3].map(() => {
+    const { slots } = call('shuffle', 'An', seat(a))
+    assert.equal(slots.filter(p => p.team === 0).length, 2)
+    return slots.find(p => p.name !== 'An' && p.team === slots[0].team).name
+  }))
+  assert.equal(mates.size, 3)
+})
+
+test('Tìm trận Đội 2–2 không ghép vào phòng ai nấy đánh', () => {
+  const { call } = setup(), a = call('quick', 'An', { settings: { teams: false } })
+  const b = call('quick', 'Bo', { settings: { teams: true } })
+  assert.notEqual(b.code, a.code)
+  assert.equal(call('quick', 'Cu', { settings: { teams: true } }).code, b.code)
+})

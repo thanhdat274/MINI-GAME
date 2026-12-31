@@ -125,6 +125,6 @@
 .ga-yard ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
 .ga-yard li{display:grid;grid-template-columns:28px minmax(0,1fr) 92px;align-items:center;gap:8px;font-size:15px}
 .ga-yard li>span{font-size:22px}
-.ga-yard li i{color:var(--accent);font-style:normal;letter-spacing:2px;white-space:nowrap}
+.ga-yard li i{color:light-dark(#8f5d00,#ffcf40);font-style:normal;letter-spacing:2px;white-space:nowrap}
 .ga-yard li small{display:block;font-weight:400}
 .ga-yard li button{min-height:44px;padding:6px}

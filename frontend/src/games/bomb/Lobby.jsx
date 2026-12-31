@@ -9,6 +9,7 @@ import { connect, ticker } from './net'
 import { DT, createGuest, createHost } from './online.mjs'
 import { Bar, Choice, Hud, LEVELS, Pad, Stage, useControls, usePlay } from './parts'
 
+const TEAM = ['🔵 Đội xanh', '🔴 Đội đỏ']
 export const inviteCode = () => (location.pathname+location.search).match(/^\/dat-bom\?phong=(\d{6})$/)?.[1]
 // Không tạo sự kiện popstate, nếu không cả trang trò chơi sẽ dựng lại.
 const clearLink = () => history.replaceState(null, '', '/dat-bom')
@@ -41,7 +42,7 @@ export default function Online({ setup, back, ...shared }) {
     enter('join', { code: invited })
   }, [])
   if (seat) return <Room key={seat.token} {...shared} seat={seat} leave={message => { sit(null); setError(message || '') }}/>
-  const settings = { theme: setup.theme, wins: setup.wins, level: setup.level, bots: 0, teams: false }
+  const settings = { theme: setup.theme, wins: setup.wins, level: setup.level, bots: 0, teams: setup.duel === 'team' }
   return <main className="bomb bomb-setup">
     <div className="bomb-title">
       <div className="bomb-cast" aria-hidden="true">{HEROES.map(h => <i key={h.name} style={{ background: h.color }}>{h.icon}</i>)}</div>
@@ -164,27 +165,35 @@ function Room({ seat, leave, mode, setMode, sound }) {
   }
 
   const { settings, slots } = room, set = patch => act('settings', { settings: { ...settings, ...patch } })
-  const free = 4 - slots.length, bots = Math.min(settings.bots, free)
+  const teams = Boolean(settings.teams), free = 4 - slots.length, bots = teams ? free : Math.min(settings.bots, free)
+  // Đội xanh ngồi hai chỗ đầu, đội đỏ hai chỗ sau, máy ngồi chỗ còn trống.
+  const seats = teams ? [0, 1].flatMap(t => [0, 1].map(i => slots.filter(p => p.team === t)[i])) : slots
+  const my = slots.find(p => p.pid === room.me)?.team ?? 0, full = slots.filter(p => p.team !== my).length >= 2
   return <main className="bomb bomb-setup">
     <div className="bomb-title">
       <h1>Phòng {room.code}</h1>
       {room.last && <p role="status">{HEROES[room.last.hero].icon} <b>{room.last.name}</b> vừa thắng trận trước{room.last.left ? ' vì đối thủ rời phòng' : ''}!</p>}
       <ul className="bomb-seats">{HEROES.map((hero, i) => {
-        const p = slots[i], bot = !p && i < slots.length + bots
-        return <li key={hero.name} className={p || bot ? '' : 'empty'} style={{ '--hero': hero.color }}><i aria-hidden="true">{hero.icon}</i>
+        const p = seats[i], bot = !p && (teams || i < slots.length + bots)
+        return <li key={hero.name} data-team={teams ? i >> 1 : undefined} className={p || bot ? '' : 'empty'} style={{ '--hero': hero.color }}><i aria-hidden="true">{hero.icon}</i>
           <div><b>{p ? p.name : bot ? 'Máy ' + hero.name : 'Đang chờ…'}</b>
-            <small>{!p ? '' : [p.pid === room.host && '👑 Chủ phòng', p.pid === room.me && 'Bạn', !p.online && 'Tạm vắng'].filter(Boolean).join(' · ')}</small></div>
+            <small>{!p ? teams ? TEAM[i >> 1] : '' : [teams && TEAM[i >> 1], p.pid === room.host && '👑 Chủ phòng', p.pid === room.me && 'Bạn', !p.online && 'Tạm vắng'].filter(Boolean).join(' · ')}</small></div>
           {host && p && p.pid !== room.me && <button type="button" aria-label={'Mời ' + p.name + ' ra'} onClick={() => act('kick', { pid: p.pid })}>✕</button>}</li>
       })}</ul>
+      {teams && <div className="bomb-teams">
+        <button type="button" disabled={full} onClick={() => act('team')}>⇄ Sang {TEAM[1 - my]}</button>
+        {host && free === 0 && <button type="button" onClick={() => act('shuffle')}>🔀 Xếp lại đội</button>}
+        <p className="bomb-keys">{free ? 'Chỗ trống do máy chơi, có người vào thì nhường chỗ.' : 'Bom của bạn không làm đau đồng đội.'}</p>
+      </div>}
       <div className="bomb-invite"><Invite code={room.code} path="dat-bom"/></div>
     </div>
     <div className="bomb-options">
       {notice}
       <Choice label="Bản đồ" disabled={!host} value={settings.theme} options={Object.entries(THEMES).map(([id, t]) => [id, t.icon + ' ' + t.name])} onChange={theme => set({ theme })}/>
       <p className="bomb-keys">{THEMES[settings.theme].rule}.</p>
-      {slots.length + bots === 4 && <Choice label="Kiểu đấu" disabled={!host} value={Boolean(settings.teams)} options={[[false, 'Ai nấy đánh'], [true, 'Đội 2–2']]} onChange={teams => set({ teams })}/>}
+      <Choice label="Kiểu đấu" disabled={!host} value={teams} options={[[false, 'Ai nấy đánh'], [true, 'Đội 2–2']]} onChange={teams => set({ teams })}/>
       <Choice label="Thắng trận khi được" disabled={!host} value={settings.wins} options={[1, 2, 3].map(n => [n, n + ' ván'])} onChange={wins => set({ wins })}/>
-      {free > 0 && <Choice label="Thêm máy" disabled={!host} value={bots} options={[0, 1, 2, 3].filter(n => n <= free).map(n => [n, String(n)])} onChange={bots => set({ bots })}/>}
+      {free > 0 && !teams && <Choice label="Thêm máy" disabled={!host} value={bots} options={[0, 1, 2, 3].filter(n => n <= free).map(n => [n, String(n)])} onChange={bots => set({ bots })}/>}
       <Choice label="Độ khó của máy" disabled={!host} value={settings.level} options={LEVELS} onChange={level => set({ level })}/>
       <Choice label="Ai vào được" disabled={!host} value={room.public} options={[[false, '🔒 Có mã hoặc link'], [true, '🌍 Mọi người']]} onChange={open => act('settings', { settings, public: open })}/>
       <Choice label="Hiển thị trên máy bạn" value={mode} options={[['3d', '3D'], ['2d', '2D']]} onChange={setMode}/>

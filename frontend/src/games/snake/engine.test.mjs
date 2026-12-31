@@ -725,3 +725,17 @@ test('rắn máy tự nhặt và tranh vương miện, trận luôn kết thúc'
   assert.ok(takes >= 1)
   assert.equal(createSnakeEngine({ mode: 'crown', online: true }).state.mode, 'endless')
 })
+
+test('Đấu đội online: đội và điểm lấy theo máy chủ, đồng đội không làm nhau chết', () => {
+  const engine = createSnakeEngine({ online: true, mode: 'team', playerId: 'a', playerName: 'An', botCount: 0, rng: makeSeededRng(3) })
+  assert.equal(engine.state.mode, 'team')
+  const row = (seat, team, x, score) => ({ seat, name: seat, team, x, y: 0, angle: 0, length: 20, score, kills: 0, alive: true, segments: [[x, 0], [x - 8, 0]] })
+  const send = (status = 'playing', winner) => engine.applyRemoteSnapshot({ status, timeLeft: 90, teams: { blue: 40, red: 70 }, winner, players: [row('a', 'red', 0, 0), row('b', 'red', 300, 70), row('c', 'blue', 600, 40)] }, 'a')
+  send()
+  assert.deepEqual(Object.fromEntries(engine.state.snakes.map((s) => [s.id, s.team])), { a: 'red', b: 'red', c: 'blue' })
+  assert.deepEqual(engine.state.teams, { blue: 40, red: 70 })
+  engine.respawnPlayer()
+  assert.equal(engine.getPlayer().team, 'red')
+  send('gameover', { team: 'red', name: 'Đội Đỏ', score: 70 })
+  assert.equal(engine.state.winner.team, 'red')
+})

@@ -1,4 +1,4 @@
-import { bidders, built, current, district, landPrice, options, owns, pledge, play, timeoutSale, transferFee } from './city.mjs'
+import { bidders, built, canTake, takeCost, current, district, landPrice, options, owns, pledge, play, timeoutSale, transferFee } from './city.mjs'
 import { mapFor } from './map.mjs'
 
 // Giá trị của một ô với một người: đủ nhóm thì quý hơn nhiều, chặn đối thủ đủ nhóm cũng có giá.
@@ -40,6 +40,12 @@ export function think(g,id) {
   if (g.phase==='deal') {
     const spare = p.cash-map[p.pos].price
     return spare>=(worth(g,map,p.pos,id)>map[p.pos].price*1.2 ? 0 : 60) ? ['buy'] : ['pass']
+  }
+  if (g.phase==='seize') {
+    // Chỉ bỏ tiền gấp đôi khi lô đó ghép đủ nhóm cho mình hoặc phá nhóm của đối thủ.
+    const i = p.pos, l = g.land[i], rest = district(map,i).filter(j=>j!==i)
+    const good = canTake(g,map,id) && (owns(g,map,i,l.id) || rest.every(j=>g.land[j]?.id===id))
+    return good && p.cash-takeCost(map[i],l)>=300*map.length/40 ? ['take'] : ['pass']
   }
   const mine = lots(g,id), scale = map.length/40
   const buildKeep = Math.round(250*scale), redeemKeep = Math.round(400*scale)

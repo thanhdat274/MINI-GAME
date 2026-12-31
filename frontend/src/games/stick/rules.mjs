@@ -24,7 +24,7 @@ export function start(n,mode,map,heroes,bots,now,match=1){
  ][map].map(([x,y,w])=>({x,y,w,hp:3}))
  const traps=[[291,669],[230,730],[360,600],[220,480,740],[180,480,780]][map]
  return {mode,map,bots,match,phase:'play',tick:0,at:now+2200,begin:now+2200,platforms,traps,
-  drops:[165,406,554,795].map((x,j)=>({x,y:435,w:1+(j+map)%4,ready:0})),
+  drops:[165,406,554,795,...n>4?[60,900]:[]].map((x,j)=>({x,y:435,w:1+(j+map)%4,ready:0})),
   fighters:Array.from({length:n},(_,i)=>({i,x:spawnX(i),y:433,vx:0,vy:0,face:i%2?-1:1,hero:valid(heroes[i],4)?heroes[i]:0,
    hp:100,lives:mode===2?1:2,weapon:0,ammo:0,jumps:2,keys:0,until:0,skill:0,hit:0,shield:0,ko:0,respawn:0,attack:0,stun:0})),
   shots:[],fx:[]}

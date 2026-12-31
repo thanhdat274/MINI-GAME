@@ -14,7 +14,7 @@ import loss from '../caro/audio/loss.mp3'
 import draw from '../caro/audio/draw.mp3'
 import {Entering,FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
-import {modes,goals,ships,monsters,ports,portPrice,islands,weather,storm,radius,trade,port,side,start,advance,input} from './rules.mjs'
+import {modes,goals,ships,monsters,ports,portPrice,islands,weather,storm,radius,ring,chestsFor,trade,port,side,start,advance,input} from './rules.mjs'
 import {createView} from './scene.mjs'
 import './pirate.css'
 
@@ -272,11 +272,14 @@ export default function Pirates({player}){
  return <main className="pirateGame">
  {error&&<p role="alert">{error}</p>}
  {phase==='lobby'?<>
- <h2>Phòng {s.code} · {names.length}/{s.size}</h2><Invite code={s.code} path={path}/>
- <p>{names.map((v,i)=>(mode===3?i%2?'🔴 ':'🔵 ':'')+v+' · '+ships[s.fleet[i]][0]).join(' / ')}</p>
+ <h2>Phòng {s.code}</h2>
+ <Invite code={s.code} path={path} people={names.map((name,i)=>({name,tag:(mode===3?i%2?'Đội đỏ · ':'Đội xanh · ':'')+ships[s.fleet[i]][0]}))} host={host} me={me} size={s.size} busy={busy}
+  change={host===me?v=>send('configure',v.mode===3&&s.size===2?{...v,size:4}:v):undefined}
+  rules={[['Chế độ',mode,[2,3,4,5].map(i=>[i,modes[i]]),'mode'],mode===5&&['Quái vật',s.map,monsters.map((v,i)=>[i,v]),'map'],
+   ['Số tàu',s.size,(mode===3?[4,6,10,20]:[2,4,6,10,20]).filter(v=>v>=names.length).map(v=>[v,mode===3?v/2+'v'+v/2:v+' tàu']),'size'],mode===2?['Vùng biển',({92:'Hẹp',108:'Vừa',126:'Rộng'})[ring(s.size)]+' · theo số tàu']:mode!==5&&['Rương trên biển',chestsFor(s.size)+' rương · theo số tàu']]} note={goals[mode]+'. Máy bù chỗ trống.'}/>
  <Fleet value={s.fleet[me]} select={ship=>send('pick',{ship})}/>
- {host===me?<><Settings online values={s} set={patch=>send('configure',patch)}/>
- <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu trận</button></>:<p>{modes[mode]} · Chờ chủ phòng</p>}
+ {host===me?
+ <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>Chờ chủ phòng bắt đầu</p>}
  </>:<div className="pirateLayout">
  <div className="pirateMain">
  <div className="pirateHud"><b>♥ {p.hp}/{p.max}</b><b>🪙 {p.gold}</b><b>📦 {p.chests}</b><b>⚔ {p.kills}</b>
@@ -294,7 +297,7 @@ export default function Pirates({player}){
  {phase==='end'&&<strong>{result}</strong>}
  </div>
  <div className="pirateGoal">{modes[mode]} · {mission}</div>
- {phase==='end'?(host===me?<button className="primary" onClick={()=>s.code?send('start'):local()}>Chơi lại</button>:<p>Chờ chủ phòng mở trận mới.</p>):<small>WASD / mũi tên lái tàu · Space bắn tự ngắm · E đạn nổ · Q mìn{!s.code?' · P/Esc tạm dừng':''}</small>}
+ {phase==='end'?(host===me?<button className="primary" onClick={()=>s.code?send('start'):local()}>Chơi lại</button>:<p>Chờ chủ phòng mở trận mới.</p>):<small className="keys-only">WASD / mũi tên lái tàu · Space bắn tự ngắm · E đạn nổ · Q mìn{!s.code?' · P/Esc tạm dừng':''}</small>}
  </div>
  <aside className="pirateSide">
  {mode===6&&<div className="pirateMarket">
@@ -302,9 +305,9 @@ export default function Pirates({player}){
  {q?<div>Cảng {q.name} ({portPrice(s,ports.indexOf(q))}v) {['Mua','Bán','Sửa · 8'].map((v,i)=><button key={v} disabled={!!p.dead||[p.gold<portPrice(s,ports.indexOf(q))||p.cargo>=8,!p.cargo,p.gold<8||p.hp===p.max][i]} onClick={()=>trade(game.current,['buy','sell','repair'][i])}>{v}</button>)}</div>:<small>Giá cảng biến động theo chu kỳ · Áp sát A, B, C để giao thương.</small>}
  </div>}
  <div className="pirateTeams">{s.players.slice().sort((a,b)=>mode===4?b.chests-a.chests:b.kills-a.kills).map(v=><section key={v.i} style={{borderLeftColor:v.i===me?'gold':side(s,v.i)===side(s,me)?'cyan':'salmon'}}>{v.i===me?'★ ':''}{names[v.i]} · ♥ {v.hp} · ⚔ {v.kills} · 📦 {v.chests}</section>)}</div>
- <button className="mode-switch" onClick={async()=>{if(phase!=='play'||!s.code&&[0,6].includes(mode)||await askUser(s.code?'Rời trận đấu?':'Bỏ trận đang chơi? Vàng đã nhặt vẫn được giữ.'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':[0,6].includes(mode)?'Lưu và về cảng':'Đổi chế độ'}</button>
+ <button className="mode-switch" onClick={async()=>{if(phase!=='play'||!s.code&&[0,6].includes(mode)||await askUser(s.code?'Rời trận đấu?':'Bỏ trận đang chơi? Vàng đã nhặt vẫn được giữ.'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':[0,6].includes(mode)?'Lưu và về cảng':'⚙ Đổi chế độ'}</button>
  </aside>
  </div>}
- {phase==='lobby'&&<button className="mode-switch" onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'Đổi chế độ'}</button>}
+ {phase==='lobby'&&<button className="mode-switch" onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>}
  </main>
 }

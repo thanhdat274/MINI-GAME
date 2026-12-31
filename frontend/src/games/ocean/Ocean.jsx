@@ -14,7 +14,7 @@ import flip from '../memory/audio/flip.mp3'
 import match from '../memory/audio/match.mp3'
 import miss from '../memory/audio/miss.mp3'
 import win from '../memory/audio/win.mp3'
-import {maps,species,create,control,advance,level,ranking} from './rules.mjs'
+import {maps,species,spread,create,control,advance,level,ranking} from './rules.mjs'
 import {draw} from './scene'
 import './ocean.css'
 
@@ -57,11 +57,11 @@ export default function Ocean({player}){
   audio.current.play(game.won||game.online&&me.score===ranking(game)[0]?.score?'win':'miss')
   set('end')
  }
- async function request(op,fish=skin){
+ async function request(op,fish=skin,extra={}){
   if(busy)return
   lock(true);warn('')
   try{
-   const data={code,map,skin:fish}
+   const data={code,map,skin:fish,...extra}
    const r=op==='quick'?await joinAny('ocean',data):await post('ocean/'+op,data)
    if(op==='leave'){reset();return}
    if(r.game?.players[r.seat].left){reset();warn('Bạn đã rời trận này.');return}
@@ -210,10 +210,9 @@ export default function Ocean({player}){
   </div>
   {page==='online'&&<FindRoom code={code} type={type} busy={busy} request={request} back={reset}><b>{maps[map][0]} · {species[skin][0]}</b></FindRoom>}
   {page==='wait'&&<>
-   <h2>Phòng chờ</h2><b>{maps[room.map][0]} · {room.users.length}/20</b>
-   <Invite code={code} path="ca-lon-nuot-ca-be"/>
-   <div className="oceanRoster">{room.users.map((u,i)=><span key={i}>{i===0?'♛ ':''}{u.name} · {species[u.skin][0]}</span>)}</div>
-   <small>Thi điểm trong 120 giây. Bị ăn sẽ mất một nửa tiến độ lớn và hồi sinh.</small>
+   <h2>Phòng chờ</h2>
+   <Invite code={code} path="ca-lon-nuot-ca-be" people={room.users.map(u=>({name:u.name,tag:species[u.skin][0]}))} me={seat} size={20} busy={busy} change={seat===0?v=>request('configure',undefined,v):undefined}
+    rules={[['Vùng biển',room.map,maps.map((v,i)=>[i,v[0]]),'map'],['Cỡ biển',(room.map===3?'Đại dương · ':'')+({1:'Vừa',1.4:'Rộng gấp 2',1.8:'Rộng gấp 3'})[spread(room.users.length)]+' · tự đổi theo số người'],['Thời gian','120 giây']]} note="Bị ăn sẽ mất một nửa tiến độ lớn rồi hồi sinh."/>
    {seat===0?<button className="primary" disabled={busy||room.users.length<2} onClick={()=>request('start')}>Bắt đầu</button>:'Chờ chủ phòng bắt đầu…'}
    {fishes}
    {exit}
@@ -229,7 +228,7 @@ export default function Ocean({player}){
     <div><progress max="5" value={level(p)===(p.max||6)?5:p.food%5}/><small>{p.cause&&p.safe>0?'Vừa gặp '+p.cause:online?'Hạng '+(ranking(g).indexOf(p)+1)+'/'+ranking(g).length:level(p)===(p.max||6)?'Tối đa':5-p.food%5+' cá nữa lên cấp'}</small></div>
     <div style={{display:'flex',gap:6,alignItems:'center'}}><button aria-pressed={followMouse} onClick={()=>setFollowMouse(v=>!v)} title="Bật/tắt bơi theo con trỏ chuột">{followMouse?'🖱️ Theo chuột':'🕹️ Kéo thả'}</button><button className="primary" disabled={p.cool>0} onClick={()=>{input.current.use=true;sound.play('flip')}}>{species[p.skin][1]} {p.skill>0?'⚡':p.cool>0?Math.ceil(p.cool)+'s':''}</button></div>
    </div>
-   <small>Di chuột/kéo hoặc WASD/←↑↓→ · Space kỹ năng{online?'':' · P tạm dừng · R chơi lại'}</small>
+   <small>Kéo để bơi<span className="keys-only"> · Di chuột hoặc WASD/←↑↓→ · Space kỹ năng{online?'':' · P tạm dừng · R chơi lại'}</span></small>
   </>}
   {page==='pause'&&<><h2>Tạm dừng</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><button className="mode-switch" onClick={async()=>{if(await askUser('Bỏ ván đang chơi?'))reset()}}>⚙ Đổi chế độ</button></>}
   {page==='end'&&<>

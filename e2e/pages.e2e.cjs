@@ -9,7 +9,7 @@ for(const [w,h] of [[568,320],[375,667],[1366,768]])for(const [g,sel,tab] of job
  const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true}),p=await c.newPage();p.on('pageerror',e=>{throw e})
  await p.goto('http://127.0.0.1:'+server.address().port+'/'+g);await p.locator('.game-entry button.primary').last().click();await p.waitForTimeout(1500)
  if(tab)await p.locator('.tc-tabs button',{hasText:tab}).click()
- const has=await p.evaluate(sel=>{const e=document.querySelector(sel);if(!e||!e.offsetHeight)return 0;const tag=e.matches('ol,ul')?'li':'div';for(let i=1;i<=40;i++){const k=document.createElement(tag);k.className=sel==='.word-feed'?'word-message':'';k.dataset.t=i;k.innerHTML=sel==='.word-feed'?'<div class="word-bubble">Từ thử '+i+'</div>':'<b>Dòng '+i+'</b>';e.append(k)}return 1},sel)
+ const has=await p.evaluate(sel=>{const e=document.querySelector(sel);if(!e||!e.offsetHeight||sel==='.word-feed'&&e.clientHeight<200)return 0;const tag=e.matches('ol,ul')?'li':'div';for(let i=1;i<=40;i++){const k=document.createElement(tag);k.className=sel==='.word-feed'?'word-message':'';k.dataset.t=i;k.innerHTML=sel==='.word-feed'?'<div class="word-bubble">Từ thử '+i+'</div>':'<b>Dòng '+i+'</b>';e.append(k)}return 1},sel)
  if(!has){console.log(w,g,sel,'ẩn ở cỡ này');await c.close();continue}
  await p.waitForTimeout(700)
  const seen=new Set(),look=()=>p.evaluate(sel=>{const e=document.querySelector(sel);let o=e.closest('[data-paged]')||e;const r=o.getBoundingClientRect();return [...e.querySelectorAll('[data-t]')].filter(k=>{const q=k.getBoundingClientRect();return q.top>=r.top-3&&q.bottom<=r.bottom+3}).map(k=>+k.dataset.t)},sel)

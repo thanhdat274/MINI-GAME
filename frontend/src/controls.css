@@ -56,7 +56,7 @@
 #root#root .snake-hud-actions .sound-toggle{width:36px;min-width:36px;height:36px;min-height:36px;margin:0;padding:0;border:1px solid #ffffff2e;border-radius:10px;background:#0f1428d9;color:#fff;box-shadow:none}
 @media(max-width:740px) and (orientation:portrait){
   #root#root .snake-stat-strip{gap:8px;padding:6px 8px}
-  #root#root .snake-stat-item span{font-size:9.5px;letter-spacing:0;white-space:nowrap}
+  #root#root .snake-stat-item span{font-size:10.5px;letter-spacing:0;white-space:nowrap}
   #root#root .snake-hud-actions{gap:5px}
 }
 /* Máy rất nhỏ: thanh trên gói trong một dòng. */
@@ -518,3 +518,116 @@
 .page-flip button{position:relative;display:grid;place-items:center;width:34px;height:28px;min-height:0;margin:0;padding:0;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);box-shadow:none;font-size:12px}
 .page-flip button::after{content:'';position:absolute;inset:-8px 0}
 .page-flip button:disabled{opacity:.35}
+
+/* ---------- Nút âm thanh giống nhau ở mọi game (trừ game có thanh công cụ riêng) ---------- */
+#root#root .sound-toggle:not(.xpMine *,.snake-hud-actions *,.spyBanner *){
+  display:grid;place-items:center;border:2px solid var(--border);border-radius:13px;background:var(--surface);color:var(--ink)
+}
+#root#root .sound-toggle[aria-pressed=false]:not(.xpMine *,.snake-hud-actions *,.spyBanner *){background:var(--surface-soft);color:var(--ink-muted)}
+
+/* ---------- Soát lại giao diện trong ván ---------- */
+/* Mẹo dùng bàn phím chỉ có ích khi có bàn phím và chuột. */
+@media (hover:none) and (pointer:coarse){#root .keys-only,#root [data-kbd]::after{display:none}}
+#root .word-feed{scrollbar-width:none;-webkit-mask-image:linear-gradient(#0000,#000 14px);mask-image:linear-gradient(#0000,#000 14px)}
+#root .word-feed::-webkit-scrollbar{display:none}
+.birdTools{display:flex;justify-content:center;align-items:center;gap:8px;margin:8px 0 0}
+.birdTools button{min-height:44px;margin:0;padding:7px 14px;font-size:14px}
+#root .petFirst{max-width:760px;margin-inline:auto}
+#root .petFirst button{padding:14px 8px;gap:4px}
+.ship-entry-bar .ship-bar .how-open{font-size:19px}
+@media (max-width:530px){#root .petFirst{grid-template-columns:repeat(2,minmax(0,1fr))}.fishWord{display:none}}
+@media (max-width:740px) and (orientation:portrait){
+  #root#root#root .ludo-panel{overflow:visible}
+  #root#root#root .ludo-stage:has(.ludo-3d-hint){width:min(100%,var(--play-h) - 360px)}
+  #root#root#root .ludo-3d-hint{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px}
+  #root#root#root .ludo-3d-hint span,#root#root#root .chess-3d-tools small{display:none}
+  #root#root#root .chess-stage:has(.chess-3d){width:min(100%,var(--play-h) - 330px)}
+  #root#root#root .chess-3d-tools{margin-top:6px;justify-content:center}
+  #root#root#root .chess-status{flex:none;min-height:34px}
+}
+@media (min-width:741px) and (max-width:1150px) and (orientation:portrait){
+  #root#root#root .chess-stage:has(.chess-3d){width:min(100%,var(--play-h) - 400px)}
+}
+@media (orientation:landscape) and (max-height:540px){
+  #root#root#root .tc-list:not(.many){display:grid;grid-template-columns:1fr 1fr;gap:4px;height:auto;max-height:none;overflow:visible}
+  #root#root#root .tc-list:not(.many) .tc-player{width:auto;min-width:0;max-width:none;padding:3px 6px;font-size:11px}
+  #root#root#root .tc-list:not(.many) .tc-player :is(small,em){display:none}
+  #root#root#root .chess-says{display:none}
+  #root#root#root .chess-3d-tools small{display:none}
+  #root#root#root .chess-3d-tools{margin-top:4px;justify-content:center}
+  .birdTools{grid-column:2;margin:0;gap:5px}
+  .birdTools button{padding:4px 8px;font-size:12px}
+}
+@media (orientation:landscape) and (min-height:541px){
+  #root#root main.birdGame{width:min(960px,97vw,(var(--play-h) - 215px)*1.75)}
+  #root#root#root .ludo-panel > *{margin-block:0 6px}
+}
+/* Mục gập lại ở màn hình bắt đầu trông như một nút mở. */
+.ludo-more summary{justify-content:space-between;gap:8px;padding:6px 14px;border:2px solid var(--border);border-radius:14px;list-style:none}
+.ludo-more summary::-webkit-details-marker{display:none}
+.ludo-more summary::after{content:'▾'}
+.ludo-more[open] summary{margin-bottom:12px}
+.ludo-more[open] summary::after{content:'▴'}
+@media (hover:none) and (pointer:coarse){.farmSeeds kbd{display:none}}
+@media (orientation:landscape) and (max-height:540px){
+  #root#root#root .ludo-topbar{left:calc(var(--play-h) + 10px);right:8px;width:auto;gap:4px}
+  #root#root#root .ludo-top-actions{display:flex;flex-wrap:nowrap;gap:4px;width:100%}
+  #root#root#root .ludo-top-actions button{flex:1 1 auto;width:auto;min-width:0;margin:0;padding:4px 5px;font-size:11.5px;white-space:nowrap}
+  #root#root#root .ludo-panel{padding-top:54px}
+  #root#root#root .dashGame .dashHud{padding-right:118px}
+  #root#root#root .dashGame .dashHud > :nth-child(3){margin-right:0}
+  #root#root#root .dashGame > div:last-child:not([class]){left:auto;right:8px;top:9px;width:110px}
+  #root#root#root .dashGame > div:last-child:not([class]) button{width:100%;margin:0;padding-inline:4px}
+  #root#root#root .caro .caro-aim > button:disabled,#root#root#root .caro .caro-aim:has(> button:enabled) label{display:none}
+  #root#root#root .caro .caro-aim > button:enabled{display:block;white-space:nowrap}
+  #root#root#root .farmFieldWrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;align-items:start}
+  #root#root#root .farmSeeds{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #root#root#root .farmSeeds button{padding:3px 0;font-size:12px}
+  #root#root#root .farmSeeds span{font-size:19px}
+  #root#root#root .farmLand{padding:8px 8px 12px;gap:9px 6px}
+  #root#root#root .farmLand button{height:clamp(52px,(var(--play-h) - 200px)/2,90px)}
+  #root#root#root .chess-page .chess-actions button{min-height:36px}
+}
+/* Công viên: hàng chỉnh vé, nhân viên và mở đất luôn nhìn thấy trên điện thoại. */
+@media (max-width:740px) and (orientation:portrait){
+  #root#root#root .parkLayout > div:first-child{flex:0 0 auto;overflow:visible}
+  #root#root#root .parkPanel{flex:0 1 auto;min-height:0;overflow:auto}
+  #root#root#root .parkGround .parkLots button{height:clamp(24px,(var(--play-h) - 505px)/3,64px)}
+  #root#root#root .parkGround .parkLots{gap:4px;padding:5px;margin-bottom:4px}
+  #root#root#root .parkSky{padding-block:0;font-size:16px}
+  #root#root#root .parkSky b{font-size:13px}
+  #root#root#root .parkOps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 8px;margin:4px 0 0;padding:4px 8px;font-size:12px}
+  #root#root#root .parkOps > *{min-height:32px;margin:0;justify-content:center}
+  #root#root#root .parkOps button{min-height:32px;padding:3px 8px;font-size:12px}
+  #root#root#root .parkBar{padding:3px 10px;flex-wrap:nowrap}
+  #root#root#root .parkMission{font-size:11.5px;line-height:1.25;padding:3px 8px}
+  #root#root#root .parkForecast{margin:0}
+  #root#root#root .parkForecast button{padding:5px 8px}
+  #root#root#root .parkShop button svg{height:22px}
+  #root#root#root .parkGame > .mode-switch{min-height:40px;padding-block:5px}
+}
+@media (min-width:741px) and (max-width:1150px) and (orientation:portrait){
+  /* Cờ tỷ phú trên máy tính bảng: nút gieo và ô tự gieo chung hàng, nhường chỗ cho đất đai. */
+  #root#root#root .tc-game .tc-act:not(:has(.tc-money-pill)){grid-template-columns:minmax(0,1fr) auto;padding-block:8px}
+  #root#root#root .tc-game > .tc-side{flex:1 1 0;min-height:168px}
+  #root#root#root .tc-game > .tc-stage{flex:2.4 1 0}
+}
+@media (orientation:landscape) and (min-height:541px) and (max-height:800px){
+  #root#root#root .ludo-panel .ludo-scoreboard{padding:8px 12px}
+  #root#root#root .ludo-panel .ludo-scoreboard > h3{margin:0 0 4px;font-size:14px}
+  #root#root#root .ludo-panel .ludo-scoreboard .ludo-score-row{padding-block:4px}
+}
+@media (min-width:761px) and (min-height:541px) and (max-height:760px){
+  #root#root#root .parkGround .parkLots button{height:calc((var(--play-h) - 440px)/3)}
+}
+@media (min-width:761px) and (min-height:541px){#root#root#root .parkOps button{min-height:36px}}
+@media (min-width:741px) and (max-width:1150px) and (orientation:portrait){
+  #root#root#root .parkGround .parkLots button{height:calc((var(--play-h) - 790px)/3);min-height:48px}
+  #root#root#root .parkShop button{padding:4px}
+}
+@media (orientation:landscape) and (max-height:540px){
+  #root#root#root .parkGround .parkLots button{height:calc((var(--play-h) - 250px)/3)}
+  #root#root#root .parkShop{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+  #root#root#root .parkShop button svg{height:19px}
+}
+.parkLots button{color:#1f5c27}

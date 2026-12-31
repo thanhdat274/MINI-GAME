@@ -185,10 +185,11 @@ export default function Stick(){
  return <main className="stickGame">
  {error&&<p role="alert">{error}</p>}
  {phase==='lobby'?<>
- <h2>Phòng {s.code} · {names.length}/8</h2><Invite code={s.code} path={path}/>
- <p>{names.map((v,i)=>(mode===1?(i%2?'🔵 ':'🔴 '):'')+v).join(' · ')}</p>
- {host===me?<><Settings values={s} set={patch=>send('configure',patch)}/>
- <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu trận</button></>:<p>{modes[mode]} · {maps[map]} · Chờ chủ phòng</p>}
+ <h2>Phòng {s.code}</h2>
+ <Invite code={s.code} path={path} people={names.map((name,i)=>({name,tag:mode===1&&['Đội đỏ','Đội xanh'][i%2]}))} host={host} me={me} size={8} busy={busy} change={host===me?v=>send('configure',v):undefined}
+  rules={[['Luật đấu',mode,options(modes),'mode'],['Sân đấu',map,options(maps),'map'],['Đấu sĩ tối thiểu',s.size,[2,4,6,8].map(n=>[n,n+' người']),'size'],['Vũ khí trên sân',(Math.max(s.size,names.length)>4?6:4)+' chỗ · theo số người']]} note="Thiếu người thì máy bù chỗ trống."/>
+ {host===me?
+ <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>Chờ chủ phòng bắt đầu</p>}
  </>:<>
  <div className="stickHud"><b>{modes[mode]} · {maps[map]}</b><div style={{display:'flex',gap:6,alignItems:'center'}}><b>⏱ {Math.ceil(90-s.tick/40)}s</b>{!s.code&&phase==='play'&&<button type="button" onClick={togglePause} aria-label={paused?'Tiếp tục':'Tạm dừng'}>{paused?'▶':'Ⅱ'}</button>}<SoundButton sound={sound}/></div></div>
  <div className="stickStageWrap">
@@ -213,6 +214,6 @@ export default function Stick(){
  <small>{weapons[b.weapon]} {b.ammo||''} · {classes[b.hero][1]} {b.skill>s.tick?Math.ceil((b.skill-s.tick)/40)+'s':''}</small>
  </div>)}</div>
  </>}
- <button className="mode-switch" onClick={async()=>{if(phase!=='play'||await askUser('Rời trận đấu?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'Đổi chế độ'}</button>
+ <button className="mode-switch" onClick={async()=>{if(phase!=='play'||await askUser('Rời trận đấu?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
  </main>
 }

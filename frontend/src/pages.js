@@ -1,7 +1,8 @@
 // Danh sách dài trong ván (nhật ký, chuỗi từ, đất đai…) lật từng trang thay vì cuộn.
 // Khung vẫn giữ scrollTop nên game nào tự nhảy tới dòng mới nhất vẫn chạy như cũ.
 const skip='dialog,textarea,.xpScroll,.tc-view,[role=listbox]'
-const wants=box=>box.clientHeight>=24 && box.scrollHeight-box.clientHeight>3 && !box.closest(skip) && /auto|scroll/.test(getComputedStyle(box).overflowY)
+// Chuỗi từ thấp quá thì nút lật che mất câu đang nối: chỉ giữ dòng mới nhất, vuốt để xem lại.
+const wants=box=>box.clientHeight>=(box.matches('.word-feed') ? 200 : 24) && box.scrollHeight-box.clientHeight>3 && !box.closest(skip) && /auto|scroll/.test(getComputedStyle(box).overflowY)
 
 // Khung con cao hơn một trang thì tính theo từng dòng bên trong nó.
 function rows(box,size) {

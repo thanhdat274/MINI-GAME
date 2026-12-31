@@ -95,11 +95,11 @@ export default function Racing({player}){
   }
   audio.current.play(place===0?'win':'match');set('end')
  }
- async function request(op,ride=car){
+ async function request(op,ride=car,extra={}){
   if(busy)return
   lock(true);warn('')
   try{
-   const data={code,track:id,car:ride}
+   const data={code,track:id,car:ride,...extra}
    const r=op==='quick'?await joinAny('race',data):await post('race/'+op,data)
    if(op==='leave'){menu();return}
    holdSeat('race',r.code)
@@ -223,9 +223,9 @@ export default function Racing({player}){
    </div>
    {page==='online'&&<FindRoom code={code} type={type} busy={busy} request={request} back={menu}><b>{cars[car][0]} · {tracks[id][0]}</b></FindRoom>}
    {page==='wait'&&<>
-    <h2>Phòng chờ</h2><b>{tracks[room.track][0]} · {room.users.length}/8</b>
-    <Invite code={code} path="dua-xe-mini-3d"/>
-    {room.users.map((u,i)=><span key={i}>{!i?'♛ ':''}{u.name} · {cars[u.car][0]}</span>)}
+    <h2>Phòng chờ</h2>
+    <Invite code={code} path="dua-xe-mini-3d" people={room.users.map(u=>({name:u.name,tag:cars[u.car][0]}))} me={seat} size={8} busy={busy} change={seat===0?v=>request('configure',undefined,v):undefined}
+     rules={[['Đường đua',room.track,tracks.map((v,i)=>[i,v[0]]),'track'],['Số vòng',lapsOf(room.track)+' vòng']]}/>
     {seat===0?<button className="primary" disabled={busy||room.users.length<2} onClick={()=>request('start')}>Xuất phát</button>:'Đang chờ chủ phòng…'}
     {garage}
     {exit}
@@ -243,7 +243,7 @@ export default function Racing({player}){
       onClick={e=>{if(e.detail===0&&j>=4)keys.current[k]=true}}>
       {['←','→','Phanh','Drift','Nitro '+Math.floor(p.nitro),items[p.item]||'Vật phẩm'][j]}
     </button>)}</div>
-    <small>{simple?'Chế độ nhẹ · ':''}Tự tăng ga · ← → lái · ↓ phanh · Space drift (thả = Mini-Turbo) · N Nitro · E vật phẩm{!online?' · P tạm dừng · R chạy lại':''}</small>
+    <small>{simple?'Chế độ nhẹ · ':''}Tự tăng ga · Thả drift để có Mini-Turbo<span className="keys-only"> · ← → lái · ↓ phanh · Space drift · N Nitro · E vật phẩm{!online?' · P tạm dừng · R chạy lại':''}</span></small>
    </>}
    {page==='pause'&&<><h2>Tạm dừng</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><button className="mode-switch" onClick={quit}>⚙ Đổi chế độ</button></>}
    {page==='end'&&<>

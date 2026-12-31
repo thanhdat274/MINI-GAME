@@ -19,7 +19,7 @@ test('Idle seats, melting, simultaneous falls, invalid shots',()=>{
  assert.throws(()=>move(g,0,NaN,10))
  assert.equal(tick(g,19999),false)
  tick(g,20000);tick(g,g.until)
- assert.equal(g.radius,194)
+ assert.equal(g.radius,166)
  assert.equal(g.round,2)
  move(g,0,Math.PI/2,100);move(g,1,-Math.PI/2,100)
  tick(g,g.until);tick(g,g.until)

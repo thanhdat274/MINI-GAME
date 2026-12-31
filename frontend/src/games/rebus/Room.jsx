@@ -153,7 +153,7 @@ export default function Room({ sound }) {
 
   return <div className="rebus-climb">
     <section className="rebus-stage" ref={stage}>
-      {phase === 'lobby' && <div className="rebus-card"><h2>Mời bạn vào phòng</h2><Invite code={room.code} path="duoi-hinh-bat-chu"/>
+      {phase === 'lobby' && <div className="rebus-card"><Invite code={room.code} path="duoi-hinh-bat-chu" people={room.players.filter(p => !p.left).map(p => ({ name: p.name, off: p.away }))} host={room.players.filter(p => !p.left).findIndex(p => p.host)} me={room.players.filter(p => !p.left).findIndex(p => p.me)} size={ROOM.capacity}/>
         <Settings value={room.settings} disabled={busy || !host} onChange={next => act('settings', { settings: next })}/>{begin('▶ Bắt đầu')}</div>}
       {phase === 'over' && <div className="rebus-card">{winners.some(p => p.me) && <Confetti many/>}<h2>{!winners.length ? 'Chưa ai ghi điểm' : winners.length > 1 ? 'Hòa nhau!' : winners[0].me ? '🏆 Bạn thắng!' : `🏆 ${winners[0].name} thắng!`}</h2>
         <p>{winners.map(p => p.name).join(', ')}{winners.length > 0 && ` · ${top} điểm`}</p>{begin('Chơi lại')}

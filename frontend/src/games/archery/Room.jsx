@@ -149,10 +149,9 @@ export default function Room({ sound, choice, back }) {
     {alerts}
   </section></main>
 
-  const about = room && `${rangeOf(room.game.range).name} · ${RULES.find(([id]) => id === room.game.rule)[1]}`
+  const laws = room && [['Cự ly', rangeOf(room.game.range).name], ['Loại bia', rangeOf(room.game.range).face], ['Cách tính', RULES.find(([id]) => id === room.game.rule)[1]]]
   if (waiting && team) return <main className="archery">{bar}<section className="ac-card">
     <h1>Đấu đội 2 – 2</h1>
-    <p className="ac-note">{about}</p>
     <div className="ac-teams">{[0, 1].map(s => <div key={s} className={'ac-side' + s}>
       <h2>{s ? 'Đội xanh' : 'Đội đỏ'}</h2>
       {[s, s + 2].map(i => people[i] ? <p key={i}>{people[i]}</p>
@@ -160,12 +159,11 @@ export default function Room({ sound, choice, back }) {
     </div>)}</div>
     {room.host ? <button className="primary ac-go" disabled={busy} onClick={() => { sound.prepare(); act('start') }}>{people.every(Boolean) ? '▶ Bắt đầu' : '▶ Bắt đầu, máy vào chỗ trống'}</button>
       : <p className="ac-note">Chờ chủ phòng bấm bắt đầu…</p>}
-    {alerts}<Invite code={room.code} path="ban-cung"/>
+    {alerts}<Invite code={room.code} path="ban-cung" people={room.names.map((name, i) => ({ name, bot: room.bots[i], tag: i % 2 ? 'Đội xanh' : 'Đội đỏ' }))} host={room.boss} me={room.seat} size={4} rules={laws}/>
   </section></main>
   if (waiting) return <main className="archery">{bar}<section className="ac-card">
     <h1>Đang chờ đối thủ…</h1>
-    <p className="ac-note">{about}</p>
-    {alerts}<Invite code={room.code} path="ban-cung"/>
+    {alerts}<Invite code={room.code} path="ban-cung" people={room.names} host={room.boss} me={room.seat} size={2} rules={laws}/>
   </section></main>
 
   const can = settled && !over && !busy && !offline && shooter === me

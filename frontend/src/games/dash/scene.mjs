@@ -1,11 +1,12 @@
 import * as T from 'three'
-import {obstacles,length,skins,roll,spin,tile,tilt} from './rules.mjs'
+import {obstacles,courseOf,length,skins,roll,spin,tile,tilt} from './rules.mjs'
 
 export function scene(canvas){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false})
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
  const world=new T.Scene(),camera=new T.PerspectiveCamera(58,1,.1,155)
- const sky=['#78d5ff','#ffc6e5','#a398ff']
+ const sky=['#78d5ff','#ffc6e5','#a398ff','#7fe6dc','#ffd9e8','#ffdf9e','#3b3f86']
+ const floors=['#5689e5','#9954d5','#595fcb','#2a8fa8','#d0608f','#c9803a','#6a49b8']
  const sun=new T.DirectionalLight(0xfff1cb,2.1)
  sun.position.set(6,12,4)
  world.add(new T.HemisphereLight(0xffffff,0xaba9ff,2.05),sun)
@@ -54,7 +55,7 @@ export function scene(canvas){
   if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio())){
    renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
   }
-  const r=g.round,t=g.time,end=length(r)
+  const r=courseOf(g),t=g.time,end=length(r)
   if(old!==r){
    old=r;cz=null;world.background=new T.Color(sky[r]);world.fog=new T.Fog(sky[r],34,96)
   }
@@ -63,7 +64,7 @@ export function scene(canvas){
   camera.position.set(cx*.82,6.3,-cz+(w/h<1?10:8))
   camera.lookAt(cx*.78,.7,-cz-4.3)
   box.count=orb.count=0
-  const floor=['#5689e5','#9954d5','#595fcb'][r]
+  const floor=floors[r]
   function road(from,to){
    cube(floor,0,-.56,(from+to)/2,12,1.1,to-from)
    for(const sign of [-1,1])cube(white,sign*5.85,.02,(from+to)/2,.28,.08,to-from)

@@ -74,7 +74,7 @@ module.exports = (db, clock = Date.now) => {
         }
         dirty = true
       } else if (op === 'configure') {
-        if (g || i !== 0) return send({ error: 'Chỉ chủ phòng chọn được trước ván.' }, 409)
+        if (g || i !== (r.host ?? 0)) return send({ error: 'Chỉ chủ phòng chọn được trước ván.' }, 409)
         if (!themeOK(d.theme) || !isInt(d.level, levels.length) || typeof d.timed !== 'boolean') return send({ error: 'Lựa chọn không hợp lệ.' }, 400)
         Object.assign(r, { theme: d.theme, level: d.level, timed: d.timed })
         dirty = true

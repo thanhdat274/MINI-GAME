@@ -6,7 +6,7 @@ import {keyOf,seatOf} from '../../rooms'
 import {read,save} from '../../storage'
 import City,{colors} from './Board'
 import Invite from '../ship/Invite'
-import {current,sizeFor,rentRule} from './city.mjs'
+import {current,sizeFor,startCashFor,boardSizes,startCashes,rentRule,themes} from './city.mjs'
 import {pause} from './pace.mjs'
 import {retryDelay} from '../../later'
 
@@ -24,7 +24,26 @@ const roomPath=r=>'/co-ty-phu?phong='+r.code+'&id='+r.invite
 export const lastRoom=()=>{
   try{return JSON.parse(read('typhu:last:'+keyOf('typhu')))}catch{return null}
 }
-export default function Room({exit,sound,limit,capacity,sealed,speed,strict}){
+const coins=n=>n.toLocaleString('vi-VN')+' xu'
+// Luật phòng: chủ phòng đổi được đến khi bắt đầu, bàn tự lớn theo số người nếu để tự động.
+function rulesOf(room){
+  const n=Math.max(2,room.names.length),size=room.board||sizeFor(n)
+  return [
+    ['Bản đồ',room.theme,Object.entries(themes).map(([k,t])=>[k,t.name]),'theme'],
+    ['Cỡ bàn',room.board,[[0,'Theo số người · '+sizeFor(n)+' ô'],...boardSizes.map(s=>[s,s+' ô'])],'board'],
+    ['Sức chứa',room.capacity,[2,3,4,5,6,7,8,9,10].filter(c=>c>=room.names.length).map(c=>[c,c+' người']),'capacity'],
+    ['Kết thúc',room.limit,[[0,'Đến khi phá sản hết'],[16,'Sau 16 vòng'],[30,'Sau 30 vòng']],'limit'],
+    ['Vốn khởi đầu',room.cash,[[0,'Theo bàn · '+coins(startCashFor(size))],...startCashes.map(c=>[c,coins(c)])],'cash'],
+    ['Thời gian mỗi lượt',room.turn,[[0,'Theo số người'],...[15,30,45,60].map(s=>[s,s+' giây'])],'turn'],
+    ['Luật xây nhà',room.strict,[[false,'Chơi nhanh'],[true,'Cổ điển, đủ nhóm màu']],'strict'],
+    !room.strict&&['Mua lại đất',room.takeover,true,'takeover'],
+    ['Đấu giá',room.auction?room.sealed?2:1:0,[[1,'Công khai'],[2,'Kín'],[0,'Tắt']],'bidding'],
+    ['Giao dịch',room.trade,true,'trade'],
+    n>=7&&size>=60&&['Xúc xắc tốc độ',room.speed,true,'speed'],
+    ['Phòng công khai',room.public,true,'public']
+  ]
+}
+export default function Room({exit,sound,limit,capacity,sealed,speed,strict,theme,takeover}){
   const [room,set]=useState(null),[code,input]=useState(invitation()||''),[err,error]=useState(''),[busy,lock]=useState(false)
   const init=useRef(false),live=useRef(null),retry=useRef(null),changed=useRef(0)
   const storage='typhu:last:'+keyOf('typhu')
@@ -137,24 +156,23 @@ export default function Room({exit,sound,limit,capacity,sealed,speed,strict}){
     {!room?<section className="tc-card">
       <h2>Chơi cùng bạn bè</h2>
       <p>2–{capacity} người · {limit?limit+' vòng':'Đến khi còn 1 người'}</p>
-      <button className="primary" disabled={busy} onClick={()=>send('create',{limit,capacity,sealed,speed,strict})}>Tạo phòng riêng</button>
-      <button disabled={busy} onClick={()=>send('create',{limit,capacity,sealed,speed,strict,public:true})}>Tạo phòng công khai</button>
+      <button className="primary" disabled={busy} onClick={()=>send('create',{limit,capacity,sealed,speed,strict,theme,takeover})}>Tạo phòng riêng</button>
+      <button disabled={busy} onClick={()=>send('create',{limit,capacity,sealed,speed,strict,theme,takeover,public:true})}>Tạo phòng công khai</button>
       <hr/>
       <form onSubmit={e=>{e.preventDefault();send('join',{code})}}>
         <input aria-label="Mã phòng" placeholder="Mã phòng 6 số" inputMode="numeric" value={code} onChange={e=>input(e.target.value.replace(/\D/g,'').slice(0,6))}/>
         <button disabled={busy||code.length!==6}>Vào phòng</button>
       </form>
-    </section>:!room.game?<section className="tc-card">
-      <h2>Đang chờ · {room.names.length}/{room.capacity}</h2>
-      <p>{sizeFor(room.names.length)} ô theo số người hiện tại · {room.limit?room.limit+' vòng':'Đấu đến cùng'}{room.sealed?' · Đấu giá kín':''}{room.strict?' · Luật cổ điển':''}{room.speed&&sizeFor(room.names.length)>=60?' · Xúc xắc tốc độ':''}</p>
-      {room.names.length>=2&&<small>{rentRule(room.names.length,room.speed,room.limit,room.strict)}</small>}
-      {room.names.map((name,j)=><div className="tc-seat" key={j} style={{background:colors[j]}}>{j+1}. {name}{j===room.seat?' (bạn)':''}{j===room.host?' ♛':''}{room.bots[j]?' 🤖':!room.online[j]?' · Mất kết nối':''}</div>)}
+    </section>:!room.game?<section className="tc-card tc-lobby">
+      <Invite path="co-ty-phu" code={room.code} invite={room.invite} host={room.host} me={room.seat} size={room.capacity} busy={busy}
+        people={room.names.map((name,j)=>({name,bot:room.bots[j],off:!room.bots[j]&&!room.online[j]}))}
+        rules={rulesOf(room)} change={host?patch=>send('config',patch):undefined}
+        note={rentRule(Math.max(2,room.names.length),room.speed,room.limit,room.strict)}/>
       {host&&<div className="tc-row">
         <button disabled={busy||room.names.length>=room.capacity} onClick={()=>send('bot',{op:'add'})}>+ Thêm máy</button>
         <button disabled={busy||!room.bots.includes(true)} onClick={()=>send('bot',{op:'remove'})}>− Bớt máy</button>
       </div>}
       {host?<button className="primary" disabled={busy||room.names.length<2} onClick={()=>send('start')}>Bắt đầu ván</button>:<p>Chờ chủ phòng bắt đầu</p>}
-      <Invite path="co-ty-phu" code={room.code} invite={room.invite}/>
       {host&&<p>Cứ sang ứng dụng khác gửi link, phòng chờ được giữ 10 phút.</p>}
     </section>:<City room={room} busy={busy} send={send} sound={sound}/>}
     {room?.game&&<details className="tc-card"><summary>Link phòng và cách quay lại</summary>

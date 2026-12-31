@@ -1,6 +1,6 @@
 const {randomInt}=require('node:crypto')
 const {start,advance,hit,valid}=require('../../../frontend/src/games/pets/rules.mjs')
-const {keep,attend,away,regroup,ending,settle}=require('../../site/rooms')
+const {keep,attend,away,regroup,ending,settle,configure}=require('../../site/rooms')
 module.exports=(db,clock=Date.now)=>{
  const record=ending(db)
  const close=(r,code,now)=>settle(record,'pets',code,r,r.game.winner===-2?99:r.game.winner??-1,now,i=>r.game.raid?0:i)
@@ -65,6 +65,8 @@ module.exports=(db,clock=Date.now)=>{
     dirty=true
    }else if(!g&&op==='pick'){
     r.pets[id]=pet;dirty=true
+   }else if(op==='configure'&&!g&&i===(r.host??0)){
+    dirty=configure(r,d,{size:[2,10].filter(n=>n>=r.ids.length)})||dirty
    }else if(op==='start'&&i===(r.host??0)&&(!g||ended)&&r.ids.length>=2){
     if(ended)regroup(r,now)
     if(r.ids.length>=2)r.game=start(r.ids.map(x=>r.pets[x]),r.size===10,now,(r.match||0)+1)

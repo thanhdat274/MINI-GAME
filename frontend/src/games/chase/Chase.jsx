@@ -11,7 +11,7 @@ import miss from '../memory/audio/miss.mp3'
 import win from '../memory/audio/win.mp3'
 import {Entering,FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
-import {maps,teams,seconds,colors,city,exits,side,start,advance,input} from './rules.mjs'
+import {maps,teams,seconds,colors,city,exits,needFor,side,start,advance,input} from './rules.mjs'
 import {createView} from './scene.mjs'
 import './chase.css'
 
@@ -191,10 +191,11 @@ export default function Chase(){
  return <main className="chaseGame">
  {error&&<p role="alert">{error}</p>}
  {phase==='lobby'?<>
- <h2>Phòng {s.code} · {names.length}/20</h2><Invite code={s.code} path={path}/>
- <p>{names.map((v,i)=>(side(s,i)?'🔴 ':'🔵 ')+v).join(' · ')}</p>
- {host===me?<><Settings values={s} set={patch=>send('configure',patch)}/>
- <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu trận</button></>:<p>{maps[map]} · Chờ chủ phòng</p>}
+ <h2>Phòng {s.code}</h2>
+ <Invite code={s.code} path={path} people={names.map((name,i)=>({name,tag:teams[side(s,i)]}))} host={host} me={me} size={20} busy={busy} change={host===me?v=>send('configure',v):undefined}
+  rules={[['Đội chủ phòng',s.mode,opts(teams),'mode'],['Thành phố',s.map,opts(maps),'map'],['Quân số tối thiểu',s.size,[2,6,10,20].map(v=>[v,v+' người']),'size'],['Túi tiền phải gom',needFor(Math.max(s.size,names.length))+' túi · theo số người']]} note="Thiếu người thì máy bù chỗ trống."/>
+ {host===me?
+ <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>Chờ chủ phòng bắt đầu</p>}
  </>:<div className="chaseLayout">
  <div className="chaseMain">
  <div className="chaseHud"><b>{p.team?'🔴 Cướp':'🔵 Cảnh sát'}</b><b>💰 {s.loot}/{s.need}</b><b>🔒 {taken}/{s.players.filter(v=>v.team).length}</b><b>⏱ {Math.ceil(seconds-tick/20)}s</b>{!s.code&&phase==='play'&&<button type="button" aria-label="Tạm dừng" onClick={()=>togglePause()}>{paused?'▶':'⏸'}</button>}<SoundButton sound={sound}/></div>
@@ -207,14 +208,14 @@ export default function Chase(){
  {phase==='end'&&<strong>🏆 {teams[winner]} thắng!</strong>}
  </div>
  <div className="chaseGoal">{phase==='end'?(winner===p.team?'Bạn thắng!':'Đội bạn đã thua.'):(event&&tick-event.t<36?names[event.i]+' '+event.what:p.team?s.loot===s.need?'Chạy tới cổng xanh phía bắc!':'Nhặt túi vàng · Chạm đồng đội để cứu':'Áp sát để bắt cướp · Bảo vệ hai cổng phía bắc')}</div>
- {phase==='end'?(host===me?<button className="primary" onClick={()=>s.code?send('start'):local()}>Chơi lại</button>:<p>Chờ chủ phòng mở trận mới.</p>):<small>WASD / ← ↑ ↓ → di chuyển · Shift tăng tốc{!s.code?' · P/Esc tạm dừng':''}</small>}
+ {phase==='end'?(host===me?<button className="primary" onClick={()=>s.code?send('start'):local()}>Chơi lại</button>:<p>Chờ chủ phòng mở trận mới.</p>):<small className="keys-only">WASD / ← ↑ ↓ → di chuyển · Shift tăng tốc{!s.code?' · P/Esc tạm dừng':''}</small>}
  </div>
  <aside className="chaseSide">
  <div className="chaseTeams">{teams.map((label,i)=><section key={i} style={{borderColor:colors[i]}}><b>{label}</b>
  {s.players.filter(q=>q.team===i).map(q=><div key={q.i}>{q.jail?'🔒 ':''}{q.i+1}. {names[q.i]} {q.i===me?'★':''} · {q.points}đ</div>)}</section>)}</div>
- <button className="mode-switch" onClick={async()=>{if(phase!=='play'||await askUser('Rời trận đấu?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'Đổi chế độ'}</button>
+ <button className="mode-switch" onClick={async()=>{if(phase!=='play'||await askUser('Rời trận đấu?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
  </aside>
  </div>}
- {phase==='lobby'&&<button className="mode-switch" onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'Đổi chế độ'}</button>}
+ {phase==='lobby'&&<button className="mode-switch" onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>}
  </main>
 }

@@ -121,7 +121,7 @@ export default function Setup({ viewMode, setViewMode, slots, setSlots, options,
       )}
       {local && active.some(s => s.isBot) && <Choices title="Độ khó của máy" value={options.botLevel} onChange={set('botLevel')} options={LEVELS} />}
       {mode !== 'resume' && (
-        <details className="ludo-start-block">
+        <details className="ludo-start-block ludo-more">
           <summary>Luật khác</summary>
           <MoreRules options={options} field={(label, key, choices) => (
             <Choice key={key} label={label} value={options[key]} options={choices} onChange={set(key)} />

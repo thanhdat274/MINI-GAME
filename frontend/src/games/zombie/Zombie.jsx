@@ -55,11 +55,11 @@ export default function Zombie({player}){
   audio.current.play(won(game)?'win':'miss')
   set('end')
  }
- async function request(op,weapon=gun){
+ async function request(op,weapon=gun,extra={}){
   if(busy)return
   lock(true);warn('')
   try{
-   const data={code,gun:weapon,...rule}
+   const data={code,gun:weapon,...rule,...extra}
    const r=op==='quick'?await joinAny('zombie',data):await post('zombie/'+op,data)
    if(op==='leave'){menu();return}
    holdSeat('zombie',r.code)
@@ -196,10 +196,9 @@ export default function Zombie({player}){
   {page==='online'&&<FindRoom code={code} type={type} busy={busy} request={request} back={menu}><b>{weapons[gun][0]}</b></FindRoom>}
   {page==='wait'&&<>
    <h2>Phòng chờ</h2>
-   <Invite code={code} path="sinh-ton-zombie"/>
-   {room.users.map((v,i)=><b key={i}><i className="zSuit" style={{background:suits[i]}}/>{i===0?'♛ ':''}{v.name} · {weapons[v.gun][0]}</b>)}
-   {room.rule&&<b>{maps[room.rule.map].name} · {room.rule.endless?'Vô tận':'12 đợt'} · {levels[room.rule.level][0]}</b>}
-   <small>Đứng gần đồng đội bị hạ trong 2 giây để hồi sinh họ.</small>
+   <Invite code={code} path="sinh-ton-zombie" people={room.users.map(v=>({name:v.name,tag:weapons[v.gun][0]}))} me={seat} size={4} busy={busy} change={seat===0?v=>request('configure',undefined,v):undefined}
+    rules={[['Bản đồ',room.rule?.map??0,maps.map((v,i)=>[i,v.name]),'map'],['Độ khó',room.rule?.level??0,levels.map((v,i)=>[i,v[0]]),'level'],['Số đợt',!!room.rule?.endless,[[false,finalWave+' đợt'],[true,'Vô tận']],'endless']]}
+    note="Đứng gần đồng đội bị hạ trong 2 giây để hồi sinh họ."/>
    {seat===0?<button className="primary" disabled={busy||room.users.length<2} onClick={()=>request('start')}>Bắt đầu · {room.users.length}/4</button>:'Đang chờ chủ phòng…'}
    {armory}
    {exit}
@@ -225,7 +224,7 @@ export default function Zombie({player}){
     </div>}
    </div>
    <div className="zProgress"><b>{p.stats[9]?'★ ':''}{weapons[p.gun][0]}</b><progress value={g.xp} max={g.need}/><small>XP {g.xp}/{g.need}</small>{!online&&<button type="button" disabled={(p.dashCd||0)>0} onClick={()=>{if(dash(g,seat))audio.current.play('flip')}}>{(p.dashCd||0)>0?`⚡ ${Math.ceil(p.dashCd)}s`:'⚡ Lướt'}</button>}</div>
-   <small>{online?g.players.map((v,i)=>!v.left&&<span key={i}><i className="zSuit" style={{background:suits[i]}}/>{v.name} ♥{Math.ceil(v.hp)}　</span>):'WASD / mũi tên chạy · Space lướt né · 1–3 chọn kỹ năng · P/Esc dừng · R chơi lại'}</small>
+   <small>{online?g.players.map((v,i)=>!v.left&&<span key={i}><i className="zSuit" style={{background:suits[i]}}/>{v.name} ♥{Math.ceil(v.hp)}　</span>):<span className="keys-only">WASD / mũi tên chạy · Space lướt né · 1–3 chọn kỹ năng · P/Esc dừng · R chơi lại</span>}</small>
   </>}
   {page==='pause'&&<><h2>Tạm dừng</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><button className="mode-switch" onClick={async()=>{if(await askUser('Bỏ ván đang chơi?'))menu()}}>⚙ Đổi chế độ</button></>}
   {page==='end'&&<>

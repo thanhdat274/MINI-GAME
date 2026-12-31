@@ -270,7 +270,7 @@ export default function Room({ sound, skin, quick }) {
       <b>{names[emotePop.seat]}:</b> {emotePop.icon} {EMOTES.find(([ic]) => ic === emotePop.icon)?.[1] || ''}
     </div>}
 
-    {waiting && <Invite code={room.code} path="ban-bi"/>}
+    {waiting && <Invite code={room.code} path="ban-bi" people={room.names} me={me} size={2} rules={[['Số viên', room.settings.count === 13 ? 'Ringer · 13 viên' : room.settings.count + ' viên'], ['Chết vòng', !!room.settings.ringFoul, true], ['Gạch chắn', !!room.settings.obstacles, true]]}/>}
     {offline && <p className="mb-error" role="alert">Mất kết nối tạm thời, đang thử nối lại…</p>}
     {error && <p className="mb-error" role="alert">{error}</p>}
     {news && <p className="mb-news" role="status" aria-live="polite">{news}</p>}

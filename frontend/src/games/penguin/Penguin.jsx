@@ -12,7 +12,7 @@ import StartScreen,{Choices} from '../../StartScreen'
 import {Entering,FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
 import {Bird} from './Cover'
-import {ARENAS,BUMPERS,BUMPER_R,HOLE,start,bot,move,tick,live,simulate,duration,nextRadius} from './rules.mjs'
+import {ARENAS,BUMPER_R,bumpers,full,hole,sizeFor,start,bot,move,tick,live,simulate,duration,nextRadius} from './rules.mjs'
 import './penguin.css'
 
 const soundFiles={flip,match,miss,win}
@@ -26,7 +26,7 @@ function Ice({s,now,a,p,aim,can}){
  const film=useMemo(()=>sliding?simulate(s,true).film:null,[sliding,s.match,s.round,s.code])
  const frame=Math.max(0,Math.floor((now-s.until+duration)*.06))
  const {pieces,radius}=film?.[Math.min(frame,film.length-1)]||s
- const me=pieces[s.me]
+ const me=pieces[s.me],edge=full(s)+36,pit=hole(s)
  function point(e){
   if(!can)return
   const el=e.currentTarget
@@ -36,15 +36,15 @@ function Ice({s,now,a,p,aim,can}){
   const x=pt.x-me.x,y=pt.y-me.y
   aim(deg(x,y),Math.min(100,Math.round(Math.hypot(x,y)/1.35)))
  }
- return <svg className="pengIce" viewBox="-246 -246 492 492" onPointerDown={point} onPointerMove={point} style={{touchAction:can?'none':'auto'}} aria-label="Sân băng">
+ return <svg className="pengIce" viewBox={[-edge,-edge,2*edge,2*edge].join(' ')} onPointerDown={point} onPointerMove={point} style={{touchAction:can?'none':'auto'}} aria-label="Sân băng">
  <defs><radialGradient id="pengSnow"><stop stopColor="#fff"/><stop offset="1" stopColor="#a9ebff"/></radialGradient></defs>
- {Array.from({length:52},(_,i)=><path key={i} transform={'translate('+(i*137%490-245)+' '+(i*59%490-245)+')'} d="M-9 0Q-5 5 0 0Q4 5 9 0" stroke="#7de7ff70" strokeWidth="2" fill="none"/>)}
+ {Array.from({length:52},(_,i)=><path key={i} transform={'translate('+(i*137%490-245)*edge/246+' '+(i*59%490-245)*edge/246+')'} d="M-9 0Q-5 5 0 0Q4 5 9 0" stroke="#7de7ff70" strokeWidth="2" fill="none"/>)}
  <circle r={radius} cy="8" fill="#4cc0ed" stroke="#93eaff" strokeWidth="3"/>
  <circle r={radius} fill="url(#pengSnow)" stroke="white" strokeWidth="4"/>
  {Array.from({length:18},(_,i)=><path key={i} d="M0 0 8 20-1 27 5 42" transform={'rotate('+20*i+') translate(0 '+(-radius)+') scale('+radius/210+')'} fill="none" stroke="#fff9" strokeWidth="3"/>)}
  {s.phase==='aim'&&<circle r={nextRadius(s)} fill="none" stroke="#0e84bc" strokeWidth="2" strokeDasharray="7 6"/>}
- {s.arena==='donut'&&<><circle r={HOLE} fill="#0767a1" stroke="#93eaff" strokeWidth="3"/><circle r={HOLE-8} fill="none" stroke="#7de7ff55" strokeWidth="2" strokeDasharray="5 5"/></>}
- {s.arena==='bumper'&&BUMPERS.map(([bx,by],k)=><g key={k} transform={'translate('+bx+' '+by+')'}><circle r={BUMPER_R} fill="#6be2ff" stroke="#fff" strokeWidth="3"/><circle r={BUMPER_R-6} fill="#ffda50"/></g>)}
+ {s.arena==='donut'&&<><circle r={pit} fill="#0767a1" stroke="#93eaff" strokeWidth="3"/><circle r={pit-8} fill="none" stroke="#7de7ff55" strokeWidth="2" strokeDasharray="5 5"/></>}
+ {s.arena==='bumper'&&bumpers(s).map(([bx,by],k)=><g key={k} transform={'translate('+bx+' '+by+')'}><circle r={BUMPER_R} fill="#6be2ff" stroke="#fff" strokeWidth="3"/><circle r={BUMPER_R-6} fill="#ffda50"/></g>)}
  <path d="M-10 0H10M0-10V10" stroke="#64bfe4" strokeWidth="3"/>
  {pieces.map(b=>{
   const i=b.i,mine=i===s.me
@@ -89,12 +89,12 @@ export default function Penguin(){
   local.current={...g,names:g.pieces.map(b=>b.i?'Máy '+b.i:'Bạn'),me:0,host:0}
   update({...local.current})
  }
- async function send(op){
+ async function send(op,patch={}){
   if(sending.current)return
   const id=++seq.current
   if(op!=='sync'){sending.current=true;wait(true)}
   try{
-   const r=op==='quick'?await joinAny('penguin',{arena}):await post('penguin/'+op,{code,arena,round:s?.round,match:s?.match,a:rad(a),p})
+   const r=op==='quick'?await joinAny('penguin',{arena}):await post('penguin/'+op,{code,arena,round:s?.round,match:s?.match,a:rad(a),p,...patch})
    if(id!==seq.current)return
    if(r.left)return menu()
    if(!s){holdSeat('penguin',r.code);room(r.code)}
@@ -162,13 +162,12 @@ export default function Penguin(){
  const can=phase==='aim'&&!paused&&!s.pieces[me].out&&!s.moves[me]
  return <main className={'pengGame '+(phase!=='lobby'?'pengLive':'')}>
  {error&&<p role="alert">{error}</p>}
- {s.code&&<div className="pengRow"><b>Phòng {s.code}</b><Invite code={s.code} path={path}/></div>}
+ {s.code&&<div className="pengRow"><b>Phòng {s.code}</b>{phase!=='lobby'&&<Invite code={s.code} path={path}/>}</div>}
  {phase==='lobby'?<>
- <h2>Đàn chim · {names.length}/16</h2>
- <p>Sân: {ARENAS.find(v=>v[0]===s.arena)?.[1]}</p>
+ <Invite code={s.code} path={path} people={names.map((name,i)=>({name,tag:'Chim '+(i+1)}))} host={s.host} me={me} size={16} busy={busy} change={s.host===me?v=>send('configure',v):undefined}
+  rules={[['Sân băng',s.arena,ARENAS.map(v=>[v[0],v[1]]),'arena'],['Cỡ sân',({180:'Nhỏ',210:'Vừa',250:'Rộng',290:'Rất rộng'})[sizeFor(Math.max(2,names.length))]+' · tự đổi theo số người']]} note={ARENAS.find(v=>v[0]===s.arena)?.[2]}/>
  {s.host===me?<button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>Chờ chủ phòng bắt đầu…</p>}
- <div className="pengPeople">{names.map((name,i)=><span key={i} style={{borderColor:color(i)}}>{i+1}. {name} {i===me?'(bạn)':''}</span>)}</div>
- <button className="mode-switch" onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'Đổi chế độ'}</button>
+ <button className="mode-switch" onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
  </>:<div className="pengLayout">
  <div className="pengMain">
  <div className="pengRow"><b>Vòng {s.round}</b><b>🐧 {live(s).length}/{names.length}</b><b>{paused?'Tạm dừng':phase==='slide'?'Đang trượt':phase==='end'?'Kết thúc':s.code?Math.max(0,Math.ceil((s.until-now)/1000))+' giây':'Ngắm hướng'}</b>{!s.code&&phase!=='end'&&<button type="button" aria-label="Tạm dừng" onClick={()=>setPaused(v=>!v)}>{paused?'▶':'⏸'}</button>}<SoundButton sound={sound}/></div>
@@ -180,12 +179,12 @@ export default function Penguin(){
  <aside className="pengSide">
  {phase==='end'?<><h2>{s.winner<0?'Hòa nhau!':s.winner===me?'🏆 Bạn chiến thắng!':'🏆 '+names[s.winner]+' thắng!'}</h2>
  {me===s.host?<button className="primary" onClick={()=>s.code?send('start'):solo()}>Chơi lại</button>:<p>Chờ chủ phòng mở ván mới…</p>}</>:<>
- {can?<><p>Kéo từ chim vòng vàng hoặc dùng WASD / mũi tên</p>
+ {can?<><p>Kéo từ chim vòng vàng<span className="keys-only"> hoặc dùng WASD / mũi tên</span></p>
  <label>Hướng {a}°<input aria-label="Hướng" type="range" min="0" max="359" value={a} onChange={e=>angle(+e.target.value)}/></label>
  <label>Lực {p}%<input aria-label="Lực" type="range" min="0" max="100" value={p} onChange={e=>power(+e.target.value)}/></label>
- <button className="primary" disabled={busy} onClick={launch}>Chốt hướng<kbd className="game-kbd">Space</kbd></button></>:<p>{s.pieces[me].out?'Bạn đã rơi xuống biển · Đang xem':phase==='slide'?'💨 Cả đàn cùng lao!':'Đã chốt · '+s.ready+'/'+live(s).length+' sẵn sàng'}</p>}</>}
+ <button className="primary" disabled={busy} onClick={launch}>Chốt hướng<kbd className="game-kbd keys-only">Space</kbd></button></>:<p>{s.pieces[me].out?'Bạn đã rơi xuống biển · Đang xem':phase==='slide'?'💨 Cả đàn cùng lao!':'Đã chốt · '+s.ready+'/'+live(s).length+' sẵn sàng'}</p>}</>}
  <div className="pengPeople">{names.map((name,i)=><span key={i} style={{borderColor:color(i),opacity:s.pieces?.[i].out ? .55 : 1}}>{i+1}. {name} {i===me?'(bạn)':''} {s.pieces?.[i].out?'🌊':''}</span>)}</div>
- <button className="mode-switch" onClick={async()=>{if(phase==='end'||await askUser('Rời trận đấu?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'Đổi chế độ'}</button>
+ <button className="mode-switch" onClick={async()=>{if(phase==='end'||await askUser('Rời trận đấu?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
  </aside>
  </div>}
  </main>

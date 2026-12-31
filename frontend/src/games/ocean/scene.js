@@ -1,4 +1,4 @@
-import {edible,floes,maps,species} from './rules.mjs'
+import {edible,floesOf,maps,species} from './rules.mjs'
 const tau=Math.PI*2
 function ellipse(c,x,y,w,h,color){
  c.beginPath();c.ellipse(x,y,w,h,0,0,tau);c.fillStyle=color;c.fill()
@@ -107,7 +107,7 @@ export function draw(canvas,g,seat,t,stick){
  }
  c.save();c.scale(scale,scale);c.translate(-x,-y)
  c.strokeStyle='#b4ffff55';c.lineWidth=3;c.strokeRect(0,0,g.w,g.h)
- if(g.map===4)for(const [a,b,r] of floes){
+ if(g.map===4)for(const [a,b,r] of floesOf(g)){
   ellipse(c,a,b+6,r+4,r,'#0d335c55')
   c.beginPath()
   for(let i=0;i<9;i++)c.lineTo(a+Math.cos(i*tau/9+a)*r*(i%2?.92:1.06),b+Math.sin(i*tau/9+a)*r*(i%2?.92:1.06))

@@ -8,7 +8,7 @@ import Invite from '../ship/Invite'
 import {askUser} from '../../ask'
 import {read,save} from '../../storage'
 import SoundButton from '../../SoundButton'
-import {modes,colors,start,play,bot,tick,choices,slots,friction,margin} from './rules.mjs'
+import {modes,colors,layersFor,start,play,bot,tick,choices,slots,friction,margin} from './rules.mjs'
 import {mount} from './scene'
 import './timber.css'
 
@@ -102,7 +102,9 @@ export default function Timber({player}){
   select(null)
   if(!g)return
   time(Date.now()+offset.current)
-  if(g.best>best){record(g.best);save(bestKey,g.best)}
+  // Tháp đông người dựng sẵn cao hơn, trừ phần đó ra để kỷ lục không tự tăng.
+  const top=g.best-layersFor(g.scores.length)+15
+  if(top>best){record(top);save(bestKey,top)}
   if(g.phase==='end'||paused)return
   if(!s.code&&g.mode===1&&g.turn===1){
    const t=setTimeout(()=>move(bot(g,level)),1100)
@@ -135,8 +137,9 @@ export default function Timber({player}){
   if(s.code&&me>=0)send('leave')
   else menu()
  }
- if(!g)return <main className="timber"><h2>Phòng {code} · {names.length}/12</h2>
- <Invite code={code} path={path}/><p>{modes[s.mode]} {s.mode===4&&s.seconds+' giây'}</p><p>{names.join(' · ')}</p>{alert}
+ if(!g)return <main className="timber"><h2>Phòng {code}</h2>{alert}
+ <Invite code={code} path={path} people={names} host={host} me={me} size={12} busy={busy} change={host===me?v=>send('configure',v):undefined}
+  rules={[['Thể thức',s.mode,[0,4,5,6].map(i=>[i,modes[i]]),'mode'],s.mode===4&&['Thời gian mỗi lượt',s.seconds,[10,20,30].map(v=>[v,v+' giây']),'seconds'],['Tháp gỗ',layersFor(names.length)+' tầng · theo số người']]}/>
  {host===me?<button className="primary" disabled={busy||names.length<2} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>{me<0?'Khán giả · ':''}Chờ chủ phòng bắt đầu</p>}
  <button onClick={leave}>Rời phòng</button></main>
  const act=g.phase==='play'&&!busy&&!paused&&(s.code?g.turn===me:g.mode!==1||!g.turn)
@@ -175,6 +178,6 @@ export default function Timber({player}){
  </>}
  </>}
  <div className="tbRank">{rank.map(i=><div key={i} className={g.phase==='play'&&i===g.turn?'current':''}><span>{!g.alive.includes(i)?'✕ ':''}{names[i]}{s.code&&me===i?' (bạn)':''}</span><b>{g.scores[i]}</b></div>)}</div>
- <button className="mode-switch" disabled={busy} onClick={leave}>{s.code?'Rời phòng':'Đổi chế độ'}</button>
+ <button className="mode-switch" disabled={busy} onClick={leave}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
  </div></div></main>
 }

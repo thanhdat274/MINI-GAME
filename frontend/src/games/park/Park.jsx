@@ -110,10 +110,10 @@ export default function Park(){
   if(!s||s.me<0)return menu()
   if(!game||game.phase==='end'||await askUser('Rời phòng giữa trận sẽ tính thua. Tiếp tục?'))send('leave')
  }
- const exit=<button className="mode-switch" disabled={busy} onClick={leave}>{s?'Rời phòng':'Lưu và thoát'}</button>
- if(s&&!game)return <main className="parkGame"><h2>Phòng {s.code} · {s.names.length}/4</h2>
- <Invite code={s.code} path={path}/><h3>{modes[s.mode]}</h3><p>{goals[s.mode]}</p>
- <p>{s.names.join(' · ')}</p>{alert}
+ const exit=<button className="mode-switch" disabled={busy} onClick={leave}>{s?'Rời phòng':'⚙ Lưu và thoát'}</button>
+ if(s&&!game)return <main className="parkGame"><h2>Phòng {s.code}</h2>{alert}
+ <Invite code={s.code} path={path} people={s.names} host={s.host} me={s.me} size={4} busy={busy} change={s.me===s.host?v=>send('configure',v):undefined}
+  rules={[['Cách chơi',s.mode,[3,4].map(i=>[i,modes[i]]),'mode']]} note={goals[s.mode]}/>
  {s.me===s.host?<button className="primary" disabled={busy||s.names.length<2} onClick={()=>send('start')}>Mở công viên</button>:<p>Đợi chủ phòng mở công viên</p>}
  {exit}</main>
  const g=game,me=s?.me??0,j=owner(g,Math.max(0,me)),p=g.parks[j],b=p.lots[slot]
@@ -167,7 +167,7 @@ return <main className="parkGame">
  </div>
  {r&&<div className="parkReport"><b>Ngày {ended?g.day:g.day-1} · {r.visitors} lượt khách · Lãi {r.profit} xu</b><br/>Vé +{r.tickets} · Quầy +{r.food} · Chi phí −{r.upkeep}</div>}
  {!ended&&<div className="parkOps">
- <label>Vé <input type="range" min="4" max="20" value={p.price} disabled={locked} onChange={e=>move('price',+e.target.value)}/> {p.price} xu</label>
+ <label><span style={{whiteSpace:'nowrap'}}>Vé</span> <input type="range" min="4" max="20" value={p.price} disabled={locked} onChange={e=>move('price',+e.target.value)}/> {p.price} xu</label>
  <label>Nhân viên <button disabled={locked||p.staff<=1} onClick={()=>move('staff',p.staff-1)}>−</button> {p.staff} <button disabled={locked||p.staff>=10} onClick={()=>move('staff',p.staff+1)}>+</button></label>
  <button disabled={!can(90)||p.promo} onClick={()=>move('promo')}>{p.promo?'Đã quảng cáo':'Quảng cáo · 90'}</button>
  {broken.length>0&&<button disabled={!can(fixAllCost)} onClick={fixAll}>🔧 Bảo trì tất cả ({broken.length}) · {fixAllCost}</button>}

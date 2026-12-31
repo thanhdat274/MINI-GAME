@@ -53,9 +53,9 @@ const shots=process.env.SHOTS
     const link=host.url()
     assert.ok(link.startsWith(url+'?phong='+code+'&id='))
     await Promise.all(pages.slice(1).map(p=>p.goto(link)))
-    await host.getByText('Đang chờ · 3/4').waitFor()
+    await host.getByText('3/4',{exact:true}).waitFor()
     await host.getByText('+ Thêm máy').click()
-    await host.getByText('Đang chờ · 4/4').waitFor()
+    await host.getByText('4/4',{exact:true}).waitFor()
     await shot(host,'sanh')
     await host.getByText('Bắt đầu ván').click()
     await Promise.all(pages.map(p=>p.locator('.tc-map').waitFor()))
@@ -113,7 +113,7 @@ const shots=process.env.SHOTS
   async function offline(width,scheme,count){
     const page=await open(width,width<700?812:850,scheme),name=width+'-'+scheme
     await page.goto(url)
-    await pick(page,'.tc-count .gs-btn',new RegExp('^'+count+' '))
+    await pick(page,'.tc-count:has-text("Số người") .gs-btn',new RegExp('^'+count+' '))
     await shot(page,'batdau-'+name)
     await page.locator('.game-entry .primary').click()
     await page.locator('.tc-map').waitFor()
@@ -145,7 +145,7 @@ const shots=process.env.SHOTS
   async function solid(width,count){
     const page=await open(width,850,width<700?'dark':'light','tilt')
     await page.goto(url)
-    await pick(page,'.tc-count .gs-btn',new RegExp('^'+count+' '))
+    await pick(page,'.tc-count:has-text("Số người") .gs-btn',new RegExp('^'+count+' '))
     await page.locator('.game-entry .primary').click()
     const canvas=page.locator('.tc-canvas canvas')
     await canvas.waitFor()
@@ -193,7 +193,7 @@ const shots=process.env.SHOTS
     const page=await open(768)
     await page.goto(url)
     await page.getByRole('button',{name:'Cùng máy',exact:true}).click()
-    await pick(page,'.tc-count .gs-btn',/^2 /)
+    await pick(page,'.tc-count:has-text("Số người") .gs-btn',/^2 /)
     await page.locator('.game-entry .primary').click()
     await page.getByText('Lượt Người 1').waitFor()
     await page.keyboard.press('Space')

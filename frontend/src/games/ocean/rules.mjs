@@ -7,9 +7,12 @@ export const maps=[
 ]
 // Tảng băng ở Biển băng: [x, y, bán kính], không ai bơi xuyên qua được.
 export const floes=[[215,150,44],[745,150,44],[215,450,44],[745,450,44],[480,120,34],[480,480,34]]
+// Phòng online đông thì biển rộng ra: 2–4 người giữ cỡ gốc, 5–10 rộng gần gấp đôi, 11–20 rộng hơn gấp ba.
+export const spread=n=>n<5?1:n<11?1.4:1.8
+export const floesOf=g=>g.w===W?floes:floes.map(([x,y,r])=>[x*g.w/W,y*g.h/H,r*Math.sqrt(g.w/W)])
 function bump(g,o){
  if(g.map!==4)return
- for(const [x,y,r] of floes){
+ for(const [x,y,r] of floesOf(g)){
   const d=Math.hypot(o.x-x,o.y-y)||.01,min=r+o.r*.8
   if(d>=min)continue
   const a=(o.x-x)/d,b=(o.y-y)/d,v=o.vx*a+o.vy*b
@@ -47,14 +50,14 @@ function npc(g,i){
  return {id:i,wait:0,r,kind:shark?'shark':jelly?'jelly':'fish',x:r+random(g)*(w-r*2),y:r+random(g)*(h-r*2),vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed*.6}
 }
 export function create(map,users,online=false,endless=false){
- const big=map===3?2:1
+ const wide=online?spread(users.length):1,big=(map===3?2:1)*wide
  const g={w:W*big,h:H*big,endless,seed:Math.floor(Math.random()*4294967296),map,online,time:0,end:false,players:[],sea:[]}
  g.players=users.map(({name,skin},i)=>({
   name,skin,x:(online?100+(i%5)*190:480)*big,y:(online?90+Math.floor(i/5)*140:300)*big,...endless&&{max:12},
   dx:0,dy:0,vx:0,vy:0,r:18,food:0,score:0,lives:3,safe:3,skill:0,cool:0
  }))
- g.sea=Array.from({length:big>1?110:online?80:58},(_,i)=>npc(g,i))
- if(!online)Object.assign(g.sea[big>1?12:7],{kind:'fish',x:480*big+70,y:300*big,vx:24,vy:0,r:9})
+ g.sea=Array.from({length:Math.min(150,Math.round((map===3?110:online?80:58)*wide))},(_,i)=>npc(g,i))
+ if(!online)Object.assign(g.sea[map===3?12:7],{kind:'fish',x:480*big+70,y:300*big,vx:24,vy:0,r:9})
  return g
 }
 export function control(g,i,dx,dy,use){

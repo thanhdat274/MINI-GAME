@@ -149,7 +149,7 @@ export default function Mines({player}) {
     <Choices title="Đánh dấu nghi ngờ (?)" value={allowQ} onChange={setAllowQ}
       options={[[false,'Tắt','Chỉ cắm / bỏ cờ'],[true,'Bật','Cờ → ? → trống']]}/>
     <p className="entry-note">🏆 {level.name==='Tùy chỉnh'?'Bàn tùy chỉnh không lưu kỷ lục':best===null?'Chưa có kỷ lục ở mức này':'Kỷ lục mức này: '+best+' giây'}</p>
-    <p className="entry-note"><a href="/thu-thach/mines">📅 Bàn chung hôm nay, mỗi người một lượt</a></p>
+    <p className="entry-note entry-link"><a href="/thu-thach/mines">📅 Bàn chung hôm nay, mỗi người một lượt</a></p>
   </StartScreen>
   return <main className={'xpMine cols'+level.cols+(level.cols<=level.rows*1.5?' xpSide':'')} style={{'--cols':level.cols,'--rows':level.rows}}>
     <div className="xpTitle"><Icon/>Dò mìn<a href="/" aria-label="Đóng">×</a></div>

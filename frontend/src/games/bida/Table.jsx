@@ -478,7 +478,7 @@ export default function Table({
             className="bida-power-fill"
             style={{ width: `${pct}%` }}
           />
-          <span className="bida-power-label">Lực {pct}% · Phím ←/→ ngắm, giữ Space đánh</span>
+          <span className="bida-power-label">Lực {pct}%<span className="keys-only"> · Phím ←/→ ngắm, giữ Space đánh</span></span>
         </div>
 
         <div className="bida-subcontrols">

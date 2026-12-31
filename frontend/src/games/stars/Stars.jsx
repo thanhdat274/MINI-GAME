@@ -198,7 +198,7 @@ export default function Stars({player}){
       <div className="star-actions">{directions.map((d,i)=><button key={d} disabled={locked || !previews[i]} title={!strict && previews[i]?.gain ? 'Gộp được '+previews[i].gain+' điểm' : undefined}
         aria-label={['Trái','Lên','Xuống','Phải'][i]} onClick={()=>move(d)}>{'←↑↓→'[i]}{!strict && previews[i]?.gain>0 && <sup className="merge-gain">+{previews[i].gain}</sup>}</button>)}</div>
       <BotSay companion mood={won ? 'win' : over ? 'lose' : moves === 0 ? 'start' : Math.max(...cells) >= 128 ? 'good' : 'play'} beat={Math.floor(moves / 12)}/>
-      <small>Vuốt, kéo chuột hoặc ←↑↓→/WASD · Z hoàn tác · Space/E sao · R ván mới</small>
+      <small>Vuốt để dồn số<span className="keys-only"> · Kéo chuột hoặc ←↑↓→/WASD · Z hoàn tác · Space/E sao · R ván mới</span></small>
     </div>
   </main>
 }

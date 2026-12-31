@@ -312,13 +312,12 @@ export default function Moto({ player }) {
     options={ONLINE.map(id => [id, `${MODES[id].icon} ${MODES[id].room || MODES[id].name}`, MODES[id].note])} columns={3}/>
   if (s?.phase === 'lobby') return <main className="moto">{bar}
     {error && <p role="alert">{error}</p>}
-    <Invite code={s.code} path={path}/>
-    <h2>Tay đua · {s.names.length}/12</h2>
-    <ul className="moto-people">{s.names.map((n, i) => <li key={i}><i style={{ background: BIKES[s.bikes[i]].color }}/>{i === s.me ? n + ' (bạn)' : n}{i === s.host && ' 👑'}</li>)}</ul>
+    <Invite code={s.code} path={path} people={s.names.map((name, i) => ({ name, tag: BIKES[s.bikes[i]].name }))} host={s.host} me={s.me} size={12} busy={busy}
+      change={s.me === s.host ? v => { set({ ...s, ...v }); send('setup', { mode: v.room }) } : undefined}
+      rules={[['Chế độ', s.room, ONLINE.map(id => [id, `${MODES[id].icon} ${MODES[id].room || MODES[id].name}`]), 'room']]} note={MODES[s.room].note + '.'}/>
     <Choices title="Xe của bạn" value={garage.bike} onChange={i => { change(takeBike(own.current, i)); send('setup', { bike: i }) }} options={garage.own.map(i => [i, BIKES[i].name, BIKES[i].note])}/>
-    {s.me === s.host ? <>{pickMode}
-      <button className="primary" disabled={busy || s.names.length < 2} onClick={() => { sound.prepare(); send('start', { mode: s.room }) }}>{s.names.length < 2 ? 'Đợi thêm người…' : 'Xuất phát'}</button></>
-      : <p>{MODES[s.room].icon} {MODES[s.room].room || MODES[s.room].name}. Đợi chủ phòng xuất phát…</p>}
+    {s.me === s.host ? <button className="primary" disabled={busy || s.names.length < 2} onClick={() => { sound.prepare(); send('start', { mode: s.room }) }}>{s.names.length < 2 ? 'Đợi thêm người…' : 'Xuất phát'}</button>
+      : <p>Đợi chủ phòng xuất phát…</p>}
   </main>
 
   const done = s?.phase === 'end' ? { ...s, happy: s.winner === (s.mode === 'team' ? teamOf(s.me) : s.me) } : end
@@ -327,7 +326,7 @@ export default function Moto({ player }) {
   return <main className="moto">{bar}
     {error && <p role="alert">{error}</p>}
     <Track key={playing} live={live} clock={clock} sound={sound} over={!!done} paused={paused} onPause={togglePause} onRestart={() => solo(stage, live.current?.match.mode || mode)} onDone={run => { if (!run.online) soloDone(run) }}/>
-    {!done && <small className="moto-hint">W/↑ Ga · S/↓ Phanh · A/D hoặc ←/→ Nghiêng · Space Nitro{!s ? ' · P/Esc tạm dừng · R chơi lại' : ''}</small>}
+    {!done && <small className="moto-hint keys-only">W/↑ Ga · S/↓ Phanh · A/D hoặc ←/→ Nghiêng · Space Nitro{!s ? ' · P/Esc tạm dừng · R chơi lại' : ''}</small>}
     {done && <section className="moto-end" ref={el => el?.scrollIntoView({ block: 'nearest' })}>
       <h2>{headline}</h2>
       {done.mode === 'adventure' && <p className="moto-stars" aria-label={done.stars + ' sao'}>{'★'.repeat(done.stars)}{'☆'.repeat(3 - done.stars)}</p>}

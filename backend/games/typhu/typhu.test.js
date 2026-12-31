@@ -22,6 +22,22 @@ function table(){
   const ranks=()=>Object.fromEntries(db.prepare('SELECT player,rp FROM game_ranks ORDER BY rowid').all().map(r=>[r.player.at(-1),r.rp]))
   return {db,ranks,call,change,scores,advance:ms=>now+=ms}
 }
+test('Chủ phòng đổi luật ở phòng chờ, bàn cờ theo số người hoặc cỡ đã chọn',()=>{
+  const {call}=table()
+  call(0,'create',{capacity:4})
+  call(1,'join');call(2,'join')
+  assert.equal(call(1,'config',{limit:16}).status,409)
+  let r=call(0,'config',{limit:16,board:60,cash:1500,turn:45,bidding:0,trade:false,capacity:2})
+  assert.deepEqual([r.limit,r.board,r.cash,r.turn,r.auction,r.trade,r.capacity],[16,60,1500,45,false,false,4])
+  r=call(0,'config',{board:41,cash:9,turn:'x',capacity:6})
+  assert.deepEqual([r.board,r.cash,r.turn,r.capacity],[60,1500,45,6])
+  r=call(0,'start',{version:r.version})
+  assert.equal(r.game.boardSize,60)
+  assert.ok(r.game.players.every(p=>p.cash===1500))
+  assert.equal(r.game.noAuction,true)
+  assert.equal(call(0,'config',{limit:0}).status,409)
+  assert.equal(call(0,'trade',{op:'offer',to:1,give:[],take:[],cash:10}).status,409)
+})
 test('Phòng 10 người, quyền chủ phòng, quay lại, hết giờ và rời bàn',()=>{
   const {call,advance}=table()
   call(0,'create',{capacity:10})
@@ -385,4 +401,15 @@ test('Nâng nhà khi về đất mình trong phòng online: có giờ chờ, h�
   advance(61000)
   const v=call(1).game
   assert.deepEqual([v.land[3].level,v.players[0].cash,v.turn],[0,cash,1])
+})
+
+test('Phòng chọn bản đồ và luật mua lại đất, giá trị lạ bị bỏ qua, vào ván giữ nguyên',()=>{
+  const {call,change}=table()
+  call(0,'create',{capacity:4});call(1,'join')
+  let r=call(0,'config',{theme:'mientay',takeover:true})
+  assert.deepEqual([r.theme,r.takeover],['mientay',true])
+  r=call(0,'config',{theme:'sao-hoa'})
+  assert.equal(r.theme,'mientay')
+  assert.equal(call(0,'start',{version:r.version}).status,200)
+  change(g=>assert.deepEqual([g.theme,g.takeover],['mientay',true]))
 })

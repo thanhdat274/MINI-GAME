@@ -1,6 +1,6 @@
 const {randomInt}=require('node:crypto')
 const {start,advance,act,score}=require('../../../frontend/src/games/park/rules.mjs')
-const {keep,attend,away,regroup,ending,settle}=require('../../site/rooms')
+const {keep,attend,away,regroup,ending,settle,configure}=require('../../site/rooms')
 module.exports=(db,clock=Date.now)=>{
  const record=ending(db)
  const close=(r,code,now)=>{
@@ -63,6 +63,8 @@ module.exports=(db,clock=Date.now)=>{
      if(i===(r.host??0))r.host=r.ids.findIndex(x=>!away(r,x,now))
     }
     dirty=true
+   }else if(op==='configure'&&!g&&i===(r.host??0)){
+    dirty=configure(r,d,{mode:[3,4]})||dirty
    }else if(op==='start'&&i===(r.host??0)&&(!g||ended)&&r.ids.length>=2){
     if(ended)regroup(r,now)
     if(r.ids.length>=2)r.game=start(r.ids.length,r.mode,now,(r.match||0)+1)

@@ -46,6 +46,10 @@ export function startRoom(payload) {
   return post('start', payload)
 }
 
+export function switchTeam(payload) {
+  return post('team', payload)
+}
+
 export function respawnInRoom(payload) {
   return post('respawn', payload)
 }

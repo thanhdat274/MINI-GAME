@@ -1,15 +1,21 @@
-import { mapFor, sizeFor, salaryFor, startCashFor, cards } from './map.mjs'
-export { mapFor, sizeFor, salaryFor, startCashFor }
+import { mapFor, sizeFor, salaryFor, startCashFor, cards, cardText, themes, themeOf } from './map.mjs'
+export { boardSizes, startCashes } from './map.mjs'
+export { themes, themeOf, mapFor, sizeFor, salaryFor, startCashFor }
 
 export const BAIL = 50, RAISE = 10
 // sealed: đấu giá kín. speed: thêm xúc xắc tốc độ, chỉ dùng cho bàn từ 60 ô.
-export function create(n,limit=0,{sealed,speed,strict}={}) {
-  const cash = startCashFor(sizeFor(n))
-  return { boardSize:sizeFor(n), players:Array.from({length:n},()=>({pos:0,cash,jail:0,free:0})), turn:0, limit, phase:'roll',
+// board: cỡ bàn chủ phòng chọn, 0 là tự theo số người. cash: vốn đầu, 0 là tự theo cỡ bàn.
+// auction, trade: false là tắt đấu giá, tắt giao dịch.
+// theme: bản đồ, bỏ trống là Dọc miền Việt. takeover: được mua lại đất của đối thủ, không dùng với luật cổ điển.
+export function create(n,limit=0,{sealed,speed,strict,board,cash:fund,auction,trade,theme,takeover}={}) {
+  const size = board || sizeFor(n), cash = fund || startCashFor(size)
+  return { boardSize:size, players:Array.from({length:n},()=>({pos:0,cash,jail:0,free:0})), turn:0, limit, phase:'roll',
     // stage đổi mỗi khi ván sang bước mới, để bỏ qua cú bấm muộn hoặc bấm đúp.
     stage:0, land:{}, dice:[], rolls:0, doubles:0, log:[], decks:{},
     // strict: luật cổ điển, đủ nhóm màu mới được xây, tiền thuê không tăng theo vòng, chỉ thế chấp chứ không bán đứt.
-    ...(strict && {strict:true}), ...(sealed && {sealed:true}), ...(speed && sizeFor(n)>=60 && {speed:true}) }
+    ...(strict && {strict:true}), ...(sealed && {sealed:true}), ...(speed && n>=7 && size>=60 && {speed:true}),
+    ...(auction===false && {noAuction:true}), ...(trade===false && {noTrade:true}),
+    ...(theme!=='viet' && Object.hasOwn(themes,theme) && {theme}), ...(takeover && !strict && {takeover:true}) }
 }
 export const current = g => g.turn%g.players.length
 export const alive = g => g.players.flatMap((p,i)=>p.out?[]:[i])
@@ -134,6 +140,13 @@ export function canVisit(g,map,id=current(g)) {
   const p = g.players[id], l = g.land[p.pos], t = map[p.pos]
   return !g.strict && !!t.house && l?.id===id && !l.loan && l.level<5 && p.cash>=t.house && stock(g,map)[l.level===4?'hotels':'houses']>0
 }
+// Mua lại đất: vừa trả đủ tiền thuê thì được trả chủ đất gấp đôi giá đất và nhà để lấy lô đó.
+// Khách sạn, ga, tiện ích và đất đang thế chấp thì không mua lại được.
+export const takeCost = (t,l) => 2*(t.price+l.level*t.house)
+export function canTake(g,map,id=current(g)) {
+  const p = g.players[id], l = g.land[p.pos], t = map[p.pos]
+  return !!g.takeover && !!t.house && !!l && l.id!==id && !l.loan && l.level<5 && p.cash>=takeCost(t,l)
+}
 // Chủ đất quản lý tài sản được cả khi chưa đến lượt, trừ lúc đấu giá.
 export function options(g,map,i,id=current(g)) {
   const l = g.land[i], p = g.players[id], t = map[i]
@@ -184,6 +197,7 @@ function arrive(g,map) {
   if (p.cash<0) return go(g,'debt')
   if (map[p.pos].price && !g.land[p.pos]) return go(g,'deal')
   if (canVisit(g,map)) return go(g,'visit')
+  if (canTake(g,map)) return go(g,'seize')
   advance(g)
 }
 // Gọi sau mọi thay đổi tiền mặt. Trả đủ nợ thì ván đi tiếp.
@@ -241,13 +255,13 @@ export function drop(g,id) {
   if (id===current(g)) delete g.pendingMove
   // Chủ nợ rời bàn trước khi được trả: khoản còn lại thuộc về ngân hàng.
   if (g.owe?.to===id) delete g.owe
-  note(g,heir!==null ? 'Phá sản, tài sản về chủ nợ' : bust ? 'Phá sản, đất đem đấu giá' : 'Rời cuộc chơi, đất về ngân hàng',id)
+  note(g,heir!==null ? 'Phá sản, tài sản về chủ nợ' : bust && !g.noAuction ? 'Phá sản, đất đem đấu giá' : 'Rời cuộc chơi, đất về ngân hàng',id)
   if (alive(g).length<2) { delete g.sale; delete g.queue; return go(g,'end') }
   if (g.phase==='auction') {
     if (g.sale.by===id) Object.assign(g.sale,{price:0,by:null,out:[]})
     if (g.sale.bids) g.sale.bids = g.sale.bids.filter(a=>a[0]!==id)
     closeSale(g,map)
-  } else if (bust) { g.queue = lots; nextSale(g,map) }
+  } else if (bust && !g.noAuction) { g.queue = lots; nextSale(g,map) }
   else if (id===current(g)) advance(g)
 }
 
@@ -328,7 +342,7 @@ function land(g,map,rand,prefix='',factor=1) {
     note(g,prefix+t.name)
     return arrive(g,map)
   }
-  const [text,kind,value] = draw(g,t.type,rand)
+  const [words,kind,value] = draw(g,t.type,rand), text = cardText(words,g)
   const showCard = extra => {
     const full = text+(extra ? ' '+extra : '')
     g.card = {id,type:t.type,text:full,roll:g.rolls}
@@ -531,12 +545,23 @@ export function play(g,id,action,value,rand=Math.random) {
       g.land[p.pos] = {id,level:0}
       note(g,'Mua '+t.name+' −'+t.price)
       advance(g)
-    } else if (action==='pass') openSale(g,map,p.pos)
+    } else if (action==='pass') g.noAuction ? advance(g) : openSale(g,map,p.pos)
     else return false
     return true
   }
   if (g.phase==='visit') {
     if (action!=='pass') return false
+    advance(g)
+    return true
+  }
+  if (g.phase==='seize') {
+    if (action==='take' && canTake(g,map)) {
+      const l = g.land[p.pos], sum = takeCost(map[p.pos],l), owner = l.id
+      p.cash -= sum
+      g.players[owner].cash += sum
+      l.id = id
+      note(g,'Mua lại '+map[p.pos].name+' −'+sum+', trả',id,owner)
+    } else if (action!=='pass') return false
     advance(g)
     return true
   }

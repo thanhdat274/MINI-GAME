@@ -165,7 +165,7 @@ export default function Room({player, exit, sound, block, renju}) {
   </button>
   return <>
     <aside>
-      {waiting ? <Invite code={room.code} path="co-caro"/> : <div className="room-id">Mã phòng <strong>{room.code}</strong></div>}
+      {waiting ? <Invite code={room.code} path="co-caro" people={names.filter(Boolean)} me={0} size={2} rules={[['Luật thắng', game.renju ? 'Renju' : game.block ? 'Chặn hai đầu' : '5 quân liền'], ['Lượt đầu', 'Đổi sau mỗi ván']]}/> : <div className="room-id">Mã phòng <strong>{room.code}</strong></div>}
       <Players game={game} names={[names[0],names[1] || 'Chờ đối thủ']} mark={mark}/>
       <p className="turn" role="status">{message}</p>
       {game.block && <p>Luật chặn hai đầu: đúng 5 quân mà bị chặn cả hai đầu thì chưa thắng.</p>}

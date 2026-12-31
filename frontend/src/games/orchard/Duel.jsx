@@ -111,8 +111,8 @@ export default function Duel({invited,box,sound,back}){
   {page==='find'?<FindRoom code={code} type={type} busy={busy} request={request} back={()=>back()}>
    <small>120 giây, hai người cùng thứ tự quả. Tràn hộp trước là thua, hết giờ so điểm.</small>
   </FindRoom>:<>
-   <h2>Phòng chờ · {boxes[room.box][0]}</h2><p>Trận bắt đầu ngay khi đối thủ vào.</p>
-   <Invite code={code} path="tha-trai-cay"/>
+   <h2>Phòng chờ</h2><p>Trận bắt đầu ngay khi đối thủ vào.</p>
+   <Invite code={code} path="tha-trai-cay" people={room.names} me={seat} size={2} rules={[['Hộp',boxes[room.box][0]],['Thời gian','120 giây'],['Tràn hộp','Thua ngay']]}/>
    {leave}
   </>}
   {status}

@@ -41,7 +41,7 @@ export function mount(canvas,ref){
  for(const group of geometry.groups.slice(0,2)){
   for(let i=group.start;i<group.start+group.count;i++)uv.setX(i,.5+(uv.getX(i)-.5)/3)
  }
- const blocks=Array.from({length:45},(_,id)=>{
+ const blocks=Array.from({length:63},(_,id)=>{
   const m=new T.Mesh(geometry,new T.MeshStandardMaterial({map:grain(id)}))
   m.userData.id=id;scene.add(m);return m
  })

@@ -33,6 +33,7 @@ main.tc{display:block;width:min(96%,1180px);max-width:none;margin:12px auto 90px
 .tc header .mode-switch{margin:0}
 .tc-card{max-width:480px;margin:12px auto;border:2px solid var(--border);background:var(--surface);border-radius:20px;padding:16px;box-shadow:0 4px var(--shadow)}
 .tc-card input{width:60%;min-width:0;padding:10px;border:2px solid var(--border);border-radius:12px;font:inherit;background:var(--surface);color:var(--ink)}
+.tc .tc-lobby{max-width:760px}
 .tc .ship-invite{margin-top:16px;display:grid;grid-template-columns:35% 1fr;gap:10px;align-items:center}
 .tc .ship-invite svg{width:100%;border-radius:12px}
 .tc .ship-invite strong{display:block;font-size:26px;letter-spacing:3px;user-select:all}
@@ -116,6 +117,9 @@ main.tc{display:block;width:min(96%,1180px);max-width:none;margin:12px auto 90px
 .tc-cell.busy:not(.corner) .tc-icon{display:none}
 .zoom .tc-cell.corner.busy .tc-icon{display:none}
 .tc-hub{position:relative;overflow:hidden;min-width:0;min-height:0;grid-area:2/2/-2/-2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4cqw;padding:2cqw;border-radius:10px;background:radial-gradient(ellipse at top,#31557d,#172746);color:#fff;font-size:clamp(12px,2.6cqw,17px)}
+.t-mientay .tc-hub{background:radial-gradient(ellipse at top,#2c7186,#143c4c)}
+.t-taynguyen .tc-hub{background:radial-gradient(ellipse at top,#6b4a5e,#2c2438)}
+.t-thegioi .tc-hub{background:radial-gradient(ellipse at top,#4a4a93,#1c1f4d)}
 .tc-hub small{letter-spacing:.18em;font-weight:700;color:#c3d8fa}
 .tc-hub p{margin:0;max-width:90%;color:#fff}
 .tc-hub span,.tc-hub b{color:inherit}

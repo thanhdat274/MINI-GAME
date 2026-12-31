@@ -46,7 +46,7 @@ async function run(){
  await click(a,'Online');await go(a);await click(a,'Tạo phòng')
  await a.locator('.miniRace h2').filter({hasText:'Phòng chờ'}).waitFor()
  await b.goto(a.url());await b.locator('.miniRace h2').filter({hasText:'Phòng chờ'}).waitFor()
- await click(b,'Nắng hạ');await a.locator('.miniRace').getByText(/· Nắng hạ/).nth(1).waitFor()
+ await click(b,'Nắng hạ');await a.locator('.room-seats li:not(.room-free)').nth(1).getByText(/Nắng hạ/).waitFor()
  await b.goto(url);await b.locator('.miniRace h2').filter({hasText:'Phòng chờ'}).waitFor()
  await click(a,'Xuất phát')
  await field(a).waitFor();await field(b).waitFor()

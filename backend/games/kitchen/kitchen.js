@@ -1,6 +1,6 @@
 const {randomInt,randomUUID}=require('node:crypto')
 const who=require('../../core/who')
-const {keep,ending}=require('../../site/rooms')
+const {keep,ending,configure}=require('../../site/rooms')
 const {shops,shifts,create,advance,act}=require('../../../frontend/src/games/kitchen/rules.mjs')
 module.exports=db=>{
  const record=ending(db)
@@ -25,7 +25,7 @@ module.exports=db=>{
    do{code=String(randomInt(100000,1000000))}while(!insert.run(code,JSON.stringify(r),now).changes)
    return reply(r,0)
   }
-  if(!['join','sync','start','leave','act','again'].includes(op))return fail('Lệnh không hợp lệ.')
+  if(!['join','sync','start','configure','leave','act','again'].includes(op))return fail('Lệnh không hợp lệ.')
   for(let tries=0;tries<8;tries++){
    const row=get.get(code)
    if(!row||row.touched<cutoff)return fail('Phòng đã hết hạn hoặc không tồn tại.',404)
@@ -43,6 +43,9 @@ module.exports=db=>{
      if(remove.run(code,row.rev).changes)return send({left:true})
      continue
     }
+   }else if(op==='configure'){
+    if(i!==0||r.game)return fail('Chỉ chủ phòng đổi được trước khi bắt đầu.',403)
+    configure(r,d,{shop:shops.map((_,j)=>j),shift:shifts.map((_,j)=>j)})
    }else if(op==='start'){
     if(i!==0||r.game||r.ids.length<2)return fail('Chủ phòng cần ít nhất 2 người để mở cửa.')
     r.game=create(r.shop,r.levels,r.names,r.shift);r.at=now

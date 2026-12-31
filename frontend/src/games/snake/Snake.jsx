@@ -23,6 +23,7 @@ import {
   startRoom,
   respawnInRoom,
   leaveRoom,
+  switchTeam,
   finishMatch,
   fetchRanking,
 } from './api'
@@ -33,7 +34,7 @@ const RULES = [
   { id: 'endless', icon: '♾️', name: 'Vô tận', desc: 'Ăn mồi, săn rắn và phá kỷ lục' },
   { id: 'royale', icon: '🔥', name: 'Sinh tồn', desc: 'Vòng bo thu hẹp, sống sót cuối cùng' },
   { id: 'timed', icon: '⏱️', name: 'Đua 3 phút', desc: 'Ghi điểm cao nhất trong 180 giây' },
-  { id: 'team', icon: '🤝', name: 'Đấu đội', desc: 'Xanh gặp Đỏ, cộng điểm cả đội trong 3 phút', solo: true },
+  { id: 'team', icon: '🤝', name: 'Đấu đội', desc: 'Xanh gặp Đỏ, cộng điểm cả đội trong 3 phút' },
   { id: 'crown', icon: '👑', name: 'Giữ vương miện', desc: `Giữ đủ ${CROWN_GOAL} giây để thắng`, solo: true },
 ]
 
@@ -156,7 +157,9 @@ function normalizeSnapshot(snap) {
         reason: k.reason,
       }))
     : undefined
-  return { ...snap, status, food, killFeed }
+  // Máy chủ gửi mili giây, bộ máy trò chơi và đồng hồ dùng giây.
+  const timeLeft = typeof snap.timeLeft === 'number' ? snap.timeLeft / 1000 : snap.timeLeft
+  return { ...snap, status, food, killFeed, timeLeft }
 }
 
 /** Interactive animated mini-preview of the selected snake skin */
@@ -1051,6 +1054,20 @@ export default function Snake({ player }) {
     }
   }
 
+  async function handleSwitchTeam() {
+    if (!roomInfo || busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const room = await switchTeam({ code: roomInfo.code, seat: roomInfo.seat })
+      setRoomInfo((prev) => (prev ? { ...prev, room } : prev))
+    } catch (err) {
+      setError(err.message || 'Không đổi được đội.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   // Đang chơi dở thì hỏi trước khi bỏ ván.
   async function handleChangeMode() {
     if (!matchResult && !await askUser(sessionRef.current?.online ? 'Rời phòng và chọn lại chế độ?' : 'Bỏ ván đang chơi để chọn lại chế độ?')) return
@@ -1305,6 +1322,7 @@ export default function Snake({ player }) {
                   <span style={{ color: TEAMS.blue.color }}>Xanh {Math.round(hud.teams.blue)}</span>
                   <span>⏱️ {formatTime(hud.timeLeft)}</span>
                   <span style={{ color: TEAMS.red.color }}>Đỏ {Math.round(hud.teams.red)}</span>
+                  {sess?.online && <span>· Phòng {sess.code}</span>}
                 </div>
               )}
               {hud.crown && (
@@ -1315,7 +1333,7 @@ export default function Snake({ player }) {
                 </div>
               )}
               {hud.respawnIn > 0 && !matchResult && (
-                <div className="snake-glass snake-mode-banner" role="status">Hồi sinh sau {hud.respawnIn}…</div>
+                <div className="snake-glass snake-mode-banner snake-respawn" role="status">Hồi sinh sau {hud.respawnIn}…</div>
               )}
               {sess?.mode === 'royale' && (
                 <div className="snake-glass snake-mode-banner">
@@ -1576,6 +1594,26 @@ export default function Snake({ player }) {
     const isHost = room.hostSeat === roomInfo.seat
     const inviteLink = `${window.location.origin}/ran-san-moi?phong=${roomInfo.code}`
     const ruleLabel = RULES.find((r) => r.id === room.mode)?.name || 'Vô tận'
+    const teamed = room.mode === 'team'
+    const myTeam = players.find((p) => p.seat === roomInfo.seat)?.team
+    const chip = (p) => {
+      const s = getSkin(p.skin)
+      const isMe = p.seat === roomInfo.seat
+      return (
+        <div key={p.seat} className={`snake-player-chip ${isMe ? 'is-me' : ''}`}>
+          <span
+            className="snake-skin-swatch"
+            style={{ background: `linear-gradient(135deg, ${s.headColor}, ${s.accentColor})` }}
+          />
+          <div style={{ minWidth: 0 }}>
+            <div className="p-name">
+              {p.isHost ? '👑 ' : ''}{p.name}{isMe ? ' (Bạn)' : ''}
+            </div>
+            <div className="p-badge">{s.name}</div>
+          </div>
+        </div>
+      )
+    }
 
     return (
       <main className="snake-page">
@@ -1618,6 +1656,7 @@ export default function Snake({ player }) {
               <span className="snake-meta-chip">{room.public ? '🌐 Công khai' : '🔒 Riêng tư'}</span>
               <span className="snake-meta-chip">{room.bots ? '🤖 Có rắn máy' : '👤 Chỉ người chơi'}</span>
               <span className="snake-meta-chip">👥 {players.length}/8 người</span>
+              <span className="snake-meta-chip">🗺️ Sân {({ 1200: 'nhỏ', 1450: 'vừa', 1650: 'rộng' })[room.arenaRadius] || 'rất rộng'} · theo số rắn</span>
             </div>
 
             {error && <p className="snake-error" role="alert">{error}</p>}
@@ -1625,8 +1664,8 @@ export default function Snake({ player }) {
             {isOut(room, roomInfo.seat) ? (
               <p>Trận Sinh tồn vẫn đang diễn ra, còn {players.filter((p) => p.alive).length} rắn. Xong trận là có thể chơi ván mới.</p>
             ) : isHost ? (
-              <button className="snake-cta" disabled={busy} onClick={handleHostStart}>
-                {busy ? 'Đang khởi động…' : '▶ Bắt đầu trận'}
+              <button className="snake-cta" disabled={busy || (teamed && players.length < 2)} onClick={handleHostStart}>
+                {busy ? 'Đang khởi động…' : teamed && players.length < 2 ? 'Cần ít nhất 2 người' : '▶ Bắt đầu trận'}
               </button>
             ) : (
               <p>Đang chờ chủ phòng nhấn <b>Bắt đầu trận</b>…</p>
@@ -1635,26 +1674,27 @@ export default function Snake({ player }) {
 
           <section className="snake-card">
             <h2>👥 Người chơi trong phòng ({players.length}/8)</h2>
-            <div className="snake-player-list">
-              {players.map((p) => {
-                const s = getSkin(p.skin)
-                const isMe = p.seat === roomInfo.seat
-                return (
-                  <div key={p.seat} className={`snake-player-chip ${isMe ? 'is-me' : ''}`}>
-                    <span
-                      className="snake-skin-swatch"
-                      style={{ background: `linear-gradient(135deg, ${s.headColor}, ${s.accentColor})` }}
-                    />
-                    <div style={{ minWidth: 0 }}>
-                      <div className="p-name">
-                        {p.isHost ? '👑 ' : ''}{p.name}{isMe ? ' (Bạn)' : ''}
+            {teamed ? (
+              <>
+                <div className="snake-teams">
+                  {Object.entries(TEAMS).map(([id, t]) => {
+                    const list = players.filter((p) => p.team === id)
+                    return (
+                      <div key={id} className="snake-team" style={{ borderColor: t.color }}>
+                        <b>{t.name} · {list.length}/4</b>
+                        {list.length ? list.map(chip) : <span>Chưa có ai</span>}
                       </div>
-                      <div className="p-badge">{s.name}</div>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
+                    )
+                  })}
+                </div>
+                <button
+                  disabled={busy || room.status === 'playing' || players.filter((p) => p.team !== myTeam).length >= 4}
+                  onClick={handleSwitchTeam}
+                >
+                  ⇄ Sang {TEAMS[myTeam === 'blue' ? 'red' : 'blue'].name}
+                </button>
+              </>
+            ) : <div className="snake-player-list">{players.map(chip)}</div>}
             <p>Gửi link mời hoặc đọc mã 6 số để bạn bè vào cùng đấu trường!</p>
           </section>
         </div>

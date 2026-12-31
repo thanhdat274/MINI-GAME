@@ -112,7 +112,7 @@ export function createSnakeEngine(initialOptions = {}) {
 
   function normalizeOptions(o) {
     return {
-      mode: Object.hasOwn(MODES, o.mode) && !(o.online && RESPAWN_MODES.includes(o.mode)) ? o.mode : 'endless',
+      mode: Object.hasOwn(MODES, o.mode) && !(o.online && o.mode === 'crown') ? o.mode : 'endless',
       arenaRadius: typeof o.arenaRadius === 'number' && o.arenaRadius > 200 ? o.arenaRadius : ARENA_RADIUS,
       botCount: typeof o.botCount === 'number' ? Math.max(0, Math.floor(o.botCount)) : 12,
       difficulty: o.difficulty === 'easy' || o.difficulty === 'hard' ? o.difficulty : 'medium',
@@ -233,6 +233,7 @@ export function createSnakeEngine(initialOptions = {}) {
     y,
     angle,
     length = INITIAL_LENGTH,
+    team = null,
   }) {
     const pt = typeof x === 'number' && typeof y === 'number' ? { x, y } : findSafeSpawnPoint()
     const heading = typeof angle === 'number' ? angle : rng() * Math.PI * 2
@@ -264,7 +265,8 @@ export function createSnakeEngine(initialOptions = {}) {
       length,
       score: Math.round((length - INITIAL_LENGTH) * 10),
       kills: 0,
-      team: opts.mode === 'team' ? (isPlayer ? 'blue' : nextTeam()) : null,
+      // Phòng online: đội do máy chủ xếp, rắn máy là rắn hoang không thuộc đội nào.
+      team: opts.mode === 'team' && !opts.online ? (isPlayer ? 'blue' : nextTeam()) : team,
       crownTime: 0,
       killStreak: 0,
       killStreakTimer: 0,
@@ -1070,6 +1072,7 @@ export function createSnakeEngine(initialOptions = {}) {
       name: opts.playerName,
       skin: opts.playerSkin,
       isPlayer: true,
+      team: existing?.team,
     })
     if (existing) {
       // Đua online: hồi sinh giữ nửa điểm, giống cách máy chủ tính. Để 0 thì lần gửi sau sẽ xóa mất điểm.
@@ -1298,11 +1301,21 @@ export function createSnakeEngine(initialOptions = {}) {
     applyRemoteSnapshot(snapshot, localIdOrSeat = state.playerId) {
       if (!snapshot || typeof snapshot !== 'object') return
 
+      if (snapshot.arenaRadius > 200) state.arenaRadius = opts.arenaRadius = snapshot.arenaRadius
       if (typeof snapshot.zoneRadius === 'number') {
         state.zoneRadius = snapshot.zoneRadius
       }
       if (typeof snapshot.timeLeft === 'number' || snapshot.timeLeft === null) {
         state.timeLeft = snapshot.timeLeft
+      }
+      if (snapshot.teams) {
+        // Điểm vừa ăn trên máy này chưa kịp gửi thì cộng thêm để bảng điểm không giật lùi.
+        const me = getPlayer(), sent = snapshot.players?.find((p) => String(p.seat ?? p.id) === String(localIdOrSeat))
+        state.teams = { ...snapshot.teams }
+        if (me && sent?.team) {
+          me.team = sent.team
+          if (snapshot.status === 'playing') state.teams[me.team] += Math.max(0, me.score - sent.score)
+        }
       }
       if (snapshot.status === 'gameover' || snapshot.status === 'finished' || snapshot.status === 'ended') {
         if (state.status !== 'gameover') {
@@ -1397,6 +1410,7 @@ export function createSnakeEngine(initialOptions = {}) {
 
           existing.name = rp.name || existing.name
           existing.skin = rp.skin || existing.skin
+          existing.team = rp.team || null
           existing.alive = nowAlive
           existing.boosting = Boolean(rp.boosting)
           existing.score = typeof rp.score === 'number' ? rp.score : existing.score

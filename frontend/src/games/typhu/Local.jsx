@@ -15,9 +15,9 @@ export function restore(text){
   }catch{}
   return null
 }
-function begin({mode,count,limit,name,sealed,speed,strict}){
+function begin({mode,count,limit,name,sealed,speed,strict,board,theme,takeover}){
   const players=Array.from({length:count},(_,i)=>mode==='bot'?i?{name:bots[i-1],bot:true}:{name}:{name:'Người '+(i+1)})
-  return {players,trades:[],game:create(count,limit,{sealed,speed,strict})}
+  return {players,trades:[],game:create(count,limit,{sealed,speed,strict,board,theme,takeover})}
 }
 // Một thiết bị: đấu máy hoặc chuyền tay nhau. Dùng chung luật và giao diện với phòng online.
 export default function Local({setup,saved,saveKey,sound,exit}){
@@ -57,14 +57,14 @@ export default function Local({setup,saved,saveKey,sound,exit}){
   }
   async function send(action,data={}){
     error('')
-    if(action==='again'){set(begin({mode,count:players.length,limit:g.limit,name:players[0].name,sealed:g.sealed,speed:g.speed,strict:g.strict}));next(round+1);return true}
+    if(action==='again'){set(begin({mode,count:players.length,limit:g.limit,name:players[0].name,sealed:g.sealed,speed:g.speed,strict:g.strict,board:g.boardSize,theme:g.theme,takeover:g.takeover}));next(round+1);return true}
     const fail=update(c=>action==='trade'?trade(c,seat,data,0):(data.move==='cover'?cover(c.game,seat):play(c.game,seat,data.move,data.value))?'':'Không thực hiện được lúc này.')
     if(fail)error(fail)
     return !fail
   }
   const room={seat,names:players.map(p=>p.name),bots:players.map(p=>!!p.bot),online:players.map(()=>true),game:g,
     trades:r.trades.filter(t=>t.from===seat||t.to===seat),host:seat,local:true,pace,shared:mode==='local'}
-  const handoffReason=asked?'Trả lời đề nghị thương lượng':g.phase==='auction'?'Lượt trả giá đấu giá':g.phase==='debt'?'Xoay tiền trả nợ':g.phase==='deal'?'Quyết định mua đất':g.phase==='visit'?'Nâng cấp nhà':'Gieo xúc xắc'
+  const handoffReason=asked?'Trả lời đề nghị thương lượng':g.phase==='auction'?'Lượt trả giá đấu giá':g.phase==='debt'?'Xoay tiền trả nợ':g.phase==='deal'?'Quyết định mua đất':g.phase==='visit'?'Nâng cấp nhà':g.phase==='seize'?'Mua lại đất':'Gieo xúc xắc'
   return <main className="tc">
     <header><b>Cờ tỷ phú</b><SoundButton sound={sound}/>
       <button className="mode-switch" onClick={async ()=>{if(g.phase==='end'||await askUser('Rời ván? Ván được lưu để chơi tiếp sau.'))exit()}}>⚙ Đổi chế độ</button></header>

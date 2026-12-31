@@ -181,8 +181,8 @@ export default function Room({ player, dark, sound, face, faceButton }) {
     <h2 className="xq-lobby-title">{room.open ? 'Đang tìm trận' : 'Phòng riêng'}</h2>
     <p role="status">{offline ? 'Mất kết nối. Đang thử lại…' : room.open ? 'Đang tìm đối thủ… Giữ trang này mở để được ghép.' : 'Đang chờ đối thủ vào phòng…'}</p>
     {room.open && <p>Bạn cũng có thể mời thẳng một người bằng mã này:</p>}
-    <Invite code={room.code} path="co-tuong"/>
-    <p>Mỗi bên có {room.minutes} phút, cộng {room.bonus} giây sau mỗi nước. Đồng hồ chạy ngay khi đối thủ vào, bên Đỏ được bốc ngẫu nhiên.{room.deal && ' Phòng này chơi cờ úp.'}</p>
+    <Invite code={room.code} path="co-tuong" people={room.names.filter(Boolean)} me={0} size={2} rules={[['Kiểu bàn', room.deal ? 'Cờ úp' : 'Cờ tướng thường'], ['Mỗi bên', room.minutes + ' phút'], ['Cộng mỗi nước', room.bonus + ' giây'], ['Bên Đỏ', 'Bốc ngẫu nhiên']]}/>
+    <p>Đồng hồ chạy ngay khi đối thủ vào.</p>
     <button type="button" disabled={busy} onClick={() => act('leave')}>{room.open ? 'Thôi tìm' : 'Hủy phòng'}</button>
     {alert}
   </section>

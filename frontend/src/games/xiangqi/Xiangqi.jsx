@@ -224,7 +224,7 @@ export default function Xiangqi({ player }) {
     </details>
   </StartScreen>
 
-  const faceButton = <button type="button" onClick={() => change({ face: setup.face === 'han' ? 'viet' : 'han' })}>Quân: {setup.face === 'han' ? 'chữ Hán' : 'chữ Việt'}</button>
+  const faceButton = <button type="button" title="Đổi mặt quân" onClick={() => change({ face: setup.face === 'han' ? 'viet' : 'han' })}>{setup.face === 'han' ? 'Chữ Hán' : 'Chữ Việt'}</button>
   const mode = online ? 'online' : ready.match.mode
   return <main className="xq-page">
     <div className="xq-heading">

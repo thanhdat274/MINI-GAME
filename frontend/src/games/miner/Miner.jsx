@@ -136,7 +136,7 @@ export default function Miner({player}){
        <button disabled={page!=='play'||!g.held||!g.bomb} onClick={blast}>🧨 Phá ×{g.bomb}</button>
      </div>
      {g.earned>=g.target&&<button className="mineGo" disabled={page!=='play'} onClick={()=>{if(skip(g))audio.current.play('win')}}>✓ Đủ mục tiêu · Qua màn</button>}
-     <small>{regions[region(g)]} · Space/↓ thả móc · ↑ phá vật · P tạm dừng{g.earned>=g.target?' · Enter qua màn':''}</small>
+     <small>{regions[region(g)]}<span className="keys-only"> · Space/↓ thả móc · ↑ phá vật · P tạm dừng{g.earned>=g.target?' · Enter qua màn':''}</span></small>
    </>}
    {page==='shop'&&<>
      <h2>Qua màn {g.level} · +{g.earned}</h2>

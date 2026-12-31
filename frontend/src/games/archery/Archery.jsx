@@ -175,7 +175,7 @@ export default function Archery({ player }) {
     {mode !== 'solo' && mode !== 'career' && <Choices title="Luật tính thắng" value={rule} onChange={setRule} options={RULES.map(([id, name]) => [id, name, ruleNote(id, mode === 'online' ? size : 1)])}/>}
     {mode === 'solo' && <p className="entry-note">🏆 Kỷ lục {rangeOf(range).name}: {bestOf(range)}/{PERFECT} · <a href="/bang-xep-hang/ky-luc">Xem kỷ lục chung</a></p>}
     {mode === 'bot' && <p className="entry-note">🏆 Số trận thắng mức {LEVELS.find(l => l.id === level).name}: {wonOf(level)}</p>}
-    <p className="entry-note"><a href="/cua-hang">🏹 Đổi mẫu cung và mũi tên ở Cửa hàng</a></p>
+    <p className="entry-note entry-link"><a href="/cua-hang">🏹 Đổi mẫu cung và mũi tên ở Cửa hàng</a></p>
   </StartScreen>
 
   const can = !match.done && !botTurn

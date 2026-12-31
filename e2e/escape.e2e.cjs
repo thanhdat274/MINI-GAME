@@ -118,9 +118,9 @@ async function run() {
     assert.match(code, /^\d{6}$/)
     await b.goto(root + '?phong=' + code)
     await b.getByText(/Đợi chủ phòng bắt đầu/).waitFor()
-    await a.getByText('2/8 người').waitFor()
-    await click(a, /^Vừa/); await click(a, /Lâu đài ma/)
-    await b.getByText(/Lâu đài con ma.*Vừa/).waitFor()
+    await a.getByText('2/8',{exact:true}).waitFor()
+    for (const [i, name] of [[1, /^Vừa/], [0, /Lâu đài ma/]]) { await a.locator('.room-rules .gs-btn').nth(i).click(); await a.getByRole('option', { name }).click() }
+    await b.locator('.room-rules').filter({ hasText: /Lâu đài ma[^]*Vừa/ }).waitFor()
     await photo(a, 'lobby-pc'); await photo(b, 'lobby-375'); await flat(b)
     await click(a, /Bắt đầu giải mã/)
     for (const p of pages) await p.locator('.esc-room').waitFor()
@@ -145,7 +145,7 @@ async function run() {
     // Phòng công khai: người thứ hai bấm Tìm trận nhanh là vào cùng phòng.
     await click(a, /Rời phòng/); await click(a, /^Đồng ý$/)
     for (const p of pages) { await click(p, /^Online/); await click(p, /Bắt đầu chơi/); await click(p, /Tìm trận nhanh/); await p.getByRole('heading', { name: /Phòng \d{6}/ }).waitFor() }
-    await a.getByText('2/8 người').waitFor()
+    await a.getByText('2/8',{exact:true}).waitFor()
     for (const p of pages) await p.context().close()
   }
 

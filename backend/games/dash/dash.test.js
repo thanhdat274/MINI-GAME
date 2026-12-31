@@ -21,6 +21,7 @@ test('All sizes and three knockout rounds',()=>{
 })
 test('Movement bounds, jump and obstacle collisions',()=>{
  const g=start(6,0)
+ g.map=[0,1,2]
  assert.equal(input(g,0,3,1),false)
  advance(g,3050)
  input(g,0,0,1)

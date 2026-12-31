@@ -8,7 +8,7 @@ import Clock from './Clock'
 import Pawns,{center} from './Pawns'
 import {spot} from './grid.mjs'
 import {lightMode} from '../../quality'
-import {mapFor,current,total,fee,landMultiplier,rentRule,options,buildHint,landPrice,leaders,bidders,stock,ranking,RAIL,UTILITY,sale as sellBack,pledge,redeemCost,salaryFor,BAIL,RAISE} from './city.mjs'
+import {mapFor,current,total,fee,landMultiplier,rentRule,options,buildHint,landPrice,leaders,bidders,stock,ranking,RAIL,UTILITY,sale as sellBack,pledge,redeemCost,salaryFor,BAIL,RAISE,themeOf,canTake,takeCost} from './city.mjs'
 
 // Bàn nổi khối tải riêng, người dùng bản nhẹ không phải tải.
 const Board3D=React.lazy(()=>import('./Board3D'))
@@ -18,7 +18,7 @@ const views=[['tilt','2.5D','Nhìn chéo, nổi khối'],['top','2D','Nhìn từ
 export const colors=['#ff917f','#7cd9ff','#9be4a0','#ffdc6f','#d3b2ff','#ffa3ce','#56e4d7','#f8bb83','#adc6fe','#d9ee72']
 // Tám nhóm đầu theo màu quen thuộc của bàn ngoài đời.
 const bands=['#8b5a3c','#8fd3f5','#d8439a','#f08a24','#e23b3b','#f4d029','#2f9e58','#2c55c4','#12a5a5','#9b6be0','#7f1d3f','#93b71b','#5f7285','#ff7d63','#7c6a14','#0f5f73']
-const icons={'Xuất phát':'🏁','Thăm tù':'⛓️','Đi tù':'🚔','Bãi đỗ xe':'🅿️','Ga':'🚆','Tiện ích':'⚡','Thuế':'🧾','Cơ hội':'❓','Khí vận':'🎁'}
+const signs={'Xuất phát':'🏁','Thăm tù':'⛓️','Đi tù':'🚔','Bãi đỗ xe':'🅿️','Ga':'🚆','Tiện ích':'⚡','Thuế':'🧾','Cơ hội':'❓','Khí vận':'🎁'}
 const WHY={quit:'Bỏ cuộc bị trừ 10 điểm hạng.',short:'Ván dưới 10 vòng nên bạn không được cộng điểm hạng.',again:'Hôm nay bạn đã chơi đủ 3 ván tính điểm hạng với nhóm này.'}
 const steps=['Đất trống','1 nhà','2 nhà','3 nhà','4 nhà','Khách sạn']
 const pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}
@@ -80,24 +80,56 @@ function Die({value,extra,chase}){
 }
 const Houses=({level})=>level===5?<em className="tc-hotel"/>:Array.from({length:level},(_,i)=><em key={i}/>)
 
-const Deck=({type})=><div className={'tc-deck'+(type==='Cơ hội'?'':' luck')}><b>{icons[type]}</b><span>{type}</span></div>
-// Ruộng bậc thang, núi và thuyền ở chân giữa bàn.
-const Scene=()=><svg className="tc-scene" viewBox="0 0 400 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-  <circle cx="312" cy="30" r="15" fill="#ffd98a" opacity=".55"/>
-  <path d="M0 74 46 34 80 62 128 18 176 66 214 40 262 72 318 36 400 78V110H0Z" fill="#3f6d93" opacity=".55"/>
-  <path d="M0 88Q60 60 120 82T240 80T400 84V110H0Z" fill="#2f7f74" opacity=".6"/>
-  <path d="M0 98Q80 78 170 94T400 94V110H0Z" fill="#256458" opacity=".8"/>
-  <path d="M250 96h44l-8 8h-28ZM270 94V72l18 20Z" fill="#ffb45e" opacity=".8"/>
-</svg>
+const Deck=({type})=><div className={'tc-deck'+(type==='Cơ hội'?'':' luck')}><b>{signs[type]}</b><span>{type}</span></div>
+// Cảnh ở chân giữa bàn theo từng bản đồ.
+const SCENES={
+  // Ruộng bậc thang, núi và thuyền.
+  viet:<>
+    <circle cx="312" cy="30" r="15" fill="#ffd98a" opacity=".55"/>
+    <path d="M0 74 46 34 80 62 128 18 176 66 214 40 262 72 318 36 400 78V110H0Z" fill="#3f6d93" opacity=".55"/>
+    <path d="M0 88Q60 60 120 82T240 80T400 84V110H0Z" fill="#2f7f74" opacity=".6"/>
+    <path d="M0 98Q80 78 170 94T400 94V110H0Z" fill="#256458" opacity=".8"/>
+    <path d="M250 96h44l-8 8h-28ZM270 94V72l18 20Z" fill="#ffb45e" opacity=".8"/>
+  </>,
+  // Sông rộng, hàng dừa và ghe chợ nổi.
+  mientay:<>
+    <circle cx="86" cy="34" r="17" fill="#ffd98a" opacity=".6"/>
+    <path d="M0 74Q90 62 200 72T400 68V110H0Z" fill="#2f7f74" opacity=".7"/>
+    {[30,130,232,352].map((x,i)=><g key={x} fill="none" stroke="#4fae7c" strokeWidth="4" strokeLinecap="round" opacity=".85">
+      <path d={'M'+x+' 78q'+(i%2?-6:6)+'-20 2-38'} stroke="#7d6a4d"/><path d={'M'+(x+2)+' 40q-13-8-20 4M'+(x+2)+' 40q-6-14-17-12M'+(x+2)+' 40q13-8 20 4M'+(x+2)+' 40q6-14 17-12'}/></g>)}
+    <path d="M0 82Q50 77 100 82T200 82T300 82T400 82V110H0Z" fill="#2f86a8" opacity=".85"/>
+    <path d="M160 86h74q-6 12-16 12h-42q-10 0-16-12ZM182 85V74h28v11Z" fill="#ffb45e" opacity=".9"/>
+    <path d="M292 92h48q-4 9-11 9h-26q-7 0-11-9Z" fill="#e2675b" opacity=".85"/>
+  </>,
+  // Núi nối nhau, nhà rông và thác.
+  taynguyen:<>
+    <circle cx="330" cy="26" r="14" fill="#ffd98a" opacity=".55"/>
+    <path d="M0 70 60 22 104 56 158 12 214 58 268 26 330 62 400 34V110H0Z" fill="#54719b" opacity=".55"/>
+    <path d="M0 92Q70 64 150 84T300 80T400 88V110H0Z" fill="#2c7a57" opacity=".75"/>
+    <path d="M152 30h8l5 54h-18Z" fill="#bfe6f5" opacity=".65"/>
+    <path d="M232 78 252 26h6l20 52Z" fill="#c9803f" opacity=".95"/><path d="M238 78h34v14h-34Z" fill="#7a4a2c"/>
+    <path d="M0 98Q90 86 190 97T400 95V110H0Z" fill="#a4532f" opacity=".85"/>
+  </>,
+  // Kim tự tháp, tháp thép, nhà chọc trời và máy bay.
+  thegioi:<>
+    <path d="M0 78Q200 58 400 78V110H0Z" fill="#3f6d93" opacity=".6"/>
+    <path d="M22 96 66 48 110 96Z" fill="#e0b25f" opacity=".85"/><path d="M66 48 110 96H78Z" fill="#b98a3f" opacity=".85"/>
+    <path d="M176 96q12-34 16-76h4q4 42 16 76h-9q-9-18-18 0ZM181 70h26v4h-26Z" fill="#c7d4e6" opacity=".8"/>
+    <path d="M268 96V52h20v44ZM292 96V34h18v62ZM300 34V20h2v14ZM314 96V60h22v36ZM340 96V46h16v50Z" fill="#7fa0c9" opacity=".75"/>
+    <path d="M232 24l34-8q8-1 4 4l-14 6-9 13h-6l4-11-9 3-4 5h-4l1-7Z" fill="#fff" opacity=".85"/>
+    <path d="M0 98Q90 90 190 97T400 95V110H0Z" fill="#256458" opacity=".8"/>
+  </>
+}
+const Scene=({theme})=><svg className="tc-scene" viewBox="0 0 400 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true">{SCENES[theme]||SCENES.viet}</svg>
 
 // Một ô trên bàn. Chỉ vẽ lại khi chính ô đó đổi.
-const Cell=memo(function Cell({a,i,side,owner,name,level,loan,price,picked,buildable,busy,inspect}){
+const Cell=memo(function Cell({a,icon,i,side,owner,name,level,loan,price,picked,buildable,busy,inspect}){
   const [x,y]=spot(i,side),owned=owner!==undefined
   return <button data-i={i} onClick={()=>inspect(i)} className={'tc-cell e'+Math.floor(i/side)+(i%side?'':' corner')+(owned?' owned':'')+(picked?' picked':'')+(loan?' loan':'')+(buildable?' buildable':'')+(busy?' busy':'')}
     aria-label={a.name+(owned?' của '+name:a.price?' giá '+a.price:'')+(buildable?' xây được':'')} title={a.name+(buildable?' · Xây được':'')}
     style={{gridArea:(1+y)+' / '+(1+x),'--own':owned?colors[owner]:undefined}}>
     {a.type==='Đất'&&<span className="tc-band" style={{background:bands[a.group]}}>{!!level&&<Houses level={level}/>}</span>}
-    {a.type!=='Đất'&&<span className="tc-icon">{icons[a.type]}</span>}
+    {a.type!=='Đất'&&<span className="tc-icon">{icon}</span>}
     <span className="tc-name">{a.name}</span>
     <span className="tc-price">{price}</span>
     {owned&&<i className="tc-own" aria-hidden="true">{owner+1}</i>}
@@ -117,6 +149,7 @@ function Sealed({price,cash,primary,send}){
 export default function City({room,busy=false,send,sound}){
   const {game:g,seat,names,until,bots,trades}=room
   const {players,phase,land,dice,sale}=g,n=players.length,map=mapFor(g),size=map.length,side=size/4
+  const theme=themeOf(g),icons=useMemo(()=>({...signs,Ga:theme.icon}),[theme])
   const id=current(g),p=players[id],me=players[seat],mine=id===seat,done=phase==='end'
   const [view,look]=useState(()=>{const v=read('typhu:view');return views.some(a=>a[0]===v)?v:lightMode()?'flat':'tilt'}),flat=view==='flat'
   const [zoom,magnify]=useState(()=>innerWidth<700&&side>12)
@@ -248,11 +281,11 @@ export default function City({room,busy=false,send,sound}){
         if(primary.current&&!primary.current.disabled){e.preventDefault();primary.current.click()}
         return
       }
-      if(e.code==='KeyB'&&['deal','visit'].includes(s.phase)&&s.mine&&!s.walking&&!s.sale){
+      if(e.code==='KeyB'&&['deal','visit','seize'].includes(s.phase)&&s.mine&&!s.walking&&!s.sale){
         if(primary.current&&!primary.current.disabled){e.preventDefault();primary.current.click()}
         return
       }
-      if(e.code==='KeyP'&&['deal','visit'].includes(s.phase)&&s.mine&&!s.walking&&!s.sale){
+      if(e.code==='KeyP'&&['deal','visit','seize'].includes(s.phase)&&s.mine&&!s.walking&&!s.sale){
         if(passBtn.current&&!passBtn.current.disabled){e.preventDefault();passBtn.current.click()}
         return
       }
@@ -332,7 +365,7 @@ export default function City({room,busy=false,send,sound}){
       return <>{[RAISE,50,100].map((k,i)=><button key={k} ref={el=>{bidBtns.current[i]=el;if(i===0)primary.current=el}} className={i?'':'primary'} data-kbd={String(i+1)} disabled={me.cash<sale.price+k} onClick={()=>move('bid',sale.price+k)}>Trả {sale.price+k}</button>)}
         <button ref={foldBtn} data-kbd="F" onClick={()=>move('fold')}>Bỏ qua</button></>
     }
-    if(!mine)return <span>Chờ {names[id]}{phase==='debt'?' xoay tiền trả nợ':phase==='deal'?' quyết định mua':phase==='visit'?' chọn nâng nhà':' gieo xúc xắc'}…</span>
+    if(!mine)return <span>Chờ {names[id]}{phase==='debt'?' xoay tiền trả nợ':phase==='deal'?' quyết định mua':phase==='visit'?' chọn nâng nhà':phase==='seize'?' chọn mua lại đất':' gieo xúc xắc'}…</span>
     if(phase==='roll')return <>
       <button ref={primary} className="primary tc-roll" data-kbd="Space" onClick={()=>move('roll')}>🎲 {p.jail?'Gieo đôi để ra tù ('+p.jail+'/3)':g.doubles?'Được đôi, gieo tiếp':'Gieo xúc xắc'}</button>
       {!!p.jail&&<button disabled={p.cash<BAIL} onClick={()=>move('bail')}>Nộp {BAIL}</button>}
@@ -350,9 +383,13 @@ export default function City({room,busy=false,send,sound}){
         <button ref={passBtn} data-kbd="P" onClick={()=>move('pass')}>Không nâng</button>
       </>
     }
+    if(phase==='seize')return <>
+      <button ref={primary} className="primary" data-kbd="B" disabled={!canTake(g,map)} onClick={()=>move('take')}>🤝 Mua lại{canTake(g,map)?' · '+takeCost(here,land[p.pos]):''}</button>
+      <button ref={passBtn} data-kbd="P" onClick={()=>move('pass')}>Không mua lại</button>
+    </>
     return <>
       <button ref={primary} className="primary" data-kbd="B" disabled={p.cash<here.price} onClick={()=>move('buy')}>Mua · {here.price}</button>
-      <button ref={passBtn} data-kbd="P" onClick={()=>move('pass')}>Không mua, đấu giá</button>
+      <button ref={passBtn} data-kbd="P" onClick={()=>move('pass')}>{g.noAuction?'Không mua':'Không mua, đấu giá'}</button>
     </>
   }
   const title=done?(winners.map(j=>names[j]).join(', ')+(winners.length>1?' đồng hạng!':' thắng!'))
@@ -360,6 +397,7 @@ export default function City({room,busy=false,send,sound}){
     :phase==='debt'&&!walking?(mine?'Bạn':names[id])+' còn thiếu '+-p.cash+' xu'
     :phase==='deal'&&!walking?here.name+' đang trống'
     :phase==='visit'&&!walking&&mine?'Bạn về đất '+here.name
+    :phase==='seize'&&!walking&&mine?'Mua lại '+here.name+'?'
     :mine&&!room.shared?'Đến lượt bạn':'Lượt '+names[id]
   const news=g.log[0],said=a=>a.msg+(a.to===undefined?'':' cho '+names[a.to])
   const you=j=>j===seat&&!room.shared
@@ -382,8 +420,8 @@ export default function City({room,busy=false,send,sound}){
     {t.rents&&<><ol>{t.rents.map((v,k)=><li key={k} className={l&&!l.loan&&l.level===k?'on':''}><span>{steps[k]}</span><b>{Math.round(v*rentScale)}</b></li>)}</ol>
       <small>{rentRule(n,g.speed,g.limit,g.strict)+" "}Đủ nhóm thì đất trống thu gấp đôi. Nâng nhà {t.house} mỗi cấp. Cùng nhóm: {map.filter(a=>a.group===t.group&&a!==t).map(a=>a.name).join(', ')}.</small></>}
     {(t.type==='Ga'||t.type==='Tiện ích')&&<>
-      <ol>{(t.type==='Ga'?RAIL:UTILITY).slice(0,map.filter(a=>a.type===t.type).length).map((v,k)=><li key={k} className={l&&!l.loan&&k+1===map.filter((a,j)=>a.type===t.type&&land[j]?.id===l.id).length?'on':''}><span>{k+1} {t.type==='Ga'?'ga':'công ty'}</span><b>{t.type==='Ga'?v:'×'+v}</b></li>)}</ol>
-      <small>{t.type==='Ga'?'Chủ có càng nhiều ga thì thu càng cao.':'Tiền thuê bằng tổng hai xúc xắc nhân với số trên.'}</small></>}
+      <ol>{(t.type==='Ga'?RAIL:UTILITY).slice(0,map.filter(a=>a.type===t.type).length).map((v,k)=><li key={k} className={l&&!l.loan&&k+1===map.filter((a,j)=>a.type===t.type&&land[j]?.id===l.id).length?'on':''}><span>{k+1} {t.type==='Ga'?theme.stop:'công ty'}</span><b>{t.type==='Ga'?v:'×'+v}</b></li>)}</ol>
+      <small>{t.type==='Ga'?'Chủ có càng nhiều '+theme.stop+' thì thu càng cao.':'Tiền thuê bằng tổng hai xúc xắc nhân với số trên.'}</small></>}
     {advice&&<p className={'tc-advice'+(hint.kind==='ready'?' ready':'')}>🏠 {advice}</p>}
     <div className="tc-row">{!moving&&options(g,map,index,seat).map(a=><button key={a} disabled={busy} onClick={()=>manage(a,index).then(()=>select(index))}>{deal(a,index)}</button>)}</div>
   </>
@@ -416,28 +454,28 @@ export default function City({room,busy=false,send,sound}){
       <div className="tc-view-wrap">
         {!flat&&<React.Suspense fallback={<div className="tc-canvas tc-wait">Đang dựng thành phố…</div>}>
           <div className={'tc-world s'+size}>
-            <Board3D side={side} map={map} cells={cells} bands={bands} icons={icons} colors={colors} at={shown.map((v,j)=>players[j].out?-1:v)} on={id} picked={index}
+            <Board3D theme={g.theme||'viet'} side={side} map={map} cells={cells} bands={bands} icons={icons} colors={colors} at={shown.map((v,j)=>players[j].out?-1:v)} on={id} picked={index}
               view={view} zoom={zoom} focus={focus} dice={faces} rolls={g.rolls} rollMs={first3d} step={step} inspect={inspect} onFail={failed}/>
             {news3d}{lens}
           </div>
         </React.Suspense>}
         {flat&&<div className={'tc-view'+(zoom?' zoom':'')+(dragging?' dragging':'')} ref={box}
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onClickCapture={onClickCapture}>
-          <div className={'tc-map s'+size} style={{'--side':side,'--unit':side+2}}>
+          <div className={'tc-map s'+size+' t-'+(g.theme||'viet')} style={{'--side':side,'--unit':side+2}}>
             {map.map((a,i)=>{
               const lot=land[i]
-              return <Cell key={i} a={a} i={i} side={side} owner={lot?.id} name={lot&&names[lot.id]} level={lot?.level} loan={!!lot?.loan} price={prices[i]}
+              return <Cell key={i} a={a} icon={icons[a.type]} i={i} side={side} owner={lot?.id} name={lot&&names[lot.id]} level={lot?.level} loan={!!lot?.loan} price={prices[i]}
                 picked={index===i} buildable={buildable.includes(i)} busy={shown.some((v,j)=>v===i&&!players[j].out)} inspect={inspect}/>
             })}
             <section className="tc-hub">
-              <small>DỌC MIỀN VIỆT</small>
+              <small>{theme.name.toUpperCase()}</small>
               <div className="tc-table"><Deck type="Cơ hội"/><div className="tc-dice" key={'dice'+g.rolls}>{dice.length?dice.map((d,i)=><Die key={i} value={d}/>):<><Die value={6}/><Die value={6}/></>}{!!g.extra&&<Die value={g.extra} extra chase={g.chase}/>}</div><Deck type="Khí vận"/></div>
               {dice.length===2&&<div className="tc-dice-meta"><span>Tổng <b>{steps3}</b></span>{dice[0]===dice[1]&&<em className="tc-double">Đôi!</em>}</div>}
               {sale?<div className="tc-draw"><b>🔨 {map[sale.lot].name}</b><span>{sale.bids?'Đã xong '+sale.out.length+'/'+(sale.out.length+bidders(g).length)+' người':sale.by===null?'Chưa ai trả giá':names[sale.by]+' trả '+sale.price}</span></div>
                 :!walking&&news&&<p><b style={{color:colors[news.id]}}>{names[news.id]}</b><br/>{said(news)}</p>}
               {lens}
               <div className="tc-stock">Ngân hàng còn 🏠 {left.houses} · 🏨 {left.hotels}</div>
-              <Scene/>
+              <Scene theme={g.theme}/>
             </section>
             <Pawns at={shown.map((v,j)=>players[j].out?-1:v).join()} side={side} colors={colors} on={id} hop={walking?g.roller??id:-1} step={step}/>
           </div>
@@ -462,6 +500,7 @@ export default function City({room,busy=false,send,sound}){
       <div aria-live="polite"><strong>{title}</strong>{zoom&&!done&&dice.length===2&&<em className="tc-rolled">🎲 {dice[0]}+{dice[1]}{g.extra?'+'+(jumps[g.extra]||g.extra):''}{jumps[g.extra]?'':'='+steps3}{dice[0]===dice[1]?' · Đôi!':''}</em>}{!done&&until>0&&<Clock until={until} className="tc-clock" hurry={5}/>}
         <small>{sale?(sale.bids?'Giá gốc '+map[sale.lot].price+' · Mỗi người trả một lần, cao nhất được mua':sale.by===null?'Giá gốc '+map[sale.lot].price+' · Trả từ '+RAISE:names[sale.by]+' đang trả '+sale.price)+(g.queue?.length?' · Còn '+g.queue.length+' lô nữa':'')+(me.out?'':' · Bạn có '+me.cash)
           :phase==='visit'&&mine&&!walking&&land[p.pos]?.level<5?'Tiền thuê '+fee(g,map,p.pos)+' → '+Math.round(here.rents[land[p.pos].level+1]*rentScale)+' xu'
+          :phase==='seize'&&mine&&!walking&&land[p.pos]?'Trả '+names[land[p.pos].id]+' gấp đôi giá đất và nhà, lấy luôn '+steps[land[p.pos].level].toLowerCase()
           :phase==='deal'&&mine&&!walking&&p.cash<here.price?'Chưa đủ xu. Có thể thế chấp đất hoặc thương lượng trước.'
           :!walking&&news?names[news.id]+' · '+said(news):'Gieo xúc xắc để bắt đầu'}</small></div>
       {done&&<ol className="tc-rank" aria-label="Xếp hạng">{ranking(g).map(a=><li key={a.id} className={a.id===seat&&!room.shared?'me':''}>
@@ -475,7 +514,8 @@ export default function City({room,busy=false,send,sound}){
       <div className="tc-hints" aria-hidden="true">
         {canBid&&sale.bids?<span><kbd>Enter</kbd> Trả kín</span>:canBid?<><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Trả giá</span><span><kbd>F</kbd> Bỏ qua</span></>
           :phase==='visit'&&mine&&!walking?<><span><kbd>B</kbd> Nâng nhà</span><span><kbd>P</kbd> Bỏ qua</span></>
-          :phase==='deal'&&mine&&!walking&&!sale?<><span><kbd>B</kbd> Mua</span><span><kbd>P</kbd> Đấu giá</span></>
+          :phase==='seize'&&mine&&!walking?<><span><kbd>B</kbd> Mua lại</span><span><kbd>P</kbd> Bỏ qua</span></>
+          :phase==='deal'&&mine&&!walking&&!sale?<><span><kbd>B</kbd> Mua</span><span><kbd>P</kbd> {g.noAuction?'Bỏ qua':'Đấu giá'}</span></>
           :<><span><kbd>Space</kbd> / <kbd>Enter</kbd> Hành động</span></>}
         <span><kbd>Z</kbd> Phóng to</span><span><kbd>V</kbd> Đổi góc nhìn</span><span><kbd>Esc</kbd> Bỏ chọn</span>
       </div>
@@ -483,7 +523,7 @@ export default function City({room,busy=false,send,sound}){
 
     <aside className="tc-side" ref={sideRef}>
       <section className="tc-deed">{deedBody}</section>
-      <nav className="tc-tabs">{[['land','Đất đai'],['trade','Thương lượng'+(incoming?' ('+incoming+')':'')],['log','Nhật ký']].map(([k,name])=>
+      <nav className="tc-tabs">{[['land','Đất đai'],!g.noTrade&&['trade','Thương lượng'+(incoming?' ('+incoming+')':'')],['log','Nhật ký']].filter(Boolean).map(([k,name])=>
         <button key={k} aria-pressed={tab===k} onClick={()=>open(k)}>{name}{k==='land'&&buildable.length>0&&<span className="tc-badge" title={buildable.length+' lô xây được'}>{buildable.length}</span>}</button>)}</nav>
       {tab==='land'&&<div className="tc-lots">
         <GameSelect label="Đất của" value={owner} options={names.map((a,j)=>[j,a])} onChange={v=>whose(+v)}/>

@@ -21,7 +21,7 @@ export default function Bomb({ player }) {
     let old = {}
     try { old = JSON.parse(read('bombSetup')) || {} } catch { /* Dùng mặc định. */ }
     return {
-      mode: pick(old.mode, ['bot', 'team', 'stage', 'local', 'online'], 'bot'), bots: pick(old.bots, [1, 2, 3], 3), extra: pick(old.extra, [0, 1, 2, 'team'], 0),
+      mode: pick(old.mode, ['bot', 'team', 'stage', 'local', 'online'], 'bot'), duel: pick(old.duel, ['free', 'team'], 'free'), bots: pick(old.bots, [1, 2, 3], 3), extra: pick(old.extra, [0, 1, 2, 'team'], 0),
       stage: pick(old.stage, stages.map(l => l.id).slice(0, cleared + 1), 1), level: pick(old.level, LEVELS.map(l => l[0]), 'easy'),
       theme: pick(old.theme, Object.keys(THEMES), 'garden'), wins: pick(old.wins, [1, 2, 3], 2)
     }
@@ -46,13 +46,14 @@ export default function Bomb({ player }) {
   return <StartScreen path="dat-bom" label={kind === 'online' ? '▶ Vào sảnh online' : undefined} start={() => kind === 'online' ? setOnline(true) : setMatch(1)}>
     <Choices title="Chế độ" value={kind} onChange={mode => change({ mode })} columns={2} options={[
       ['bot', '🤖 Đấu máy', 'Ai nấy đánh'], ['team', '🤝 Đội 2–2', 'Bạn và máy cùng đội'], ['stage', '👹 Phiêu lưu', 'Đã qua ' + cleared + '/' + stages.length + ' màn'],
-      ['local', '👥 Cùng máy', 'Hai người, cần bàn phím'], ['online', '🌐 Online', '2–4 người']]}/>
+      ['local', '👥 Cùng máy', 'Hai người, cần bàn phím'], ['online', '🌐 Online', 'Ai nấy đánh hoặc đội 2–2']]}/>
     {kind === 'stage' && <>
       <div className="bomb-stages" role="group" aria-label="Chọn màn">{stages.map(l => <button key={l.id} type="button" disabled={l.id > cleared + 1} aria-pressed={l === stage}
         aria-label={'Màn ' + l.id + (l.id > cleared + 1 ? ', chưa mở' : l.id <= cleared ? ', đã qua' : '')} onClick={() => change({ stage: l.id })}>
         {l.id > cleared + 1 ? '🔒' : l.id}{l.id <= cleared && <small>★</small>}</button>)}</div>
       <p className="entry-note">{THEMES[stage.theme].icon} {THEMES[stage.theme].rule}. Quái: {Object.entries(stage.mobs).map(([k, n]) => n + ' ' + MOBS[k].icon).join(', ')}</p>
     </>}
+    {kind === 'online' && <Choices title="Kiểu đấu" value={setup.duel} onChange={duel => change({ duel })} options={[['free', 'Ai nấy đánh', '2–4 người'], ['team', 'Đội 2–2', 'Thiếu người thì máy vào thay']]}/>}
     {kind === 'bot' && <Choices title="Số máy" value={setup.bots} onChange={bots => change({ bots })} options={[1, 2, 3].map(n => [n, String(n)])}/>}
     {kind === 'local' && <Choices title="Thêm máy" value={setup.extra} onChange={extra => change({ extra })} options={[[0, 'Không'], [1, '1'], [2, '2'], ['team', 'Đội 2–2', 'Đấu 2 máy']]}/>}
     {(kind === 'bot' || kind === 'team' || kind === 'local' && setup.extra !== 0) && <Choices title="Độ khó" value={setup.level} onChange={level => change({ level })} options={LEVELS}/>}

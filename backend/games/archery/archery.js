@@ -69,7 +69,7 @@ module.exports = function archery(db, clock = Date.now) {
     return room.started && new Set(people.map(p => p.id)).size === people.length && [0, 1].every(side => room.players.some((p, i) => human(p) && i % 2 === side))
   }
   const view = (room, seat) => ({
-    code: room.code, token: room.tokens[seat], seat, side: seat % 2, size: room.game.size, host: hostSeat(room) === seat,
+    code: room.code, token: room.tokens[seat], seat, side: seat % 2, size: room.game.size, host: hostSeat(room) === seat, boss: hostSeat(room),
     names: room.players.map(p => p && p.name), skins: room.players.map(p => p?.gear || {}), bots: room.players.map(p => Boolean(p?.bot)),
     phase: over(room) ? 'end' : room.started ? 'play' : 'lobby',
     game: room.game, log: room.log, round: room.round, again: room.again, left: room.left,
