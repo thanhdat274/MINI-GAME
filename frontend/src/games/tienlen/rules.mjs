@@ -253,6 +253,27 @@ function rot(game, from, to) {
 
 export const nextRound = (game, options) => deal(game.count, game.rules, { ...options, scores: game.scores, leader: game.result.winner, round: game.round + 1 })
 
+// Số giây mỗi lượt ở phòng online.
+export const TIMES = [15, 30, 60]
+// Ván nhìn từ một ghế, dùng để gửi cho người chơi ở phòng: xoay bàn cho người đó thành ghế 0,
+// bài người khác chỉ còn số lá cho tới khi hết ván.
+export function seatView(game, seat) {
+  const { count } = game, at = i => i === null || i === undefined ? i : (i - seat + count) % count
+  const turned = list => list.map((_, i) => list[(i + seat) % count])
+  const { hands, turn, need, top, pile, passed, played, out, scores, last, result, rules, round, phase, move } = game
+  return {
+    count, rules, round, phase, move, turn: at(turn), need: turn === seat ? need : null,
+    hands: turned(hands).map((hand, i) => i && phase === 'play' ? hand.map(() => null) : hand),
+    top: top && { ...top, seat: at(top.seat) }, pile: pile.map(item => ({ ...item, seat: at(item.seat) })),
+    passed: turned(passed), played: turned(played), out: out.map(at), scores: turned(scores),
+    last: last && { ...last, seat: at(last.seat), ...(last.victim !== undefined && { victim: at(last.victim) }) },
+    result: result && {
+      ...result, winner: at(result.winner), order: result.order.map(at), gain: turned(result.gain),
+      notes: result.notes.map(n => ({ ...n, from: at(n.from), to: at(n.to) })), ...(result.frozen && { frozen: result.frozen.map(at) })
+    }
+  }
+}
+
 // Phần một người được biết: tay mình, số lá của người khác, các lá đã đánh.
 export function viewOf(game, seat, seen = []) {
   return {

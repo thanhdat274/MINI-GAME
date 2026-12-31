@@ -783,9 +783,13 @@ export const guides = [
       ['Chặt chồng', 'bật luật này thì người bị chặt sau cùng trả điểm cho cả chuỗi. Tắt thì ai bị chặt nấy trả.']
     ] }, { title: 'Tới trắng (bật tắt được)', items: [
       ['Thắng ngay khi chia bài', 'sảnh rồng từ 3 tới A, tứ quý heo, năm đôi thông hoặc sáu đôi. Mỗi người còn lại trả 4 điểm, hoặc 26 điểm khi đếm lá.']
+    ] }, { title: 'Phòng online', items: [
+      ['Hết giờ', 'chủ phòng chọn 15, 30 hoặc 60 giây mỗi lượt. Quá giờ thì tự bỏ lượt, hoặc tự đánh lá nhỏ nhất nếu đang ra bài.'],
+      ['Chỗ trống', 'máy ngồi vào khi thiếu người. Điểm cộng dồn qua các ván trong phòng.'],
+      ['Bỏ ván', 'rời phòng giữa ván thì tính là thua, máy đánh nốt bài của bạn.']
     ] }],
     tips: ['Đánh sớm các lá nhỏ lẻ, giữ heo để giành lại quyền ra bài.', 'Có người còn 1 lá thì đừng ra lá lẻ nhỏ.', 'Đừng giữ heo tới cuối: về chót mà còn heo là bị thối.'],
-    score: 'Nhất nhì ba bét: bốn người +2, +1, −1, −2; ba người +2, 0, −2; hai người +2, −2. Đếm lá: thua trả mỗi lá 1 điểm, chưa đánh lá nào là cóng, trả 26. Bị chặt hoặc thối: heo đen 1, heo đỏ 2, ba đôi thông 3, tứ quý 4, bốn đôi thông 5; Đếm lá thì nhân ba. Người về chót trả điểm thối cho người ngay trên, Đếm lá thì trả cho người nhất.',
+    score: 'Nhất nhì ba bét: bốn người +2, +1, −1, −2; ba người +2, 0, −2; hai người +2, −2. Đếm lá: thua trả mỗi lá 1 điểm, chưa đánh lá nào là cóng, trả 26. Bị chặt hoặc thối: heo đen 1, heo đỏ 2, ba đôi thông 3, tứ quý 4, bốn đôi thông 5; Đếm lá thì nhân ba. Người về chót trả điểm thối cho người ngay trên, Đếm lá thì trả cho người nhất. Bảng xếp hạng tính người về nhất là thắng, còn lại là thua.',
     play: [['tien-len', 'Chơi ngay']]
   },
   {

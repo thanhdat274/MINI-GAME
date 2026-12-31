@@ -51,6 +51,7 @@ export const GAMES = {
   timber: { name:'Rút gỗ 3D', icon:'🪵', path:'rut-go' },
   festival: { name:'Đại hội mini game', icon:'🎪', path:'dai-hoi-mini-game' },
   loto: { name:'Lô tô', icon:'🎱', path:'lo-to' },
+  tienlen: { name:'Tiến lên miền Nam', icon:'🃏', path:'tien-len' },
   chase: { name:'Cảnh sát bắt cướp', icon:'🚓', path:'canh-sat-bat-cuop' },
   stick: { name:'Đấu trường người que', icon:'🥊', path:'dau-truong-nguoi-que' },
   moto: { name:'Đua xe địa hình', icon:'🏍️', path:'dua-xe-dia-hinh' },
@@ -75,7 +76,7 @@ export const roomLink = (game, code) => `/${GAMES[game].path}?${game === 'chain'
 // Dùng chung để màn hình gợi ý và máy chủ tính cùng một tập trò.
 export const GAME_GROUPS = {
   puzzle: ['stars','mines','link','sudoku','memory','orchard','color','sokoban','escape'],
-  board: ['caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves'],
+  board: ['caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves','tienlen'],
   folk: ['tug','loto','marbles','mandarin'],
   action: ['claw','auction','park','climb','pirates','pets','badminton','timber','festival','chase','stick','moto','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks'],
   word: ['guess','rebus','chain']
@@ -214,6 +215,7 @@ export const GAME_TITLES = [
   { game: 'badminton', wins: 5, icon: '🏸', name: 'Tay vợt sấm sét' },
   { game: 'timber', wins: 5, icon: '🪵', name: 'Bàn tay vàng rút gỗ' },
   { game: 'loto', wins: 5, icon: '🎱', name: 'Vua hô Kinh' },
+  { game: 'tienlen', wins: 5, icon: '🃏', name: 'Trùm chặt heo' },
   { game: 'chase', wins: 5, icon: '🚓', name: 'Trùm phố đêm' },
   { game: 'stick', wins: 5, icon: '🥊', name: 'Võ sĩ người que' },
   { game: 'moto', wins: 5, icon: '🏍️', name: 'Tay đua địa hình' },
