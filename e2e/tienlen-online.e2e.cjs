@@ -35,6 +35,11 @@ async function run(){
   await button(host,'Tạo phòng riêng').click()
   const code=(await host.locator('.tl-lobby h2').innerText()).match(/\d{6}/)[0]
   assert.ok(await button(host,'Chờ thêm một người').isDisabled())
+  await host.getByRole('switch',{name:'Tới trắng'}).waitFor()
+  // Đổi kiểu bài thì luật phòng đổi theo.
+  await host.getByLabel('Kiểu bài').click();await host.getByRole('option',{name:'Miền Bắc'}).click()
+  await host.getByRole('switch',{name:'Tới trắng'}).waitFor({state:'detached'})
+  await host.getByLabel('Kiểu bài').click();await host.getByRole('option',{name:'Miền Nam'}).click()
   await host.getByRole('switch',{name:'Tới trắng'}).click()
   await guest.goto(root+'?phong='+code)
   await guest.locator('.tl-lobby').waitFor()

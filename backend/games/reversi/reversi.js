@@ -1,5 +1,5 @@
 const { randomInt, randomUUID } = require('node:crypto')
-const { emptyGame, place, turnsOf } = require('../../../frontend/src/games/reversi/rules.mjs')
+const { cleanSize, emptyGame, place, sizeOf, turnsOf } = require('../../../frontend/src/games/reversi/rules.mjs')
 const SLOW = 120000 // Đối thủ im lặng quá mức này thì được nhận thắng.
 module.exports = function createRooms(db, clock = Date.now) {
   const scores = require('./reversiScores')(db)
@@ -92,10 +92,11 @@ function reversi(rooms, action, body, member, send) {
   if (seat < 0) return fail('Bạn không thuộc phòng này.',403)
   const mark = seat === seatOfBlack(room) ? 'B' : 'W', full = room.names.length === 2
   const over = room.game.done || Boolean(room.left)
+  const size = sizeOf(room.game.cells)
   // Bỏ ván khi cả hai đã đi thì tính thua, để thoát phòng không né được ván sắp thua.
   function quit(loser) {
     if (!room.game.done && turnsOf(room.game) > 1) {
-      if (isRanked(room)) rooms.record('room:'+room.round,'room',seated(room),loser==='B' ? 'W' : 'B')
+      if (isRanked(room)) rooms.record('room:'+room.round,'room',seated(room),loser==='B' ? 'W' : 'B',size)
       room.forfeit = true
     }
     room.left = loser
@@ -114,13 +115,17 @@ function reversi(rooms, action, body, member, send) {
     if (!next) return fail('Nước đi không hợp lệ.')
     room.game = next
     room.since = now
-    if (next.done && isRanked(room)) rooms.record('room:'+room.round,'room',seated(room),next.winner)
+    if (next.done && isRanked(room)) rooms.record('room:'+room.round,'room',seated(room),next.winner,size)
+  } else if (action === 'board') {
+    // Chủ phòng riêng chọn cỡ bàn trong lúc chờ. Phòng tìm nhanh luôn là bàn chuẩn.
+    if (full || room.open) return fail('Không đổi được cỡ bàn lúc này.')
+    room.game = emptyGame(cleanSize(body.size))
   } else if (action === 'again') {
     if (!room.game.done || room.left) return fail(room.left ? 'Đối thủ đã rời phòng.' : 'Ván chơi chưa kết thúc.')
     if (!room.again.includes(mark)) room.again.push(mark)
     if (room.again.length === 2) {
       room.again = []
-      room.game = emptyGame()
+      room.game = emptyGame(size)
       room.round = randomUUID()
       room.first = 1-seatOfBlack(room) // Ván sau đổi người đi trước.
       room.since = now
@@ -133,7 +138,7 @@ function reversi(rooms, action, body, member, send) {
   }
   if (action === 'leave') return send({})
   const {game, again} = room
-  return send({code,token,mark:seat === seatOfBlack(room) ? 'B' : 'W',game,names:inOrder(room,room.names),again,ranked:isRanked(room),left:room.left || null,
+  return send({code,token,mark:seat === seatOfBlack(room) ? 'B' : 'W',game,names:inOrder(room,room.names),again,ranked:isRanked(room),left:room.left || null,open:Boolean(room.open),
     forfeit:Boolean(room.forfeit),slowIn:Math.max(0,(room.since ?? room.updated)+SLOW-now),version:room.version})
 }
 

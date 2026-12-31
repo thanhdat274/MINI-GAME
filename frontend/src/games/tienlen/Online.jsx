@@ -5,7 +5,7 @@ import { askUser } from '../../ask'
 import { Entering, FindRoom } from '../../RoomLobby'
 import Invite from '../ship/Invite'
 import Table, { Result, signed } from './Table'
-import { MODES, TIMES } from './rules.mjs'
+import { LAWS, MODES, TIMES } from './rules.mjs'
 
 const path = 'tien-len', levels = ['Dễ', 'Vừa', 'Khó']
 
@@ -62,7 +62,7 @@ export default function Online({ sound, back }) {
   if (!s) return <main className="tl-room"><h2>Tiến lên online</h2>
     <FindRoom code={code} type={room} busy={busy} request={send} back={back}>{error && <p role="alert" className="tl-alert">{error}</p>}</FindRoom></main>
 
-  const { phase, names, host, me } = s, boss = host === me
+  const { phase, names, host, me } = s, boss = host === me, law = s.law || 'nam', nam = law === 'nam'
   const leave = async () => {
     if (phase !== 'play' || await askUser('Rời phòng giữa ván sẽ tính là thua. Vẫn rời?')) send('leave')
   }
@@ -72,9 +72,9 @@ export default function Online({ sound, back }) {
     <h2>Phòng {s.code}</h2>
     <Invite code={s.code} path={path} people={names.map((name, i) => ({ name, tag: s.points[i] !== 0 && signed(s.points[i]) + ' điểm' }))} host={host} me={me} size={s.size} busy={busy}
       change={boss ? v => send('configure', v) : undefined}
-      rules={[['Số người', s.size, [2, 3, 4].filter(n => n >= names.length).map(n => [n, n + ' người']), 'size'], ['Tính điểm', s.mode, Object.entries(MODES), 'mode'],
+      rules={[['Kiểu bài', law, Object.entries(LAWS), 'law'], ['Số người', s.size, [2, 3, 4].filter(n => n >= names.length).map(n => [n, n + ' người']), 'size'], nam && ['Tính điểm', s.mode, Object.entries(MODES), 'mode'],
         ['Mỗi lượt', s.time, TIMES.map(n => [n, n + ' giây']), 'time'], ['Máy lấp chỗ', s.level, levels.map((n, i) => [i, n]), 'level'],
-        ['Chặt chồng', s.stack, true, 'stack'], ['Tới trắng', s.instant, true, 'instant']]}
+        nam && ['Chặt chồng', s.stack, true, 'stack'], law !== 'bac' && [nam ? 'Tới trắng' : 'Ăn trắng', s.instant, true, 'instant']]}
       note="Thiếu người thì máy ngồi vào chỗ trống."/>
     {boss ? <button className="primary" disabled={names.length < 2 || busy} onClick={() => send('start')}>{names.length < 2 ? 'Chờ thêm một người' : 'Chia bài'}</button>
       : <p className="tl-wait">Đợi chủ phòng chia bài.</p>}
@@ -82,9 +82,9 @@ export default function Online({ sound, back }) {
   </main>
 
   const people = names.map((name, i) => ({ name, icon: s.bots[i] && '🤖' }))
-  return <Table key={s.match} {...{ people, sound, exit, busy }} game={s.game} seen={s.thrown} title={MODES[s.mode] + ' · Phòng ' + s.code} round={'Ván ' + s.match}
+  return <Table key={s.match} {...{ people, sound, exit, busy }} game={s.game} seen={s.thrown} title={(nam ? MODES[s.mode] : LAWS[law]) + ' · Phòng ' + s.code} round={'Ván ' + s.match}
     alert={error} clock={{ limit: s.time * 1000, left: s.left }}
-    act={cards => send(cards ? 'play' : 'pass', { match: s.match, move: s.game.move, cards: cards || undefined })}>
+    act={cards => send(cards === 'sam' ? 'sam' : cards ? 'play' : 'pass', { match: s.match, move: s.game.move, cards: Array.isArray(cards) ? cards : undefined })}>
     <Result game={s.game} people={people}>
       {boss ? <div className="tl-actions"><button disabled={busy} onClick={() => send('lobby')}>Về phòng chờ</button><button className="primary" disabled={busy} onClick={() => send('start')}>Ván tiếp</button></div>
         : <p className="tl-wait">Chờ chủ phòng chia ván mới.</p>}

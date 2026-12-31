@@ -739,3 +739,11 @@ test('Đấu đội online: đội và điểm lấy theo máy chủ, đồng đ
   send('gameover', { team: 'red', name: 'Đội Đỏ', score: 70 })
   assert.equal(engine.state.winner.team, 'red')
 })
+
+test('Mới vào sân: rắn quay đầu vào giữa và chưa chết ngay khi chưa bấm gì', () => {
+  for (const mode of ['endless', 'royale', 'team']) for (let seed = 1; seed <= 40; seed++) {
+    const engine = createSnakeEngine({ mode, rng: makeSeededRng(seed * 7919) })
+    for (let i = 0; i < 150; i++) engine.step(1 / 60)
+    assert.ok(engine.getPlayer().alive, `${mode} hạt ${seed} chết trong 2,5 giây đầu`)
+  }
+})

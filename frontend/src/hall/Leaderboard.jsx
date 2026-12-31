@@ -39,7 +39,7 @@ const games = {
   timber: { name:'Rút gỗ 3D', cover:'timber', path:'rut-go' },
   festival: { name:'Đại hội mini game', cover:'festival', path:'dai-hoi-mini-game' },
   loto: { name:'Lô tô', cover:'loto', path:'lo-to' },
-  tienlen: { name:'Tiến lên miền Nam', cover:'tienlen', path:'tien-len' },
+  tienlen: { name:'Tiến lên & Sâm lốc', cover:'tienlen', path:'tien-len' },
   chase: { name:'Cảnh sát bắt cướp', cover:'chase', path:'canh-sat-bat-cuop' },
   stick: { name:'Đấu trường người que', cover:'stick', path:'dau-truong-nguoi-que' },
   moto: { name:'Đua xe địa hình', cover:'moto', path:'dua-xe-dia-hinh' },

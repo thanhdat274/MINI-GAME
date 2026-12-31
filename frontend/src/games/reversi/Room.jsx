@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { askUser } from '../../ask'
 import { Board, PIECES, Players, Result } from './Table'
-import { place, turnsOf } from './rules.mjs'
+import { SIZES, place, sizeOf, turnsOf } from './rules.mjs'
 import Ranking from './Ranking'
 import Invite from '../ship/Invite'
 import { later, retryDelay } from '../../later'
@@ -90,14 +90,14 @@ export default function Room({player, exit, sound, marks}) {
     else if (seat.code !== invited) setError('Bạn đang ở phòng '+seat.code+'. Hãy rời phòng này rồi mở lại link mời.')
   }, [])
 
-  async function act(action, index) {
+  async function act(action, index, size) {
     if (inFlight.current) return
     inFlight.current = true
     setBusy(true)
     setError('')
     if (action === 'move') setPending(place(room.game,index))
     try {
-      const state = await request(action, seat ? {...seat,index,version:room?.version} : {code,...player})
+      const state = await request(action, seat ? {...seat,index,size,version:room?.version} : {code,...player})
       if (action === 'leave') {
         forget()
         exit()
@@ -153,7 +153,7 @@ export default function Room({player, exit, sound, marks}) {
 
   const {mark,again,left} = room
   const game = pending || room.game
-  const waiting = room.names.length < 2
+  const waiting = room.names.length < 2, size = sizeOf(game.cells), board = size+' × '+size
   const names = room.names.map(name => name || 'Chờ đối thủ')
   if (waiting) names.push('Chờ đối thủ')
   const mine = game.turn === mark
@@ -169,7 +169,8 @@ export default function Room({player, exit, sound, marks}) {
   </button>
   return <>
     <div className="rv-top">
-      {waiting && <Invite code={room.code} path="co-lat" people={room.names.filter(Boolean)} me={0} size={2} rules={[['Bàn cờ', '8 × 8'], ['Màu quân', 'Đổi sau mỗi ván']]}/>}
+      {waiting && <Invite code={room.code} path="co-lat" people={room.names.filter(Boolean)} me={0} size={2} busy={busy} change={room.open ? undefined : v=>act('board',undefined,v.size)}
+        rules={[room.open ? ['Cỡ bàn', board] : ['Cỡ bàn', size, SIZES.map(n=>[n,n+' × '+n]), 'size'], ['Màu quân', 'Đổi sau mỗi ván']]}/>}
       <Players game={game} names={names} mark={mark}/>
       <p className="rv-turn" role="status">{message}</p>
       {slow && <div className="rv-slow"><p>Đối thủ đã hơn 2 phút chưa đi.</p><button className="primary" disabled={busy} onClick={()=>act('claim')}>{turnsOf(game) > 1 ? 'Nhận thắng' : 'Kết thúc ván'}</button></div>}
@@ -178,16 +179,16 @@ export default function Room({player, exit, sound, marks}) {
     <Board game={game} sound={sound} mark={mark} marks={marks} disabled={busy || offline || waiting || !mine || Boolean(left)} onMove={index=>act('move',index)}/>
     <div className="rv-side">
       {game.done && !left && !pending && rematch}
-      {!waiting && <p className="rv-code">Mã phòng <strong>{room.code}</strong></p>}
+      {!waiting && <p className="rv-code">Bàn {board} · Mã phòng <strong>{room.code}</strong></p>}
       {!waiting && !room.ranked && <p>Ván giao hữu. Cần hai người khác nhau để tính điểm.</p>}
-      <Ranking mode="room"/>
+      <Ranking mode="room" size={size}/>
       <button disabled={busy} onClick={leave}>Rời phòng</button>
     </div>
     {left && room.forfeit && !game.done && <Result sound={sound} game={game} names={names} title={left === mark ? 'Bạn thua!' : 'Bạn thắng!'} bad={left === mark}
-      winner={left === 'B' ? 'W' : 'B'} mode={'Phòng '+room.code} error={error}>
+      winner={left === 'B' ? 'W' : 'B'} mode={'Phòng '+room.code+' · '+board} error={error}>
       <p>{left === mark ? 'Bạn đi quá lâu nên đối thủ đã nhận thắng.' : 'Đối thủ đã bỏ ván.'}{room.ranked ? ' Đã lưu kết quả.' : ''}</p>
       <button className="primary" disabled={busy} onClick={leave}>Rời phòng</button></Result>}
-    {game.done && !pending && <Result sound={sound} game={game} names={names} title={title} bad={game.winner !== mark} mode={'Phòng '+room.code} error={error}>
+    {game.done && !pending && <Result sound={sound} game={game} names={names} title={title} bad={game.winner !== mark} mode={'Phòng '+room.code+' · '+board} error={error}>
       <p>{room.ranked ? 'Đã lưu kết quả cho cả hai người.' : 'Ván giao hữu · Không tính điểm'}</p>
       {left ? <p>Đối thủ đã rời phòng.</p> : rematch}</Result>}
   </>

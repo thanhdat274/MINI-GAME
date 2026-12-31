@@ -51,7 +51,7 @@ export const GAMES = {
   timber: { name:'Rút gỗ 3D', icon:'🪵', path:'rut-go' },
   festival: { name:'Đại hội mini game', icon:'🎪', path:'dai-hoi-mini-game' },
   loto: { name:'Lô tô', icon:'🎱', path:'lo-to' },
-  tienlen: { name:'Tiến lên miền Nam', icon:'🃏', path:'tien-len' },
+  tienlen: { name:'Tiến lên & Sâm lốc', icon:'🃏', path:'tien-len' },
   chase: { name:'Cảnh sát bắt cướp', icon:'🚓', path:'canh-sat-bat-cuop' },
   stick: { name:'Đấu trường người que', icon:'🥊', path:'dau-truong-nguoi-que' },
   moto: { name:'Đua xe địa hình', icon:'🏍️', path:'dua-xe-dia-hinh' },

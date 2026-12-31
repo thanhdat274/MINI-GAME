@@ -13,6 +13,7 @@ import {
   RESPAWN_MODES,
   TEAMS,
 } from './engine.mjs'
+import { MAPS, cleanMap } from './maps.mjs'
 import { DEFAULT_SKIN_ID, SKINS, getSkin, getSegmentColor } from './skins.mjs'
 import { sound } from './sound.mjs'
 import {
@@ -24,6 +25,7 @@ import {
   respawnInRoom,
   leaveRoom,
   switchTeam,
+  changeMap,
   finishMatch,
   fetchRanking,
 } from './api'
@@ -106,6 +108,7 @@ async function copyText(text) {
 function formatCause(cause, killerName) {
   if (!cause) return 'Trận đấu đã kết thúc.'
   if (cause === 'wall') return 'Bạn đã va vào tường đấu trường.'
+  if (cause === 'rock') return 'Bạn đã đâm vào đá.'
   if (cause === 'zone') return 'Bạn bị loại ngoài vòng bo Sinh tồn.'
   if (cause === 'crown') return 'Vương miện đã có chủ!'
   if (cause === 'time_up') return 'Hết thời gian 3 phút!'
@@ -366,6 +369,7 @@ export default function Snake({ player }) {
   // Lựa chọn ở màn hình bắt đầu
   const [tab, setTab] = useState('solo') // 'solo' | 'online'
   const [rule, setRule] = useState(() => read('snake:rule') || 'endless')
+  const [map, setMap] = useState(() => cleanMap(read('snake:map')))
   const [difficulty, setDifficulty] = useState(() => read('snake:diff') || 'medium')
   const [skinId, setSkinId] = useState(() => read('snake:skin') || DEFAULT_SKIN_ID)
   const [isPublic, setIsPublic] = useState(true)
@@ -516,7 +520,7 @@ export default function Snake({ player }) {
     }).catch(() => {})
   }, [playerName, playerType])
 
-  const startEngineMatch = useCallback(({ mode, online, difficulty: diff, botCount, code, seat, initialSnapshot }) => {
+  const startEngineMatch = useCallback(({ mode, map: field, online, difficulty: diff, botCount, code, seat, initialSnapshot }) => {
     sound.unlock()
     effectsRef.current = { popups: [], particles: [], emotes: [], shake: null }
     spectateIdRef.current = null
@@ -543,6 +547,7 @@ export default function Snake({ player }) {
       code: code || null,
       seat: seat || null,
       mode,
+      map: cleanMap(field ?? initialSnapshot?.map),
       match: initialSnapshot?.startedAt,
       difficulty: diff || 'medium',
       gameId: makeGameId(),
@@ -551,6 +556,8 @@ export default function Snake({ player }) {
 
     const engine = createSnakeEngine({
       mode,
+      map: field ?? initialSnapshot?.map,
+      arenaRadius: initialSnapshot?.arenaRadius,
       online: Boolean(online),
       botCount: typeof botCount === 'number' ? botCount : (online ? 0 : 12),
       difficulty: diff || 'medium',
@@ -575,6 +582,13 @@ export default function Snake({ player }) {
           sound.playPowerup(ev.powerupType)
           const meta = POWERUP_META[ev.powerupType]
           pushPopup(ev.x, ev.y - 18, `${meta?.icon || '✨'} ${meta?.label || 'Vật phẩm'}!`, meta?.color || '#c084fc', 18)
+        } else if (ev.type === 'portal') {
+          pushBurst(ev.fromX, ev.fromY, '#c084fc', 12)
+          pushBurst(ev.x, ev.y, '#c084fc', 12)
+          if (ev.isPlayer) {
+            sound.playBoostStart()
+            pushPopup(ev.x, ev.y - 40, '🌀 Dịch chuyển!', '#d8b4fe', 18)
+          }
         } else if (ev.type === 'boost_start' && isMe) {
           sound.playBoostStart()
           sound.setBoostHum(true)
@@ -945,6 +959,7 @@ export default function Snake({ player }) {
     save('snake:skin', skinId)
     startEngineMatch({
       mode: rule,
+      map,
       online: false,
       difficulty,
       botCount: soloBots(rule),
@@ -958,7 +973,7 @@ export default function Snake({ player }) {
     save('snake:rule', rule)
     save('snake:skin', skinId)
     try {
-      const res = await quickMatch({ mode: rule, skin: skinId, name: playerName, type: playerType })
+      const res = await quickMatch({ mode: rule, map, skin: skinId, name: playerName, type: playerType })
       setRoomInfo(res)
       if (res.room?.status === 'playing') {
         startEngineMatch({
@@ -988,6 +1003,7 @@ export default function Snake({ player }) {
     try {
       const res = await createRoom({
         mode: rule,
+        map,
         public: isPublic,
         bots: onlineBots,
         skin: skinId,
@@ -1068,6 +1084,20 @@ export default function Snake({ player }) {
     }
   }
 
+  async function handleChangeMap(next) {
+    if (!roomInfo || busy || roomInfo.room?.map === next) return
+    setBusy(true)
+    setError('')
+    try {
+      const room = await changeMap({ code: roomInfo.code, seat: roomInfo.seat, map: next })
+      setRoomInfo((prev) => (prev ? { ...prev, room } : prev))
+    } catch (err) {
+      setError(err.message || 'Không đổi được sân.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   // Đang chơi dở thì hỏi trước khi bỏ ván.
   async function handleChangeMode() {
     if (!matchResult && !await askUser(sessionRef.current?.online ? 'Rời phòng và chọn lại chế độ?' : 'Bỏ ván đang chơi để chọn lại chế độ?')) return
@@ -1105,6 +1135,7 @@ export default function Snake({ player }) {
     if (!sess.online) {
       startEngineMatch({
         mode: sess.mode,
+        map: sess.map,
         online: false,
         difficulty: sess.difficulty,
         botCount: soloBots(sess.mode),
@@ -1568,6 +1599,10 @@ export default function Snake({ player }) {
                     <span>Chế độ</span>
                     <b>{RULES.find((r) => r.id === sess?.mode)?.name || 'Vô tận'}</b>
                   </div>
+                  <div className="snake-result-stat">
+                    <span>Sân đấu</span>
+                    <b>{MAPS[cleanMap(engineRef.current?.state.map)].name}</b>
+                  </div>
                 </div>
 
                 <div className="snake-result-actions">
@@ -1656,8 +1691,19 @@ export default function Snake({ player }) {
               <span className="snake-meta-chip">{room.public ? '🌐 Công khai' : '🔒 Riêng tư'}</span>
               <span className="snake-meta-chip">{room.bots ? '🤖 Có rắn máy' : '👤 Chỉ người chơi'}</span>
               <span className="snake-meta-chip">👥 {players.length}/8 người</span>
-              <span className="snake-meta-chip">🗺️ Sân {({ 1200: 'nhỏ', 1450: 'vừa', 1650: 'rộng' })[room.arenaRadius] || 'rất rộng'} · theo số rắn</span>
+              <span className="snake-meta-chip">{MAPS[cleanMap(room.map)].icon} {MAPS[cleanMap(room.map)].name}</span>
+              <span className="snake-meta-chip">🗺️ Cỡ {({ 1200: 'nhỏ', 1450: 'vừa', 1650: 'rộng' })[room.arenaRadius] || 'rất rộng'} · theo số rắn</span>
             </div>
+
+            {isHost && room.status !== 'playing' && (
+              <div className="snake-map-pick" role="group" aria-label="Đổi sân đấu">
+                {Object.entries(MAPS).map(([id, m]) => (
+                  <button key={id} disabled={busy} aria-pressed={cleanMap(room.map) === id} onClick={() => handleChangeMap(id)}>
+                    <span aria-hidden="true">{m.icon}</span> {m.name}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {error && <p className="snake-error" role="alert">{error}</p>}
 
@@ -1805,6 +1851,13 @@ export default function Snake({ player }) {
         value={rule}
         onChange={(id) => { setRule(id); save('snake:rule', id) }}
         options={rules.map((r) => [r.id, `${r.icon} ${r.name}`, r.desc])}
+      />
+      <Choices
+        title="Sân đấu"
+        columns={2}
+        value={map}
+        onChange={(id) => { setMap(id); save('snake:map', id) }}
+        options={Object.entries(MAPS).map(([id, m]) => [id, `${m.icon} ${m.name}`, m.note])}
       />
       {tab === 'solo' && (
         <Choices

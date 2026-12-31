@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { beats, chops, comboOf, combosOf, deal, instantOf, nextRound, pass, play, priceOf, rotten, viewOf, whyNot, INSTANT } from './rules.mjs'
-import { botMove } from './bot.mjs'
+import { beats, callSam, chops, comboOf, combosOf, deal, instantOf, nextRound, pass, play, priceOf, rotten, seatView, viewOf, whyNot, INSTANT } from './rules.mjs'
+import { botCall, botMove } from './bot.mjs'
 
 const RANK = { 3:0,4:1,5:2,6:3,7:4,8:5,9:6,T:7,J:8,Q:9,K:10,A:11,2:12 }, SUIT = { b:0,c:1,r:2,o:3 }
 // 'Tb' là 10 bích, '2o' là heo cơ.
@@ -118,24 +118,28 @@ test('combosOf chỉ trả bộ hợp lệ', () => {
   for (let i = 0; i < 30; i++) for (const m of combosOf(deal(2, {}, { random: seeded(i) }).hands[0])) assert.ok(m)
 })
 
+const tally = { calls: 0, wins: 0, fouls: 0 }
 function match(levels, rounds, seed, rules) {
   const random = seeded(seed)
   let game = deal(levels.length, rules, { random }), seen = []
   for (let steps = 0; ; steps++) {
     assert.ok(steps < 400 * rounds, 'ván không dừng')
     if (game.phase === 'over') {
+      if (game.result.sam?.win) tally.wins++
+      if (game.result.foul) tally.fouls++
       assert.equal(game.scores.reduce((a, b) => a + b, 0), 0)
       if (game.round === rounds) return game.scores
       game = nextRound(game, { random }); seen = []
       continue
     }
+    if (game.asking !== null) { game = botCall(viewOf(game, game.turn, seen), levels[game.turn]) ? (tally.calls++, callSam(game)) : pass(game); continue }
     const cards = botMove(viewOf(game, game.turn, seen), levels[game.turn], random)
     assert.ok(cards || game.top, 'mở vòng phải ra bài')
     const next = cards ? play(game, cards) : pass(game)
     assert.notEqual(next, game, 'nước không hợp lệ')
     if (cards) seen.push(...cards)
     game = next
-    if (game.phase === 'play') assert.equal(game.hands.flat().length + seen.length, 13 * levels.length)
+    if (game.phase === 'play') assert.equal(game.hands.flat().length + seen.length, (rules?.law === 'sam' ? 10 : 13) * levels.length)
   }
 }
 test('máy chơi trọn ván ở mọi số người, mọi kiểu tính', () => {
@@ -146,4 +150,70 @@ test('mức cao thắng mức thấp', () => {
   const easy = duel(1, 0), hard = duel(2, 1)
   console.log('vừa hơn dễ', easy, '· khó hơn vừa', hard)
   assert.ok(easy > 0); assert.ok(hard > 0)
+})
+
+const bac = text => comboOf(c(text), 'bac'), sam = text => comboOf(c(text), 'sam')
+const bacTable = (hands, state) => table(hands, { rules: { law: 'bac' }, state })
+const samTable = (hands, state) => table(hands, { rules: { law: 'sam' }, state: { asking: null, ...state } })
+test('miền Bắc: đôi cùng màu, sảnh cùng chất, không có đôi thông', () => {
+  assert.equal(bac('6b 6c').kind, 'pair'); assert.equal(bac('6b 6r'), null)
+  assert.equal(bac('5c 6c 7c').kind, 'run'); assert.equal(bac('5c 6c 7r'), null)
+  assert.equal(bac('Kc Ac 2c'), null); assert.equal(bac('3b 3c 4b 4c 5b 5c'), null)
+  assert.ok(beats(bac('6r'), bac('4r')) && !beats(bac('6o'), bac('4r')))
+  assert.ok(beats(bac('2b'), bac('Ao')) && beats(bac('2o'), bac('2b')) && !beats(bac('2b'), bac('2c')))
+  assert.ok(beats(bac('9r 9o'), bac('6r 6o')) && !beats(bac('9b 9c'), bac('6r 6o')) && beats(bac('2b 2c'), bac('6r 6o')))
+  assert.ok(beats(bac('9c Tc Jc'), bac('5c 6c 7c')) && !beats(bac('9b Tb Jb'), bac('5c 6c 7c')))
+  assert.ok(chops(bac('6b 6c 6r 6o'), bac('2r 2o')) && chops(bac('6b 6c 6r 6o'), bac('2o')))
+  assert.match(whyNot(bacTable(['6b 6r 9c', '3b']), c('6b 6r')), /cùng màu/)
+})
+test('miền Bắc: về bằng heo thì xếp chót', () => {
+  let game = bacTable(['2o', '4b 5b', '6b 7b'])
+  game = go(game, '2o'); assert.deepEqual(game.foul, [0])
+  game = pass(pass(game)); game = go(game, '4b'); game = go(game, '6b'); game = pass(game); game = go(game, '7b')
+  assert.deepEqual(game.result.order, [2, 1, 0]); assert.deepEqual(game.result.gain, [-2, 0, 2])
+  const two = go(bacTable(['2o', '2b 5b']), '2o')
+  assert.deepEqual(two.result.order, [1, 0]); assert.deepEqual(two.result.gain, [-2, 2])
+})
+test('Sâm: không so chất, sảnh có A-2-3, tứ quý chặt heo', () => {
+  assert.ok(!beats(sam('6o'), sam('6b')) && beats(sam('7b'), sam('6o')))
+  assert.equal(sam('Ab 2c 3r').kind, 'run'); assert.equal(sam('Kb Ab 2c'), null); assert.equal(sam('3b 3c 4b 4c 5b 5c'), null)
+  assert.ok(beats(sam('2b 3b 4c'), sam('Ab 2c 3r')) && beats(sam('Qb Kb Ac'), sam('2b 3b 4c')))
+  assert.ok(chops(sam('6b 6c 6r 6o'), sam('2o')) && !chops(sam('6b 6c 6r 6o'), sam('2r 2o')) && !beats(sam('6b 6c 6r 6o'), sam('Ab 2c 3r')))
+  for (const [hand, kind] of [['3b 4c 5b 6r 7b 8b 9b Tb Jb Qb', 'dragon'], ['Ab 2c 3b 4r 5b 6b 7b 8b 9b Tb', 'dragon'], ['2b 2c 2r 2o 3b 5b 7b 8b 9b Tb', 'pigs'], ['3b 3c 5b 6c 7b 8b 9b Tb Jb Kb', 'color'], ['3b 3c 3r 5b 5c 5r 7b 7c 7r Tb', 'triples'], ['3b 3c 5b 5r 7b 7c 9b 9c Jb Jr', 'fives'], ['3b 3c 5b 5r 7b 7c 9b 9c Jb Kr', null]])
+    assert.equal(instantOf(c(hand), 'sam'), kind, hand)
+})
+test('Sâm: hỏi báo lần lượt, báo được thì đánh trước, bị chặn thì đền', () => {
+  const start = deal(3, { law: 'sam', instant: false }, { random: seeded(4), leader: 1 })
+  assert.deepEqual([start.hands[0].length, start.asking, start.turn, start.need], [10, 1, 1, null])
+  assert.match(whyNot(start, [start.hands[1][0]]), /báo sâm/)
+  const calm = pass(pass(pass(start)))
+  assert.deepEqual([calm.asking, calm.turn, calm.sam], [null, 1, null])
+  const called = callSam(pass(start))
+  assert.deepEqual([called.asking, called.turn, called.sam], [null, 2, 2]); assert.equal(callSam(called), called)
+  let game = samTable(['Ab 4b', '5b 6b', '2b 7b'], { sam: 0 })
+  const lost = go(pass(go(game, 'Ab')), '2b')
+  assert.deepEqual(lost.result.gain, [-40, 0, 40]); assert.deepEqual(lost.result.sam, { seat: 0, win: false })
+  game = go(pass(pass(go(game, 'Ab'))), '4b')
+  assert.deepEqual(game.result.gain, [40, -20, -20]); assert.equal(game.result.sam.win, true)
+})
+test('Sâm: đếm lá, cóng 15, thối heo 5, về bằng heo bị phạt, chặn người còn một lá', () => {
+  let game = go(samTable(['Ab', '4b 5b', '2o 3b 7c'], { played: [true, true, false] }), 'Ab')
+  assert.deepEqual(game.result.gain, [22, -2, -20]); assert.deepEqual(game.result.frozen, [2])
+  game = go(samTable(['2b', '4b 5b', '3b']), '2b')
+  assert.deepEqual(game.result.order, [2, 1, 0]); assert.deepEqual(game.result.gain, [-20, 10, 10])
+  game = samTable(['5b 9b 9c Kb', '4b', '3b 6b'])
+  assert.match(whyNot(game, c('5b')), /lớn nhất/); assert.equal(whyNot(game, c('Kb')), ''); assert.equal(whyNot(game, c('9b 9c')), '')
+})
+test('miền Bắc và Sâm: máy chơi trọn ván, mức cao thắng mức thấp', () => {
+  for (const law of ['bac', 'sam']) {
+    for (let n = 2; n <= 4; n++) match(Array.from({ length: n }, (_, i) => i % 3), 20, n, { law })
+    const duel = (a, b) => [1, 2, 3].reduce((sum, seed) => { const s = match([a, b, a, b], 150, seed, { law }); return sum + s[0] + s[2] }, 0)
+    const easy = duel(1, 0), hard = duel(2, 1)
+    console.log(law, tally, 'vừa hơn dễ', easy, '· khó hơn vừa', hard)
+    assert.ok(easy > 0); assert.ok(hard > 0)
+  }
+})
+test('góc nhìn từng ghế có đủ báo sâm và về phạm luật', () => {
+  const v = seatView(callSam(pass(deal(3, { law: 'sam', instant: false }, { random: seeded(4), leader: 1 }))), 1)
+  assert.deepEqual([v.sam, v.asking, v.turn, v.last.seat], [1, null, 1, 1])
 })

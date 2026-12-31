@@ -112,6 +112,35 @@ test('đánh hết ván với máy, ghi kết quả một lần, cộng dồn đ
   s.db.close()
  }
 })
+test('phòng miền Bắc và Sâm: đổi kiểu bài, báo sâm đúng lượt, đánh hết ván',()=>{
+ for(const [law,size] of [['bac',13],['sam',10]])for(const n of [2,4]){
+  const s=room();s.open(2,{size:n})
+  s.call(1,'configure',{law},409)
+  assert.equal(s.call(0,'configure',{law,instant:false}).law,law)
+  assert.equal(s.call(1,'sync').law,law)
+  let v=s.call(0,'start')
+  assert.equal(v.game.hands[0].length,size)
+  if(law==='sam'){
+   s.now+=1100
+   while(s.data().game.asking!==null&&s.data().game.turn>1&&s.data().game.sam===null){s.call(0,'sync');s.now+=1100}
+   const g=s.data().game
+   if(g.asking!==null){
+    const base={match:1,move:g.move}
+    s.call(g.turn,'play',{...base,cards:[g.hands[g.turn][0]]},400)
+    s.call(1-g.turn,'sam',base)
+    assert.equal(s.data().game.sam,null)
+    v=s.call(g.turn,'sam',base)
+    assert.deepEqual([v.game.sam,v.game.asking,v.game.turn],[0,null,0])
+    assert.equal(s.call(1-g.turn,'sync').game.sam,n===2?1:(g.turn-(1-g.turn)+n)%n)
+    s.call(g.turn,'sam',{...base,move:g.move+1},400)
+   }
+  }
+  v=s.finish([0,1])
+  assert.equal(v.game.scores.reduce((a,b)=>a+b),0)
+  assert.equal(s.results().length,2)
+  s.db.close()
+ }
+})
 test('rời giữa ván tính thua, máy đánh thay, chủ phòng được chuyển; người cuối rời thì xóa phòng',()=>{
  const s=room();s.open(3,{size:3,instant:false})
  s.call(0,'start')

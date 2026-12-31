@@ -4,7 +4,7 @@ import { GAMES, roomLink } from './progress.mjs'
 import { ROOM_GAMES, seatOf } from './rooms'
 import { createGame, play, result } from './games/chess/rules.mjs'
 import { replay, result as xiangqiResult } from './games/xiangqi/rules.mjs'
-import { replay as replayReversi } from './games/reversi/rules.mjs'
+import { cleanSize, replay as replayReversi } from './games/reversi/rules.mjs'
 import { validSave, directions, slide } from './games/stars/rules.mjs'
 
 const key = (tag, p) => JSON.stringify([tag, p.type, p.name])
@@ -34,7 +34,7 @@ export function localGame(id,p) {
   if (id==='caro') return Array.isArray(g?.moves) && g.moves.length && g.moves.length<=225 &&
     g.moves.every(i=>Number.isInteger(i)&&i>=0&&i<225) && typeof g.seed==='string' ? g : null
   if (id==='reversi') return Array.isArray(g?.moves) && g.moves.length && /^[a-f0-9]{32}$/.test(g.seed) &&
-    replayReversi(g.moves)?.at(-1).done===false ? g : null
+    replayReversi(g.moves,cleanSize(g.size))?.at(-1).done===false ? g : null
   if (!Array.isArray(g?.cells) || !g.level || !['playing','paused'].includes(g.status)) return null
   if (id==='mines') return g.cells.length===g.level.cols*g.level.rows && g.cells.every(c=>c && typeof c.count==='number') ? g : null
   return g.left>0 && g.cells.length===g.cols*g.rows ? g : null

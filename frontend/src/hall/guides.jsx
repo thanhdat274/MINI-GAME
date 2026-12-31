@@ -182,6 +182,12 @@ export const guides = [
       ['👥 Cùng máy', 'hai người đấu 1 với 1, mỗi người một nút. Máy tính dùng phím A và L.'],
       ['🌐 Chơi online', '2–8 người, mỗi người một máy, chia hai đội tối đa 4 người. Tìm trận nhanh, hoặc tạo phòng rồi gửi mã, link. Đội ít người hơn được máy vào kéo cho bằng. Khăn dịch chậm hơn tay bấm một chút vì phải chờ kết quả của mọi người. Rớt mạng thì máy kéo thay tới hết hiệp, cả đội rời trận thì đội kia thắng.'],
       ['⏱ Hiệp phụ', 'hết giờ mà khăn ở đúng giữa thì kéo thêm tối đa 15 giây, vẫn bằng thì hiệp hòa. Phòng online dừng ở hiệp 5.']
+    ] }, { title: 'Sân kéo (Đấu máy, Cùng máy và phòng online)', items: [
+      ['🏡 Sân đất', 'chắc chân, luật chuẩn. Giải làng luôn đấu ở sân này.'],
+      ['🏖️ Bãi cát', 'chân lún nên cú Được chỉ còn chưa tới một phần ba sức. Phải bấm Chuẩn.'],
+      ['🐃 Ruộng bùn', 'khăn nhích chậm hơn. Ai trượt chân thì cả đội bị lôi ngược về phía đối thủ.'],
+      ['🧊 Sân băng', 'khăn còn trôi thêm theo đà của nhịp trước, trượt chân cũng bị lôi đi. Dễ thắng nhanh và dễ bị lật ngược.'],
+      ['Trong phòng online', 'chủ phòng chọn sân lúc chờ, mọi người đều thấy.']
     ] }, { title: 'Nhịp đặc biệt (Đủ kiểu và Giải làng)', items: [
       ['Nhịp đôi', 'bấm hai lần liền nhau. Cả hai lần đều Chuẩn thì mới được Chuẩn.'],
       ['Nhịp giữ', 'bấm đúng nhịp, giữ một chút rồi thả.'],
@@ -446,6 +452,13 @@ export const guides = [
         ['⏱️ Đua điểm 3 phút (Timed)', 'Tất cả cùng tranh tài trong 3 phút; hết giờ ai có điểm cao nhất sẽ giành ngôi vô địch, bằng nhau hoàn toàn thì hòa. Chơi online, bị hạ thì hồi sinh và giữ lại nửa số điểm.'],
         ['🤝 Đấu đội', 'Đội Xanh gặp đội Đỏ trong 3 phút, cộng điểm của cả đội. Bị hạ thì hồi sinh và giữ nguyên điểm, chạm đồng đội thì không sao. Chơi online cần ít nhất 2 người, mỗi đội tối đa 4 người, đổi đội được ở phòng chờ.'],
         ['👑 Giữ vương miện (chỉ đấu máy)', 'Nhặt vương miện rồi giữ cho đủ 45 giây. Bị hạ thì vương miện rơi ra cho rắn khác nhặt.']
+      ] },
+      { title: 'Bốn sân đấu', items: [
+        ['🌌 Sân trống', 'Chỉ cần tránh tường và rắn khác.'],
+        ['🪨 Bãi đá', 'Đá nằm rải khắp sân, đâm đầu vào là thua.'],
+        ['🧊 Băng trơn', 'Rẽ là trượt dài theo hướng cũ, phải bẻ lái sớm.'],
+        ['🌀 Cổng dịch chuyển', 'Chui vào một cổng thì ra ở cổng phía đối diện. Vòng bo thu qua cổng nào thì cổng đó đóng.'],
+        ['Trong phòng online', 'Chủ phòng đổi sân lúc chờ, mọi người đều thấy.']
       ] },
       { title: 'Vật phẩm trên bản đồ', items: [
         ['🧲 Nam châm', 'Tự động hút toàn bộ hạt mồi xung quanh trong bán kính rộng.'],
@@ -762,9 +775,10 @@ export const guides = [
     play: [['co-caro', 'Chơi ngay']]
   },
   {
-    id: 'tien-len', name: 'Tiến lên miền Nam', cover: 'tienlen', people: '2–4 người',
+    id: 'tien-len', name: 'Tiến lên & Sâm lốc', cover: 'tienlen', people: '2–4 người',
     goal: 'Đánh hết bài trên tay trước mọi người.',
     steps: [
+      'Có ba kiểu: miền Nam, miền Bắc và Sâm lốc. Các bước dưới đây là miền Nam, hai kiểu kia xem phần riêng bên dưới.',
       'Mỗi người 13 lá. Thứ tự từ nhỏ tới lớn: 3, 4, 5… 10, J, Q, K, A, 2 (heo). Cùng số thì so chất: bích, chuồn, rô, cơ.',
       'Ván đầu, ai giữ lá nhỏ nhất (thường là 3 bích) đánh trước và phải đánh kèm lá đó. Các ván sau, người về nhất đánh trước.',
       'Được đánh lá lẻ, đôi, ba lá, tứ quý, sảnh từ 3 lá liên tiếp, hoặc đôi thông (từ 3 đôi liên tiếp). Heo không nằm trong sảnh hay đôi thông.',
@@ -776,12 +790,24 @@ export const guides = [
         <rect width="46" height="62" rx="6" fill="#fffdf6" stroke={ink} strokeWidth="2"/><text x="6" y="20" fontSize="17" fontWeight="900">{rank}</text><text x="23" y="52" textAnchor="middle" fontSize="27">{suit + '\uFE0E'}</text></g>)}
     </svg>,
     caption: 'Sảnh 4 lá, các lá không cần cùng chất. Hai sảnh dài bằng nhau thì so lá lớn nhất.',
-    extras: [{ title: 'Chặt', items: [
+    extras: [{ title: 'Tiến lên miền Bắc', items: [
+      ['Cùng chất, cùng màu', 'đôi phải cùng đỏ hoặc cùng đen, sảnh phải cùng một chất. Lá lẻ và sảnh chặn đúng chất, đôi chặn đúng màu. Ba lá thì chất nào cũng được.'],
+      ['Heo', 'chặn được mọi lá lẻ, đôi heo chặn được mọi đôi. Tứ quý chặt được một heo hoặc đôi heo. Không có đôi thông.'],
+      ['Không về bằng heo', 'lá cuối cùng là heo hoặc tứ quý thì bị xếp chót.'],
+      ['Tính điểm', 'luôn đánh tới khi còn một người, tính nhất nhì ba bét. Không có tới trắng.']
+    ] }, { title: 'Sâm lốc', items: [
+      ['Bài', 'mỗi người 10 lá, không so chất. Sảnh có thêm A-2-3 (nhỏ nhất) và 2-3-4, lớn nhất là sảnh tới A. Không có đôi thông.'],
+      ['Báo sâm', 'trước khi đánh, từng người được hỏi. Người báo đánh trước: về mà không ai chặn được thì mỗi người trả 20 điểm, bị chặn một lần thì trả 20 điểm thay cả bàn cho người chặn.'],
+      ['Còn một lá', 'người ngồi kế chỉ còn một lá thì bạn đánh lá lẻ phải là lá lớn nhất.'],
+      ['Tính điểm', 'có người hết bài là dừng, mỗi lá còn lại trả 1 điểm. Chưa đánh lá nào là cóng, trả 15. Heo bị chặt hoặc bị thối 5 điểm, tứ quý 10. Về bằng heo là thua, trả mỗi người 10.'],
+      ['Ăn trắng (bật tắt được)', 'sảnh 10 lá, tứ quý heo, 10 lá cùng màu, ba bộ ba lá hoặc năm đôi thì thắng ngay, mỗi người trả 20.'],
+      ['Lưu ý', 'mỗi nơi chơi Sâm một khác, trang này dùng đúng các luật ghi ở đây.']
+    ] }, { title: 'Chặt ở miền Nam', items: [
       ['Ba đôi thông', 'chặt được một heo và ba đôi thông nhỏ hơn.'],
       ['Tứ quý', 'chặt được một heo, đôi heo, ba đôi thông và tứ quý nhỏ hơn.'],
       ['Bốn đôi thông', 'chặt được một heo, đôi heo, ba đôi thông, tứ quý và bốn đôi thông nhỏ hơn. Đã bỏ lượt vẫn được chặt.'],
       ['Chặt chồng', 'bật luật này thì người bị chặt sau cùng trả điểm cho cả chuỗi. Tắt thì ai bị chặt nấy trả.']
-    ] }, { title: 'Tới trắng (bật tắt được)', items: [
+    ] }, { title: 'Tới trắng ở miền Nam (bật tắt được)', items: [
       ['Thắng ngay khi chia bài', 'sảnh rồng từ 3 tới A, tứ quý heo, năm đôi thông hoặc sáu đôi. Mỗi người còn lại trả 4 điểm, hoặc 26 điểm khi đếm lá.']
     ] }, { title: 'Phòng online', items: [
       ['Hết giờ', 'chủ phòng chọn 15, 30 hoặc 60 giây mỗi lượt. Quá giờ thì tự bỏ lượt, hoặc tự đánh lá nhỏ nhất nếu đang ra bài.'],
@@ -789,14 +815,14 @@ export const guides = [
       ['Bỏ ván', 'rời phòng giữa ván thì tính là thua, máy đánh nốt bài của bạn.']
     ] }],
     tips: ['Đánh sớm các lá nhỏ lẻ, giữ heo để giành lại quyền ra bài.', 'Có người còn 1 lá thì đừng ra lá lẻ nhỏ.', 'Đừng giữ heo tới cuối: về chót mà còn heo là bị thối.'],
-    score: 'Nhất nhì ba bét: bốn người +2, +1, −1, −2; ba người +2, 0, −2; hai người +2, −2. Đếm lá: thua trả mỗi lá 1 điểm, chưa đánh lá nào là cóng, trả 26. Bị chặt hoặc thối: heo đen 1, heo đỏ 2, ba đôi thông 3, tứ quý 4, bốn đôi thông 5; Đếm lá thì nhân ba. Người về chót trả điểm thối cho người ngay trên, Đếm lá thì trả cho người nhất. Bảng xếp hạng tính người về nhất là thắng, còn lại là thua.',
+    score: 'Miền Nam và miền Bắc, nhất nhì ba bét: bốn người +2, +1, −1, −2; ba người +2, 0, −2; hai người +2, −2. Đếm lá: thua trả mỗi lá 1 điểm, chưa đánh lá nào là cóng, trả 26. Bị chặt hoặc thối: heo đen 1, heo đỏ 2, ba đôi thông 3, tứ quý 4, bốn đôi thông 5; Đếm lá thì nhân ba. Người về chót trả điểm thối cho người ngay trên, Đếm lá thì trả cho người nhất. Bảng xếp hạng tính người về nhất là thắng, còn lại là thua.',
     play: [['tien-len', 'Chơi ngay']]
   },
   {
     id: 'co-lat', name: 'Cờ lật', cover: 'reversi', people: '1–2 người',
     goal: 'Khi hết ván, có nhiều quân màu của mình trên bàn hơn đối thủ.',
     steps: [
-      'Bàn có 8 × 8 ô, ở giữa đặt sẵn 2 quân đen và 2 quân trắng. Đen đi trước.',
+      'Bàn chuẩn có 8 × 8 ô, ở giữa đặt sẵn 2 quân đen và 2 quân trắng. Đen đi trước.',
       'Đặt một quân vào ô trống sao cho kẹp được ít nhất một quân đối thủ giữa quân vừa đặt và một quân khác của mình, theo hàng ngang, dọc hoặc chéo.',
       'Mọi quân đối thủ bị kẹp đều lật sang màu của bạn. Một nước có thể lật theo nhiều hướng cùng lúc.',
       'Không có ô nào kẹp được thì mất lượt, đối thủ đi tiếp.',
@@ -804,11 +830,17 @@ export const guides = [
     ],
     figure: <Grid label="Quân đen vừa đặt kẹp ba quân trắng, cả ba lật thành đen" draw={reversi} rows={['.......', '..w....', '.bfff*.', '...w...', '.......']}/>,
     caption: 'Đen đặt quân có chấm đỏ. Ba quân viền vàng đang là trắng, bị kẹp nên lật thành đen.',
-    extras: [{ title: 'Trợ giúp', items: [
+    extras: [{ title: 'Cỡ bàn', items: [
+      ['6 × 6', 'ván nhanh, mỗi bên khoảng 16 nước. Sớm chạm góc nên mỗi nước đều nặng.'],
+      ['8 × 8', 'bàn chuẩn quốc tế.'],
+      ['10 × 10', 'ván dài, mỗi bên khoảng 48 nước. Nhiều chỗ để lật ngược thế cờ.'],
+      ['Bảng xếp hạng', 'mỗi cỡ bàn có bảng riêng.']
+    ] }, { title: 'Trợ giúp', items: [
       ['Đánh dấu ô đi được', 'bật sẵn, chọn được trước khi vào ván. Chỉ chuột vào ô có chấm để xem trước những quân sẽ lật.'],
       ['💡 Gợi ý', 'mỗi ván trên máy có 3 lần. Đi lại thì không giới hạn.'],
       ['🔎 Xem lại ván', 'xem từng nước sau khi hết ván, có chỉ ra nước thiệt nhất của bên thua và ô nên đi. Có thể đi thử tiếp từ nước bất kỳ.']
     ] }, { title: 'Phòng online', items: [
+      ['Cỡ bàn', 'chủ phòng riêng chọn lúc chờ bạn. Tìm trận nhanh luôn là bàn 8 × 8.'],
       ['Đi trước', 'mỗi ván chơi lại thì đổi màu quân.'],
       ['Bỏ ván', 'rời phòng giữa ván thì tính là thua. Đối thủ vắng quá 2 phút thì bạn được nhận thắng.']
     ] }],

@@ -40,6 +40,34 @@ function started(names) {
   return { ...s, seats, room, play }
 }
 
+test('chủ phòng chọn sân, người khác thấy, máy chủ tính khăn theo sân đó', () => {
+  const s = setup(), a = s.call('create', 'An'), b = s.call('join', 'Bo', { code: a.code })
+  assert.equal(a.settings.ground, 'yard')
+  assert.equal(s.call('settings', 'Bo', { ...seat(b), settings: { ground: 'ice' } }).status, 403)
+  s.call('settings', 'An', { ...seat(a), settings: { ground: 'ice' } })
+  assert.equal(s.call('settings', 'An', { ...seat(a), settings: { ground: 'toString' } }).settings.ground, 'ice')
+  assert.equal(s.call('settings', 'An', { ...seat(a), settings: { level: 'hard' } }).settings.ground, 'ice')
+  assert.equal(s.call('sync', 'Bo', seat(b)).settings.ground, 'ice')
+  // Một hiệp An bấm Chuẩn, Bo bỏ mặc: trong bùn khăn nhích chậm nên hiệp dài hơn sân đất.
+  const beats = ground => {
+    const s = setup(), a = s.call('create', 'An')
+    const b = s.call('join', 'Bo', { code: a.code })
+    s.call('settings', 'An', { ...seat(a), settings: { ground } })
+    const room = s.call('start', 'An', seat(a))
+    let now = room, n = 0
+    while (now.round === 1 && now.phase === 'play' && n < 200) {
+      s.t.now += 500; n++
+      let hits = ''
+      while (beatTime(hits.length) <= s.t.now - room.start) hits += 'p'
+      s.call('sync', 'Bo', { ...seat(b), turn: room.match + ':1', hits: 'm'.repeat(hits.length) })
+      now = s.call('sync', 'An', { ...seat(a), turn: room.match + ':1', hits })
+    }
+    assert.equal(now.wins[0], 1)
+    return n
+  }
+  assert.ok(beats('mud') > beats('yard'))
+})
+
 test('tạo phòng, vào phòng, chia đều hai đội, đủ 8 thì khóa', () => {
   const { call } = setup(), a = call('create', 'N0')
   for (let i = 1; i < 8; i++) assert.equal(call('join', 'N' + i, { code: a.code }).status, 200)

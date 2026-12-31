@@ -84,6 +84,43 @@ test('độ khó: bấm càng chuẩn càng dễ thắng, mức Khó khó hơn m
   assert.ok(table[2][2] < .4, 'mức Khó không thắng nổi nếu bấm lệch')
 })
 
+test('sân: cát phạt cú Được, bùn kéo nặng và lôi người trượt, băng còn trôi theo đà', async () => {
+  const { cleanGround, grounds, resolve } = await import('./rules.mjs')
+  assert.deepEqual([undefined, 'toString', 'ice'].map(cleanGround), ['yard', 'yard', 'ice'])
+  const one = (ground, red, blue = 'miss') => resolve(fresh('local', null, 0, ground), [[red], [blue]])
+  assert.deepEqual(Object.keys(grounds).map(id => one(id, 'perfect').rope), [-12, -12, -9, -8.4])
+  assert.deepEqual(Object.keys(grounds).map(id => one(id, 'good').rope), [-4, -1.2, -3, -2.8])
+  assert.deepEqual(Object.keys(grounds).map(id => one(id, 'slip').rope), [0, 0, 6, 2.8])
+  const glide = resolve(one('ice', 'perfect'), [['miss'], ['miss']])
+  assert.equal(glide.rope, -12.6)
+  assert.equal(resolve(one('yard', 'perfect'), [['miss'], ['miss']]).rope, -12)
+  const next = nextRound({ ...glide, status: 'between' })
+  assert.deepEqual([next.ground, next.drift, next.rope], ['ice', 0, 0])
+})
+
+test('sân nào cũng công bằng: bấm đều thì thắng, bấm bừa thì thua', async () => {
+  const { grounds } = await import('./rules.mjs')
+  function rate(ground, level, spread) {
+    const random = seeded(11)
+    let won = 0, beats = 0
+    for (let i = 0; i < 200; i++) {
+      let game = fresh('bot', level, 0, ground)
+      for (let n = 0; game.status === 'play'; n++) {
+        const off = (random() + random() + random() - 1.5) / 1.5 * spread
+        game = advance(press(game, 0, beatTime(n) + off), after(n), random)
+      }
+      won += game.winner === 0; beats += game.beat
+    }
+    return [won / 200, beats / 200]
+  }
+  for (const id of Object.keys(grounds)) {
+    const [easy, medium, hard, wild] = [['easy', 200], ['medium', 120], ['hard', 80], ['hard', 300]].map(([l, s]) => rate(id, l, s))
+    if (process.env.SHOW) console.log(id, easy, medium, hard, wild)
+    assert.ok(easy[0] > .6 && hard[0] > .6, id + ' thắng được: ' + easy[0] + ', ' + hard[0])
+    assert.ok(wild[0] < .4, id + ' bấm bừa: ' + wild[0])
+  }
+})
+
 test('Nhịp đặc biệt: giữ, đôi, bung sức', async () => {
   const { BURST, CHARGE, HOLD, burst, kindAt, release } = await import('./rules.mjs')
   const plain = fresh('local', null), game = fresh('local', null, 5)

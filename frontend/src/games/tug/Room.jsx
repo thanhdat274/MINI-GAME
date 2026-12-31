@@ -5,8 +5,8 @@ import { keyOf, seatOf } from '../../rooms'
 import SoundButton from '../../SoundButton'
 import { Choices } from '../../StartScreen'
 import Invite from '../ship/Invite'
-import { Arena, PullButton, shrink, teams, tones, track, useFit, words } from './parts'
-import { beatAt, levels } from './rules.mjs'
+import { Arena, PullButton, groundOptions, shrink, teams, tones, track, useFit, words } from './parts'
+import { beatAt, cleanGround, grounds, levels } from './rules.mjs'
 import { TEAM, WAIT, fill, hitName, replay, streakOf, tap } from './online.mjs'
 import { later, retryDelay } from '../../later'
 
@@ -229,7 +229,7 @@ function Room({ seat, sound, gone, leave }) {
 function Waiting({ room, act, busy, notice }) {
   const { slots, last, settings } = room, host = room.host === room.me, me = slots.find(p => p.pid === room.me)
   const count = [0, 1].map(team => slots.filter(p => p.team === team).length), here = slots.filter(p => p.online || p === me).length
-  const bots = Math.abs(count[0] - count[1])
+  const bots = Math.abs(count[0] - count[1]), place = grounds[cleanGround(settings.ground)]
   return <section className="tug-card">
     {last && <div className="tug-result" role="status"><h2>{last.winner === null ? 'Trận hòa' : `🏆 Đội ${teams[last.winner]} thắng trận!`}</h2>
       <p>{last.forfeit ? 'Đội kia đã rời trận.' : `Tỉ số ${last.wins[0]} – ${last.wins[1]}`}{!last.scored && ' Trận này không tính bảng xếp hạng.'}</p></div>}
@@ -246,7 +246,9 @@ function Waiting({ room, act, busy, notice }) {
     {host ? <button className="primary tug-go" disabled={busy || here < 2} onClick={() => act('start')}>{here < 2 ? 'Chờ thêm người…' : last ? 'Chơi lại' : '▶ Bắt đầu'}</button>
       : <p className="tug-note" role="status">Đang chờ chủ phòng bắt đầu…</p>}
     {here > 1 && bots > 0 && <p className="tug-note">🤖 Máy sẽ vào kéo cho đội ít người hơn ({bots}).{count.includes(0) && ' Trận chỉ đấu với máy không tính bảng xếp hạng.'}</p>}
+    {!host && <p className="tug-note">{place.icon} {place.name}: {place.note.toLowerCase()} · Máy bù mức {levels.find(l => l.id === settings.level).name}</p>}
     {host && <>
+      <Choices title="Sân kéo" value={cleanGround(settings.ground)} columns={2} onChange={ground => act('settings', { settings: { ground } })} options={groundOptions}/>
       <Choices title="Máy bù người" value={settings.level} onChange={level => act('settings', { settings: { level } })} options={levels.map(l => [l.id, l.name])}/>
       <Choices title="Ai vào được" value={room.public} onChange={open => act('settings', { public: open })} options={[[false, '🔒 Có mã hoặc link'], [true, '🌍 Mọi người']]}/>
     </>}

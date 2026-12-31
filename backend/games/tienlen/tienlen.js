@@ -1,9 +1,9 @@
 const {randomInt}=require('node:crypto')
-const {MODES,TIMES,deal,legalMoves,pass,play,seatView,viewOf,whyNot}=require('../../../frontend/src/games/tienlen/rules.mjs')
-const {botMove}=require('../../../frontend/src/games/tienlen/bot.mjs')
+const {LAWS,MODES,TIMES,callSam,deal,legalMoves,pass,play,seatView,viewOf,whyNot}=require('../../../frontend/src/games/tienlen/rules.mjs')
+const {botCall,botMove}=require('../../../frontend/src/games/tienlen/bot.mjs')
 const {keep,configure,ending,attend,away,regroup,settle}=require('../../site/rooms')
 const rnd=()=>randomInt(2**40)/2**40
-const RULES={mode:Object.keys(MODES),stack:[true,false],instant:[true,false],level:[0,1,2],time:TIMES,size:[2,3,4]}
+const RULES={law:Object.keys(LAWS),mode:Object.keys(MODES),stack:[true,false],instant:[true,false],level:[0,1,2],time:TIMES,size:[2,3,4]}
 const BOT=1000,ABSENT=2000,GRACE=1200
 const isBot=id=>id.startsWith('bot:')
 module.exports=(db,clock=Date.now)=>{
@@ -21,15 +21,16 @@ module.exports=(db,clock=Date.now)=>{
  }
  const put=(r,cards,now)=>{
   const {match,thrown}=r.game
-  r.game=cards?play(r.game,cards):pass(r.game)
-  Object.assign(r.game,{match,thrown:cards?[...thrown,...cards]:thrown})
+  r.game=cards==='sam'?callSam(r.game):cards?play(r.game,cards):pass(r.game)
+  Object.assign(r.game,{match,thrown:Array.isArray(cards)?[...thrown,...cards]:thrown})
   r.begin=now
  }
  // Mỗi yêu cầu đi nhiều nhất một nước thay cho máy hoặc người hết giờ, tính lại hạn từ lúc đi.
  const step=(r,now)=>{
   const g=r.game,id=r.ids[g.turn],bot=isBot(id)
   if(now<due(r,now)+(bot?0:GRACE))return false
-  put(r,bot?botMove(viewOf(g,g.turn,g.thrown),r.config.level,rnd):g.top?null:legalMoves(g).find(m=>m.kind==='single').cards,now)
+  const view=viewOf(g,g.turn,g.thrown)
+  put(r,view.asking?bot&&botCall(view,r.config.level)?'sam':null:bot?botMove(view,r.config.level,rnd):g.top?null:legalMoves(g).find(m=>m.kind==='single').cards,now)
   return true
  }
  return (op,d,id,send)=>{
@@ -45,7 +46,7 @@ module.exports=(db,clock=Date.now)=>{
     ...(g&&{match:g.match,game:seatView(g,i),thrown:g.thrown,left:g.phase==='play'?Math.max(0,due(r,now)-now):0})})
   }
   if(op==='create'){
-   const r={config:{mode:'rank',stack:true,instant:true,level:1,time:30,size:4},ids:[id],names:[name],public:d.public===true}
+   const r={config:{law:'nam',mode:'rank',stack:true,instant:true,level:1,time:30,size:4},ids:[id],names:[name],public:d.public===true}
    configure(r.config,d,RULES)
    db.prepare('DELETE FROM tienlen_rooms WHERE touched<?').run(cut)
    do{code=String(randomInt(100000,1000000))}while(!insert.run(code,JSON.stringify(r),now).changes)
@@ -98,7 +99,7 @@ module.exports=(db,clock=Date.now)=>{
     if(r.ids.length>=2){
      while(r.ids.length<r.config.size){r.names.push('Máy '+(r.ids.length+1));r.ids.push('bot:'+r.ids.length)}
      const match=(r.match||0)+1,leader=r.ids.indexOf(r.leader)
-     r.game=deal(r.ids.length,{mode:r.config.mode,stack:r.config.stack,instant:r.config.instant},
+     r.game=deal(r.ids.length,{law:r.config.law,mode:r.config.mode,stack:r.config.stack,instant:r.config.instant},
       {random:rnd,scores:r.ids.map(x=>r.points?.[x]||0),leader:leader<0?null:leader,round:match})
      Object.assign(r.game,{match,thrown:[]});r.begin=now;r.quit=[]
      live=true
@@ -106,12 +107,12 @@ module.exports=(db,clock=Date.now)=>{
     i=r.ids.indexOf(id);dirty=true
    }else if(op==='lobby'&&host&&ended){
     regroup(r,now);i=r.ids.indexOf(id);dirty=true
-   }else if((op==='play'||op==='pass')&&r.game){
+   }else if(['play','pass','sam'].includes(op)&&r.game){
     // Lệnh tới trễ, sau khi đã hết giờ hoặc sang ván mới, thì bỏ qua.
     const g=r.game
     if(live&&d.match===g.match&&d.move===g.move&&g.turn===i){
-     const cards=op==='play'?Array.isArray(d.cards)?d.cards.slice(0,14):[]:null
-     const wrong=cards?whyNot(g,cards,i):g.top?'':'Bạn được ra bài, không thể bỏ lượt.'
+     const asking=(g.asking??null)!==null,cards=op==='sam'?'sam':op==='play'?Array.isArray(d.cards)?d.cards.slice(0,14):[]:null
+     const wrong=op==='sam'?asking?'':'Hết lúc báo sâm.':cards?whyNot(g,cards,i):g.top||asking?'':'Bạn được ra bài, không thể bỏ lượt.'
      if(wrong)return send({error:wrong},400)
      put(r,cards,now);dirty=true
     }

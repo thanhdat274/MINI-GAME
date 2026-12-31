@@ -2,7 +2,7 @@
 // khăn ở đâu, ai thắng đều tính lại từ đó bằng `replay`, nên không cần hẹn giờ hay giữ gì trong bộ nhớ.
 const { randomInt, randomUUID } = require('node:crypto')
 const who = require('../../core/who')
-const { levels } = require('../../../frontend/src/games/tug/rules.mjs')
+const { grounds, levels } = require('../../../frontend/src/games/tug/rules.mjs')
 const { ROUNDS, TEAM, accept, beatAt, replay } = require('../../../frontend/src/games/tug/online.mjs')
 const HOUR = 3600000
 const FRESH = 8000      // Im lặng quá mức này coi là tạm vắng, đang đấu thì máy kéo thay tới hết hiệp.
@@ -107,7 +107,7 @@ module.exports = function tug(db, clock = Date.now) {
       if (count.get().n >= 1000) return fail('Máy chủ đang đầy phòng.')
       do { code = String(randomInt(100000, 1000000)) } while (get.get(code, 0))
       room = { code, public: pub, phase: 'lobby', match: 0, round: 0, wins: [0, 0], start: 0, seed: 0, game: null, scored: false, prev: null,
-        host: null, slots: [], roster: null, last: null, version: 0, size: 1, settings: { level: 'medium' } }
+        host: null, slots: [], roster: null, last: null, version: 0, size: 1, settings: { level: 'medium', ground: 'yard' } }
       on = new Map()
     } else {
       ({ room, on } = read(code, now))
@@ -149,8 +149,9 @@ module.exports = function tug(db, clock = Date.now) {
       if (room.host !== slot.pid) return fail('Chỉ chủ phòng làm được việc này.', 403)
       if (room.phase !== 'lobby') return fail('Trận đang diễn ra.')
       if (action === 'settings') {
-        const level = body.settings?.level
+        const { level, ground } = body.settings || {}
         if (levels.some(l => l.id === level)) room.settings.level = level
+        if (typeof ground === 'string' && Object.hasOwn(grounds, ground)) room.settings.ground = ground
         if (typeof body.public === 'boolean') room.public = body.public
       } else if (action === 'kick') {
         if (body.pid === slot.pid) return fail('Không thể tự mời mình ra.', 400)

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { emptyGame, place, legal, replay, countOf, computerMove, hint, turningPoint, cellName, flipsOf } from './rules.mjs'
+import { emptyGame, place, legal, replay, countOf, computerMove, hint, turningPoint, cellName, cleanSize, flipsOf, SIZES, sizeOf } from './rules.mjs'
 
 const position = (rows, turn = 'B') => ({ ...emptyGame(), turn, cells: [...rows.join('')].map(c => c === '.' ? '' : c) })
 const blank = '........'
@@ -9,7 +9,7 @@ const perft = (game, n) => !n ? 1 : legal(game).reduce((sum, i) => sum + perft(p
 
 test('thế đầu có 4 nước và đếm đúng số thế cờ chuẩn', () => {
   const game = emptyGame()
-  assert.deepEqual(legal(game).map(cellName), ['d3', 'c4', 'f5', 'e6'])
+  assert.deepEqual(legal(game).map(i => cellName(i)), ['d3', 'c4', 'f5', 'e6'])
   assert.deepEqual([1, 2, 3, 4, 5, 6].map(n => perft(game, n)), [4, 12, 56, 244, 1396, 8200])
 })
 
@@ -48,8 +48,37 @@ test('replay dựng lại ván và bỏ danh sách nước sai', () => {
   for (const bad of [[19, 19], [0], null, Array(61).fill(19)]) assert.equal(replay(bad), null)
 })
 
-const match = (black, white, seed) => {
-  const history = [emptyGame()]
+test('bàn 6 × 6 và 10 × 10 xếp đúng quân giữa, lật tới mép, từ chối ô ngoài bàn', () => {
+  assert.deepEqual([6, '10', 7, null, undefined, 'x'].map(cleanSize), [6, 10, 8, 8, 8, 8])
+  for (const size of SIZES) {
+    const game = emptyGame(size), mid = size / 2
+    assert.equal(sizeOf(game.cells), size)
+    assert.deepEqual(['W', 'B', 'B', 'W'], [[mid - 1, mid - 1], [mid - 1, mid], [mid, mid - 1], [mid, mid]].map(([y, x]) => game.cells[y * size + x]))
+    assert.deepEqual([1, 2, 3, 4].map(n => perft(game, n)), [4, 12, 56, 244])
+    assert.equal(place(game, size * size), null)
+    const row = Array(size * size).fill('')
+    row.fill('W', 1, size)
+    row[0] = 'B'
+    assert.deepEqual(flipsOf(row, size, 'B'), [])
+    row[size - 1] = ''
+    assert.equal(flipsOf(row, size - 1, 'B').length, size - 2)
+  }
+  assert.equal(cellName(99, 10), 'j10')
+})
+
+test('máy và tìm nước thua chạy được ở mọi cỡ bàn', () => {
+  for (const size of [6, 10]) {
+    const history = match('easy', 'hard', 'c'.repeat(32), size), end = history.at(-1)
+    assert.equal(end.winner, 'W')
+    assert.equal(replay(history.slice(1).map(g => g.last), size).at(-1).winner, 'W')
+    assert.ok(legal(history[0]).includes(hint(history[0])))
+    const found = turningPoint(history)
+    if (found) assert.ok(legal(history[found.at - 1]).includes(found.better))
+  }
+})
+
+const match = (black, white, seed, size = 8) => {
+  const history = [emptyGame(size)]
   while (!history.at(-1).done) {
     const game = history.at(-1)
     history.push(place(game, computerMove(game, game.turn === 'B' ? black : white, seed)))

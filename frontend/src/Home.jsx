@@ -611,7 +611,7 @@ export const catalog = [
   {id:'paint',group:'chu',path:'ve-hinh-doan-chu',name:'Vẽ hình đoán chữ',detail:'2–12 người · Chung máy & Online',Cover:PaintCover},
   {id:'bida',group:'hanh-dong',path:'bida-8-bong',name:'Bida 8 bóng',detail:'8 bóng hoặc 9 bóng · Đấu máy, cùng máy, phòng online',Cover:BidaCover},
   {id:'spy',group:'chu',path:'ai-la-gian-diep',name:'Ai là gián điệp',detail:'3–15 người · Chuyền máy & Online',Cover:SpyCover},
-  {id:'tienlen',group:'co',path:'tien-len',name:'Tiến lên miền Nam',detail:'2–4 người · Bài 52 lá · Đấu máy & Online',Cover:TienLenCover},
+  {id:'tienlen',group:'co',path:'tien-len',name:'Tiến lên & Sâm lốc',detail:'2–4 người · Miền Nam, miền Bắc, Sâm · Đấu máy & Online',Cover:TienLenCover},
   {id:'prism',group:'co',path:'UNO',name:'UNO',detail:'1–20 người · Đấu máy & Online',Cover:PrismCover},
   {id:'loto',group:'dan-gian',path:'lo-to',name:'Lô tô',detail:'1–30 người · Nghe gọi số · Đấu máy & Online',Cover:LotoCover},
   {id:'tug',group:'dan-gian',path:'keo-co',name:'Kéo co',detail:'1–8 người · Bấm theo nhịp · Đấu máy & Online',Cover:TugCover},

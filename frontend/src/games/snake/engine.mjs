@@ -3,6 +3,7 @@
 
 import { DEFAULT_SKIN_ID, getSkin, randomSkinId } from './skins.mjs'
 import { computeBotInput, pickBotName } from './bots.mjs'
+import { cleanMap, clearPoint, exitOf, ICE_GRIP, PORTAL_REST, portalOpen, portalsOf, rocksOf } from './maps.mjs'
 
 export const ARENA_RADIUS = 1800
 export const BASE_SPEED = 210
@@ -36,6 +37,7 @@ export const MODES = {
 // Hai luật chỉ chơi với máy: chết thì tự hồi sinh, giữ nguyên điểm.
 export const RESPAWN_MODES = ['team', 'crown']
 export const RESPAWN_DELAY = 3
+export const SPAWN_GUARD = 3 // Mới vào sân thì chưa chết vì đâm rắn khác, giây
 export const CROWN_GOAL = 45
 export const TEAMS = {
   blue: { name: 'Đội Xanh', color: '#38bdf8' },
@@ -113,6 +115,7 @@ export function createSnakeEngine(initialOptions = {}) {
   function normalizeOptions(o) {
     return {
       mode: Object.hasOwn(MODES, o.mode) && !(o.online && o.mode === 'crown') ? o.mode : 'endless',
+      map: cleanMap(o.map),
       arenaRadius: typeof o.arenaRadius === 'number' && o.arenaRadius > 200 ? o.arenaRadius : ARENA_RADIUS,
       botCount: typeof o.botCount === 'number' ? Math.max(0, Math.floor(o.botCount)) : 12,
       difficulty: o.difficulty === 'easy' || o.difficulty === 'hard' ? o.difficulty : 'medium',
@@ -157,6 +160,9 @@ export function createSnakeEngine(initialOptions = {}) {
 
   const state = {
     mode: opts.mode,
+    map: opts.map,
+    rocks: rocksOf(opts.map, opts.arenaRadius),
+    portals: portalsOf(opts.map),
     status: 'playing',
     arenaRadius: opts.arenaRadius,
     zoneRadius: opts.arenaRadius,
@@ -194,12 +200,14 @@ export function createSnakeEngine(initialOptions = {}) {
     },
   }
 
+  const clear = (pt, gap) => clearPoint(pt.x, pt.y, state.rocks.length ? state.rocks : state.portals, gap)
+
   function findSafeSpawnPoint(margin = 220) {
     const safeR = Math.max(120, Math.min(state.arenaRadius, state.zoneRadius) - margin)
     let bestPt = { x: 0, y: 0 }
     let bestClearance = -1
     for (let attempt = 0; attempt < 18; attempt++) {
-      const pt = randomPointInCircle(safeR * 0.85, rng)
+      const pt = clear(randomPointInCircle(safeR * 0.85, rng), 110)
       let minDist = Infinity
       for (let i = 0; i < state.snakes.length; i++) {
         const s = state.snakes[i]
@@ -236,7 +244,8 @@ export function createSnakeEngine(initialOptions = {}) {
     team = null,
   }) {
     const pt = typeof x === 'number' && typeof y === 'number' ? { x, y } : findSafeSpawnPoint()
-    const heading = typeof angle === 'number' ? angle : rng() * Math.PI * 2
+    // Quay đầu vào giữa sân, kẻo vừa vào đã lao ra tường khi chưa kịp bấm.
+    const heading = typeof angle === 'number' ? angle : normalizeAngle(Math.atan2(-pt.y, -pt.x) + (rng() - 0.5) * 1.2)
     const segCount = Math.max(5, Math.round(length))
     const segments = []
     for (let i = 0; i < segCount; i++) {
@@ -257,6 +266,9 @@ export function createSnakeEngine(initialOptions = {}) {
       y: pt.y,
       angle: heading,
       targetAngle: heading,
+      vx: Math.cos(heading) * BASE_SPEED,
+      vy: Math.sin(heading) * BASE_SPEED,
+      portalRest: 0,
       wantBoost: false,
       boosting: false,
       boostDropTimer: 0,
@@ -270,7 +282,7 @@ export function createSnakeEngine(initialOptions = {}) {
       crownTime: 0,
       killStreak: 0,
       killStreakTimer: 0,
-      invulnerableTimer: isRemote ? 0 : 1.5,
+      invulnerableTimer: isRemote ? 0 : isPlayer ? SPAWN_GUARD : 1.5,
       powerups: {
         magnet: 0,
         shield: 0,
@@ -285,10 +297,11 @@ export function createSnakeEngine(initialOptions = {}) {
 
   function spawnFoodOrb(custom = null) {
     if (custom) {
+      const pt = clear(custom, 10)
       const orb = {
         id: custom.id || genId('f'),
-        x: custom.x,
-        y: custom.y,
+        x: pt.x,
+        y: pt.y,
         value: custom.value ?? 1,
         radius: custom.radius ?? (custom.big ? 11 : 6.5),
         color: custom.color || FOOD_COLORS[Math.floor(rng() * FOOD_COLORS.length)],
@@ -300,7 +313,7 @@ export function createSnakeEngine(initialOptions = {}) {
       return orb
     }
     const safeR = Math.max(100, Math.min(state.arenaRadius, state.zoneRadius) - 55)
-    const pt = randomPointInCircle(safeR, rng)
+    const pt = clear(randomPointInCircle(safeR, rng), 24)
     const big = rng() < 0.12
     const value = big ? 3 + Math.floor(rng() * 3) : 1
     const orb = {
@@ -322,7 +335,7 @@ export function createSnakeEngine(initialOptions = {}) {
     const safeR = Math.max(120, Math.min(state.arenaRadius, state.zoneRadius) - 140)
     const pt = custom && typeof custom.x === 'number'
       ? { x: custom.x, y: custom.y }
-      : randomPointInCircle(safeR, rng)
+      : clear(randomPointInCircle(safeR, rng), 34)
     const type = (custom && custom.type && POWERUP_TYPES[custom.type])
       ? custom.type
       : POWERUP_KEYS[Math.floor(rng() * POWERUP_KEYS.length)]
@@ -508,7 +521,7 @@ export function createSnakeEngine(initialOptions = {}) {
       // Rơi ngay chỗ ngã, kéo vào trong để không kẹt sát tường.
       const far = Math.hypot(victim.x, victim.y)
       const pull = Math.min(1, (state.arenaRadius - 260) / Math.max(1, far))
-      state.crown = { x: victim.x * pull, y: victim.y * pull, holder: null }
+      state.crown = { ...clear({ x: victim.x * pull, y: victim.y * pull }, 40), holder: null }
       emit({ type: 'crown_drop', snakeId: victim.id, name: victim.name, x: victim.x, y: victim.y, isPlayer: victim.isPlayer })
     }
     if (victim.isPlayer && RESPAWN_MODES.includes(state.mode)) state.respawnIn = RESPAWN_DELAY
@@ -707,9 +720,19 @@ export function createSnakeEngine(initialOptions = {}) {
 
     // Advance head
     snake.speed = BASE_SPEED * (snake.boosting ? BOOST_MULTIPLIER : 1)
-    snake.x += Math.cos(snake.angle) * snake.speed * dt
-    snake.y += Math.sin(snake.angle) * snake.speed * dt
+    const goX = Math.cos(snake.angle) * snake.speed
+    const goY = Math.sin(snake.angle) * snake.speed
+    // Trên băng, đầu quay trước còn thân trượt theo đà cũ một lúc.
+    const slip = state.map === 'ice' ? Math.exp(-ICE_GRIP * dt) : 0
+    snake.vx = slip ? goX + (snake.vx - goX) * slip : goX
+    snake.vy = slip ? goY + (snake.vy - goY) * slip : goY
+    snake.x += snake.vx * dt
+    snake.y += snake.vy * dt
     snake.radius = calcRadius(snake.length)
+    if (state.portals.length) {
+      snake.portalRest = Math.max(0, snake.portalRest - dt)
+      if (!snake.portalRest) usePortal(snake)
+    }
 
     // Sync segment count with float length
     const desiredSegs = Math.max(5, Math.round(snake.length))
@@ -725,6 +748,23 @@ export function createSnakeEngine(initialOptions = {}) {
     snake.segments[0].x = snake.x
     snake.segments[0].y = snake.y
     followSegments(snake)
+  }
+
+  // Cả thân gom về cổng ra rồi duỗi dần theo đầu, không kéo ngang sân.
+  function usePortal(snake) {
+    const i = state.portals.findIndex((p) => Math.hypot(p.x - snake.x, p.y - snake.y) < p.r && portalOpen(p, state.zoneRadius))
+    if (i < 0) return
+    const from = state.portals[i]
+    const to = state.portals[exitOf(i)]
+    snake.x = to.x
+    snake.y = to.y
+    for (const seg of snake.segments) {
+      seg.x = to.x
+      seg.y = to.y
+    }
+    snake.portalRest = PORTAL_REST
+    snake.invulnerableTimer = Math.max(snake.invulnerableTimer, 0.8)
+    emit({ type: 'portal', snakeId: snake.id, fromX: from.x, fromY: from.y, x: to.x, y: to.y, isPlayer: snake.isPlayer })
   }
 
   function followSegments(snake) {
@@ -883,6 +923,18 @@ export function createSnakeEngine(initialOptions = {}) {
       if (state.mode === 'royale' && distFromCenter + s.radius * 0.35 > state.zoneRadius) {
         markDeath(s, 'zone', null)
         continue
+      }
+
+      // Đá: còn khiên hoặc đang được bảo vệ thì chỉ trượt men theo mép đá.
+      const rock = state.rocks.find((r) => Math.hypot(r.x - s.x, r.y - s.y) < r.r + s.radius * 0.6)
+      if (rock) {
+        if (s.invulnerableTimer <= 0 && !tryShieldSave(s)) {
+          markDeath(s, 'rock', null)
+          continue
+        }
+        const edge = clearPoint(s.x, s.y, [rock], s.radius * 0.6)
+        s.x = s.segments[0].x = edge.x
+        s.y = s.segments[0].y = edge.y
       }
 
       // Invulnerable snakes cannot die to snake collisions
@@ -1101,6 +1153,9 @@ export function createSnakeEngine(initialOptions = {}) {
     powerupSpawnTimer = 0
 
     state.mode = opts.mode
+    state.map = opts.map
+    state.rocks = rocksOf(opts.map, opts.arenaRadius)
+    state.portals = portalsOf(opts.map)
     state.status = 'playing'
     state.arenaRadius = opts.arenaRadius
     state.zoneRadius = opts.arenaRadius
@@ -1301,7 +1356,14 @@ export function createSnakeEngine(initialOptions = {}) {
     applyRemoteSnapshot(snapshot, localIdOrSeat = state.playerId) {
       if (!snapshot || typeof snapshot !== 'object') return
 
-      if (snapshot.arenaRadius > 200) state.arenaRadius = opts.arenaRadius = snapshot.arenaRadius
+      const map = snapshot.map ? cleanMap(snapshot.map) : state.map
+      const radius = snapshot.arenaRadius > 200 ? snapshot.arenaRadius : state.arenaRadius
+      if (map !== state.map || radius !== state.arenaRadius) {
+        state.map = opts.map = map
+        state.arenaRadius = opts.arenaRadius = radius
+        state.rocks = rocksOf(map, radius)
+        state.portals = portalsOf(map)
+      }
       if (typeof snapshot.zoneRadius === 'number') {
         state.zoneRadius = snapshot.zoneRadius
       }
