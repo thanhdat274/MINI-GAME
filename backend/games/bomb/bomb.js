@@ -7,7 +7,7 @@ const FRESH = 10000 // Còn đang mở trang.
 const HOST_PLAY = 12000, HOST_LOBBY = 45000 // Chủ phòng im lặng quá mức này thì chuyển quyền.
 const GONE = 180000 // Đủ lâu để sang ứng dụng khác gửi link mời rồi quay lại.
 const MAIL = 20000, PACKET = 12000
-const THEMES = ['garden', 'snow', 'lava'], LEVELS = ['easy', 'medium', 'hard']
+const THEMES = ['garden', 'snow', 'lava', 'sub', 'haunt'], LEVELS = ['easy', 'medium', 'hard']
 const HEROES = ['Mèo', 'Thỏ', 'Ếch', 'Gấu']
 
 function clean(input, old) {

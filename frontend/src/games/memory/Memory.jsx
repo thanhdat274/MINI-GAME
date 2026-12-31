@@ -95,6 +95,8 @@ function Game({ player, size, restart, leave, theme }) {
   const [open, setOpen] = useState([])
   const [turns, setTurns] = useState(0)
   const [start, setStart] = useState(null)
+  const [paused, setPaused] = useState(false)
+  const [elapsed, setElapsed] = useState(0)
   const [seconds, setSeconds] = useState(0)
   const [dismissed, setDismissed] = useState(false)
   const won = matched.length === size
@@ -102,20 +104,33 @@ function Game({ player, size, restart, leave, theme }) {
   const best = record ? turns : previousBest
   const stats = { seconds, turns, pairs: matched.length, size, chain:run.best }
 
-  useEffect(() => {
+  function togglePause() {
     if (start === null || won) return
-    const timer = setInterval(() => setSeconds(Math.floor((performance.now() - start) / 1000)), 200)
-    return () => clearInterval(timer)
-  }, [start, won])
+    if (paused) {
+      setStart(performance.now())
+      setPaused(false)
+    } else {
+      const totalMs = elapsed + (performance.now() - start)
+      setElapsed(totalMs)
+      setSeconds(Math.floor(totalMs / 1000))
+      setPaused(true)
+    }
+  }
 
   useEffect(() => {
-    if (open.length !== 2) return
+    if (start === null || won || paused) return
+    const timer = setInterval(() => setSeconds(Math.floor((elapsed + (performance.now() - start)) / 1000)), 200)
+    return () => clearInterval(timer)
+  }, [start, won, paused, elapsed])
+
+  useEffect(() => {
+    if (open.length !== 2 || paused) return
     const timer = setTimeout(() => setOpen([]), 950)
     return () => clearTimeout(timer)
-  }, [open])
+  }, [open, paused])
 
   async function flip(index) {
-    if (busy || open.length === 2 || won) return
+    if (busy || paused || open.length === 2 || won) return
     sound.play('flip')
     if (start === null) {
       setBusy(true)
@@ -182,19 +197,28 @@ function Game({ player, size, restart, leave, theme }) {
       <div id="score"><b>{player.nick}</b>
         <div className="pair-meter" aria-hidden="true">{Array.from({length:size}, (_,i) =>
           <i key={i} className={i < matched.length ? 'filled' : ''}/>)}</div>
+        <button type="button" className="memory-pause-btn" disabled={start === null || won} aria-pressed={paused} onClick={togglePause}>
+          {paused ? '▶' : '⏸'}
+        </button>
         <SoundButton sound={sound}/>
       </div>
-      <div id="board" style={{'--columns': columns}}>{deck.map((picture,i) => {
-        const pair = matched.includes(picture)
-        const visible = pair || open.includes(i)
-        return <button key={i} className={pair ? 'pair' : ''} disabled={busy || visible || open.length === 2}
-          aria-pressed={visible} aria-label={visible ? picture : 'Thẻ ' + (i+1)} onClick={() => flip(i)}>
-          <span className="card-turn" aria-hidden="true">
-            <span className="card-back"><CardBack/></span>
-            <span className="card-face">{picture}</span>
-          </span>
-        </button>
-      })}</div>
+      <div className="memory-board-wrap">
+        <div id="board" style={{'--columns': columns,'--memory-rows': Math.ceil(deck.length/columns)}}>{deck.map((picture,i) => {
+          const pair = matched.includes(picture)
+          const visible = !paused && (pair || open.includes(i))
+          return <button key={i} className={pair && !paused ? 'pair' : ''} disabled={busy || paused || visible || open.length === 2}
+            aria-pressed={visible} aria-label={visible ? picture : 'Thẻ ' + (i+1)} onClick={() => flip(i)}>
+            <span className="card-turn" aria-hidden="true">
+              <span className="card-back"><CardBack/></span>
+              <span className="card-face">{picture}</span>
+            </span>
+          </button>
+        })}</div>
+        {paused && !won && <div className="memory-paused-overlay" role="status">
+          <p>⏸ Đang tạm dừng</p>
+          <button type="button" className="primary" onClick={togglePause}>▶ Tiếp tục</button>
+        </div>}
+      </div>
       <div className="hint" role="status">{won ? 'Đã tìm đủ các cặp hình!' : start === null ?
         'Lật thẻ đầu tiên để bắt đầu tính giờ' : run.now>1 ? '🔥 '+run.now+' cặp liên tiếp · Còn '+(size-matched.length)+' cặp' : 'Đã tìm thấy ' + matched.length + ' trong ' + size + ' cặp'}</div>
     </section>

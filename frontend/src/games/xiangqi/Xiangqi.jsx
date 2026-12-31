@@ -9,28 +9,30 @@ import SoundButton from '../../SoundButton'
 import StartScreen, { Choices } from '../../StartScreen'
 import BotSay from '../../site/BotSay'
 import { CAST } from '../../bots.mjs'
-import { RED, BLACK, HANDICAPS, P, createGame, current, play, replay, result, undo } from './rules.mjs'
+import { RED, BLACK, HANDICAPS, P, createGame, current, play, replay, result, shuffleDeal, undo, validDeal } from './rules.mjs'
 import { LEVELS, acceptsDraw, chooseMove } from './ai.mjs'
+import { chooseDark } from './dark.mjs'
 import Table, { FACES, REASONS, moveSounds, sideName, sounds } from './Table'
 import Puzzle, { LENGTHS, PuzzleChoices, nextPuzzle } from './PuzzleGame'
 import Room, { hasSeat, inviteCode } from './Room'
 import './xiangqi.css'
 
 const MODES = [['bot', 'Đấu máy'], ['local', 'Cùng máy'], ['puzzle', 'Cờ thế'], ['online', 'Phòng online']]
+const RULES = [[false, 'Cờ tướng', 'Bày quân ngửa như thường lệ'], [true, 'Cờ úp', 'Quân úp và trộn chỗ, đi mới lật']]
 const modeName = Object.fromEntries(MODES)
 
 // Máy nghĩ trong worker riêng để bàn cờ không bị khựng. Trả về hàm hủy.
 function think(game, level, done) {
   return botTurn(() => new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' }),
-    {game,options:{level}}, () => chooseMove(game, { level: LEVELS[level].time ? 'medium' : level }), done)
+    {game,options:{level}}, () => game.deal ? chooseDark(game, { level, time: 300 }) : chooseMove(game, { level: LEVELS[level].time ? 'medium' : level }), done)
 }
 
 function load(key) {
   try {
-    const { mode, level, side, handicap, giver, id, moves } = JSON.parse(read(key))
-    if (!['bot', 'local'].includes(mode) || !Object.hasOwn(LEVELS, level) || !Object.hasOwn(HANDICAPS, handicap) || !moves.length) return null
-    const game = replay(moves, { handicap, giver })
-    return game && !result(game) ? { match: { mode, level, side, handicap, giver, id }, game } : null
+    const { mode, level, side, handicap, giver, id, moves, deal = null } = JSON.parse(read(key))
+    if (!['bot', 'local'].includes(mode) || !Object.hasOwn(LEVELS, level) || !Object.hasOwn(HANDICAPS, handicap) || deal && !validDeal(deal) || !moves.length) return null
+    const game = replay(moves, { handicap, giver, deal })
+    return game && !result(game) ? { match: { mode, level, side, handicap, giver, id, deal }, game } : null
   } catch { return null }
 }
 
@@ -103,16 +105,27 @@ function Local({ match, first, storeKey, player, sound, face, faceButton, playin
   const big = [...game.moves].slice(-2).reverse().find(m => m.captured && Math.abs(m.captured) !== P)
   const mood = over ? (!over.winner ? 'draw' : over.winner === match.side ? 'lose' : 'win') : game.moves.length < 4 ? 'start'
     : big ? (big.captured * match.side > 0 ? 'good' : 'bad') : 'play'
-  const canUndo = !!(game.resigned || game.agreed) || game.moves.length > (bot && match.side === BLACK ? 1 : 0)
-  return <Table game={game} over={over} face={face} flipped={flipped} active={myTurn} hint={hint} nameOf={nameOf} status={status}
-    detail={over ? REASONS[over.reason] + '.' : note || (hint && 'Nước gợi ý được khoanh trên bàn cờ.') ||
+  const canUndo = !!(game.resigned || game.agreed) || game.moves.length > (bot && game.positions[0].turn !== match.side ? 1 : 0)
+  useEffect(() => {
+    const onKey = e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target?.closest?.('input,textarea,select,dialog')) return
+      const k = e.key.toLowerCase()
+      if (k === 'z' && canUndo && !match.deal) { e.preventDefault(); takeBack() }
+      else if (k === 'h' && myTurn && !hinting) { e.preventDefault(); askHint() }
+      else if (k === 'f') { e.preventDefault(); setFlipped(v => !v) }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [canUndo, myTurn, hinting, game, match])
+  return <Table game={game} me={bot ? match.side : 0} over={over} face={face} flipped={flipped} active={myTurn} hint={hint} nameOf={nameOf} status={status}
+    detail={over ? REASONS[over.reason] + '.' : note || (match.deal && !game.moves.length && 'Quân úp đi theo chỗ đang đứng, đi xong thì lật ra.') || (hint && 'Nước gợi ý được khoanh trên bàn cờ.') ||
       (match.handicap !== 'none' && !game.moves.length && `Bên ${sideName(match.giver)} chấp ${HANDICAPS[match.handicap]}.`)}
     onMove={move => commit(game, move)}
     lead={<>
       {bot && <BotSay bot={LEVELS[match.level].bot} mood={mood} beat={over ? 0 : Math.floor(game.moves.length / 8)}/>}
       {over && <button type="button" className="primary xq-wide" onClick={restart}>↻ Chơi lại</button>}
     </>}>
-    <button type="button" disabled={!canUndo} onClick={takeBack}>↶ Đi lại</button>
+    {!match.deal && <button type="button" disabled={!canUndo} onClick={takeBack}>↶ Đi lại</button>}
     <button type="button" disabled={!myTurn || hinting} onClick={askHint}>{hinting ? 'Đang tìm…' : '💡 Gợi ý'}</button>
     <button type="button" disabled={!myTurn || !game.moves.length} onClick={askDraw}>Xin hòa</button>
     <button type="button" disabled={!!over || !game.moves.length} className={resigning ? 'danger' : ''} onClick={resign}>{resigning ? 'Chắc chắn?' : 'Đầu hàng'}</button>
@@ -130,7 +143,7 @@ export default function Xiangqi({ player }) {
     let old = {}
     try { old = JSON.parse(read(setupKey)) || {} } catch {}
     const pick = (value, list, other) => list.includes(value) ? value : other
-    return { mode: pick(old.mode, MODES.map(([id]) => id), 'bot'), length: pick(old.length, LENGTHS, 2), level: pick(old.level, Object.keys(LEVELS), 'easy'),
+    return { mode: pick(old.mode, MODES.map(([id]) => id), 'bot'), dark: old.dark === true, length: pick(old.length, LENGTHS, 2), level: pick(old.level, Object.keys(LEVELS), 'easy'),
       side: pick(old.side, [RED, BLACK, 0], RED), handicap: pick(old.handicap, Object.keys(HANDICAPS), 'none'), face: pick(old.face, ['han', 'viet'], 'han') }
   })
   // Có link mời hoặc đang giữ ghế thì vào thẳng phòng.
@@ -146,11 +159,11 @@ export default function Xiangqi({ player }) {
     setSetup(next)
     save(setupKey, JSON.stringify(next))
   }
-  function fresh({ mode, level, side, handicap }) {
+  function fresh({ mode, level, side, handicap, dark }) {
     const mine = mode === 'local' ? RED : side || (Math.random() < 0.5 ? RED : BLACK)
     const giver = mode === 'local' ? RED : -mine // Đấu máy thì máy chấp, cùng máy thì bên Đỏ chấp.
-    const id = gameId()
-    return { match: { mode, level, side: mine, handicap, giver, id }, game: createGame({ handicap, giver }), key: id }
+    const id = gameId(), deal = dark ? shuffleDeal() : null, chosen = dark ? 'none' : handicap
+    return { match: { mode, level, side: mine, handicap: chosen, giver, id, deal }, game: createGame({ handicap: chosen, giver, deal }), key: id }
   }
   useEffect(() => {
     // Mở link mời khi đang ở sẵn trang này thì chuyển sang phòng.
@@ -187,15 +200,16 @@ export default function Xiangqi({ player }) {
 
   const options = [
     !canResume && setup.mode === 'bot' && (setup.side ? 'Cầm ' + sideName(setup.side) : 'Màu ngẫu nhiên'),
-    !canResume && ['bot', 'local'].includes(setup.mode) && (setup.handicap === 'none' ? 'Không chấp' : 'Chấp ' + HANDICAPS[setup.handicap]),
+    !canResume && ['bot', 'local'].includes(setup.mode) && !setup.dark && (setup.handicap === 'none' ? 'Không chấp' : 'Chấp ' + HANDICAPS[setup.handicap]),
     FACES.find(([id]) => id === setup.face)[1]
   ]
   if (!online && !ready) return <StartScreen path="co-tuong" start={start}
     label={canResume ? '▶ Chơi tiếp' : setup.mode === 'online' ? '🌐 Vào sảnh online' : undefined}>
     {saved && <Choices title="Ván đang dở" value={resuming} onChange={setResuming} options={[
-      [true, 'Chơi tiếp', `${saved.match.mode === 'bot' ? 'Đấu máy ' + LEVELS[saved.match.level].name : 'Cùng máy'} · ${saved.game.moves.length} nước`], [false, 'Ván mới', 'Chọn lại chế độ']]}/>}
+      [true, 'Chơi tiếp', `${saved.match.deal ? 'Cờ úp · ' : ''}${saved.match.mode === 'bot' ? 'Đấu máy ' + LEVELS[saved.match.level].name : 'Cùng máy'} · ${saved.game.moves.length} nước`], [false, 'Ván mới', 'Chọn lại chế độ']]}/>}
     {!canResume && <>
       <Choices title="Chế độ chơi" options={MODES} value={setup.mode} onChange={mode => change({ mode })}/>
+      {setup.mode !== 'puzzle' && <Choices title="Kiểu cờ" options={RULES} value={setup.dark} onChange={dark => change({ dark })}/>}
       {setup.mode === 'bot' && <Choices title="Độ khó" columns={2} value={setup.level} onChange={level => change({ level })}
           options={Object.entries(LEVELS).map(([id, { name, bot }]) => [id, name, CAST[bot].icon + ' ' + CAST[bot].name])}/>}
       {setup.mode === 'puzzle' && <PuzzleChoices player={player} length={setup.length} index={puzzle} onIndex={setPuzzle}
@@ -204,7 +218,7 @@ export default function Xiangqi({ player }) {
     <details className="xq-more">
       <summary><span>Tùy chọn thêm<small>{options.filter(Boolean).join(' · ')}</small></span></summary>
       {!canResume && setup.mode === 'bot' && <Choices title="Bạn cầm quân" value={setup.side} onChange={side => change({ side })} options={[[RED, 'Đỏ', 'Đi trước'], [BLACK, 'Đen', 'Đi sau'], [0, 'Ngẫu nhiên']]}/>}
-      {!canResume && ['bot', 'local'].includes(setup.mode) && <Choices title={setup.mode === 'bot' ? 'Máy chấp bạn' : 'Bên Đỏ chấp bên Đen'} columns={4} options={Object.entries(HANDICAPS)}
+      {!canResume && ['bot', 'local'].includes(setup.mode) && !setup.dark && <Choices title={setup.mode === 'bot' ? 'Máy chấp bạn' : 'Bên Đỏ chấp bên Đen'} columns={4} options={Object.entries(HANDICAPS)}
         value={setup.handicap} onChange={handicap => change({ handicap })}/>}
       <Choices title="Mặt quân cờ" options={FACES} value={setup.face} onChange={face => change({ face })}/>
     </details>
@@ -214,13 +228,13 @@ export default function Xiangqi({ player }) {
   const mode = online ? 'online' : ready.match.mode
   return <main className="xq-page">
     <div className="xq-heading">
-      <h1>Cờ tướng</h1>
+      <h1>{!online && ready.match.deal ? 'Cờ úp' : 'Cờ tướng'}</h1>
       <button type="button" className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {modeName[mode]}{mode === 'bot' && ' · ' + LEVELS[ready.match.level].name}{mode === 'puzzle' && ' · ' + setup.length + ' nước'}</button>
     </div>
-    {online ? <Room player={player} sound={sound} face={setup.face} faceButton={faceButton}/>
+    {online ? <Room player={player} dark={setup.dark} sound={sound} face={setup.face} faceButton={faceButton}/>
       : mode === 'puzzle' ? <Puzzle key={ready.key} length={setup.length} index={puzzle} player={player} sound={sound} face={setup.face} faceButton={faceButton}
         playing={playing} next={() => openPuzzle(nextPuzzle(player, setup.length, puzzle))}/>
       : <Local key={ready.key} match={ready.match} first={ready.game} storeKey={key} player={player} sound={sound} face={setup.face} faceButton={faceButton}
-        playing={playing} restart={() => setReady(fresh({ ...ready.match, side: ready.match.mode === 'bot' && setup.side === 0 ? 0 : ready.match.side }))}/>}
+        playing={playing} restart={() => setReady(fresh({ ...ready.match, dark: !!ready.match.deal, side: ready.match.mode === 'bot' && setup.side === 0 ? 0 : ready.match.side }))}/>}
   </main>
 }

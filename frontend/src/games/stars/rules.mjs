@@ -2,13 +2,14 @@ export const directions = ['left','up','down','right']
 
 // seconds: chơi đến hết giờ. limit: phải đạt đích trong số lượt cho trước.
 export const modes = [
-  {id:'classic',name:'Cổ điển',note:'Bàn 4×5, đích 2048',cols:4,rows:5,goal:2048},
+  {id:'std',name:'Cổ điển 4×4',note:'Bàn 4×4 chuẩn, đích 2048',cols:4,rows:4,goal:2048},
+  {id:'classic',name:'4×5 Mở rộng',note:'Bàn 4×5, đích 2048',cols:4,rows:5,goal:2048},
   {id:'big',name:'Bàn 5×5',note:'Rộng hơn, đích 4096',cols:5,rows:5,goal:4096},
   {id:'time',name:'3 phút',note:'Ghi điểm, đạt 512 là thắng',cols:4,rows:5,goal:512,seconds:180},
   {id:'moves',name:'Đếm lượt',note:'Đạt đích khi còn lượt',cols:4,rows:5}
 ]
 export const targets = [{goal:128,limit:95},{goal:256,limit:190},{goal:512,limit:370}]
-export const modeOf = id=>modes.find(m=>m.id===id) || modes[0]
+export const modeOf = id=>modes.find(m=>m.id===id) || modes[1]
 
 export function validSave(game,id='classic'){
   const mode = modeOf(id)

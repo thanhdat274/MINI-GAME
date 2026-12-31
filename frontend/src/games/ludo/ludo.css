@@ -172,9 +172,10 @@
 
 .ludo-layout {
   display: grid;
-  grid-template-columns: minmax(0, 640px) minmax(250px, 1fr);
+  grid-template-columns: minmax(0, min(640px, calc(100dvh - 150px))) minmax(250px, 1fr);
   gap: 20px;
   align-items: start;
+  justify-content: center;
 }
 
 @media (max-width: 860px) {
@@ -510,7 +511,7 @@
 }
 
 @keyframes ludoFall {
-  to { transform: translateY(105vh) rotate(720deg); }
+  to { transform: translateY(105dvh) rotate(720deg); }
 }
 
 @media (max-width: 860px) {

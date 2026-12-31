@@ -4,7 +4,7 @@ import {use,drops,boxes,create,step,drop,aim,radius,floor,dt} from './rules.mjs'
 function advance(g,t){for(let n=0;n<t/dt;n++)step(g)}
 test('First pair, cooldown, floor and walls',()=>{
  const g=create()
- aim(g,-1);assert.equal(g.aim,radius(g.current))
+ aim(g,-1);g.next=g.current;assert.equal(g.aim,radius(g.current))
  const k=g.current
  assert.ok(drop(g));assert.ok(!drop(g))
  advance(g,1);drop(g);advance(g,2)

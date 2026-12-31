@@ -8,6 +8,7 @@ import { ALL, BALL, HEAD, LANE, SPOTS, pathOf } from './rules.mjs'
 
 export const COLORS = ['#e0325c', '#2f7bff', '#16a375', '#f08a1d']
 const PITCH = 2.05, END = HEAD + 1.05, FAR = END + 1.6, DOTS = 16
+export const LIFT = 0.05             // Bóng được nhấc cao chừng này khi cầm.
 const ease = t => t * t * (3 - 2 * t), clamp01 = t => Math.max(0, Math.min(1, t))
 
 function canvas(width, height, draw) {
@@ -145,7 +146,7 @@ export function createScene(box, { calm = false } = {}) {
   const tip = mesh(new THREE.ShapeGeometry(new THREE.Shape([[0, 0.34], [0.085, 0], [-0.085, 0]].map(p => new THREE.Vector2(...p)))).rotateX(-Math.PI / 2), guide.material)
   tip.renderOrder = 3
 
-  const state = { x: 0, a: 0, s: 0, p: 0.8, by: 0, armed: false }
+  const state = { x: 0, a: 0, s: 0, p: 0.8, by: 0, armed: false, pull: 0, held: 0 }
   let standing = ALL, rackAt = -1e9, flight = null, back = null, stopped = false, frame = 0, last = 0, slow = 0, seen = 0
   const axis = new THREE.Vector3(), left = new THREE.Vector3(-1, 0, 0), side = new THREE.Vector3(0, 0, -1)
   const eye = new THREE.Vector3(), look = new THREE.Vector3()
@@ -193,10 +194,11 @@ export function createScene(box, { calm = false } = {}) {
     rackAt = drop && !calm ? performance.now() : -1e9
   }
   // Diễn một cú ném: hit() khi bóng chạm ky, settled() khi ky đứng yên, done() khi xem xong.
-  function fly({ sim, mask, by, hit, settled, done }) {
+  // lift: độ cao của bóng lúc rời tay.
+  function fly({ sim, mask, by, lift = 0, hit, settled, done }) {
     standing = mask
     rackAt = -1e9
-    flight = { sim, by, hit, settled, done, time: 0, rate: 1, phase: 0, turn: 0, z: 0 }
+    flight = { sim, by, lift, hit, settled, done, time: 0, rate: 1, phase: 0, turn: 0, z: 0 }
   }
   function drawFlight(gap) {
     const f = flight, { frames, falls, step, hitAt } = f.sim
@@ -206,7 +208,7 @@ export function createScene(box, { calm = false } = {}) {
     const x = mid(0), z = mid(1), sunk = Math.abs(x) > LANE + 0.05
     f.turn += Math.max(0, z - f.z) / BALL; f.z = z
     const fall = z > END ? Math.min(0.6, (z - END) * 1.6) : 0
-    setBall(x, z, f.turn, (x - frames[0][0]) * 5, BALL - (sunk ? 0.07 : 0) - fall)
+    setBall(x, z, f.turn, (x - frames[0][0]) * 5, BALL - (sunk ? 0.07 : 0) - fall + f.lift * (1 - clamp01(z / 0.8) ** 2))
     if (z > FAR - 0.25) ball.visible = false
     const now = Math.min(f.time, frames.length * step)
     for (let n = 0; n < 10; n++) {
@@ -234,7 +236,9 @@ export function createScene(box, { calm = false } = {}) {
     camera.updateProjectionMatrix()
   }
   function drawReady(now) {
-    setBall(state.x, 0, 0, state.x * 6)
+    // Đang cầm: bóng nhấc khỏi sàn và lùi ra sau theo tay.
+    const pull = state.pull
+    setBall(state.x, -pull * 1.3, -pull * 4, state.x * 6, BALL + state.held * LIFT)
     ball.material = skins[state.by]
     if (ballGhost) ballGhost.material = ball.material
     const drop = clamp01((now - rackAt) / 520), y = (1 - drop * drop) * 0.75
@@ -273,6 +277,11 @@ export function createScene(box, { calm = false } = {}) {
 
   const api = {
     state, rack, fly, onFrame() {},
+    // Độ nghiêng của vạch ngắm trên màn hình: lệch ngang chia cho quãng đi lên.
+    heading() {
+      const [a, b] = [0, 10].map(z => new THREE.Vector3(state.x + state.a * z, 0, -z).project(camera))
+      return (b.x - a.x) * camera.aspect / (b.y - a.y)
+    },
     hurry() { if (flight) flight.rate = 3 },
     stop() { flight = null },
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ratio }),

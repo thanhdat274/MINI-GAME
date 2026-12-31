@@ -1,0 +1,124 @@
+export const goods=[
+ ['🍎','Táo',3,6],['🥛','Sữa',5,9],['🍞','Bánh mì',4,8],
+ ['🥚','Trứng',7,12],['🥕','Cà rốt',3,7],['🧃','Nước ép',6,11],
+ ['🧀','Phô mai',10,18],['🍗','Gà quay',14,25],['🍫','Sô-cô-la',9,17],
+ ['🦐','Tôm',20,34],['🍰','Bánh kem',18,32],['☕','Cà phê',12,23]
+]
+export const tiers=['Tiệm tạp hóa','Cửa hàng tiện lợi','Siêu thị','Đại siêu thị']
+export const expansion=[100,280,650]
+export const upgrades={
+ stocker:['📦 Nhân viên xếp kệ',85,'Tự chuyển hàng từ kho lên kệ. Phí 1 xu mỗi hóa đơn.'],
+ cashier:['👩‍💼 Nhân viên thu ngân',145,'Tự thanh toán sau 12 giây nếu bạn chưa quét. Phí 2 xu mỗi đơn tự động.'],
+ scanner:['🔎 Máy quét đa tia',110,'Quét cả giỏ trong một lần. Thu ngân tự động chỉ cần 6 giây.'],
+ racks:['🛒 Kệ đôi',90,'Tăng sức chứa mỗi kệ từ 6 lên 12 món.'],
+ neon:['🌈 Biển hiệu neon',65,'Đổi mặt tiền và tăng sức mua của khách.'],
+ plants:['🪴 Vườn cây',45,'Trang trí cửa hàng và thu hút khách mua thêm.']
+}
+export const capacity=g=>g.owned.racks?12:6
+export const unlocked=g=>(g.tier+1)*3
+export const limit=(g,i)=>Math.floor(goods[i][3]*1.5)+Number(!!g.owned.neon)
+export const total=b=>b.items.reduce((sum,v)=>sum+v.price,0)
+export function fresh(name,now){
+ return {name,money:140,tier:0,owned:{},on:{},inventory:goods.map((v,i)=>({price:v[3],back:i<3?2:0,shelf:i<3?3:0})),
+  day:1,sales:0,revenue:0,cost:0,fees:0,history:[],customers:0,bill:null,rev:0,next:now,serial:0,opening:140}
+}
+function check(ok,msg='Thao tác không hợp lệ.'){if(!ok)throw Error(msg)}
+function pay(g,cost){
+ check(g.money>=cost,'Không đủ xu. Hãy bán thêm hàng.')
+ g.money-=cost;g.cost+=cost
+}
+function fill(g,v){
+ const n=Math.min(v.back,capacity(g)-v.shelf)
+ v.shelf+=n;v.back-=n
+ return n
+}
+function customer(g,now){
+ const list=g.inventory.slice(0,unlocked(g)).flatMap((v,i)=>{
+  if(!v.shelf||v.price>limit(g,i))return []
+  const weight=Math.max(1,goods[i][3]+3-v.price)
+  return Array(Math.min(9,weight)).fill(i)
+ })
+ if(!list.length)return
+ const items=[]
+ let seed=(g.serial+1)*113
+ const count=2+g.serial%3+g.tier+Number(!!g.owned.plants)
+ for(let j=0;j<count;j++){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0
+  const available=list.filter(i=>g.inventory[i].shelf>0)
+  if(!available.length)break
+  const i=available[seed%available.length],v=g.inventory[i]
+  if(j>0&&v.price>goods[i][3]&&seed%3===0)break
+  items.push({i,price:v.price});v.shelf--
+ }
+ const bill={id:++g.serial,items,scanned:0,arrived:now}
+ bill.cash=Math.ceil((total(bill)+g.serial%7)/10)*10
+ g.bill=bill
+}
+function settle(g,now,auto){
+ const value=total(g.bill),fee=Math.min(g.money+value,Number(!!g.on.stocker)+(auto?2:0))
+ g.money+=value-fee;g.revenue+=value;g.fees+=fee;g.sales++;g.customers++
+ g.bill=null;g.next=now+2500
+ if(g.sales===8){
+  g.history.unshift({day:g.day,revenue:g.revenue,cost:g.cost,fees:g.fees,net:g.money-g.opening})
+  g.history.length=Math.min(7,g.history.length)
+  g.opening=g.money;g.day++;g.sales=g.revenue=g.cost=g.fees=0
+ }
+ return 'Đã thu '+value+' xu'+(fee?' · Phí nhân viên '+fee+' xu':'')
+}
+export const delay=g=>g.owned.scanner?6000:12000
+export function tick(g,now){
+ let changed=false
+ if(g.on.stocker)for(const v of g.inventory)if(fill(g,v))changed=true
+ if(!g.bill&&now>=g.next){
+  customer(g,now)
+  if(g.bill)changed=true
+ }else if(g.bill&&g.on.cashier&&!g.bill.scanned&&now-g.bill.arrived>=delay(g)){
+  settle(g,now,true);changed=true
+ }
+ return changed
+}
+export function act(g,d,now){
+ const {op,i,value,key}=d
+ const v=Number.isInteger(i)&&i>=0&&i<unlocked(g)?g.inventory[i]:null
+ switch(op){
+ case 'order':
+  check(v&&[1,5,10].includes(value))
+  check(v.back+value<=100,'Kho chứa tối đa 100 món mỗi loại.')
+  pay(g,goods[i][2]*value);v.back+=value
+  return 'Đã nhập '+value+' '+goods[i][1]
+ case 'stock':
+  check(v&&v.back>0&&v.shelf<capacity(g),'Kho trống hoặc kệ đã đầy.')
+  return 'Đã xếp '+fill(g,v)+' món'
+ case 'price':
+  check(v&&Number.isInteger(value)&&value>=1&&value<=99,'Giá phải từ 1 đến 99 xu.')
+  v.price=value
+  return 'Đã đổi giá. Giỏ khách đang chờ giữ giá cũ.'
+ case 'scan':
+  check(g.bill&&g.bill.id===d.bill&&g.bill.scanned===i&&i<g.bill.items.length,'Giỏ hàng vừa thay đổi.')
+  g.bill.scanned=g.owned.scanner?g.bill.items.length:i+1
+  return ''
+ case 'pay':
+  check(g.bill&&g.bill.id===d.bill&&g.bill.scanned===g.bill.items.length,'Hãy quét đủ hàng trước khi thu tiền.')
+  check(value===g.bill.cash-total(g.bill),'Tiền thừa chưa đúng. Hãy tính lại nhé!')
+  return settle(g,now,false)
+ case 'expand':
+  check(g.tier<3&&g.tier===i)
+  pay(g,expansion[g.tier]);g.tier++
+  return 'Đã mở '+tiers[g.tier]+' và 3 mặt hàng mới!'
+ case 'upgrade':
+  check(typeof key==='string'&&Object.hasOwn(upgrades,key)&&!g.owned[key])
+  pay(g,upgrades[key][1]);g.owned[key]=true;g.on[key]=true
+  if(key==='cashier'&&g.bill)g.bill.arrived=now
+  return 'Đã mở '+upgrades[key][0]
+ case 'toggle':
+  check(['stocker','cashier'].includes(key)&&g.owned[key])
+  g.on[key]=!g.on[key]
+  if(key==='cashier'&&g.bill)g.bill.arrived=now
+  return g.on[key]?'Đã vào ca':'Đã nghỉ ca'
+ case 'aid':
+  check(!g.bill&&g.money<3&&g.inventory.every(v=>!v.shelf&&!v.back))
+  g.inventory[0].back=3
+  return 'Nhà cung cấp tặng 3 quả táo để bạn bán tiếp.'
+ default:check(false)
+ }
+}

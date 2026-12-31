@@ -29,8 +29,19 @@ function environment(id){
   geo.setAttribute('position',new T.Float32BufferAttribute([a.x,h,a.z,c.x,h,c.z,b.x,h,b.z,b.x,h,b.z,c.x,h,c.z,f.x,h,f.z],3))
   geo.computeVertexNormals();add(geo,color,0,0,0)
  }
+ // Máy bay đỗ: thân, cánh, đuôi và hàng cửa sổ sáng.
+ function plane(x,z,a){
+  const put=(side,y,along,w,h,l,color)=>box(x+Math.cos(a)*side+Math.sin(a)*along,y,z-Math.sin(a)*side+Math.cos(a)*along,w,h,l,color,a)
+  put(0,2.6,0,2.4,2.4,15,'#eef3fb');put(0,2.9,.4,2.5,.4,11,'#ffd98a')
+  put(0,2.2,.5,17,.35,3,'#b9c6dd');put(0,4.6,-6.6,.4,3.2,2.2,accent);put(0,3.2,-6.8,6,.3,1.6,'#b9c6dd')
+  for(const s of [-1,1]){put(s*4.6,1.6,1.4,1.1,1.1,2.4,'#56637f');put(s*1,.6,0,.3,1.6,.5,'#333')}
+ }
+ if(id===7){
+  // Đài không lưu nằm giữa sân.
+  cone(-15,9,-45,2.2,20,'#c9d3e6',1.7);cone(-15,20,-45,3.4,3,'#ffd98a',4.4);cone(-15,22,-45,4.6,.8,'#3c4a68',3.6)
+ }
  for(let d=0;d<lap;d+=4){
-  band(d,d+4,-8,8,0,id===2?'#657e96':'#454459')
+  band(d,d+4,-8,8,0,id===2?'#657e96':id===7?'#2c3142':'#454459')
   for(const s of [-1,1]){
    band(d,d+4,s*7.35,s*8,.04,d%8?'#fff3d7':'#f2495e')
    band(d,d+4,s*6.87,s*7,.045,'#fffaf2')
@@ -40,6 +51,9 @@ function environment(id){
     box(p.x,.6,p.z,.26,1.2,.26,'#273450')
     box(p.x,1.24,p.z,.38,.32,.38,accent)
    }
+   // Đèo núi có hộ lan hai bên, sân bay có đèn đường băng xanh trắng.
+   if(id===6)box(p.x,.75,p.z,.22,.34,4.2,d%8?'#e9edf2':'#d8433b',yaw(p))
+   if(id===7){const q=track(id,d,s*9.4);box(q.x,.16,q.z,.5,.32,.5,d%8?'#fff6c9':'#4d8dff')}
    if(d%8)continue
    const n=(d*7+(s+1)*11)%39
    const o=track(id,d,s*(15+n%15)),x=o.x,z=o.z
@@ -73,6 +87,17 @@ function environment(id){
      cone(x,2.8,z,2.6,1.2,n%2?'#ff5f87':'#ffd24a');box(x,1.2,z,.18,3,.18,'#fff')
      box(x+2.4,-.1,z,1.2,.3,2.4,'#5fd4ff',.4)
     }
+   }else if(id===6){
+    if(n%4===0){cone(x,1.6,z,3.6,5+n*.12,'#7d7468',1.1);cone(x+2.6,.3,z+1.4,1.6,2.2,'#948a7c',.7)}
+    else{
+     box(x,1,z,.6,3.4,.6,'#5a4330')
+     cone(x,3.6,z,2.7,4.8,n%2?'#2d5f3f':'#3a7549');cone(x,5.9,z,2,4,'#4a8a55')
+    }
+   }else if(id===7){
+    if(n%13===0&&away(id,x,z)>19)plane(x,z,yaw(o))
+    else if(n%5===0){box(x,2,z,9,5,6,'#3c4a68',yaw(o));box(x,3.1,z,9.1,.9,6.1,'#ffd98a',yaw(o));box(x,4.7,z,9.6,.4,6.6,'#5b6b8f',yaw(o))}
+    else if(n%3===0){box(x,4.5,z,.3,10,.3,'#8b97b3');box(x,9.6,z,2.6,.5,.7,'#fff3c4',yaw(o))}
+    else box(x,.1,z,2.4,1.2,1.3,n%2?'#ffb02e':'#dfe6f2',yaw(o))
    }else{
     cone(x,n*.1,z,2+n*.08,4+n*.3,'#382439',.65)
     cone(x,n*.1+2+n*.15,z,.74,.8,'#ff7828',.46)
@@ -82,12 +107,17 @@ function environment(id){
  }
  for(let i=0;i<30;i++){
   const x=Math.cos(i*2.4)*230,z=Math.sin(i*2.4)*230,h=18+i%7*8
-  cone(x,h/2-1,z,43,h,['#2d3260','#bf6147','#8db2cf','#502e41','#3b7d5b','#4fb3d9'][id],id===3?11:0)
-  if(id===2)cone(x,h*.85,z,14,h*.33,'#fff')
+  cone(x,h/2-1,z,43,h,['#2d3260','#bf6147','#8db2cf','#502e41','#3b7d5b','#4fb3d9','#6d5a5e','#18233f'][id],id===3?11:0)
+  if(id===2||id===6&&h>38)cone(x,h*.85,z,14,h*.33,'#fff')
   if(id===3)cone(x,h-1,z,11,3,'#ff6128',9)
  }
  for(const m of spots(id)){
-  band(m.d-3,m.d+3,m.x-2.3,m.x+2.3,.05,['#0c6d8a','#7a5230','#ff5a1f'][m.kind])
+  if(m.kind===4){
+   for(const q of [-2,0,2])for(const x of [-5.5,-1.8,1.8,5.5])band(m.d+q-.3,m.d+q+.3,x-1.3,x+1.3,.055,'#bfe0ff')
+   continue
+  }
+  band(m.d-3,m.d+3,m.x-2.3,m.x+2.3,.05,['#0c6d8a','#7a5230','#ff5a1f','#6b6156'][m.kind])
+  if(m.kind===3)for(const [a,b,r] of [[-1.4,-1,.9],[.6,.9,1.1],[1.8,-.9,.7],[-.2,.1,.6]]){const q=track(id,m.d+a,m.x+b);cone(q.x,r*.6,q.z,r,r*1.4,'#8d8378',r*.5)}
   if(!m.kind)for(const q of [-2,0,2])band(m.d+q-.5,m.d+q+.5,m.x-1.6,m.x+1.6,.06,'#43f2ff')
   if(m.kind===1)band(m.d-1.8,m.d+1.6,m.x-1.2,m.x+1.4,.06,'#5d3c22')
   if(m.kind===2)band(m.d-1.7,m.d+1.7,m.x-1.3,m.x+1.3,.06,'#ffc13d')

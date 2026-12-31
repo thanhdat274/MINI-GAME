@@ -69,3 +69,16 @@ test('mọi màn và màn mỗi ngày: bi nằm trong vòng, không chồng nhau
     })
   }
 })
+
+test('Ringer: 13 viên chữ thập, ăn 7 thắng, trượt thì nhặt bi cái, máy vẫn chơi hết ván', () => {
+  let game = newGame({ count: 13, ringFoul: true })
+  assert.equal(game.targets.length, 13)
+  assert.equal(game.goal, 7)
+  assert.equal(game.ringFoul, false)
+  assert.ok(game.targets.every(t => t.x === CX || t.y === CY))
+  const miss = simulateShot(game, { x: CX, y: CY + LAUNCH_R, angle: 0, power: 0.1 })
+  assert.equal(miss.eaten, 0)
+  assert.equal(miss.next.shooters[0].placed, false)
+  for (let i = 0; i < 80 && !game.done; i++) game = simulateShot(game, chooseShot(game, 'hard')).next
+  assert.ok(game.done)
+})

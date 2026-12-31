@@ -1,6 +1,6 @@
 .sudoku {
-  margin: 22px auto 44px;
-  gap: 32px;
+  margin: 12px auto 24px;
+  gap: 24px;
   align-items: flex-start;
 }
 
@@ -169,7 +169,7 @@
 /* Bàn 9×9 hoặc 6×6 */
 .sudoku-board-wrap {
   position: relative;
-  width: min(100%, 490px);
+  width: min(100%, 490px, calc(100dvh - 280px));
   margin: 0 auto;
 }
 

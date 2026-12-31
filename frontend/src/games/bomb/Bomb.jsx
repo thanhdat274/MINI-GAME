@@ -86,6 +86,19 @@ function Match({ setup, player, mode, setMode, sound, again, quit, pass }) {
     solo, idle: () => paused || game.current.s.over,
     pause: () => { if (!game.current.s.over) setPaused(!paused) }, away: () => { if (!game.current.s.over) setPaused(true) }
   })
+  React.useEffect(() => {
+    const onModal = e => { if (e.detail?.open && !game.current.s.over) setPaused(true) }
+    const onKey = e => {
+      if (e.code !== 'KeyR' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea') || document.querySelector('dialog[open]')) return
+      if (!paused && !result) return
+      e.preventDefault()
+      if (result) (result.final ? again : nextRound)()
+      else again()
+    }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('choivui:modal', onModal)
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('choivui:modal', onModal) }
+  }, [paused, result])
 
   function frame(dt) {
     const g = game.current, still = paused || Boolean(document.querySelector('dialog[open]'))

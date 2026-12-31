@@ -4,10 +4,12 @@ export const tracks=[
  ['Đỉnh băng','Đường trơn · Ít hộp né','#94d5ff','#d9eeff','#46a3ff'],
  ['Miệng núi lửa','Khúc chữ S · Vũng dung nham','#702849','#392336','#ff6831'],
  ['Rừng mưa','Ngoằn ngoèo · Vũng bùn','#7fb8a4','#2f6a45','#b6ff7a'],
- ['Bờ biển','Đường nhanh · Nhiều dải tăng tốc','#7fdcff','#f3d99a','#ff7fb0']
+ ['Bờ biển','Đường nhanh · Nhiều dải tăng tốc','#7fdcff','#f3d99a','#ff7fb0'],
+ ['Đèo núi','Cua tay áo · Đá lở','#ffb48a','#5b6b4a','#ffd23d'],
+ ['Sân bay đêm','Đường băng dài · Gió phản lực','#0b1230','#26324a','#5ab8ff']
 ]
 // Mỗi đường: các góc [x, z, bán kính cua], số vòng, vật trên đường [vị trí theo phần vòng, x, loại], độ bám.
-export const zones=['pad','mud','lava']
+// Loại vật trên đường: 0 dải tăng tốc, 1 lún, 2 dung nham, 3 đá lở, 4 gió phản lực đẩy ngang.
 const maps=[
  {path:[[-130,-90,26],[130,-90,26],[130,90,26],[45,90,26],[45,-10,26],[-45,-10,26],[-45,90,26],[-130,90,26]],laps:3,
   spots:[[.09,3,0],[.24,-3,0],[.5,0,0],[.72,3,0],[.93,-3,0]]},
@@ -19,7 +21,11 @@ const maps=[
  {path:[[-150,-80,30],[-70,-110,30],[-20,-30,28],[50,-110,28],[145,-85,30],[105,0,30],[145,95,28],[45,55,30],[-25,110,30],[-70,25,28],[-150,85,28]],laps:3,
   spots:[[.09,3,1],[.21,-3,1],[.34,0,0],[.47,3,1],[.6,-3,1],[.73,2,0],[.88,-2.5,1]]},
  {path:[[-160,-60,50],[0,-105,95],[160,-60,50],[160,65,50],[0,25,95],[-160,65,50]],laps:3,
-  spots:[[.05,-3.5,0],[.17,3.5,0],[.3,0,0],[.44,-3.5,0],[.58,3.5,0],[.7,0,0],[.82,-3.5,0],[.93,3.5,0]]}
+  spots:[[.05,-3.5,0],[.17,3.5,0],[.3,0,0],[.44,-3.5,0],[.58,3.5,0],[.7,0,0],[.82,-3.5,0],[.93,3.5,0]]},
+ {path:[[-150,110,30],[-150,-100,30],[-90,-110,29],[-90,40,29],[-30,55,29],[-30,-95,29],[30,-110,29],[30,40,29],[90,55,29],[90,-100,29],[150,-110,29],[150,110,30]],laps:2,
+  spots:[[.05,0,0],[.15,3,3],[.24,-3.5,3],[.32,3,3],[.4,0,0],[.49,-3,3],[.58,3.5,3],[.67,-3,3],[.78,0,0],[.9,3,3]]},
+ {path:[[-155,-130,45],[155,-130,45],[155,-40,30],[10,20,30],[155,80,30],[155,140,28],[-155,140,45],[-85,5,60]],laps:2,
+  spots:[[.04,-3,0],[.08,3,0],[.12,-3,0],[.24,0,4],[.38,0,4],[.5,-3,0],[.55,3,0],[.6,-3,0],[.76,0,4],[.9,0,0]]}
 ]
 export const cars=[
  ['Sóng xanh','#24ddee',0,44,22,1],
@@ -83,7 +89,7 @@ export function bend(id,d){
 }
 export function create(id,users,skill=2){
  const lap=lapOf(id),rows=Math.round(lap/110)
- const drivers=users.map(({name,car,bot},i)=>({name,car,bot:!!bot,id:i,d:-Math.floor(i/2)*5,x:i%2?2:-2,v:0,side:0,nitro:45,boost:0,shield:0,spin:0,item:null,done:0,drift:false,notice:'',ttl:0}))
+ const drivers=users.map(({name,car,bot},i)=>({name,car,bot:!!bot,id:i,d:-Math.floor(i/2)*5,x:i%2?2:-2,v:0,side:0,nitro:45,boost:0,shield:0,spin:0,item:null,done:0,drift:false,driftTime:0,launchReady:false,notice:'',ttl:0}))
  return {id,drivers,time:-3,skill,end:false,oil:[],missiles:[],boxes:Array.from({length:rows},(_,i)=>({d:Math.round(lap*(i+.55)/rows),x:[-3,0,3,0][i%4],cool:0,turn:0})),limit:Math.round(finishOf(id)/24)}
 }
 export function race(id,car,skill){
@@ -127,7 +133,7 @@ function drive(g,p,key,dt){
  const lane=clamp(curve*1.9,-2.8,2.8)
  if(p.bot){
   const box=g.boxes.find(o=>!o.cool&&o.d-here>0&&o.d-here<38)
-  const spot=marks.find(o=>o.d-here>-2&&o.d-here<32)
+  const spot=marks.find(o=>o.kind!==4&&o.d-here>-2&&o.d-here<32)
   const ahead=Math.abs(bend(g.id,p.d+16))
   const line=spot?spot.kind?spot.x>0?spot.x-4.6:spot.x+4.6:spot.x:box&&p.item===null?box.x:lane+Math.sin(p.d*.032+p.id)*2.2
   key={dir:clamp((line-p.x)*.65,-1,1),drift:Math.abs(curve)>.23,brake:p.v>24&&ahead*p.v*.52>12.5*grip,boost:p.nitro>75&&ahead<.2,item:p.item!==null}
@@ -136,7 +142,14 @@ function drive(g,p,key,dt){
  if(key.item&&!p.spin)use(g,p)
  if(key.boost&&p.nitro>=25&&!p.spin&&!p.boost){p.nitro-=25;p.boost=1.25}
  const steer=p.spin?0:key.dir||0
+ const wasDrift=p.drift
  p.drift=!!(key.drift&&steer&&p.v>18&&!p.spin)
+ if(p.drift)p.driftTime=(p.driftTime||0)+dt
+ else if(wasDrift&&p.driftTime>0){
+  if(p.driftTime>=1.6){p.boost=Math.max(p.boost,1.35);notice(p,'🔥 Siêu Mini-Turbo!')}
+  else if(p.driftTime>=.75){p.boost=Math.max(p.boost,.75);notice(p,'⚡ Mini-Turbo!')}
+  p.driftTime=0
+ }
  const target=steer*11*grip*(p.drift?1.25:1)-curve*p.v*.52
  p.side+=(target-p.side)*dt*(p.drift?4:maps[g.id].grip||10)
  p.x=clamp(p.x+p.side*dt,-7.5,7.5)
@@ -144,11 +157,12 @@ function drive(g,p,key,dt){
  const limit=max*(p.bot?[0,.71,.87,1][g.skill]*(.97+.01*p.id):1)*(p.boost?1.44:1)*(p.drift?.94:1)*(Math.abs(p.x)>6.7?.54:1)*(marks[p.on]?.kind===1?.5:1)
  p.v=clamp(p.v+dt*(key.brake?-44:p.v>limit?-38:acc*(p.boost?2:1)),0,75)
  p.d+=p.v*dt
- const on=marks.findIndex(o=>Math.abs(here-o.d)<3.2&&Math.abs(p.x-o.x)<2.5)
+ const on=marks.findIndex(o=>Math.abs(here-o.d)<3.2&&Math.abs(p.x-o.x)<(o.kind===4?8:2.5))
  if(on>=0&&on!==p.on){
   const kind=marks[on].kind
   if(!kind){p.boost=Math.max(p.boost,.9);notice(p,'Tăng tốc!')}
   else if(kind===1)notice(p,'Lún bánh!')
+  else if(kind===4){p.side+=on%2?17:-17;notice(p,'Gió phản lực!')}
   else strike(p)
  }
  p.on=on
@@ -158,12 +172,28 @@ function drive(g,p,key,dt){
    box.cool=2;notice(p,'+ '+items[p.item])
   }
  }
- for(const o of g.oil)if(o.life>0&&p.id!==o.owner&&Math.abs(p.d-o.d)<1.7&&Math.abs(p.x-o.x)<2){strike(p);o.life=0}
+ for(const o of g.oil){
+  const gap=Math.abs(p.d-o.d)%lap
+  if(o.life>0&&p.id!==o.owner&&Math.min(gap,lap-gap)<1.7&&Math.abs(p.x-o.x)<2){strike(p);o.life=0}
+ }
  if(p.d>=finishOf(g.id)){p.done=g.time;p.d=finishOf(g.id);p.v=0;g.limit=Math.min(g.limit,g.time+18)}
 }
 function tick(g,keys,dt){
+ const prev=g.time
  g.time+=dt
- if(g.time<0)return
+ if(g.time<0){
+  // Boost Start: bấm Space/Nitro đúng nhịp 0.55s cuối trước khi xuất phát.
+  for(const p of g.drivers){
+   const k=keys[p.id]||{}
+   if(!p.bot&&(k.drift||k.boost)&&g.time>=-.55)p.launchReady=true
+  }
+  return
+ }
+ if(prev<0){
+  for(const p of g.drivers)if(p.launchReady){
+   p.launchReady=false;p.boost=Math.max(p.boost,1.15);p.v=20;notice(p,'⚡ Xuất phát hoàn hảo!')
+  }
+ }
  for(const b of g.boxes)b.cool=Math.max(0,b.cool-dt)
  for(const p of g.drivers)drive(g,p,keys[p.id]||{},dt)
  for(const a of g.drivers)for(const b of g.drivers){

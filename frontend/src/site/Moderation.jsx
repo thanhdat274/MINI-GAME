@@ -1,9 +1,11 @@
 import React,{useState} from 'react'
 import { askUser } from '../ask'
 import {post,errorText} from '../site'
+import GameSelect from '../ui/GameSelect'
 const reasons={conduct:'Ứng xử không phù hợp',spam:'Làm phiền',profile:'Hồ sơ vi phạm',cheating:'Nghi gian lận'}
 export function Report({code}){
   const [status,set]=useState('')
+  const [reason,setReason]=useState('conduct')
   async function submit(e){
     e.preventDefault()
     const body=Object.fromEntries(new FormData(e.currentTarget))
@@ -14,7 +16,7 @@ export function Report({code}){
   return <details className="site-card cv-report">
     <summary>Báo cáo vi phạm</summary>
     {status==='sent'?<p role="status">Đã gửi báo cáo cho quản trị viên.</p>:<form onSubmit={submit}>
-      <label>Lý do<select name="reason">{Object.entries(reasons).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+      <GameSelect label="Lý do" name="reason" value={reason} options={Object.entries(reasons)} onChange={setReason}/>
       <label>Mô tả sự việc<textarea name="note" required maxLength={300} rows={3} placeholder="Ghi thời điểm và mã ván nếu có. Tránh thông tin riêng tư."/></label>
       <button disabled={status==='busy'}>Gửi báo cáo</button>
       {status&&status!=='busy'&&<span role="alert">{status}</span>}

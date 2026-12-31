@@ -3,6 +3,7 @@ import { askUser } from '../ask'
 import React,{useEffect,useState} from 'react'
 import {post,errorText} from '../site'
 import {GAMES,GAME_IDS,RANKED_GAMES} from '../progress.mjs'
+import GameSelect from '../ui/GameSelect'
 import './admin.css'
 
 const vn=ms=>new Date(ms+7*3600000).toISOString().slice(0,16)
@@ -13,6 +14,7 @@ export default function Admin(){
   const [error,report]=useState('')
   const [notice,notify]=useState('')
   const [busy,work]=useState(false)
+  const [src,setSrc]=useState(RANKED_GAMES[0])
   async function run(action,body){
     report('');work(true);notify('')
     try{
@@ -39,7 +41,7 @@ export default function Admin(){
           <h2>Lịch sự kiện</h2>
           <form onSubmit={submit}>
             <label>Tên sự kiện<input name="title" maxLength={60} required/></label>
-            <label>Trò chơi<select name="src">{RANKED_GAMES.map(k=><option key={k} value={k}>{GAMES[k].name}</option>)}</select></label>
+            <GameSelect label="Trò chơi" name="src" value={src} options={RANKED_GAMES.map(k=>[k,GAMES[k].name])} onChange={setSrc}/>
             <label>Bắt đầu · bỏ trống để mở ngay<input name="start" type="datetime-local"/></label>
             <label>Kết thúc · giờ Việt Nam<input required name="end" type="datetime-local" defaultValue={vn(data.now+86400000)}/></label>
             <label>Ván online cần hoàn thành<input required type="number" name="goal" defaultValue={3} min={1} max={100}/></label>
@@ -82,10 +84,9 @@ function Retention({data}) {
     <h2>Người chơi quay lại</h2>
     <p>Tính từ ngày đầu mỗi người hoàn thành ván trong khoảng {format(data.baseline)} – {format(data.baseline+6*86400000)} theo giờ Việt Nam, gồm cả khách và người chơi cũ.</p>
     <p>Mỗi tỷ lệ tính trên số người của từng trò. Ván thứ hai tính trong cùng ngày. Hai mốc sau tính đúng ngày thứ 1 và thứ 7 sau đó, trong cùng trò.</p>
-    <label>Xếp theo <select value={metric} onChange={e=>setMetric(e.target.value)}>
-      <option value="players">Số người</option><option value="replay">Ván thứ hai</option>
-      <option value="tomorrow">Sau 1 ngày</option><option value="week">Sau 7 ngày</option>
-    </select></label>
+    <GameSelect label="Xếp theo" value={metric} onChange={setMetric} options={[
+      ['players','Số người'],['replay','Ván thứ hai'],['tomorrow','Sau 1 ngày'],['week','Sau 7 ngày']
+    ]}/>
     <ul>{[...GAME_IDS].sort((a,b)=>score(b)-score(a)).map(id=>{
       const row=rows.get(id)
       return <li key={id}><b>{GAMES[id].icon} {GAMES[id].name}</b>

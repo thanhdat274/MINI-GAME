@@ -11,6 +11,7 @@ export const DEFAULT_OPTIONS = {
   strictHome: false,       // pawns must fill the top steps (6-5-4-3)
   fullRank: false,         // keep playing until only one player is left
   special: false,          // bolt and shield cells
+  vnBonus: true,           // VN Cá ngựa: rolling 1 or 6 both grant a bonus turn
   botLevel: 'medium'       // 'easy' | 'medium' | 'hard'
 }
 
@@ -255,10 +256,27 @@ export function getLegalMoves(state, dice) {
 export function applyRoll(state, dice) {
   if (state.phase !== 'roll') return state
   const player = state.players[state.turn]
-  const moves = getLegalMoves(state, dice)
   const players = dice !== 6 ? state.players : state.players.map(p =>
     p === player ? { ...p, stats: { ...p.stats, sixes: p.stats.sixes + 1 } } : p
   )
+
+  // Three consecutive 6s forfeits the turn
+  if (dice === 6 && state.consecutiveSixes >= 2) {
+    const nextTurn = nextTurnAfter(state, state.finished)
+    const nextPlayer = state.players[nextTurn]
+    return countTurn(state, {
+      ...state,
+      players,
+      skipped: true,
+      dice,
+      turn: nextTurn,
+      phase: 'roll',
+      consecutiveSixes: 0,
+      message: `${player.name} tung được 6 lần thứ 3 liên tiếp — Hủy lượt! Đến lượt ${nextPlayer.name}.`
+    })
+  }
+
+  const moves = getLegalMoves(state, dice)
 
   if (moves.length === 0) {
     const nextTurn = nextTurnAfter(state, state.finished)
@@ -339,7 +357,8 @@ export function applyMove(state, move) {
   }
 
   const bolt = state.options.special && move.targetZone === 'track' && BOLT_CELLS.includes(move.targetPos)
-  const bonusTurn = !done && (state.dice === 6 || Boolean(move.kick) || bolt) && state.consecutiveSixes < 2
+  const diceBonus = state.dice === 6 || (state.options.vnBonus !== false && state.dice === 1)
+  const bonusTurn = !done && (diceBonus || Boolean(move.kick) || bolt) && state.consecutiveSixes < 2
   const nextTurn = bonusTurn ? state.turn : nextTurnAfter(state, finished)
   const nextPlayer = players[nextTurn]
 

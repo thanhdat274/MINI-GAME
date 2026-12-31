@@ -11,7 +11,7 @@
 .chess-resume{display:flex;align-items:center;gap:14px;padding:12px 14px;border:2px solid var(--border);border-radius:16px;background:var(--mint);color:var(--ink)}
 .chess-resume p{flex:1;margin:0;color:inherit;font-size:14px}
 .chess-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
-.chess-stage{width:100%;max-width:max(400px,min(640px,calc(100vh - 275px)));margin:0 auto}
+.chess-stage{width:100%;max-width:max(400px,min(640px,calc(100dvh - 275px)));margin:0 auto}
 .chess-frame{position:relative;margin:8px 0}
 
 .chess-seat{position:relative;display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px;border:2px solid transparent;border-radius:12px}

@@ -1,4 +1,5 @@
 import {outputFor} from '../../feedback.mjs'
+import GameSelect from '../../ui/GameSelect'
 import { askUser } from '../../ask'
 import { goTo } from '../../navigation.js'
 import React, {useState,useRef,useEffect,useEffectEvent,useMemo} from 'react'
@@ -138,6 +139,8 @@ export default function Chain({player}) {
   const [speedNotice,setSpeedNotice] = useState('')
   const [turnSec,setTurnSec] = useState(15)
   const [deadline,setDeadline] = useState(0)
+  const [paused,setPaused] = useState(false)
+  const pausedLeft = useRef(0)
   const input=useRef(null)
   const feed=useRef(null)
   const lastTick=useRef(0)
@@ -155,7 +158,20 @@ export default function Chain({player}) {
   const events=game?.events || []
   // Lượt chỉ tính giờ khi từ điển của chữ đang nối đã tải xong.
   const waiting=active && !vi && lexicon.pending.has(prompt)
-  const running=active && deadline>0
+  const running=active && deadline>0 && !paused
+  function togglePause(force) {
+    if (!active) return
+    const next = typeof force === 'boolean' ? force : !paused
+    if (next === paused) return
+    if (next) {
+      pausedLeft.current = Math.max(1000, deadline - Date.now())
+      setPaused(true)
+    } else {
+      setDeadline(Date.now() + (pausedLeft.current || turnSec * 1000))
+      pausedLeft.current = 0
+      setPaused(false)
+    }
+  }
   const typed=draft.trim().toLowerCase().normalize('NFC')
   const duplicate=active && !current.bot && typed && game.used.has(vi && !typed.includes(' ') ? prompt+' '+typed : typed)
 
@@ -262,6 +278,17 @@ export default function Chain({player}) {
   },[game,running,deadline,vi])
 
   useEffect(()=>{
+    if (!active) return
+    const onKey = e => {
+      if (e.code === 'Escape' && !e.repeat && !document.querySelector('dialog[open]')) { e.preventDefault(); togglePause() }
+    }
+    const onHide = () => { if (document.hidden) togglePause(true) }
+    window.addEventListener('keydown', onKey)
+    document.addEventListener('visibilitychange', onHide)
+    return () => { window.removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onHide) }
+  }, [active, paused, deadline])
+
+  useEffect(()=>{
     if (feed.current) feed.current.scrollTop=feed.current.scrollHeight
   },[game,draft])
 
@@ -330,12 +357,8 @@ export default function Chain({player}) {
       {mode==='bot' && <Choices title="Độ khó" value={difficulty} onChange={setDifficulty} options={[['easy','Dễ'],['normal','Vừa'],['hard','Khó']]}/>}
       <Choices title="Kiểu ván" value={style} onChange={setStyle} options={[['classic','Thường','Mỗi người 2 tim'],['survival','💀 Sinh tồn','Mỗi người 1 tim'],['coop','🤝 Hợp tác','Cùng nối 20 từ']]}/>
       <div className="entry-choices chain-entry-options">
-        <label>Số người <select value={count} onChange={e=>setCount(+e.target.value)}>
-          {[2,3,4,5,6,8].map(n=><option key={n} value={n}>{n} người</option>)}
-        </select></label>
-        <label>Mỗi lượt <select value={limit} onChange={e=>setLimit(+e.target.value)}>
-          {[10,15,30,60].map(n=><option key={n} value={n}>{n} giây</option>)}
-        </select></label>
+        <GameSelect label="Số người" value={count} options={[2,3,4,5,6,8].map(n=>[n,n+' người'])} onChange={setCount}/>
+        <GameSelect label="Mỗi lượt" value={limit} options={[10,15,30,60].map(n=>[n,n+' giây'])} onChange={setLimit}/>
         <label><input type="checkbox" checked={speedUp} onChange={e=>setSpeedUp(e.target.checked)}/> ⚡ Tăng tốc theo chuỗi</label>
       </div>
       {local && <div className="entry-choices"><h2>Tên người chơi</h2><div style={{'--columns':2}}>{guests.slice(0,count-1).map((value,i)=>
@@ -358,8 +381,9 @@ export default function Chain({player}) {
         <h1>Nối từ <span>{vi ? 'VI' : 'EN'}</span></h1>
       </div>
       <div className="chain-head-actions">
+        {active && <button type="button" onClick={()=>togglePause()}>{paused ? '▶ Tiếp tục' : '⏸ Dừng'}</button>}
         <SoundButton sound={sound}/>
-        <button type="button" className="mode-switch" onClick={async ()=>{if(!active || await askUser('Bỏ ván đang chơi để chọn chế độ khác?')){sound.stop();setGame(null)}}}>⚙ Đổi chế độ</button>
+        <button type="button" className="mode-switch" onClick={async ()=>{if(!active || await askUser('Bỏ ván đang chơi để chọn chế độ khác?')){sound.stop();setPaused(false);setGame(null)}}}>⚙ Đổi chế độ</button>
       </div>
     </div>
     <section className="chain-panel" aria-label="Bàn chơi Nối từ">
@@ -385,12 +409,12 @@ export default function Chain({player}) {
       </div>
       {active && <form className="chain-entry" onSubmit={submit}>
         {speedNotice && <div className="speed-banner" role="status">{speedNotice}</div>}
-        <div role="status">{waiting && failed ? 'Mất mạng, đang tải lại từ điển… Đồng hồ tạm dừng.' : waiting ? 'Đang tải từ điển…' : current.bot ? current.name+' đang nghĩ…' : error || (duplicate && 'Từ này đã dùng rồi. Thử từ khác nhé!') || hint || (vi ? current.label+' · Nối sau tiếng “'+prompt+'”' : current.label+' · Nhập từ bắt đầu bằng '+prompt.toUpperCase())}
+        <div role="status">{paused ? '⏸ Đang tạm dừng — nhấn Esc hoặc nút Tiếp tục để chơi tiếp.' : waiting && failed ? 'Mất mạng, đang tải lại từ điển… Đồng hồ tạm dừng.' : waiting ? 'Đang tải từ điển…' : current.bot ? current.name+' đang nghĩ…' : error || (duplicate && 'Từ này đã dùng rồi. Thử từ khác nhé!') || hint || (vi ? current.label+' · Nối sau tiếng “'+prompt+'”' : current.label+' · Nhập từ bắt đầu bằng '+prompt.toUpperCase())}
           {!current.bot && error && missing && <ReportWord key={missing} language={lang} word={missing}/>}</div>
         <div className="entry-row">
           <input ref={input} className={(vi ? 'vi-input' : '') + (shake ? ' shake' : '')} onAnimationEnd={()=>setShake(false)} aria-label={vi ? 'Tiếng nối tiếp' : 'Từ tiếng Anh'}
             placeholder={vi ? prompt+' …' : prompt.toUpperCase()+'…'} value={draft} maxLength={vi ? 28 : 16}
-            autoComplete="off" autoCapitalize="off" spellCheck={false} disabled={current.bot}
+            autoComplete="off" autoCapitalize="off" spellCheck={false} disabled={current.bot || paused}
             onChange={e=>{setDraft(vi ? e.target.value : e.target.value.trim());setError('');setMissing('')}}/>
           <button className="gold-button" disabled={!running || current.bot || !draft.trim() || !!duplicate}>Gửi ↑</button>
           <button type="button" className="power-btn" title="Gợi ý (1 lần/ván)" disabled={!running || current.bot || !current.hints || !!hint} onClick={useHint}>💡 {current.hints ?? 0}</button>

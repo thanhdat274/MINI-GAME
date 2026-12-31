@@ -23,8 +23,16 @@ main.kLive{width:min(97%,780px);padding:11px}
 .kRecipe{justify-content:center;flex-wrap:wrap;font-weight:700;font-size:14px}
 .kRecipe span{background:var(--surface);padding:5px;border-radius:9px}
 .kRecipe .current{color:#123c33;background:#91eacb;outline:2px solid #329f86}
-.kPantry button{flex:1;align-self:stretch;padding:5px 1px;font-size:14px}
+.kPantry button{flex:1;align-self:stretch;padding:5px 1px;font-size:14px;position:relative}
+.kPantry button kbd{position:absolute;top:3px;left:5px;font:700 10px/1 ui-monospace,monospace;opacity:.65}
 .kPantry button span{display:block;font-size:30px}
+.kOrders button.kBurning{outline:3px solid #e62e3d;animation:kBurn .45s ease-in-out infinite alternate}
+@keyframes kBurn{to{background:#ffd2d2;transform:scale(1.02)}}
+.kOrders.kMany{padding:6px;gap:6px}
+.kOrders.kMany svg{width:46px}
+.kOrders.kMany button{padding:3px 2px;font-size:13px}
+.kOrders.kMany progress{margin:3px auto;height:8px}
+@media(prefers-reduced-motion:reduce){.kOrders button.kBurning{animation:none}}
 .kDish{font-size:32px}
 .kGame [role=status]{color:var(--error)}
 @media(max-width:520px){

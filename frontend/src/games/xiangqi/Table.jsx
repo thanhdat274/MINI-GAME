@@ -6,7 +6,7 @@ import lossSound from '../caro/audio/loss.mp3'
 import drawSound from '../caro/audio/draw.mp3'
 import missSound from '../memory/audio/miss.mp3'
 import checkSound from './check.wav'
-import { K, RED, BLACK, current, inCheck, legalMoves, repeatWarning } from './rules.mjs'
+import { K, DARK, RED, BLACK, checked as underCheck, current, legalMoves, repeatWarning } from './rules.mjs'
 import Board, { Piece } from './Board'
 
 export const sounds = { move: moveSound, take: takeSound, win: winSound, loss: lossSound, draw: drawSound, check: checkSound, miss: missSound }
@@ -14,7 +14,7 @@ export const sounds = { move: moveSound, take: takeSound, win: winSound, loss: l
 export function moveSounds(sound, game, over) {
   const pos = current(game)
   sound.play(game.moves.at(-1).captured ? 'take' : 'move')
-  if (!over && inCheck(pos.board, pos.turn)) sound.play('check', 0.12)
+  if (!over && underCheck(pos)) sound.play('check', 0.12)
 }
 export const sideName = side => side === RED ? 'Đỏ' : 'Đen'
 export const FACES = [['han', 'Chữ Hán', '俥 傌 炮'], ['viet', 'Chữ Việt', 'Xe Mã Pháo']]
@@ -25,7 +25,8 @@ export const REASONS = {
 }
 
 // Bàn cờ, hai người chơi và bảng bên cạnh. `active`: người dùng máy này đang được đi.
-export default function Table({ game, over, flipped, active, hint, face, nameOf, noteOf, clockOf, bubbleOf, status, detail, notice, lead, onMove, children }) {
+// `me`: bên của người xem; cờ úp giấu mặt quân úp mà đối thủ vừa ăn.
+export default function Table({ game, me, over, flipped, active, hint, face, nameOf, noteOf, clockOf, bubbleOf, status, detail, notice, lead, onMove, children }) {
   const [selected, setSelected] = useState(-1)
   const [step, setStep] = useState(null) // Nước đang xem lại sau khi tàn ván.
   const list = useRef(null)
@@ -34,6 +35,16 @@ export default function Table({ game, over, flipped, active, hint, face, nameOf,
   const moves = useMemo(() => active ? legalMoves(now) : [], [now, active])
   const warning = useMemo(() => repeatWarning(game), [game])
   useEffect(() => { setSelected(-1); setStep(null) }, [game, active])
+  useEffect(() => {
+    if (!over || !total) return
+    const onKey = e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target?.closest?.('input,textarea,select,dialog')) return
+      if (e.key === 'ArrowLeft' && at > 0) { e.preventDefault(); setStep(at - 1) }
+      else if (e.key === 'ArrowRight' && at < total) { e.preventDefault(); setStep(at + 1) }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [over, total, at])
   useEffect(() => {
     const box = list.current, item = box?.querySelector('[aria-current]')
     if (item) box.scrollTop = item.offsetTop - box.clientHeight / 2
@@ -54,9 +65,9 @@ export default function Table({ game, over, flipped, active, hint, face, nameOf,
   }
 
   const targets = selected >= 0 ? moves.filter(m => m.from === selected).map(m => m.to) : []
-  const checked = inCheck(pos.board, pos.turn)
+  const checked = underCheck(pos)
   const seat = side => {
-    const caught = game.moves.slice(0, at).map(m => m.captured).filter(piece => piece * side < 0).sort((a, b) => Math.abs(a) - Math.abs(b))
+    const caught = game.moves.slice(0, at).map(m => m.hidden && !over && side !== me ? Math.sign(m.captured) * DARK : m.captured).filter(piece => piece * side < 0).sort((a, b) => Math.abs(a) - Math.abs(b))
     return <div className={'xq-seat' + (!over && now.turn === side ? ' turn' : '')}>
       <Piece piece={side * K} face={face}/>
       <strong>{nameOf(side)}</strong>

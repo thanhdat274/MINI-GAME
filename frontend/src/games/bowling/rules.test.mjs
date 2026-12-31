@@ -87,6 +87,12 @@ test('có người rời thì bỏ qua lượt, còn một người thì xong v�
 })
 
 test('nhận ra ky tách đôi', () => {
+  // Bóng đầu trượt hết, bóng sau đổ cả 10 ky là spare.
+  const good = { x: 0, a: 0, p: 0.8, s: 0 }
+  let strike
+  for (let a = -0.02; a < 0.02 && !strike; a += 0.0005) if (!r.simulate(r.ALL, r.cleanShot({ ...good, a })).left) strike = { ...good, a }
+  assert.equal(r.bowl(r.newMatch(), strike).kind, 'strike')
+  assert.equal(r.bowl(r.bowl(r.newMatch(), null).match, strike).kind, 'spare')
   const split = pins => r.isSplit(r.maskOf(pins))
   assert.deepEqual([[7, 10], [3, 10], [5, 7]].map(split), [true, true, true])
   assert.deepEqual([[10], [1, 7, 10], [2, 4, 5], [6, 10]].map(split), [false, false, false, false])

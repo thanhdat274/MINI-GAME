@@ -14,7 +14,7 @@ import match from '../memory/audio/match.mp3'
 import miss from '../memory/audio/miss.mp3'
 import win from '../memory/audio/win.mp3'
 import Field from './Field'
-import {maps,types,enemies,branches,levels,preview,won,waves,create,advance,act,price,damage,range,resale} from './rules.mjs'
+import {maps,types,enemies,branches,levels,targetModes,preview,won,waves,create,advance,act,price,damage,range,resale} from './rules.mjs'
 import './tower.css'
 
 const files={flip,match,miss,win}
@@ -81,13 +81,38 @@ export default function TowerGame({player}){
   }finally{if(!poll){pending.current=false;lock(false)}}
  }
  useEffect(()=>{if(page==='enter')request('join')},[])
- function command(op,branch){
-  const cmd={op,i:index,kind,id:t?.id,level:t?.level,branch,wave:g.wave}
+ function command(op,branch,extra={}){
+  const cmd={op,i:index,kind,id:t?.id,level:t?.level,branch,wave:g.wave,...extra}
   if(online){request('act',cmd);return}
   const msg=act(g,cmd)
   warn(msg);audio.current.play(msg?'miss':'flip')
   update(g,true)
  }
+ const kbRef=useRef({})
+ kbRef.current={live,g,t,index,busy,online,fast,command,select,pick,speed,set}
+ useEffect(()=>{
+  if(!live)return
+  const onKey=e=>{
+   const {g:gm,t:tw,index:idx,busy:bs,online:on,fast:fs,command:cmd,select:sel,pick:pk,speed:sp,set:setPage}=kbRef.current
+   if(!gm||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.target.closest?.('input,select,textarea'))return
+   const k=e.key.toLowerCase()
+   if(k>='1'&&k<='5'){e.preventDefault();pk(Number(k)-1);return}
+   if(e.code==='Escape'){e.preventDefault();if(idx!==null)sel(null);else if(!on)setPage('pause');return}
+   if(bs)return
+   if(k==='q'&&gm.mobs.length&&gm.ice<=0){e.preventDefault();cmd('ice')}
+   else if(k==='w'&&gm.mobs.length&&gm.fire<=0){e.preventDefault();cmd('fire')}
+   else if(k==='u'&&tw&&tw.level<3&&gm.gold>=price(tw)){e.preventDefault();cmd('upgrade')}
+   else if(k==='s'&&tw){e.preventDefault();cmd('sell')}
+   else if(k==='f'&&!on){e.preventDefault();sp(!fs)}
+   else if(e.code==='Space'&&!e.repeat&&!e.target.closest?.('button,a')){
+    e.preventDefault()
+    if(gm.phase==='build')cmd('wave')
+    else if(!on)setPage('pause')
+   }
+  }
+  window.addEventListener('keydown',onKey)
+  return()=>window.removeEventListener('keydown',onKey)
+ },[live])
  useEffect(()=>{
   if(!online||!['play','wait'].includes(page))return
   let stop=false,timer
@@ -119,15 +144,16 @@ export default function TowerGame({player}){
   },40)
   const pause=()=>{if(!online&&['build','fight'].includes(state.current?.phase))set('pause')}
   const hide=()=>{if(document.hidden)pause()}
-  window.addEventListener('blur',pause);document.addEventListener('visibilitychange',hide);window.addEventListener('pagehide',persist)
-  return()=>{clearInterval(timer);persist();window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',persist)}
+  const modal=e=>{if(e.detail?.open)pause()}
+  window.addEventListener('blur',pause);document.addEventListener('visibilitychange',hide);window.addEventListener('choivui:modal',modal);window.addEventListener('pagehide',persist)
+  return()=>{clearInterval(timer);persist();window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',hide);window.removeEventListener('choivui:modal',modal);window.removeEventListener('pagehide',persist)}
  },[live,online,fast])
  const leave=<button disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời trận? Đồng đội có thể tiếp tục phòng thủ.'))request('leave')}}>Rời phòng</button>
  const old=page==='menu'&&saved(),boss=g?.mobs.find(m=>m.kind===3)
  const status=error&&<span role="status">{error}</span>
  if(page==='enter')return <Entering/>
  if(page==='menu')return <StartScreen path="thu-thanh" start={()=>{sound.prepare();warn('');if(mode==='online')set('online');else begin(!!old&&resume)}}>
-  <Choices title="Chế độ" value={mode} onChange={choose} options={[['solo','Chơi đơn'],['online','Phối hợp online','2 người']]}/>
+  <Choices title="Chế độ" value={mode} onChange={choose} options={[['solo','Chơi đơn'],['online','Phối hợp online','2–4 người']]}/>
   {mode==='solo'&&old&&<Choices title="Ván đang lưu" value={resume} onChange={keep} options={[[true,'Chơi tiếp',maps[old.map].name+' · Đợt '+old.wave+(old.endless?' · Vô tận':'')],[false,'Ván mới','Bỏ ván cũ']]}/>}
   {(mode==='online'||!old||!resume)&&<Choices title={mode==='online'?'Bản đồ khi bạn mở phòng':'Bản đồ'} value={map} onChange={zone} columns={2} options={maps.map((m,i)=>[i,m.name,['Dễ','Vừa','Khó','Hai cổng vào','Hai đường riêng'][i]+' · '+record(i)+(endless?' đợt':'/12')])}/>}
   {(mode==='online'||!old||!resume)&&<>
@@ -143,7 +169,7 @@ export default function TowerGame({player}){
    {live&&(online?leave:<><button onClick={()=>speed(!fast)}>{fast?'2×':'1×'}</button><button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button></>)}
   </div>
   {page==='online'&&<FindRoom code={code} type={type} busy={busy} request={request} back={menu}>
-    <b>{maps[map].name} · {endless?'Vô tận':'12 đợt'} · {levels[hard][0]}</b><small>Hai người cùng xây tháp và dùng chung vàng, kỹ năng, máu thành.</small>
+    <b>{maps[map].name} · {endless?'Vô tận':'12 đợt'} · {levels[hard][0]}</b><small>2–4 người cùng xây tháp và dùng chung vàng, kỹ năng, máu thành. Đủ hai người là bắt đầu, người sau vào thêm được.</small>
   </FindRoom>}
   {page==='wait'&&<>
     <h2>Phòng chờ</h2><p>Chờ đồng đội · {maps[map].name}</p>
@@ -164,18 +190,21 @@ export default function TowerGame({player}){
     {t?<div className="tdDetail">
      <b>{t.level>3?'★ '+branches[t.kind][t.branch][0]:types[t.kind][0]+' · Cấp '+t.level+'/3'}</b>
      <small>Sát thương {damage(t)} · Tầm {range(t)} · {t.level>3?branches[t.kind][t.branch][2]:types[t.kind][6]}</small>
+     <div className="tdTools tdTargets" role="group" aria-label="Ưu tiên mục tiêu">
+      {targetModes.map(([id,label])=><button key={id} type="button" disabled={busy} aria-pressed={(t.target||'first')===id} onClick={()=>command('target',undefined,{target:id})}>{label}</button>)}
+     </div>
      {t.level===3&&<div className="tdTools">{branches[t.kind].map(([name,,note],i)=><button key={name} className="primary" disabled={busy||g.gold<price(t)} onClick={()=>command('upgrade',i)}>{name} {price(t)} 🪙<small>{note}</small></button>)}</div>}
      <div className="tdTools">
-      {t.level<3&&<button className="primary" disabled={busy||g.gold<price(t)} onClick={()=>command('upgrade')}>Nâng {price(t)} 🪙</button>}
-      <button disabled={busy} onClick={()=>command('sell')}>Bán +{resale(t)}</button>
+      {t.level<3&&<button className="primary" disabled={busy||g.gold<price(t)} onClick={()=>command('upgrade')}>Nâng {price(t)} 🪙 (U)</button>}
+      <button disabled={busy} onClick={()=>command('sell')}>Bán +{resale(t)} (S)</button>
       <button onClick={()=>select(null)}>Đóng</button>
      </div>
     </div>:<>
-     <div className="tdTypes">{types.map(([name,cost,,, ,color],i)=><button key={name} style={{background:color}} aria-pressed={kind===i} onClick={()=>pick(i)}>{name}<small>{cost} 🪙</small></button>)}</div>
-     <small>{types[kind][6]}</small>
+     <div className="tdTypes">{types.map(([name,cost,,, ,color],i)=><button key={name} style={{background:color}} aria-pressed={kind===i} onClick={()=>pick(i)}>{i+1}. {name}<small>{cost} 🪙</small></button>)}</div>
+     <small>{types[kind][6]} · Phím: 1–5 tháp, Q/W kỹ năng, F tốc độ, Space gọi đợt</small>
      <button className="primary" disabled={busy||index===null||g.gold<types[kind][1]} onClick={()=>command('build')}>{index===null?'Chọn ô + trên bản đồ':g.gold<types[kind][1]?'Chưa đủ vàng':'Xây tháp '+types[kind][0]+' · '+types[kind][1]+' 🪙'}</button>
     </>}
-    {online&&<small>{room.away.length?'Đồng đội đã rời trận':'Cùng chơi với '+room.names[1-room.seat]}</small>}
+    {online&&<small>{(v=>v.length?'Cùng chơi với '+v.join(', '):'Đồng đội đã rời trận')(room.names.filter((_,i)=>i!==room.seat&&!room.away.includes(i)))}</small>}
    </div>
   </>}
   {page==='pause'&&<><h2>Tạm dừng · Đợt {g.wave}</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><small>Ván được lưu, lần sau chọn Chơi tiếp.</small><button className="mode-switch" onClick={menu}>⚙ Đổi chế độ</button></>}

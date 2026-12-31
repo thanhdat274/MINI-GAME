@@ -1,0 +1,48 @@
+.climbGame{display:block;max-width:1200px;width:97%;margin:6px auto;text-align:center;overflow-wrap:anywhere}
+.climbGame .entry-choices{max-width:550px;margin:12px auto}
+.climbGame h2{font-size:21px;letter-spacing:0}
+.climbLayout{display:grid;gap:8px;align-items:start}
+.climbMain{min-width:0}
+.climbSide{display:grid;gap:8px;min-width:0}
+.climbHud,.climbGoal{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 12px;background:var(--surface);color:var(--ink);border:2px solid var(--border);border-radius:16px 16px 0 0;font-size:clamp(12px,3vw,16px)}
+.climbHud button{min-height:36px;padding:4px 10px;font-size:14px}
+.climbGoal{border-top:0;border-radius:0 0 16px 16px;justify-content:center;margin-bottom:4px;font-weight:750}
+.climbStage{position:relative;background:#82ccda;isolation:isolate;overflow:hidden;touch-action:none;user-select:none}
+.climbStage canvas{display:block;width:100%;height:min(64dvh,580px)}
+.climbPause{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#152037e0;color:#fff}
+.climbPause h2{margin:0;color:#fff}
+.climbPause button{min-width:180px}
+
+.climbStage strong{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%);background:#152037dc;color:white;border-radius:16px;padding:12px;font-size:clamp(20px,4vw,34px);white-space:nowrap}
+.climbPad{position:absolute;bottom:15px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}
+.climbStick{width:94px;height:94px;display:grid;place-items:center;border-radius:50%;background:#101a388a;border:3px solid #ffffffab;touch-action:none}
+.climbStick span{display:block;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #868fa7;pointer-events:none}
+.climbPad button{font:inherit;font-weight:850;border:2px solid var(--border);border-radius:30px;color:var(--accent-ink);background:var(--accent);box-shadow:0 4px var(--shadow);min-width:70px;min-height:54px;touch-action:manipulation}
+.climbPad button:disabled{background:#cad6e2;box-shadow:0 4px #8498ac}
+.climbTeams{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;margin:10px 0}
+.climbTeams section{border:2px solid var(--border);border-left:6px solid;border-radius:12px;background:var(--surface);color:var(--ink);padding:10px;font-size:14px}
+.climbTeams section div{margin-top:5px}
+@media(max-height:520px){.climbStage canvas{height:65dvh}.climbPad{bottom:6px}.climbStick{width:80px;height:80px}}
+@media(hover:hover) and (pointer:fine){.climbPad,.climbSecond{display:none!important}.climbStage canvas{height:min(72dvh,640px)}}
+@media(min-width:960px){
+ .climbLayout{grid-template-columns:minmax(0,1fr) 260px;gap:12px}
+ .climbSide{max-height:calc(100dvh - 110px);overflow-y:auto;padding-right:2px}
+ .climbTeams{grid-template-columns:1fr;margin:0}
+ .climbStage canvas{height:min(calc(100dvh - 195px),620px)}
+}
+
+.climbGame small{letter-spacing:0;color:inherit}.climbGame .climbHud{letter-spacing:0}.climbGame .climbStage{width:100%}
+.climbStatus{display:flex;gap:6px;position:absolute;left:10px;top:10px;pointer-events:none}
+.climbStatus span{background:#122842d9;color:white;font-weight:800;border-radius:14px;padding:6px 10px;font-size:13px}
+.climbStatus .taut{background:#b33826}
+.climbGame .climbStage strong{font-size:clamp(15px,3vw,25px);pointer-events:none}
+.climbActions{display:flex;gap:6px}
+.climbActions button{padding:10px 12px;font-size:14px}
+.climbActions button:last-child{background:#bdf5ff;box-shadow:0 4px #187795}
+.climbActions button:active{transform:translateY(3px)}
+.climbSecond .climbPad{top:50px;bottom:auto}
+.climbSecond .climbPad button{background:#92c6ff;box-shadow:0 4px #215bb1}
+.climbSecond .climbPad:after{content:'P2';position:absolute;right:8px;top:-25px;color:#173256;font-weight:900}
+.climbGame .climbHud b{color:var(--ink)}
+.climbGame p{font-size:14px;margin:6px}
+@media(max-width:500px){.climbPad{left:6px;right:6px}.climbStick{width:74px;height:74px}.climbActions button{padding:7px}.climbTeams{grid-template-columns:1fr}.climbSecond .climbPad{top:42px}}

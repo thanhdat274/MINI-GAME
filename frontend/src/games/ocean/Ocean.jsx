@@ -28,7 +28,9 @@ export default function Ocean({player}){
  const [skin,pick]=useState(()=>{const n=Number(read(key+':skin'));return species[n]?.[2]<=best?n:0})
  const [room,show]=useState(null),[code,type]=useState(invite),[error,warn]=useState(''),[busy,lock]=useState(false)
  const sound=useGameSounds('ocean:sound',files)
- const state=useRef(),canvas=useRef(),input=useRef({x:0,y:0}),audio=useRef(sound),stick=useRef(),target=useRef()
+ const [followMouse,setFollowMouse]=useState(true)
+ const state=useRef(),canvas=useRef(),input=useRef({x:0,y:0}),audio=useRef(sound),stick=useRef(),target=useRef(),followRef=useRef(true)
+ followRef.current=followMouse
  audio.current=sound
  const [,refresh]=useState(0)
  const g=state.current,seat=room?.seat??0,p=g?.players[seat],online=!!room
@@ -134,9 +136,11 @@ export default function Ocean({player}){
   }
   const clear=()=>{keys.clear();stick.current=null;input.current={x:0,y:0};if(!online)set('pause')}
   const hide=()=>{if(document.hidden)clear()}
+  const onModal=e=>{if(e.detail?.open)clear()}
   const change=e=>{
    if(document.querySelector('dialog[open]'))return
-   if(e.code==='Escape'&&!online)set('pause')
+   if((e.code==='Escape'||e.code==='KeyP')&&!online&&e.type==='keydown'&&!e.repeat){e.preventDefault();set('pause');return}
+   if(e.code==='KeyR'&&!online&&e.type==='keydown'&&!e.repeat){e.preventDefault();start();return}
    if(e.code==='Space'){e.preventDefault();if(e.type==='keydown'&&!e.repeat)input.current.use=true}
    if(!arrows[e.code])return
    e.preventDefault()
@@ -145,20 +149,43 @@ export default function Ocean({player}){
    const u=input.current;u.x=u.y=0
    for(const k of keys){u.x+=arrows[k][0];u.y+=arrows[k][1]}
   }
-  window.addEventListener('blur',clear);document.addEventListener('visibilitychange',hide)
+  window.addEventListener('blur',clear);document.addEventListener('visibilitychange',hide);window.addEventListener('choivui:modal',onModal)
   window.addEventListener('keydown',change);window.addEventListener('keyup',change)
   frame=requestAnimationFrame(loop)
   return()=>{
    cancelAnimationFrame(frame);input.current={x:0,y:0};stick.current=null
-   window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',hide)
+   window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',hide);window.removeEventListener('choivui:modal',onModal)
    window.removeEventListener('keydown',change);window.removeEventListener('keyup',change)
   }
  },[page,online,seat])
+ useEffect(()=>{
+  if(page!=='pause')return
+  const onKey=e=>{
+   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]'))return
+   if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();set('play')}
+   else if(e.code==='KeyR'){e.preventDefault();start()}
+  }
+  window.addEventListener('keydown',onKey)
+  return()=>window.removeEventListener('keydown',onKey)
+ },[page])
  function move(e){
   const s=stick.current
-  if(s?.id!==e.pointerId)return
-  const dx=e.clientX-s.startX,dy=e.clientY-s.startY,d=Math.max(34,Math.hypot(dx,dy))
-  input.current.x=s.dx=dx/d;input.current.y=s.dy=dy/d
+  if(s){
+   if(s.id!==e.pointerId)return
+   const dx=e.clientX-s.startX,dy=e.clientY-s.startY,d=Math.max(34,Math.hypot(dx,dy))
+   input.current.x=s.dx=dx/d;input.current.y=s.dy=dy/d
+   return
+  }
+  if(!followRef.current||e.pointerType!=='mouse'||!state.current||!canvas.current)return
+  const g0=state.current,me=g0.players[seat]
+  if(!me)return
+  const r=canvas.current.getBoundingClientRect(),w=r.width,h=r.height
+  const scale=Math.max(w/g0.w,h/g0.h,Math.min(w/650,h/450))
+  const camX=Math.max(0,Math.min(g0.w-w/scale,me.x-w/scale/2)),camY=Math.max(0,Math.min(g0.h-h/scale,me.y-h/scale/2))
+  const wx=camX+(e.clientX-r.left)/scale,wy=camY+(e.clientY-r.top)/scale
+  const dx=wx-me.x,dy=wy-me.y,d=Math.hypot(dx,dy)
+  if(d<14){input.current.x=0;input.current.y=0}
+  else{input.current.x=dx/d;input.current.y=dy/d}
  }
  const exit=<button disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời đấu trường?'))request('leave')}}>Rời phòng</button>
  // Phòng online mở sẵn mọi loài để không ai hơn nhau nhờ kỷ lục.
@@ -197,12 +224,12 @@ export default function Ocean({player}){
     const r=e.currentTarget.getBoundingClientRect()
     e.currentTarget.setPointerCapture(e.pointerId)
     stick.current={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top,startX:e.clientX,startY:e.clientY,dx:0,dy:0}
-   }} onPointerMove={move} onLostPointerCapture={e=>{if(stick.current?.id===e.pointerId){stick.current=null;input.current.x=input.current.y=0}}}/>
+   }} onPointerMove={move} onPointerLeave={e=>{if(!stick.current&&e.pointerType==='mouse'){input.current.x=input.current.y=0}}} onLostPointerCapture={e=>{if(stick.current?.id===e.pointerId){stick.current=null;input.current.x=input.current.y=0}}}/>
    <div className="oceanBar">
     <div><progress max="5" value={level(p)===(p.max||6)?5:p.food%5}/><small>{p.cause&&p.safe>0?'Vừa gặp '+p.cause:online?'Hạng '+(ranking(g).indexOf(p)+1)+'/'+ranking(g).length:level(p)===(p.max||6)?'Tối đa':5-p.food%5+' cá nữa lên cấp'}</small></div>
-    <button className="primary" disabled={p.cool>0} onClick={()=>{input.current.use=true;sound.play('flip')}}>{species[p.skin][1]} {p.skill>0?'⚡':p.cool>0?Math.ceil(p.cool)+'s':''}</button>
+    <div style={{display:'flex',gap:6,alignItems:'center'}}><button aria-pressed={followMouse} onClick={()=>setFollowMouse(v=>!v)} title="Bật/tắt bơi theo con trỏ chuột">{followMouse?'🖱️ Theo chuột':'🕹️ Kéo thả'}</button><button className="primary" disabled={p.cool>0} onClick={()=>{input.current.use=true;sound.play('flip')}}>{species[p.skin][1]} {p.skill>0?'⚡':p.cool>0?Math.ceil(p.cool)+'s':''}</button></div>
    </div>
-   <small>Kéo để bơi hoặc dùng WASD / ← ↑ ↓ → · Space dùng kỹ năng</small>
+   <small>Di chuột/kéo hoặc WASD/←↑↓→ · Space kỹ năng{online?'':' · P tạm dừng · R chơi lại'}</small>
   </>}
   {page==='pause'&&<><h2>Tạm dừng</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><button className="mode-switch" onClick={async()=>{if(await askUser('Bỏ ván đang chơi?'))reset()}}>⚙ Đổi chế độ</button></>}
   {page==='end'&&<>

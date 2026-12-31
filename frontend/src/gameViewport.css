@@ -1,6 +1,9 @@
 /* Trang chọn chế độ và thanh điều hướng trên điện thoại. */
+#root .game-entry {overflow:visible}
+#root > main:not(.game-entry):not(.hall) {max-width:100%;overflow-x:clip}
 @media (max-width: 740px), (orientation: landscape) and (max-height: 540px) {
-  #root:has(> main) > header:has(+ .back, + .game-entry) nav {height:56px}
+  :root {--gamebar-h:42px}
+  #root:has(> main) > header:has(+ .back, + .game-entry) nav {height:52px}
   #root > .back {margin:8px auto; gap:6px; width:min(96%,920px)}
   #root .game-entry {width:min(95%,720px); padding:12px; gap:12px; margin:10px auto 24px}
   .game-entry .entry-info {min-width:0; overflow-wrap:anywhere}
@@ -92,17 +95,17 @@
   #root .star-play small {font-size:12px; letter-spacing:0}
   #root .star-game section .star-actions {flex-wrap:wrap}
   #root .star-game section .star-actions button {padding:8px 4px}
-  #root main.xpMine.cols9 {
+  #root main.xpMine.xpSide {
     width:min(96%,100dvh + 230px); display:grid; align-items:start;
-    grid-template-columns:minmax(0,1fr) minmax(0,calc(100dvh - 20px)); gap:4px
+    grid-template-columns:minmax(0,1fr) minmax(0,calc((100dvh - 20px)*min(1.5,var(--cols)/var(--rows)))); gap:4px
   }
-  #root .xpMine.cols9 .xpPanel {display:contents}
-  #root .xpMine.cols9 .xpScroll {grid-area:1/2/6/3; width:100%}
-  #root .xpMine.cols9 .xpMenu {justify-content:center}
-  #root .xpMine.cols9 .xpMenu button {padding-inline:4px; font-size:14px}
-  #root .xpMine.cols9 .xpScore > svg {width:60px}
-  #root .xpMine.cols9 .xpFoot {padding:4px}
-  #root .xpMine.cols9 .xpScore {margin-bottom:4px; padding:2px}
+  #root .xpMine.xpSide .xpPanel {display:contents}
+  #root .xpMine.xpSide .xpScroll {grid-area:1/2/6/3; width:100%}
+  #root .xpMine.xpSide .xpMenu {justify-content:center}
+  #root .xpMine.xpSide .xpMenu button {padding-inline:4px; font-size:14px}
+  #root .xpMine.xpSide .xpScore > svg {width:60px}
+  #root .xpMine.xpSide .xpFoot {padding:4px}
+  #root .xpMine.xpSide .xpScore {margin-bottom:4px; padding:2px}
   #root .sudoku {display:flex; flex-direction:column; gap:14px}
   #root .sudoku > aside {flex:auto; width:100%; order:2}
   #root .sudoku-panel {
@@ -176,3 +179,6 @@
   #root .rebus-stage .rebus-cells button {min-width:30px; height:38px; padding:0 4px}
   #root .rebus-stage .rebus-type {flex-wrap:wrap}
 }
+
+/* useFit.js đặt --fit khi nội dung khung còn tràn. */
+[data-fit] > * {zoom:var(--fit,1)}

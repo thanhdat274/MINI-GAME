@@ -13,6 +13,7 @@ const games = {
   chess: { name: 'Cờ vua', cover: 'chess', path: 'co-vua' },
   xiangqi: { name: 'Cờ tướng', cover: 'xiangqi', path: 'co-tuong' },
   caro: { name: 'Cờ caro', cover: 'caro', path: 'co-caro' },
+  reversi: { name: 'Cờ lật', cover: 'reversi', path: 'co-lat' },
   mandarin: { name: 'Ô ăn quan', cover: 'mandarin', path: 'o-an-quan' },
   marbles: { name: 'Bắn bi', cover: 'marbles', path: 'ban-bi' },
   bowling: { name: 'Bowling', cover: 'bowling', path: 'bowling' },
@@ -25,10 +26,29 @@ const games = {
   memory: { name: 'Lật ảnh', cover: 'memory', path: 'lat-anh' },
   mines: { name: 'Dò mìn', cover: 'mines', path: 'do-min' },
   stars: { name: '2048', cover: 'stars', path: '2048' },
+  sokoban: { name: 'Đẩy thùng vào kho', cover: 'sokoban', path: 'day-thung-vao-kho' },
   link: { name: 'Nối hình', cover: 'link', path: 'noi-hinh' },
+  claw: { name:'Gắp thú bông 3D', cover:'claw', path:'gap-thu-bong-3d' },
+  auction: { name:'Đấu giá kho hàng bí ẩn', cover:'auction', path:'dau-gia-kho-hang-bi-an' },
+  park: { name:'Quản lý công viên giải trí', cover:'park', path:'quan-ly-cong-vien-giai-tri' },
+  escape: { name:'Giải mã căn phòng', cover:'escape', path:'giai-ma-can-phong' },
+  climb: { name:'Leo núi nối dây 3D', cover:'climb', path:'leo-nui-noi-day' },
+  pirates: { name:'Hải tặc săn kho báu 3D', cover:'pirates', path:'hai-tac-san-kho-bau' },
+  pets: { name:'Thu phục thú cưng', cover:'pets', path:'thu-phuc-thu-cung' },
+  badminton: { name:'Cầu lông siêu cấp', cover:'badminton', path:'cau-long-sieu-cap' },
+  timber: { name:'Rút gỗ 3D', cover:'timber', path:'rut-go' },
+  festival: { name:'Đại hội mini game', cover:'festival', path:'dai-hoi-mini-game' },
+  loto: { name:'Lô tô', cover:'loto', path:'lo-to' },
+  chase: { name:'Cảnh sát bắt cướp', cover:'chase', path:'canh-sat-bat-cuop' },
+  stick: { name:'Đấu trường người que', cover:'stick', path:'dau-truong-nguoi-que' },
+  moto: { name:'Đua xe địa hình', cover:'moto', path:'dua-xe-dia-hinh' },
+  dash: { name:'Vượt chướng ngại vật 3D', cover:'dash', path:'vuot-chuong-ngai-vat-3d' },
+  penguin: { name:'Chim cánh cụt đẩy nhau', cover:'penguin', path:'chim-canh-cut-day-nhau' },
+  color: { name:'Tô màu theo số', cover:'color', path:'to-mau-theo-so' },
   wolves: { name: 'Ma sói', cover: 'wolves', path: 'ma-soi' },
   fishing: { name: 'Câu cá thư giãn', cover: 'fishing', path: 'cau-ca-thu-gian' },
   tower: { name: 'Thủ thành', cover: 'tower', path: 'thu-thanh' },
+  hotel: { name: 'Quản lý khách sạn', cover: 'hotel', path: 'quan-ly-khach-san' },
   kitchen: { name: 'Nhà hàng tốc độ', cover: 'kitchen', path: 'nha-hang-toc-do' },
   race: { name: 'Đua xe mini 3D', cover: 'race', path: 'dua-xe-mini-3d' },
   zombie: { name: 'Sinh tồn Zombie', cover: 'zombie', path: 'sinh-ton-zombie' },
@@ -120,7 +140,7 @@ function Season() {
       {rows.length ? <><Podium rows={rows} value={badge}/><Rows rows={rows.slice(3)} value={badge}/></>
         : <Empty path="">Chưa có trận đấu hạng nào trong mùa này. Chơi phòng online để lên hạng!</Empty>}
     </section>
-    <p className="hall-note">Đấu hạng tính theo mọi trận online ở các trò đối kháng (Cờ caro, Cờ vua, Cờ tướng, Bắn tàu, Nối từ, UNO, Cá ngựa, Kéo co, Đuổi hình, Đặt bom, Bắn bi, Ô ăn quan, Bắn cung, Bowling, Cờ tỷ phú). Cờ tỷ phú chia điểm theo thứ hạng. Sang tháng mới, bậc hạng mùa trước sẽ tự động thưởng thêm ⭐ sao vào hồ sơ của bạn.</p>
+    <p className="hall-note">Đấu hạng tính theo mọi trận online ở các trò đối kháng (Cờ caro, Cờ lật, Cờ vua, Cờ tướng, Bắn tàu, Nối từ, UNO, Cá ngựa, Kéo co, Đuổi hình, Đặt bom, Bắn bi, Ô ăn quan, Bắn cung, Bowling, Cờ tỷ phú). Cờ tỷ phú chia điểm theo thứ hạng. Sang tháng mới, bậc hạng mùa trước sẽ tự động thưởng thêm ⭐ sao vào hồ sơ của bạn.</p>
   </>
 }
 
@@ -179,7 +199,7 @@ function Levels() {
 const clock = seconds => Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
 const records = [
   { key: 'streak', title: 'Chuỗi thắng dài nhất', unit: row => row.value + ' ván',
-    options: Object.entries(games).filter(([key]) => !['guess','sudoku','memory','mines','stars','link'].includes(key)).map(([key, { name }]) => [key, name.replace('Nối từ tiếng', 'Nối từ')]) },
+    options: Object.entries(games).filter(([key]) => !['guess','sudoku','memory','mines','stars','link','sokoban'].includes(key)).map(([key, { name }]) => [key, name.replace('Nối từ tiếng', 'Nối từ')]) },
   { key: 'memory', title: 'Lật ảnh ít lượt nhất', cover: 'memory', path: 'lat-anh', unit: row => `${row.value} lượt, ${clock(row.detail)}`,
     options: [4, 6, 8, 10, 12, 15, 18].map(n => [String(n), n + ' cặp']) },
   { key: 'words', title: 'Nối nhiều từ nhất một ván', cover: 'words', path: 'noi-tu-viet', unit: row => row.value + ' từ', options: [['vi', 'Tiếng Việt'], ['en', 'Tiếng Anh']] },

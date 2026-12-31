@@ -1,4 +1,4 @@
-import {W,H,maps,loots} from './rules.mjs'
+import {W,H,maps,loots,train,trainLength,railWidth} from './rules.mjs'
 export const suits=['#45efe2','#ffb34f','#da99ff','#8ebaff']
 function dot(c,x,y,r,color){
  c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()
@@ -10,7 +10,7 @@ function label(c,x,y,text,color){
  c.font='bold 13px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#131731';c.strokeText(text,x,y)
  c.fillStyle=color;c.fillText(text,x,y)
 }
-const floors=[['#393e58','#191b34'],['#33473f','#14211f'],['#4b3f3c','#211a1e'],['#2f4a58','#101f2c']]
+const floors=[['#393e58','#191b34'],['#33473f','#14211f'],['#4b3f3c','#211a1e'],['#2f4a58','#101f2c'],['#5a7d86','#2b434d'],['#54505c','#26232d']]
 function rock(c,map,x,y,r){
  dot(c,x+3,y+6,r+2,'#0b0e2088')
  if(map===1){
@@ -22,6 +22,11 @@ function rock(c,map,x,y,r){
   for(let i=0;i<8;i++)dot(c,x+Math.cos(i*.785)*(r-3),y+Math.sin(i*.785)*(r-3),2.4,'#d0b46a')
  }else if(map===3){
   dot(c,x,y,r,'#dfeaf0');dot(c,x,y,r-5,'#1d6d6a');dot(c,x,y,r-11,'#3fd9b6');dot(c,x-r*.2,y-r*.2,r*.2,'#c9fff0')
+ }else if(map===4){ // Giường bệnh.
+  c.fillStyle='#e8f2f4';c.beginPath();c.roundRect(x-r,y-r*.62,r*2,r*1.24,7);c.fill()
+  box(c,x-r+5,y-r*.45,r*.5,r*.9,'#ffffff');box(c,x-r*.3,y-r*.5,r*1.15,r,'#4fb6c0');box(c,x+r*.18,y-r*.28,5,r*.56,'#fff');box(c,x+r*.18-r*.2,y-2.5,r*.4+5,5,'#fff')
+ }else if(map===5){ // Cột nhà ga.
+  dot(c,x,y,r,'#7d6a55');dot(c,x,y,r-5,'#a78d70');box(c,x-r*.45,y-r*.45,r*.9,r*.9,'#5f4f3f');dot(c,x,y,r*.28,'#ffe08a')
  }else{
   // Xe hỏng nhìn từ trên xuống, bo tròn để khớp vùng va chạm.
   c.fillStyle='#b8434e';c.beginPath();c.roundRect(x-r,y-r*.62,r*2,r*1.24,r*.4);c.fill()
@@ -47,6 +52,17 @@ function terrain(c,g){
  for(const [x,y,r] of maps[map].pools){
   dot(c,x,y,r,'#4fae3a66');dot(c,x,y,r-7,'#8df04a77')
   for(let i=0;i<5;i++)dot(c,x+Math.cos(i*2.4)*r*.55,y+Math.sin(i*2.4)*r*.55,3+Math.sin(g.time*3+i)*2,'#e2ffb4aa')
+ }
+ for(const [x,y,r] of maps[map].heal||[]){
+  dot(c,x,y,r,'#ffffff33');dot(c,x,y,r-6,'#5dff9b'+(Math.sin(g.time*3)>0?'44':'33'))
+  box(c,x-7,y-22,14,44,'#eafff2');box(c,x-22,y-7,44,14,'#eafff2')
+ }
+ if(maps[map].rail!==undefined){
+  const y=maps[map].rail,at=train(g)
+  box(c,0,y-railWidth,W,railWidth*2,at?.warn&&g.time%.4<.2?'#ff4b4b66':'#1b181f88')
+  for(let x=6;x<W;x+=26)box(c,x,y-27,11,54,'#6b523c')
+  for(const s of [-19,16])box(c,0,y+s,W,4,'#c5ccd4')
+  if(at?.warn)label(c,W/2,y-railWidth-8,'⚠ Tàu sắp chạy qua!','#ffe25d')
  }
  for(const [x,y,r] of maps[map].rocks)rock(c,map,x,y,r)
  maps[map].barrels.forEach(([x,y],i)=>{
@@ -98,6 +114,15 @@ export function draw(canvas,g,seat,stick){
  c.setTransform(d*scale,0,0,d*scale,-ox*scale*d,-oy*scale*d)
  terrain(c,g)
  for(const e of g.enemies)enemy(c,e,g.time)
+ const rolling=train(g)
+ if(rolling&&!rolling.warn){
+  const x=rolling.x-trainLength/2,y=maps[g.map].rail-railWidth+3,h=railWidth*2-6
+  for(let i=0;i<3;i++){
+   c.fillStyle=i===2?'#e0483e':'#2f7fc4';c.beginPath();c.roundRect(x+i*trainLength/3+2,y,trainLength/3-4,h,i===2?14:5);c.fill()
+   box(c,x+i*trainLength/3+10,y+h/2-5,trainLength/3-24,10,'#f4f8ff')
+  }
+  dot(c,x+trainLength-6,y+12,6,'#fff6b0');dot(c,x+trainLength-6,y+h-12,6,'#fff6b0')
+ }
  for(const b of g.shots){
   dot(c,b.x,b.y,b.owner<0?10:6,b.color+'44')
   dot(c,b.x,b.y,b.owner<0?6:3,b.color)

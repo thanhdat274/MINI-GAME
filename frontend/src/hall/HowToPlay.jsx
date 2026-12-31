@@ -1,15 +1,43 @@
-import React, { useRef } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { Extras, guides } from './guides'
+
+function emitModal(open) {
+  window.dispatchEvent(new CustomEvent('choivui:modal', { detail: { open, source: 'how-to-play' } }))
+}
 
 // Đọc luật ngay trong ván, không phải rời trang.
 export default function HowToPlay({ id, small }) {
   const dialog = useRef(null)
+  const openedRef = useRef(false)
   const { name, goal, steps, figure, caption, extras, tips, score } = guides.find(guide => guide.id === id)
+
+  useEffect(() => () => {
+    if (openedRef.current) {
+      openedRef.current = false
+      emitModal(false)
+    }
+  }, [])
+
+  function openDialog() {
+    if (!dialog.current || dialog.current.open) return
+    dialog.current.showModal()
+    openedRef.current = true
+    emitModal(true)
+  }
+
+  function handleClose() {
+    if (openedRef.current) {
+      openedRef.current = false
+      emitModal(false)
+    }
+  }
+
   return <>
     <button type="button" className={'how-open' + (small ? ' small' : '')} aria-haspopup="dialog" aria-label="Cách chơi" title="Cách chơi"
-      onClick={() => dialog.current.showModal()}>{small ? '?' : <><b aria-hidden="true">?</b> Cách chơi</>}</button>
+      onClick={openDialog}>{small ? '?' : <><b aria-hidden="true">?</b> Cách chơi</>}</button>
     {createPortal(<dialog className="how-to guide" ref={dialog} aria-label={'Cách chơi ' + name}
+      onClose={handleClose}
       onKeyDown={e => e.stopPropagation() /* Phím tắt của ván không chạy khi đang đọc. */}
       onClick={e => { if (e.target === dialog.current) dialog.current.close() }}>
       <div>
@@ -23,7 +51,7 @@ export default function HowToPlay({ id, small }) {
         <ul>{tips.map(tip => <li key={tip}>{tip}</li>)}</ul>
         <h3>Tính điểm</h3>
         <p>{score}</p>
-        <p className="how-note">Ván vẫn tiếp tục trong lúc bạn đọc.</p>
+        <p className="how-note">Chế độ chơi đơn tự tạm dừng khi hỗ trợ; phòng online vẫn tiếp tục trong lúc bạn đọc.</p>
       </div>
     </dialog>, document.body)}
   </>

@@ -207,8 +207,9 @@ export function bowl(match, shot, keep = false) {
   if (shot !== null && !clean) return null
   const by = match.turn, before = match.standing
   const sim = clean && simulate(before, clean, keep), left = sim ? sim.left : before
-  const down = countOf(before) - countOf(left), fresh = before === ALL
   const f = frameAt(match), last = f === match.frames - 1
+  // Bóng trước trượt cả 10 ky thì ky vẫn đủ nhưng đây là bóng thứ hai: đổ hết là spare, không phải strike.
+  const down = countOf(before) - countOf(left), fresh = before === ALL && match.sheet[by][f]?.at(-1) !== 0
   const sheet = match.sheet.map((s, p) => p !== by ? s : s.length > f ? s.map((frame, i) => i === f ? [...frame, down] : frame) : [...s, [down]])
   const frame = sheet[by][f]
   let next = { ...match, sheet, n: match.n + 1, standing: left || ALL }

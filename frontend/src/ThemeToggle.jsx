@@ -22,10 +22,16 @@ function getSystemScheme() {
 function applyScheme(value) {
   const meta = getMeta()
   if (meta) meta.content = value || 'light dark'
+  if (value === 'light' || value === 'dark') {
+    document.documentElement.dataset.theme = value
+  } else {
+    delete document.documentElement.dataset.theme
+  }
 }
 
 export default function ThemeToggle() {
   useEffect(() => {
+    applyScheme(getStored())
     function onStorage(e) {
       if (e.key === STORAGE_KEY || e.key === null) {
         applyScheme(getStored())

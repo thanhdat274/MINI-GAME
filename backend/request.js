@@ -6,9 +6,30 @@ module.exports = function createHandler(db) {
   const profileOf = db.prepare('SELECT nick,avatar FROM profiles WHERE player=?')
   // Trang không có đăng nhập: ai cũng là khách, nhận ra nhau qua cookie cvGuest. Các trò vẫn nhận member cho hợp chữ ký chung.
   const member = undefined
+  const market = require('./games/market/market')(db)
+  const island = require('./games/island/island')(db)
+  const farm = require('./games/farm/farm')(db)
+  const claw = require('./games/claw/claw')(db)
+  const auction = require('./games/auction/auction')(db)
+  const park = require('./games/park/park')(db)
+  const escape = require('./games/escape/escape')(db)
+  const climb = require('./games/climb/climb')(db)
+  const pirates = require('./games/pirates/pirates')(db)
+  const pets = require('./games/pets/pets')(db)
+  const badminton = require('./games/badminton/badminton')(db)
+  const timber = require('./games/timber/timber')(db)
+  const festival = require('./games/festival/festival')(db)
+  const chase = require('./games/chase/chase')(db)
+  const loto = require('./games/loto/loto')(db)
+  const stick = require('./games/stick/stick')(db)
+  const moto = require('./games/moto/moto')(db)
+  const dash = require('./games/dash/dash')(db)
+  const penguin = require('./games/penguin/penguin')(db)
+  const color = require('./games/color/color')(db)
   const wolves = require('./games/wolves/wolves')(db)
   const fishing = require('./games/fishing/fishing')(db)
   const tower = require('./games/tower/tower')(db)
+  const hotel = require('./games/hotel/hotel')(db)
   const kitchen = require('./games/kitchen/kitchen')(db)
   const race = require('./games/race/race')(db)
   const zombie = require('./games/zombie/zombie')(db)
@@ -19,6 +40,7 @@ module.exports = function createHandler(db) {
   const spy = require('./games/spy/spy')(db)
   const memory = require('./games/memory/memory')(db)
   const caro = require('./games/caro/caro')(db)
+  const reversi = require('./games/reversi/reversi')(db)
   const ship = require('./games/ship/ship')(db)
   const chain = require('./games/chain/chain')(db)
   const chess = require('./games/chess/chess')(db)
@@ -57,7 +79,7 @@ module.exports = function createHandler(db) {
       }
       let guest = req.headers.cookie?.match(/(?:^|; *)cvGuest=([a-f0-9-]{36})(?:;|$)/)?.[1]
       const remember = () => res.setHeader('Set-Cookie','cvGuest='+guest+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
-      if (!guest && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(wolves|fishing|tower|kitchen|race|zombie|football|orchard|ocean|blocks|bida|spy|mandarin|typhu|marbles|archery|bowling|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|snake|rebus|bomb|prism|tug|chicken|xiangqi)\//.test(req.url))) {
+      if (!guest && (req.url === '/me' || req.url.startsWith('/ludo/') || req.url.startsWith('/caro/') || req.url.startsWith('/reversi/') || req.url.startsWith('/ship/') || req.url.startsWith('/chain/') || req.url.startsWith('/chess/') || /^\/(market|island|farm|claw|auction|park|escape|climb|pirates|pets|badminton|timber|festival|loto|chase|stick|moto|dash|penguin|color|wolves|fishing|tower|hotel|kitchen|race|zombie|football|orchard|ocean|blocks|bida|spy|mandarin|typhu|marbles|archery|bowling|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|snake|rebus|bomb|prism|tug|chicken|xiangqi)\//.test(req.url))) {
         guest = randomUUID()
         remember()
       }
@@ -77,6 +99,7 @@ module.exports = function createHandler(db) {
       const isArchery = req.url.startsWith('/archery/')
       const isMemory = req.url.startsWith('/memory/')
       const isCaro = req.url.startsWith('/caro/')
+      const isReversi = req.url.startsWith('/reversi/')
       const isShip = req.url.startsWith('/ship/')
       if (isShip && req.method === 'GET' && req.url.startsWith('/ship/ranking/'))
         return ship('ranking',{mode:req.url.split('/').at(-1)},member,send,guest)
@@ -90,6 +113,8 @@ module.exports = function createHandler(db) {
       }
       if (isCaro && req.method === 'GET' && req.url.startsWith('/caro/ranking/'))
         return caro('ranking',{mode:req.url.split('/').at(-1)},member,send,guest)
+      if (isReversi && req.method === 'GET' && req.url.startsWith('/reversi/ranking/'))
+        return reversi('ranking',{mode:req.url.split('/').at(-1)},member,send,guest)
       const isChess = req.url.startsWith('/chess/')
       if (isChess && req.method === 'GET' && req.url === '/chess/ranking') return chess('ranking',{},member,send,guest)
       const isXiangqi = req.url.startsWith('/xiangqi/')
@@ -102,8 +127,8 @@ module.exports = function createHandler(db) {
       if (isSnake && req.method === 'GET' && req.url.startsWith('/snake/ranking/'))
         return snake('ranking',{mode:req.url.split('/').at(-1)},member,send,guest)
       if (isMemory && req.method === 'GET') return memory(req,res,send,member)
-      const [, shared, sharedAction] = req.url.match(/^\/(wolves|fishing|tower|kitchen|race|zombie|football|orchard|ocean|blocks|spy|monitor|admin|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|rebus)\/([a-z]+)$/) || []
-      if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isShip || isChain || isChess || isBida || isMandarin || isTyphu || isMarbles || isArchery || isBowling || isSnake || isBomb || isTug || isChicken || isPrism || isXiangqi || shared)) return send({}, 404)
+      const [, shared, sharedAction] = req.url.match(/^\/(market|island|farm|claw|auction|park|escape|climb|pirates|pets|badminton|timber|festival|loto|chase|stick|moto|dash|penguin|color|wolves|fishing|tower|hotel|kitchen|race|zombie|football|orchard|ocean|blocks|spy|monitor|admin|results|arena|hub|profile|daily|party|lounge|sudoku|wordshow|rebus)\/([a-z]+)$/) || []
+      if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json' || !(isMemory || isLudo || isCaro || isReversi || isShip || isChain || isChess || isBida || isMandarin || isTyphu || isMarbles || isArchery || isBowling || isSnake || isBomb || isTug || isChicken || isPrism || isXiangqi || shared)) return send({}, 404)
       let body = ''
       req.setEncoding('utf8')
       for await (const chunk of req) {
@@ -115,9 +140,30 @@ module.exports = function createHandler(db) {
       // Tên hiển thị chỉ lấy từ hồ sơ, không tin tên trình duyệt gửi lên.
       delete data.nick
       if (nick) data.nick = nick
+      if(shared==='market')return market(sharedAction,data,guest,send)
+      if(shared==='island')return island(sharedAction,data,guest,send)
+      if(shared==='farm')return farm(sharedAction,data,guest,send)
+      if(shared==='claw')return claw(sharedAction,data,guest,send)
+      if(shared==='auction')return auction(sharedAction,data,guest,send)
+      if(shared==='park')return park(sharedAction,data,guest,send)
+      if(shared==='escape')return escape(sharedAction,data,guest,send)
+      if(shared==='climb')return climb(sharedAction,data,guest,send)
+      if(shared==='pirates')return pirates(sharedAction,data,guest,send)
+      if(shared==='pets')return pets(sharedAction,data,guest,send)
+      if(shared==='badminton')return badminton(sharedAction,data,guest,send)
+      if(shared==='timber')return timber(sharedAction,data,guest,send)
+      if(shared==='loto')return loto(sharedAction,data,guest,send)
+      if(shared==='festival')return festival(sharedAction,data,guest,send)
+      if(shared==='chase')return chase(sharedAction,data,guest,send)
+      if(shared==='stick')return stick(sharedAction,data,guest,send)
+      if(shared==='moto')return moto(sharedAction,data,guest,send)
+      if(shared==='dash')return dash(sharedAction,data,guest,send)
+      if(shared==='penguin')return penguin(sharedAction,data,guest,send)
+      if(shared==='color')return color(sharedAction,data,guest,send)
       if(shared==='wolves')return wolves(sharedAction,data,guest,send)
       if(shared==='fishing')return fishing(sharedAction,data,guest,send)
       if(shared==='tower')return tower(sharedAction,data,guest,send)
+      if(shared==='hotel')return hotel(sharedAction,data,guest,send)
       if(shared==='kitchen')return kitchen(sharedAction,data,guest,send)
       if(shared==='race')return race(sharedAction,data,guest,send)
       if(shared==='zombie')return zombie(sharedAction,data,guest,send)
@@ -138,6 +184,7 @@ module.exports = function createHandler(db) {
       if (isSnake) return snake(req.url.slice(7),data,member,send,guest)
       if (isChain) return chain(req.url.slice(7),data,member,send,guest)
       if (isCaro) return caro(req.url.slice(6),data,member,send,guest)
+      if (isReversi) return reversi(req.url.slice(9),data,member,send,guest)
       if (isChess) return chess(req.url.slice(7),data,member,send,guest)
       if (isXiangqi) return xiangqi(req.url.slice(9),data,member,send,guest)
       if (isBida) return bida(req.url.slice(6),data,member,send,guest)

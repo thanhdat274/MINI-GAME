@@ -1,5 +1,6 @@
 import {calmMode} from '../../feedback.mjs'
 import { askUser } from '../../ask'
+import GameSelect from '../../ui/GameSelect'
 import React,{memo,useCallback,useEffect,useMemo,useRef,useState} from 'react'
 import {read,save} from '../../storage'
 import Deals from './Deals'
@@ -366,9 +367,9 @@ export default function City({room,busy=false,send,sound}){
   const lotNames=ids=>ids.map(j=>map[j].name+(hint.kind==='group'?' ('+(land[j]?names[land[j].id]:'chưa có chủ')+')':'')).join(', ')
   const advice=hint&&{
     max:()=>'Đã là khách sạn, mức cao nhất.',
-    group:()=>'Đi vào lại ô này thì được nâng một cấp, hết '+t.house+' xu. Muốn xây bất cứ lúc nào thì gom đủ nhóm, còn thiếu: '+lotNames(hint.lots)+'.',
+    group:()=>g.strict?'Gom đủ nhóm màu mới được xây, còn thiếu: '+lotNames(hint.lots)+'.':'Đi vào lại ô này thì được nâng một cấp, hết '+t.house+' xu. Muốn xây bất cứ lúc nào thì gom đủ nhóm, còn thiếu: '+lotNames(hint.lots)+'.',
     loan:()=>'Chuộc '+lotNames(hint.lots)+' rồi mới xây được.',
-    even:()=>'Đi vào lại ô này để nâng, hoặc xây trước ở: '+lotNames(hint.lots)+'.',
+    even:()=>(g.strict?'X':'Đi vào lại ô này để nâng, hoặc x')+'ây trước ở: '+lotNames(hint.lots)+'.',
     stock:()=>'Ngân hàng đã hết '+(l.level===4?'khách sạn':'nhà')+', chờ người khác bán lại.',
     cash:()=>'Cần '+t.house+' xu để xây thêm một cấp.',
     ready:()=>'Đủ điều kiện nâng lên '+steps[l.level+1].toLowerCase()+'.'
@@ -379,7 +380,7 @@ export default function City({room,busy=false,send,sound}){
     <h3 style={{'--band':t.type==='Đất'?bands[t.group]:'var(--surface-soft)','--on':t.type==='Đất'&&[1,3,5,8,11,13].includes(t.group)?'#171932':t.type==='Đất'?'#fff':'var(--ink)'}}>{icons[t.type]||''} {t.name}</h3>
     <p>{l?<><i style={{background:colors[l.id]}}>{l.id+1}</i> {names[l.id]} · {l.loan?'Đang thế chấp':'Thuê hiện tại '+fee(g,map,index)}</>:t.price?'Chưa có chủ · Giá '+t.price:t.tax?'Nộp '+t.tax+' cho ngân hàng':help[t.type]}</p>
     {t.rents&&<><ol>{t.rents.map((v,k)=><li key={k} className={l&&!l.loan&&l.level===k?'on':''}><span>{steps[k]}</span><b>{Math.round(v*rentScale)}</b></li>)}</ol>
-      <small>{rentRule(n,g.speed,g.limit)+" "}Đủ nhóm thì đất trống thu gấp đôi. Nâng nhà {t.house} mỗi cấp. Cùng nhóm: {map.filter(a=>a.group===t.group&&a!==t).map(a=>a.name).join(', ')}.</small></>}
+      <small>{rentRule(n,g.speed,g.limit,g.strict)+" "}Đủ nhóm thì đất trống thu gấp đôi. Nâng nhà {t.house} mỗi cấp. Cùng nhóm: {map.filter(a=>a.group===t.group&&a!==t).map(a=>a.name).join(', ')}.</small></>}
     {(t.type==='Ga'||t.type==='Tiện ích')&&<>
       <ol>{(t.type==='Ga'?RAIL:UTILITY).slice(0,map.filter(a=>a.type===t.type).length).map((v,k)=><li key={k} className={l&&!l.loan&&k+1===map.filter((a,j)=>a.type===t.type&&land[j]?.id===l.id).length?'on':''}><span>{k+1} {t.type==='Ga'?'ga':'công ty'}</span><b>{t.type==='Ga'?v:'×'+v}</b></li>)}</ol>
       <small>{t.type==='Ga'?'Chủ có càng nhiều ga thì thu càng cao.':'Tiền thuê bằng tổng hai xúc xắc nhân với số trên.'}</small></>}
@@ -485,7 +486,7 @@ export default function City({room,busy=false,send,sound}){
       <nav className="tc-tabs">{[['land','Đất đai'],['trade','Thương lượng'+(incoming?' ('+incoming+')':'')],['log','Nhật ký']].map(([k,name])=>
         <button key={k} aria-pressed={tab===k} onClick={()=>open(k)}>{name}{k==='land'&&buildable.length>0&&<span className="tc-badge" title={buildable.length+' lô xây được'}>{buildable.length}</span>}</button>)}</nav>
       {tab==='land'&&<div className="tc-lots">
-        <label>Đất của <select value={owner} onChange={e=>whose(+e.target.value)}>{names.map((a,j)=><option key={j} value={j}>{a}</option>)}</select></label>
+        <GameSelect label="Đất của" value={owner} options={names.map((a,j)=>[j,a])} onChange={v=>whose(+v)}/>
         {!rows.length&&<p>Chưa có lô nào.</p>}
         {rows.map(i=>{
           const can=owner===seat&&options(g,map,i,seat).includes('build')

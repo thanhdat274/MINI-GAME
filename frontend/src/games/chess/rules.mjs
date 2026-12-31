@@ -102,7 +102,8 @@ export function pseudoMoves(pos, capturesOnly = false) {
         const hit = board[to] * turn
         if (hit < 0 || !hit && !capturesOnly) moves.push({ from, to, promo: 0 })
       }
-      if (type === K && !capturesOnly) {
+      if (type === K && !capturesOnly && pos.home) moves.push(...castles960(pos, from))
+      else if (type === K && !capturesOnly) {
         const [short, long] = turn === WHITE ? [1, 2] : [4, 8]
         if (pos.castle & (short | long) && !attacked(board, from, -turn)) {
           if (pos.castle & short && !board[from + 1] && !board[from + 2] &&
@@ -125,8 +126,47 @@ export function pseudoMoves(pos, capturesOnly = false) {
   return moves
 }
 
+// Cờ vua 960: hàng quân chính xếp ngẫu nhiên, vua ở giữa hai xe, hai tượng khác màu ô.
+// `pos.home` giữ cột [vua, xe cánh g, xe cánh c]. Nhập thành ghi là vua đi vào ô của xe mình.
+export const validBack = back => typeof back === 'string' && [...back].sort().join('') === 'bbknnqrr' &&
+  /r.*k.*r/.test(back) && (back.indexOf('b') + back.lastIndexOf('b')) % 2 === 1
+export function shuffleBack(random = Math.random) {
+  const row = Array(8).fill('')
+  const put = (ch, free) => { row[free[Math.floor(random() * free.length)]] = ch }
+  const empty = () => row.flatMap((ch, i) => ch ? [] : [i])
+  put('b', [0, 2, 4, 6])
+  put('b', [1, 3, 5, 7])
+  for (const ch of 'qnn') put(ch, empty())
+  empty().forEach((i, n) => { row[i] = 'rkr'[n] })
+  return row.join('')
+}
+const span = (a, b) => Array.from({ length: Math.abs(a - b) + 1 }, (_, i) => Math.min(a, b) + i)
+const goals = (pos, { from, to }) => { // Ô đến của vua và xe khi nhập thành kiểu 960.
+  const base = from & ~7
+  return to > from ? [base + 6, base + 5] : [base + 2, base + 3]
+}
+function castles960(pos, from) {
+  const { board, turn, home } = pos, list = []
+  const rights = pos.castle >> (turn === WHITE ? 0 : 2) & 3
+  if (!rights || attacked(board, from, -turn)) return list
+  for (const [bit, col] of [[1, home[1]], [2, home[2]]]) {
+    if (!(rights & bit)) continue
+    const move = { from, to: (from & ~7) + col, promo: 0 }, [king, rook] = goals(pos, move)
+    const clear = [...span(from, king), ...span(move.to, rook)].every(sq => sq === from || sq === move.to || !board[sq])
+    if (clear && span(from, king).every(sq => !attacked(board, sq, -turn))) list.push(move)
+  }
+  return list
+}
+function keep960({ home }, sq) {
+  const row = sq >> 3, col = sq & 7
+  if (row && row !== 7) return ~0
+  const bits = (col === home[0] ? 3 : 0) | (col === home[1] ? 1 : 0) | (col === home[2] ? 2 : 0)
+  return ~(row ? bits : bits << 2)
+}
+
 const isEnPassant = (pos, { from, to }) => to === pos.ep && Math.abs(pos.board[from]) === P
-const isCastle = (pos, { from, to }) => Math.abs(pos.board[from]) === K && Math.abs(to - from) === 2
+const isCastle = (pos, { from, to }) => Math.abs(pos.board[from]) === K &&
+  (pos.home ? pos.board[to] * pos.board[from] > 0 : Math.abs(to - from) === 2)
 const rookMove = ({ from, to }) => to > from ? [from + 3, from + 1] : [from - 4, from - 1]
 
 export function applyMove(pos, move) {
@@ -134,23 +174,32 @@ export function applyMove(pos, move) {
   const { turn } = pos
   const board = pos.board.slice()
   const piece = board[from], type = piece * turn
-  const quiet = type !== P && !board[to]
+  const castling = isCastle(pos, move)
+  const quiet = type !== P && (!board[to] || castling)
   let kings = pos.kings
   if (isEnPassant(pos, move)) board[to + 8 * turn] = 0
   if (type === K) {
-    kings = turn === WHITE ? [to, kings[1]] : [kings[0], to]
-    if (isCastle(pos, move)) {
+    const at = castling && pos.home ? goals(pos, move)[0] : to
+    kings = turn === WHITE ? [at, kings[1]] : [kings[0], at]
+    if (castling && !pos.home) {
       const [a, b] = rookMove(move)
       board[b] = board[a]
       board[a] = 0
     }
   }
-  board[to] = promo ? promo * turn : piece
-  board[from] = 0
+  if (castling && pos.home) {
+    const [king, rook] = goals(pos, move)
+    board[from] = board[to] = 0
+    board[king] = piece
+    board[rook] = R * turn
+  } else {
+    board[to] = promo ? promo * turn : piece
+    board[from] = 0
+  }
   return {
-    board, kings,
+    board, kings, ...(pos.home && { home: pos.home }),
     turn: -turn,
-    castle: pos.castle & KEEP[from] & KEEP[to],
+    castle: pos.castle & (pos.home ? keep960(pos, from) & keep960(pos, to) : KEEP[from] & KEEP[to]),
     ep: type === P && Math.abs(to - from) === 16 ? (from + to) / 2 : -1,
     half: quiet ? pos.half + 1 : 0
   }
@@ -180,7 +229,7 @@ export function insufficient(board) {
 const FIGURES = { [N]: '♞', [B]: '♝', [R]: '♜', [Q]: '♛', [K]: '♚' }
 function notation(pos, move, next) {
   const type = Math.abs(pos.board[move.from])
-  const takes = pos.board[move.to] || isEnPassant(pos, move) ? '×' : ''
+  const takes = pos.board[move.to] * pos.turn < 0 || isEnPassant(pos, move) ? '×' : ''
   let text
   if (isCastle(pos, move)) text = move.to > move.from ? 'O-O' : 'O-O-O'
   else if (type === P) text = (takes ? squareName(move.from)[0] + takes : '') + squareName(move.to)
@@ -199,8 +248,10 @@ function notation(pos, move, next) {
 }
 
 // Ván cờ gồm mọi thế cờ đã qua. `ids` gắn mã cố định cho từng quân để bàn cờ vẽ chuyển động.
-export function createGame(fen = START) {
-  const pos = parseFen(fen)
+// `back` là thứ tự hàng quân chính của Cờ 960, ví dụ 'bnrqkrnb'.
+export function createGame(fen = START, back) {
+  const pos = parseFen(back ? `${back}/pppppppp/8/8/8/8/PPPPPPPP/${back.toUpperCase()} w KQkq - 0 1` : fen)
+  if (back) pos.home = [back.indexOf('k'), back.lastIndexOf('r'), back.indexOf('r')]
   return { positions: [{ ...pos, ids: [...pos.board].map((piece, sq) => piece ? sq : -1) }], moves: [], resigned: 0 }
 }
 export const current = game => game.positions[game.positions.length - 1]
@@ -213,11 +264,19 @@ export function play(game, { from, to, promo = 0 }) {
   const ids = pos.ids.slice()
   const enPassant = isEnPassant(pos, move)
   const taken = enPassant ? to + 8 * pos.turn : to
-  const captured = pos.board[taken]
-  ids[taken] = -1
-  ids[to] = ids[from]
-  ids[from] = -1
-  if (isCastle(pos, move)) {
+  const castling = isCastle(pos, move)
+  const captured = castling ? 0 : pos.board[taken]
+  if (castling && pos.home) {
+    const [king, rook] = goals(pos, move), pair = [ids[from], ids[to]]
+    ids[from] = ids[to] = -1
+    ids[king] = pair[0]
+    ids[rook] = pair[1]
+  } else {
+    ids[taken] = -1
+    ids[to] = ids[from]
+    ids[from] = -1
+  }
+  if (castling && !pos.home) {
     const [a, b] = rookMove(move)
     ids[b] = ids[a]
     ids[a] = -1

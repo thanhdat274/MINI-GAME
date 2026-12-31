@@ -8,10 +8,20 @@ export const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }
 const CORNERS = [[0, 0], [W - 1, H - 1], [W - 1, 0], [0, H - 1]]
 const SLIDE = 0.1 // giây cho mỗi ô khi bom bị đá
 const EPS = 1e-6
-// Mỗi bản đồ một luật riêng: 'portal' cổng dịch chuyển, 'ice' băng trơn, 'lava' dung nham lan.
+// Mỗi bản đồ một luật riêng: 'portal' cổng dịch chuyển, 'ice' băng trơn, 'lava' dung nham lan,
+// 'flow' dòng nước đẩy bom, 'haunt' thùng ma hiện ra.
 const PORTALS = [[[2, 5], [10, 5]], [[6, 0], [6, 10]]].map(pair => pair.map(([x, y]) => y * 13 + x))
 export const GLIDE = 1.5, FREEZE = 2.5 // số ô trượt thêm trên băng, số giây bị đóng băng
 const LAVA_FROM = 15, LAVA_EVERY = 5, LAVA_WARN = 2.5, LAVA_MAX = 24
+// Tàu ngầm: cứ 5 giây một đợt nước đẩy mọi quả bom trôi tới khi gặp vật cản. Hướng xoay vòng.
+export const FLOW_EVERY = 5
+const FLOW = ['right', 'down', 'left', 'up']
+export const flowNext = s => {
+  const n = Math.floor(s.time / FLOW_EVERY)
+  return { dir: FLOW[n % 4], left: (n + 1) * FLOW_EVERY - s.time }
+}
+// Nhà ma: thùng hiện ra ở ô trống, có báo trước.
+const HAUNT_FROM = 10, HAUNT_EVERY = 6, HAUNT_WARN = 2.5, HAUNT_MAX = 60
 export const portals = s => s.map === 'portal' ? PORTALS.filter(pair => pair.every(c => s.grid[c] === EMPTY)) : []
 export function portalTo(s, cell) {
   if (s.map !== 'portal') return null
@@ -219,6 +229,44 @@ function lava(s, dt) {
   for (let n = 0; n < 2 && from.length; n++) s.warm.push({ cell: from.splice(Math.floor(random(s) * from.length), 1)[0], left: LAVA_WARN })
 }
 
+function haunt(s, dt) {
+  if (s.map !== 'haunt') return
+  for (const w of s.warm) w.left -= dt
+  if (s.ghost) return
+  for (const { cell } of s.warm.filter(w => w.left <= 0)) {
+    // Có người, bom hay đồ thì thùng không hiện, không ai bị đè.
+    if (s.grid[cell] !== EMPTY || bombAt(s, cell) || s.items.some(i => i.cell === cell) ||
+      [...s.players.filter(p => p.alive), ...s.mobs || []].some(p => Math.abs(p.x - cell % W) < 1 && Math.abs(p.y - Math.floor(cell / W)) < 1)) continue
+    s.grid[cell] = CRATE
+    delete s.loot[cell]
+    if (random(s) < 0.5) s.loot[cell] = random(s) < 0.5 ? 'fire' : 'bomb'
+    s.events.push({ type: 'haunt', cell })
+  }
+  s.warm = s.warm.filter(w => w.left > 0)
+  s.hauntAt ??= HAUNT_FROM
+  if (s.time < s.hauntAt || s.time > ROUND_TIME - 8) return
+  s.hauntAt = s.time + HAUNT_EVERY
+  if (s.grid.filter(c => c === CRATE).length >= HAUNT_MAX) return
+  const free = s.grid.flatMap((c, i) => c === EMPTY && !bombAt(s, i) ? [i] : [])
+  for (let n = 0; n < 3 && free.length; n++) s.warm.push({ cell: free.splice(Math.floor(random(s) * free.length), 1)[0], left: HAUNT_WARN })
+}
+
+function flow(s, dt) {
+  if (s.map !== 'flow' || Math.floor(s.time / FLOW_EVERY) === Math.floor((s.time - dt) / FLOW_EVERY)) return
+  const dir = DIRS[FLOW[(Math.floor(s.time / FLOW_EVERY) - 1) % 4]]
+  for (const b of s.bombs) { b.slide = [...dir]; b.wait = 0 }
+  s.events.push({ type: 'flow' })
+}
+// Chỗ quả bom sẽ nằm khi nổ, để máy biết đường tránh đợt nước sắp tới.
+function drift(s, b) {
+  const next = s.map === 'flow' ? flowNext(s) : null
+  if (!next || next.left >= b.fuse) return b.cell
+  const [dx, dy] = DIRS[next.dir]
+  let x = b.cell % W, y = Math.floor(b.cell / W)
+  for (let n = Math.floor((b.fuse - next.left) / SLIDE); n > 0 && !blocked(s, x + dx, y + dy); n--) { x += dx; y += dy }
+  return at(x, y)
+}
+
 function teleport(s, p) {
   const cell = cellOf(p), to = portalTo(s, cell)
   if (to === null) { p.ported = -1; return }
@@ -263,6 +311,7 @@ export function step(s, inputs, dt) {
   }
   for (const f of s.fires) f.left -= dt
   s.fires = s.fires.filter(f => f.left > 0)
+  flow(s, dt)
   for (const b of s.bombs) { b.fuse -= dt; slide(s, b, dt) }
   explode(s)
   for (const p of s.players) {
@@ -277,6 +326,7 @@ export function step(s, inputs, dt) {
   driveMobs(s, dt)
   close(s)
   lava(s, dt)
+  haunt(s, dt)
   const alive = s.players.filter(p => p.alive)
   if (s.mobs ? !alive.length || !s.mobs.length : alive.every(p => ally(s, p.id, alive[0].id))) {
     if (s.ghost) return s
@@ -295,7 +345,10 @@ const LEVELS = {
 
 // Mỗi ô: các khoảng [bắt đầu, kết thúc] có lửa hoặc tường rơi, tính từ hiện tại.
 export function dangerMap(s, extra) {
-  const bombs = [...s.bombs, ...(extra ? [extra] : [])].map(b => ({ cell: b.cell, t: b.fuse, cells: blastCells(s, b.cell, b.range, b.pierce) }))
+  const bombs = [...s.bombs, ...(extra ? [extra] : [])].map(b => {
+    const cell = drift(s, b)
+    return { cell, t: b.fuse, cells: blastCells(s, cell, b.range, b.pierce) }
+  })
   for (let changed = true; changed;) {
     changed = false
     for (const a of bombs) for (const b of bombs) if (b.t > a.t && a.cells.includes(b.cell)) { b.t = a.t; changed = true }

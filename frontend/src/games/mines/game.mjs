@@ -4,6 +4,15 @@ export const levels = [
   { name:'Khó', cols:30, rows:16, mines:99 }
 ]
 
+// Bàn tự chọn: giữ cỡ và số mìn trong khoảng chơi được. Bàn không cần đoán mà quá dày mìn thì xếp rất lâu.
+export const limits = {cols:[6,30],rows:[6,24]}
+export const mostMines = ({cols,rows},fair) => Math.floor(cols*rows*(fair?.22:.4))
+export function custom({cols,rows,mines},fair) {
+  const fit=(v,a,b)=>Math.max(a,Math.min(b,Math.round(Number(v)||a)))
+  const size={cols:fit(cols,...limits.cols),rows:fit(rows,...limits.rows)}
+  return {name:'Tùy chỉnh',...size,mines:fit(mines,3,mostMines(size,fair))}
+}
+
 // fair: bàn luôn giải được bằng suy luận, không phải đoán.
 export function fresh(level, fair=false) {
   const {cols,rows} = level
@@ -114,16 +123,24 @@ export function hint(game) {
   return null
 }
 
-export function move(game,i,flag=false,now=Date.now(),random=Math.random) {
+export function move(game,i,flag=false,now=Date.now(),random=Math.random,allowQuestion=false) {
   const {level,status}=game
   const target=game.cells[i]
   if(status==='won'||status==='lost'||(!flag&&target.flag)) return game
   if(target.open) return flag?game:chord(game,i,now)
   const cells=game.cells.map(c=>({...c}))
   if(flag) {
-    cells[i].flag=!target.flag
+    if(allowQuestion) {
+      if(!target.flag&&!target.question) { cells[i].flag=true; cells[i].question=false }
+      else if(target.flag) { cells[i].flag=false; cells[i].question=true }
+      else { cells[i].flag=false; cells[i].question=false }
+    } else {
+      cells[i].flag=!target.flag
+      cells[i].question=false
+    }
     return {...game,cells}
   }
+  cells[i].question=false
   if(status==='ready') deal(cells,level,i,game.fair,random)
   const next={...game,cells,start:game.start??now,status:'playing'}
   return reveal(next,[i],now)

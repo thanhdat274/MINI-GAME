@@ -8,10 +8,30 @@ export const stages = [
   [6,4,90],[6,6,120],[6,6,115,'down'],[8,6,170,'','4'],[8,6,165,'left'],
   [8,6,175,'','',6],[8,8,235,'down'],[8,8,230,'','8'],[8,8,225,'up'],[8,8,235,'right','',6],
   [10,8,290,'down','6'],[10,8,290,'','6',6],[10,8,275,'left','',8],[10,8,275,'split'],[10,8,285,'up','8',6],
-  [12,8,345,'down'],[12,8,345,'left','10'],[12,8,350,'split','',10],[12,8,345,'right','10',8],[12,8,335,'split','12',10]
-].map(([long,short,seconds,shift='',locks=0,ice=0],i)=>({id:'man-'+(i+1),stage:i+1,name:'Màn '+(i+1),long,short,seconds,shift,locks:Number(locks),ice}))
+  [12,8,345,'down'],[12,8,345,'left','10'],[12,8,350,'split','',10],[12,8,345,'right','10',8],[12,8,335,'split','12',10],
+  [10,8,215,'','8',0,'ring'],[10,8,190,'','',8,'diamond'],[12,8,230,'','8',6,'cross'],[12,8,215,'','6',8,'bow'],[12,8,270,'','12',10,'ring']
+].map(([long,short,seconds,shift='',locks=0,ice=0,shape='full'],i)=>({id:'man-'+(i+1),stage:i+1,name:'Màn '+(i+1),long,short,seconds,shift,locks:Number(locks),ice,shape}))
+// Kiểu bàn: ô nào nằm ngoài hình thì để trống ngay từ đầu. u, v là khoảng cách tới tâm, từ 0 tới 1.
+// Bàn có số hàng, số cột chẵn và hình đối xứng nên số ô luôn chia hết cho 4.
+export const shapes = {
+  full:['Chữ nhật','Kín cả bàn'],
+  diamond:['Kim cương','Thu dần về bốn góc',(u,v)=>u+v<=1.15],
+  ring:['Vòng khuyên','Trống ở giữa',(u,v)=>Math.max(u,v)>.55],
+  cross:['Chữ thập','Khuyết bốn góc',(u,v)=>Math.min(u,v)<.4],
+  bow:['Cái nơ','Thắt ở giữa',(u,v)=>v<=u+.1]
+}
+export function mask(shape,cols,rows){
+  const inside = shapes[shape]?.[2]
+  return Array.from({length:cols*rows},(_,i)=>!inside ||
+    inside(Math.abs(i%cols*2+1-cols)/cols,Math.abs(Math.floor(i/cols)*2+1-rows)/rows))
+}
+// Mỗi kiểu bàn ở mỗi độ khó là một mức riêng, có kỷ lục riêng. Bàn ít hình hơn thì ít giờ hơn.
+export const boards = Object.keys(shapes).flatMap(shape=>levels.map(l=>shape==='full'?{...l,shape}:{
+  ...l,shape,id:l.id+'-'+shape,name:l.name+' · '+shapes[shape][0],
+  seconds:Math.ceil(l.seconds*mask(shape,l.long,l.short).filter(Boolean).length/l.long/l.short/10)*10
+}))
 export const shifts = {down:'Dồn xuống',up:'Dồn lên',left:'Dồn trái',right:'Dồn phải',split:'Tách hai bên'}
-export const rulesOf = l=>[shifts[l.shift],l.locks>0&&l.locks+' hình khóa',l.ice>0&&l.ice+' hình băng'].filter(Boolean)
+export const rulesOf = l=>[l.stage&&l.shape!=='full'&&'Bàn '+shapes[l.shape][0].toLowerCase(),shifts[l.shift],l.locks>0&&l.locks+' hình khóa',l.ice>0&&l.ice+' hình băng'].filter(Boolean)
 
 export const icons = [
   ['🍎','táo'],['🍌','chuối'],['🍇','nho'],['🍉','dưa hấu'],['🍍','dứa'],['🥕','cà rốt'],
@@ -115,13 +135,14 @@ export function slide(board,dir){
 }
 
 export function fresh(level,tall=false){
-  const size = level.long*level.short
+  const cols = tall?level.short:level.long, rows = tall?level.long:level.short
+  const spots = mask(level.shape,cols,rows).flatMap((on,i)=>on?[i]:[]), size = spots.length
   const kinds = mix(icons.map((_,i)=>i)).slice(0,size/4)
-  const marks = Array(size).fill(null)
-  mix(marks.map((_,i)=>i)).slice(0,(level.locks||0)+(level.ice||0)).forEach((i,n)=>{marks[i]=n<(level.locks||0)?'lock':'ice'})
+  const marks = Array(cols*rows).fill(null), cells = [...marks]
+  kinds.flatMap(k=>[k,k,k,k]).forEach((k,n)=>{cells[spots[n]]=k})
+  mix(spots).slice(0,(level.locks||0)+(level.ice||0)).forEach((i,n)=>{marks[i]=n<(level.locks||0)?'lock':'ice'})
   return rearrange({
-    marks,level,cols:tall?level.short:level.long,rows:tall?level.long:level.short,
-    cells:kinds.flatMap(k=>[k,k,k,k]),
+    marks,level,cols,rows,cells,
     status:'ready',left:level.seconds*1000,score:0,combo:0,comboLeft:0,
     hints:3,shuffles:3,selected:null,hint:null,trail:null,event:null,turn:0
   })

@@ -31,7 +31,7 @@ export function fallback(canvas,g,seat){
    const diff=m.d-((me.d%lap)+lap)%lap
    if(diff< -2||diff>70)continue
    c.beginPath();for(const [a,b] of [[-3,-2.3],[-3,2.3],[3,2.3],[3,-2.3]]){const v=project(m.d+a,m.x+b);c.lineTo(v[0],v[1])}
-   c.closePath();c.fillStyle=['#43f2ff','#7a5230','#ff5a1f'][m.kind];c.fill()
+   c.closePath();c.fillStyle=['#43f2ff','#7a5230','#ff5a1f','#8d8378','#9fc4e8'][m.kind];c.fill()
   }
   for(const b of game.boxes)if(!b.cool)sprite(b.d,b.x,'#ffda52')
   for(const o of game.oil)sprite(o.d,o.x,'#191533')

@@ -1,4 +1,4 @@
-.memory{margin:26px auto 40px;gap:6%}
+.memory{margin:12px auto 24px;gap:5%}
 .memory aside{min-width:0}
 .memory h1{font-size:clamp(46px,5vw,68px);margin:10px 0}
 .memory aside p{margin:0 0 22px;max-width:360px}
@@ -80,7 +80,11 @@ dialog.ranking{width:min(510px,94%);padding:22px;text-align:left}
 .ranking .row button{font-size:14px;padding:9px 0}
 #score .pair-meter{width:45%;flex-shrink:0;gap:2px}
 #score .pair-meter i{flex:1;min-width:0;border-width:1px}
-#board{grid-template-columns:repeat(var(--columns),minmax(0,1fr));container-type:inline-size;column-gap:clamp(5px,1vw,12px)}
+#board{grid-template-columns:repeat(var(--columns),minmax(0,1fr));container-type:inline-size;column-gap:clamp(5px,1vw,12px);max-width:min(100%,calc(100dvh - 210px));margin-inline:auto}
+.memory-board-wrap{position:relative}
+.memory-pause-btn{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0;border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:0 2px var(--shadow)}
+.memory-paused-overlay{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:18px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:2.5px solid var(--border)}
+.memory-paused-overlay p{margin:0;font-size:18px;font-weight:800;color:var(--ink)}
 #board .card-face{font-size:calc(48cqw / var(--columns))}
 #board .pair .card-face:after{font-size:clamp(8px,calc(13cqw / var(--columns)),15px);top:1%;right:4%}
 @media(max-width:480px){
@@ -98,6 +102,9 @@ dialog.ranking{width:min(510px,94%);padding:22px;text-align:left}
 .memory-duel b{font-size:22px}
 #board .by1 .card-face{background:#9fd2ff}
 #board .used{opacity:.45}
-.memory-specials{margin:16px 0;padding:0;list-style:none;font-size:14px;line-height:1.7}
+.memory-specials{margin:14px 0;padding:0;list-style:none;font-size:14px;line-height:1.6}
 .memory-again{display:block;width:100%;margin-top:12px;min-height:46px}
-@media(max-width:740px){.memory-specials{display:none}}
+@media(max-width:740px){
+  .memory-specials{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px;font-size:12px;line-height:1.3}
+  .memory-specials li{padding:4px 8px;border:1.5px solid var(--border);border-radius:999px;background:var(--surface-soft)}
+}

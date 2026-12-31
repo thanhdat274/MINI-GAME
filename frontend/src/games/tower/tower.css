@@ -15,7 +15,8 @@ main.tdLive{width:min(98%,920px);padding:10px;gap:10px}
 .towerField{display:block;width:100%;border-radius:14px;user-select:none;touch-action:manipulation}
 .towerField [role=button]{cursor:pointer}
 .towerField [role=button]:hover>circle:nth-child(2){stroke:white}
-.tdBoss{position:absolute;top:4px;left:38%;background:#1a1229dd;color:#fff;padding:4px 9px;border-radius:12px;pointer-events:none;font-size:12px}
+.tdBoss{position:absolute;top:4px;left:50%;transform:translateX(-50%);background:#1a1229dd;color:#fff;padding:4px 9px;border-radius:12px;pointer-events:none;font-size:12px;white-space:nowrap}
+.tdTargets button{font-size:12px;padding:6px 4px;min-height:36px}
 .tdBoss progress{width:75px;accent-color:#ff5072}
 .tdPanel,.tdDetail{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:center}
 .tdTools b{flex:1;font-size:16px}

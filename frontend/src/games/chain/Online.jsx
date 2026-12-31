@@ -199,7 +199,7 @@ export default function Online({player,sound,exit,initialCount,initialLimit,invi
         !game ? <Lobby room={room} act={act} busy={busy || offline}/> :
         <div className="chain-card chain-finish">
           <small>★ KẾT QUẢ · {vi?'TIẾNG VIỆT':'ENGLISH'}</small>
-          <h2>{coop?(game.winner==='coop'?`🎉 Cả nhóm thắng (${game.coopWords}/${game.coopGoal} từ)!`:`💔 Hết tim chung (${game.coopWords}/${game.coopGoal} từ)`):(team?(game.winner%2?'🔵 Đội Xanh':'🔴 Đội Đỏ'):labels[game.winner].label)+' thắng!'}</h2>
+          <h2>{coop?(game.winner==='coop'?`🎉 Cả nhóm thắng (${game.coopWords}/${game.coopGoal} từ)!`:`💔 Hết tim chung (${game.coopWords}/${game.coopGoal} từ)`):(team?(game.winner%2?'🔵 Đội Xanh thắng!':'🔴 Đội Đỏ thắng!'):game.winner<0?'Hòa · Chưa ai ghi điểm':labels[game.winner].label+' thắng!')}</h2>
           <p>{room.ranked?'Đã lưu kết quả của người chơi.':'Ván giao hữu · Cần hồ sơ khác nhau để tính hạng.'}</p>
           {standings(game,labels).map((p,place)=><div className="end-row" key={p.i} style={tint(p.i)}>
             <Avatar seat={p.i}/><strong>{race?(['🥇','🥈','🥉'][place] || place+1+'.')+' ':team?p.i%2?'🔵 ':'🔴 ':''}{p.label}{p.bot?' · Máy':''}</strong><b>{p.score} từ · {p.points ?? p.score}đ</b>

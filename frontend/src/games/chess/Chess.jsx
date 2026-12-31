@@ -7,7 +7,7 @@ import { read, save } from '../../storage'
 import useGameSounds from '../../useGameSounds'
 import SoundButton from '../../SoundButton'
 import StartScreen, { Choices } from '../../StartScreen'
-import { createGame, current, play, undo, result, positionKey, WHITE, BLACK } from './rules.mjs'
+import { createGame, current, play, undo, result, positionKey, shuffleBack, validBack, WHITE, BLACK } from './rules.mjs'
 import { BOTS, LEVELS, chooseMove, rival } from './ai.mjs'
 import { chessRequest } from './api'
 import Looks from './Looks.jsx'
@@ -29,13 +29,14 @@ function load(key) {
   try {
     const data = JSON.parse(read(key))
     if (!data?.moves.length || !rival(data.level)) return null
-    let game = createGame()
+    const back = validBack(data.back) ? data.back : undefined
+    let game = createGame(undefined, back)
     for (const [from, to, promo] of data.moves) {
       const next = play(game, { from, to, promo })
       if (next === game) return null
       game = next
     }
-    return { mode: data.mode === 'local' ? 'local' : 'bot', level: data.level,
+    return { mode: data.mode === 'local' ? 'local' : 'bot', level: data.level, back,
       side: data.side === BLACK ? BLACK : WHITE, seed: data.seed, fair: data.fair === true, game: { ...game, resigned: data.resigned || 0 } }
   } catch { return null }
 }
@@ -50,9 +51,10 @@ export default function Chess({ player }) {
   const [online, setOnline] = useState(() => !!inviteCode() || (!launch('tiep') && hasSeat(player)))
   const [mode, setMode] = useState(() => online ? 'online' : saved && !launch('tiep') && !result(saved.game) ? 'resume' : saved?.mode || 'bot')
   const [level, setLevel] = useState(saved?.level || 'tho')
+  const [fischer, setFischer] = useState(!!saved?.back)
   const [choice, setChoice] = useState(saved?.side || WHITE)
   // match giữ thiết lập của ván đang chơi, tách khỏi lựa chọn trên màn hình cài đặt.
-  const [match, setMatch] = useState(saved && { mode: saved.mode, level: saved.level, side: saved.side, seed: saved.seed, fair: saved.fair })
+  const [match, setMatch] = useState(saved && { mode: saved.mode, level: saved.level, side: saved.side, seed: saved.seed, fair: saved.fair, back: saved.back })
   const [game, setGame] = useState(saved?.game || null)
   const [playing, setPlaying] = useState(() => !!(launch('tiep') && saved && !result(saved.game)))
   const [flipped, setFlipped] = useState(playing && match?.mode === 'bot' && match.side === BLACK)
@@ -134,8 +136,10 @@ export default function Chess({ player }) {
     sound.prepare()
     clear()
     setReward(null)
-    setMatch({ mode, level: next, side, seed: newSeed(), fair: true })
-    setGame(createGame())
+    // Cờ 960 là ván chơi thêm, không gửi máy chủ tính sao.
+    const back = fischer ? shuffleBack() : undefined
+    setMatch({ mode, level: next, side, back, seed: back ? '' : newSeed(), fair: true })
+    setGame(createGame(undefined, back))
     setFlipped(mode === 'bot' && side === BLACK)
     setPlaying(true)
   }
@@ -147,6 +151,7 @@ export default function Chess({ player }) {
     setMode(match.mode)
     setLevel(match.level)
     setChoice(match.side)
+    setFischer(!!match.back)
     setPlaying(true)
   }
   const ended = useRef(false) // Máy có thể chiếu hết trong lúc hộp hỏi đang mở.
@@ -178,17 +183,34 @@ export default function Chess({ player }) {
     chime({ winner: -loser })
   }
 
+  const canUndo = game && (game.resigned || game.moves.length > (bot && match.side === BLACK ? 1 : 0))
+
+  useEffect(() => {
+    if (!playing || review) return
+    const onKey = e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target?.closest?.('input,textarea,select,dialog')) return
+      const k = e.key.toLowerCase()
+      if (k === 'z' && canUndo) { e.preventDefault(); takeBack() }
+      else if (k === 'h' && myTurn && !hinting) { e.preventDefault(); askHint() }
+      else if (k === 'f') { e.preventDefault(); setFlipped(v => !v) }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [playing, review, canUndo, myTurn, hinting, game, match])
+
   const ladder = Object.entries(BOTS), beaten = profile?.beaten || []
   if (!playing) {
     const looks = <Looks profile={profile} onChange={receive}/>
-    if (online) return <Room player={player} sound={sound} view={view} setView={setView} look={look} looks={looks} onFinish={refresh}>
+    if (online) return <Room player={player} fischer={fischer} sound={sound} view={view} setView={setView} look={look} looks={looks} onFinish={refresh}>
       <button type="button" className="mode-switch" onClick={() => setOnline(false)}>⚙ Đổi chế độ</button></Room>
     const unfinished = game?.moves.length > 0 && !over
     return <StartScreen path="co-vua" label={{ resume: '▶ Chơi tiếp', online: '🌐 Vào sảnh online' }[mode]}
       start={mode === 'resume' ? resume : mode === 'online' ? () => { sound.prepare(); setOnline(true) } : () => start()}>
       <Choices title="Chế độ chơi" value={mode} onChange={setMode} columns={unfinished ? 2 : 3} options={[
-        ...(unfinished ? [['resume', 'Chơi tiếp', `${bot ? `Đấu với ${rival(match.level).name}` : 'Cùng máy'}, ${game.moves.length} nước`]] : []),
+        ...(unfinished ? [['resume', 'Chơi tiếp', `${bot ? `Đấu với ${rival(match.level).name}` : 'Cùng máy'}${match.back ? ', Cờ 960' : ''}, ${game.moves.length} nước`]] : []),
         ['bot', 'Đấu máy', 'Leo bậc nhân vật'], ['local', 'Cùng máy', '2 người'], ['online', 'Online', 'Tính Elo']]}/>
+      {mode !== 'resume' && <Choices title="Kiểu cờ" value={fischer} onChange={setFischer} options={[
+        [false, 'Cờ vua', 'Xếp quân quen thuộc'], [true, 'Cờ 960', 'Hàng quân sau xếp ngẫu nhiên']]}/>}
       <Choices title="Bàn cờ" value={view} onChange={setView} options={[['2d', 'Bàn 2D'], ['3d', 'Bàn 3D']]}/>
       {mode === 'bot' && <>
         <div className="entry-choices">
@@ -200,7 +222,7 @@ export default function Chess({ player }) {
                 <small>{locked ? `Thắng ${ladder[i - 1][1].name} để mở` : about}</small></span></button>
           })}</div>
         </div>
-        <p>Thắng mà không đi lại và không dùng gợi ý thì mở được nhân vật kế tiếp.</p>
+        <p>{fischer ? 'Ván Cờ 960 không tính sao và không mở nhân vật mới.' : 'Thắng mà không đi lại và không dùng gợi ý thì mở được nhân vật kế tiếp.'}</p>
         <Choices title="Hoặc luyện tập tự do" value={level} onChange={setLevel} options={Object.entries(LEVELS).map(([id, { name }]) => [id, name])}/>
         <Choices title="Bạn cầm quân" value={choice} onChange={setChoice} options={[[WHITE, 'Trắng'], [BLACK, 'Đen'], [0, 'Ngẫu nhiên']]}/>
       </>}
@@ -213,7 +235,6 @@ export default function Chess({ player }) {
   const status = over
     ? (over.winner ? `${nameOf(over.winner)} thắng` : 'Hòa cờ')
     : botTurn ? `${foe.says ? foe.name : 'Máy'} đang nghĩ…` : bot ? 'Đến lượt bạn' : `Đến lượt ${sideName(pos.turn)}`
-  const canUndo = game.resigned || game.moves.length > (bot && match.side === BLACK ? 1 : 0)
 
   if (review && over) return <Review game={game} over={over} nameOf={nameOf} flipped={flipped} view={view} setView={setView} look={look}
     onClose={() => setReview(false)}/>

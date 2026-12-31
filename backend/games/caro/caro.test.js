@@ -194,3 +194,38 @@ test('bỏ ván giữa chừng hoặc để đối thủ đợi quá lâu thì t
   assert.equal(call('claim',x).left,'O')
   assert.deepEqual(table(),[['A',1,1],['B',1,1]])
 })
+
+test('Renju: X có nước cấm và phải đúng 5 quân, O không bị cấm', () => {
+  const at = (x, y) => y * 15 + x
+  const board = (xs, os = [], turn = 'X') => {
+    const game = emptyGame(false, { renju: true })
+    for (const [x, y] of xs) game.cells[at(x, y)] = 'X'
+    for (const [x, y] of os) game.cells[at(x, y)] = 'O'
+    return { ...game, turn }
+  }
+  const cross3 = [[5, 7], [6, 7], [7, 5], [7, 6]]
+  assert.equal(place(board(cross3), at(7, 7)), null, 'hai ba thoáng')
+  assert.ok(place(board(cross3, [[4, 7]]), at(7, 7)), 'một ba bị chặn thì được')
+  assert.ok(place(board([], cross3, 'O'), at(7, 7)), 'O không bị cấm')
+  const cross4 = [[4, 7], [5, 7], [6, 7], [7, 4], [7, 5], [7, 6]]
+  assert.equal(place(board(cross4), at(7, 7)), null, 'hai bốn')
+  assert.equal(place(board([[3, 7], [5, 7], [6, 7], [9, 7]]), at(7, 7)), null, 'hai bốn trên một hàng')
+  assert.ok(place(board([...cross3, [4, 7]]), at(7, 7)), 'bốn và ba thì được')
+  const six = [[2, 7], [3, 7], [4, 7], [6, 7], [7, 7]]
+  assert.equal(place(board(six), at(5, 7)), null, 'sáu quân')
+  assert.equal(place(board([], six, 'O'), at(5, 7)).line.length, 6)
+  const five = place(board([...cross3, [3, 7], [4, 7]]), at(7, 7))
+  assert.deepEqual([five.done, five.line.length], [true, 5], 'đủ 5 quân thì hơn nước cấm')
+  assert.ok(!place(emptyGame(), at(7, 7)).renju)
+})
+
+test('Renju: máy và gợi ý luôn đi nước hợp lệ', () => {
+  for (const level of ['easy', 'medium', 'hard']) {
+    let game = emptyGame(false, { renju: true })
+    while (!game.done && game.cells.filter(Boolean).length < 50) {
+      const next = place(game, game.turn === 'X' ? hint(game) : computerMove(game, level, 'abcdef0123456789'))
+      assert.ok(next)
+      game = next
+    }
+  }
+})

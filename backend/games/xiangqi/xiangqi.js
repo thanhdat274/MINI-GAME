@@ -1,5 +1,5 @@
 const { randomInt, randomUUID } = require('node:crypto')
-const { RED, BLACK, canWin, current, play, replay, result } = require('../../../frontend/src/games/xiangqi/rules.mjs')
+const { RED, BLACK, DARK, K, canWin, current, play, replay, result, shuffleDeal } = require('../../../frontend/src/games/xiangqi/rules.mjs')
 const { emotes } = require('../../../frontend/src/games/ship/rules.mjs')
 
 const HOUR = 3600000
@@ -11,11 +11,13 @@ const CLOCKS = { 5: 3, 10: 5, 20: 10 }
 const colorOf = (room, seat) => seat === room.red ? RED : BLACK
 const turnOf = room => room.moves.length % 2 ? BLACK : RED
 const slot = color => color === RED ? 0 : 1
-const ranked = room => room.players.length === 2 && room.players[0].id !== room.players[1].id
+// Cờ úp có phần may rủi nên không tính Elo.
+const ranked = room => !room.dark && room.players.length === 2 && room.players[0].id !== room.players[1].id
 
 function deal(room, now) {
   room.round = randomUUID()
   room.moves = []
+  room.deal = room.dark ? shuffleDeal(() => randomInt(2 ** 32) / 2 ** 32) : null
   room.clock = [room.minutes * 60000, room.minutes * 60000]
   room.since = now
   room.over = null
@@ -24,6 +26,20 @@ function deal(room, now) {
   room.again = []
   room.gains = null
 }
+
+// Mặt quân úp mà bên `color` được biết: quân đã đi, quân mình vừa ăn; hết ván thì biết hết.
+function known(room, color) {
+  if (!room.deal || room.over) return room.deal
+  const home = Array.from({ length: 90 }, (_, sq) => sq), open = new Set()
+  room.moves.forEach(([from, to], i) => {
+    open.add(home[from])
+    if ((i % 2 ? BLACK : RED) === color) open.add(home[to])
+    home[to] = home[from]
+    home[from] = -1
+  })
+  return room.deal.map((piece, sq) => !piece || Math.abs(piece) === K || open.has(sq) ? piece : Math.sign(piece) * DARK)
+}
+const gameOf = room => replay(room.moves, { deal: room.deal })
 
 const running = room => room.players.length === 2 && !room.over
 function clocks(room, now) {
@@ -64,7 +80,7 @@ module.exports = function createXiangqi(db) {
   function flag(room, now) {
     const loser = turnOf(room)
     // Bên còn lại hết quân tấn công thì không thể thắng, nên hết giờ được xử hòa.
-    finish(room, canWin(current(replay(room.moves)).board, -loser) ? -loser : 0, 'time', now)
+    finish(room, canWin(current(gameOf(room)).board, -loser, !!room.dark) ? -loser : 0, 'time', now)
   }
 
   const rank = room => { room.ratings = room.players.map(({ id }) => scores.ratingOf(id)) }
@@ -75,7 +91,7 @@ module.exports = function createXiangqi(db) {
     ratings: byColor(room, room.ratings), gains: byColor(room, room.gains),
     emotes: byColor(room, room.emotes?.map(e => e && now - e.at < EMOTE_SHOWN ? { id: e.at, emote: e.emote } : null)),
     minutes: room.minutes, bonus: CLOCKS[room.minutes], moves: room.moves, clock: clocks(room, now),
-    over: room.over, offer: room.offer, back: room.back, left: room.left, ranked: ranked(room),
+    over: room.over, offer: room.offer, back: room.back, left: room.left, ranked: ranked(room), deal: known(room, colorOf(room, seat)) || null,
     again: room.again.map(i => colorOf(room, i))
   })
 
@@ -89,7 +105,7 @@ module.exports = function createXiangqi(db) {
       // Ưu tiên cùng thời gian, rồi tới người có Elo gần nhất.
       const mine = scores.ratingOf(player.id)
       const gap = r => (r.minutes === Number(body.minutes) ? 0 : 1e6) + Math.abs(scores.ratingOf(r.players[0].id) - mine)
-      const found = waiting.all(now - AWAY).map(row => JSON.parse(row.state)).filter(r => r.players[0].id !== player.id).sort((a, b) => gap(a) - gap(b))[0]
+      const found = waiting.all(now - AWAY).map(row => JSON.parse(row.state)).filter(r => r.players[0].id !== player.id && !!r.dark === (body.dark === true)).sort((a, b) => gap(a) - gap(b))[0]
       action = found ? 'join' : 'create'
       if (found) body = { ...body, code: found.code }
     }
@@ -100,7 +116,7 @@ module.exports = function createXiangqi(db) {
       let code
       do { code = String(randomInt(100000, 1000000)) } while (load(code))
       seat = 0
-      room = { code, version: 0, minutes: Number(body.minutes), red: randomInt(2),
+      room = { code, version: 0, minutes: Number(body.minutes), dark: body.dark === true, red: randomInt(2),
         players: [player], tokens: [randomUUID()], left: false, open: quick, lobby: quick }
       deal(room, now)
       rank(room)
@@ -140,7 +156,7 @@ module.exports = function createXiangqi(db) {
         if (body.round !== room.round) return fail('Bàn cờ đã thay đổi.')
         if (action === 'move') {
           if (turnOf(room) !== color || body.ply !== room.moves.length) return fail('Chưa đến lượt bạn hoặc bàn cờ đã thay đổi.')
-          const game = replay(room.moves)
+          const game = gameOf(room)
           const next = play(game, { from: body.from, to: body.to })
           if (next === game) return fail('Nước đi không hợp lệ.')
           room.clock = clocks(room, now)
@@ -154,6 +170,7 @@ module.exports = function createXiangqi(db) {
           if (end) finish(room, end.winner, end.reason, now)
         } else if (action === 'resign') finish(room, -color, 'resign', now)
         else if (action === 'back') {
+          if (room.dark) return fail('Cờ úp không đi lại được vì quân đã lật.')
           if (ranked(room)) return fail('Ván tính Elo không cho phép xin đi lại.')
           if (room.back === -color) {
             // Lùi tới đúng lượt của người xin: một nước nếu họ vừa đi, hai nước nếu mình đã đáp lại.

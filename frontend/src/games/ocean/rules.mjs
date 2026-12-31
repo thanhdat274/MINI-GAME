@@ -2,8 +2,21 @@ export const maps=[
  ['Rạn ngọc','San hô nông · Nhiều cá nhỏ','#39dcd9','#116895','#123d63'],
  ['Vịnh hoàng hôn','Dòng hải lưu · Cá mập săn mồi','#f296af','#75479c','#302f69'],
  ['Vực phát sáng','Sứa độc dày đặc · Thêm 50% điểm','#336fbb','#153a72','#111731'],
- ['Đại dương mở','Rộng gấp 4 · Cá mập ẩn nấp','#4fb7ea','#17639b','#0c2f5c']
+ ['Đại dương mở','Rộng gấp 4 · Cá mập ẩn nấp','#4fb7ea','#17639b','#0c2f5c'],
+ ['Biển băng','Bơi trượt theo đà · Tảng băng chắn đường','#d8f4ff','#5aa3cf','#1f4c7d']
 ]
+// Tảng băng ở Biển băng: [x, y, bán kính], không ai bơi xuyên qua được.
+export const floes=[[215,150,44],[745,150,44],[215,450,44],[745,450,44],[480,120,34],[480,480,34]]
+function bump(g,o){
+ if(g.map!==4)return
+ for(const [x,y,r] of floes){
+  const d=Math.hypot(o.x-x,o.y-y)||.01,min=r+o.r*.8
+  if(d>=min)continue
+  const a=(o.x-x)/d,b=(o.y-y)/d,v=o.vx*a+o.vy*b
+  o.x=x+a*min;o.y=y+b*min
+  if(v<0){const k=o.kind==='fish'||o.kind==='jelly'?2:1;o.vx-=a*v*k;o.vy-=b*v*k}
+ }
+}
 export const species=[
  ['Cá hề','Tăng tốc',0,'#ffa538'],
  ['Cá thiên thần','Khiên bảo vệ',100,'#48ddff'],
@@ -80,10 +93,12 @@ function step(g,dt){
   for(const key of ['safe','skill','cool'])p[key]=Math.max(0,p[key]-dt)
   const speed=(174-p.r*.7)*(p.skin===0&&p.skill>0?1.85:1)
   const flow=g.map===1?38*Math.sin(g.time+p.y/70):0
-  p.vx+=(p.dx*speed+flow-p.vx)*dt*10
-  p.vy+=(p.dy*speed-p.vy)*dt*10
-  p.x=clamp(p.x+p.vx*dt,p.r,g.w-p.r)
-  p.y=clamp(p.y+p.vy*dt,p.r,g.h-p.r)
+  const grip=g.map===4?2.2:10 // Biển băng: quán tính lớn, khó dừng và khó đổi hướng.
+  p.vx+=(p.dx*speed+flow-p.vx)*dt*grip
+  p.vy+=(p.dy*speed-p.vy)*dt*grip
+  p.x+=p.vx*dt;p.y+=p.vy*dt;bump(g,p)
+  p.x=clamp(p.x,p.r,g.w-p.r)
+  p.y=clamp(p.y,p.r,g.h-p.r)
  }
  for(const f of g.sea){
   if(f.wait>0){
@@ -104,7 +119,7 @@ function step(g,dt){
     f.vy+=((target.y-f.y)/nearest*pace-f.vy)*dt*2
    }
   }
-  f.x+=f.vx*dt;f.y+=f.vy*dt
+  f.x+=f.vx*dt;f.y+=f.vy*dt;bump(g,f)
   if(f.x<f.r||f.x>g.w-f.r)f.vx*=-1
   if(f.y<f.r||f.y>g.h-f.r)f.vy*=-1
   f.x=clamp(f.x,f.r,g.w-f.r);f.y=clamp(f.y,f.r,g.h-f.r)

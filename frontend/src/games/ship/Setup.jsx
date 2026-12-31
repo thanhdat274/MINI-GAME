@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import GameSelect from '../../ui/GameSelect'
 import { read, save } from '../../storage'
 import { cleanRules, defaults, levels, limits, seriesLengths, sizes, winsNeeded } from './rules.mjs'
 import StartScreen, { Choices } from '../../StartScreen'
@@ -21,32 +22,16 @@ function Toggle({label,value,onChange,disabled}) {
 export function RuleFields({rules,onChange,disabled}) {
   const set = change => onChange({...rules,...change})
   return <fieldset disabled={disabled}>
-    <label className="ship-row">Chế độ
-      <select value={rules.mode || 'classic'} onChange={e=>set({mode:e.target.value,events:e.target.value==='skill'})}>
-        <option value="classic">Cổ điển</option><option value="skill">Kỹ năng</option>
-      </select>
-    </label>
+    <GameSelect label="Chế độ" value={rules.mode || 'classic'} disabled={disabled} options={[['classic','Cổ điển'],['skill','Kỹ năng']]} onChange={v=>set({mode:v,events:v==='skill'})}/>
     {rules.mode==='skill' && <p>Bắn trúng để tích năng lượng, rồi dùng radar, khiên hoặc bom.</p>}
     {rules.mode==='skill' && <>
       <Toggle label="Sự kiện trên biển" value={!!rules.events} onChange={events=>set({events})}/>
       {rules.events && <p>Thùng tiếp tế cho 2 năng lượng, thủy lôi làm người bắn trúng mất lượt kế, bão đổi chỗ một tàu chưa trúng đạn của mỗi bên.</p>}
     </>}
-    <label className="ship-row">Số trận
-      <select value={rules.series || 1} onChange={e=>set({series:+e.target.value})}>
-        {seriesLengths.map(n=><option key={n} value={n}>{seriesName(n)}</option>)}
-      </select>
-    </label>
+    <GameSelect label="Số trận" value={rules.series || 1} disabled={disabled} options={seriesLengths.map(n=>[n,seriesName(n)])} onChange={v=>set({series:v})}/>
     {rules.series>1 && <p>Ai thắng {winsNeeded(rules)} trận trước thì thắng cả loạt.</p>}
-    <label className="ship-row">Kích thước bàn
-      <select value={rules.size} onChange={e=>set({size:+e.target.value})}>
-        {sizes.map(n=><option key={n} value={n}>{n}×{n}</option>)}
-      </select>
-    </label>
-    <label className="ship-row">Thời gian mỗi lượt
-      <select value={rules.limit} onChange={e=>set({limit:+e.target.value})}>
-        {limits.map(n=><option key={n} value={n}>{limitName(n)}</option>)}
-      </select>
-    </label>
+    <GameSelect label="Kích thước bàn" value={rules.size} disabled={disabled} options={sizes.map(n=>[n,n+'×'+n])} onChange={v=>set({size:v})}/>
+    <GameSelect label="Thời gian mỗi lượt" value={rules.limit} disabled={disabled} options={limits.map(n=>[n,limitName(n)])} onChange={v=>set({limit:v})}/>
     <Toggle label="Trúng bắn tiếp" value={rules.again} onChange={again=>set({again})}/>
     <Toggle label="Tàu được chạm nhau" value={rules.touch} onChange={touch=>set({touch})}/>
   </fieldset>

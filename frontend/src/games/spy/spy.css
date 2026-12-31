@@ -1,25 +1,287 @@
-main.spyGame{display:block;width:min(94%,600px);max-width:600px;margin:18px auto 56px;background:var(--surface);border:3px solid var(--border);border-radius:24px;overflow:hidden;box-shadow:0 5px var(--shadow);overflow-wrap:anywhere;text-align:left}
-.spyBanner,.spyRow,.spyGame form,.spyMode{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.spyBanner{background:#5534af;color:white;justify-content:flex-start;padding-right:12px}
-.spyBanner svg{width:38%;flex:none}
-.spyBanner small{color:#ffda50;font-weight:900;letter-spacing:1px;font-size:clamp(10px,2vw,14px)}
-.spyGame h1,.spyGame h2{margin:4px 0;font-size:clamp(21px,4vw,30px);line-height:1.2;color:inherit}
-.spyGame section,.spyGame .secret{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:clamp(14px,4vw,24px)}
-.spyGame .secret{background:#342258;color:white;border-radius:18px;text-align:center}
-.spyGame button{font-size:16px;white-space:normal}
-.spyGame button.gold{background:#ffda50;color:#201d35}
-.spyGame .spyMode{background:var(--surface-subtle);font-size:19px;text-align:left;padding:16px}
-.spyGame small{display:block;font-size:14px;font-weight:500;margin-top:4px}
-.spyGame .spyBanner small{font-weight:bold}
-.spyGame label,.spyGame summary{font-weight:bold}
-.spyGame summary{cursor:pointer;color:var(--brand-deep);padding:6px 0}
-.spyGame select,.spyGame textarea,.spyGame input:not([type=checkbox]){width:100%;display:block;min-width:0;margin-top:5px;font:inherit;border:2px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px}
-.spyGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.spyPeople{display:flex;flex-wrap:wrap;gap:7px}
-.spyPeople span,.spyReport,.spyLog div{background:var(--surface-soft);padding:8px 12px;border-radius:12px}
-.spyReport{background:var(--mint)}
-.spyRow{font-size:18px}
-.spyRow strong,.spyGame [role=status]{color:var(--error)}
-.spyLog{max-height:32vh;overflow:auto;display:grid;gap:5px}
-.spyGame button:disabled{opacity:.5}
-@media(max-width:440px){.spyGame .spyBanner small{font-size:10px}.spyGame section{gap:12px}.spyGame select{padding:8px 4px}}
+main.spyGame {
+  display: block;
+  width: min(94%, 640px);
+  max-width: 640px;
+  margin: 12px auto 36px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 3px solid var(--border);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 6px var(--shadow);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.spyBanner,
+.spyRow,
+.spyGame form,
+.spyMode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.spyBanner {
+  background: linear-gradient(135deg, #5534af, #3b237d);
+  color: #fff;
+  justify-content: flex-start;
+  padding-right: 14px;
+  border-bottom: 3px solid var(--border);
+}
+
+.spyBanner svg {
+  width: min(32%, 170px);
+  flex: none;
+  display: block;
+}
+
+.spyHeadText {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+}
+
+.spyBanner small {
+  color: var(--accent, #ffda50);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  font-size: clamp(10px, 1.8vw, 13px);
+}
+
+.spyBanner .sound-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.spyBanner .sound-toggle[aria-pressed='false'] {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.spyGame h1,
+.spyGame h2 {
+  margin: 3px 0;
+  font-size: clamp(20px, 3.6vw, 28px);
+  line-height: 1.2;
+  color: inherit;
+}
+
+.spyGame section,
+.spyGame .secret {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: clamp(14px, 3.2vw, 22px);
+}
+
+.spyGame .secret {
+  background: linear-gradient(145deg, #3a2666, #271949);
+  color: #fff;
+  border: 2.5px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 4px var(--shadow);
+  text-align: center;
+}
+
+.spyGame .secret small {
+  color: #ffda50;
+  letter-spacing: 0.12em;
+  font-weight: 800;
+}
+
+.spyGame button {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: normal;
+}
+
+.spyGame button.gold {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--border);
+}
+
+.spyGame button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.spyGame small {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.spyGame .spyBanner small,
+.spyGame .secret small {
+  margin-top: 0;
+}
+
+.spyGame label,
+.spyGame summary {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.spyGame label:has(> input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-subtle);
+  cursor: pointer;
+}
+
+.spyGame input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--brand);
+  flex: none;
+}
+
+.spyGame details {
+  border: 2px solid var(--divider);
+  border-radius: 14px;
+  background: var(--surface-subtle);
+  padding: 8px 12px;
+}
+
+.spyGame summary {
+  cursor: pointer;
+  color: var(--brand-deep);
+  padding: 4px 0;
+}
+
+.spyGame select,
+.spyGame textarea,
+.spyGame input:not([type='checkbox']) {
+  width: 100%;
+  display: block;
+  min-width: 0;
+  margin-top: 5px;
+  font: inherit;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 10px 12px;
+  box-sizing: border-box;
+}
+
+.spyGame form input:not([type='checkbox']) {
+  margin-top: 0;
+  flex: 1;
+}
+
+.spyGame form button {
+  flex: none;
+}
+
+.spyGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.spyRow {
+  padding: 10px 14px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  font-size: 16px;
+}
+
+.spyRow strong {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  color: var(--error);
+  font-variant-numeric: tabular-nums;
+}
+
+.spyReport {
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--mint);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.spyReport small {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.spyPeople {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.spyPeople span {
+  background: var(--surface-soft);
+  color: var(--ink);
+  border: 1.5px solid var(--divider);
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.spyLog {
+  max-height: 28dvh;
+  overflow: auto;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 2px solid var(--divider);
+  border-radius: 14px;
+  background: var(--surface-subtle);
+}
+
+.spyLog div {
+  background: var(--surface);
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.spyGame [role='status'] {
+  color: var(--error);
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  main.spyGame {
+    width: 97%;
+    margin: 8px auto 24px;
+    border-radius: 18px;
+  }
+  .spyBanner svg {
+    width: 96px;
+  }
+  .spyGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.spyBanner .sound-toggle svg {
+  width: 21px;
+}

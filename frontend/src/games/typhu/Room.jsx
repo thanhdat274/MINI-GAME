@@ -24,7 +24,7 @@ const roomPath=r=>'/co-ty-phu?phong='+r.code+'&id='+r.invite
 export const lastRoom=()=>{
   try{return JSON.parse(read('typhu:last:'+keyOf('typhu')))}catch{return null}
 }
-export default function Room({exit,sound,limit,capacity,sealed,speed}){
+export default function Room({exit,sound,limit,capacity,sealed,speed,strict}){
   const [room,set]=useState(null),[code,input]=useState(invitation()||''),[err,error]=useState(''),[busy,lock]=useState(false)
   const init=useRef(false),live=useRef(null),retry=useRef(null),changed=useRef(0)
   const storage='typhu:last:'+keyOf('typhu')
@@ -137,8 +137,8 @@ export default function Room({exit,sound,limit,capacity,sealed,speed}){
     {!room?<section className="tc-card">
       <h2>Chơi cùng bạn bè</h2>
       <p>2–{capacity} người · {limit?limit+' vòng':'Đến khi còn 1 người'}</p>
-      <button className="primary" disabled={busy} onClick={()=>send('create',{limit,capacity,sealed,speed})}>Tạo phòng riêng</button>
-      <button disabled={busy} onClick={()=>send('create',{limit,capacity,sealed,speed,public:true})}>Tạo phòng công khai</button>
+      <button className="primary" disabled={busy} onClick={()=>send('create',{limit,capacity,sealed,speed,strict})}>Tạo phòng riêng</button>
+      <button disabled={busy} onClick={()=>send('create',{limit,capacity,sealed,speed,strict,public:true})}>Tạo phòng công khai</button>
       <hr/>
       <form onSubmit={e=>{e.preventDefault();send('join',{code})}}>
         <input aria-label="Mã phòng" placeholder="Mã phòng 6 số" inputMode="numeric" value={code} onChange={e=>input(e.target.value.replace(/\D/g,'').slice(0,6))}/>
@@ -146,8 +146,8 @@ export default function Room({exit,sound,limit,capacity,sealed,speed}){
       </form>
     </section>:!room.game?<section className="tc-card">
       <h2>Đang chờ · {room.names.length}/{room.capacity}</h2>
-      <p>{sizeFor(room.names.length)} ô theo số người hiện tại · {room.limit?room.limit+' vòng':'Đấu đến cùng'}{room.sealed?' · Đấu giá kín':''}{room.speed&&sizeFor(room.names.length)>=60?' · Xúc xắc tốc độ':''}</p>
-      {room.names.length>=2&&<small>{rentRule(room.names.length,room.speed,room.limit)}</small>}
+      <p>{sizeFor(room.names.length)} ô theo số người hiện tại · {room.limit?room.limit+' vòng':'Đấu đến cùng'}{room.sealed?' · Đấu giá kín':''}{room.strict?' · Luật cổ điển':''}{room.speed&&sizeFor(room.names.length)>=60?' · Xúc xắc tốc độ':''}</p>
+      {room.names.length>=2&&<small>{rentRule(room.names.length,room.speed,room.limit,room.strict)}</small>}
       {room.names.map((name,j)=><div className="tc-seat" key={j} style={{background:colors[j]}}>{j+1}. {name}{j===room.seat?' (bạn)':''}{j===room.host?' ♛':''}{room.bots[j]?' 🤖':!room.online[j]?' · Mất kết nối':''}</div>)}
       {host&&<div className="tc-row">
         <button disabled={busy||room.names.length>=room.capacity} onClick={()=>send('bot',{op:'add'})}>+ Thêm máy</button>

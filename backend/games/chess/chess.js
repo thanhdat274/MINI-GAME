@@ -1,5 +1,5 @@
 const { randomInt, randomUUID } = require('node:crypto')
-const { createGame, current, play, result, WHITE, BLACK, K } = require('../../../frontend/src/games/chess/rules.mjs')
+const { createGame, current, play, result, shuffleBack, WHITE, BLACK, K } = require('../../../frontend/src/games/chess/rules.mjs')
 
 const { emotes } = require('../../../frontend/src/games/ship/rules.mjs')
 
@@ -12,10 +12,10 @@ const CLOCKS = { 5: 3, 10: 5, 30: 10 }
 const colorOf = (room, seat) => seat === room.white ? WHITE : BLACK
 const turnOf = room => room.moves.length % 2 ? BLACK : WHITE
 const slot = color => color === WHITE ? 0 : 1
-const ranked = room => room.players.length === 2 && room.players[0].id !== room.players[1].id
+const ranked = room => room.players.length === 2 && room.players[0].id !== room.players[1].id && !room.back
 
-function rebuild(moves) {
-  let game = createGame()
+function rebuild({ moves, back }) {
+  let game = createGame(undefined, back)
   for (const [from, to, promo] of moves) game = play(game, { from, to, promo })
   return game
 }
@@ -23,6 +23,7 @@ function rebuild(moves) {
 function deal(room, now) {
   room.round = randomUUID()
   room.moves = []
+  if (room.back) room.back = shuffleBack()
   room.clock = [room.minutes * 60000, room.minutes * 60000]
   room.since = now
   room.over = null
@@ -70,7 +71,7 @@ module.exports = function createChess(db) {
   function flag(room, now) {
     const loser = turnOf(room)
     // Bên còn lại chỉ có vua thì không thể chiếu hết, nên hết giờ được xử hòa.
-    const bare = !current(rebuild(room.moves)).board.some(piece => piece * loser < 0 && Math.abs(piece) !== K)
+    const bare = !current(rebuild(room)).board.some(piece => piece * loser < 0 && Math.abs(piece) !== K)
     finish(room, bare ? 0 : -loser, 'time', now)
   }
 
@@ -81,7 +82,7 @@ module.exports = function createChess(db) {
     color: colorOf(room, seat), names: byColor(room, room.players.map(p => p.name)), open: !!room.open,
     ratings: byColor(room, room.ratings), gains: byColor(room, room.gains),
     emotes: byColor(room, room.emotes?.map(e => e && now - e.at < EMOTE_SHOWN ? { id: e.at, emote: e.emote } : null)),
-    minutes: room.minutes, bonus: CLOCKS[room.minutes], moves: room.moves, clock: clocks(room, now),
+    minutes: room.minutes, bonus: CLOCKS[room.minutes], moves: room.moves, back: room.back, clock: clocks(room, now),
     over: room.over, offer: room.offer, left: room.left, ranked: ranked(room),
     again: room.again.map(i => colorOf(room, i))
   })
@@ -96,7 +97,7 @@ module.exports = function createChess(db) {
       // Ưu tiên cùng thời gian, rồi tới người có Elo gần nhất.
       const mine = scores.ratingOf(player.id)
       const gap = r => (r.minutes === Number(body.minutes) ? 0 : 1e6) + Math.abs(scores.ratingOf(r.players[0].id) - mine)
-      const found = waiting.all(now - AWAY).map(row => JSON.parse(row.state)).filter(r => r.players[0].id !== player.id).sort((a, b) => gap(a) - gap(b))[0]
+      const found = waiting.all(now - AWAY).map(row => JSON.parse(row.state)).filter(r => r.players[0].id !== player.id && !!r.back === (body.fischer === true)).sort((a, b) => gap(a) - gap(b))[0]
       action = found ? 'join' : 'create'
       if (found) body = { ...body, code: found.code }
     }
@@ -108,7 +109,7 @@ module.exports = function createChess(db) {
       do { code = String(randomInt(100000, 1000000)) } while (load(code))
       seat = 0
       room = { code, version: 0, minutes: Number(body.minutes), white: randomInt(2),
-        players: [player], tokens: [randomUUID()], left: false, open: quick, lobby: quick }
+        players: [player], tokens: [randomUUID()], left: false, open: quick, lobby: quick, back: body.fischer === true ? shuffleBack() : undefined }
       deal(room, now)
       rank(room)
     } else {
@@ -147,7 +148,7 @@ module.exports = function createChess(db) {
         if (body.round !== room.round) return fail('Bàn cờ đã thay đổi.')
         if (action === 'move') {
           if (turnOf(room) !== color || body.ply !== room.moves.length) return fail('Chưa đến lượt bạn hoặc bàn cờ đã thay đổi.')
-          const game = rebuild(room.moves)
+          const game = rebuild(room)
           const next = play(game, { from: body.from, to: body.to, promo: body.promo })
           if (next === game) return fail('Nước đi không hợp lệ.')
           room.clock = clocks(room, now)

@@ -1,50 +1,765 @@
 main.wolfGame{display:block;max-width:none}
-.wolfGame{width:min(630px,96%);margin:16px auto 36px;background:linear-gradient(#292152,#121633);color:#fff7df;text-align:center;border-radius:26px;padding:18px;overflow-wrap:anywhere;box-shadow:0 12px 40px #16113b40}
-.wolfGame.sun{background:linear-gradient(#875032,#392549)}
-.wolfGame :is(h1,h2,p){margin:10px 0;color:inherit}
-.wolfGame header{background:none;border:0}
-.wolfGame h1{color:#ffdb94;font-size:32px;letter-spacing:0}
-.wolfGame .wolfGrid span{color:inherit}
-.wolfGame section{background:#ffffff0d;border:1px solid #ffffff30;border-radius:18px;margin:14px 0;padding:14px}
-.wolfGame :is(button,input,select){font:inherit;font-weight:600;border-radius:12px;padding:10px;min-height:44px;min-width:0;max-width:100%;border:1px solid #968bc9}
-.wolfGame button{cursor:pointer;background:#4d4179;color:white}
-.wolfGame button:hover{background:#695998}
+.wolfGame{
+  position:relative;
+  isolation:isolate;
+  width:min(1080px,98%);
+  margin:12px auto 28px;
+  background:
+    radial-gradient(circle at 50% 44%,rgba(232,124,42,.18) 0%,rgba(26,31,44,0) 42%),
+    radial-gradient(circle at 12% 18%,rgba(20,42,36,.7) 0%,transparent 36%),
+    radial-gradient(circle at 88% 22%,rgba(18,38,44,.75) 0%,transparent 38%),
+    radial-gradient(circle at 18% 82%,rgba(22,34,28,.8) 0%,transparent 34%),
+    radial-gradient(circle at 82% 80%,rgba(24,28,44,.75) 0%,transparent 36%),
+    #0f141d;
+  color:#fff7df;
+  text-align:center;
+  border-radius:20px;
+  border:1px solid #2b3246;
+  padding:12px 14px 14px;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  box-shadow:0 18px 48px rgba(4,8,16,.65);
+}
+/* Cảnh rừng quanh làng: đêm tối, ngày sáng hơn */
+.wolfScene{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.wolfScene *{transition:fill 1s ease}
+.wolfGrass{fill:#0b1a1b}
+.wolfGround{fill:#16191c}
+.wolfPath{fill:#1d2021}
+.wolfTuft{fill:#24302d}
+.wolfTree0{fill:#081213}
+.wolfTree1{fill:#0a171a}
+.wolfTree2{fill:#070d15}
+.wolfLeaf{fill:#12282a}
+.wolfFog{fill:#8fa3b8;opacity:.05;animation:wolfDrift 26s ease-in-out infinite alternate}
+.wolfFly{fill:#c8dc6a;animation:wolfFly 3.6s steps(4) infinite}
+.sun .wolfGrass{fill:#23382a}
+.sun .wolfGround{fill:#4a3b2d}
+.sun .wolfPath{fill:#574634}
+.sun .wolfTuft{fill:#65704a}
+.sun .wolfTree0{fill:#1b3324}
+.sun .wolfTree1{fill:#22402b}
+.sun .wolfTree2{fill:#172c22}
+.sun .wolfLeaf{fill:#3b6440}
+.sun .wolfFly{opacity:0;animation:none}
+@keyframes wolfDrift{to{transform:translateX(24px)}}
+@keyframes wolfFly{0%,100%{opacity:.15}50%{opacity:.9}}
+
+.wolfGame :is(h1,h2,h3,p){margin:6px 0;color:inherit}
+.wolfGame :is(button,input,select){
+  font:inherit;
+  font-weight:600;
+  border-radius:10px;
+  padding:8px 12px;
+  min-height:42px;
+  min-width:0;
+  max-width:100%;
+  border:1px solid #6b6399;
+}
+:where(.wolfGame,.wolfEntry,.wolfSetup) button span{color:inherit}
+.wolfGame button{cursor:pointer;background:#3a355c;color:#fff}
+.wolfGame button:hover{background:#50487a}
 .wolfGame button:disabled{opacity:.5;cursor:default}
-.wolfGame :is(button.moon,button[aria-pressed=true]){background:#ffdb94;color:#31244e;border-color:#fff1b0}
-.wolfGame .moon{width:100%;margin:10px 0}
+.wolfGame :is(button.moon,button[aria-pressed=true]){
+  background:#ffdb94;
+  color:#2b2144;
+  border-color:#fff1b0;
+}
+.wolfGame .moon{width:100%;margin:8px 0}
 .wolfGame :is(input,select){background:#faf6ff;color:#272143}
 .wolfGame input{width:100%}
-.wolfGame label,.wolfGame summary{display:block;margin:14px 0;cursor:pointer}
+.wolfGame label,.wolfGame summary{display:block;margin:10px 0;cursor:pointer}
 .wolfGame summary{color:#ffdb94;text-decoration:underline}
-:is(.wolfGame,.wolfSetup) .wolfGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
-.wolfGame form{display:flex;gap:6px}
-.wolfGame form button{flex:none}
-.wolfMessages{text-align:left;max-height:170px;overflow:auto;line-height:1.6;margin:10px 0}
-.wolfGame [role=alert]{background:#8f3257;padding:8px;border-radius:10px}
-.wolfGame{position:relative;isolation:isolate}
-.wolfGame:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(#875032,#392549);z-index:-1;opacity:0;transition:opacity 1s}
-.wolfGame.sun{background:linear-gradient(#292152,#121633)}
-.wolfGame.sun:before{opacity:1}
 .wolfGame input[type=checkbox]{width:20px;min-height:20px;vertical-align:middle;accent-color:#f5b24c}
-.wolfGame .wolfGrid label{margin:0}
-.wolfGame form,.wolfGame audio{margin:10px auto;max-width:100%}
-.wolfRing{position:relative;aspect-ratio:1;background:radial-gradient(#362052,#191731);border:1px solid #ffdb9499;border-radius:50%;display:grid;place-items:center}
-.wolfRing strong{max-width:42%}
-.wolfGame .wolfRing button{position:absolute;transform:translate(-50%,-50%);font-size:clamp(10px,2.6vw,15px);width:7.5%;aspect-ratio:1;min-height:0;border-radius:50%;padding:0}
+.wolfGame form{display:flex;gap:6px;margin:8px auto;max-width:100%}
+.wolfGame form button{flex:none}
+.wolfGame audio{margin:8px auto;max-width:100%}
+.wolfGame [role=alert]{background:#8f3257;padding:8px 12px;border-radius:10px;margin:8px 0}
 
-.wolfEntry{width:min(96%,460px);margin:12px auto 24px;padding:16px;border:2px solid var(--border);border-radius:22px;box-shadow:0 5px var(--shadow);background:var(--surface);color:var(--ink)}
-.wolfEntry h1{margin:0 0 12px;font-size:26px;letter-spacing:0}
-.wolfEntry label input{width:100%;margin-top:6px}
-.wolfEntry [role=alert]{color:var(--error)}
-.wolfSetup{text-align:left;margin-bottom:14px}
-.wolfSetup button{min-height:46px;padding:8px 6px;font-size:15px}
-.wolfSetup button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
-.wolfSetup :is(label,summary){display:block;margin:10px 0;cursor:pointer;font-weight:700}
-.wolfSetup :is(select,.wolfGrid input){min-height:44px;max-width:100%;padding:8px;border:2px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit}
-.wolfSetup .wolfGrid input{width:100%}
-.wolfSetup input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
-.wolfSetup p{font-size:14px;margin:8px 0}
-.wolfBots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-.wolfAccuse{margin-top:12px}
+/* Top HUD */
+.wolfTopBar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+  position:relative;
+  z-index:2;
+}
+.wolfBanner{
+  flex:0 1 auto;
+  margin:0 auto;
+  background:linear-gradient(180deg,#5b3d24,#3c2818);
+  border:2px solid #8a5f38;
+  border-radius:8px;
+  padding:6px 18px 8px;
+  box-shadow:0 4px 0 #24170c,0 8px 20px rgba(0,0,0,.45);
+  min-width:180px;
+}
+.wolfBanner h1{
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:#e8c48d;
+  margin:0;
+  opacity:.85;
+}
+.wolfBanner h2{
+  font-size:18px;
+  color:#ffd57a;
+  margin:2px 0;
+  line-height:1.2;
+}
+.wolfBanner p{
+  font-size:12px;
+  color:#f5e4c8;
+  margin:0;
+  opacity:.92;
+}
+.wolfTopTools{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex:none;
+}
+.wolfTopTools button{min-height:38px;padding:6px 10px;font-size:13px}
+
+/* Top-left role strip button */
+.wolfGame .wolfDeckBtn{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  background:linear-gradient(180deg,#4c331e,#332113);
+  border:2px solid #7d5634;
+  border-radius:8px;
+  padding:4px 6px 5px;
+  min-height:0;
+  box-shadow:0 3px 0 #1f140b;
+  flex:none;
+}
+.wolfGame .wolfDeckBtn:hover{background:linear-gradient(180deg,#5e4026,#3e2817)}
+.wolfDeckLabel{font-size:10px;color:#ffd57a;font-weight:700;line-height:1}
+.wolfDeckStrip{display:flex;gap:2px}
+.wolfDeckMini{
+  display:block;
+  width:18px;
+  height:25px;
+  border-radius:2px;
+  overflow:hidden;
+  border:1px solid #1b130d;
+}
+.wolfDeckMini .wolfRoleSvg{width:100%;height:100%;display:block}
+
+/* Sân ngồi quanh lửa trại; chỗ ngồi tính trong seats.mjs */
+.wolfArena{position:relative;width:100%;height:var(--tall);margin:10px auto 12px}
+.wolfCenter{
+  position:absolute;
+  transform:translate(-50%,-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px;
+  z-index:3;
+  container-type:size;
+}
+.wolfCenterTitle{
+  position:relative;
+  font-size:clamp(15px,min(19cqh,13cqw),40px);
+  white-space:nowrap;
+  margin-top:-4px;
+  font-weight:900;
+  color:#fff8e6;
+  text-shadow:0 3px 0 #1c1510,0 0 12px #1c1510;
+  line-height:1.05;
+}
+.wolfFire{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:min(100cqw,100cqh);
+  aspect-ratio:1;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:radial-gradient(circle,#8f6238 0 28%,#6d4a31 28.5% 55%,#4b3427 55.5% 100%);
+  display:grid;
+  place-items:center;
+  box-shadow:0 0 60px rgba(255,130,38,.22);
+}
+.wolfFire svg{width:46%;height:46%;image-rendering:pixelated}
+@keyframes wolfFlame{
+  0%,100%{transform:translateY(0) scaleY(1)}
+  50%{transform:translateY(-1px) scaleY(1.06)}
+}
+@keyframes wolfSpark{
+  0%{opacity:0;transform:translateY(2px)}
+  40%{opacity:1}
+  100%{opacity:0;transform:translateY(-4px)}
+}
+.wolfFlameOuter{transform-origin:16px 21px;animation:wolfFlame .65s steps(2) infinite}
+.wolfFlameInner{transform-origin:16px 20px;animation:wolfFlame .45s steps(2) infinite reverse}
+.wolfSpark1{animation:wolfSpark 1.4s infinite}
+.wolfSpark2{animation:wolfSpark 1.9s .4s infinite}
+.wolfSpark3{animation:wolfSpark 1.6s .8s infinite}
+
+.wolfWinBanner,.wolfAccusedPill,.wolfCenterLog{position:relative}
+.wolfGame .wolfWinBanner{
+  font-size:clamp(14px,13cqh,22px);
+  color:#ffe082;
+  text-shadow:0 2px 6px #000;
+  margin:0;
+}
+.wolfCenterLog{font-size:12px;max-width:100%;color:#f8edd4}
+.wolfGame .wolfCenterLog summary{
+  margin:0;
+  padding:3px 8px;
+  font-weight:700;
+  line-height:1.25;
+  color:#f8edd4;
+  text-decoration:none;
+  background:rgba(12,15,24,.86);
+  border:1px solid rgba(255,219,148,.35);
+  border-radius:8px;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+}
+.wolfCenterLog>div{
+  position:absolute;
+  left:50%;
+  top:calc(100% + 4px);
+  transform:translateX(-50%);
+  width:240px;
+  max-height:170px;
+  overflow-y:auto;
+  background:#121623;
+  border:1px solid #6d5a3a;
+  border-radius:8px;
+  padding:4px 10px;
+  box-shadow:0 8px 24px #000a;
+}
+.wolfAccusedPill{
+  font-size:12px;
+  font-weight:700;
+  background:#7c2d3d;
+  border:1px solid #f43f5e;
+  border-radius:8px;
+  padding:3px 10px;
+}
+
+/* Player Seats */
+.wolfSeats{position:absolute;inset:0;z-index:2;pointer-events:none}
+.wolfSeat{
+  position:absolute;
+  transform:translate(-50%,-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  width:var(--seat);
+  height:var(--seat-h);
+  padding:3px;
+  background:rgba(13,18,31,.9);
+  border-radius:4px;
+  box-shadow:0 3px 10px rgba(0,0,0,.4);
+}
+.wolfSeat.is-me{box-shadow:0 0 0 2px #ffdb94,0 3px 10px rgba(0,0,0,.4)}
+.wolfSeat.is-dead>:not(.wolfSeatMark){opacity:.45}
+.wolfAvatar{
+  width:calc(var(--seat-h) - 42px);
+  aspect-ratio:1;
+  border-radius:4px;
+  overflow:hidden;
+  flex:none;
+}
+.wolfSeat:not(:has(.wolfSeatStatus)) .wolfAvatar{width:calc(var(--seat-h) - 28px)}
+.wolfArena.is-tiny .wolfSeat .wolfAvatar{width:calc(var(--seat-h) - 20px)}
+.wolfAvatar svg{width:100%;height:100%;display:block;image-rendering:pixelated}
+.wolfSeatName{
+  color:#f3f4f6;
+  font-size:clamp(9px,calc(var(--seat)*.125),14px);
+  font-weight:700;
+  line-height:1.2;
+  max-width:100%;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.wolfSeatStatus{
+  white-space:nowrap;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-size:11px;
+  color:#a9b6e0;
+  line-height:1.1;
+  letter-spacing:.04em;
+}
+.wolfSeatStatus.is-zzz{font-style:italic;font-weight:700}
+.wolfSeatMark{position:absolute;top:1px;right:2px;font-size:12px;line-height:1;color:#ff8a9a}
+.wolfSpeech{
+  position:absolute;
+  bottom:calc(100% + 4px);
+  left:50%;
+  transform:translateX(-50%);
+  background:#fff7df;
+  color:#1e1b2e;
+  font-size:10px;
+  font-weight:700;
+  padding:3px 7px;
+  border-radius:8px;
+  max-width:150px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  box-shadow:0 3px 10px rgba(0,0,0,.45);
+  pointer-events:none;
+}
+/* Ghế dưới cùng: lời nói nằm bên cạnh để không che nhật ký */
+.is-low .wolfSpeech{left:calc(100% + 4px);bottom:0;transform:none}
+
+/* Action & Chat panels */
+.wolfPanel,.wolfChatBox{
+  background:rgba(19,23,36,.86);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:14px;
+  margin:10px auto;
+  padding:12px 14px;
+  max-width:680px;
+}
+.wolfSayLine{
+  text-align:left;
+  font-size:13px;
+  padding:3px 0;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.wolfSayLine:last-child{border-bottom:0}
+:is(.wolfGame,.wolfSetup) .wolfGrid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin:10px 0;
+}
+.wolfGame .wolfGrid label{margin:0}
+.wolfMessages{text-align:left;max-height:160px;overflow:auto;line-height:1.55;margin:8px 0;font-size:13px}
+.wolfAccuse{margin-top:10px}
 .wolfGame .wolfAccuse label{display:flex;justify-content:center;align-items:center;gap:8px}
 .wolfGame .wolfAccuse input{flex:none;margin:0}
+.wolfCountText{font-size:13px;color:#cbd5e1;margin:6px 0}
+
+/* Bottom bar */
+.wolfBottomBar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid rgba(255,255,255,.08);
+  flex-wrap:wrap;
+}
+.wolfGame .wolfGhostBtn{
+  background:#1f2436;
+  border-color:#3a425e;
+  color:#cbd5e1;
+  font-size:13px;
+  min-height:40px;
+  padding:6px 12px;
+}
+.wolfGame .wolfBarAction{
+  width:auto;
+  min-width:160px;
+  margin:0;
+  min-height:40px;
+  padding:6px 18px;
+  font-weight:800;
+}
+.wolfGame .wolfEyeBtn{
+  background:#1f2436;
+  border-color:#3a425e;
+  color:#e2e8f0;
+  font-size:13px;
+  min-height:40px;
+  padding:6px 12px;
+}
+.wolfWaitText{font-size:13px;color:#cbd5e1}
+
+/* Roles Modal (Image 3 style) */
+.wolfModalBackdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(6,8,14,.74);
+  display:grid;
+  place-items:center;
+  padding:16px;
+  z-index:1000;
+}
+.wolfModal{
+  position:relative;
+  width:min(680px,100%);
+  max-height:88dvh;
+  overflow:auto;
+  background:#1b1e2e;
+  border:1px solid #353b54;
+  border-radius:12px;
+  padding:18px 18px 16px;
+  color:#f8fafc;
+  box-shadow:0 24px 64px rgba(0,0,0,.75);
+  text-align:left;
+}
+.wolfModalStitch{
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:6px;
+  background:repeating-linear-gradient(90deg,#ffffff 0 10px,transparent 10px 16px);
+  border-radius:12px 12px 0 0;
+  opacity:.95;
+}
+.wolfModalHead{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin:4px 0 14px;
+}
+.wolfModalHead h3{margin:0;font-size:16px;font-weight:800;color:#ffffff}
+.wolfModalCount{font-size:13px;color:#94a3b8;font-weight:700}
+.wolfRoleCards{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:10px;
+}
+.wolfGame .wolfRoleCard{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  background:transparent;
+  border:0;
+  padding:0;
+  min-height:0;
+  color:#cbd5e1;
+}
+.wolfGame .wolfRoleCard:hover{background:transparent;color:#fff}
+.wolfRoleFrame{
+  position:relative;
+  width:100%;
+  aspect-ratio:24 / 34;
+  border-radius:8px;
+  overflow:hidden;
+  border:2px solid #2e354f;
+  background:#121521;
+  transition:border-color .15s,filter .15s;
+}
+.wolfRoleCard:not(.is-awake) .wolfRoleFrame{filter:brightness(.55) saturate(.7)}
+.wolfRoleCard.is-awake .wolfRoleFrame{border-color:#4b5578}
+.wolfRoleCard.is-selected .wolfRoleFrame{border-color:#67e8f9;box-shadow:0 0 0 2px rgba(103,232,249,.35)}
+.wolfRoleSvg{width:100%;height:100%;display:block;image-rendering:pixelated}
+.wolfAwakeBadge{
+  position:absolute;
+  left:4px;
+  right:4px;
+  bottom:4px;
+  background:#f5c542;
+  color:#1e1a0e;
+  font-size:9px;
+  font-weight:800;
+  text-align:center;
+  padding:2px 3px;
+  border-radius:4px;
+  line-height:1.1;
+}
+.wolfRoleLabel{
+  font-size:11px;
+  font-weight:700;
+  text-align:center;
+  line-height:1.2;
+}
+.wolfRoleDesc{
+  margin-top:12px;
+  padding:10px 12px;
+  background:#252a40;
+  border:1px solid #3c4463;
+  border-radius:8px;
+  font-size:13px;
+  line-height:1.4;
+  color:#e2e8f0;
+}
+.wolfGame .wolfModalClose{
+  width:100%;
+  margin-top:14px;
+  background:#2a2f45;
+  border:1px solid #3d4461;
+  color:#ffffff;
+  font-weight:700;
+  min-height:42px;
+  border-radius:8px;
+}
+.wolfGame .wolfModalClose:hover{background:#363c57}
+
+/* Bàn chơi và khung hành động */
+.wolfStage{display:flex;flex-direction:column}
+.wolfStage.is-lobby .wolfSide{order:-1}
+.wolfSide,.wolfSays,.wolfAccuse .wolfGrid{scrollbar-width:thin;scrollbar-color:#5a5488 transparent}
+.wolfFacts ul{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+  gap:4px 10px;
+  text-align:left;
+  font-size:13px;
+  line-height:1.35;
+}
+.wolfSays{max-height:220px;overflow-y:auto;margin:6px 0}
+
+/* Entry / Setup styles preserved */
+main.wolfEntry{display:block}
+.wolfEntry{width:min(96%,460px);margin:12px auto 24px;padding:16px;border:2px solid var(--border);border-radius:22px;box-shadow:0 5px var(--shadow);background:var(--surface);color:var(--ink)}
+.wolfEntry h1{margin:0 0 12px;font-size:26px;letter-spacing:0}
+.wolfEntry form input{margin:0}
+.wolfEntry small{letter-spacing:0;font-weight:500;color:var(--ink)}
+.wolfEntry label input{width:100%;margin-top:6px}
+.wolfEntry [role=alert]{color:var(--error)}
+.wolfSetup{text-align:left;margin:10px 0 14px;display:flex;flex-direction:column;gap:10px}
+.game-entry:has(.wolfSetup){
+  background:radial-gradient(circle at 22% 24%,rgba(255,213,122,.08) 0%,transparent 48%),linear-gradient(160deg,#151829 0%,#1d1f33 100%);
+  border:1px solid #333a56;
+  box-shadow:0 18px 48px rgba(4,8,16,.55);
+}
+.game-entry:has(.wolfSetup) .entry-cover{
+  border-radius:16px;
+  border:1px solid #3a4263;
+  box-shadow:0 10px 28px rgba(0,0,0,.45);
+  overflow:hidden;
+}
+.wolfSetup .wolfGrid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin:0;
+}
+.wolfSetup .wolfGrid button{
+  min-height:40px;
+  padding:8px 10px;
+  font-size:13px;
+  font-weight:700;
+  border-radius:10px;
+  background:#1f2438;
+  border:1px solid #38405e;
+  color:#e2e8f0;
+  transition:background .15s,border-color .15s,transform .12s;
+}
+.wolfSetup .wolfGrid button:hover{background:#2a314d;border-color:#525d88}
+.wolfSetup .wolfGrid button[aria-pressed=true]{
+  background:linear-gradient(180deg,#ffd878,#f0b849);
+  border-color:#ffe8a3;
+  color:#231c36;
+  box-shadow:0 3px 12px rgba(240,184,73,.28);
+}
+.wolfSetup .wolfModeDesc{
+  margin:0;
+  padding:8px 12px;
+  background:rgba(255,255,255,.04);
+  border-left:3px solid #f5b942;
+  border-radius:0 8px 8px 0;
+  font-size:13px;
+  line-height:1.45;
+  color:#cbd5e1;
+}
+.wolfSetup .wolfRulesDetails{
+  background:rgba(13,17,28,.55);
+  border:1px solid #303752;
+  border-radius:12px;
+  padding:8px 12px;
+}
+.wolfSetup .wolfRulesDetails summary{
+  display:block;
+  margin:0;
+  cursor:pointer;
+  font-size:13px;
+  font-weight:700;
+  color:#ffdb94;
+}
+.wolfSetup .wolfRulesDetails[open] summary{margin-bottom:8px}
+.wolfSetup .wolfRulesDetails label{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:6px 0;
+  font-size:13px;
+  font-weight:600;
+  color:#e2e8f0;
+}
+.wolfSetup .wolfRulesDetails p{font-size:12px;margin:6px 0;color:#cbd5e1;line-height:1.45}
+.wolfSetupFields{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.wolfSetupFields:has(>:only-child){grid-template-columns:1fr}
+.wolfSetupFields label,.wolfSelectWrap{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin:0;
+  padding:8px 10px;
+  background:rgba(15,19,32,.5);
+  border:1px solid #2d344e;
+  border-radius:12px;
+  font-size:12px;
+  font-weight:700;
+  color:#cbd5e1;
+}
+.wolfSelectLabel{font-size:12px;font-weight:700;color:#cbd5e1}
+.wolfSelectWrap .wolfSelectBtn,
+.wolfSelectWrap .wolfSelectBtn span{
+  color:#fff7df;
+}
+.wolfSelectBtn{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  width:100%;
+  min-height:38px;
+  padding:6px 10px;
+  border:1px solid #454e73;
+  border-radius:8px;
+  background:#232940;
+  color:#fff7df;
+  box-shadow:none;
+  font:inherit;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  transition:border-color .15s,background .15s;
+}
+.wolfSelectBtn:hover{background:#2a314d;border-color:#5a6691}
+.wolfSelectBtn[aria-expanded=true]{border-color:#f5b942}
+.wolfSelectChevron{flex:none;transition:transform .16s ease}
+.wolfSelectBtn[aria-expanded=true] .wolfSelectChevron{transform:rotate(180deg)}
+.wolfSelectMenu{
+  position:absolute;
+  top:calc(100% + 6px);
+  left:0;
+  right:0;
+  z-index:40;
+  background:#181c2c;
+  border:1px solid #475178;
+  border-radius:10px;
+  padding:4px;
+  box-shadow:0 14px 32px rgba(0,0,0,.65);
+  max-height:220px;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.wolfSelectMenu [role=option]{
+  width:100%;
+  min-height:34px;
+  padding:7px 10px;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  box-shadow:none;
+  color:#e2e8f0;
+  font:inherit;
+  font-size:13px;
+  font-weight:600;
+  text-align:left;
+  cursor:pointer;
+}
+.wolfSelectMenu [role=option]:hover{background:#272e47;color:#fff}
+.wolfSelectMenu [role=option][aria-selected=true]{
+  background:rgba(255,207,107,.16);
+  color:#ffdb94;
+  font-weight:800;
+}
+.wolfSetup :is(select,.wolfGrid input){
+  width:100%;
+  min-height:38px;
+  max-width:100%;
+  padding:6px 10px;
+  border:1px solid #454e73;
+  border-radius:8px;
+  background:#232940;
+  color:#fff7df;
+  font:inherit;
+  font-size:13px;
+  font-weight:700;
+}
+.wolfSetup select option{background:#1b1e2e;color:#f8fafc}
+.wolfSetup input[type=checkbox]{width:18px;height:18px;accent-color:#f5b942;margin:0}
+.wolfSetup .wolfComp{
+  margin:0;
+  padding:8px 12px;
+  background:rgba(255,219,148,.08);
+  border:1px solid rgba(255,219,148,.28);
+  border-radius:10px;
+  font-size:13px;
+  font-weight:600;
+  color:#ffebb8;
+  line-height:1.5;
+}
+.wolfBots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+
+@media(max-width:520px){
+  .wolfSetup .wolfGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wolfSetupFields{grid-template-columns:1fr}
+}
+
+@media(min-width:1180px){
+  main.wolfGame{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:0;
+    height:calc(100dvh - 84px);
+    min-height:540px;
+    --side:clamp(310px,25vw,470px);
+    width:98%;
+    margin:4px auto 8px;
+    padding:10px 14px;
+  }
+  /* Bảng gỗ nằm ngay trên lửa trại, nút công cụ nằm trên khung hành động. */
+  .wolfTopBar{min-height:78px}
+  .wolfTopBar:has(~.wolfStage .wolfSide){padding-right:calc(var(--side) + 12px)}
+  .wolfDeckBtn{position:absolute;left:0;top:0}
+  .wolfTopTools{position:absolute;right:0;top:0}
+  .wolfStage{flex:1 1 0;min-height:0;flex-direction:row;gap:12px;margin:6px 0 0}
+  .wolfStage.is-lobby .wolfSide{order:0}
+  .wolfArena{flex:1 1 0;min-width:0;height:auto;margin:0}
+  .wolfSide{flex:0 0 var(--side);min-height:0;overflow-y:auto}
+  .wolfSide>*{margin:0 0 10px}
+  .wolfSide>.wolfPanel{max-width:none}
+  .wolfSide :is(.wolfAccuse,.wolfPanel)>.wolfGrid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}
+  .wolfPanel :is(h2,p){margin:4px 0}
+  .wolfBottomBar{flex:none;margin-top:6px;padding-top:8px}
+}
+@media(max-width:1179px){
+  .wolfScene{height:min(100%,780px)}
+  .wolfGame{background:#0b1a1b}
+  .wolfGame.sun{background:#23382a}
+}
+@media(max-width:720px){
+  .wolfRoleCards{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:480px){
+  .wolfGame{width:100%;margin:6px auto 20px;padding:8px 8px 12px;border-radius:14px}
+  .wolfTopBar{flex-wrap:wrap;justify-content:center}
+  .wolfBanner{order:-1;width:100%;min-width:0;padding:5px 10px}
+  .wolfBanner h2{font-size:15px}
+  .wolfSpeech{width:max-content;max-width:70px;padding:2px 4px 0;border-bottom:3px solid #fff7df;font-size:9px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+  .wolfAccuse .wolfGrid{max-height:300px;overflow-y:auto}
+  .wolfPanel,.wolfChatBox{padding:10px}
+  .wolfRoleCards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wolfBottomBar{justify-content:center}
+  .wolfGame .wolfBarAction{width:100%;order:-1}
+}

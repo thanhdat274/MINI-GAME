@@ -3,12 +3,13 @@ export { mapFor, sizeFor, salaryFor, startCashFor }
 
 export const BAIL = 50, RAISE = 10
 // sealed: đấu giá kín. speed: thêm xúc xắc tốc độ, chỉ dùng cho bàn từ 60 ô.
-export function create(n,limit=0,{sealed,speed}={}) {
+export function create(n,limit=0,{sealed,speed,strict}={}) {
   const cash = startCashFor(sizeFor(n))
   return { boardSize:sizeFor(n), players:Array.from({length:n},()=>({pos:0,cash,jail:0,free:0})), turn:0, limit, phase:'roll',
     // stage đổi mỗi khi ván sang bước mới, để bỏ qua cú bấm muộn hoặc bấm đúp.
     stage:0, land:{}, dice:[], rolls:0, doubles:0, log:[], decks:{},
-    ...(sealed && {sealed:true}), ...(speed && sizeFor(n)>=60 && {speed:true}) }
+    // strict: luật cổ điển, đủ nhóm màu mới được xây, tiền thuê không tăng theo vòng, chỉ thế chấp chứ không bán đứt.
+    ...(strict && {strict:true}), ...(sealed && {sealed:true}), ...(speed && sizeFor(n)>=60 && {speed:true}) }
 }
 export const current = g => g.turn%g.players.length
 export const alive = g => g.players.flatMap((p,i)=>p.out?[]:[i])
@@ -96,6 +97,7 @@ function lateRent(n,speed) {
   return n===10 ? [[81,18]] : []
 }
 export function landMultiplier(g) {
+  if (g.strict) return 1
   const n = g.players.length
   const round = Math.min(1+Math.floor(g.turn/n),g.limit||Infinity)
   if (g.speed && round<=14) return .5
@@ -106,7 +108,8 @@ export function landMultiplier(g) {
 }
 const CHASE_ROUND = 46
 const DEVELOPED_ROUND = 61
-export function rentRule(n,speed,limit) {
+export function rentRule(n,speed,limit,strict) {
+  if (strict) return 'Phải đủ nhóm màu mới được xây nhà. Tiền thuê giữ nguyên suốt ván. Cần tiền thì bán nhà hoặc thế chấp, không bán đất cho ngân hàng.'
   const early = speed && n>=7 ? 'Xúc xắc tốc độ giảm 50% tiền thuê đất trong 14 vòng đầu. ' : ''
   const late = speed && n>=7 && (!limit || limit>=CHASE_ROUND)
     ? ' Từ vòng '+CHASE_ROUND+', ⏩ tìm tài sản chưa thế chấp của đối thủ từ ô đích của hai xúc xắc.' : ''
@@ -129,15 +132,15 @@ export function fee(g,map,i) {
 // Đi vào lại đất của mình thì được nâng một cấp, không cần đủ nhóm hay xây đều.
 export function canVisit(g,map,id=current(g)) {
   const p = g.players[id], l = g.land[p.pos], t = map[p.pos]
-  return !!t.house && l?.id===id && !l.loan && l.level<5 && p.cash>=t.house && stock(g,map)[l.level===4?'hotels':'houses']>0
+  return !g.strict && !!t.house && l?.id===id && !l.loan && l.level<5 && p.cash>=t.house && stock(g,map)[l.level===4?'hotels':'houses']>0
 }
 // Chủ đất quản lý tài sản được cả khi chưa đến lượt, trừ lúc đấu giá.
 export function options(g,map,i,id=current(g)) {
   const l = g.land[i], p = g.players[id], t = map[i]
   if (!l || l.id!==id || p.out || !['deal','roll','debt','visit'].includes(g.phase)) return []
-  if (l.loan) return [...(p.cash>=redeemCost(t) ? ['redeem'] : []),...(built(g,map,i) ? [] : ['dump'])]
+  if (l.loan) return [...(p.cash>=redeemCost(t) ? ['redeem'] : []),...(g.strict || built(g,map,i) ? [] : ['dump'])]
   const group = district(map,i).map(j=>g.land[j]), opts = []
-  if (!built(g,map,i)) opts.push('loan','dump')
+  if (!built(g,map,i)) opts.push('loan',...(g.strict ? [] : ['dump']))
   if (l.level && tied(g,map,i).every(j=>g.land[j].level<=l.level)) opts.push('sell')
   if (g.phase==='visit' && id===current(g) && i===p.pos) { if (canVisit(g,map)) opts.push('build') }
   else if (t.house && l.level<5 && p.cash>=t.house && group.every(a=>a?.id===id && !a.loan && a.level>=l.level) && stock(g,map)[l.level===4?'hotels':'houses']) opts.push('build')

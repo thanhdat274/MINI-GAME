@@ -80,7 +80,7 @@ module.exports=function typhu(db,clock=Date.now){
     const seen=r.players.map(p=>online(p,now)),seconds=Math.max(0,Math.ceil((r.until-now)/1000))
     if(known===r.version)return {unchanged:true,version:r.version,seconds,online:seen,trades:trades.map(t=>t.id)}
     return {trades,code:r.code,invite:r.invite,online:seen,token:r.tokens[seat],seat,names:r.players.map(p=>p.name),bots:r.players.map(p=>!!p.bot),host:r.host,
-      limit:r.limit,capacity:r.capacity,sealed:!!r.sealed,speed:!!r.speed,rp:r.rp||{},version:r.version,phase:game?.phase||'lobby',
+      limit:r.limit,capacity:r.capacity,sealed:!!r.sealed,speed:!!r.speed,strict:!!r.strict,rp:r.rp||{},version:r.version,phase:game?.phase||'lobby',
       seconds,
       // Giá kín của người khác không được gửi xuống trình duyệt.
       game:game&&{...game,decks:undefined,...(sale?.bids&&{sale:{...sale,bids:sale.bids.filter(a=>a[0]===seat)}})}}
@@ -148,7 +148,7 @@ module.exports=function typhu(db,clock=Date.now){
       do{code=String(randomInt(100000,1000000))}while(get.get(code,0))
       r={code,invite:randomBytes(12).toString('base64url'),players:[],tokens:[],host:0,game:null,until:0,next:0,version:0,public:b.public===true,
         capacity:[2,3,4,5,6,7,8,9,10].includes(b.capacity)?b.capacity:4,limit:[16,30].includes(b.limit)?b.limit:0,
-        sealed:b.sealed===true,speed:b.speed===true}
+        sealed:b.sealed===true,speed:b.speed===true,strict:b.strict===true}
     }else{
       const row=typeof code==='string'&&get.get(code,now-LOBBY)
       if(!row)return fail('Phòng không tồn tại hoặc đã hết hạn.',404)

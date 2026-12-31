@@ -82,23 +82,28 @@ export function tick(g,dt){
   g.left=Math.max(0,g.left-dt)
   if(g.left===0)return close(g)
   if(g.notice)g.notice.life-=dt
+  if(g.shake>0)g.shake=Math.max(0,g.shake-dt)
   for(const o of g.items)if(o.vx){
     o.x+=o.vx*dt
     if(o.x<24||o.x>456){o.x=Math.max(24,Math.min(456,o.x));o.vx*=-1}
   }
   if(g.hook==='swing'){
     g.clock+=dt
-    g.angle=1.19*Math.sin(g.clock*(1.48+.075*g.level))
+    g.angle=1.19*Math.sin(g.clock*Math.min(3.1,1.48+.075*g.level))
   }else if(g.hook==='out'){
     g.length+=450*dt
     const {x,y}=tip(g)
     const i=g.items.findIndex(o=>Math.hypot(o.x-x,o.y-y)<=loot[o.kind][1]+5)
     if(i>=0){
       if(g.items[i].kind==='tnt'){
-        // Nổ tung mọi vật ở gần, móc về tay không.
-        const {x,y}=g.items[i]
-        g.items=g.items.filter(o=>Math.hypot(o.x-x,o.y-y)>105)
-        g.notice={x,y,text:'BÙM!',life:.7};g.hook='back'
+        // Nổ dây chuyền các thùng TNT trong tầm ảnh hưởng và phá mọi vật gần đó.
+        const blasts=[g.items[i]],seen=new Set([g.items[i]])
+        for(let b=0;b<blasts.length;b++){
+          const {x:bx,y:by}=blasts[b]
+          for(const o of g.items)if(o.kind==='tnt'&&!seen.has(o)&&Math.hypot(o.x-bx,o.y-by)<=105){seen.add(o);blasts.push(o)}
+        }
+        g.items=g.items.filter(o=>blasts.every(b=>Math.hypot(o.x-b.x,o.y-b.y)>105))
+        g.notice={x:blasts[0].x,y:blasts[0].y,text:blasts.length>1?'BÙM ×'+blasts.length+'!':'BÙM!',life:.8};g.shake=.38;g.hook='back'
         return 'miss'
       }
       g.held=g.items[i]

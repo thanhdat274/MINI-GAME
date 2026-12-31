@@ -67,7 +67,7 @@
 .gs-rain i{position:absolute;top:-40px;font-size:23px;animation:gs-drop 1.75s ease-in forwards}
 .gs-fire{display:inline-block;color:#de5210;text-shadow:0 0 8px #ffbb58;animation:gs-pop .45s alternate infinite}
 @keyframes gs-fade{75%{opacity:1}100%{opacity:0}}
-@keyframes gs-drop{to{transform:translateY(110vh) rotate(450deg)}}
+@keyframes gs-drop{to{transform:translateY(110dvh) rotate(450deg)}}
 @media(prefers-reduced-motion:reduce){.gs-fire{animation:none}.gs .gs-reaction{position:static;transform:none}.gs-rain{display:none}}
 
 .gs-bomb{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;text-align:left;border-radius:18px;padding:14px;background:linear-gradient(120deg,#22174f,#5633b1);color:white;margin:12px 0}

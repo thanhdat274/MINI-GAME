@@ -19,12 +19,52 @@ function lines(data){
   }
   return paths
 }
+const MAX_POINTS=4000
 export default function Sketch({artist,shared,busy,send,live=false,onEdit}){
   const [path,set]=useState(()=>artist&&shared?shared:[])
+  const [redo,setRedo]=useState([])
   const [ink,color]=useState(0),[size,resize]=useState(1)
   const drawing=useRef(null),dirty=useRef(false),latest=useRef()
-  function edit(next){dirty.current=true;set(next)}
+  function edit(next,clearRedo=true){
+    dirty.current=true
+    set(next)
+    if(clearRedo)setRedo([])
+  }
+  function doUndo(){
+    set(cur=>{
+      if(!cur.length)return cur
+      const idx=cur.findLastIndex(n=>!n||n>65025)
+      const cutAt=idx>=0?idx:0
+      const removed=cur.slice(cutAt)
+      setRedo(r=>[...r,removed])
+      dirty.current=true
+      return cur.slice(0,cutAt)
+    })
+  }
+  function doRedo(){
+    setRedo(r=>{
+      if(!r.length)return r
+      const chunk=r.at(-1)
+      set(cur=>{dirty.current=true;return [...cur,...chunk]})
+      return r.slice(0,-1)
+    })
+  }
   useEffect(()=>{onEdit?.(path)},[path,onEdit])
+  useEffect(()=>{
+    if(!artist)return
+    const onKey=e=>{
+      if(e.target.closest('input,textarea'))return
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
+        e.preventDefault()
+        if(e.shiftKey)doRedo()
+        else doUndo()
+      }else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){
+        e.preventDefault();doRedo()
+      }
+    }
+    window.addEventListener('keydown',onKey)
+    return()=>window.removeEventListener('keydown',onKey)
+  },[artist])
   async function flush(){
     if(busy||!dirty.current)return
     dirty.current=false
@@ -42,11 +82,11 @@ export default function Sketch({artist,shared,busy,send,live=false,onEdit}){
     const clamp=n=>Math.max(0,Math.min(254,Math.round(n*254)))
     const x=clamp((e.clientX-rect.left)/rect.width),y=clamp((e.clientY-rect.top)/rect.height)
     const n=1+x*255+y,last=path.at(-1)-1
-    if(path.length+(start?2:1)>1200||(!start&&Math.hypot(Math.floor(last/255)-x,last%255-y)<2))return
-    edit(a=>a.length+(start?2:1)>1200?a:start?[...a,65026+size*8+ink,n]:[...a,n])
+    if(path.length+(start?2:1)>MAX_POINTS||(!start&&Math.hypot(Math.floor(last/255)-x,last%255-y)<2))return
+    edit(a=>a.length+(start?2:1)>MAX_POINTS?a:start?[...a,65026+size*8+ink,n]:[...a,n])
   }
   return <div className="paintPad">
-    {artist&&<div className="inks">{colors.map((c,i)=><button key={c} title={labels[i]} aria-label={labels[i]} aria-pressed={i===ink} style={{background:c}} onClick={()=>color(i)}>{i===7?'◇':''}</button>)}</div>}
+    {artist&&<div className="inks">{colors.map((c,i)=><button key={c} title={labels[i]} aria-label={labels[i]} aria-pressed={i===ink} style={{background:c}} onClick={()=>color(i)}>{i===7?'🧹':''}</button>)}</div>}
     <svg viewBox="0 0 255 255" aria-label="Bảng vẽ" className="gs-sketch" style={{touchAction:artist?'none':'auto'}}
       onPointerDown={e=>{if(!artist||drawing.current!==null)return;e.currentTarget.setPointerCapture(e.pointerId);drawing.current=e.pointerId;point(e,true)}}
       onPointerMove={e=>point(e,false)} onLostPointerCapture={e=>{if(drawing.current===e.pointerId)drawing.current=null}}>
@@ -55,11 +95,12 @@ export default function Sketch({artist,shared,busy,send,live=false,onEdit}){
     {artist&&<>
       <div className="pens">
         {widths.map((w,i)=><button key={w} aria-label={['Nét mảnh','Nét vừa','Nét đậm'][i]} aria-pressed={size===i} onClick={()=>resize(i)}><i style={{width:w+4,height:w+4}}/></button>)}
-        <button disabled={!path.length} onClick={()=>edit(path.slice(0,path.findLastIndex(n=>!n||n>65025)))}>Hoàn tác</button>
+        <button disabled={!path.length} title="Hoàn tác (Ctrl+Z)" onClick={doUndo}>Hoàn tác</button>
+        <button disabled={!redo.length} title="Làm lại (Ctrl+Y)" onClick={doRedo}>Làm lại</button>
         <button disabled={!path.length} onClick={()=>edit([])}>Xóa</button>
         {send&&!live&&<button disabled={busy||!path.length} onClick={()=>send(path)}>Gửi hình</button>}
       </div>
-      <small>{path.length>=1199?'Đã đầy bảng, hãy hoàn tác hoặc xóa bớt.':live?'Tự động gửi nét vẽ · ◇ là tẩy':'◇ là tẩy'}</small>
+      <small>{path.length>=MAX_POINTS-1?'Đã đầy bảng, hãy hoàn tác hoặc xóa bớt.':live?'Tự động gửi nét vẽ · 🧹 là tẩy · Ctrl+Z hoàn tác':'🧹 là tẩy · Ctrl+Z hoàn tác'}</small>
     </>}
   </div>
 }

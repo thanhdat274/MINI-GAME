@@ -32,7 +32,7 @@ module.exports=db=>{
    const g=r.game
    let i=r.ids.indexOf(me.id),notice=''
    if(i<0){
-    if(!['join','again'].includes(op)||r.ids.length>=2)return fail('Phòng đã đầy hoặc bạn chưa vào phòng.',403)
+    if(!['join','again'].includes(op)||r.ids.length>=4)return fail('Phòng đã đầy hoặc bạn chưa vào phòng.',403)
     r.ids.push(me.id);r.names.push(me.name);i=r.ids.length-1
    }else if(op==='leave'&&r.ids.length===1){
     if(remove.run(code,row.rev).changes)return send({left:true})

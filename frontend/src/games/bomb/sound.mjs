@@ -33,6 +33,7 @@ export function createSound() {
     item: () => { tone('triangle', 660, 680, 0.09, 0.14); tone('triangle', 990, 1000, 0.14, 0.14, 0.08) },
     shield: () => tone('triangle', 900, 300, 0.3, 0.15), die: () => tone('sawtooth', 500, 70, 0.5, 0.09),
     warp: () => tone('sine', 300, 1200, 0.18, 0.1), lava: () => tone('sawtooth', 140, 60, 0.3, 0.06), mob: () => tone('square', 420, 90, 0.2, 0.06),
+    flow: () => tone('sine', 220, 700, 0.35, 0.07), haunt: () => tone('sine', 700, 240, 0.4, 0.06),
     wall: () => tone('square', 90, 50, 0.09, 0.05), tick: () => tone('triangle', 520, 520, 0.12, 0.12),
     win: () => [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f, 0.25, 0.13, i * 0.12)),
     lose: () => [392, 330, 262].forEach((f, i) => tone('triangle', f, f, 0.28, 0.12, i * 0.16))

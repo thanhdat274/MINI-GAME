@@ -31,7 +31,7 @@ export function hasSeat(player) {
   return Boolean(readSeat(seatKey(player)))
 }
 
-export default function Room({player, exit, sound, block}) {
+export default function Room({player, exit, sound, block, renju}) {
   const key = seatKey(player)
   const [seat,setSeat] = useState(() => readSeat(key))
   const [room,setRoom] = useState(null)
@@ -97,7 +97,7 @@ export default function Room({player, exit, sound, block}) {
     setError('')
     if (action === 'move') setPending(place(room.game,index))
     try {
-      const state = await request(action, seat ? {...seat,index,version:room?.version} : {code,block,...player})
+      const state = await request(action, seat ? {...seat,index,version:room?.version} : {code,block,renju,...player})
       if (action === 'leave') {
         forget()
         exit()
@@ -169,6 +169,7 @@ export default function Room({player, exit, sound, block}) {
       <Players game={game} names={[names[0],names[1] || 'Chờ đối thủ']} mark={mark}/>
       <p className="turn" role="status">{message}</p>
       {game.block && <p>Luật chặn hai đầu: đúng 5 quân mà bị chặn cả hai đầu thì chưa thắng.</p>}
+      {game.renju && <p>Luật Renju: X phải đúng 5 quân và không được đi vào ô cấm, O từ 5 quân là thắng.</p>}
       {error && <p role="alert">{error}</p>}
       {game.done && !left && !pending && rematch}
       {slow && <><p>Đối thủ đã hơn 2 phút chưa đi.</p><button className="primary claim" disabled={busy} onClick={()=>act('claim')}>{game.cells.filter(Boolean).length > 1 ? 'Nhận thắng' : 'Kết thúc ván'}</button></>}

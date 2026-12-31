@@ -11,7 +11,7 @@ const round = v => Math.round(v * 10000) / 10000
 
 // match: ván đang hiện. flight: { shot, hit, by, mine, landed } là cú bắn cần diễn. can: tới lượt người ở máy này.
 // gears: mẫu cung tên của từng ghế.
-export default function Field({ match, flight, can, timed, gears = [], sound, onShot, onLanded, children }) {
+export default function Field({ match, flight, can, paused = false, timed, gears = [], sound, onShot, onLanded, children }) {
   const box = useRef(null), world = useRef(null), meter = useRef(null), cancel = useRef(null)
   const live = useRef({})
   const hand = useRef(null)                     // Đang kéo cung: { held, x, y, clicked }
@@ -26,7 +26,7 @@ export default function Field({ match, flight, can, timed, gears = [], sound, on
   const wind = windOf(match), range = rangeOf(match.range)
   // Mẫu của người đang cầm cung.
   const gear = gears[match.done ? 0 : shooterOf(match)], looks = useMemo(() => ({ bow: lookOf(gear, 'bow'), arrow: lookOf(gear, 'arrow') }), [gear?.bow, gear?.arrow])
-  live.current = { match, can: can && !flight, sound, onShot, onLanded, wind, looks }
+  live.current = { match, can: can && !flight && !paused, sound, onShot, onLanded, wind, looks }
   const time = now => { const p = range.move?.period; return p ? (((now / 1000 + offset.current) % p) + p) % p : 0 }
 
   function press() {
@@ -115,6 +115,8 @@ export default function Field({ match, flight, can, timed, gears = [], sound, on
     return () => { current = false }
   }, [flight])
 
+  const pausedRef = useRef(paused)
+  pausedRef.current = paused
   // Đồng hồ chỉ chạy khi tới lượt mình và trang đang mở.
   useEffect(() => {
     setLeft(SECONDS)
@@ -122,7 +124,7 @@ export default function Field({ match, flight, can, timed, gears = [], sound, on
     let used = 0, last = performance.now()
     const timer = setInterval(() => {
       const now = performance.now()
-      if (timed === 'server' || (!document.hidden && !document.querySelector('dialog[open]'))) used += now - last
+      if (!pausedRef.current && (timed === 'server' || (!document.hidden && !document.querySelector('dialog[open]')))) used += now - last
       last = now
       setLeft(Math.max(0, Math.ceil(SECONDS - used / 1000)))
       if (used >= SECONDS * 1000) { clearInterval(timer); calls.current.drop(); live.current.onShot(null) }

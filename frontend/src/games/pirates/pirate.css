@@ -1,0 +1,55 @@
+.pirateGame{display:block;max-width:1200px;width:97%;margin:6px auto;text-align:center;overflow-wrap:anywhere}
+.pirateGame .entry-choices{max-width:550px;margin:12px auto}
+.pirateGame h2{font-size:21px;letter-spacing:0}
+.pirateLayout{display:grid;gap:8px;align-items:start}
+.pirateMain{min-width:0}
+.pirateSide{display:grid;gap:8px;min-width:0}
+.pirateHud{align-items:center}
+.pirateHud button:not(.sound-toggle){min-height:36px;padding:4px 10px;font-size:14px}
+.piratePause{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#152037e0;color:#fff}
+.piratePause h2{margin:0;color:#fff}
+.piratePause button{min-width:180px}
+.pirateHud .sound-toggle{flex:none;width:44px;height:44px;margin:-6px 0;padding:0;display:grid;place-items:center}
+.pirateHud,.pirateGoal{display:flex;justify-content:space-between;padding:10px 12px;background:var(--surface);color:var(--ink);border:2px solid var(--border);border-radius:16px 16px 0 0;font-size:clamp(12px,3vw,17px)}
+.pirateGoal{border-radius:0 0 16px 16px;justify-content:center;margin-bottom:8px;font-weight:750}
+.pirateStage{position:relative;background:#82ccda;isolation:isolate;overflow:hidden;touch-action:none;user-select:none}
+.pirateStage canvas{display:block;width:100%;height:min(61dvh,580px)}
+.pirateRadar{width:clamp(88px,18vw,164px);position:absolute;right:8px;top:8px;border:2px solid #fff;border-radius:12px;opacity:.93}
+.pirateStage strong{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%);background:#152037dc;color:white;border-radius:16px;padding:12px;font-size:clamp(20px,4vw,34px);white-space:nowrap}
+.piratePad{position:absolute;bottom:15px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}
+.pirateStick{width:94px;height:94px;display:grid;place-items:center;border-radius:50%;background:#101a388a;border:3px solid #ffffffab;touch-action:none}
+.pirateStick span{display:block;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #868fa7;pointer-events:none}
+.piratePad button{font:inherit;font-weight:850;border:3px solid white;border-radius:30px;color:#302447;background:#ffcf3b;box-shadow:0 4px #ab6e22;min-width:108px;min-height:54px;touch-action:manipulation}
+.piratePad button:disabled{background:#cad6e2;box-shadow:0 4px #8498ac}
+.pirateTeams{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;margin:10px 0}
+.pirateTeams section{border:2px solid var(--border);border-left-width:6px;border-radius:12px;background:var(--surface);color:var(--ink);padding:10px;font-size:14px}
+.pirateTeams section div{margin-top:5px}
+@media(max-height:520px){.pirateStage canvas{height:65dvh}.pirateRadar{width:80px}.piratePad{bottom:6px}.pirateStick{width:80px;height:80px}}
+@media(hover:hover) and (pointer:fine){.piratePad{display:none!important}.pirateStage canvas{height:min(72dvh,640px)}}
+@media(min-width:960px){
+ .pirateLayout{grid-template-columns:minmax(0,1fr) 270px;gap:12px}
+ .pirateSide{max-height:calc(100dvh - 110px);overflow-y:auto;padding-right:2px}
+ .pirateTeams{grid-template-columns:1fr;margin:0}
+ .pirateMarket{margin:0}
+ .pirateStage canvas{height:min(calc(100dvh - 190px),620px)}
+}
+
+.pirateGame small{letter-spacing:0;color:inherit}.pirateGame .pirateHud{letter-spacing:0}.pirateGame .pirateStage{width:100%}
+.pirateFire{display:flex;gap:6px;align-items:end;flex-wrap:wrap;justify-content:end;max-width:210px}
+.pirateFire button{min-width:0;padding:6px;width:62px;min-height:54px;font-size:14px;line-height:1.1}
+.pirateFire button:first-child{background:#ff814d}
+.pirateFire button:active{transform:translateY(3px);filter:brightness(1.2)}
+.pirateCompass{position:absolute;left:12px;top:12px;border:2px solid white;border-radius:50%;background:#19304cdd;color:#ffcd55;width:42px;height:42px;font-size:25px;display:grid;place-items:center}
+.pirateBoss{position:absolute;left:10px;top:66px;padding:5px 9px;border-radius:12px;background:#15243ac9;color:white;font-weight:800;font-size:13px}
+.pirateBoss progress{display:block;width:125px;accent-color:#f57697}
+.pirateDock,.pirateMarket{display:grid;gap:8px;border-radius:16px;background:var(--surface-soft);border:2px solid var(--border);color:var(--ink);padding:10px;margin:8px auto}
+.pirateDock button,.pirateMarket button,.pirateGame .mode-switch{min-height:44px}
+.pirateMarket button{padding:7px;margin:3px}
+.pirateGame .pirateStage strong{font-size:clamp(16px,3vw,26px)}
+.pirateGame .pirateHud b{color:var(--ink)}
+@media(max-width:480px){.piratePad{left:6px;right:6px}.pirateFire button{width:55px;font-size:12px}.pirateTeams{grid-template-columns:1fr}.pirateGoal{font-size:13px}.pirateHud{padding:10px 6px}}
+
+.pirateCompass:before{content:"N";position:absolute;top:-10px;font-size:12px;color:white;text-shadow:1px 1px #17283f;font-weight:900}
+.pirateCompass span{display:block;line-height:1}
+.pirateFound{position:absolute;left:50%;top:29%;transform:translateX(-50%);color:#ffed7f;border-radius:18px;background:#142d48dc;padding:5px 12px;font-weight:800;pointer-events:none}
+.pirateFire button{user-select:none;-webkit-touch-callout:none}

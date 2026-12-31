@@ -1,0 +1,57 @@
+.festGame{display:block;width:min(96%,850px);margin:15px auto;text-align:center;overflow-wrap:anywhere}
+.festGame .entry-choices{max-width:560px;margin:15px auto}
+.festGame h2{font-size:clamp(18px,4vw,25px);margin:10px auto;letter-spacing:0}
+.festRules{font-size:14px;margin-top:10px}
+.festRules summary,.festBoard summary{cursor:pointer;font-weight:800}
+.festHead,.festChallenge header{display:flex;align-items:center;justify-content:space-between;gap:5px;font-weight:800}
+.festHead{padding:12px;background:var(--surface);color:var(--ink);border:2px solid var(--border);border-bottom:0;border-radius:20px 20px 0 0;font-size:clamp(12px,3vw,17px)}
+.festHead span{display:inline-block;opacity:.6;margin:2px;font-size:clamp(13px,3.4vw,21px)}
+.festHead .active{opacity:1;background:var(--accent);color:var(--accent-ink);padding:3px;border-radius:9px}
+.festPauseBtn{min-width:40px;min-height:40px;padding:4px 8px;border-radius:10px}
+.festPaused{padding:36px 12px;display:grid;gap:12px;justify-items:center}
+.festPaused h3{margin:0;color:#ffe691;font-size:24px}
+.festArena,.festCrown,.festNext{color:white;padding:16px;background:radial-gradient(ellipse at top,#7455de,#392586);border-radius:0 0 22px 22px;box-shadow:0 5px #201a41}
+.festArena p{color:#efeaff;font-weight:650;font-size:clamp(14px,2.4vw,17px);margin:8px auto 14px}
+.festClock{height:10px;border-radius:10px;background:#2e205f;overflow:hidden}
+.festClock i{display:block;height:100%;background:#68f4ca;border-radius:10px}
+.festCountdown{font-size:100px;font-weight:1000;line-height:2.4;color:#ffdc61;text-shadow:0 7px #2d195b}
+.festChallenge{background:var(--surface);color:var(--ink);border:2px solid var(--border);max-width:530px;margin:auto;padding:14px;border-radius:20px;box-shadow:0 5px var(--shadow)}
+.festChallenge header{background:none;border:0;color:var(--ink)}
+.festChallenge header span{color:var(--brand-deep);white-space:nowrap}
+.festChallenge header span b{background:var(--accent);color:var(--accent-ink);border-radius:9px;padding:3px 9px;font-size:19px}
+.festPrompt{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:115px;gap:6px;font-size:clamp(26px,5vw,40px);font-weight:950}
+.festPrompt.game0,.festPrompt.game6{font-size:60px}
+.festPrompt.game3{font-size:clamp(20px,4vw,30px);color:#7650e1}
+.festPrompt.game5{font-size:21px;margin:8px 0}
+.festFruits{display:grid;grid-template-columns:repeat(6,1fr);font-size:clamp(19px,5vw,29px);gap:5px}
+.festFruits span{letter-spacing:0}
+.festDuo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.festDuo section{width:100%}
+.festDuo section:nth-child(2){background:#e6fcff}
+.festButtons{display:grid;grid-template-columns:1fr 1fr;gap:11px 8px;margin-bottom:5px}
+.festButtons.count1{grid-template-columns:1fr}
+.festButtons button{position:relative;font-size:clamp(24px,5vw,36px);font-weight:900;min-width:0;min-height:78px;border:0;background:#6651cc;color:white;border-radius:15px;box-shadow:0 5px #33226c;cursor:pointer;touch-action:manipulation;user-select:none}
+.festButtons button:nth-child(2){background:#1674bd;box-shadow:0 5px #174c85}
+.festButtons button:nth-child(3){background:#cd4265;box-shadow:0 5px #842e59}
+.festButtons button:nth-child(4){background:#087e70;box-shadow:0 5px #095449}
+.festButtons button small{position:absolute;font-size:13px;left:8px;top:5px;color:inherit;letter-spacing:0}
+.festButtons button:enabled:active{transform:translateY(4px);box-shadow:none}
+.festButtons button:disabled{opacity:.45}
+.festButtons.count2 button{font-size:clamp(15px,3.5vw,25px)}
+.festButtons button.lit{background:#ffcf3d;color:#251e3f;box-shadow:0 5px #ce741f}
+.festLight{padding:18px;font-size:22px;border-radius:16px;background:#ffdadc}
+.festLight.go{background:#73f4ac}
+.festTrack{height:34px;border-radius:15px;background:#f8a3aa;width:94%;position:relative}
+.festTrack span{position:absolute;top:0;height:100%;width:28%;background:#1ed389}
+.festTrack i{position:absolute;top:-10px;height:54px;width:6px;background:#23184b;border-radius:4px;transform:translateX(-50%)}
+.festRun{width:94%;text-align:right;border-bottom:4px solid #5083be;position:relative}
+.festRun span{position:absolute;transform:scaleX(-1);transition:left .12s}
+.festCrown,.festNext{font-size:clamp(17px,4vw,24px);font-weight:900;margin-bottom:18px;color:#ffe691}
+.festTable{overflow:auto;max-height:54dvh;background:var(--surface);color:var(--ink);border:2px solid var(--border);border-radius:14px;margin-bottom:15px}
+.festTable>div{display:grid;grid-template-columns:12% 34% 22% 16% 16%;align-items:center;font-size:clamp(12px,2.6vw,16px);padding:11px 4px;border-bottom:1px solid var(--divider)}
+.festTable>div:first-child{background:var(--brand);color:#fff;position:sticky;top:0}
+.festTable .mine{background:var(--surface-soft)}
+.festTable span{color:inherit}
+@media(max-width:600px){.festArena{padding:10px}.festChallenge{padding:10px}.festDuo{grid-template-columns:1fr}.festDuo .festPrompt{min-height:52px;font-size:19px}.festDuo .festFruits{font-size:16px;gap:2px}.festDuo .festButtons button{min-height:44px;font-size:19px}.festDuo .festLight{padding:4px;font-size:16px}.festDuo .festTrack{height:20px}.festDuo .festTrack i{height:40px}.festHead{padding:8px}}
+@media(max-width:600px){.festArena.duoPlay{padding:8px}.duoPlay>p{display:none}.duoPlay h2{margin:5px auto}.festDuo{gap:8px}.festDuo .festButtons.count4{grid-template-columns:repeat(4,1fr);gap:6px}.festDuo .festChallenge{padding:6px 8px}}
+@media(max-height:530px){.festGame{margin:0 auto}.festHead{padding:2px 8px}.festArena{padding:6px}.festArena h2,.festArena p{margin:3px}.festPrompt{min-height:55px;font-size:22px}.festPrompt.game0,.festPrompt.game6{font-size:35px}.festButtons button{min-height:46px}.festFruits{font-size:16px}.festChallenge{padding:6px}}

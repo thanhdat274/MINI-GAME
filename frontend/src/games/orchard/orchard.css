@@ -48,3 +48,12 @@ main.orchardActive{width:min(96%,max(300px,calc((100dvh - 348px)*.70588 + 30px))
 .orchardVersus small{letter-spacing:0;font-size:12px}
 .orchardVersus b small{max-width:76px}
 @media(max-width:600px){.orchardVersus span:not(.orchardRival) small{display:none}.orchardVersus b small{max-width:58px}}
+.orchardRivalBig{display:none}
+.orchardTools kbd{display:inline-block;padding:1px 5px;border-radius:6px;background:#0002;font:700 11px/1.2 ui-monospace,monospace}
+@media(min-width:820px){
+ main.orchardDuel{width:min(96%,max(560px,calc((100dvh - 280px)*1.18 + 60px)),760px)}
+ .orchardDuelStage{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;align-items:end}
+ .orchardDuel .orchardRival{display:none}
+ .orchardRivalBig{display:grid;gap:6px;align-content:end}
+ .orchardRivalBig b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}

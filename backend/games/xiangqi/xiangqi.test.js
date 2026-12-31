@@ -168,3 +168,22 @@ test('chơi nhanh ghép người đang chờ, bỏ qua người đã đi và ph�
   wait(11000)
   assert.equal(quick('Dũng', 'd').names.filter(Boolean).length, 1)
 })
+
+test('cờ úp online: không lộ mặt quân úp, không tính Elo, không ghép với cờ tướng', t => {
+  const { call, sit, act, move } = table(t)
+  const waiting = call('quick', { name: 'An', minutes: 10, dark: true }, 'a')
+  assert.notEqual(call('quick', { name: 'Chi', minutes: 10 }, 'c').code, waiting.code)
+  const second = call('quick', { name: 'Bình', minutes: 10, dark: true }, 'b')
+  assert.equal(second.code, waiting.code)
+  sit(waiting, second)
+  const secret = view => view.deal.filter(piece => Math.abs(piece) === 8).length
+  assert.equal(secret(act('r', 'state')), 30)
+  assert.equal(secret(move('r', [64, 1])), 28) // Pháo úp ăn mã úp: bên ăn biết cả hai quân.
+  assert.equal(secret(act('b', 'state')), 29) // Bên mất quân không biết mình mất quân gì.
+  assert.equal(act('r', 'back').status, 409)
+  assert.equal(move('b', [0, 1]).status, 200)
+  const end = act('r', 'resign')
+  assert.equal(end.over.reason, 'resign')
+  assert.equal(end.ranked, false)
+  assert.equal(secret(end), 0)
+})

@@ -76,25 +76,39 @@ export default function Miner({player}){
    }
    const pause=()=>{if(g.phase==='play')set('pause')}
    const hide=()=>{if(document.hidden)pause()}
+   const onModal=e=>{if(e.detail?.open)pause()}
    function keys(e){
      if(e.repeat||e.altKey||e.ctrlKey||document.querySelector('dialog[open]'))return
      if(['Space','ArrowDown','ArrowUp'].includes(e.code)){
        e.preventDefault()
        if(e.code==='ArrowUp')blast()
        else cast()
-     }else if(e.key==='Escape')pause()
+     }else if(e.key==='Escape'||e.code==='KeyP'){e.preventDefault();pause()}
+     else if(e.key==='Enter'&&g.earned>=g.target){e.preventDefault();if(skip(g)){audio.current.play('win');set(g.phase)}}
    }
    frame=requestAnimationFrame(render)
    window.addEventListener('blur',pause)
    document.addEventListener('visibilitychange',hide)
+   window.addEventListener('choivui:modal',onModal)
    window.addEventListener('keydown',keys)
    return ()=>{
      cancelAnimationFrame(frame)
      window.removeEventListener('blur',pause)
      document.removeEventListener('visibilitychange',hide)
+     window.removeEventListener('choivui:modal',onModal)
      window.removeEventListener('keydown',keys)
    }
  },[page,g])
+ useEffect(()=>{
+   if(page!=='pause'&&page!=='shop')return
+   const onKey=e=>{
+     if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return
+     if(page==='pause'&&(e.key==='Escape'||e.code==='KeyP')){e.preventDefault();set('play')}
+     else if(page==='shop'&&e.key==='Enter'){e.preventDefault();begin(false)}
+   }
+   window.addEventListener('keydown',onKey)
+   return()=>window.removeEventListener('keydown',onKey)
+ },[page])
  async function leave(){
    if(page==='play')set('pause')
    if(await askUser('Bỏ ván đang chơi?'))set('menu')
@@ -112,17 +126,17 @@ export default function Miner({player}){
      {active&&<button aria-label="Tạm dừng" disabled={page==='pause'} onClick={()=>set('pause')}>Ⅱ</button>}
    </div>
    {active&&<>
-     <div className="mineStage">
+     <div className={'mineStage'+(g.shake>0?' mineShake':'')}>
        <Mine g={g} cast={cast}/>
        {page==='pause'&&<div className="minePause"><h2>Tạm dừng</h2><button className="mineGo" onClick={()=>set('play')}>Tiếp tục</button>
-         <button onClick={leave}>Ra màn hình bắt đầu</button></div>}
+         <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ</button></div>}
      </div>
      <div className="mineControls">
        <button className="mineGo" disabled={page!=='play'||g.hook!=='swing'} onClick={cast}>{g.held?'Kéo '+loot[g.held.kind][0].toLowerCase():g.hook==='swing'?'Thả móc ↓':'Đang kéo…'}</button>
        <button disabled={page!=='play'||!g.held||!g.bomb} onClick={blast}>🧨 Phá ×{g.bomb}</button>
      </div>
      {g.earned>=g.target&&<button className="mineGo" disabled={page!=='play'} onClick={()=>{if(skip(g))audio.current.play('win')}}>✓ Đủ mục tiêu · Qua màn</button>}
-     <small>{regions[region(g)]} · Chạm sân hoặc Space để thả · ↑ để phá vật</small>
+     <small>{regions[region(g)]} · Space/↓ thả móc · ↑ phá vật · P tạm dừng{g.earned>=g.target?' · Enter qua màn':''}</small>
    </>}
    {page==='shop'&&<>
      <h2>Qua màn {g.level} · +{g.earned}</h2>
@@ -137,7 +151,7 @@ export default function Miner({player}){
      <b>Màn {g.level} · {g.earned}/{g.target}</b>
      <p>Tổng điểm {g.total} · Kỷ lục {best}</p>
      <button className="mineGo" onClick={()=>begin(true)}>Chơi lại</button>
-     <button onClick={()=>set('menu')}>Ra màn hình bắt đầu</button>
+     <button className="mode-switch" onClick={()=>set('menu')}>⚙ Đổi chế độ</button>
    </>}
  </main>
 }

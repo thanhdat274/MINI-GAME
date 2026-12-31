@@ -33,6 +33,7 @@ import './site/site.css'
 import './site/events.css'
 import './sidebar.css'
 import {useGameViewport} from './useGameViewport'
+import {useFit} from './useFit'
 
 const Arena = React.lazy(()=>import('./site/Arena'))
 const Shop = React.lazy(()=>import('./site/Shop'))
@@ -48,9 +49,29 @@ const Sudoku = React.lazy(()=>import('./games/sudoku/Sudoku'))
 const Stars = React.lazy(()=>import('./games/stars/Stars'))
 const Snake = React.lazy(()=>import('./games/snake/Snake'))
 const games = new Map([
+  ['/gap-thu-bong-3d',[React.lazy(()=>import('./games/claw/Claw')),'Gắp thú bông 3D']],
+  ['/dau-gia-kho-hang-bi-an',[React.lazy(()=>import('./games/auction/Auction')),'Đấu giá kho hàng bí ẩn']],
+  ['/quan-ly-cong-vien-giai-tri',[React.lazy(()=>import('./games/park/Park')),'Quản lý công viên giải trí']],
+  ['/leo-nui-noi-day',[React.lazy(()=>import('./games/climb/Climb')),'Leo núi nối dây 3D']],
+  ['/hai-tac-san-kho-bau',[React.lazy(()=>import('./games/pirates/Pirates')),'Hải tặc săn kho báu 3D']],
+  ['/thu-phuc-thu-cung',[React.lazy(()=>import('./games/pets/Pets')),'Thu phục thú cưng']],
+  ['/cau-long-sieu-cap',[React.lazy(()=>import('./games/badminton/Badminton')),'Cầu lông siêu cấp']],
+  ['/rut-go',[React.lazy(()=>import('./games/timber/Timber')),'Rút gỗ 3D']],
+  ['/dai-hoi-mini-game',[React.lazy(()=>import('./games/festival/Festival')),'Đại hội mini game']],
+  ['/canh-sat-bat-cuop',[React.lazy(()=>import('./games/chase/Chase')),'Cảnh sát bắt cướp']],
+  ['/lo-to',[React.lazy(()=>import('./games/loto/Loto')),'Lô tô']],
+  ['/dau-truong-nguoi-que',[React.lazy(()=>import('./games/stick/Stick')),'Đấu trường người que']],
+  ['/quan-ly-sieu-thi',[React.lazy(()=>import('./games/market/Market')),'Quản lý siêu thị']],
+  ['/sinh-ton-dao-hoang',[React.lazy(()=>import('./games/island/Island')),'Sinh tồn đảo hoang']],
+  ['/nong-trai-vui-ve',[React.lazy(()=>import('./games/farm/Farm')),'Nông trại vui vẻ']],
+  ['/dua-xe-dia-hinh',[React.lazy(()=>import('./games/moto/Moto')),'Đua xe địa hình']],
+  ['/vuot-chuong-ngai-vat-3d',[React.lazy(()=>import('./games/dash/Dash')),'Vượt chướng ngại vật 3D']],
+  ['/chim-canh-cut-day-nhau',[React.lazy(()=>import('./games/penguin/Penguin')),'Chim cánh cụt đẩy nhau']],
+  ['/to-mau-theo-so',[React.lazy(()=>import('./games/color/Color')),'Tô màu theo số']],
   ['/ma-soi',[React.lazy(()=>import('./games/wolves/Wolves')),'Ma sói']],
   ['/cau-ca-thu-gian',[React.lazy(()=>import('./games/fishing/Fishing')),'Câu cá thư giãn']],
   ['/thu-thanh',[React.lazy(()=>import('./games/tower/TowerGame')),'Thủ thành']],
+  ['/quan-ly-khach-san',[React.lazy(()=>import('./games/hotel/Hotel')),'Quản lý khách sạn']],
   ['/nha-hang-toc-do',[React.lazy(()=>import('./games/kitchen/Kitchen')),'Nhà hàng tốc độ']],
   ['/dua-xe-mini-3d',[React.lazy(()=>import('./games/racing/Racing')),'Đua xe mini 3D']],
   ['/sinh-ton-zombie',[React.lazy(()=>import('./games/zombie/Zombie')),'Sinh tồn Zombie']],
@@ -75,11 +96,14 @@ const games = new Map([
   ['/ran-san-moi',[Snake,'Rắn săn mồi online']],
   ['/co-ty-phu',[React.lazy(()=>import('./games/typhu/TyPhu')),'Cờ tỷ phú']],
   ['/noi-hinh',[React.lazy(()=>import('./games/link/Link')),'Nối hình']],
+  ['/giai-ma-can-phong',[React.lazy(()=>import('./games/escape/Escape')),'Giải mã căn phòng']],
+  ['/day-thung-vao-kho',[React.lazy(()=>import('./games/sokoban/Sokoban')),'Đẩy thùng vào kho']],
   ['/do-min',[React.lazy(()=>import('./games/mines/Mines')),'Dò mìn']],
   ['/2048',[Stars,'2048']],
   ['/lat-anh', [Memory,'Lật ảnh']],
   ['/doan-tu', [Guess,'Đoán từ']],
   ['/co-caro', [Caro,'Cờ caro']],
+  ['/co-lat',[React.lazy(()=>import('./games/reversi/Reversi')),'Cờ lật']],
   ['/o-an-quan', [Mandarin,'Ô ăn quan']],
   ['/noi-tu',[Chain,'Nối từ']],
   ['/noi-tu-viet',[Chain,'Nối từ tiếng Việt']],
@@ -93,7 +117,7 @@ const games = new Map([
 // Bắn tàu có thanh đầu trang riêng nên tự đặt nút Cách chơi.
 const guideOf = route => {
   const [path, query = ''] = route.split('?')
-  if(path==='/dua-xe-mini-3d')return 'dua-xe-mini-3d'
+  if(path==='/gap-thu-bong-3d'||path==='/dua-xe-mini-3d'||path==='/vuot-chuong-ngai-vat-3d')return path.slice(1)
   const clean = path.slice(1).replace(/-(2d|3d)$/, '')
   if (clean === 'noi-tu') return new URLSearchParams(query).get('lang') === 'vi' ? 'noi-tu-viet' : 'noi-tu-anh'
   return clean
@@ -111,6 +135,33 @@ const pages = new Map([
   ['dem-hoi',[Party,'Đêm hội']]
 ])
 
+function FullscreenButton() {
+  const supported = typeof document !== 'undefined' && Boolean(document.fullscreenEnabled)
+  const [active, setActive] = useState(() => supported && Boolean(document.fullscreenElement))
+  useEffect(() => {
+    if (!supported) return
+    const sync = () => setActive(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', sync)
+    return () => document.removeEventListener('fullscreenchange', sync)
+  }, [supported])
+  if (!supported) return null
+  const label = active ? 'Thoát toàn màn hình' : 'Toàn màn hình'
+  function toggle() {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {})
+    } else {
+      document.documentElement.requestFullscreen?.().catch(() => {})
+    }
+  }
+  return <button type="button" className="fs-toggle" aria-label={label} title={label} aria-pressed={active} onClick={toggle}>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {active
+        ? <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+        : <path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/>}
+    </svg>
+  </button>
+}
+
 function App() {
   const [me, setMe] = useState()
   const [open, setOpen] = useState(false)
@@ -120,6 +171,7 @@ function App() {
   const [Page, pageTitle] = pages.get(section) || []
   const [Game, title] = games.get(route.split('?')[0]) || [null,pageTitle || (section === 'the-loai' && categories.find(c => c.id === page)?.name) || 'Kho game']
   useGameViewport(Game)
+  useFit(Game)
   useEffect(() => {
     function navigate() {
       setRoute(currentRoute())
@@ -186,7 +238,7 @@ function App() {
     </nav></header>
     {!Game && <Update/>}
     <LoadGuard at={route}>{Game ? <>
-      {Game!==Ship && <div className="back" role="navigation" aria-label={title}><BackToLibrary/><strong className="game-caption">{title}</strong>{guideOf(route) && <React.Suspense fallback={<button type="button" className="how-open" disabled><b aria-hidden="true">?</b> Cách chơi</button>}><HowToPlay id={guideOf(route)}/></React.Suspense>}</div>}
+      {Game!==Ship && <div className="back" role="navigation" aria-label={title}><BackToLibrary/><strong className="game-caption">{title}</strong><div className="back-actions"><FullscreenButton/>{guideOf(route) && <React.Suspense fallback={<button type="button" className="how-open" disabled><b aria-hidden="true">?</b> Cách chơi</button>}><HowToPlay id={guideOf(route)}/></React.Suspense>}</div></div>}
       <React.Suspense fallback={<main>Đang tải trò chơi…</main>}>
         <Game key={(Game===Chain ? 'chain' : route)+player.type + player.name} player={player}/>
       </React.Suspense>

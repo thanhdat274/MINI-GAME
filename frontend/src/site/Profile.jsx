@@ -7,6 +7,7 @@ import { previewWinEffect, setWinEffect, winEffectOf } from '../feel'
 import { errorText, post } from '../site'
 import { Avatar } from './Avatar'
 import EditProfile from './EditProfile'
+import GameSelect from '../ui/GameSelect'
 import './profile.css'
 import Goals from './Goals'
 
@@ -104,14 +105,19 @@ function Badges({ data, pin, busy }) {
       <h2>🏅 Thành tích xuyên game <small>{unlocked.length}/{list.length} đã mở · +{starsEarned}⭐</small></h2>
       <p>Hoàn thành thành tích để nhận thêm ⭐ sao, mở khóa khung ảnh đại diện, hiệu ứng và nhân vật.</p>
       <div className="badge-scope">
-        <select aria-label="Huy hiệu theo trò" value={scope} onChange={e=>{setScope(e.target.value);setLimit(6);setFilter('all')}}>
-          <option value="">Toàn kho</option>
-          <option value="common">Thành tích chung</option>
-          {PLAYED.map(id=>{
-            const goals=list.filter(b=>b.game===id)
-            return <option value={id} key={id}>{GAMES[id].icon} {GAMES[id].name} · {goals.filter(b=>b.done).length}/{goals.length}</option>
-          })}
-        </select>
+        <GameSelect
+          ariaLabel="Huy hiệu theo trò"
+          value={scope}
+          options={[
+            ['', 'Toàn kho'],
+            ['common', 'Thành tích chung'],
+            ...PLAYED.map(id => {
+              const goals = list.filter(b => b.game === id)
+              return [id, `${GAMES[id].icon} ${GAMES[id].name} · ${goals.filter(b => b.done).length}/${goals.length}`]
+            }),
+          ]}
+          onChange={v => { setScope(v); setLimit(6); setFilter('all') }}
+        />
         {game && <a href={'/'+game.path}>Chơi ngay →</a>}
       </div>
       <div className="reward-filter" role="group" aria-label="Lọc huy hiệu">

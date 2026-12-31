@@ -624,6 +624,7 @@ export default function Canvas({
   minimapRef,
   onTickHud,
   onFirstMove,
+  pausedRef,
 }) {
   const canvasRef = useRef(null)
   const camRef = useRef({ x: 0, y: 0, zoom: 0.95, initialized: false })
@@ -762,8 +763,8 @@ export default function Canvas({
         boost: boostActive,
       })
 
-      // Chơi một mình thì dừng khi hộp hỏi đang mở, trận online vẫn chạy tiếp.
-      if (sessionRef.current?.online || !document.querySelector('.cv-ask')) engine.step(dt)
+      // Chơi một mình thì dừng khi tạm dừng hoặc hộp hỏi đang mở, trận online vẫn chạy tiếp.
+      if (sessionRef.current?.online || (!pausedRef?.current && !document.querySelector('.cv-ask'))) engine.step(dt)
 
       const state = engine.state
       const localPlayer = engine.getPlayer()

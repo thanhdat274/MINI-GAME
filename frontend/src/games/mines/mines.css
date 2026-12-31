@@ -59,7 +59,7 @@ main.xpMine.cols9 {--tile:clamp(44px,(100dvh - 320px)/9,66px)}
 }
 @media(min-width:920px) and (pointer:fine) {
   /* Reserve space for site navigation, window controls and the status bar. */
-  main.xpMine {--tile:clamp(21px,(100dvh - 420px)/16,38px)}
+  main.xpMine {--tile:clamp(21px,(100dvh - 420px)/max(16,var(--rows)),38px)}
   main.xpMine.cols9 {--tile:clamp(34px,(100dvh - 420px)/9,50px)}
   .xpTitle {height:34px;font-size:16px}
   .xpMine .xpMenu button,.xpMine .xpMenu button:enabled:is(:hover,:active) {min-height:33px;font-size:15px}
@@ -84,3 +84,10 @@ main.xpMine.cols9 {--tile:clamp(44px,(100dvh - 320px)/9,66px)}
 .xpDaily {color:#111;color-scheme:light;font:14px Tahoma,Arial,sans-serif;background:#ece9d8;border:3px solid #0757eb;border-radius:9px;container-type:inline-size;max-width:430px;margin:14px auto;user-select:none}
 .xpDaily .xpMenu {justify-content:space-between;padding-left:8px;min-height:46px}
 .xpMine .xpMenu span[role=status] {color:#111}
+.xpCustom{display:grid;gap:8px;margin:8px 0}
+.xpStep{display:grid;grid-template-columns:1fr 46px 64px 46px;align-items:center;gap:8px;padding:6px 8px 6px 14px;border:2px solid var(--border);border-radius:14px;background:var(--surface-soft)}
+.xpStep span{font-weight:800;text-align:left}
+.xpStep small{margin-left:8px;font-weight:600;color:var(--ink-muted)}
+.xpStep button{margin:0;min-height:44px;padding:0;font-size:22px;line-height:1}
+.xpStep input{width:100%;min-height:44px;padding:4px;border:2px solid var(--border);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-weight:800;text-align:center;appearance:textfield;-moz-appearance:textfield}
+.xpStep input::-webkit-inner-spin-button{display:none}

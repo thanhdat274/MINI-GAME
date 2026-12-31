@@ -1,0 +1,41 @@
+.isCode{width:100%;min-height:44px;padding:10px;font:inherit;border:2px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink)}
+.isGame{display:block;max-width:1060px;margin:8px auto 12px;width:97%;color:var(--ink);text-align:center;overflow-wrap:anywhere}
+.isGame header,.isRow,.isTabs,.isGame form,.isVitals{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.isGame header{border-radius:18px 18px 0 0;background:#164c50;color:white;padding:7px 12px;font-size:clamp(12px,2vw,16px)}
+.isGame section{min-width:0}
+.isGame button,.isGame input{min-height:44px;font:inherit;font-size:14px;font-weight:750;min-width:0;border-radius:12px;padding:10px;border:0;touch-action:manipulation}
+.isGame button{background:#206657;color:white;cursor:pointer;margin:3px;box-shadow:0 3px #124c40}
+.isGame button:disabled{opacity:.52;cursor:default}
+.isGame button:enabled:hover{filter:brightness(1.12)}
+.isGame input{color:#173142;background:white;border:2px solid #e3d2ab;width:100%;margin:8px 0}
+.isGame form button{flex:none}
+.isGame header button,.isGame button[aria-pressed=true]{color:#50301e;background:#ffd567;box-shadow:0 3px #b77a33}
+.isLayout{display:grid;grid-template-columns:1.4fr 1fr;background:var(--surface);border:2px solid var(--border);border-radius:0 0 18px 18px;overflow:hidden;box-shadow:0 5px var(--shadow)}
+.isLayout section+section{padding:10px;max-height:calc(100dvh - var(--nav-h) - 110px);overflow:auto}
+.isStage{position:relative}
+.isMap{display:block;width:100%;max-height:calc(100dvh - 230px);margin:auto;aspect-ratio:1;cursor:crosshair;touch-action:manipulation;user-select:none}
+.isGame .isZoom,.isGame .isStop{position:absolute;top:5px;right:5px;background:#143a42df;font-size:12px;padding:7px}
+.isGame .isStop{right:auto;left:5px}
+.isNote{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);background:#173338e6;border-radius:14px;color:#fff;padding:8px 12px;width:max-content;max-width:95%;pointer-events:none;font-size:14px}
+.isGoal,.isVitals{background:#163e44;color:white;padding:10px;font-size:14px;font-weight:700}
+.isVitals div{white-space:nowrap;width:31%;display:flex;gap:4px;align-items:center}
+.isVitals progress{flex:1;width:0;min-width:0;height:12px;accent-color:#ff6f71}
+.isVitals div:nth-child(2) progress{accent-color:#ffca40}
+.isVitals div:last-child progress{accent-color:#3bcafc}
+.isTabs{margin-bottom:12px}
+.isTabs button{flex:1;padding:10px 0;font-size:clamp(11px,2.9vw,14px);white-space:nowrap;margin:0}
+.isActions,.isBag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.isGame h3{font-size:17px;margin:14px 0 7px}
+.isGame p{font-size:14px;line-height:1.5;margin:9px 0}
+.isBag span,.isRecipe{background:var(--surface-soft);border:1px solid var(--border);color:var(--ink);padding:9px;border-radius:12px}
+.isRecipe{text-align:left;margin:7px 0}
+.isGame .isRecipe small{display:block;color:inherit;font-size:13px;letter-spacing:0;font-weight:bold}
+.isGame .isRow{padding:4px 0}
+.isRain{animation:isShower .45s linear infinite}
+@keyframes isShower{to{transform:translate(-12px,32px)}}
+@media(max-width:760px){.isLayout{display:block}.isLayout section+section{max-height:none}.isGoal{font-size:12px}.isGame header button{font-size:12px}.isVitals{padding:6px}.isMap{max-height:62dvh;background:#168aba}}
+@media(prefers-reduced-motion:reduce){.isRain{animation:none}}
+
+.isGame details{background:var(--surface-soft);color:var(--ink);border:1px solid var(--border);padding:10px;margin:10px 0;border-radius:12px}.isGame summary{font-weight:800;cursor:pointer}
+
+.isGame p,.isGame .isBag span,.isGame .isRow span{color:inherit}

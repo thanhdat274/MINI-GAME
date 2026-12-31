@@ -173,7 +173,8 @@ export default function Racing({player}){
   }
   function keypress(e){
    if(e.altKey||e.metaKey||e.ctrlKey||document.querySelector('dialog[open]'))return
-   if(e.code==='Escape'&&!online)set('pause')
+   if((e.code==='Escape'||e.code==='KeyP')&&!online){e.preventDefault();set('pause');return}
+   if(e.code==='KeyR'&&!e.repeat&&!online){e.preventDefault();if(kind.current==='trial')solo();else launch(kind.current==='cup');return}
    const k=binds[e.code]
    if(!k)return
    e.preventDefault()
@@ -182,13 +183,14 @@ export default function Racing({player}){
   }
   function pause(){keys.current=neutral();if(!online&&!state.current?.end)set('pause')}
   function hide(){if(document.hidden)pause()}
+  function onModal(e){if(e.detail?.open)pause()}
   window.addEventListener('keydown',keypress);window.addEventListener('keyup',keypress)
-  window.addEventListener('blur',pause);document.addEventListener('visibilitychange',hide)
+  window.addEventListener('blur',pause);document.addEventListener('visibilitychange',hide);window.addEventListener('choivui:modal',onModal)
   frame=requestAnimationFrame(loop)
   return()=>{
    cancelAnimationFrame(frame);world.dispose();keys.current=neutral();snap.current=null
    window.removeEventListener('keydown',keypress);window.removeEventListener('keyup',keypress)
-   window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',hide)
+   window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',hide);window.removeEventListener('choivui:modal',onModal)
   }
  },[page,online,seat])
  const live=page==='play',exit=<button disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời cuộc đua đang chạy?'))request('leave')}}>Rời phòng</button>
@@ -205,9 +207,9 @@ export default function Racing({player}){
  const status=error&&<span role="status">{error}</span>
  if(page==='enter')return <Entering/>
  if(page==='menu')return <StartScreen path="dua-xe-mini-3d" start={()=>{sound.prepare();warn('');if(mode==='online')set('online');else if(mode==='trial')solo();else launch(mode==='cup',!resume)}}>
-   <Choices title="Chế độ" value={mode} onChange={v=>{choose(v);if(v!=='online'&&cars[car][2]>stars)pick(0)}} columns={2} options={[['solo','Đua đơn','với 7 máy'],['cup','Giải vô địch','4 hoặc 6 chặng'],['trial','Tính giờ','Đua với bóng của bạn'],['online','Online','2–8 người']]}/>
+   <Choices title="Chế độ" value={mode} onChange={v=>{choose(v);if(v!=='online'&&cars[car][2]>stars)pick(0)}} columns={2} options={[['solo','Đua đơn','với 7 máy'],['cup','Giải vô địch','4, 6 hoặc 8 chặng'],['trial','Tính giờ','Đua với bóng của bạn'],['online','Online','2–8 người']]}/>
    {mode==='cup'&&ongoing&&<Choices title="Giải đang dở" value={fresh} onChange={renew} options={[[false,'Đua tiếp','Chặng '+(cup.results.length+1)+'/'+rounds],[true,'Giải mới','Bỏ giải cũ']]}/>}
-   {mode==='cup'&&!resume&&<Choices title="Độ dài giải" value={size} onChange={stretch} options={[[4,'4 chặng'],[6,'6 chặng','Đủ mọi đường đua']]}/>}
+   {mode==='cup'&&!resume&&<Choices title="Độ dài giải" value={size} onChange={stretch} options={[[4,'4 chặng'],[6,'6 chặng'],[8,'8 chặng','Đủ mọi đường đua']]}/>}
    {mode!=='cup'&&<Choices title={mode==='online'?'Đường đua khi bạn mở phòng':'Đường đua'} columns={2} value={id} onChange={select} options={tracks.map(([name,note],i)=>[i,name,mode==='trial'&&record(i)?'★ '+clock(record(i).time):note])}/>}
    {['solo','cup'].includes(mode)&&!resume&&<Choices title="Độ khó" value={skill} onChange={difficulty} options={[[1,'Dễ'],[2,'Vừa'],[3,'Khó']]}/>}
    {!resume&&garage}
@@ -241,7 +243,7 @@ export default function Racing({player}){
       onClick={e=>{if(e.detail===0&&j>=4)keys.current[k]=true}}>
       {['←','→','Phanh','Drift','Nitro '+Math.floor(p.nitro),items[p.item]||'Vật phẩm'][j]}
     </button>)}</div>
-    <small>{simple?'Chế độ nhẹ · ':''}Tự tăng ga · ← → lái · ↓ phanh · Space drift · N Nitro · E vật phẩm</small>
+    <small>{simple?'Chế độ nhẹ · ':''}Tự tăng ga · ← → lái · ↓ phanh · Space drift (thả = Mini-Turbo) · N Nitro · E vật phẩm{!online?' · P tạm dừng · R chạy lại':''}</small>
    </>}
    {page==='pause'&&<><h2>Tạm dừng</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><button className="mode-switch" onClick={quit}>⚙ Đổi chế độ</button></>}
    {page==='end'&&<>

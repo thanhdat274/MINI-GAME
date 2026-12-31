@@ -2,7 +2,9 @@ export const packs = {
   'Ẩm thực':'Phở/Bún bò|Bánh mì/Hamburger|Cam/Chanh|Trà sữa/Trà đào|Cà phê/Ca cao|Bánh cuốn/Bánh ướt|Xôi/Cơm nếp|Bún chả/Bún thịt nướng|Kem/Sữa chua|Dừa/Dưa hấu|Lẩu/Nướng|Bánh chưng/Bánh tét',
   'Đời sống':'Chó/Mèo|Mưa/Tuyết|Xe máy/Xe đạp|Bể bơi/Bãi biển|Máy lạnh/Quạt máy|Đèn pin/Nến|Công viên/Sở thú|Tết/Trung thu|Xe buýt/Tàu điện|Gối/Chăn|Thang máy/Thang cuốn|Bác sĩ/Y tá',
   'Học đường':'Bút chì/Bút bi|Kiểm tra/Thi cuối kỳ|Lớp trưởng/Lớp phó|Bảng đen/Bảng trắng|Căn tin/Quán ăn|Ba lô/Túi xách|Thước kẻ/Ê ke|Học thêm/Tự học|Giờ ra chơi/Giờ tan học|Sách giáo khoa/Vở bài tập',
-  'Lầy lội':'Crush/Bạn thân|Người yêu/Người yêu cũ|Bùng kèo/Trễ hẹn|Đọc không trả lời/Chặn tin nhắn|Ảnh mạng/Ảnh thật|Ngủ gật/Giả vờ ngủ|Hóng chuyện/Buôn chuyện|Lương về/Thưởng Tết|Thả thính/Tỏ tình|Ế độc thân/Yêu đơn phương|Săn sale/Chốt đơn|Mất Wi-Fi/Hết pin|Meme/Ảnh dìm|Quay cóp/Học tủ|Trốn học/Đi muộn'
+  'Lầy lội':'Crush/Bạn thân|Người yêu/Người yêu cũ|Bùng kèo/Trễ hẹn|Đọc không trả lời/Chặn tin nhắn|Ảnh mạng/Ảnh thật|Ngủ gật/Giả vờ ngủ|Hóng chuyện/Buôn chuyện|Lương về/Thưởng Tết|Thả thính/Tỏ tình|Ế độc thân/Yêu đơn phương|Săn sale/Chốt đơn|Mất Wi-Fi/Hết pin|Meme/Ảnh dìm|Quay cóp/Học tủ|Trốn học/Đi muộn',
+  'Công nghệ':'Điện thoại/Máy tính bảng|Laptop/Máy tính bàn|Wi-Fi/4G|Chuột máy tính/Bàn di chuột|Tai nghe/Loa|Sạc dự phòng/Cục sạc|Mật khẩu/Mã PIN|USB/Ổ cứng|Camera/Máy ảnh|Ứng dụng/Trang web|Email/Tin nhắn',
+  'Giải trí':'Rạp chiếu phim/Sân khấu|Ca sĩ/Diễn viên|Bóng đá/Bóng rổ|Đàn guitar/Đàn piano|Karaoke/Nghe nhạc|Truyện tranh/Tiểu thuyết|Game online/Game offline|Ảo thuật/Hài kịch|Lễ hội/Hội chợ|Du lịch/Cắm trại'
 }
 export const defaults={mode:'chat',topic:'Ngẫu nhiên',spies:1,white:false,seconds:30,talk:60,custom:''}
 export const roles=['Dân thường','Gián điệp','Kẻ trắng']
@@ -13,7 +15,7 @@ export function lobby(names,options){
   const {mode,topic,spies,white,seconds,talk,custom}=options
   check(['chat','voice','local'].includes(mode)&&[1,2,3,4].includes(spies)&&typeof white==='boolean'&&[15,30,45,60].includes(seconds)&&[30,60,90,120].includes(talk),'Cài đặt không hợp lệ.')
   const raw=topic==='Tự tạo'?custom:topic==='Ngẫu nhiên'?Object.values(packs).join('|'):packs[topic]
-  check(typeof raw==='string'&&raw.length<=1200,'Bộ từ tối đa 1.200 ký tự.')
+  check(typeof raw==='string'&&raw.length<=2400,'Bộ từ tối đa 2.400 ký tự.')
   const pairs=raw.trim().split(/[|\n]+/).map(line=>line.split('/').map(clean))
   check(pairs.every(p=>p.length===2&&p.every(w=>fold(w)&&w.length<=40)&&fold(p[0])!==fold(p[1])),'Mỗi dòng cần hai từ khác nhau, tối đa 40 ký tự mỗi từ, ví dụ Cam/Chanh.')
   const s={phase:'wait',mode,topic,spies,white,seconds,talk,pairs,names:[],step:0}
@@ -36,6 +38,10 @@ function round(s){
   s.order=s.names.map((_,i)=>i).filter(i=>!s.out.includes(i))
   const start=(s.round-1)%s.order.length
   s.order.push(...s.order.splice(0,start))
+  if(s.round===1&&s.roles[s.order[0]]===2){
+    const k=s.order.findIndex(i=>s.roles[i]!==2)
+    if(k>0)s.order.push(...s.order.splice(0,k))
+  }
   s.turn=s.order[0]
   s.lines=[]
   s.votes={}
@@ -105,7 +111,7 @@ export function act(s,i,a,value){
     if(!timeout)s.votes[i]=value
     if(timeout||Object.keys(s.votes).length===s.order.length)tally(s)
   }else if(p==='guess'&&(timeout||a==='guess'&&i===s.report.i)){
-    finish(s,!timeout&&clean(value).toLowerCase()===s.words[0].toLowerCase())
+    finish(s,!timeout&&fold(value)===fold(s.words[0]))
   }else check(false)
 }
 export function view(s,me){

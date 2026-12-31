@@ -25,6 +25,8 @@ const readers = {
     playing: r.players.length > 1, locked: !r.lobby, people: r.players } },
   caro: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.game.done && !r.left && { host: r.names[0], count: r.names.length, capacity: 2,
     playing: r.names.length > 1, locked: !r.lobby, people: r.players || [] } },
+  reversi: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.game.done && !r.left && { host: r.names[0], count: r.names.length, capacity: 2,
+    playing: r.names.length > 1, locked: !r.lobby, people: r.players || [] } },
   mandarin: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.game.done && r.left === null && { host: r.players[0].name, count: r.players.length, capacity: 2,
     playing: r.players.length > 1, locked: !r.lobby, people: r.players } },
   marbles: { fresh: [30 * SECOND, 10 * MINUTE], read: r => !r.game.done && r.left === null && { host: r.players[0].name, count: r.players.length, capacity: 2,
@@ -66,11 +68,48 @@ const readers = {
   fishing: { ...shared, fresh: [30 * SECOND, 2 * MINUTE], read: r => !(r.end && Date.now() >= r.end) && r.ids.length && {
     host: r.players[0]?.name, count: r.ids.length, capacity: 8, playing: !!r.end, locked: !r.public, people: r.ids.map(id => ({ id })) } },
   tower: { ...shared, fresh: [30 * SECOND, 10 * MINUTE], read: r => !(['win','loss'].includes(r.game.phase)) && r.ids.length && {
-    host: r.names[0], count: r.ids.length, capacity: 2, playing: r.ids.length > 1, locked: !r.public, people: r.ids.map(id => ({ id })) } },
+    host: r.names[0], count: r.ids.length, capacity: 4, playing: r.ids.length > 1, locked: !r.public, people: r.ids.map(id => ({ id })) } },
   kitchen: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => !(r.game?.end) && r.ids.length && {
     host: r.names[0], count: r.ids.length, capacity: 4, playing: !!r.game, locked: !r.public, people: r.ids.map(id => ({ id })) } },
   blocks: { ...shared, table: 'block_rooms', fresh: [30 * SECOND, MINUTE], read: r => !(r.game?.end || r.closed) && r.ids.length && {
     host: r.names[0], count: r.ids.length, capacity: 2, playing: !!r.game, locked: !r.public, people: r.ids.map(id => ({ id })) } },
+  hotel: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 4, mode: r.mode, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  claw: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 8, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  auction: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 12, mode:r.mode, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  park: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 4, mode:r.mode, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  escape: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host ?? 0], count: r.ids.length, capacity: 8, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id: 'guest:' + id })) } },
+  climb: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: r.size, mode:r.mode, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  pirates: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: r.size, mode:r.mode, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  pets: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: r.size, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  badminton: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: r.size, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  timber: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 12, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  festival: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 30, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  loto: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 30, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  chase: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 20, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  stick: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 8, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  moto: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host ?? 0], count: r.ids.length, capacity: 12, mode: r.mode, playing: !!r.game, locked: !r.public,
+    people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id: 'guest:' + id })) } },
+  dash: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 30, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  penguin: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 16, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  color: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 4, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   wolves: { ...shared, table: 'wolf_rooms', fresh: [30 * SECOND, 10 * MINUTE], read: r => r.game.phase !== 'end' && r.ids.length && {
     host: r.game.names[0], count: r.ids.length, capacity: 50, playing: r.game.phase !== 'lobby', locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id: 'guest:' + id })) } }
 }
@@ -117,6 +156,7 @@ module.exports = function lounge(db, clock = Date.now) {
     const myRp = rpMap.get(id) || 0
     const found = rows.filter(r => r.game !== 'online' && r.game !== 'rp').flatMap(({ game, code, state, updated }) => {
       const { fresh, read } = readers[game], room = read(JSON.parse(state))
+      if (['auction','park','climb','pirates','moto','hotel'].includes(game) && match?.game===game && match.mode!=null && room?.mode!==match.mode) return []
       if (!room || updated <= now - fresh[Number(room.playing)] || (!room.playing && room.count >= room.capacity)) return []
       const { host, count, capacity, playing, people } = room, mine = people.some(p => p?.id === id && !p.left)
       const locked = Boolean(room.locked) && !mine
@@ -127,7 +167,7 @@ module.exports = function lounge(db, clock = Date.now) {
         watch: playing && !mine && WATCHABLE.includes(game), viewers: (room.watchers || []).filter(w => now - w.seen < WATCHING).length }) }]
     })
     if(match){
-      const best=found.filter(r=>r.game===match.game && !r.locked && !r.mine && !r.playing && (!match.strict || r.rpDiff<=60))
+      const best=found.filter(r=>r.game===match.game && (!match.size || match.size===r.capacity) && !r.locked && !r.mine && !r.playing && (!match.strict || r.rpDiff<=60))
         .sort((a,b)=>a.rpDiff-b.rpDiff || a.updated-b.updated)[0]
       return {code:best?.code, rp:myRp, gap:best?.rpDiff}
     }
@@ -156,7 +196,7 @@ module.exports = function lounge(db, clock = Date.now) {
   return (action, body, member, send, guest) => {
     const me = who(body, member, guest), now = clock()
     if (me.error) return send({ error: me.error }, me.status)
-    if (action === 'match' && Object.hasOwn(readers,body.game)) return send(rooms(me.id,now,{game:body.game,strict:body.strict===true}))
+    if (action === 'match' && Object.hasOwn(readers,body.game)) return send(rooms(me.id,now,{game:body.game,mode:body.mode,strict:body.strict===true,size:(body.game==='badminton'&&[2,4].includes(body.size)||body.game==='pets'&&[2,10].includes(body.size))?body.size:null}))
     if (action === 'rooms') return send(rooms(me.id, now))
     if (action === 'suggest') return send({ people: suggest(me.id, now) })
     if (action === 'search') {

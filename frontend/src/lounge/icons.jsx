@@ -1,3 +1,4 @@
+import {Bird} from '../games/penguin/Cover'
 import React from 'react'
 
 // Hình 2D nét mềm cho từng trò, khung 48×48.
@@ -9,6 +10,7 @@ const art = {
     <circle cx="24" cy="24" r="7.5" fill="#fff"/>
     <text x="24" y="28" textAnchor="middle" fontSize="11" fontWeight="900" fill="#18181b">8</text></>],
   typhu: ['#6bdac2',<g {...line}><path d="M10 22h28v18H10z" fill="#fff4c3"/><path d="M5 22L24 6l19 16z" fill="#ff875f"/><path d="M20 40V28h8v12" fill="#ffc146"/></g>],
+  reversi: ['#2fae7d', <g stroke="#201d35" strokeWidth="3"><circle cx="17" cy="17" r="9.500" fill="#fffdf6"/><circle cx="31" cy="31" r="9.500" fill="#fffdf6"/><circle cx="24" cy="24" r="9.500" fill="#2b2742"/></g>],
   caro: ['#79ddc5', <>
     <path d="M10 12 22 24M22 12 10 24" stroke="#201d35" strokeWidth="7.5" strokeLinecap="round"/><path d="M10 12 22 24M22 12 10 24" stroke="#ff5c7a" strokeWidth="3.6" strokeLinecap="round"/>
     <circle cx="32" cy="31" r="7.5" fill="none" stroke="#201d35" strokeWidth="7.500"/><circle cx="32" cy="31" r="7.5" fill="none" stroke="#fffdf6" strokeWidth="3.6"/></>],
@@ -57,9 +59,27 @@ const art = {
     <path d="M12 14q-4-8 2-7 3-6 7 0 6-1 3 7z" fill="#f0364b" transform="translate(6 -1)"/>
     <path d="M12 22c0-7 5-11 12-11s12 4 12 11-5 10-12 10-12-3-12-10z" fill="#fff"/><path d="M12 20q-8-8-9 1 4 5 9 4M36 20q8-8 9 1-4 5-9 4" fill="#fff"/>
     <path d="M20 23h8l-4 6z" fill="#ffb020"/><circle cx="19" cy="19" r="1.800" fill="#201d35" stroke="none"/><circle cx="29" cy="19" r="1.800" fill="#201d35" stroke="none"/><path d="M24 44v-6M14 43v-5M34 43v-5" stroke="#4fe6ff"/></g>],
+  claw: ['#ee849c', <g {...line} fill="#ffda80"><circle cx="11" cy="13" r="8"/><circle cx="37" cy="13" r="8"/><circle cx="24" cy="26" r="17"/><path d="M16 22h3m10 0h3M21 30h6" strokeWidth="4"/></g>],
+  auction: ['#bc603d', <g {...line} fill="#ffda80"><path d="M5 14L24 5 43 14V34L24 44 5 34ZM5 14L24 24 43 14M24 24V44"/></g>],
+  park: ['#167e90', <g {...line} strokeWidth="3"><circle cx="24" cy="20" r="16" fill="#ffe088"/><path d="M12 43L24 20 36 43M9 43H39M8 20H40M24 4V20" fill="none"/></g>],
+  escape: ['#ffd98a', <g {...line} fill="#ffda50"><path fill="none" d="M15 21V15a9 9 0 0 1 18 0V21"/><rect x="9" y="21" width="30" height="21" rx="5"/><circle cx="24" cy="29" r="3" fill="#201d35"/><path d="M24 31V36"/></g>],
+  climb: ['#82cdec', <g {...line} fill="#477166"><path d="M3 41L22 6 44 41Z"/><path fill="white" d="M13 23L22 6 33 24 23 19 20 25Z"/></g>],
+  pirates: ['#116d94', <g {...line} fill="#ffce72"><path d="M6 30h36l-7 10H13ZM23 28V6L5 27ZM27 10v16h15Z"/></g>],
+  pets: ['#188870', <g {...line} fill="#ffedb1"><circle cx="13" cy="19" r="5"/><circle cx="24" cy="12" r="5"/><circle cx="35" cy="19" r="5"/><path d="M10 35Q24 9 38 35Q40 44 24 39Q8 44 10 35Z"/></g>],
+  badminton: ['#037c77', <g {...line}><ellipse cx="27" cy="19" rx="10" ry="14" transform="rotate(35 27 19)" fill="#fff"/><path d="M20 30L10 43M23 11l10 9M19 17l11 10M32 10L20 25" strokeWidth="3"/></g>],
+  timber: ['#11796e', <g {...line} fill="#ffcf85"><path d="M8 10h32v8H8zM12 20h24v8H12zM8 30h32v8H8z"/></g>],
+  festival: ['#986dfe', <g {...line}><path fill="#ffd04a" d="M12 9h24v8q0 11-12 14-12-3-12-14Z"/><path d="M24 30v8M16 39h16M12 13H6q0 10 8 10M36 13h6q0 10-8 10" fill="none" strokeWidth="3"/></g>],
+  loto: ['#ff8a5c', <g {...line}><rect x="6" y="19" width="36" height="22" rx="4" fill="#fff6dc"/><path d="M18 19v22M30 19v22M6 30h36" fill="none"/><circle cx="24" cy="13" r="8" fill="#ffd04a"/><path d="M9 24h6v3H9zM33 34h6v3h-6z" fill="#e8404f" stroke="none"/></g>],
+  chase: ['#94e4fc', <g {...line}><path fill="white" d="M6 23l8-11h20l8 11v12H6z"/><path fill="#376ac8" d="M7 23h34v8H7z"/><path stroke="#fa4052" strokeWidth="5" d="M20 9h8"/></g>],
+  stick: ['#ffb971', <g {...line}><circle cx="22" cy="10" r="5" fill="#232042"/><path d="M9 25l12-7 9 5 9-9M21 18l3 11 12 3 3 9M24 29l-11 11" fill="none" strokeWidth="4"/></g>],
+  moto: ['#ffb765', <g {...line}><circle cx="12" cy="33" r="7" fill="#fff"/><circle cx="37" cy="33" r="7" fill="#fff"/><path d="M6 22l13 1 6 6 6-8 6 12M31 21l-3-7h6" fill="none" strokeWidth="4"/><circle cx="21" cy="9" r="5" fill="#f04b3a"/><path d="M20 15l-4 8" strokeWidth="4"/></g>],
+  dash: ['#78d5ff', <g {...line}><circle cx="27" cy="10" r="5" fill="#ffd832"/><path d="M9 24l9-7 10 5 10-4M23 19l-6 11 12 2 4 9M17 30l-5 7H5" fill="none" strokeWidth="4"/></g>],
+  color: ['#c9e8ff', <g stroke="#201d35" strokeWidth="2" strokeLinejoin="round"><path d="M9 9h20v20H9z" fill="#fffdf6"/><path d="M9 9h10v10H9z" fill="#ff6b6b"/><path d="M19 19h10v10H19z" fill="#ffda50"/><path d="m22 32 14-17 5 4-14 17-7 3z" fill="#7444eb"/></g>],
+  penguin: ['#62d6ef', <g transform="translate(24 25)"><Bird/></g>],
   wolves: ['#6b5bb5', <g {...line}><circle cx="35" cy="12" r="5" fill="#ffe58a"/><path d="M12 12l7 6h10l7-6 1 16-13 13L11 28z" fill="#c9cbe0"/><path d="M20 33l4 4 4-4z" fill="#201d35"/><path d="M17 25l4 2M31 25l-4 2" fill="none"/></g>],
   fishing: ['#7fd6f2', <g {...line}><path d="M8 40L30 8q10 2 9 18" fill="none"/><path d="M39 26v5" fill="none"/><path d="M13 32q8-8 17 0l5-4v9l-5-3q-9 7-17-2z" fill="#ff9a5c"/></g>],
   tower: ['#a9d98a', <g {...line}><path d="M13 41V20h22v21z" fill="#e4dcc8"/><path d="M10 21V9h6v5h5V9h6v5h5V9h6v12z" fill="#ffda50"/><path d="M20 41V31h8v10z" fill="#8a5a3c"/></g>],
+  hotel: ['#7fc4f5', <g {...line}><path fill="#fff3d6" d="M11 41V13h26v28z"/><path fill="#ff6f7d" d="M8 13h32l-4-7H12z"/><path fill="#ffd04a" d="M16 18h5v6h-5zM27 18h5v6h-5z"/><path fill="#5a7be0" d="M19 41V30h10v11z"/></g>],
   kitchen: ['#ffb27a', <g {...line}><circle cx="22" cy="25" r="14" fill="#4a4660"/><path d="M34 31l8 8" strokeWidth="5"/><path d="M14 25q0-8 8-7t8 7-8 7-8-7z" fill="#fff"/><circle cx="22" cy="25" r="3.500" fill="#ffc83d"/></g>],
   race: ['#8fa8ff', <g {...line}><path d="M6 30l5-9 9-2 5-7h9l4 8 5 3v8H6z" fill="#ff5c5c"/><circle cx="15" cy="32" r="5" fill="#fff"/><circle cx="34" cy="32" r="5" fill="#fff"/></g>],
   zombie: ['#b7a3e8', <g {...line}><path d="M12 14q12-10 24 0v18l-5 8H17l-5-8z" fill="#9bd86a"/><circle cx="19" cy="22" r="4" fill="#fff"/><circle cx="30" cy="22" r="2.500" fill="#e33"/><path d="M17 32h14M21 30v4M27 30v4" fill="none"/></g>],

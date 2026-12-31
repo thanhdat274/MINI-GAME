@@ -51,7 +51,7 @@ export function endRound(game,rules) {
   const lead = entries.find(e=>rules.hasNext(e.word,used))
   events.push(...entries.filter(e=>e!==lead).reverse(),...(lead?[lead]:[]))
   const next = {...game,players,events,used,number,answers:[],chainStreak:right.length?game.chainStreak+1:0}
-  if (game.round>=game.rounds) return {...next,word:lead?.word || game.word,winner:leader(players)}
+  if (game.round>=game.rounds) return {...next,word:lead?.word || game.word,winner:players.some(p=>p.points)?leader(players):-1}
   next.word = lead?.word || rules.open(used)
   if (!lead) {
     events.push({seat:-1,word:next.word,number})

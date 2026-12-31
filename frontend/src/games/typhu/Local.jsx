@@ -15,9 +15,9 @@ export function restore(text){
   }catch{}
   return null
 }
-function begin({mode,count,limit,name,sealed,speed}){
+function begin({mode,count,limit,name,sealed,speed,strict}){
   const players=Array.from({length:count},(_,i)=>mode==='bot'?i?{name:bots[i-1],bot:true}:{name}:{name:'Người '+(i+1)})
-  return {players,trades:[],game:create(count,limit,{sealed,speed})}
+  return {players,trades:[],game:create(count,limit,{sealed,speed,strict})}
 }
 // Một thiết bị: đấu máy hoặc chuyền tay nhau. Dùng chung luật và giao diện với phòng online.
 export default function Local({setup,saved,saveKey,sound,exit}){
@@ -57,7 +57,7 @@ export default function Local({setup,saved,saveKey,sound,exit}){
   }
   async function send(action,data={}){
     error('')
-    if(action==='again'){set(begin({mode,count:players.length,limit:g.limit,name:players[0].name,sealed:g.sealed,speed:g.speed}));next(round+1);return true}
+    if(action==='again'){set(begin({mode,count:players.length,limit:g.limit,name:players[0].name,sealed:g.sealed,speed:g.speed,strict:g.strict}));next(round+1);return true}
     const fail=update(c=>action==='trade'?trade(c,seat,data,0):(data.move==='cover'?cover(c.game,seat):play(c.game,seat,data.move,data.value))?'':'Không thực hiện được lúc này.')
     if(fail)error(fail)
     return !fail

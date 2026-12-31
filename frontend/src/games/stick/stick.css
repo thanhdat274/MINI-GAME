@@ -1,0 +1,26 @@
+.stickGame{display:block;max-width:1020px;width:97%;margin:10px auto;text-align:center;overflow-wrap:anywhere}
+.stickGame canvas{display:block;width:100%;max-height:63dvh;object-fit:contain;background:#15162d;border-radius:16px}
+.stickGame h2{letter-spacing:0;font-size:21px;margin:10px 0}
+.stickGame .entry-choices{max-width:550px;margin:12px auto}
+.stickHud,.stickPad{display:flex;justify-content:space-between;gap:6px;margin:8px 0;font-size:clamp(12px,3vw,16px)}
+.stickPad button{flex:1;font-size:clamp(13px,2.6vw,19px);font-weight:850;background:var(--brand);color:#fff;min-height:54px;border:2px solid var(--border);border-radius:13px;box-shadow:0 4px var(--shadow);touch-action:none;user-select:none;padding:3px}
+.stickPad button:nth-child(4){background:#db364d;color:#fff}
+.stickPad button:last-child{background:var(--accent);color:var(--accent-ink);flex:1.4}
+.stickPad button:active{transform:translateY(3px)}
+.stickGame p{font-size:14px;margin:12px 0}
+.stickList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,193px),1fr));gap:6px}
+.stickList div{text-align:left;background:var(--surface);color:var(--ink);border:2px solid var(--border);border-left:6px solid;border-radius:10px;padding:7px;font-size:14px}
+.stickList small,.stickHeroes small{display:block;color:inherit;letter-spacing:0;font-size:12px}
+.stickHeroes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:12px 0}
+.stickHeroes>b,.stickHeroes>small{grid-column:1/-1}
+.stickHeroes button{padding:6px 2px;border:2px solid var(--border);border-radius:12px;font-size:13px;background:var(--surface);color:var(--ink)}
+.stickHeroes button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.stickHeroes button:disabled{opacity:.58}
+.stickStageWrap{position:relative}
+.stickPause{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#15162dd9;border-radius:16px;color:#fff}
+.stickPause h2{margin:0;color:#ffda50}
+.stickPads.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin:8px 0}
+.stickPads.two .stickPad{margin:0}
+.stickPadLabel{display:grid;place-items:center;padding:0 6px;font-weight:900;font-size:13px;background:var(--surface-soft);border-radius:8px;color:var(--ink)}
+.stickHud button{min-width:44px;min-height:40px;padding:4px 8px}
+@media(max-height:530px){.stickGame canvas{max-height:52dvh}.stickPad button{min-height:42px}}

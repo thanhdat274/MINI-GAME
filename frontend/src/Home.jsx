@@ -1,6 +1,28 @@
+import ClawCover from './games/claw/Cover'
+import AuctionCover from './games/auction/Cover'
+import ParkCover from './games/park/Cover'
+import ClimbCover from './games/climb/Cover'
+import SokobanCover from './games/sokoban/Cover'
+import EscapeCover from './games/escape/Cover'
+import PiratesCover from './games/pirates/Cover'
+import PetsCover from './games/pets/Cover'
+import BadmintonCover from './games/badminton/Cover'
+import TimberCover from './games/timber/Cover'
+import FestivalCover from './games/festival/Cover'
+import ChaseCover from './games/chase/Cover'
+import LotoCover from './games/loto/Cover'
+import StickCover from './games/stick/Cover'
+import MarketCover from './games/market/Cover'
+import IslandCover from './games/island/Cover'
+import FarmCover from './games/farm/Cover'
+import MotoCover from './games/moto/Cover'
+import DashCover from './games/dash/Cover'
+import PenguinCover from './games/penguin/Cover'
+import ColorCover from './games/color/Cover'
 import WolvesCover from './games/wolves/Cover'
 import FishingCover from './games/fishing/Cover'
 import TowerCover from './games/tower/Cover'
+import HotelCover from './games/hotel/Cover'
 import KitchenCover from './games/kitchen/Cover'
 import RaceCover from './games/racing/Cover'
 import ZombieCover from './games/zombie/Cover'
@@ -15,6 +37,7 @@ import PaintCover from './games/paint/Cover'
 import BidaCover from './games/bida/Cover'
 import BowlingCover from './games/bowling/Cover'
 import SpyCover from './games/spy/Cover'
+import ReversiCover from './games/reversi/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -552,9 +575,27 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'claw',group:'mo-phong',path:'gap-thu-bong-3d',name:'Gắp thú bông 3D',detail:'1–8 người · 3D · Sưu tầm',Cover:ClawCover},
+  {id:'auction',group:'mo-phong',path:'dau-gia-kho-hang-bi-an',name:'Đấu giá kho hàng bí ẩn',detail:'1–12 người · Đấu giá & Online',Cover:AuctionCover},
+  {id:'park',group:'mo-phong',path:'quan-ly-cong-vien-giai-tri',name:'Quản lý công viên giải trí',detail:'1–4 người · Xây dựng & Online',Cover:ParkCover},
+  {id:'climb',group:'hanh-dong',path:'leo-nui-noi-day',name:'Leo núi nối dây 3D',detail:'1–8 người · Hợp tác & Online',Cover:ClimbCover},
+  {id:'pirates',group:'hanh-dong',path:'hai-tac-san-kho-bau',name:'Hải tặc săn kho báu 3D',detail:'1–20 người · 7 chế độ · Online',Cover:PiratesCover},
+  {id:'pets',group:'hanh-dong',path:'thu-phuc-thu-cung',name:'Thu phục thú cưng',detail:'1–10 người · Phiêu lưu & Online',Cover:PetsCover},
+  {id:'badminton',group:'hanh-dong',path:'cau-long-sieu-cap',name:'Cầu lông siêu cấp',detail:'1–4 người · Đánh đơn, đôi & Online',Cover:BadmintonCover},
+  {id:'timber',group:'hanh-dong',path:'rut-go',name:'Rút gỗ 3D',detail:'1–12 người · 7 chế độ · Online',Cover:TimberCover},
+  {id:'festival',group:'hanh-dong',path:'dai-hoi-mini-game',name:'Đại hội mini game',detail:'1–30 người · 8 trò · Đấu máy & Online',Cover:FestivalCover},
+  {id:'chase',group:'hanh-dong',path:'canh-sat-bat-cuop',name:'Cảnh sát bắt cướp',detail:'1–20 người · Thành phố 3D · Đấu máy & Online',Cover:ChaseCover},
+  {id:'stick',group:'hanh-dong',path:'dau-truong-nguoi-que',name:'Đấu trường người que',detail:'1–8 người · Đấu máy, chung phím & Online',Cover:StickCover},
+  {id:'market',group:'mo-phong',path:'quan-ly-sieu-thi',name:'Quản lý siêu thị',detail:'1–4 người · Nhập hàng & Thu ngân',Cover:MarketCover},
+  {id:'island',group:'hanh-dong',path:'sinh-ton-dao-hoang',name:'Sinh tồn đảo hoang',detail:'1–10 người · Khám phá & Xây dựng',Cover:IslandCover},
+  {id:'farm',group:'mo-phong',path:'nong-trai-vui-ve',name:'Nông trại vui vẻ',detail:'1–8 người · Trồng trọt & Chăn nuôi',Cover:FarmCover},
+  {id:'moto',group:'hanh-dong',path:'dua-xe-dia-hinh',name:'Đua xe địa hình',detail:'1–12 người · 7 chế độ · Đấu máy & Online',Cover:MotoCover},
+  {id:'dash',group:'hanh-dong',path:'vuot-chuong-ngai-vat-3d',name:'Vượt chướng ngại vật 3D',detail:'1–30 người · 3 vòng loại · Đấu máy & Online',Cover:DashCover},
+  {id:'penguin',group:'hanh-dong',path:'chim-canh-cut-day-nhau',name:'Chim cánh cụt đẩy nhau',detail:'1–16 người · Đấu máy & Online',Cover:PenguinCover},
   {id:'wolves',group:'chu',path:'ma-soi',name:'Ma sói',detail:'1–50 người · Đấu máy & Online',Cover:WolvesCover},
   {id:'fishing',group:'mo-phong',path:'cau-ca-thu-gian',name:'Câu cá thư giãn',detail:'1–8 người · Bể cá · Thi online',Cover:FishingCover},
-  {id:'tower',group:'co',path:'thu-thanh',name:'Thủ thành',detail:'1–2 người · 12 đợt · Phối hợp online',Cover:TowerCover},
+  {id:'tower',group:'co',path:'thu-thanh',name:'Thủ thành',detail:'1–4 người · 12 đợt · Phối hợp online',Cover:TowerCover},
+  {id:'hotel',group:'mo-phong',path:'quan-ly-khach-san',name:'Quản lý khách sạn',detail:'1–4 người · 7 chế độ · Solo & Online',Cover:HotelCover},
   {id:'kitchen',group:'mo-phong',path:'nha-hang-toc-do',name:'Nhà hàng tốc độ',detail:'1–4 người · 5 quán · 3 loại ca · Online',Cover:KitchenCover},
   {id:'race',group:'hanh-dong',path:'dua-xe-mini-3d',name:'Đua xe mini 3D',detail:'1–8 người · Nitro · Giải vô địch',Cover:RaceCover},
   {id:'zombie',group:'hanh-dong',path:'sinh-ton-zombie',name:'Sinh tồn Zombie',detail:'1–4 người · 24 vũ khí · Phối hợp online',Cover:ZombieCover},
@@ -563,12 +604,14 @@ export const catalog = [
   {id:'blocks',group:'giai-do',path:'xep-gach',name:'Xếp gạch',detail:'1–2 người · 7 chế độ · Online',Cover:BlocksCover},
   {id:'miner',group:'hanh-dong',path:'dao-vang',name:'Đào vàng',detail:'1 người · 8 màn · Vô tận',Cover:MinerCover},
   {id:'orchard',group:'giai-do',path:'tha-trai-cay',name:'Thả trái cây',detail:'1–2 người · 11 cấp · Đấu online',Cover:OrchardCover},
-  {id:'fruit',group:'hanh-dong',path:'chem-hoa-qua',name:'Chém hoa quả',detail:'1 người · Vuốt chém · 3 chế độ',Cover:FruitCover},
+  {id:'color',group:'giai-do',path:'to-mau-theo-so',name:'Tô màu theo số',detail:'1–4 người · 8 chế độ · Online',Cover:ColorCover},
+  {id:'fruit',group:'hanh-dong',path:'chem-hoa-qua',name:'Chém hoa quả',detail:'1–2 người · Vuốt chém · 5 chế độ',Cover:FruitCover},
   {id:'golf',group:'hanh-dong',path:'golf-mini',name:'Golf mini',detail:'1–4 người · 6 sân, 54 hố · Đấu máy & Cùng máy',Cover:GolfCover},
   {id:'paint',group:'chu',path:'ve-hinh-doan-chu',name:'Vẽ hình đoán chữ',detail:'2–12 người · Chung máy & Online',Cover:PaintCover},
-  {id:'bida',group:'hanh-dong',path:'bida-8-bong',name:'Bida 8 bóng',detail:'1–2 người · Luật WPA chuẩn · Đấu máy & Cùng máy',Cover:BidaCover},
+  {id:'bida',group:'hanh-dong',path:'bida-8-bong',name:'Bida 8 bóng',detail:'8 bóng hoặc 9 bóng · Đấu máy, cùng máy, phòng online',Cover:BidaCover},
   {id:'spy',group:'chu',path:'ai-la-gian-diep',name:'Ai là gián điệp',detail:'3–15 người · Chuyền máy & Online',Cover:SpyCover},
   {id:'prism',group:'co',path:'UNO',name:'UNO',detail:'1–20 người · Đấu máy & Online',Cover:PrismCover},
+  {id:'loto',group:'dan-gian',path:'lo-to',name:'Lô tô',detail:'1–30 người · Nghe gọi số · Đấu máy & Online',Cover:LotoCover},
   {id:'tug',group:'dan-gian',path:'keo-co',name:'Kéo co',detail:'1–8 người · Bấm theo nhịp · Đấu máy & Online',Cover:TugCover},
   {id:'marbles',group:'dan-gian',path:'ban-bi',name:'Bắn bi',detail:'1–2 người · Tuổi thơ · Đấu máy & Online',Cover:MarblesCover},
   {id:'rebus',group:'chu',path:'duoi-hinh-bat-chu',name:'Đuổi hình bắt chữ',detail:'1–8 người · Đố vui · 240 câu',Cover:RebusCover},
@@ -577,13 +620,16 @@ export const catalog = [
   {id:'archery',group:'hanh-dong',path:'ban-cung',name:'Bắn cung',detail:'1–4 người · Sân 3D · Đấu máy & Online',Cover:ArcheryCover},
   {id:'bowling',group:'hanh-dong',path:'bowling',name:'Bowling',detail:'1–4 người · Sân 3D · Đấu máy & Online',Cover:BowlingCover},
   {id:'snake',group:'hanh-dong',path:'ran-san-moi',name:'Rắn săn mồi online',detail:'1–16 người · Đấu trường · Sinh tồn',Cover:SnakeCover},
-  {id:'link',group:'giai-do',path:'noi-hinh',name:'Nối hình',detail:'1 người · Tinh mắt · 3 độ khó',Cover:LinkCover},
-  {id:'mines',group:'giai-do',path:'do-min',name:'Dò mìn',detail:'1 người · Suy luận · 3 độ khó',Cover:MinesCover},
+  {id:'escape',group:'giai-do',path:'giai-ma-can-phong',name:'Giải mã căn phòng',detail:'1–8 người · Tìm manh mối · Hợp tác online',Cover:EscapeCover},
+  {id:'sokoban',group:'giai-do',path:'day-thung-vao-kho',name:'Đẩy thùng vào kho',detail:'1–2 người · 30 màn · Cùng máy',Cover:SokobanCover},
+  {id:'link',group:'giai-do',path:'noi-hinh',name:'Nối hình',detail:'1 người · Tinh mắt · 5 kiểu bàn',Cover:LinkCover},
+  {id:'mines',group:'giai-do',path:'do-min',name:'Dò mìn',detail:'1 người · Suy luận · Tự chọn cỡ',Cover:MinesCover},
   {id:'stars',group:'giai-do',path:'2048',name:'2048',detail:'1 người · Vuốt để gộp số',Cover:StarsCover},
   {id:'memory',group:'giai-do',path:'lat-anh',name:'Lật ảnh',detail:'1–2 người · Trí nhớ · Đấu máy',Cover:Cards},
   {id:'guess',group:'chu',path:'doan-tu',name:'Đoán từ',detail:'1–10 người · Gameshow, đấu máy & Online',Cover:GuessCover},
   {id:'typhu',group:'co',path:'co-ty-phu',name:'Cờ tỷ phú',detail:'1–10 người · Online · Dọc miền Việt',Cover:TyCover},
   {id:'caro',group:'co',path:'co-caro',name:'Cờ caro',detail:'1–2 người · Chiến thuật',Cover:CaroCover},
+  {id:'reversi',group:'co',path:'co-lat',name:'Cờ lật',detail:'1–2 người · Đấu máy & Online',Cover:ReversiCover},
   {id:'mandarin',group:'dan-gian',path:'o-an-quan',name:'Ô ăn quan',detail:'1–2 người · Dân gian',Cover:MandarinCover},
   {id:'words',group:'chu',path:'noi-tu',name:'Nối từ',detail:'1–12 người · Anh / Việt',Cover:WordsCover},
   {id:'ship',group:'co',path:'ban-tau',name:'Bắn tàu',detail:'1–2 người · Chiến thuật',Cover:ShipCover},

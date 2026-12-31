@@ -56,6 +56,7 @@ export default function Orchard({player}){
    const persist=()=>save(key+':game',g.end?'':JSON.stringify(g))
    const pause=()=>set('pause')
    const hidden=()=>{if(document.hidden){persist();pause()}}
+   const onModal=e=>{if(e.detail?.open){persist();pause()}}
    function merge(e){
      effects.current.push({...e,life:.8,id:++serial})
      audio.current.play(e.k>=10?'win':'match')
@@ -73,14 +74,17 @@ export default function Orchard({player}){
    }
    function keyboard(e){
      if(e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return
-     if(e.key==='Escape')pause()
-     else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();aim(g,g.aim+(e.key==='ArrowLeft'?-10:10))}
+     if(e.key==='Escape'||e.code==='KeyP')pause()
+     else if(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.code==='KeyA'||e.code==='KeyD'){e.preventDefault();aim(g,g.aim+(e.key==='ArrowLeft'||e.code==='KeyA'?-10:10))}
      else if(e.code==='Space'&&!e.repeat){e.preventDefault();release()}
+     else if(e.code==='Digit1'&&!e.repeat){e.preventDefault();tool('shake')}
+     else if(e.code==='Digit2'&&!e.repeat){e.preventDefault();tool('clear')}
    }
    window.addEventListener('keydown',keyboard)
    window.addEventListener('blur',pause)
    window.addEventListener('pagehide',persist)
    document.addEventListener('visibilitychange',hidden)
+   window.addEventListener('choivui:modal',onModal)
    frame=requestAnimationFrame(tick)
    return ()=>{
      cancelAnimationFrame(frame);persist();pointer.current=null
@@ -88,6 +92,7 @@ export default function Orchard({player}){
      window.removeEventListener('blur',pause)
      window.removeEventListener('pagehide',persist)
      document.removeEventListener('visibilitychange',hidden)
+     window.removeEventListener('choivui:modal',onModal)
    }
  },[phase,g])
  function move(e){
@@ -137,8 +142,8 @@ export default function Orchard({player}){
          <button onClick={()=>{choose('go');set('menu')}}>Ra màn hình bắt đầu</button></div>
        </div>}
      </div>
-   <div className="orchardTools">{Object.entries(tools).map(([id,[icon,label]])=><button key={id} disabled={phase!=='play'||!g.tools[id]} onClick={()=>tool(id)}>{icon} {label} ×{g.tools[id]}</button>)}</div>
+   <div className="orchardTools">{Object.entries(tools).map(([id,[icon,label]],idx)=><button key={id} disabled={phase!=='play'||!g.tools[id]} onClick={()=>tool(id)}>{icon} {label} ×{g.tools[id]} <kbd>{idx+1}</kbd></button>)}</div>
    <div className="orchardChain" aria-label="Thứ tự ghép quả">{fruits.map((_,k)=><Icon key={k} k={k}/>)}</div>
-   <small>{g.daily?'Còn '+g.left+' lần thả':boxes[g.box][0]} · Kéo rồi thả · Phím ← → và Space</small>
+   <small>{g.daily?'Còn '+g.left+' lần thả':boxes[g.box][0]} · Kéo rồi thả · Phím ←→/AD, Space, 1–2</small>
  </main>
 }

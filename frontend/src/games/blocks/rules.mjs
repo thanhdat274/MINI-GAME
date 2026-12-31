@@ -1,5 +1,6 @@
 export const modes={
  classic:['Cổ điển','Bảng 10×20 · 7 khối chuẩn'],
+ sprint:['Sprint 40','Xóa 40 hàng nhanh nhất'],
  twist:['Biến tấu','Bảng 9×16 · Khối lạ, có vật phẩm'],
  free:['Tự do','Kéo thả 3 khối · Bảng 8×8'],
  rush:['Siêu tốc','Ghi điểm trong 120 giây'],
@@ -18,6 +19,7 @@ export const level=b=>1+Math.floor(b.lines/10)
 const kicks=[[[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],[[0,0],[1,0],[1,1],[0,-2],[1,-2]],[[0,0],[1,0],[1,-1],[0,2],[1,2]],[[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]]]
 const long=[[[0,0],[-2,0],[1,0],[-2,1],[1,-2]],[[0,0],[-1,0],[2,0],[-1,-2],[2,1]],[[0,0],[2,0],[-1,0],[2,-1],[-1,2]],[[0,0],[1,0],[-2,0],[1,2],[-2,-1]]]
 export const rotate=m=>m[0].map((_,i)=>m.map(r=>r[i]).reverse())
+export const rotateCCW=m=>m[0].map((_,i)=>m.map(r=>r[r.length-1-i]))
 export const quests=[['lines',2],['score',650],['multi',1],['lines',6],['score',1800],['multi',2],['lines',12],['score',3500]]
 export const labels={lines:'Hàng',score:'Điểm',multi:'Lần xóa nhiều hàng'}
 export const commands=['left','right','turn','down','drop','hold']
@@ -52,13 +54,13 @@ function pull(b){
  return k
 }
 function board(free,seed,std){
- const b={seed,grid:Array.from({length:free?8:std?20:16},()=>row(free?8:std?10:9)),lines:0,score:0,multi:0,combo:0,hold:null,used:false,items:{hammer:1,bomb:1,swap:1},end:false,flash:0}
+ const b={seed,grid:Array.from({length:free?8:std?20:16},()=>row(free?8:std?10:9)),lines:0,score:0,multi:0,combo:0,b2b:false,hold:null,used:false,items:{hammer:1,bomb:1,swap:1},end:false,flash:0}
  if(std){b.std=true;b.items={};b.queue=[];fill(b);spawn(b,pull(b))}
  else if(free)refill(b)
  else{spawn(b,rand(b,9));b.next=rand(b,9)}
  return b
 }
-export function create(mode,level=1,std=['classic','online'].includes(mode)){
+export function create(mode,level=1,std=['classic','sprint','online'].includes(mode)){
  const seed=Math.floor(Math.random()*2**32)
  const boards=[board(mode==='free',seed,std)]
  if(['bot','duo','online'].includes(mode))boards.push(board(false,seed,std))
@@ -73,13 +75,17 @@ function award(b,n){
  b.lines+=n
  if(n>1)b.multi++
  if(n){
-  b.score+=b.std?([0,100,300,500,800][n]+50*(b.combo-1))*level({lines:b.lines-n}):100*n*n+50*(b.combo-1)
+  const isB2B=b.std&&n===4&&b.b2b
+  const base=b.std?([0,100,300,500,800][n]*(isB2B?1.5:1)+50*(b.combo-1))*level({lines:b.lines-n}):100*n*n+50*(b.combo-1)
+  b.score+=Math.round(base)
+  if(b.std)b.b2b=n===4
   b.flash=.48
  }
 }
 export function finish(g){
  if(g.end)return
  const [a,b]=g.boards
+ if(g.mode==='sprint'&&a.lines>=40){g.end=true;g.winner=0;return}
  if(g.mode==='quest'){
   const [key,goal]=quests[g.level-1]
   if(a[key]>=goal){g.end=true;g.winner=0;return}
@@ -136,13 +142,17 @@ export function action(g,i,key){
   const x=b.x+(key==='left'?-1:1)
   if(fits(b,b.m,x,b.y)){b.x=x;settle(b)}
  }
- if(key==='turn'){
-  const m=rotate(b.m)
+ if(key==='turn'||key==='turnCCW'){
+  const ccw=key==='turnCCW',m=ccw?rotateCCW(b.m):rotate(b.m)
   if(b.std){
-   for(const [dx,dy] of (b.k===line?long:kicks)[b.turns])if(fits(b,m,b.x+dx,b.y+dy)){
-    b.m=m;b.x+=dx;b.y+=dy;b.turns=(b.turns+1)%4;settle(b);break
+   const prev=(b.turns+3)%4,table=(b.k===line?long:kicks)[ccw?prev:b.turns]
+   for(const [kx,ky] of table){
+    const dx=ccw?-kx:kx,dy=ccw?-ky:ky
+    if(fits(b,m,b.x+dx,b.y+dy)){
+     b.m=m;b.x+=dx;b.y+=dy;b.turns=ccw?prev:(b.turns+1)%4;settle(b);break
+    }
    }
-  }else   for(const d of [0,-1,1,-2,2,-3,3])if(fits(b,m,b.x+d,b.y)){b.m=m;b.x+=d;break}
+  }else for(const d of [0,-1,1,-2,2,-3,3])if(fits(b,m,b.x+d,b.y)){b.m=m;b.x+=d;break}
  }
  if(key==='hold'&&!b.used){
   const k=b.hold;b.hold=b.k;b.used=true

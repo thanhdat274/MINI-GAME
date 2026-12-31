@@ -14,6 +14,42 @@ export default function Course3D(props) {
   const drag = useRef(null)
   const [aim, setAim] = useState(null)
   const [broken, setBroken] = useState(false)
+  const kbRef = useRef({})
+  kbRef.current = { canAim, aim, balls, turn, course, onShoot }
+
+  useEffect(() => {
+    if (!canAim) { drag.current = null; setAim(null) }
+  }, [canAim])
+
+  useEffect(() => {
+    const onKey = e => {
+      const { canAim: ok, aim: cur, balls: bs, turn: t, course: c, onShoot: fire } = kbRef.current
+      if (e.code === 'Escape' && (drag.current || cur)) {
+        e.preventDefault()
+        drag.current = null
+        setAim(null)
+        return
+      }
+      if (!ok || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || e.target.closest?.('input,select,textarea')) return
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) {
+        if (e.code === 'Space' && e.target.closest?.('button,a')) return
+        e.preventDefault()
+        const ball = bs[t]
+        if (!ball || ball.inHole) return
+        const base = cur || { angle: Math.atan2(c.hole.y - ball.y, c.hole.x - ball.x), power: MAX_POWER * 0.5 }
+        if (e.code === 'ArrowLeft') setAim({ ...base, angle: base.angle - (e.shiftKey ? 0.015 : 0.05) })
+        else if (e.code === 'ArrowRight') setAim({ ...base, angle: base.angle + (e.shiftKey ? 0.015 : 0.05) })
+        else if (e.code === 'ArrowUp') setAim({ ...base, power: Math.min(MAX_POWER, base.power + 0.6) })
+        else if (e.code === 'ArrowDown') setAim({ ...base, power: Math.max(0.8, base.power - 0.6) })
+        else if (e.code === 'Space' && !e.repeat && base.power >= 0.8) {
+          setAim(null)
+          fire(base.angle, base.power)
+        }
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   useEffect(() => {
     let scene

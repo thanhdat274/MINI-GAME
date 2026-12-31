@@ -26,6 +26,7 @@ export default function Bowling({ player }) {
   const [size, setSize] = useState(2)           // Số người trong phòng online.
   const [loading, setLoading] = useState(false)
   const [playing, setPlaying] = useState(false)
+  const [paused, setPaused] = useState(false)
   // Có link mời hoặc đang giữ ghế thì vào thẳng phòng.
   const [online, setOnline] = useState(() => Boolean(inviteCode() || hasSeat()))
   const [match, setMatch] = useState(() => newMatch())
@@ -62,6 +63,7 @@ export default function Bowling({ player }) {
     setTask({ tries: 0, over: '' })
     setMatch(newMatch({ frames, players: names.length, first: mode === 'bot' ? lastFirst.current : 0 }))
     setRound(n => n + 1)
+    setPaused(false)
     setFlight(null); setShared(null); setRecord(false)
     setNews(puzzle ? STAGES[index].hint : 'Ngắm lệch khỏi ky đầu một chút, vào khe giữa ky 1 và ky 3, dễ được strike hơn.')
     setSay({ mood: 'start', beat: Math.floor(Math.random() * 9) })
@@ -142,12 +144,24 @@ export default function Bowling({ player }) {
   }
 
   // Máy ngắm một lúc rồi ném.
-  const botTurn = playing && mode === 'bot' && !flight && !match.done && match.turn === 1
+  const botTurn = playing && !paused && mode === 'bot' && !flight && !match.done && match.turn === 1
   useEffect(() => {
     if (!botTurn) return
     const timer = setTimeout(() => fire(botShot(match.standing, level), false), 900 + Math.random() * 600)
     return () => clearTimeout(timer)
   }, [botTurn, match])
+
+  useEffect(() => {
+    if (!playing || match.done || puzzle) return
+    const onKey = e => {
+      if (e.code === 'KeyP' && !e.repeat && !e.ctrlKey && !e.metaKey && !document.querySelector('dialog[open]') && !e.target.closest?.('input,select,textarea')) {
+        e.preventDefault()
+        setPaused(p => !p)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [playing, match.done, puzzle])
 
   if (online) return <Online sound={sound} choice={{ frames, size }} back={() => { setMode('online'); setOnline(false); window.scrollTo(0, 0) }}/>
   if (!playing) return <StartScreen path="bowling" start={start} label={mode === 'online' ? '🌐 Vào sảnh online' : loading ? 'Đang chuẩn bị…' : undefined}>
@@ -174,6 +188,7 @@ export default function Bowling({ player }) {
 
   const bar = <div className="bw-bar">
     <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ</button>
+    {!puzzle && !match.done && <button className="mode-switch" onClick={() => setPaused(p => !p)}>{paused ? '▶ Tiếp tục' : '⏸ Dừng'}</button>}
     <button className="mode-switch" onClick={again}>{puzzle ? 'Làm lại' : 'Ván mới'}</button>
     <SoundButton sound={sound}/>
   </div>
@@ -196,8 +211,13 @@ export default function Bowling({ player }) {
   return <main className="bowling">
     {bar}
     <Score match={match} names={names} turn={turn}/>
-    <Field id={round + ':' + match.n} standing={match.standing} by={match.turn} flight={flight} can={!match.done && !botTurn} timed={mode === 'bot' || mode === 'local'}
+    <Field id={round + ':' + match.n} standing={match.standing} by={match.turn} flight={flight} can={!match.done && !botTurn} paused={paused} timed={mode === 'bot' || mode === 'local'}
       note={botTurn ? bot.name + ' đang ngắm…' : ''} sound={sound} onShot={fire} onLanded={landed}>
+      {paused && !match.done && <div className="bw-end" role="alert">
+        <h2>Đang tạm dừng</h2>
+        <p>Nhấn P để tiếp tục ván đấu.</p>
+        <button className="primary" onClick={() => setPaused(false)}>▶ Tiếp tục</button>
+      </div>}
       {match.done && <div className="bw-end" role="alert">
         <h2>{mode === 'solo' ? totalOf(match.sheet[0]) + ' điểm' : match.winners.length > 1 ? 'Hòa nhau!' : mode === 'bot' ? match.winners[0] ? bot.name + ' thắng!' : 'Bạn thắng! 🏆' : names[match.winners[0]] + ' thắng! 🏆'}</h2>
         <p>{mode === 'solo' ? `${record ? '🎉 Kỷ lục mới! ' : `Kỷ lục: ${bestOf(match.frames)}. `}${stats(match.sheet[0])}.` : names.map((n, p) => `${n}: ${totalOf(match.sheet[p])}`).join(' · ')}</p>

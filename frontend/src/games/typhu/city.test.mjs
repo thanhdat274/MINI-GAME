@@ -816,3 +816,30 @@ test('Không bật tốc độ: chỉ tăng thuê đất cuối ván theo số g
   }
   assert.doesNotMatch(rentRule(2,false,0),/vòng 61|vòng 81/)
 })
+test('Luật cổ điển: đủ nhóm mới xây, thuê không tăng, không bán đất cho ngân hàng',()=>{
+  const g=create(2,0,{strict:true}), map=mapFor(g), p=g.players[0]
+  g.land={1:{id:0,level:0}}
+  p.pos=1
+  g.turn=60
+  assert.equal(fee(g,map,1),map[1].rents[0])
+  g.phase='deal'
+  assert.deepEqual(options(g,map,1,0),['loan'])
+  g.phase='visit'
+  assert.deepEqual(options(g,map,1,0),['loan'])
+  g.phase='roll'
+  for(const i of lots(map,map[1].group))g.land[i]={id:0,level:0}
+  assert.ok(options(g,map,1,0).includes('build'))
+  assert.equal(create(2).strict,undefined)
+})
+test('Luật cổ điển: máy chơi trọn ván 30 vòng',()=>{
+  for(let n=2;n<=10;n+=4){
+    let seed=n
+    const rand=()=>(seed=seed*16807%2147483647)/2147483647
+    const g=create(n,30,{strict:true})
+    for(let step=0;g.phase!=='end';step++){
+      assert.ok(step<60000)
+      if(g.phase==='auction')robotSale(g,()=>true)
+      else act(g,current(g),rand)
+    }
+  }
+})

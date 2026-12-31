@@ -88,8 +88,10 @@ export default function Duel({invited,box,sound,back}){
   }
   function keyboard(e){
    if(e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]')||!board.current)return
-   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();aim(board.current,board.current.aim+(e.key==='ArrowLeft'?-10:10))}
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.code==='KeyA'||e.code==='KeyD'){e.preventDefault();aim(board.current,board.current.aim+(e.key==='ArrowLeft'||e.code==='KeyA'?-10:10))}
    else if(e.code==='Space'&&!e.repeat){e.preventDefault();act('drop')}
+   else if(e.code==='Digit1'&&!e.repeat){e.preventDefault();act('shake')}
+   else if(e.code==='Digit2'&&!e.repeat){e.preventDefault();act('clear')}
   }
   window.addEventListener('keydown',keyboard)
   frame=requestAnimationFrame(loop)
@@ -117,7 +119,7 @@ export default function Duel({invited,box,sound,back}){
  </main>
  if(!g)return <Entering/>
  const wait=origin.current-performance.now(),left=Math.ceil((duelTicks-g.tick)/120),rival=1-seat
- return <main className="orchard orchardActive" onClickCapture={()=>sound.prepare()}>
+ return <main className="orchard orchardActive orchardDuel" onClickCapture={()=>sound.prepare()}>
   <div className="orchardBar orchardVersus">
    <b><small>Bạn</small>{page==='end'?game.scores[seat]:g.score}</b><b><small>{room.names[rival]}</small>{game.scores[rival]}</b>
    <span className="orchardRival"><svg viewBox="0 0 360 510" aria-label={'Hộp của '+room.names[rival]}>
@@ -128,6 +130,7 @@ export default function Duel({invited,box,sound,back}){
    <b><small>Giờ</small>{left}s</b>
    <SoundButton sound={sound}/>
   </div>
+  <div className="orchardDuelStage">
   <div className="orchardBox">
    <svg viewBox="0 0 360 510" aria-label="Hộp thả trái cây"
     onPointerDown={e=>{if(page!=='play'||pointer.current!==null||e.button!==0)return;pointer.current=e.pointerId;e.currentTarget.setPointerCapture(e.pointerId);move(e)}}
@@ -146,7 +149,15 @@ export default function Duel({invited,box,sound,back}){
     <button className="mode-switch" onClick={()=>back()}>⚙ Đổi chế độ</button>
    </div></div>}
   </div>
-  <div className="orchardTools">{Object.entries(tools).map(([id,[icon,label]])=><button key={id} disabled={page!=='play'||!g.tools[id]} onClick={()=>act(id)}>{icon} {label} ×{g.tools[id]}</button>)}</div>
+  <aside className="orchardRivalBig">
+   <b>{room.names[rival]} · {game.scores[rival]}</b>
+   <div className="orchardBox"><svg viewBox="0 0 360 510" aria-label={'Hộp của '+room.names[rival]}>
+    <path d={'M0 '+line+'H360'} stroke="#d63349" strokeWidth="4" strokeDasharray="8 6"/>
+    {game.rival.map(([k,x,y],i)=><circle key={i} cx={x} cy={y} r={fruits[k][1]} fill={fruits[k][2]} stroke="#593447" strokeWidth="4"/>)}
+   </svg></div>
+  </aside>
+  </div>
+  <div className="orchardTools">{Object.entries(tools).map(([id,[icon,label]],idx)=><button key={id} disabled={page!=='play'||!g.tools[id]} onClick={()=>act(id)}>{icon} {label} ×{g.tools[id]} <kbd>{idx+1}</kbd></button>)}</div>
   {page==='play'&&<div className="orchardLeave">{leave}</div>}
   {status}
  </main>

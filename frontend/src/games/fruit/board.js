@@ -1,9 +1,11 @@
-import {cut,step} from './rules.mjs'
+import {cut,robot,step,strike} from './rules.mjs'
 const tau=Math.PI*2
 const skins={
   0:['#a4f45e','#118352','#ff415b'],1:['#ffe771','#ff7115','#ffb021'],
   2:['#ff8190','#d41642','#fff3c5'],3:['#d9ff6b','#59951d','#bdf563'],
-  4:['#dc9cff','#6523a2','#ffaacf'],gold:['#fffda0','#ff9e00','#fff05c'],bomb:['#6d6082','#161125','#ff512c']
+  4:['#dc9cff','#6523a2','#ffaacf'],gold:['#fffda0','#ff9e00','#fff05c'],
+  ice:['#e0fbff','#0ea5e9','#99f6ff'],double:['#ffd6ff','#c026d3','#ff85e4'],
+  bomb:['#6d6082','#161125','#ff512c']
 }
 function oval(c,x,y,r,h,fill){
   c.beginPath();c.ellipse(x,y,r,h,0,0,tau);c.fillStyle=fill;c.fill()
@@ -20,7 +22,7 @@ function fruit(c,f){
   }
   const grad=c.createRadialGradient(-r*.4,-r*.5,0,0,0,r)
   grad.addColorStop(0,light);grad.addColorStop(.86,dark);grad.addColorStop(1,'#321731')
-  if(f.kind==='gold'){c.shadowColor='#ffca28';c.shadowBlur=18}
+  if(f.kind==='gold'||f.kind==='ice'||f.kind==='double'){c.shadowColor=f.kind==='ice'?'#38bdf8':f.kind==='double'?'#e879f9':'#ffca28';c.shadowBlur=18}
   oval(c,0,0,r,r,grad);c.shadowBlur=0
   if(f.side){
     oval(c,0,0,r*.9,r*.9,'#fff3c3');oval(c,0,0,r*.81,r*.81,inner)
@@ -40,6 +42,8 @@ function fruit(c,f){
         c.beginPath();c.moveTo(x*.22,-r+3);c.quadraticCurveTo(x*1.2,0,x*.22,r-3);c.stroke()
       }
     }else if(f.kind==='gold')label(c,'★',0,11,34,'#fff596')
+    else if(f.kind==='ice')label(c,'❄',0,11,32,'#e0f7ff')
+    else if(f.kind==='double')label(c,'×2',0,10,28,'#fff0ff')
     else{
       c.save();c.translate(0,-r+4);c.rotate(-.5)
       oval(c,10,0,15,7,'#236939');oval(c,10,-2,13,5,'#a7ec49');c.restore()
@@ -48,9 +52,11 @@ function fruit(c,f){
   }
   c.restore()
 }
-export function mount(canvas,g,notify,sound){
+// auto: sân do máy chơi, chỉ để xem.
+export function mount(canvas,g,notify,sound,auto=false){
   const c=canvas.getContext('2d')
-  let w=600,id,last=performance.now(),pointer=null,prev,trail=[],effects=[],hud=''
+  let w=600,id,last=performance.now(),effects=[],hud=''
+  const pointers=new Map() // pointerId -> { prev, trail, sliced, lastX, lastY }
   const resize=()=>{
     const scale=Math.min(devicePixelRatio||1,2)
     const width=canvas.clientWidth,height=canvas.clientHeight
@@ -64,7 +70,7 @@ export function mount(canvas,g,notify,sound){
   const observer=new ResizeObserver(resize)
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   function emit(f,type,text,angle){
-    sound(type==='slice'?'match':'miss')
+    if(!auto)sound(type==='slice'?'match':'miss')
     if(type==='slice')for(const side of [-1,1]){
       effects.push({...f,angle,side,vx:f.vx*.25-Math.sin(angle)*side*160,vy:-180+Math.cos(angle)*side*120,spin:side*3,life:.65})
     }
@@ -83,42 +89,69 @@ export function mount(canvas,g,notify,sound){
       else oval(c,e.x,e.y,e.r,e.r,e.color)
     }
     c.globalAlpha=1;c.lineCap='round'
-    for(let i=1;i<trail.length;i++){
-      const p=trail[i],q=trail[i-1]
-      c.beginPath();c.moveTo(q.x,q.y);c.lineTo(p.x,p.y)
-      c.strokeStyle='#62f9ff99';c.lineWidth=15*i/trail.length;c.stroke()
-      c.strokeStyle='white';c.lineWidth=6*i/trail.length;c.stroke()
+    for(const st of pointers.values()){
+      const tr=st.trail
+      for(let i=1;i<tr.length;i++){
+        const p=tr[i],q=tr[i-1]
+        c.beginPath();c.moveTo(q.x,q.y);c.lineTo(p.x,p.y)
+        c.strokeStyle=g.slow>0?'#38bdf8aa':'#62f9ff99';c.lineWidth=15*i/tr.length;c.stroke()
+        c.strokeStyle='white';c.lineWidth=6*i/tr.length;c.stroke()
+      }
     }
   }
   function frame(now){
     const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now
     step(g,w,dt,emit)
+    if(auto)robot(g,emit)
     for(const e of effects){
       e.life-=dt;e.x+=dt*e.vx;e.y+=dt*e.vy
       if(!e.text)e.vy+=dt*860
       if(e.side)e.angle+=dt*e.spin
     }
     effects=effects.filter(e=>e.life>0)
-    trail=trail.filter(p=>g.time-p.t<.13)
+    for(const [pid,st] of pointers){
+      st.trail=st.trail.filter(p=>g.time-p.t<.13)
+      if(st.ended&&!st.trail.length)pointers.delete(pid)
+    }
     paint()
-    const key=[g.score,g.lives,Math.ceil(g.limit-g.time),g.end].join('/')
+    const key=[g.score,g.lives,Math.ceil(g.limit-g.time),g.end,Math.ceil(g.slow),Math.ceil(g.double),g.gift].join('/')
     if(hud!==key){hud=key;notify(g)}
     if(!g.end)id=requestAnimationFrame(frame)
   }
   function move(e){
-    if(pointer!==e.pointerId||g.end)return
+    const st=pointers.get(e.pointerId)
+    if(!st||st.ended||g.end)return
     const rect=canvas.getBoundingClientRect()
-    const point={x:(e.clientX-rect.left)*w/rect.width,y:(e.clientY-rect.top)*600/rect.height,t:g.time}
-    if(prev)cut(g,prev,point,emit)
-    trail.push(point);prev=point
+    // Sân người chơi 2 trên điện thoại dọc được xoay ngược lại.
+    const turned=getComputedStyle(canvas).rotate==='180deg'
+    const px=(e.clientX-rect.left)/rect.width,py=(e.clientY-rect.top)/rect.height
+    const point={x:(turned?1-px:px)*w,y:(turned?1-py:py)*600,t:g.time}
+    if(st.prev){
+      const n=cut(g,st.prev,point,emit)
+      if(n){st.sliced+=n;st.lastX=point.x;st.lastY=point.y}
+    }
+    st.trail.push(point);st.prev=point
   }
-  canvas.onpointerdown=e=>{
-    if(pointer!==null||e.button!==0)return
-    canvas.setPointerCapture(e.pointerId);pointer=e.pointerId;trail=[];prev=null;g.combo=0;move(e)
+  function endPointer(e){
+    const st=pointers.get(e.pointerId)
+    if(!st||st.ended)return
+    move(e)
+    const bonus=strike(g,st.sliced)
+    if(bonus){
+      effects.push({text:`LIÊN CHÉM ×${st.sliced} +${bonus}`,x:Math.min(w-90,Math.max(90,st.lastX)),y:Math.min(540,Math.max(60,st.lastY-24)),vx:0,vy:-75,life:.9})
+      sound('win')
+    }
+    st.ended=true
+  }
+  if(!auto)canvas.onpointerdown=e=>{
+    if(e.pointerType==='mouse'&&e.button!==0||g.end)return
+    canvas.setPointerCapture(e.pointerId)
+    pointers.set(e.pointerId,{prev:null,trail:[],sliced:0,ended:false,lastX:w/2,lastY:300})
+    move(e)
   }
   canvas.onpointermove=move
-  canvas.onpointerup=move
-  canvas.onlostpointercapture=e=>{if(e.pointerId===pointer)pointer=null}
+  canvas.onpointerup=endPointer
+  canvas.onlostpointercapture=endPointer
   resize();observer.observe(canvas);id=requestAnimationFrame(frame)
   return ()=>{
     observer.disconnect();cancelAnimationFrame(id)

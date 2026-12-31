@@ -10,7 +10,7 @@ import BotSay from '../../site/BotSay'
 import {advance,slide,directions,modeOf,modes,outcome,canMove,start,targets,validSave} from './rules.mjs'
 import './stars.css'
 
-const colors = ['#9bf1d9','#94d5ff','#ffda50','#ffac80','#ffa5cc','#c2adff','#abf677','#68e2ee','#ffd3a1','#fff3ad','#fff']
+const colors = ['#9bf1d9','#94d5ff','#ffda50','#ffac80','#ffa5cc','#c2adff','#abf677','#68e2ee','#ffd3a1','#fff3ad','#ffd700','#ff6ec7','#4ef2ff']
 const keys = {ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'up',a:'left',d:'right',w:'up',s:'down'}
 function restore(key,mode){
   try{
@@ -31,6 +31,7 @@ export default function Stars({player}){
   const [game,setGame] = useState(()=>load(mode))
   const [playing,setPlaying] = useState(()=>launch('nhanh') || (launch('tiep') && game.moves>0))
   const [resume,setResume] = useState(true)
+  const [paused,setPaused] = useState(false)
   const sound = useSounds('stars')
   const origin = useRef(null)
   const key = keyOf(mode), rule = modeOf(mode), {cols,rows} = rule
@@ -48,8 +49,8 @@ export default function Stars({player}){
     if (playing && locked && !game.continued) finishGame('stars',won?1:-1,game.id)
     if (playing && locked) sound.play(won?'win':'miss')
   },[playing,locked,won,game.continued,game.id])
-  // Đồng hồ chỉ chạy từ lượt đầu tiên và dừng khi rời thẻ.
-  const ticking = playing && Boolean(rule.seconds) && moves>0 && !locked
+  // Đồng hồ chỉ chạy từ lượt đầu tiên và dừng khi rời thẻ hoặc tạm dừng.
+  const ticking = playing && Boolean(rule.seconds) && moves>0 && !locked && !paused
   useEffect(()=>{
     if(!ticking) return
     let last = document.hidden ? null : performance.now()
@@ -68,15 +69,19 @@ export default function Stars({player}){
       tick()
       if(document.hidden) keep()
     }
+    const onModal = e=>{ if(e.detail?.open){ tick(); keep(); setPaused(true) } }
     document.addEventListener('visibilitychange',visibility)
     window.addEventListener('pagehide',keep)
+    window.addEventListener('choivui:modal',onModal)
     return ()=>{
       clearInterval(timer)
       document.removeEventListener('visibilitychange',visibility)
       window.removeEventListener('pagehide',keep)
+      window.removeEventListener('choivui:modal',onModal)
     }
   },[ticking,key])
   function move(dir){
+    if(paused) return
     const current = latest.current
     if((current===game ? locked : outcome(current,mode)) && dir!=='undo' || strict && dir==='undo') return
     const next = advance(current,dir,cols)
@@ -88,20 +93,26 @@ export default function Stars({player}){
   }
   const go = useRef(move)
   go.current = move
+  const resetRef = useRef()
+  resetRef.current = reset
   useEffect(()=>{
     if(!playing) return
     function handle(e){
       if(e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,textarea,select,[contenteditable]') ||
         document.querySelector('dialog[open],[role="dialog"]')) return
+      if(rule.seconds && !locked && (e.code==='KeyP' || e.key==='Escape')){ e.preventDefault(); setPaused(p=>!p); return }
+      if(paused) return
       const dir = keys[e.key] || keys[e.key.toLowerCase()]
       if(directions.includes(dir)){
         e.preventDefault()
         go.current(dir)
-      }
+      }else if(e.code==='KeyZ' && !e.repeat){ e.preventDefault(); go.current('undo') }
+      else if((e.code==='Space' || e.code==='KeyE') && !e.repeat){ e.preventDefault(); go.current('star') }
+      else if(e.code==='KeyR' && !e.repeat){ e.preventDefault(); resetRef.current() }
     }
     window.addEventListener('keydown',handle)
     return ()=>window.removeEventListener('keydown',handle)
-  },[playing])
+  },[playing,paused,locked,rule.seconds])
   function swipe(e){
     const p = origin.current
     if(!p || p.id!==e.pointerId) return
@@ -110,7 +121,7 @@ export default function Stars({player}){
     origin.current = null
     move(Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up'))
   }
-  const again = (id=mode,target=game.goal)=>setGame({...start(best,id,target),id:gameId()})
+  const again = (id=mode,target=game.goal)=>{setPaused(false);setGame({...start(best,id,target),id:gameId()})}
   async function reset(){
     if(!moves || locked || await askUser('Bắt đầu lại và bỏ ván hiện tại? Kỷ lục vẫn được giữ.')) again()
   }
@@ -148,10 +159,11 @@ export default function Stars({player}){
       <small role="status">{stuck && stars===3?'Hết đường đi! Dùng sao để mở một ô.':stars===3?'Dùng 3 sao để xóa một ô nhỏ nhất.':'Gộp từ 2 cặp cùng lượt để nhận 1 sao.'}</small>
       <div className="star-actions">
         {!strict && <button disabled={!previous || won} onClick={()=>move('undo')}>↶ Hoàn tác</button>}
+        {rule.seconds && !locked && <button onClick={()=>setPaused(p=>!p)}>{paused?'▶ Tiếp tục':'⏸ Tạm dừng'}</button>}
         <button onClick={reset}>Ván mới</button>
         <SoundButton sound={sound}/>
       </div>
-      <button className="mode-switch" onClick={()=>{setPlaying(false);window.scrollTo(0,0)}}>⚙ Đổi chế độ · {rule.name}</button>
+      <button className="mode-switch" onClick={()=>{setPaused(false);setPlaying(false);window.scrollTo(0,0)}}>⚙ Đổi chế độ · {rule.name}</button>
     </section>
     <div className="star-play">
       <div className="star-board" aria-label="Bàn gộp số" onPointerDown={e=>{
@@ -166,10 +178,15 @@ export default function Stars({player}){
         {cells.map((v,i)=>{
           const from = trail.current?.moves===moves ? trail.current.from[i] : undefined
           const moved = from!==undefined && from!==i, pop = flash?.includes(i)
-          return <div key={i}>{v>0 && <b key={moved || pop ? moves : ''} className={(moved?'star-slide':'')+(pop?' star-pop':'')}
-            style={{background:colors[Math.min(10,Math.log2(v)-1)],fontSize:v>=10000?'6cqw':v>=1000?'7.5cqw':'10cqw',
+          return <div key={i}>{v>0 && <b key={moved || pop ? moves : ''} className={(moved?'star-slide':'')+(pop?' star-pop':'')+(v>=2048?' star-crown':'')}
+            style={{background:colors[Math.min(colors.length-1,Math.log2(v)-1)],fontSize:v>=10000?'6cqw':v>=1000?'7.5cqw':'10cqw',
               ...moved && {'--dx':from%cols-i%cols,'--dy':Math.floor(from/cols)-Math.floor(i/cols)}}}>{v}</b>}</div>
         })}
+        {paused && !locked && <section role="alert" className="star-end">
+          <h2>Đang tạm dừng</h2>
+          <button onClick={()=>setPaused(false)}>▶ Tiếp tục</button>
+          <button onClick={reset}>Ván mới</button>
+        </section>}
         {locked && <section role="alert" className="star-end">
           <h2>{won?'★ Đã đạt '+goal+'!':rule.seconds&&!left?'Hết giờ':limit&&moves>=limit?'Hết lượt':'Hết nước đi'}</h2>
           <p>{score} điểm · {moves} lượt</p>
@@ -181,7 +198,7 @@ export default function Stars({player}){
       <div className="star-actions">{directions.map((d,i)=><button key={d} disabled={locked || !previews[i]} title={!strict && previews[i]?.gain ? 'Gộp được '+previews[i].gain+' điểm' : undefined}
         aria-label={['Trái','Lên','Xuống','Phải'][i]} onClick={()=>move(d)}>{'←↑↓→'[i]}{!strict && previews[i]?.gain>0 && <sup className="merge-gain">+{previews[i].gain}</sup>}</button>)}</div>
       <BotSay companion mood={won ? 'win' : over ? 'lose' : moves === 0 ? 'start' : Math.max(...cells) >= 128 ? 'good' : 'play'} beat={Math.floor(moves / 12)}/>
-      <small>Vuốt, kéo chuột hoặc dùng phím mũi tên / WASD</small>
+      <small>Vuốt, kéo chuột hoặc ←↑↓→/WASD · Z hoàn tác · Space/E sao · R ván mới</small>
     </div>
   </main>
 }

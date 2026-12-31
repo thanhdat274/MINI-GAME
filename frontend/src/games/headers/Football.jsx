@@ -152,13 +152,14 @@ export default function Football(){
   const release=()=>{held.current=empty();taps.current=empty()}
   const pause=()=>{release();if(!online&&!state.current?.end)set('pause')}
   const hide=()=>{if(document.hidden)pause()}
+  const modal=e=>{if(e.detail?.open)pause()}
   window.addEventListener('keydown',keys);window.addEventListener('keyup',keys)
-  window.addEventListener('blur',pause);document.addEventListener('visibilitychange',hide)
+  window.addEventListener('blur',pause);document.addEventListener('visibilitychange',hide);window.addEventListener('choivui:modal',modal)
   frame=requestAnimationFrame(loop)
   return()=>{
    cancelAnimationFrame(frame);release();net.current=null
    window.removeEventListener('keydown',keys);window.removeEventListener('keyup',keys)
-   window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',hide)
+   window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',hide);window.removeEventListener('choivui:modal',modal)
   }
  },[page,online,seat,duo,round])
  useEffect(()=>{if(page==='end')audio.current.play(duo||g.winner===seat?'win':'miss')},[page])

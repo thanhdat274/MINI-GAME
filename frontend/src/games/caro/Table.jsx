@@ -1,8 +1,14 @@
-import React, {useEffect,useRef,useState} from 'react'
-import { width } from './rules.mjs'
+import React, {useEffect,useMemo,useRef,useState} from 'react'
+import { sideOf, forbiddenCells } from './rules.mjs'
 import BackToLibrary from '../../BackToLibrary'
 import SoundButton from '../../SoundButton'
 import {read,save} from '../../storage'
+
+const STARS = {
+  12: [],
+  15: [48, 56, 112, 168, 176],
+  19: [60, 66, 72, 174, 180, 186, 288, 294, 300]
+}
 
 export function Players({game,names,mark}) {
   return <div className="players">{['X','O'].map((piece,i)=>
@@ -14,13 +20,16 @@ export function Players({game,names,mark}) {
 }
 
 export function Board({game,onMove,disabled,sound,mark,tip=-1}) {
+  const side = sideOf(game)
+  const stars = STARS[side] || []
+  const banned = useMemo(()=>new Set(forbiddenCells(game)),[game]) // Ô cấm của X theo luật Renju.
   const previous = useRef(game)
   // Trên điện thoại ô nhỏ hơn đầu ngón tay: chạm lần đầu để ngắm, lần hai mới đặt quân.
   const [touch] = useState(()=>matchMedia('(pointer:coarse)').matches)
   const [careful,setCareful] = useState(()=>read('caro:careful') !== 'false')
   const [aim,setAim] = useState(-1)
   const aiming = touch && careful
-  const target = aiming && !disabled && !game.done && !game.cells[aim] ? aim : -1
+  const target = aiming && !disabled && !game.done && !game.cells[aim] && !banned.has(aim) ? aim : -1
   function choose(i) {
     if (aiming && i !== target) return setAim(i)
     setAim(-1)
@@ -45,16 +54,16 @@ export function Board({game,onMove,disabled,sound,mark,tip=-1}) {
     }
   }, [game,mark,sound])
   return <div className="caro-frame">
-    <div className="caro-board" role="group" aria-label="Bàn cờ caro" style={{'--side':width}}>
+    <div className="caro-board" role="group" aria-label="Bàn cờ caro" style={{'--side':side}}>
       {game.cells.map((piece,i)=><button key={i}
-        disabled={Boolean(piece) || game.done || disabled}
-        aria-label={'Hàng '+(Math.floor(i/width)+1)+', cột '+(i%width+1)+(piece?', '+piece:'')}
-        className={'piece '+(piece || (target===i ? game.turn+' aim' : target>=0 && (i%width===target%width || Math.floor(i/width)===Math.floor(target/width)) ? 'aim-line' : ''))+(game.last===i?' latest':'')+(tip===i?' tip':'')+(game.line.includes(i)?' winning':'')}
+        disabled={Boolean(piece) || banned.has(i) || game.done || disabled}
+        aria-label={'Hàng '+(Math.floor(i/side)+1)+', cột '+(i%side+1)+(piece ? ', '+piece : banned.has(i) ? ', ô cấm' : '')}
+        className={'piece '+(piece || (target===i ? game.turn+' aim' : target>=0 && (i%side===target%side || Math.floor(i/side)===Math.floor(target/side)) ? 'aim-line' : ''))+(game.last===i?' latest':'')+(tip===i?' tip':'')+(banned.has(i)?' banned':'')+(game.line.includes(i)?' winning':'')}
         onClick={()=>choose(i)}>
         {piece || target===i ? <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" aria-hidden="true">
           {(piece || game.turn)==='X' ? <><path pathLength="1" d="M7 7L25 25"/><path pathLength="1" d="M25 7L7 25"/></> :
             <circle pathLength="1" cx="16" cy="16" r="10"/>}
-        </svg> : [48,56,112,168,176].includes(i) && <i/>}
+        </svg> : stars.includes(i) && <i/>}
       </button>)}
     </div>
     {touch && <div className="caro-aim">
