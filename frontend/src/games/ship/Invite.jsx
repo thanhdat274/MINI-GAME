@@ -7,7 +7,7 @@ export const inviteCode = () => (location.pathname+location.search).match(/^\/ba
 const linkTo = (path,code) => location.origin+'/'+path+'?phong='+code
 
 // The clipboard API needs https, so pages on the local network use the older command.
-async function copy(text) {
+export async function copy(text) {
   if (navigator.clipboard) return navigator.clipboard.writeText(text)
   const field = document.createElement('textarea')
   field.value = text

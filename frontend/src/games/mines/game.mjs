@@ -7,10 +7,10 @@ export const levels = [
 // Bàn tự chọn: giữ cỡ và số mìn trong khoảng chơi được. Bàn không cần đoán mà quá dày mìn thì xếp rất lâu.
 export const limits = {cols:[6,30],rows:[6,24]}
 export const mostMines = ({cols,rows},fair) => Math.floor(cols*rows*(fair?.22:.4))
-export function custom({cols,rows,mines},fair) {
+export function custom({cols,rows,mines,hex},fair) {
   const fit=(v,a,b)=>Math.max(a,Math.min(b,Math.round(Number(v)||a)))
   const size={cols:fit(cols,...limits.cols),rows:fit(rows,...limits.rows)}
-  return {name:'Tùy chỉnh',...size,mines:fit(mines,3,mostMines(size,fair))}
+  return {name:'Tùy chỉnh',...size,mines:fit(mines,3,mostMines(size,fair)),...hex===true&&{hex:true}}
 }
 
 // fair: bàn luôn giải được bằng suy luận, không phải đoán.
@@ -19,8 +19,14 @@ export function fresh(level, fair=false) {
   return {level, fair, hints:0, status:'ready', cells:Array.from({length:cols*rows},()=>({count:0}))}
 }
 
-export function around({cols,rows}, i) {
+// Ô vuông có 8 ô kề, ô lục giác có 6. Bàn lục giác thì hàng lẻ lệch sang phải nửa ô.
+export function around({cols,rows,hex}, i) {
   const x=i%cols, y=Math.floor(i/cols), result=[]
+  if(hex) {
+    for(const [dx,dy] of [[y%2-1,-1],[y%2,-1],[-1,0],[1,0],[y%2-1,1],[y%2,1]])
+      if(x+dx>=0&&x+dx<cols&&y+dy>=0&&y+dy<rows) result.push((y+dy)*cols+x+dx)
+    return result
+  }
   for(let r=Math.max(0,y-1);r<=Math.min(rows-1,y+1);r++)
     for(let c=Math.max(0,x-1);c<=Math.min(cols-1,x+1);c++)
       if(r*cols+c!==i) result.push(r*cols+c)

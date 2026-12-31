@@ -8,6 +8,7 @@ import SoundButton from '../../SoundButton'
 import StartScreen, { Choices } from '../../StartScreen'
 import BotSay from '../../site/BotSay'
 import { CAST, byLevel } from '../../bots.mjs'
+import { ordered, standing } from './standing.mjs'
 import flip from './stone.wav'
 import match from './stones.wav'
 import victory from '../caro/audio/victory.mp3'
@@ -15,7 +16,7 @@ import loss from '../caro/audio/loss.mp3'
 import draw from '../caro/audio/draw.mp3'
 import Room, { hasSeat, inviteCode } from './Room'
 import { Hint, Speed, Table, Ways, speeds, tell, useFilm, wayOf } from './Table'
-import { computerMove, moves, newGame, play, points, winner } from './rules.mjs'
+import { SEATS, computerMove, moves, newGame, play, points, winner } from './rules.mjs'
 import './mandarin.css'
 import useRewards from './useRewards'
 
@@ -33,6 +34,7 @@ export default function Mandarin({ player }) {
   const [started, setStarted] = useState(mode === 'room')
   const [level, setLevel] = useState(() => pick(levels, 'oaq:level', 'easy'))
   const [protect, setProtect] = useState(() => read('oaq:protect') !== 'off')
+  const [seats, setSeats] = useState(() => SEATS.find(n => String(n) === read('oaq:seats')) || 2)
   const [speed, setSpeed] = useState(() => pick(speeds, 'oaq:speed', 'normal'))
   const sound = useGameSounds('oaq:sound', files)
   const playing = useRef(false) // Ván trên máy đang dở thì hỏi trước khi bỏ.
@@ -54,6 +56,9 @@ export default function Mandarin({ player }) {
   if (!started) return <StartScreen path="o-an-quan" start={() => setStarted(true)}
     label={{ room: '🌐 Vào sảnh online', learn: '▶ Bắt đầu học', daily: '▶ Giải câu đố' }[mode]}>
     <Choices title="Chế độ chơi" options={Object.entries(modes)} value={mode} onChange={choose} columns={3}/>
+    {(mode === 'cpu' || mode === 'local') && <Choices title="Số người" value={seats} columns={3}
+      onChange={n => { setSeats(n); save('oaq:seats', n) }}
+      options={SEATS.map(n => [n, n + ' người', { 2: 'Bàn dài 2 quan', 3: 'Bàn tam giác 3 quan', 4: 'Bàn vuông 4 quan' }[n]])}/>}
     {mode === 'cpu' && <Choices title="Độ khó" value={level} onChange={id => { setLevel(id); save('oaq:level', id) }}
       options={Object.entries(levels).map(([id, label]) => [id, CAST[byLevel[id]].icon + ' ' + label])}/>}
     {(mode === 'cpu' || mode === 'local') && <Choices title="Luật quan non" value={protect}
@@ -62,12 +67,12 @@ export default function Mandarin({ player }) {
   </StartScreen>
   return <main className="oaq" data-style={state.style} onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="oaq-top"><h1>Ô ăn quan</h1><SoundButton sound={sound}/></div>
-    <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {modes[mode]}{mode === 'cpu' && ' · ' + levels[level]}</button>
+    <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {modes[mode]}{mode === 'cpu' && ' · ' + levels[level]}{(mode === 'cpu' || mode === 'local') && seats > 2 && ' · ' + seats + ' người'}</button>
     <Rewards state={state} equip={equip}/>
     {mode === 'daily' ? <Daily key={state.day} day={state.day} sound={sound} earn={earn} solved={state.done.includes('puzzle')}/> :
       mode === 'learn' ? <Lesson sound={sound} exit={() => { choose('cpu'); leave() }}/> :
       mode === 'room' ? <Room earn={earn} sound={sound} speed={speed} setSpeed={pace}/>
-      : <Local level={level} protect={protect} earn={earn} streak={state.streak} cpu={mode === 'cpu'} player={player} sound={sound} speed={speed} setSpeed={pace} playing={playing}/>}
+      : <Local seats={seats} level={level} protect={protect} earn={earn} streak={state.streak} cpu={mode === 'cpu'} player={player} sound={sound} speed={speed} setSpeed={pace} playing={playing}/>}
   </main>
 }
 
@@ -125,19 +130,21 @@ function Lesson({ sound, exit }) {
   </>
 }
 
-function Local({ cpu, level, protect, player, sound, speed, setSpeed, playing, earn, streak }) {
-  const [history, setHistory] = useState(() => [newGame({ protect })])
+function Local({ seats, cpu, level, protect, player, sound, speed, setSpeed, playing, earn, streak }) {
+  const [history, setHistory] = useState(() => [newGame({ protect, seats })])
   const [chosen, setChosen] = useState(0)
   const [news, setNews] = useState('')
   const result = useRef(null)
 
   const game = history.at(-1)
   const bot = cpu ? byLevel[level] : null
-  const names = [player.nick, bot ? CAST[bot].name : 'Người chơi 2']
+  const others = Object.keys(CAST).filter(id => id !== bot).slice(0, seats - 2)
+  const cast = bot ? [null, bot, ...others] : []
+  const names = Array.from({ length: seats }, (_, i) => !i ? player.nick : bot ? CAST[cast[i]].name : 'Người chơi ' + (i + 1))
   const film = useFilm(sound, speed, (next, frames) => {
     setNews(tell(names, game.turn, next, frames))
     const from = frames[0].at
-    const right = (from + 1) % 12 === frames[1].at
+    const right = (from + 1) % (6 * seats) === frames[1].at
     const replay = (game.replay || '') + String.fromCharCode(97 + 2 * from + Number(right))
     setHistory(h => [...h, { ...next, replay }])
     if (next.done) {
@@ -148,7 +155,7 @@ function Local({ cpu, level, protect, player, sound, speed, setSpeed, playing, e
     }
   })
   const rolling = Boolean(film.frame)
-  const thinking = cpu && !rolling && !game.done && game.turn === 1
+  const thinking = cpu && !rolling && !game.done && game.turn > 0
   const active = rolling || thinking ? [] : [...new Set(moves(game).map(([at]) => at))]
   const started = history.length > 1 || rolling
   playing.current = started && !game.done
@@ -184,7 +191,7 @@ function Local({ cpu, level, protect, player, sound, speed, setSpeed, playing, e
 
   function restart() {
     // Ván sau đổi người đi trước cho công bằng.
-    setHistory([newGame({ protect, first: game.done ? 1 - history[0].turn : 0 })])
+    setHistory([newGame({ protect, seats, first: game.done ? (history[0].turn + 1) % seats : 0 })])
     film.stop()
     setChosen(0)
     setNews('')
@@ -194,26 +201,27 @@ function Local({ cpu, level, protect, player, sound, speed, setSpeed, playing, e
   const undo = () => { setHistory(history.slice(0, back + 1)); setChosen(0); setNews('') }
 
   const won = game.done ? winner(game) : 0
-  const title = !game.done ? '' : !won ? 'Hòa rồi!' : cpu ? (won > 0 ? 'Bạn thắng!' : 'Bạn thua!') : names[won > 0 ? 0 : 1] + ' thắng!'
-  const status = game.done ? title : rolling ? `${names[game.turn]} đang rải quân…` : thinking ? names[1] + ' đang nghĩ…' :
+  const drawn = game.done && game.taken.every((_, i) => winner(game, i) <= 0)
+  const title = !game.done ? '' : !won || (drawn && !cpu) ? 'Hòa rồi!' : cpu ? (won > 0 ? 'Bạn thắng!' : 'Bạn thua!') : names[game.taken.findIndex((_, i) => winner(game, i) > 0)] + ' thắng!'
+  const status = game.done ? title : rolling ? `${names[game.turn]} đang rải quân…` : thinking ? names[game.turn] + ' đang nghĩ…' :
     chosen ? 'Chọn hướng rải' : `Lượt của ${names[game.turn]}: chọn một ô có dân`
   const mood = game.done ? (!won ? 'draw' : won < 0 ? 'win' : 'lose') : history.length < 3 ? 'start' : 'play'
 
   return <>
-    <Table game={game} frame={film.frame} names={names} icons={[null, bot && CAST[bot].icon]} over={game.done} active={active} chosen={chosen}
+    <Table game={game} frame={film.frame} names={names} icons={cast.map(id => id && CAST[id].icon)} over={game.done} active={active} chosen={chosen}
       onChoose={at => { setChosen(chosen === at ? 0 : at); if (news.startsWith('Gợi ý')) setNews('') }} onPlay={go}/>
 
     {game.done ? <section className="oaq-result" ref={result}>
       <h2>{title}</h2>
       {cpu && <p>Chuỗi thắng máy · {streak} ván</p>}
-      <p>{names[0]} {points(game.taken[0])} – {points(game.taken[1])} {names[1]}</p>
-      <p>{game.turns} lượt · {won ? 'Cách biệt ' + Math.abs(points(game.taken[0]) - points(game.taken[1])) + ' điểm' : 'Hai bên bằng điểm'}</p>
+      <p>{standing(game, names)}</p>
+      <p>{game.turns} lượt · {drawn ? (seats > 2 ? 'Đồng hạng nhất' : 'Hai bên bằng điểm') : 'Cách biệt ' + (points(game.taken[ordered(game)[0]]) - points(game.taken[ordered(game)[1]])) + ' điểm'}</p>
       <button className="primary" onClick={() => restart()}>Đấu lại ngay</button>
-    </section> : <Ways chosen={chosen} go={go}/>}
+    </section> : <Ways seats={seats} chosen={chosen} go={go}/>}
     <p className="oaq-status" role="status">{status}{news && !rolling && <small>{news}</small>}
-      {cpu && active.includes(chosen) && <small>Ăn ngay · ← Trái {gainFor('left')} điểm · Phải {gainFor('right')} điểm →</small>}</p>
+      {cpu && active.includes(chosen) && <small>{seats > 2 ? <>Ăn ngay · ↻ {gainFor(-1)} điểm · ↺ {gainFor(1)} điểm</> : <>Ăn ngay · ← Trái {gainFor('left')} điểm · Phải {gainFor('right')} điểm →</>}</small>}</p>
     {cpu && !game.done && <button className="oaq-suggest" disabled={!active.length} onClick={suggest}>✧ Gợi ý nước đi</button>}
-    {!game.done && <Hint/>}
+    {!game.done && <Hint seats={seats}/>}
     <BotSay bot={bot} mood={mood} beat={Math.floor(history.length / 6)}/>
 
     <div className="oaq-tools">

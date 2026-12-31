@@ -50,11 +50,14 @@ function Stepper({label,value,min,max,step=1,onChange}) {
   </div>
 }
 
+// Cùng một mức nhưng xếp bằng ô lục giác.
+const shape=(level,hex)=>{const {hex:_,...plain}=level;return hex?{...plain,hex:true}:levels.find(l=>l.name===level.name)||plain}
 export default function Mines({player}) {
   const [restored] = useState(()=>launch('tiep') && localGame('mines',player))
   const [playing,setPlaying] = useState(()=>!!restored || launch('nhanh'))
   const [game,setGame] = useState(()=>{
-    const level = restored && (levels.find(l=>l.name===restored.level.name) || (restored.level.name==='Tùy chỉnh' && restored.level))
+    const known = restored && levels.find(l=>l.name===restored.level.name)
+    const level = restored && (known && shape(known,restored.level.hex===true) || (restored.level.name==='Tùy chỉnh' && restored.level))
     return level ? { ...restored, level, start:Date.now()-restored.elapsed } : fresh(levels[0],true)
   })
   useBoardSave('mines',player,playing,game)
@@ -71,7 +74,7 @@ export default function Mines({player}) {
   const {level,cells,status,start,end,fair,hints=0}=game
   const lost=status==='lost', won=status==='won'
   const seconds=start?Math.max(0,Math.floor(((end??clock)-start)/1000)):0
-  const key=JSON.stringify(['mines',player.type,player.name,level.name==='Tùy chỉnh'?'custom':level.cols])
+  const key=JSON.stringify(['mines',player.type,player.name,level.name==='Tùy chỉnh'?'custom':level.hex?level.cols+':hex':level.cols])
   const best=read(key)
   useEffect(()=>{
     if(status!=='playing') return
@@ -135,8 +138,8 @@ export default function Mines({player}) {
   }
   if(!playing) return <StartScreen path="do-min" start={()=>{sound.play('flip');setPlaying(true)}}>
     <Choices title="Độ khó" value={level.name} onChange={name=>{
-      if(name==='Tùy chỉnh') makeCustom(size)
-      else reset(levels.find(l=>l.name===name))
+      if(name==='Tùy chỉnh') makeCustom({...size,hex:level.hex})
+      else reset(shape(levels.find(l=>l.name===name),level.hex))
     }}
       options={[...levels.map(l=>[l.name,l.name,l.cols+'×'+l.rows+' · '+l.mines+' mìn']),['Tùy chỉnh','Tùy chỉnh','Tự chọn kích thước']]}/>
     {level.name==='Tùy chỉnh'&&<div className="xpCustom">
@@ -144,6 +147,8 @@ export default function Mines({player}) {
       <Stepper label="Hàng" value={level.rows} min={limits.rows[0]} max={limits.rows[1]} onChange={rows=>makeCustom({...level,rows})}/>
       <Stepper label="Mìn" value={level.mines} min={3} max={mostMines(level,fair)} onChange={mines=>makeCustom({...level,mines})}/>
     </div>}
+    <Choices title="Kiểu ô" value={!!level.hex} onChange={hex=>level.name==='Tùy chỉnh'?makeCustom({...level,hex}):reset(shape(level,hex))}
+      options={[[false,'Ô vuông','8 ô liền kề'],[true,'⬡ Ô lục giác','6 ô liền kề']]}/>
     <Choices title="Loại bàn" value={fair} onChange={value=>level.name==='Tùy chỉnh'?makeCustom(level,value):reset(level,value)}
       options={[[true,'Không cần đoán','Luôn suy luận ra được'],[false,'Cổ điển','Có lúc phải đoán']]}/>
     <Choices title="Đánh dấu nghi ngờ (?)" value={allowQ} onChange={setAllowQ}
@@ -151,9 +156,9 @@ export default function Mines({player}) {
     <p className="entry-note">🏆 {level.name==='Tùy chỉnh'?'Bàn tùy chỉnh không lưu kỷ lục':best===null?'Chưa có kỷ lục ở mức này':'Kỷ lục mức này: '+best+' giây'}</p>
     <p className="entry-note entry-link"><a href="/thu-thach/mines">📅 Bàn chung hôm nay, mỗi người một lượt</a></p>
   </StartScreen>
-  return <main className={'xpMine cols'+level.cols+(level.cols<=level.rows*1.5?' xpSide':'')} style={{'--cols':level.cols,'--rows':level.rows}}>
+  return <main className={'xpMine cols'+level.cols+(level.cols<=level.rows*1.5?' xpSide':'')+(level.hex?' xpHex':'')} style={{'--cols':level.cols,'--rows':level.rows}}>
     <div className="xpTitle"><Icon/>Dò mìn<a href="/" aria-label="Đóng">×</a></div>
-    <div className="xpMenu"><button onClick={leave}>⚙ Đổi độ khó · {level.name}</button>
+    <div className="xpMenu"><button onClick={leave}>⚙ Đổi độ khó · {level.name}{level.hex&&' ⬡'}</button>
       <button aria-pressed={mark} onClick={()=>setMark(!mark)}><Icon flag/>Cờ</button>
       <button disabled={status!=='playing'} onClick={help}>💡 Gợi ý</button>
       <SoundButton sound={sound}/>
@@ -180,7 +185,7 @@ export default function Mines({player}) {
           const content=c.flag?<Icon flag/>:c.question&&!lost?'?':lost&&c.mine?<Icon/>:c.open&&c.count||''
           return <button key={i} className={(c.hit?'hit':c.open||lost&&c.mine&&!c.flag?'opened':'')+(tip?.cell===i?' xpTip':tip?.from.includes(i)?' xpFrom':'')}
             aria-label={Math.floor(i/level.cols)+1+', '+(i%level.cols+1)+' · '+(wrong?'Cờ sai':c.flag?'Cờ':c.question?'Nghi ngờ':lost&&c.mine?'Mìn':c.open?c.count:'Chưa mở')}
-            style={{color:c.open?['','blue','green','red','navy','maroon','teal','black','gray'][c.count]:undefined}}
+            style={{gridColumn:level.hex?i%level.cols*2+1+Math.floor(i/level.cols)%2+' / span 2':undefined,color:c.open?['','blue','green','red','navy','maroon','teal','black','gray'][c.count]:undefined}}
             onPointerDown={e=>{
               if(!e.isPrimary) return
               release()

@@ -1,3 +1,4 @@
+const {cleanWeather}=require('../../../frontend/src/climate.mjs')
 const {randomInt}=require('node:crypto')
 const {start,advance,hit}=require('../../../frontend/src/games/badminton/rules.mjs')
 const {keep,attend,away,regroup,ending,settle,configure}=require('../../site/rooms')
@@ -11,9 +12,9 @@ module.exports=(db,clock=Date.now)=>{
   if(!id)return send({},403)
   let code=String(d.code)
   const now=clock(),cut=now-3600000,name=String(d.nick||d.name||'Khách').slice(0,24)
-  const reply=r=>send({phase:r.game?.phase||"lobby",code,now,names:r.names,me:r.ids.indexOf(id),host:r.host??0,game:r.game,size:r.size,goal:r.goal,sets:r.sets||1,court:r.court})
+  const reply=r=>send({phase:r.game?.phase||"lobby",code,now,names:r.names,me:r.ids.indexOf(id),host:r.host??0,game:r.game,size:r.size,goal:r.goal,sets:r.sets||1,court:r.court,weather:r.weather||0})
   if(op==='create'){
-   const r={ids:[id],names:[name],public:d.public===true,size:d.size===4?4:2,goal:[5,11,21].includes(d.goal)?d.goal:5,sets:d.sets===3?3:1,court:[1,2].includes(d.court)?d.court:0}
+   const r={ids:[id],names:[name],public:d.public===true,size:d.size===4?4:2,goal:[5,11,21].includes(d.goal)?d.goal:5,sets:d.sets===3?3:1,court:[1,2].includes(d.court)?d.court:0,weather:cleanWeather(d.weather)}
    keep(r,r.names,id,now)
    db.prepare('DELETE FROM badminton_rooms WHERE touched<?').run(cut)
    do{code=String(randomInt(100000,1000000))}while(!add.run(code,JSON.stringify(r),now).changes)
@@ -58,10 +59,10 @@ module.exports=(db,clock=Date.now)=>{
     }
     dirty=true
    }else if(op==='configure'&&!g&&i===(r.host??0)){
-    dirty=configure(r,d,{size:[2,4].filter(n=>n>=r.ids.length),goal:[5,11,21],sets:[1,3],court:[0,1,2]})||dirty
+    dirty=configure(r,d,{size:[2,4].filter(n=>n>=r.ids.length),goal:[5,11,21],sets:[1,3],court:[0,1,2],weather:[0,1,2,3]})||dirty
    }else if(op==='start'&&i===(r.host??0)&&(!g||ended)&&r.ids.length===r.size){
     if(ended)regroup(r,now)
-    if(r.ids.length===r.size)r.game=start(r.size,r.goal,1,[],now,(r.match||0)+1,false,r.sets||1)
+    if(r.ids.length===r.size)r.game=start(r.size,r.goal,1,[],now,(r.match||0)+1,false,r.sets||1,r.weather)
     dirty=true
    }else if(op==='move'&&g){
     if(hit(g,i,d,now))dirty=true

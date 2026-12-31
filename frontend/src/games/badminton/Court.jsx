@@ -1,5 +1,6 @@
 import React,{memo} from 'react'
 import {home,evenServe,inBox,progress,position,windowOf,shots} from './rules.mjs'
+import Weather from '../../Weather'
 import {Shuttle} from './Cover'
 const palette=[['#1e86b6','#ffe5a2','#277a85'],['#171542','#874db3','#30316d'],['#773f90','#ffbb77','#744466']]
 const Arena=memo(function Arena({court}){
@@ -80,6 +81,8 @@ export default function Court({g,t,names,court}){
  <Shuttle {...p} a={Math.atan2(p.y-a.y,p.x-a.x)*180/Math.PI} s={1.35}/>
  <circle cx={g.to} cy="395" r="13" fill="none" stroke="#ffeb76" strokeWidth="4"/>
  </>}
+ <Weather kind={g.weather} w={960} h={475} right={g.wind>0}/>
+ {g.weather===1&&<g transform={'translate(480 '+(before?116:92)+')'}><g className="wxSign"><rect x="-74" y="-22" width="148" height="32" rx="16" fill="#102543cc"/><text textAnchor="middle" fontSize="18" fontWeight="800" fill="#fff">{(g.wind>0?'Gió ':'')+(g.wind>0?'→→→':'←←←').slice(0,Math.abs(g.wind)>.75?3:2)+(g.wind>0?'':' Gió')}</text></g></g>}
  <g transform="translate(480 36)">
  <rect x="-210" y="-28" width="420" height="50" rx="25" fill="#102543dd"/>
  <text textAnchor="middle" fontSize="24" fontWeight="900" y="6" fill={ready?'#95ffe1':'white'}>{before?g.reason||'Chuẩn bị giao cầu':shots[g.kind]+'  ·  '+(ready?'ĐÁNH NGAY':'Chờ cầu sang')}</text>

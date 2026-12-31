@@ -30,14 +30,26 @@ test('Thẻ đặc biệt: sao vàng, mắt thần, lốc xoáy', () => {
   assert.deepEqual([...mixed.deck].sort(), [...open.deck].sort())
 })
 
-test('Máy đấu tới cùng, máy nhớ tốt thắng máy hay quên', () => {
+test('Bộ ba: đủ ba thẻ giống nhau mới được điểm', () => {
+  let g = { ...deal(2, false, 0, Math.random, 3), deck: [0, 0, 0, 1, 1, 1] }
+  assert.equal(g.owner.length, 6)
+  const two = flip(flip(g, 0), 1)
+  assert.deepEqual([two.open, two.event, settle(two)], [[0, 1], 'flip', two])
+  const miss = flip(two, 3)
+  assert.deepEqual([miss.event, miss.scores, settle(miss).turn], ['miss', [0, 0], 1])
+  g = flip(two, 2)
+  assert.deepEqual([g.event, g.scores, g.turn, g.owner], ['match', [1, 0], 0, [0, 0, 0, null, null, null]])
+  assert.equal(botPick({ ...two, memory: { 2: 0 } }), 2)
+})
+
+for (const group of [2, 3]) test('Máy đấu tới cùng, máy nhớ tốt thắng máy hay quên · bộ ' + group, () => {
   let strong = 0
   for (let n = 0; n < 200; n++) {
-    let g = deal(12, n % 2 === 0, n % 4 < 2 ? 0 : 1), steps = 0
+    let g = deal(12, n % 2 === 0, n % 4 < 2 ? 0 : 1, Math.random, group), steps = 0
     const minded = [minds[0].keep, minds[2].keep], memory = [{}, {}]
     while (!over(g)) {
       assert.ok(steps++ < 2000)
-      if (g.open.length === 2 || g.peek.length) { g = settle(g); continue }
+      if (g.open.length === group || g.peek.length) { g = settle(g); continue }
       const turn = g.turn
       // Hai trí nhớ riêng: mỗi máy nhìn cùng một lần lật với khả năng nhớ khác nhau.
       const pick = botPick({ ...g, memory: memory[turn] })

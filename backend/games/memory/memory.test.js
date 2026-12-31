@@ -37,6 +37,21 @@ test('validate rounds and rank only each player’s best per size', () => {
   db.close()
 })
 
+test('bộ ba: lật ba thẻ mỗi lượt, xếp hạng riêng', () => {
+  const db = new DatabaseSync(':memory:'), handle = memory(db)
+  const request = (url,body) => handle({method:body?'POST':'GET',url:'/memory/'+url,headers:{}},{},(data,status=200)=>({...data,data,status}),'An',body)
+  const who = {name:'An',type:'user',group:3}
+  assert.equal(request('start',{...who,size:18}).status,400)
+  const {id,deck} = request('start',{...who,size:6})
+  assert.equal(deck.length,18)
+  const moves = [...new Set(deck)].flatMap(n=>deck.flatMap((v,i)=>v===n?[i]:[]))
+  assert.equal(request('finish',{id,moves:moves.slice(0,17)}).status,400)
+  assert.equal(request('finish',{id,moves:[moves[0],moves[1],moves[1],...moves.slice(3)]}).status,400)
+  assert.equal(request('finish',{id,moves}).position,1)
+  assert.deepEqual([request('ranking/306').data.map(r=>r.turns),request('ranking/6').data],[[6],[]])
+  db.close()
+})
+
 test('new boards accept complete games and keep separate rankings', () => {
   const db = new DatabaseSync(':memory:')
   const handle = memory(db)

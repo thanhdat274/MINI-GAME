@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useRef } from 'react'
-import { levels } from './pictures'
+import { levels, trios } from './pictures'
 import { clock, memoryRequest } from './scores'
 
-export default function Ranking({ size }) {
-  const ref = useRef(null)
+export default function Ranking({ size, group = 2 }) {
+  const ref = useRef(null), trio = group === 3
   const [level,setLevel] = useState(null)
   const [rows,setRows] = useState(null)
   const [error,setError] = useState('')
@@ -15,7 +15,7 @@ export default function Ranking({ size }) {
   useEffect(() => {
     if (!level) return
     let current = true
-    memoryRequest('ranking/' + level)
+    memoryRequest('ranking/' + (trio ? 300 + level : level))
       .then(data => { if (current) setRows(data) })
       .catch(err => { if (current) setError(err.message) })
     return () => { current = false }
@@ -26,11 +26,11 @@ export default function Ranking({ size }) {
     <button className="rank-open" onClick={() => { select(size); ref.current.showModal() }}>🏆 Bảng xếp hạng</button>
     <dialog className="ranking" ref={ref} onClose={() => select(null)} aria-label="Bảng xếp hạng Lật ảnh">
       <button className="dismiss" aria-label="Đóng bảng xếp hạng" onClick={() => ref.current.close()}>×</button>
-      <small>LẬT ẢNH · TOP 10</small>
+      <small>LẬT ẢNH{trio && ' · BỘ BA'} · TOP 10</small>
       <h2>Bảng xếp hạng</h2>
       <div className="row">
-        {levels.map(n => <button key={n} aria-pressed={level===n}
-          onClick={() => level !== n && select(n)}>{n} cặp</button>)}
+        {(trio ? trios : levels).map(n => <button key={n} aria-pressed={level===n}
+          onClick={() => level !== n && select(n)}>{n} {trio ? 'bộ' : 'cặp'}</button>)}
       </div>
       <p>Ít lượt hơn xếp trên. Nếu bằng lượt, ai nhanh hơn sẽ xếp trên.</p>
       {error ? <p role="alert">{error}</p> : !rows ? <p>Đang tải…</p> : !rows.length ?

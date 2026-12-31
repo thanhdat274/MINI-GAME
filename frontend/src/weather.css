@@ -1,0 +1,13 @@
+.wx{pointer-events:none}
+.wxSign{transform-box:fill-box;transform-origin:50% 0}
+@media(max-width:600px){.wxSign{transform:scale(1.75)}}
+.wx1{stroke:#fff;stroke-width:3;stroke-linecap:round;fill:none;opacity:.6}
+.wx2{stroke:#d7f1ff;stroke-width:2.5;stroke-linecap:round;opacity:.72}
+.wx3{fill:#fff;opacity:.9}
+.wx1 .wxMove{animation:wxBlow 1.9s linear infinite}
+.wx1.wxLeft .wxMove{animation-direction:reverse}
+.wx2 .wxMove{animation:wxFall .75s linear infinite}
+.wx3 .wxMove{animation:wxFall 6.5s linear infinite}
+@keyframes wxFall{to{transform:translateY(var(--wx-h))}}
+@keyframes wxBlow{from{transform:translateX(-160px);opacity:0}50%{opacity:1}to{transform:translateX(160px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.wx .wxMove{animation:none}}

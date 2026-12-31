@@ -73,3 +73,16 @@ test('Luân lưu với máy luôn kết thúc và không hòa',()=>{
   assert.ok(g.end);assert.ok(g.score[0]===g.score[1])
  }
 })
+test('Thời tiết: gió đẩy bóng, tuyết làm chậm, mưa làm trơn, thiếu mục này thì là trời quang',()=>{
+ const roll=w=>{
+  const g=create(60,0,0,[0,0],false,w)
+  g.freeze=0;Object.assign(g.ball,{x:300,y:352,vx:200,vy:0})
+  g.players[0].x=100;g.players[1].x=700
+  advance(g,[],1);return g.ball.x
+ }
+ assert.ok(roll(1)>roll(0)&&roll(2)>roll(0)&&roll(3)<roll(0))
+ const run=w=>{const g=create(60,0,0,[0,0],false,w);g.freeze=0;advance(g,[{dir:1}],.3);return g.players[0].x}
+ assert.ok(run(3)<run(0)&&run(2)<run(0))
+ const old=create();delete old.weather;delete old.clock
+ advance(old,[],5);assert.ok(Number.isFinite(old.ball.x))
+})

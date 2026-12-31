@@ -1,4 +1,6 @@
 export const levels = [4, 6, 8, 10, 12, 15, 18]
+export const trios = [4, 6, 8, 10, 12] // Số hình khi mỗi hình có ba thẻ.
+export const columnsOf = total => total <= 16 ? 4 : total === 20 ? 5 : 6
 
 const groups = {
   'Động vật': '🐶🐱🐭🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐥🐧🦉🐝🦋🐢🐳🐙🐬🦀',

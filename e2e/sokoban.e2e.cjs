@@ -67,6 +67,31 @@ async function run(){
         await p.locator('.sk-end').waitFor()
         await steps(p,levelsOf('hard')[0].coop.par)
       })(),
+      (async()=>{ // Tự vẽ màn, giải thử rồi gửi link; người nhận mở link và chơi đúng màn đó.
+        const p=await open(1280,800)
+        await p.context().grantPermissions(['clipboard-read','clipboard-write'])
+        await p.evaluate(()=>{navigator.share=undefined})
+        await p.getByRole('button',{name:/^Tự vẽ màn/}).click(); await start(p)
+        const box=await p.locator('.sk-board svg').boundingBox(), cell=box.width/7
+        const tap=(x,y)=>p.mouse.click(box.x+(x+.5)*cell,box.y+(y+.5)*cell)
+        await p.getByRole('button',{name:'Xóa ô'}).click(); await tap(3,3)
+        assert.ok(await p.getByRole('button',{name:'▶ Giải thử'}).isDisabled(),'thiếu người thì chưa giải thử được')
+        await p.getByRole('button',{name:'Người',exact:true}).click(); await tap(3,3)
+        await p.getByRole('button',{name:'▶ Giải thử'}).click()
+        for(const key of ['ArrowUp','ArrowDown','ArrowDown']) await p.keyboard.press(key)
+        await p.getByRole('button',{name:/Gửi link đố bạn/}).click()
+        await p.getByText('Đã chép link').waitFor(); await shot(p,'share')
+        const link=await p.evaluate(()=>navigator.clipboard.readText())
+        assert.match(link,/\/day-thung-vao-kho\?man=/)
+        const q=await open(375,667,'dark',true,link.slice(root.length))
+        await q.getByRole('button',{name:/^Màn bạn đố/}).waitFor(); await fits(q); await shot(q,'gift')
+        await start(q); await shot(q,'gift-play')
+        for(const b of await q.locator('.sk-game button:visible').evaluateAll(all=>all.map(b=>b.getBoundingClientRect().bottom))) assert.ok(b<=667,'nút lọt ngoài màn hình')
+        for(const c of 'udd') await q.locator('.sk-pad-0 .sk-'+c).click()
+        await q.locator('.sk-end').waitFor(); await shot(q,'gift-win')
+        const bad=await open(375,667,'light',true,'/day-thung-vao-kho?man=hong')
+        await bad.getByText('Link màn chơi bị hỏng').waitFor({state:'attached'})
+      })(),
       ...[[375,667],[667,375]].flatMap(([w,h])=>[false,true].map(async coop=>{ // Điện thoại dọc, ngang.
         const p=await open(w,h,coop?'dark':'light',true), tag=w+(coop?'-coop':'')
         await p.locator('.game-entry').waitFor(); await fits(p); await shot(p,'entry-'+tag)

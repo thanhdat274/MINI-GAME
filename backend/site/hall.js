@@ -29,7 +29,7 @@ module.exports = function createHall(db,clock=Date.now) {
       UNION ALL SELECT 'ludo', game, player, name, finished, won*2-1, points, 0, 1, ${xp('won*2-1')} FROM ludo_scores
       UNION ALL SELECT 'ship', game, player, name, finished, won*2-1, points, 0, mode<>'campaign', ${xp('won*2-1')} FROM ship_scores
       UNION ALL SELECT 'chain-'||language, game, player, name, finished, won*2-1, won, words, 1, ${xp('won*2-1')} FROM chain_scores WHERE mode<>'local'
-      UNION ALL SELECT 'memory', game, player, name, finished, 1, size, 0, 1, size*${XP.pair} FROM memory_results
+      UNION ALL SELECT 'memory', game, player, name, finished, 1, size%100, 0, 1, size%100*${XP.pair} FROM memory_results
       UNION ALL SELECT 'sudoku',game,player,name,finished,1,points,0,1,${XP.win} FROM sudoku_games WHERE finished IS NOT NULL
       UNION ALL SELECT 'guess',kind||day,player,name,finished,CASE WHEN score>0 THEN 1 ELSE -1 END,score,score>0,1,${xp('CASE WHEN score>0 THEN 1 ELSE -1 END')} FROM daily_runs WHERE kind LIKE 'guess-%' AND finished IS NOT NULL
       UNION ALL SELECT 'guess',w.code,w.player,w.name,coalesce(t.played,0),1,1,1,1,${XP.win} FROM wordwins w LEFT JOIN wordtime t USING(code)${hasSnake ? `

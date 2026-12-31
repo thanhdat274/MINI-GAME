@@ -14,8 +14,10 @@ import match from '../memory/audio/match.mp3'
 import win from '../memory/audio/win.mp3'
 import miss from '../memory/audio/miss.mp3'
 import {Stadium,Player,Ball} from './Cover'
+import Weather from '../../Weather'
+import {weathers} from '../../climate.mjs'
 import {read,save} from '../../storage'
-import {create,advance,shooter,made,showTime,pitches,heroes,rounds} from './rules.mjs'
+import {create,advance,shooter,made,showTime,pitches,heroes,rounds,windOf} from './rules.mjs'
 import './football.css'
 
 const files={flip,match,win,miss}
@@ -50,7 +52,7 @@ function Penalty({g,seat,duo,names}){
 export default function Football(){
  const [invite]=useState(()=>startCode('football'))
  const [page,set]=useState(invite?'enter':'menu'),[mode,choose]=useState('bot'),[skill,difficulty]=useState(2),[seconds,duration]=useState(60)
- const [pitch,ground]=useState(0),[hero,cast]=useState(()=>heroes[Number(read('football:hero'))]?Number(read('football:hero')):0),[rival,oppose]=useState(0),[round,advanceTo]=useState(0),[tie,settle]=useState('gold')
+ const [pitch,ground]=useState(0),[hero,cast]=useState(()=>heroes[Number(read('football:hero'))]?Number(read('football:hero')):0),[rival,oppose]=useState(0),[round,advanceTo]=useState(0),[tie,settle]=useState('gold'),[weather,blow]=useState(0)
  const cup=mode==='cup'
  const [code,type]=useState(invite),[room,show]=useState(null),[busy,lock]=useState(false),[error,warn]=useState('')
  const sound=useGameSounds('football:sound',files),audio=useRef(sound)
@@ -63,7 +65,7 @@ export default function Football(){
  function start(bot=0,next=0){
   advanceTo(next)
   if(cup){const [,level,foe,field]=rounds[next];state.current=create(60,level,field,[hero,foe],tie==='pens')}
-  else state.current=create(seconds,bot,pitch,[hero,mode==='duo'?rival:bot?1+Math.floor(Math.random()*3):0],tie==='pens')
+  else state.current=create(seconds,bot,pitch,[hero,mode==='duo'?rival:bot?1+Math.floor(Math.random()*3):0],tie==='pens',weather)
   set('play')
  }
  function dress(i){cast(i);save('football:hero',String(i))}
@@ -75,7 +77,7 @@ export default function Football(){
   if(busy)return
   lock(true);warn('')
   try{
-   const data={code,seconds,pitch,hero,shootout:tie==='pens'}
+   const data={code,seconds,pitch,hero,shootout:tie==='pens',weather}
    const r=op==='quick'?await joinAny('football',data):await post('football/'+op,data)
    if(op==='leave'){menu();return}
    holdSeat('football',r.code)
@@ -170,6 +172,7 @@ export default function Football(){
    <Choices title="Chế độ" value={mode} onChange={choose} columns={2} options={[['bot','Đấu máy'],['cup','Cúp 3 vòng','Tứ kết tới chung kết'],['duo','Cùng máy','2 người'],['online','Online','1 đấu 1']]}/>
    {mode==='bot'&&<Choices title="Độ khó" value={skill} onChange={difficulty} options={[[1,'Dễ'],[2,'Vừa'],[3,'Khó']]}/>}
    {!cup&&<Choices title={mode==='online'?'Sân khi bạn mở phòng':'Sân'} value={pitch} onChange={ground} columns={2} options={pitches.map(([n,note],i)=>[i,n,note])}/>}
+   {!cup&&<Choices title={mode==='online'?'Thời tiết khi bạn mở phòng':'Thời tiết'} value={weather} onChange={blow} columns={2} options={[[0,'Trời quang','Bóng bay chuẩn'],[1,'Gió','Bóng bị đẩy, gió đổi chiều'],[2,'Mưa','Sân trơn, bóng lướt'],[3,'Tuyết','Chạy chậm, bóng ì']]}/>}
    <Choices title={mode==='duo'?'Cầu thủ xanh':'Cầu thủ của bạn'} value={hero} onChange={dress} columns={2} options={heroes.map(([n,note,,,,icon],i)=>[i,(icon+' '+n).trim(),note])}/>
    {mode==='duo'&&<Choices title="Cầu thủ đỏ" value={rival} onChange={oppose} columns={2} options={heroes.map(([n,note,,,,icon],i)=>[i,(icon+' '+n).trim(),note])}/>}
    {!cup&&<Choices title={mode==='online'?'Thời gian khi bạn mở phòng':'Thời gian'} value={seconds} onChange={duration} options={[60,90,120].map(n=>[n,n+' giây'])}/>}
@@ -188,7 +191,7 @@ export default function Football(){
   {page==='wait'&&<>
    <h2>Phòng chờ</h2><p>Trận bắt đầu ngay khi đối thủ vào.</p>
    <Invite code={code} path="bong-da-dau-to" people={room.names} me={seat} size={2}
-    rules={[['Sân',pitches[room.pitch][0]],['Thời gian',room.seconds+' giây'],['Khi hòa',room.shootout?'Sút luân lưu':'Tính hòa']]}/>
+    rules={[['Sân',pitches[room.pitch][0]],['Thời tiết',weathers[room.weather||0]],['Thời gian',room.seconds+' giây'],['Khi hòa',room.shootout?'Sút luân lưu':'Tính hòa']]}/>
    {leave}
   </>}
   {live&&<>
@@ -198,6 +201,8 @@ export default function Football(){
     {g.players.map((p,i)=><g key={i}><ellipse cx={p.x} cy="370" rx="39" ry="7" fill="#13264855"/><Player p={p} red={i===1}/>{heroes[g.heroes[i]][5]&&<text x={p.x} y={p.y-128} textAnchor="middle" fontSize="24">{heroes[g.heroes[i]][5]}</text>}</g>)}
     <ellipse cx={g.ball.x} cy="370" rx="16" ry="4" fill="#19284366"/>
     <Ball b={g.ball}/>
+    <Weather kind={g.weather} w={800} h={420} right={windOf(g)>0}/>
+    {g.weather===1&&<g transform="translate(400 34)"><g className="wxSign"><rect x="-72" y="-22" width="144" height="32" rx="16" fill="#202044cc"/><text textAnchor="middle" fontSize="18" fontWeight="800" fill="#fff">{Math.abs(windOf(g))<.2?'Lặng gió':windOf(g)>0?'Gió '+'→→→'.slice(0,Math.ceil(windOf(g)*3)):'←←←'.slice(0,Math.ceil(-windOf(g)*3))+' Gió'}</text></g></g>}
     {g.freeze>0&&<text x="400" y="180" textAnchor="middle" fill="#ffe663" fontWeight="900" fontSize="46" stroke="#202044" strokeWidth="7" paintOrder="stroke">{g.last!==null?'VÀO!':g.extra?'BÀN THẮNG VÀNG':Math.ceil(g.freeze)}</text>}
    </svg></div>}
    <div className="fcControls">{(duo?[0,1]:[seat]).map(i=><div key={i} className={i?'red':'blue'}>

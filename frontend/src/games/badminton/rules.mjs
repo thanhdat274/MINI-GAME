@@ -1,3 +1,4 @@
+import {cleanWeather} from '../../climate.mjs'
 export const shots=['Phông cao','Bỏ nhỏ','Đập cầu','Sấm sét']
 export const courts=['Bình minh','Đêm hội','Hoàng hôn']
 export const team=['Xanh','Cam']
@@ -12,14 +13,18 @@ export function windowOf(g){
  const cross=(480-g.from)/(g.to-g.from)
  return Math.max(.56,cross+.045)
 }
+// Mưa làm lông cầu nặng nên bay nhanh và thấp, tuyết làm cầu bay chậm và bổng.
+// Gió đổi sau mỗi điểm: xuôi gió thì cầu tới nhanh, ngược gió thì chậm, chỗ rơi cũng lệch theo gió.
+const air=[[1,1],[1,1],[.87,.84],[1.17,1.1]]
 function launch(g,t,side,kind,x,y,to2){
  const front=to2??(kind===1||kind===2&&g.rally%2===0)
- const to=side?front?315:92:front?645:868
+ const [pace,loft]=air[g.weather]||air[0],wind=g.wind||0
+ const to=(side?front?315:92:front?645:868)+wind*22
  const cross=(480-x)/(to-x)
  // Keep the trajectory above the tape, even on a short defensive lift.
  const minArc=(y*(1-cross)+393*cross-278)/(4*cross*(1-cross))
- const arc=Math.max(Math.min([207,112,64,52][kind],y*.47+62),minArc)
- const ms=[1900,1750,1250,970][kind]
+ const arc=Math.max(Math.min([207,112,64,52][kind]*loft,y*.47+62),minArc)
+ const ms=[1900,1750,1250,970][kind]*pace*(1-(side?-1:1)*wind*.17)
  const receiver=1-side+(front&&g.size===4?2:0)
  Object.assign(g,{from:x,to,y,arc,kind,at:t,ms,receiver,serial:g.serial+1})
  const u=windowOf(g)
@@ -33,14 +38,15 @@ export const inBox=(g,side,right)=>g.size===2?side:(g.right?.[side]??side)===sid
 export const evenServe=g=>g.points[g.serving]%2===0
 function serve(g,t,side){
  g.serving=side;g.rally=0
+ if(g.weather===1)g.wind=(Math.random()<.5?-1:1)*(.5+Math.random()*.5)
  const right=evenServe(g),server=inBox(g,side,right),front=inBox(g,1-side,right)>=2
  g.hitter=g.server=server
  // Người giao đứng sau vạch giao cầu ngắn.
  const x=side?Math.max(660,home(server,g.size)):Math.min(300,home(server,g.size))
  launch(g,t+1450,side,front?1:0,x,291,front)
 }
-export function start(size,goal,level,bots,t,match=1,practice=false,sets=1){
- const g={sets,games:[0,0],scores:[],size,goal,level,bots,match,practice,phase:'play',points:[0,0],right:[0,1],energy:Array(size).fill(0),hits:Array(size).fill(0),best:0,serial:0}
+export function start(size,goal,level,bots,t,match=1,practice=false,sets=1,weather=0){
+ const g={sets,games:[0,0],scores:[],size,goal,level,bots,match,practice,phase:'play',points:[0,0],right:[0,1],energy:Array(size).fill(0),hits:Array(size).fill(0),best:0,serial:0,weather:cleanWeather(weather)}
  serve(g,t,0)
  return g
 }

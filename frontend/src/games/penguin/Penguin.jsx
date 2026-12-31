@@ -12,7 +12,7 @@ import StartScreen,{Choices} from '../../StartScreen'
 import {Entering,FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
 import {Bird} from './Cover'
-import {ARENAS,BUMPER_R,bumpers,full,hole,sizeFor,start,bot,move,tick,live,simulate,duration,nextRadius} from './rules.mjs'
+import {ARENAS,BREAK,BUMPER_R,bumpers,full,hole,sizeFor,start,bot,move,tick,live,simulate,duration,nextRadius} from './rules.mjs'
 import './penguin.css'
 
 const soundFiles={flip,match,miss,win}
@@ -21,6 +21,9 @@ const path='chim-canh-cut-day-nhau'
 const color=i=>'hsl('+((i*137+4)%360)+' 84% 56%)'
 const rad=a=>a*Math.PI/180
 const deg=(x,y)=>(Math.round(Math.atan2(y,x)*180/Math.PI)+360)%360
+// Mũi tên trên băng chỉ hướng băng trôi, dài bằng quãng cả đàn sẽ bị đẩy.
+const phaseArrow=({x,y},done)=>!done&&<g className="pengDrift" transform={'rotate('+Math.atan2(y,x)*180/Math.PI+')'} fill="none" stroke="#0b7fb5" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" opacity=".55">
+ {[-70,0,70].map(v=><path key={v} d={'M'+(-Math.hypot(x,y)/2)+' '+v+'h'+Math.hypot(x,y)+'m-12 -11l12 11l-12 11'}/>)}</g>
 function Ice({s,now,a,p,aim,can}){
  const sliding=s.phase==='slide'
  const film=useMemo(()=>sliding?simulate(s,true).film:null,[sliding,s.match,s.round,s.code])
@@ -44,6 +47,13 @@ function Ice({s,now,a,p,aim,can}){
  {Array.from({length:18},(_,i)=><path key={i} d="M0 0 8 20-1 27 5 42" transform={'rotate('+20*i+') translate(0 '+(-radius)+') scale('+radius/210+')'} fill="none" stroke="#fff9" strokeWidth="3"/>)}
  {s.phase==='aim'&&<circle r={nextRadius(s)} fill="none" stroke="#0e84bc" strokeWidth="2" strokeDasharray="7 6"/>}
  {s.arena==='donut'&&<><circle r={pit} fill="#0767a1" stroke="#93eaff" strokeWidth="3"/><circle r={pit-8} fill="none" stroke="#7de7ff55" strokeWidth="2" strokeDasharray="5 5"/></>}
+ {s.holes?.map((h,k)=><g key={'h'+k} transform={'translate('+h.x+' '+h.y+')'}><circle r={h.r} fill="#0767a1" stroke="#93eaff" strokeWidth="3"/><circle r={h.r-7} fill="none" stroke="#7de7ff55" strokeWidth="2" strokeDasharray="5 5"/></g>)}
+ {s.cracks?.map((h,k)=>{
+  const broken=sliding&&frame+1>=BREAK
+  return <g key={'c'+k} transform={'translate('+h.x+' '+h.y+')'}><circle r={h.r} fill={broken?'#0767a1':'#5fb9dd55'} stroke={broken?'#93eaff':'#c2410c'} strokeWidth="3" strokeDasharray={broken?undefined:'6 5'}/>
+  {!broken&&[0,72,144,216,288].map(v=><path key={v} d={'M0 0L'+h.r*.35+' 4 '+h.r*.6+' -3 '+h.r*.95+' 2'} transform={'rotate('+(v+k*31)+')'} fill="none" stroke="#1d6f97" strokeWidth="2.5" strokeLinejoin="round"/>)}</g>
+ })}
+ {s.drift&&phaseArrow(s.drift,s.phase==='end')}
  {s.arena==='bumper'&&bumpers(s).map(([bx,by],k)=><g key={k} transform={'translate('+bx+' '+by+')'}><circle r={BUMPER_R} fill="#6be2ff" stroke="#fff" strokeWidth="3"/><circle r={BUMPER_R-6} fill="#ffda50"/></g>)}
  <path d="M-10 0H10M0-10V10" stroke="#64bfe4" strokeWidth="3"/>
  {pieces.map(b=>{
@@ -170,7 +180,7 @@ export default function Penguin(){
  <button className="mode-switch" onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
  </>:<div className="pengLayout">
  <div className="pengMain">
- <div className="pengRow"><b>Vòng {s.round}</b><b>🐧 {live(s).length}/{names.length}</b><b>{paused?'Tạm dừng':phase==='slide'?'Đang trượt':phase==='end'?'Kết thúc':s.code?Math.max(0,Math.ceil((s.until-now)/1000))+' giây':'Ngắm hướng'}</b>{!s.code&&phase!=='end'&&<button type="button" aria-label="Tạm dừng" onClick={()=>setPaused(v=>!v)}>{paused?'▶':'⏸'}</button>}<SoundButton sound={sound}/></div>
+ <div className="pengRow"><b>Vòng {s.round}</b><b>🐧 {live(s).length}/{names.length}</b>{s.drift&&phase!=='end'&&<b>🌊 Trôi {['→','↘','↓','↙','←','↖','↑','↗'][Math.round(deg(s.drift.x,s.drift.y)/45)%8]}</b>}<b>{paused?'Tạm dừng':phase==='slide'?'Đang trượt':phase==='end'?'Kết thúc':s.code?Math.max(0,Math.ceil((s.until-now)/1000))+' giây':'Ngắm hướng'}</b>{!s.code&&phase!=='end'&&<button type="button" aria-label="Tạm dừng" onClick={()=>setPaused(v=>!v)}>{paused?'▶':'⏸'}</button>}<SoundButton sound={sound}/></div>
  <div className="pengStage">
  <Ice {...{s,now,a,p,can}} aim={(x,y)=>{angle(x);power(y)}}/>
  {paused&&phase!=='end'&&<div className="pengPause"><h2>Tạm dừng</h2><button type="button" className="primary" onClick={()=>setPaused(false)}>▶ Tiếp tục</button><button type="button" onClick={solo}>↻ Chơi lại</button></div>}
