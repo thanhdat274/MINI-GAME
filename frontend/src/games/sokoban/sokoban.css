@@ -5,7 +5,7 @@
 .sk-stats,.sk-tools{display:flex;gap:8px;margin:0 0 12px}
 .sk-stats div{flex:1;text-align:center;background:var(--surface-soft);padding:8px 2px;border-radius:14px;font-size:13px;font-weight:bold}
 .sk-stats b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
-.sk-tools button{flex:1;min-height:44px;padding:8px 6px;font-size:15px}
+.sk-tools button{flex:1 1 auto;white-space:nowrap;min-height:44px;padding:8px 6px;font-size:15px}
 .sk-tools .sound-toggle{flex:none;width:44px;display:grid;place-items:center}
 .sk-game button:disabled{opacity:.55;cursor:default;box-shadow:none}
 .sk-game p{margin:0 0 12px;font-size:14px}

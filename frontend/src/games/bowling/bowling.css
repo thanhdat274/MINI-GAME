@@ -1,6 +1,6 @@
 .bowling{display:block;width:min(760px,94%);margin:10px auto 28px}
 .bw-bar{display:flex;gap:8px;margin-bottom:10px}
-.bw-bar button{flex:1;margin:0;padding:8px 4px}
+.bw-bar button{flex:1 1 auto;margin:0;padding:8px 4px;white-space:nowrap}
 .bw-bar .sound-toggle{flex:none;width:46px;display:grid;place-items:center}
 .bowling button:disabled{opacity:.55;cursor:default;box-shadow:none}
 .bw-score{display:grid;gap:8px;margin-bottom:10px}

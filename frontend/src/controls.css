@@ -30,6 +30,8 @@
 .pengGame.pengLive .mode-switch{color:var(--ink)}
 .pengGame .pengPeople span{color:#fff}
 #root .gs-btn .gs-value{color:inherit}
+#root#root .pengSide > p span{color:inherit}
+#root#root .spyBanner small{color:#ffda50}
 .tdGame .tdTypes button small{color:inherit;font-weight:700}
 #root#root .moto-pads .moto-gas{background:#1f7a3a}
 .kOrders>span{color:var(--ink)}

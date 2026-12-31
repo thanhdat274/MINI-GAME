@@ -13,7 +13,7 @@
 .isLayout{display:grid;grid-template-columns:1.4fr 1fr;background:var(--surface);border:2px solid var(--border);border-radius:0 0 18px 18px;overflow:hidden;box-shadow:0 5px var(--shadow)}
 .isLayout section+section{padding:10px;max-height:calc(100dvh - var(--nav-h) - 110px);overflow:auto}
 .isStage{position:relative}
-.isMap{display:block;width:100%;max-height:calc(100dvh - 230px);margin:auto;aspect-ratio:1;cursor:crosshair;touch-action:manipulation;user-select:none}
+.isMap{display:block;width:100%;max-height:calc(100dvh - 330px);margin:auto;aspect-ratio:1;cursor:crosshair;touch-action:manipulation;user-select:none}
 .isGame .isZoom,.isGame .isStop{position:absolute;top:5px;right:5px;background:#143a42df;font-size:12px;padding:7px}
 .isGame .isStop{right:auto;left:5px}
 .isNote{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);background:#173338e6;border-radius:14px;color:#fff;padding:8px 12px;width:max-content;max-width:95%;pointer-events:none;font-size:14px}
