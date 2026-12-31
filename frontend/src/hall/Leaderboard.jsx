@@ -37,6 +37,7 @@ const games = {
   pets: { name:'Thu phục thú cưng', cover:'pets', path:'thu-phuc-thu-cung' },
   badminton: { name:'Cầu lông siêu cấp', cover:'badminton', path:'cau-long-sieu-cap' },
   siege: {name:'Máy bắn đá công thành',cover:'siege',path:'may-ban-da'},
+  rail: {name:'Điều phối đường sắt 3D',cover:'rail',path:'dieu-phoi-duong-sat'},
   moving: {name:'Chuyển nhà siêu quậy 3D',cover:'moving',path:'chuyen-nha'},
   bridge: {name:'Kỹ sư xây cầu 3D',cover:'bridge',path:'xay-cau'},
   timber: { name:'Rút gỗ 3D', cover:'timber', path:'rut-go' },

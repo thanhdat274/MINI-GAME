@@ -1,7 +1,10 @@
 const {randomInt}=require('node:crypto')
 const {start,advance,control}=require('../../../frontend/src/games/rail/rules.mjs')
-const {keep,attend,away,regroup,configure}=require('../../site/rooms')
+const {keep,attend,away,regroup,ending,settle,configure}=require('../../site/rooms')
 module.exports=(db,clock=Date.now)=>{
+ const record=ending(db)
+ // Cả đội chung một kết quả. Vô tận luôn dừng khi hết tim nên không tính thắng thua.
+ const finish=(code,r,g,now)=>{if(g.goal)settle(record,'rail',code,r,g.stars?0:1,now,()=>0)}
 
  db.exec('CREATE TABLE IF NOT EXISTS rail_rooms(code TEXT PRIMARY KEY,data TEXT,touched INTEGER,rev INTEGER)')
  const read=db.prepare('SELECT * FROM rail_rooms WHERE code=?')
@@ -41,7 +44,7 @@ module.exports=(db,clock=Date.now)=>{
    if(op==='leave'){
     if(r.ids.every((x,j)=>j===i||away(r,x,now))){
      if(!db.prepare('DELETE FROM rail_rooms WHERE code=? AND rev=?').run(code,row.rev).changes)continue
-
+     if(g&&!ended)finish(code,r,g,now)
      return send({left:true})
     }
     if(!g){r.ids.splice(i,1);r.names.splice(i,1)}
@@ -62,7 +65,7 @@ module.exports=(db,clock=Date.now)=>{
    }else if(!['sync','join','watch','move'].includes(op))return send({error:'Cần chủ phòng và ít nhất hai người.'},409)
    if(!dirty)return reply(r)
    if(save.run(JSON.stringify(r),now,code,row.rev).changes){
-
+    if(!ended&&g?.phase==='end')finish(code,r,g,now)
     return op==='leave'?send({left:true}):reply(r)
    }
   }

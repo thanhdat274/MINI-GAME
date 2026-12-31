@@ -1060,7 +1060,7 @@ export const guides = [
     steps:['Tàu chạy từ trái sang phải. Đèn đỏ giữ tàu trước điểm nhập làn. Khi hai tàu sắp tới cùng lúc, chặn một bên rồi mở lại khi tàu trước qua cầu.','Bấm ghi giữa để chọn nhánh AB hoặc CD, sau đó chọn ga trên nhánh đó trước khi đầu tàu qua ghi.','Online chia việc theo tên trên các nút. Nếu bạn rời trận, đồng đội tiếp quản.'],
     figure:<strong>🚂 B → AB → B</strong>,caption:'Đường vàng là hướng đã chọn.',
     tips:['Đừng để hai tàu bám nhau quá sát trên đoạn chung.','Sai ga hoặc va chạm làm mất một tim.'],
-    score:'Đạt chỉ tiêu để thắng. Nếu không mắc lỗi, nhận ba sao. Chế độ vô tận kéo dài đến khi hết tim.',
+    score:'Đạt chỉ tiêu để thắng. Nếu không mắc lỗi, nhận ba sao. Chế độ vô tận kéo dài đến khi hết tim. Ván online ở ba màn đầu được ghi vào bảng xếp hạng, cả đội chung kết quả. Vô tận và chơi một mình không tính.',
     play:[['dieu-phoi-duong-sat','Chơi ngay']]
   },
   {
