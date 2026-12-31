@@ -34,7 +34,7 @@ delete process.env.VERCEL
         await p.locator('.piece.O').first().waitFor()
       }],
       ['sudoku','.sudoku-board-wrap',()=>p.getByRole('button',{name:/Bắt đầu chơi/}).tap()],
-      ['ca-ngua','.ludo-turn-badge',()=>p.getByRole('button',{name:/Bắt đầu chơi/}).tap()],
+      ['ca-ngua','.ludo-dice-box',()=>p.getByRole('button',{name:/Bắt đầu chơi/}).tap()],
       ['co-tuong','.xq-grid',async()=>{
         await p.getByRole('button',{name:'Cùng máy',exact:true}).tap()
         await p.getByRole('button',{name:/Bắt đầu chơi/}).tap()

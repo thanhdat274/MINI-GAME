@@ -32,7 +32,7 @@ export default function Table({
   }, [])
 
   return (
-    <main className="ludo-page">
+    <main className={`ludo-page ludo-live ${result ? 'ludo-over' : ''}`}>
       <div className="ludo-topbar">
         <div className="ludo-turn-badge" style={{ borderColor: current.color.hex }}>
           <span className="ludo-dot" style={{ background: current.color.hex }} />
@@ -76,16 +76,17 @@ export default function Table({
               <div className="ludo-message" aria-live="polite">{state.message}</div>
               {state.turnsLeft > 0 && <p className="ludo-left">⏱ Còn {Math.ceil(state.turnsLeft / state.players.length)} lượt mỗi người</p>}
               {notice}
-              {choices.length > 0 && <div className="pawn-options" role="group" aria-label="Chọn ngựa">
-                {choices.map(m => <button key={m.pawnIdx} type="button" onClick={() => onSelectPawn(m.pawnIdx)}>
-                  #{m.pawnIdx+1} · {m.kick ? 'Đá' : m.type==='deploy' ? 'Ra sân' : m.targetZone==='home' ? 'Về '+m.targetStep : 'Đi '+dice}
-                </button>)}
-              </div>}
               <div className="ludo-dice-box">
                 <Dice value={dice} rolling={rolling} />
-                <button type="button" className="ludo-roll-btn" disabled={!canRoll} onClick={onRoll}>
-                  {rolling ? 'Đang tung…' : choices.length ? 'Chọn ngựa để đi' : '🎲 Tung xúc xắc'}
-                </button>
+                {/* Nút chọn ngựa thay đúng chỗ nút tung, nên bàn cờ và các nút không bị đẩy đi khi đang bấm */}
+                {choices.length > 0 ? <div className="pawn-options" role="group" aria-label="Chọn ngựa">
+                  {choices.map(m => <button key={m.pawnIdx} type="button" className={m.kick ? 'kick' : undefined} onClick={() => onSelectPawn(m.pawnIdx)}>
+                    <b>Ngựa {m.pawnIdx + 1}</b>
+                    <small>{m.kick ? 'Đá' : m.type === 'deploy' ? 'Ra sân' : m.targetZone === 'home' ? 'Về ' + m.targetStep : 'Đi ' + dice}</small>
+                  </button>)}
+                </div> : <button type="button" className="ludo-roll-btn" disabled={!canRoll} onClick={onRoll}>
+                  {rolling ? 'Đang tung…' : '🎲 Tung xúc xắc'}
+                </button>}
                 <p className="ludo-keys keys-only">Phím cách để tung, phím 1–4 để chọn ngựa</p>
               </div>
             </>

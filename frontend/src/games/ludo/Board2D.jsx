@@ -1,6 +1,6 @@
 import React from 'react'
 import {
-  COLORS, TRACK_COORDS, HOME_COORDS, YARD_COORDS, BOLT_CELLS, SHIELD_CELLS, getPawnGridPos
+  COLORS, TRACK_COORDS, HOME_COORDS, YARD_COORDS, BOLT_CELLS, SHIELD_CELLS, getPawnGridPos, nearestMove
 } from './board.mjs'
 
 const CELL = 40
@@ -15,9 +15,18 @@ export default function Board2D({ state, legalMoves, stepMs, onSelectPawn }) {
     state.phase === 'move' ? legalMoves.map(m => `${state.turn}-${m.pawnIdx}`) : []
   )
 
+  // Ô trên điện thoại chỉ rộng cỡ 20px, nên chạm lệch một chút vẫn tính cho ngựa hoặc đích gần nhất.
+  const tap = e => {
+    const box = e.currentTarget.getBoundingClientRect()
+    const x = (e.clientX - box.left) / box.width * 15 - 0.5
+    const y = (e.clientY - box.top) / box.height * 15 - 0.5
+    const pawn = nearestMove(state, legalMoves, x, y, Math.max(0.75, 26 / (box.width / 15)))
+    if (pawn !== null) onSelectPawn(pawn)
+  }
+
   return (
     <div className="ludo-board-2d">
-      <svg viewBox={`0 0 ${BOARD_SIZE} ${BOARD_SIZE}`} role="img" aria-label="Bàn cờ cá ngựa 2D">
+      <svg onClick={tap} viewBox={`0 0 ${BOARD_SIZE} ${BOARD_SIZE}`} role="img" aria-label="Bàn cờ cá ngựa 2D">
         {/* Outer frame */}
         <rect x="2" y="2" width={BOARD_SIZE - 4} height={BOARD_SIZE - 4} rx="22" fill="#fffdf6" stroke="#201d35" strokeWidth="4" />
 
@@ -161,7 +170,6 @@ export default function Board2D({ state, legalMoves, stepMs, onSelectPawn }) {
               height={CELL - 6}
               rx="8"
               stroke={move.kick ? '#e63e64' : COLORS[colorIdx].dark}
-              onClick={() => onSelectPawn(move.pawnIdx)}
             />
           )
         })}
@@ -186,7 +194,6 @@ export default function Board2D({ state, legalMoves, stepMs, onSelectPawn }) {
                 role={selectable ? 'button' : undefined}
                 tabIndex={selectable ? 0 : undefined}
                 aria-label={selectable ? `Đi quân số ${qIdx + 1}` : undefined}
-                onClick={() => selectable && onSelectPawn(qIdx)}
                 onKeyDown={e => {
                   if (selectable && e.key === 'Enter') onSelectPawn(qIdx)
                 }}
