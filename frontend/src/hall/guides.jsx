@@ -762,6 +762,33 @@ export const guides = [
     play: [['co-caro', 'Chơi ngay']]
   },
   {
+    id: 'tien-len', name: 'Tiến lên miền Nam', cover: 'tienlen', people: '2–4 người',
+    goal: 'Đánh hết bài trên tay trước mọi người.',
+    steps: [
+      'Mỗi người 13 lá. Thứ tự từ nhỏ tới lớn: 3, 4, 5… 10, J, Q, K, A, 2 (heo). Cùng số thì so chất: bích, chuồn, rô, cơ.',
+      'Ván đầu, ai giữ lá nhỏ nhất (thường là 3 bích) đánh trước và phải đánh kèm lá đó. Các ván sau, người về nhất đánh trước.',
+      'Được đánh lá lẻ, đôi, ba lá, tứ quý, sảnh từ 3 lá liên tiếp, hoặc đôi thông (từ 3 đôi liên tiếp). Heo không nằm trong sảnh hay đôi thông.',
+      'Người sau phải đánh cùng loại, cùng số lá và lớn hơn. Không đánh thì bỏ lượt và nghỉ tới hết vòng.',
+      'Mọi người đều bỏ lượt thì người đánh sau cùng được ra bài mới. Nếu người đó đã hết bài thì người ngồi kế ra bài.'
+    ],
+    figure: <svg viewBox="0 0 260 70" role="img" aria-label="Sảnh 9 bích, 10 rô, J chuồn, Q cơ">
+      {[['9', '♠'], ['10', '♦'], ['J', '♣'], ['Q', '♥']].map(([rank, suit], i) => <g key={i} transform={'translate(' + (18 + i * 58) + ' 4)'} fill={i % 2 ? '#c4232e' : '#201d35'}>
+        <rect width="46" height="62" rx="6" fill="#fffdf6" stroke={ink} strokeWidth="2"/><text x="6" y="20" fontSize="17" fontWeight="900">{rank}</text><text x="23" y="52" textAnchor="middle" fontSize="27">{suit + '\uFE0E'}</text></g>)}
+    </svg>,
+    caption: 'Sảnh 4 lá, các lá không cần cùng chất. Hai sảnh dài bằng nhau thì so lá lớn nhất.',
+    extras: [{ title: 'Chặt', items: [
+      ['Ba đôi thông', 'chặt được một heo và ba đôi thông nhỏ hơn.'],
+      ['Tứ quý', 'chặt được một heo, đôi heo, ba đôi thông và tứ quý nhỏ hơn.'],
+      ['Bốn đôi thông', 'chặt được một heo, đôi heo, ba đôi thông, tứ quý và bốn đôi thông nhỏ hơn. Đã bỏ lượt vẫn được chặt.'],
+      ['Chặt chồng', 'bật luật này thì người bị chặt sau cùng trả điểm cho cả chuỗi. Tắt thì ai bị chặt nấy trả.']
+    ] }, { title: 'Tới trắng (bật tắt được)', items: [
+      ['Thắng ngay khi chia bài', 'sảnh rồng từ 3 tới A, tứ quý heo, năm đôi thông hoặc sáu đôi. Mỗi người còn lại trả 4 điểm, hoặc 26 điểm khi đếm lá.']
+    ] }],
+    tips: ['Đánh sớm các lá nhỏ lẻ, giữ heo để giành lại quyền ra bài.', 'Có người còn 1 lá thì đừng ra lá lẻ nhỏ.', 'Đừng giữ heo tới cuối: về chót mà còn heo là bị thối.'],
+    score: 'Nhất nhì ba bét: bốn người +2, +1, −1, −2; ba người +2, 0, −2; hai người +2, −2. Đếm lá: thua trả mỗi lá 1 điểm, chưa đánh lá nào là cóng, trả 26. Bị chặt hoặc thối: heo đen 1, heo đỏ 2, ba đôi thông 3, tứ quý 4, bốn đôi thông 5; Đếm lá thì nhân ba. Người về chót trả điểm thối cho người ngay trên, Đếm lá thì trả cho người nhất.',
+    play: [['tien-len', 'Chơi ngay']]
+  },
+  {
     id: 'co-lat', name: 'Cờ lật', cover: 'reversi', people: '1–2 người',
     goal: 'Khi hết ván, có nhiều quân màu của mình trên bàn hơn đối thủ.',
     steps: [
