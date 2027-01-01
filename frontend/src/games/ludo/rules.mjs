@@ -12,6 +12,7 @@ export const DEFAULT_OPTIONS = {
   fullRank: false,         // keep playing until only one player is left
   special: false,          // bolt and shield cells
   vnBonus: true,           // VN Cá ngựa: rolling 1 or 6 both grant a bonus turn
+  allowJump: false,        // false = VN strict blockade, true = allow jumping over pawns
   botLevel: 'medium'       // 'easy' | 'medium' | 'hard'
 }
 
@@ -196,11 +197,13 @@ export function getLegalMoves(state, dice) {
 
       // Check intermediate cells for any blocking pawn
       let blocked = false
-      for (let d = 1; d < dice + (over > 0) && pawn.progress + d <= DOOR_PROGRESS; d++) {
-        const midPos = trackPosFor(player.colorIdx, pawn.progress + d)
-        if (findPawnAtTrack(state, midPos)) {
-          blocked = true
-          break
+      if (!state.options.allowJump) {
+        for (let d = 1; d < dice + (over > 0) && pawn.progress + d <= DOOR_PROGRESS; d++) {
+          const midPos = trackPosFor(player.colorIdx, pawn.progress + d)
+          if (findPawnAtTrack(state, midPos)) {
+            blocked = true
+            break
+          }
         }
       }
       for (let s = 1; s <= over; s++) blocked ||= hasOwnPawnAtHome(player, s)

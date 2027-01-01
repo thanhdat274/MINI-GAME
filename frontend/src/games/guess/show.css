@@ -7,13 +7,13 @@
 .gs progress{accent-color:var(--brand);flex:1;min-width:38px;width:70px}
 .gs-menu button,.gs article{border:2.5px solid var(--border);border-radius:20px;box-shadow:0 5px var(--shadow);padding:16px 10px;background:var(--surface)}
 .gs-menu button{display:grid;justify-items:center;align-content:center;gap:5px;white-space:normal;font-size:clamp(15px,3vw,19px);min-height:144px;color:var(--accent-ink)}
-.gs-menu button:nth-child(3n+1){background:#ffdf73}
-.gs-menu button:nth-child(3n+2){background:#b6f1d9}
-.gs-menu button:nth-child(3n){background:#e1d6ff}
+.gs-menu button:nth-child(3n+1){background:light-dark(#ffdf73,#5b4614);color:light-dark(#201d35,#fff6d6)}
+.gs-menu button:nth-child(3n+2){background:light-dark(#b6f1d9,#18493a);color:light-dark(#201d35,#dffef0)}
+.gs-menu button:nth-child(3n){background:light-dark(#e1d6ff,#3a2d66);color:light-dark(#201d35,#f2ecff)}
 .gs-menu button:hover{transform:translateY(-2px)}
 .gs-menu i{font-size:36px}
 .gs small{font-size:13px;font-weight:500;color:var(--ink-muted);letter-spacing:0}
-.gs-menu small{color:#3c3552}
+.gs-menu small{color:inherit;opacity:.85}
 .gs article{margin-bottom:18px;padding:8px clamp(10px,3vw,22px) 22px}
 .gs article button{padding:9px 12px;margin:4px 0;font-size:15px}
 .gs input{flex:1;min-width:0;width:100px;padding:12px 8px;border:2px solid var(--border);border-radius:12px;font-size:16px}
@@ -34,13 +34,13 @@
 .gs button:disabled{opacity:.5}
 .gs .gs-event{background:var(--accent);color:var(--accent-ink);width:100%;padding:12px;white-space:normal}
 .gs-cat{font-weight:700;margin:18px 0 8px;animation:gs-pop .25s ease-out}
-.gs-path{display:grid;gap:8px;background:linear-gradient(#dbf4ff,#dcf8cd);border-radius:20px;padding:12px;position:relative;color:#201d35}
+.gs-path{display:grid;gap:8px;background:light-dark(linear-gradient(#dbf4ff,#dcf8cd),linear-gradient(#1b2a38,#1b3328));border-radius:20px;padding:12px;position:relative;color:var(--ink)}
 .gs-path:before{content:"";position:absolute;left:50%;top:30px;bottom:30px;border-left:4px dashed #629675}
-.gs .gs-path button{width:69%;position:relative;display:grid;gap:3px;background:#ffdf73;color:#201d35;justify-self:start}
-.gs .gs-path small{color:#3c3552}
+.gs .gs-path button{width:69%;position:relative;display:grid;gap:3px;background:light-dark(#ffdf73,#5c4714);color:light-dark(#201d35,#fff5d6);justify-self:start}
+.gs .gs-path small{color:inherit;opacity:.85}
 .gs .gs-path button:nth-child(even){justify-self:end}
-.gs .gs-path button:disabled{background:#f0f2f6;opacity:1;color:#676879}
-.gs .gs-path button:disabled small{color:#676879}
+.gs .gs-path button:disabled{background:var(--surface-soft);opacity:1;color:var(--ink-muted)}
+.gs .gs-path button:disabled small{color:var(--ink-muted)}
 .gs>.gs-menu>button:first-child{grid-column:1/-1;background:#382476;color:white;min-height:96px;grid-template-columns:auto 1fr;align-items:center;text-align:left;justify-items:start;padding:14px 22px;column-gap:20px}
 .gs>.gs-menu>button:first-child i{grid-row:span 2}
 .gs>.gs-menu>button:first-child small{color:#fff}

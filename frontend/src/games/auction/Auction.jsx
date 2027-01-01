@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react'
 import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import GameSelect from '../../ui/GameSelect'
+import SegmentedControl from '../../ui/SegmentedControl'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
 import {FindRoom} from '../../RoomLobby'
@@ -199,7 +200,7 @@ export default function Auction(){
  </section>
  <aside>
  {!ended&&<><h3>Tổng tài sản</h3>{summary}</>}
- {p&&<><div className="aucTabs">{['Túi ('+p.items.length+')','Chợ','Sổ đồ',...(g.mode===0?['Nhiệm vụ']:[])].map((label,i)=><button key={i} aria-pressed={tab===i} onClick={()=>setTab(i)}>{label}</button>)}</div>
+ {p&&<><SegmentedControl className="aucTabs" size="sm" fullWidth ariaLabel="Mục kho đấu giá" value={tab} onChange={setTab} options={['Túi ('+p.items.length+')','Chợ','Sổ đồ',...(g.mode===0?['Nhiệm vụ']:[])].map((label,i)=>[i,label])}/>
  {tab===0&&<><p>Đã mua {p.won} kho · Đã sửa {p.fixed} món</p>
  {!!p.items.length&&<button disabled={!canTrade} onClick={()=>move('bulk')}>Bán tất cả · {money(wealth(g,p)-p.cash)}</button>}
  <div className="aucStock">{p.items.map((x,j)=><div key={j}><Item x={x} g={g}/>

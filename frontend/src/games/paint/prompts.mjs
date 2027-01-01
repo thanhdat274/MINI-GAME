@@ -5,5 +5,7 @@ export const prompts = [
   'tàu hỏa','tên lửa','thuyền buồm','khinh khí cầu','xe cứu thương','xe máy','xe buýt','trực thăng','tàu ngầm',
   'bánh sinh nhật','dưa hấu','dâu tây','cà rốt','quả táo','chuối','trà sữa','trứng ốp la','kẹo mút','bánh pizza',
   'kính mắt','bàn chải','bút chì','bóng đèn','cái kéo','điện thoại','máy ảnh','đàn ghi ta','vương miện','chìa khóa',
-  'lâu đài','hải đăng','lều','cầu trượt','xích đu','bể bơi','bóng đá','cần câu','diều','mũ bảo hiểm','ba lô'
+  'lâu đài','hải đăng','lều','cầu trượt','xích đu','bể bơi','bóng đá','cần câu','diều','mũ bảo hiểm','ba lô',
+  'phở bò','bánh chưng','nón lá','áo dài','trống đồng','đèn lồng','múa lân','cây tre','hoa mai','hoa đào',
+  'chùa một cột','cầu rồng','vịnh hạ long','bến thành','xe xích lô','ghế đá','quạt nan','ấm trà','đàn bầu','trống cơm'
 ]

@@ -44,7 +44,7 @@
 @media(prefers-reduced-motion:reduce){.tug-rope{transition:none}}
 @media(max-height:520px) and (orientation:landscape){
 /* Điện thoại xoay ngang: nút nằm hai bên sân. */
-.tug{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-content:start;align-items:center;gap:8px 6px;width:96%;max-width:none;min-height:100dvh;margin:0 auto;padding-top:6px}
+.tug{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-content:start;align-items:center;gap:8px 6px;width:96%;max-width:none;height:var(--play-h,100dvh);min-height:0;overflow:hidden;margin:0 auto;padding-top:6px}
 .tug-bar,.tug-score{grid-column:1/-1;margin:0}
 .tug-score>div{padding:3px 10px}
 .tug-score b{display:inline;margin-left:8px;font-size:17px}
