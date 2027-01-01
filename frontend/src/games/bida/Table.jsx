@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import {
   BALL_COLORS,
   BALL_R,
@@ -16,8 +16,10 @@ import {
   getBall,
   isStripe
 } from './rules.mjs'
+import { caromColor, isCarom } from './carom.mjs'
 
 const RAIL = 44
+const Scene3D = lazy(() => import('./Scene3D.jsx'))
 
 function usePortraitTable() {
   const [portrait, setPortrait] = useState(() =>
@@ -48,17 +50,22 @@ export default function Table({
   onCallPocket,
   isMoving,
   isBotTurn,
-  needCallPocket
+  needCallPocket,
+  view = '2d',
+  onFail
 }) {
   const canvasRef = useRef(null)
   const dragRef = useRef(null)
   const powerBarRef = useRef(null)
   const portrait = usePortraitTable()
+  const carom = isCarom(state)
+  const deep = view === '3d'
+  const label = carom ? 'Bàn bi-a carom' : `Bàn bida ${state.kind || 8} bóng`
 
   const logicalW = portrait ? TABLE_H + RAIL * 2 : TABLE_W + RAIL * 2
   const logicalH = portrait ? TABLE_W + RAIL * 2 : TABLE_H + RAIL * 2
 
-  const canInteract = !state.winner && !isMoving && !isBotTurn
+  const canInteract = state.winner === null && !isMoving && !isBotTurn
   const kbChargeRef = useRef(null)
   const powerRef = useRef(power)
   powerRef.current = power
@@ -187,12 +194,12 @@ export default function Table({
     dragRef.current = null
   }
 
-  // Pull-back power bar (always horizontal X axis for reliable control on both desktop and mobile portrait)
+  // Pull-back power bar: ngang ở bàn 2D, dọc ở bàn 3D (kéo cơ xuống rồi thả).
   function updatePowerFromEvent(e) {
     const bar = powerBarRef.current
     if (!bar) return 0
     const rect = bar.getBoundingClientRect()
-    const ratio = (e.clientX - rect.left) / rect.width
+    const ratio = deep ? (e.clientY - rect.top - 12) / (rect.height - 24) : (e.clientX - rect.left) / rect.width
     const clamped = Math.max(0, Math.min(1, ratio))
     const val = Math.round(clamped * MAX_POWER * 10) / 10
     setPower(val)
@@ -258,8 +265,8 @@ export default function Table({
 
     // Felt surface
     const feltGrad = ctx.createRadialGradient(TABLE_W / 2, TABLE_H / 2, 60, TABLE_W / 2, TABLE_H / 2, TABLE_W * 0.65)
-    feltGrad.addColorStop(0, '#1e8a55')
-    feltGrad.addColorStop(1, '#0f5934')
+    feltGrad.addColorStop(0, carom ? '#2b78bd' : '#1e8a55')
+    feltGrad.addColorStop(1, carom ? '#14487c' : '#0f5934')
     ctx.fillStyle = feltGrad
     ctx.fillRect(0, 0, TABLE_W, TABLE_H)
 
@@ -268,7 +275,16 @@ export default function Table({
     ctx.lineWidth = 10
     ctx.strokeRect(0, 0, TABLE_W, TABLE_H)
 
+    // Bàn carom: chấm ngắm trên thành băng.
+    if (carom) {
+      ctx.fillStyle = '#f4e3bd'
+      const dot = (x, y) => { ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill() }
+      for (let i = 1; i < 8; i++) { dot(TABLE_W * i / 8, -20); dot(TABLE_W * i / 8, TABLE_H + 20) }
+      for (let i = 1; i < 4; i++) { dot(-20, TABLE_H * i / 4); dot(TABLE_W + 20, TABLE_H * i / 4) }
+    }
+
     // Head string (kitchen line)
+    if (!carom) {
     ctx.save()
     ctx.strokeStyle = 'rgba(255,255,255,0.22)'
     ctx.lineWidth = 2
@@ -278,6 +294,7 @@ export default function Table({
     ctx.lineTo(HEAD_X, TABLE_H - 4)
     ctx.stroke()
     ctx.restore()
+    }
 
     // Foot spot
     ctx.fillStyle = 'rgba(255,255,255,0.35)'
@@ -292,7 +309,7 @@ export default function Table({
     }
 
     // Pockets
-    for (const p of POCKETS) {
+    for (const p of carom ? [] : POCKETS) {
       ctx.fillStyle = '#0c0c0e'
       ctx.beginPath()
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
@@ -380,7 +397,7 @@ export default function Table({
       ctx.arc(b.x + 2.5, b.y + 3.5, BALL_R, 0, Math.PI * 2)
       ctx.fill()
 
-      const color = BALL_COLORS[b.id] || '#fff'
+      const color = carom ? caromColor(b.id, state.turn) : BALL_COLORS[b.id] || '#fff'
       if (isStripe(b.id)) {
         // White base with colored stripe band
         ctx.fillStyle = '#f8f9fa'
@@ -403,7 +420,7 @@ export default function Table({
       }
 
       // Number circle for 1..15
-      if (b.id !== 0) {
+      if (b.id !== 0 && !carom) {
         ctx.fillStyle = '#fff'
         ctx.beginPath()
         ctx.arc(b.x, b.y, BALL_R * 0.48, 0, Math.PI * 2)
@@ -442,13 +459,16 @@ export default function Table({
     }
 
     ctx.restore()
-  }, [state, aimAngle, power, portrait, logicalW, logicalH, canInteract, needCallPocket])
+  }, [state, aimAngle, power, portrait, logicalW, logicalH, canInteract, needCallPocket, carom])
 
   const pct = Math.round((power / MAX_POWER) * 100)
 
   return (
-    <div className={`bida-stage ${portrait ? 'is-portrait' : 'is-landscape'}`}>
-      <canvas
+    <div className={`bida-stage ${deep ? 'is-3d' : portrait ? 'is-portrait' : 'is-landscape'}`}>
+      {deep ? <Suspense fallback={<p className="bida-wait" role="status">Đang dựng bàn…</p>}>
+        <Scene3D state={state} angle={aimAngle} setAngle={setAimAngle} power={power} spin={spin} can={canInteract} moving={isMoving} call={needCallPocket}
+          onPlaceCue={onPlaceCue} onCallPocket={onCallPocket} onFail={onFail} label={label}/>
+      </Suspense> : <canvas
         ref={canvasRef}
         className="bida-canvas"
         style={{ aspectRatio: `${logicalW} / ${logicalH}` }}
@@ -456,8 +476,8 @@ export default function Table({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        aria-label={`Bàn bida ${state.kind || 8} bóng`}
-      />
+        aria-label={label}
+      />}
 
       <div className="bida-controls" aria-label="Điều khiển cú đánh">
         <div
@@ -465,6 +485,7 @@ export default function Table({
           className="bida-power"
           role="slider"
           aria-label="Lực bắn"
+          aria-orientation={deep ? 'vertical' : 'horizontal'}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={pct}
@@ -476,9 +497,10 @@ export default function Table({
         >
           <div
             className="bida-power-fill"
-            style={{ width: `${pct}%` }}
+            style={deep ? { height: `${pct}%` } : { width: `${pct}%` }}
           />
-          <span className="bida-power-label">Lực {pct}%<span className="keys-only"> · Phím ←/→ ngắm, giữ Space đánh</span></span>
+          {deep && <i className="bida-power-cue" style={{ '--pull': pct / 100 }} aria-hidden="true"/>}
+          <span className="bida-power-label">{deep ? pct + '%' : `Lực ${pct}%`}<span className="keys-only"> · Phím ←/→ ngắm, giữ Space đánh</span></span>
         </div>
 
         <div className="bida-subcontrols">
@@ -531,7 +553,7 @@ export default function Table({
             >
               <i
                 className="bida-spin-dot"
-                style={{ transform: `translate(${spin.x * 19}px, ${-spin.y * 19}px)` }}
+                style={{ '--sx': spin.x, '--sy': spin.y, transform: `translate(${spin.x * 19}px, ${-spin.y * 19}px)` }}
               />
             </div>
             {(spin.x !== 0 || spin.y !== 0) && (

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import SoundButton from '../../SoundButton'
 import Board, { drawPicture } from './Board'
 import { colorAt, hint, nextColor, region, remaining, total } from './rules.mjs'
@@ -110,7 +111,7 @@ export default function Studio({ pic, board, sound, onPaint, onHint, top, note, 
           <button aria-label="Phóng to" onClick={() => paper.current.zoom(1.5)}>➕<small>Phóng</small></button>
         </div>
         <p className="tm-note" role="status">{note}</p></>}
-      <div className="tm-foot"><button className="mode-switch" onClick={exit[1]}>{exit[0]}</button><SoundButton sound={sound}/></div>
+      <div className="tm-foot"><ModeButton onClick={exit[1]}>{exit[0]}</ModeButton><SoundButton sound={sound}/></div>
     </div>
   </main>
 }

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { read, save } from '../../storage'
 import StartScreen, { Choices } from '../../StartScreen'
@@ -1424,14 +1425,7 @@ export default function Snake({ player }) {
                 >
                   {isFullscreen ? '🗗' : '⛶'}
                 </button>
-                <button
-                  className="snake-hud-btn"
-                  title="Đổi chế độ"
-                  aria-label="Đổi chế độ"
-                  onClick={handleChangeMode}
-                >
-                  ⚙
-                </button>
+                <ModeButton onClick={handleChangeMode}>⚙ Đổi chế độ</ModeButton>
               </div>
 
               <div className="snake-glass snake-lb">
@@ -1506,7 +1500,7 @@ export default function Snake({ player }) {
                   <div className="snake-result-actions">
                     <button type="button" className="primary" onClick={() => setPaused(false)}>▶ Tiếp tục</button>
                     <button type="button" onClick={() => { setPaused(false); handlePlayAgain() }}>↻ Chơi lại (R)</button>
-                    <button type="button" onClick={handleChangeMode}>⚙ Đổi chế độ</button>
+                    {isFullscreen && <button type="button" onClick={handleChangeMode}>⚙ Đổi chế độ</button>}
                   </div>
                 </div>
               </div>
@@ -1559,7 +1553,7 @@ export default function Snake({ player }) {
                 <button aria-label="Rắn trước" onClick={()=>handleCycleSpectate(-1)}>←</button>
                 <button aria-label="Chuyển rắn" onClick={()=>handleCycleSpectate(1)}>→</button>
                 <button className="primary" onClick={handlePlayAgain}>Chơi lại</button>
-                <button onClick={handleLeaveToLobby}>⚙ Đổi chế độ</button>
+                {isFullscreen && <button onClick={handleLeaveToLobby}>⚙ Đổi chế độ</button>}
               </div>
             )}
           </div>
@@ -1611,7 +1605,7 @@ export default function Snake({ player }) {
                   </button>
                   <div className="snake-btn-row">
                     <button onClick={() => setSpectating(true)}>👁️ Xem trận đấu</button>
-                    <button onClick={handleLeaveToLobby}>⚙ Đổi chế độ</button>
+                    {isFullscreen && <button onClick={handleLeaveToLobby}>⚙ Đổi chế độ</button>}
                   </div>
                 </div>
               </div>
@@ -1663,7 +1657,7 @@ export default function Snake({ player }) {
             <button className="snake-sound-btn" onClick={toggleMute} aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}>
               {muted ? '🔇' : '🔊'}
             </button>
-            <button onClick={handleLeaveToLobby}>← Rời phòng</button>
+            <ModeButton onClick={handleLeaveToLobby}>← Rời phòng</ModeButton>
           </div>
         </div>
 
@@ -1772,7 +1766,7 @@ export default function Snake({ player }) {
             <small>✦ Phòng online · {picked.icon} {picked.name}</small>
             <div className="snake-title-row"><h1>Rắn săn mồi</h1></div>
           </div>
-          <button className="mode-switch" onClick={() => { setError(''); setScreen('start') }}>⚙ Đổi chế độ</button>
+          <ModeButton onClick={() => { setError(''); setScreen('start') }}>⚙ Đổi chế độ</ModeButton>
         </div>
         <section className="snake-card">
             <span className="snake-section-label">Tùy chọn khi tạo phòng</span>

@@ -2,6 +2,7 @@ import {useEffect} from 'react'
 import './gameViewport.css'
 import './controls.css'
 import './playFit.css'
+import './phoneFit.css'
 
 // Canh bàn khi vào ván hoặc xoay máy. Không theo dõi mỗi lần đổi kích thước
 // vì bàn phím ảo và thanh địa chỉ cũng làm chiều cao trang thay đổi.

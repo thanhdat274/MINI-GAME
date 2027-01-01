@@ -8,7 +8,7 @@ Mở một game từ kho thì **không được vào thẳng ván chơi**. Ngư�
 
 - Dùng `StartScreen` và `Choices` trong `frontend/src/StartScreen.jsx`. Ảnh bìa, tên và mô tả lấy tự động từ `catalog` và `guides.jsx`. Mẫu: `games/link/Link.jsx` (chỉ có độ khó), `games/caro/Caro.jsx` (đấu máy, cùng máy, phòng online), `games/marbles/Marbles.jsx` (nhiều chế độ và phòng online).
 - Mọi lựa chọn trước ván nằm ở màn hình bắt đầu. Chỉ hiện lựa chọn hợp với chế độ đang chọn, ví dụ Độ khó chỉ hiện khi Đấu máy. Luôn có sẵn một lựa chọn mặc định.
-- Trong ván **không** đặt tab chế độ, nút độ khó hay ô bật tắt luật. Chỉ có một nút **⚙ Đổi chế độ** (hoặc Đổi độ khó) để quay ra màn hình bắt đầu, hỏi lại nếu đang chơi dở hoặc đang giữ ghế trong phòng. Dùng class `mode-switch` có sẵn trong `styles.css`.
+- Trong ván **không** đặt tab chế độ, nút độ khó hay ô bật tắt luật. Chỉ có một nút **⚙ Đổi chế độ** (hoặc Đổi độ khó) để quay ra màn hình bắt đầu, hỏi lại nếu đang chơi dở hoặc đang giữ ghế trong phòng. Dùng `<ModeButton onClick={…}>⚙ Đổi chế độ · Đấu máy · Khó</ModeButton>` trong `frontend/src/ModeButton.jsx`: nút tự hiện trên thanh đầu trang, sau nút Về kho, cùng chỗ cùng cỡ ở mọi game; phần sau dấu · hiện cạnh tên game. Nút Rời phòng cũng dùng `ModeButton`. Đừng tự đặt nút này trong khung game hay viết CSS riêng cho nó.
 - Chế độ online: bấm bắt đầu thì vào sảnh để tìm trận, tạo phòng hoặc nhập mã.
 - Có link mời `?phong=<mã>` hoặc đang giữ ghế trong phòng thì bỏ qua màn hình bắt đầu và vào thẳng phòng.
 - Đồng hồ, lượt của máy, âm thanh và việc ghi kết quả chỉ chạy sau khi bấm bắt đầu.

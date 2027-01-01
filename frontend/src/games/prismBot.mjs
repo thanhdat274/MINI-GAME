@@ -1,4 +1,4 @@
-import {QUICK_MS,engine,pickRules,standard,switchMode} from './prismRules.mjs'
+import {QUICK_MS,engine,mates,pickRules,standard,switchMode} from './prismRules.mjs'
 
 const random=n=>Math.floor(Math.random()*n)
 const localEngine=engine(random,()=>Date.now().toString()+Math.random())
@@ -23,7 +23,7 @@ export function choose(r,rules=localEngine){
   if(!moves.length) return null
   if(!r.level) return moves[random(moves.length)]
   const next=r.players[(r.turn+r.dir+r.players.length)%r.players.length]
-  const fewest=Math.min(...r.players.filter(p=>p!==me).map(p=>p.hand.length))
+  const fewest=Math.min(...r.players.filter((p,i)=>!mates(r,i,r.turn)).map(p=>p.hand.length))
   const after=r.players[(r.turn-r.dir+r.players.length)%r.players.length]
   function score(x){
     const m=x.slice(1)
@@ -51,7 +51,7 @@ export function choose(r,rules=localEngine){
 
 function details(r,p,card,rules){
   const rest={hand:p.hand.filter((_,i)=>i!==p.hand.indexOf(card))}
-  const others=r.players.map((_,i)=>i).filter(i=>r.players[i]!==p)
+  const others=r.players.map((_,i)=>i).filter(i=>!mates(r,i,r.players.indexOf(p)))
   const target=r.level?others.sort((a,b)=>r.players[a].hand.length-r.players[b].hand.length)[0]:others[random(others.length)]
   return {card,target,color:r.level?rules.favorite(rest):random(4)}
 }
@@ -85,7 +85,7 @@ export function botWatch(r,now,rules=localEngine){
   for(const p of r.players){
     if(p.open===undefined||p.open===p.checked||now-p.open<1800) continue
     p.checked=p.open
-    const catcher=bots.find(q=>q!==p)
+    const catcher=bots.find(q=>!mates(r,r.players.indexOf(q),r.players.indexOf(p)))
     if(catcher&&random(10)<[3,6,9][r.level]) rules.capture(r,catcher,p,now)
     return 'call'
   }
@@ -103,6 +103,7 @@ export function botWatch(r,now,rules=localEngine){
 
 // Phần của bàn mà riêng người này được thấy.
 export function decisions(r,me,now,rules=localEngine){
+  const {players}=r
   const playing=r.phase==='play'
   const mine=playing&&r.players[r.turn]===me
   return {
@@ -113,7 +114,7 @@ export function decisions(r,me,now,rules=localEngine){
     chooseColor:mine&&r.color===null,
     matchesColor:mine&&!r.debt&&me.hand.some(x=>x[0]===r.color),
     drawnIndex:mine&&r.drawn?me.hand.length-1:-1,
-    catchSeats:playing?r.players.flatMap((p,i)=>p!==me&&p.open!==undefined?[i]:[]):[],
+    catchSeats:playing?r.players.flatMap((p,i)=>p.open!==undefined&&!mates(r,i,players.indexOf(me))?[i]:[]):[],
     playable:me.hand.map((x,i)=>rules.playable(r,me,x)&&(!r.drawn||i===me.hand.length-1)),
     reveal:me.reveal?.until>now?me.reveal:null
   }

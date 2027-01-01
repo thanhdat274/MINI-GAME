@@ -7,11 +7,13 @@ export const sideOf = game => game?.size || Math.round(Math.sqrt(game?.cells?.le
 
 // `block`: luật chặn hai đầu, đúng 5 quân mà bị đối thủ chặn cả hai đầu thì chưa thắng.
 // `exact`: luật đúng 5 quân, 6 quân trở lên (overline) không tính thắng.
-export const emptyGame = (block = false, { size = width, exact = false, renju = false } = {}) => {
+export const emptyGame = (block = false, { size = width, exact = false, renju = false, swap2 = false } = {}) => {
   if (renju) { size = width; exact = block = false }
   const side = SIZES.includes(size) ? size : width
   return {
-    cells: Array(side * side).fill(''), turn: 'X', last: -1, line: [], done: false, block, exact: Boolean(exact), size: side, ...(renju && { renju: true })
+    cells: Array(side * side).fill(''), turn: 'X', last: -1, line: [], done: false, block, exact: Boolean(exact), size: side,
+    ...(renju && { renju: true }),
+    ...(swap2 && { swap2: true, swapStage: 'open3', swapCount: 0, swapped: false })
   }
 }
 
@@ -44,13 +46,30 @@ export const isForbidden = (game,index) => Boolean(game.renju) && !game.done && 
 export const forbiddenCells = game => game.renju && !game.done && game.turn === 'X' ?
   game.cells.flatMap((_,i) => isForbidden(game,i) ? [i] : []) : []
 
+export function swapChoice(game, action) {
+  if (!game?.swap2 || (game.swapStage !== 'choose' && game.swapStage !== 'choose2')) return null
+  if (action === 'keep') return { ...game, swapStage: 'play' }
+  if (action === 'swap') return { ...game, swapStage: 'play', swapped: !game.swapped }
+  if (action === 'add2' && game.swapStage === 'choose') return { ...game, swapStage: 'open2', swapCount: 0 }
+  return null
+}
+
 export function place(game, index) {
   const side = sideOf(game)
-  if (game.done || !Number.isInteger(index) || index < 0 || index >= side * side || game.cells[index] !== '' || isForbidden(game,index)) return null
+  if (game.done || game.swapStage === 'choose' || game.swapStage === 'choose2' || !Number.isInteger(index) || index < 0 || index >= side * side || game.cells[index] !== '' || isForbidden(game,index)) return null
   const cells = [...game.cells]
   cells[index] = game.turn
   const line = lines(cells,index,game.turn,side).find(l => five(l,game.block,exactFor(game,game.turn)))?.run || []
-  const next = { cells, last:index, line, done:line.length > 0 || !cells.includes(''), turn:game.turn === 'X' ? 'O' : 'X', block:game.block, exact:Boolean(game.exact), size:side, ...(game.renju && { renju:true }) }
+  const next = { cells, last:index, line, done:line.length > 0 || !cells.includes(''), turn:game.turn === 'X' ? 'O' : 'X', block:game.block, exact:Boolean(game.exact), size:side, ...(game.renju && { renju:true }), ...(game.swap2 && { swap2:true, swapStage:game.swapStage, swapCount:game.swapCount||0, swapped:Boolean(game.swapped) }) }
+  if (next.swap2 && !next.done) {
+    if (next.swapStage === 'open3') {
+      next.swapCount++
+      if (next.swapCount >= 3) next.swapStage = 'choose'
+    } else if (next.swapStage === 'open2') {
+      next.swapCount++
+      if (next.swapCount >= 2) next.swapStage = 'choose2'
+    }
+  }
   // Renju: X chỉ còn toàn ô cấm thì hòa.
   if (next.renju && !next.done && next.turn === 'X' && cells.every((cell,i) => cell || isForbidden(next,i))) next.done = true
   return next

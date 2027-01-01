@@ -1,4 +1,5 @@
 import React from 'react'
+import ModeButton from './ModeButton'
 
 // Sảnh và lối vào phòng dùng chung cho các game nhận người chơi bằng cookie khách, không cần khóa ghế.
 export function FindRoom({ code, type, busy, request, back, children }) {
@@ -11,7 +12,7 @@ export function FindRoom({ code, type, busy, request, back, children }) {
         onChange={event => type(event.target.value.replace(/\D/g, ''))}/>
       <button disabled={busy || code.length !== 6}>Vào phòng</button>
     </form>
-    <button className="mode-switch" disabled={busy} onClick={back}>⚙ Đổi chế độ</button>
+    <ModeButton disabled={busy} onClick={back}>⚙ Đổi chế độ</ModeButton>
   </section>
 }
 

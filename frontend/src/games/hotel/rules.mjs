@@ -16,8 +16,12 @@ export const groups=[['Đoàn du lịch','Đông, ở nhanh'],['Đoàn làm phim
 export const tiers=[null,['Tiêu chuẩn',20],['Cao cấp',45],['Hoàng gia',90]]
 // Tên, hạng phòng cần, hệ số kiên nhẫn, hệ số giá, số lần gọi phục vụ
 export const types=[
- ['Khách ba lô',1,1.25,1,1],['Cặp đôi',1,1,1.2,1],['Gia đình',2,1,1,2],['Doanh nhân',2,.75,1.4,1],['Khách VIP',3,.85,1.6,2]
+ ['Khách ba lô',1,1.25,1,1],['Cặp đôi',1,1,1.2,1],['Gia đình',2,1,1,2],['Doanh nhân',2,.75,1.4,1],['Khách VIP',3,.85,1.6,2],
+ ['Ngôi sao ca nhạc',2,.8,2,2],['Thanh tra ẩn danh',1,1,1,1]
 ]
+// Mùa chỉ bật khi ván có chọn mùa; Tự do thì cứ 2 phút đổi một mùa.
+export const seasons=[['🌸','Mùa xuân','Danh tiếng tăng nhanh hơn 25%'],['☀️','Mùa hạ','Khách đông hơn, Hồ bơi có tác dụng gấp đôi'],['🍂','Mùa thu','Doanh nhân đi công tác, giá phòng +10%'],['❄️','Mùa đông','Khách kém kiên nhẫn, giá phòng +25%']]
+export const season=g=>g.mode===6?Math.floor(g.tick/(PER*120))%4:g.season??-1
 // Tên, biểu tượng, số nhịp cần để làm
 export const asks=[['Nước uống','🧃',4],['Khăn sạch','🧻',6],['Bữa ăn','🍜',8],['Sửa điện nước','🔧',12]]
 export const CLEAN=12
@@ -27,7 +31,7 @@ export const staff=[
 export const extras=[
  ['Nhà hàng','🍽️','+15% tiền phòng mỗi cấp',120],['Hồ bơi','🏊','Khách kiên nhẫn hơn 15% mỗi cấp',100],['Khu vườn','🌳','Tăng danh tiếng nhanh hơn',90]
 ]
-export const events=[['Lễ hội','🎉','Giá phòng +50%'],['Mưa lớn','🌧️','Khách đến dồn dập'],['Mất điện','🕯️','Mọi việc làm chậm hơn'],['Thanh tra','📋','Danh tiếng thay đổi gấp đôi']]
+export const events=[['Lễ hội','🎉','Giá phòng +50%'],['Mưa lớn','🌧️','Khách đến dồn dập'],['Mất điện','🕯️','Mọi việc làm chậm hơn'],['Thanh tra','📋','Danh tiếng thay đổi gấp đôi'],['Tiệc cưới','💍','Khách nào cũng vui thêm một bậc khi trả phòng'],['Giờ vàng','✨','Dọn phòng và phục vụ nhanh gấp đôi']]
 // Tên, giây, tiền đầu, hạng từng phòng, [loại mục tiêu, số cần đạt]
 export const stages=[
  ['Nhà nghỉ đầu tiên',90,40,[1,1,1],['served',6]],
@@ -51,7 +55,7 @@ export const roomPrice=h=>30+built(h)*12
 export const upPrice=r=>[0,70,170][r.tier]||0
 export const hirePrice=(h,i)=>staff[i][3]*(h.staff[i]+1)
 export const extraPrice=(h,i)=>extras[i][3]*(h.extras[i]+1)
-export const event=g=>g.tick>=160&&g.tick%160<56?((g.seed0+Math.floor(g.tick/160)*7)%events.length+events.length)%events.length:-1
+export const event=g=>g.tick>=160&&g.tick%160<56?(n=>((g.seed0+Math.floor(g.tick/160)*7)%n+n)%n)(season(g)<0?4:events.length):-1
 export const lossesOf=h=>h.lost+h.missed
 export function goal(g,h=g.hotels[0]){
  if(g.mode===0){
@@ -74,11 +78,11 @@ function hotel(cash,list){
   queue:[],staff:[0,0,0],extras:[0,0,0],staffAt:[0,0,0],next:4}
 }
 // seats: khách sạn của từng ghế, bots: các ghế do máy giữ
-export function start({mode,level=1,stage=0,group=0,bots=[],players=1,now=0,match=1,seed=1,pace}){
+export function start({mode,level=1,stage=0,group=0,bots=[],players=1,now=0,match=1,seed=1,pace,season:when}){
  const n=mode===1?2:mode===3||mode===4?4:players
  // Máy cùng đội làm chậm để người chơi vẫn là người quyết định.
  pace??=mode===2||mode===5?9:[9,5,3][level]
- const g={mode,level,stage,group,match,pace,phase:'play',tick:0,begin:now+2500,at:now+2500,seed,seed0:seed%997,serial:0,bots:mode===1?[1]:[...bots],
+ const g={...(when===undefined?{}:{season:when}),mode,level,stage,group,match,pace,phase:'play',tick:0,begin:now+2500,at:now+2500,seed,seed0:seed%997,serial:0,bots:mode===1?[1]:[...bots],
   limit:[stages[stage]?.[1]*PER,240*PER,0,240*PER,300*PER,(240-20*level)*PER,0][mode],hotels:[],seats:[],street:null,nextVip:24}
  for(let i=0;i<n;i++)g.seats.push({hotel:mode===3?i%2:mode===1||mode===4?i:0,free:0,think:8+i,done:0})
  const count=Math.max(...g.seats.map(s=>s.hotel))+1
@@ -101,23 +105,29 @@ function arrive(g,h){
  let type=random(g,100)
  type=top===3&&type<45?4:top>=2&&type<75?2+random(g,2):random(g,2)
  if(g.mode===5)type=g.group?(top>=2&&type!==4?2+random(g,2):type):type===4?4:random(g,3)>1&&top>1?2:random(g,2)
+ const s=season(g)
+ if(s===2&&type!==4&&top>1&&random(g,5)===0)type=3
+ // Có mùa thì thỉnh thoảng có khách đặc biệt.
+ if(s>=0&&type!==4&&random(g,10)===0)type=top>1&&random(g,2)?5:6
  const [,want,calm,,calls]=types[type]
  const ramp=g.mode===2?easy(g)*Math.max(.55,1-g.tick/(PER*700)):1
- const patience=Math.round(PER*24*calm*ramp*(1+.15*h.extras[1])*(g.mode===0?1.1:1))
+ const patience=Math.round(PER*24*calm*ramp*(1+.15*h.extras[1]*(s===1?2:1))*(s===3?.88:1)*(g.mode===0?1.1:1))
  h.queue.push({id:++g.serial,type,want,at:g.tick,until:g.tick+patience,patience,mood:3,calls:calls+(g.mode===5&&g.group?1:0)})
 }
 function rep(g,h,d){
  if(d>0)d*=1+.35*h.extras[2]
  if(event(g)===3)d*=2
+ if(d>0&&season(g)===0)d*=1.25
  h.rep=Math.max(0,Math.min(99,h.rep+d))
 }
 function settle(g,h,r){
- const guest=r.guest,wait=guest.late
+ const guest=r.guest,wait=guest.late,s=season(g)
+ if(event(g)===4)guest.mood=Math.min(3,guest.mood+1)
  h.served++
  if(guest.type===4)h.vip++
- const amount=Math.round(tiers[guest.want][1]*types[guest.type][3]*(1+.1*(stars(h)-1))*(1+.15*h.extras[0])*(event(g)===0?1.5:1)*(1+.08*guest.mood)*(wait?.85:1))
+ const amount=Math.round(tiers[guest.want][1]*types[guest.type][3]*(1+.1*(stars(h)-1))*(1+.15*h.extras[0])*(event(g)===0?1.5:1)*(1+.08*guest.mood)*(wait?.85:1)*(s===2?1.1:s===3?1.25:1))
  h.cash+=amount;h.earned+=amount
- rep(g,h,[-3,0,1.5,3][guest.mood])
+ rep(g,h,[-3,0,1.5,3][guest.mood]*(guest.type===6?3:1))
  r.guest=null;r.state='dirty';r.paid=[amount,g.tick]
  return amount
 }
@@ -134,7 +144,7 @@ function seat(g,r,guest){
  guest.nextCall=g.tick+PER*(2+random(g,3))
 }
 function work(g,r,by,kind,from,length){
- const slow=event(g)===2?1.5:1
+ const e=event(g),slow=e===2?1.5:e===5?.5:1
  r.job={by,kind,start:from,end:from+Math.ceil(length*slow)}
  return r.job.end
 }
@@ -265,6 +275,7 @@ function run(g,h){
   if(g.mode===2)gap*=Math.max(.28,1.05-t/(PER*330))*(1.06-.06*g.level)
   if(g.mode===5)gap*=.72
   if(event(g)===1)gap*=.6
+  if(season(g)===1)gap*=.85
   h.next=t+Math.max(3,Math.round(gap*(.75+random(g,50)/100)))
  }
 }

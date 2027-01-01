@@ -28,3 +28,14 @@ test('Chủ phòng, 4 ghế, chặn ghế thứ năm, tiếp tục sau khi có n
  assert.equal(send('sync',3).game.phase,'play')
  db.close()
 })
+test('Phòng thử thách tuần: cả đội cùng súng, cùng luật',()=>{
+ const {weekGame}=require('../../../frontend/src/games/zombie/rules.mjs')
+ const db=new DatabaseSync(':memory:'),api=require('./zombie')(db),week=weekGame()
+ let code
+ const send=(op,id,d={})=>{let out;api(op,{name:'P'+id,code,gun:id,...d},String(id),(r,s=200)=>{assert.equal(s,200);out=r});return out}
+ code=send('create',0,{endless:true}).code;send('join',1)
+ assert.equal(send('configure',0,{weekly:true}).rule.weekly,true)
+ const {game}=send('start',0)
+ assert.deepEqual([game.map,game.rule,game.week,!!game.endless],[week.map,week.rule,week.week,false])
+ assert.deepEqual(game.players.map(p=>p.gun),[week.gun,week.gun]);db.close()
+})

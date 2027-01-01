@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
@@ -8,9 +9,10 @@ import Invite from '../ship/Invite'
 import EmotePicker, { Reaction } from '../ship/Emotes'
 import { emotes } from '../ship/rules.mjs'
 import { connect, ticker } from '../bomb/net.js'
-import { DT, LEVELS, MODES, isOver, outcomeOf } from './rules.mjs'
+import { ruleOf } from '../../weekly.mjs'
+import { DT, LEVELS, ROOM_MODES, WEEKLY, isOver, outcomeOf } from './rules.mjs'
 import { createGuest, createHost } from './online.mjs'
-import { Banner, RocketButton, Facts, Hud, Stage, levelOptions, modeOptions, useControls, useFit, useSound, useTicking } from './parts'
+import { Banner, RocketButton, Facts, Hud, Stage, levelOptions, modeOptions, weekOption, useControls, useFit, useSound, useTicking } from './parts'
 
 export const inviteCode = () => (location.pathname + location.search).match(/^\/ban-ga\?phong=(\d{6})$/)?.[1]
 export const hasSeat = () => Boolean(seatOf('chicken'))
@@ -51,7 +53,7 @@ export default function Online({ sound, setup, back }) {
   if (seat) return <Room key={seat.token} seat={seat} sound={sound} gone={message => { sit(null); setError(message) }}
     leave={() => { post('chicken/leave', seat).catch(() => {}); sit(null); back() }}/>
   return <main className="ga">
-    <div className="ga-bar"><button className="mode-switch" onClick={back}>⚙ Đổi chế độ</button></div>
+    <ModeButton onClick={back}>⚙ Đổi chế độ</ModeButton>
     <section className="ga-card ga-lobby">
       <h1>Bắn gà vũ trụ online</h1>
       <p>Hai người, mỗi người một máy, cùng lái tàu bắn gà.</p>
@@ -112,7 +114,7 @@ function Room({ seat, sound, gone, leave }) {
     leave()
   }
   const bar = <div className="ga-bar">
-    <button className="mode-switch" onClick={quit}>⚙ Đổi chế độ</button>
+    <ModeButton onClick={quit}>⚙ Đổi chế độ</ModeButton>
     {duel && <PauseButton game={duel.game}/>}
     <SoundButton sound={sound}/>
     {duel && <EmotePicker send={emote => duel.game.emote(emotes.indexOf(emote))}/>}
@@ -189,12 +191,13 @@ function Duel({ duel: { match, room, game }, net, enabled, notice }) {
 }
 
 function Waiting({ room, act, busy, notice }) {
-  const { slots, last, settings } = room, host = room.host === room.me, here = slots.filter(p => p.online || p.pid === room.me).length
+  const { slots, last, settings } = room, host = room.host === room.me, weekly = settings.mode === 'weekly' && WEEKLY[ruleOf(WEEKLY)],
+    nameOf = s => ROOM_MODES[s.mode] + (s.mode === 'weekly' ? '' : ' · ' + LEVELS[s.level].name), here = slots.filter(p => p.online || p.pid === room.me).length
   return <section className="ga-card">
     {last && <div className="ga-result" role="status">
-      <h2>{last.mode === 'campaign' && outcomeOf(last.mode, last.cleared) > 0 ? '🏆 Phá đảo chiến dịch!' : 'Hết trận!'}</h2>
+      <h2>{last.mode !== 'endless' && outcomeOf('campaign', last.cleared) > 0 ? '🏆 Phá đảo chiến dịch!' : 'Hết trận!'}</h2>
       <Facts {...last}/>
-      <p>{MODES[last.mode]} · {LEVELS[last.level].name}. {last.scored ? 'Đã ghi vào bảng xếp hạng.' : last.cleared ? 'Trận này không vào bảng xếp hạng.' : 'Qua ít nhất một đợt mới được ghi bảng xếp hạng.'}</p>
+      <p>{nameOf(last)}. {last.mode === 'weekly' ? 'Thử thách tuần không vào bảng xếp hạng.' : last.scored ? 'Đã ghi vào bảng xếp hạng.' : last.cleared ? 'Trận này không vào bảng xếp hạng.' : 'Qua ít nhất một đợt mới được ghi bảng xếp hạng.'}</p>
     </div>}
     <h1>Phòng {room.code}</h1>
     {notice}
@@ -205,10 +208,11 @@ function Waiting({ room, act, busy, notice }) {
     {host ? <button className="primary ga-go" disabled={busy || here < 2} onClick={() => act('start')}>{here < 2 ? 'Chờ thêm người…' : last ? 'Chơi lại' : '▶ Bắt đầu'}</button>
       : <p className="ga-note" role="status">Đang chờ chủ phòng bắt đầu…</p>}
     {host ? <>
-      <Choices title="Hành trình" value={settings.mode} onChange={mode => act('settings', { settings: { mode } })} options={modeOptions}/>
-      <Choices title="Độ khó" value={settings.level} onChange={level => act('settings', { settings: { level } })} options={levelOptions}/>
+      <Choices title="Hành trình" value={settings.mode} onChange={mode => act('settings', { settings: { mode } })} columns={3} options={[...modeOptions, weekOption]}/>
+      {!weekly && <Choices title="Độ khó" value={settings.level} onChange={level => act('settings', { settings: { level } })} options={levelOptions}/>}
       <Choices title="Ai vào được" value={room.public} onChange={open => act('settings', { public: open })} options={[[false, '🔒 Có mã hoặc link'], [true, '🌍 Mọi người']]}/>
-    </> : <p className="ga-note">{MODES[settings.mode]} · {LEVELS[settings.level].name}</p>}
+    </> : <p className="ga-note">{nameOf(settings)}</p>}
+    {weekly && <p className="ga-note">{weekly[0]} <b>{weekly[1]}</b> · {weekly[2]}. Độ khó Vừa.</p>}
     <Invite code={room.code} path="ban-ga"/>
   </section>
 }

@@ -1,7 +1,8 @@
 const {randomInt}=require('node:crypto')
 const who=require('../../core/who')
 const {ending}=require('../../site/rooms')
-const {maps,levels,won,create,advance,act}=require('../../../frontend/src/games/tower/rules.mjs')
+const {maps,levels,won,weekGame,create,advance,act}=require('../../../frontend/src/games/tower/rules.mjs')
+const {weekOf}=require('../../../frontend/src/weekly.mjs')
 module.exports=db=>{
  const record=ending(db)
  db.exec('CREATE TABLE IF NOT EXISTS tower_rooms(code TEXT PRIMARY KEY,data TEXT,rev INTEGER,touched INTEGER)')
@@ -18,7 +19,8 @@ module.exports=db=>{
   const fail=(error,status=400)=>send({error},status)
   if(op==='create'){
    const id=Number.isInteger(d.map)&&maps[d.map]?d.map:0
-   const r={names:[me.name],ids:[me.id],public:d.public===true,game:create(id,{hard:Number.isInteger(d.hard)&&levels[d.hard]?d.hard:0,endless:d.endless===true}),away:[],at:now}
+   const week=d.weekly===true&&weekGame(weekOf(now))
+   const r={names:[me.name],ids:[me.id],public:d.public===true,game:week?create(week.map,week):create(id,{hard:Number.isInteger(d.hard)&&levels[d.hard]?d.hard:0,endless:d.endless===true}),away:[],at:now}
    db.prepare('DELETE FROM tower_rooms WHERE touched<?').run(cutoff)
    do{code=String(randomInt(100000,1000000))}while(!insert.run(code,JSON.stringify(r),now).changes)
    return reply(r,0)

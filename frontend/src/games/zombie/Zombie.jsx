@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import {post,errorText} from '../../site'
 import {pace,turned} from '../../pace'
 import {read,save} from '../../storage'
@@ -14,8 +15,9 @@ import match from '../memory/audio/match.mp3'
 import miss from '../memory/audio/miss.mp3'
 import flip from '../memory/audio/flip.mp3'
 import win from '../memory/audio/win.mp3'
-import {weapons,skills,types,traits,create,input,choose,dash,advance,finalWave,maps,levels,place,wading,won} from './rules.mjs'
+import {weapons,skills,types,traits,create,input,choose,dash,advance,finalWave,maps,levels,place,wading,won,bosses,weeklyRules,weekGame} from './rules.mjs'
 import {draw,suits} from './scene'
+import {weekOf} from '../../weekly.mjs'
 import './zombie.css'
 
 const files={match,miss,flip,win}
@@ -23,8 +25,8 @@ const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],K
 export default function Zombie({player}){
  const key='zombie:best:'+player.type+':'+player.name
  const [invite]=useState(()=>startCode('zombie'))
- const [page,set]=useState(invite?'enter':'menu'),[mode,pickMode]=useState('solo'),[map,chart]=useState(0),[hard,tough]=useState(0),[endless,stretch]=useState(false)
- const rule={map,level:hard,endless}
+ const [page,set]=useState(invite?'enter':'menu'),[mode,pickMode]=useState('solo'),[map,chart]=useState(0),[hard,tough]=useState(0),[endless,stretch]=useState(false),[team,gather]=useState(false)
+ const rule={map,level:hard,endless,weekly:team}
  const [gun,pick]=useState(()=>{const n=Number(read(key+':gun'));return weapons[n]?n:0}),[group,category]=useState(weapons[gun][1])
  const [code,type]=useState(invite),[room,show]=useState(null),[busy,lock]=useState(false),[error,warn]=useState('')
  const sound=useGameSounds('zombie:sound',files)
@@ -33,7 +35,8 @@ export default function Zombie({player}){
  audio.current=sound
  const seat=room?.seat??0,online=!!room,g=state.current,p=g?.players[seat]
  // Chế độ 12 đợt tính mạng hạ, vô tận tính số đợt.
- const record=key+(endless?':vo-tan':'')+(hard?':'+hard:'')
+ const week=weekOf(),now=weekGame(week),weekly=weeklyRules[now.rule],weekNote=weekly[2]+'. '+maps[now.map].name+', súng '+weapons[now.gun][0]+'.',shared=room?!!room.rule?.weekly:team
+ const record=mode==='weekly'?key+':tuan:'+week:key+(endless?':vo-tan':'')+(hard?':'+hard:'')
  const best=()=>Number(read(record))||0
  function menu(){
   show(null);state.current=null;snap.current=null;pending.current=null;type('');warn('');set('menu')
@@ -45,7 +48,7 @@ export default function Zombie({player}){
   if(page==='wait')request('join',i)
  }
  function start(){
-  state.current=create([{name:player.nick,gun}],rule)
+  state.current=mode==='weekly'?create([{name:player.nick,gun:now.gun}],now):create([{name:player.nick,gun}],rule)
   set('play')
  }
  function end(game){
@@ -176,7 +179,7 @@ export default function Zombie({player}){
   }
  },[page,online,seat])
  const live=page==='play',boss=g?.enemies.find(e=>e.type===3)
- const exit=<button disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời đội và kết thúc lượt chơi của bạn?'))request('leave')}}>Rời phòng</button>
+ const exit=<ModeButton disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời đội và kết thúc lượt chơi của bạn?'))request('leave')}}>Rời phòng</ModeButton>
  const armory=<div className="entry-choices zArmory">
    <h2>Vũ khí · {weapons[gun][0]}</h2>
    <div role="group" aria-label="Loại vũ khí" className="zTypes" style={{'--columns':3}}>{Object.entries(types).map(([k,label])=><button type="button" key={k} aria-pressed={k===group} onClick={()=>category(k)}>{label}</button>)}</div>
@@ -185,28 +188,33 @@ export default function Zombie({player}){
  const status=error&&<span role="status">{error}</span>
  if(page==='enter')return <Entering/>
  if(page==='menu')return <StartScreen path="sinh-ton-zombie" start={()=>{sound.prepare();warn('');if(mode==='online')set('online');else start()}}>
-   <Choices title="Chế độ" value={mode} onChange={pickMode} options={[['solo','Chơi đơn','Kỷ lục '+best()+(endless?' đợt':' mạng hạ')],['online','Phối hợp online','2–4 người']]}/>
-   {mode==='online'&&<small>Bản đồ, luật và độ khó dưới đây áp dụng khi bạn tạo phòng.</small>}
-   <Choices title="Bản đồ" value={map} onChange={chart} columns={2} options={maps.map((m,i)=>[i,m.name,m.note])}/>
+   <Choices title="Chế độ" value={mode} onChange={pickMode} columns={3} options={[['solo','Chơi đơn','Một mình'],['weekly','📅 Tuần này','Luật đổi mỗi tuần'],['online','Online','2–4 người']]}/>
+   {mode==='online'&&<><small>Bản đồ, luật và độ khó dưới đây áp dụng khi bạn tạo phòng.</small>
+   <Choices title="Luật phòng" value={team} onChange={gather} options={[[false,'Tự chọn','Bản đồ, mục tiêu, độ khó'],[true,'📅 Tuần này','Cả đội cùng thử thách tuần']]}/>
+   {team&&<p className="entry-note">{weekly[0]} <b>{weekly[1]}</b> · {weekNote}</p>}</>}
+   {mode!=='online'&&<p className="entry-note">{mode==='weekly'&&<>{weekly[0]} <b>{weekly[1]}</b> · {weekNote} </>}Kỷ lục {best()+(mode==='solo'&&endless?' đợt':' mạng hạ')}</p>}
+   {mode!=='weekly'&&!(mode==='online'&&team)&&<><Choices title="Bản đồ" value={map} onChange={chart} columns={2} options={maps.map((m,i)=>[i,m.name,m.note])}/>
    <Choices title="Mục tiêu" value={endless} onChange={stretch} options={[[false,'12 đợt','Sống sót là thắng'],[true,'Vô tận','Trụ càng lâu càng tốt']]}/>
    <Choices title="Độ khó" value={hard} onChange={tough} options={levels.map(([name],i)=>[i,name])}/>
-   {armory}
+   {armory}</>}
    {status}
  </StartScreen>
  return <main className={'zGame '+(live?'zLive':'')} onPointerDownCapture={()=>sound.prepare()}>
   <div className="zBar">
-   {live?<><b>Đợt {g.wave}{g.endless?'':'/'+finalWave}</b><span>Cấp {g.level}</span><strong>♥ {Math.ceil(p.hp)}/{p.max}</strong><b>☠ {g.kills}</b></>:<h1>Sinh tồn Zombie</h1>}
+   {live?<><b>{weeklyRules[g.rule]?.[0]} Đợt {g.wave}{g.endless?'':'/'+finalWave}</b><span>Cấp {g.level}</span><strong>♥ {Math.ceil(p.hp)}/{p.max}</strong><b>☠ {g.kills}</b></>:<h1>Sinh tồn Zombie</h1>}
    <SoundButton sound={sound}/>
-   {live&&(online?exit:<button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button>)}
+   {live&&online&&exit}
+   {(live&&!online||page==='pause')&&<ModeButton onClick={async()=>{set('pause');if(await askUser('Bỏ ván đang chơi?'))menu()}}>⚙ Đổi chế độ</ModeButton>}
+   {live&&!online&&<button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button>}
   </div>
-  {page==='online'&&<FindRoom code={code} type={type} busy={busy} request={request} back={menu}><b>{weapons[gun][0]}</b></FindRoom>}
+  {page==='online'&&<FindRoom code={code} type={type} busy={busy} request={request} back={menu}><b>{team?'📅 '+weekly[1]:weapons[gun][0]}</b></FindRoom>}
   {page==='wait'&&<>
    <h2>Phòng chờ</h2>
-   <Invite code={code} path="sinh-ton-zombie" people={room.users.map(v=>({name:v.name,tag:weapons[v.gun][0]}))} me={seat} size={4} busy={busy} change={seat===0?v=>request('configure',undefined,v):undefined}
-    rules={[['Bản đồ',room.rule?.map??0,maps.map((v,i)=>[i,v.name]),'map'],['Độ khó',room.rule?.level??0,levels.map((v,i)=>[i,v[0]]),'level'],['Số đợt',!!room.rule?.endless,[[false,finalWave+' đợt'],[true,'Vô tận']],'endless']]}
-    note="Đứng gần đồng đội bị hạ trong 2 giây để hồi sinh họ."/>
+   <Invite code={code} path="sinh-ton-zombie" people={room.users.map(v=>({name:v.name,tag:!shared&&weapons[v.gun][0]}))} me={seat} size={4} busy={busy} change={seat===0?v=>request('configure',undefined,v):undefined}
+    rules={[['Luật',shared,[[false,'Tự chọn'],[true,'📅 Tuần này']],'weekly'],...shared?[['Thử thách',weekly[0]+' '+weekly[1]]]:[['Bản đồ',room.rule?.map??0,maps.map((v,i)=>[i,v.name]),'map'],['Độ khó',room.rule?.level??0,levels.map((v,i)=>[i,v[0]]),'level'],['Số đợt',!!room.rule?.endless,[[false,finalWave+' đợt'],[true,'Vô tận']],'endless']]]}
+    note={(shared?weekNote+' ':'')+'Đứng gần đồng đội bị hạ trong 2 giây để hồi sinh họ.'}/>
    {seat===0?<button className="primary" disabled={busy||room.users.length<2} onClick={()=>request('start')}>Bắt đầu · {room.users.length}/4</button>:'Đang chờ chủ phòng…'}
-   {armory}
+   {!shared&&armory}
    {exit}
   </>}
   {live&&<>
@@ -222,7 +230,7 @@ export default function Zombie({player}){
      const x=e.clientX-s.sx,y=e.clientY-s.sy,n=Math.max(35,Math.hypot(x,y))
      control.current.x=s.dx=x/n;control.current.y=s.dy=y/n
     }} onLostPointerCapture={e=>{if(stick.current?.id===e.pointerId){stick.current=null;control.current={x:0,y:0}}}}/>
-    {boss&&<div className="zBoss">BOSS <progress value={boss.hp} max={boss.max}/></div>}
+    {boss&&<div className="zBoss">{bosses[boss.kind]||'Trùm'} <progress value={boss.hp} max={boss.max}/></div>}
     {p.hp<=0&&<b className="zDown">Chờ đồng đội hồi sinh…</b>}
     {g.phase==='upgrade'&&<div className="zUpgrade">
       <b>Cấp {g.level} · Chọn một kỹ năng (phím 1–3) {online&&Math.ceil(g.wait)+'s'}</b>
@@ -232,14 +240,14 @@ export default function Zombie({player}){
    <div className="zProgress"><b>{p.stats[9]?'★ ':''}{weapons[p.gun][0]}</b><progress value={g.xp} max={g.need}/><small>XP {g.xp}/{g.need}</small>{!online&&<button type="button" disabled={(p.dashCd||0)>0} onClick={()=>{if(dash(g,seat))audio.current.play('flip')}}>{(p.dashCd||0)>0?`⚡ ${Math.ceil(p.dashCd)}s`:'⚡ Lướt'}</button>}</div>
    <small>{online?g.players.map((v,i)=>!v.left&&<span key={i}><i className="zSuit" style={{background:suits[i]}}/>{v.name} ♥{Math.ceil(v.hp)}　</span>):<span className="keys-only">WASD / mũi tên chạy · Space lướt né · 1–3 chọn kỹ năng · P/Esc dừng · R chơi lại</span>}</small>
   </>}
-  {page==='pause'&&<><h2>Tạm dừng</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><button className="mode-switch" onClick={async()=>{if(await askUser('Bỏ ván đang chơi?'))menu()}}>⚙ Đổi chế độ</button></>}
+  {page==='pause'&&<><h2>Tạm dừng</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button></>}
   {page==='end'&&<>
    <h2>{g.endless?'Trụ được tới đợt '+g.wave:g.phase==='win'?'Đã sống sót qua 12 đợt!':'Đội đã gục ngã'}</h2>
    <b>Đợt {g.wave} · Cấp {g.level} · Hạ {g.kills} zombie</b>
    {g.players.map((v,i)=><span key={i}>{v.name} · {weapons[v.gun][0]} · {v.kills} mạng hạ</span>)}
    {!online&&<button className="primary" onClick={start}>Chơi lại</button>}
    {online&&<button className="primary" disabled={busy} onClick={()=>request('again')}>Chơi lại cùng phòng</button>}
-   <button className="mode-switch" onClick={menu}>⚙ Đổi chế độ</button>
+   <ModeButton onClick={menu}>⚙ Đổi chế độ</ModeButton>
   </>}
   {status}
  </main>

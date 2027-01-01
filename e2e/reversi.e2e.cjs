@@ -191,8 +191,10 @@ async function run() {
           await click(page, /^Phòng online/)
           await start(page)
           await click(page, 'Tìm trận nhanh')
-          await page.locator('.rv-board').waitFor()
+          await page.locator('.rv-seats, .rv-board').first().waitFor({ state: 'attached' })
         }
+        // Bàn cờ chỉ hiện khi đã đủ hai người.
+        for (const page of pages) await page.locator('.rv-board').waitFor()
         await pages[0].getByText(/Đến lượt bạn|Chờ đối thủ · /).waitFor()
       },
 

@@ -17,7 +17,7 @@ async function run(){
   await p.goto(root+'/thu-thanh')
   return p
  }))
- const click=(p,s)=>p.locator('main button').filter({hasText:s}).first().click()
+ const click=(p,s)=>p.locator('main button, #mode-slot>:last-child').filter({hasText:s}).first().click()
  const ok=p=>p.locator('.cv-ask .primary').click()
  const go=p=>click(p,'Bắt đầu chơi')
  const pad=(p,i)=>p.getByRole('button',{name:'Ô xây '+i,exact:true})
@@ -40,7 +40,7 @@ async function run(){
  await a.getByLabel('Tạm dừng',{exact:true}).click()
  await click(a,'Đổi chế độ')
  console.log('touch, spells, upgrades, sell and resume OK')
- await click(a,'Phối hợp online');await go(a);await click(a,'Tạo phòng')
+ await click(a,'Online');await go(a);await click(a,'Tạo phòng')
  await a.locator('.tdGame h2').filter({hasText:'Phòng chờ'}).waitFor()
  await b.goto(a.url())
  await pad(a,6).tap();await pad(b,6).click()

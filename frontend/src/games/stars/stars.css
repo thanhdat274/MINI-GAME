@@ -50,9 +50,8 @@
 .star-game{gap:8px}
 .star-play .star-actions{margin-top:8px}
 }
-.star-game .mode-switch{width:100%;margin:8px 0 0;min-height:44px}
 .star-actions .sound-toggle{flex:none;width:44px;display:grid;place-items:center}
-@media(max-width:680px) and (orientation:portrait){.star-game .mode-switch{grid-column:1/-1;margin:0;min-height:40px}.star-game section .star-actions .sound-toggle{flex:none;width:40px;padding:0}}
+@media(max-width:680px) and (orientation:portrait){.star-game section .star-actions .sound-toggle{flex:none;width:40px;padding:0}}
 .star-play .star-actions button{position:relative}
 .star-play .merge-gain{position:absolute;right:1px;top:-6px;padding:2px 3px;background:var(--mint);color:var(--ink);border:1px solid var(--border);border-radius:8px;font-size:11px;line-height:1}
 .star-play .star-actions button:disabled{opacity:.5}

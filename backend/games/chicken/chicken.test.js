@@ -40,13 +40,13 @@ test('hết trận online ghi điểm cho cả hai đúng một lần', () => {
   const { t, call, scores } = setup(), a = call('create', 'An'), b = call('join', 'Bo', { code: a.code })
   call('start', 'An', seat(a))
   t.now += 300000
-  const end = { match: 1, score: 50000, cleared: 20, kills: 300 }
+  const end = { match: 1, score: 50000, cleared: 25, kills: 300 }
   assert.equal(call('finish', 'Bo', { ...seat(b), ...end }).status, 403)
   assert.equal(call('finish', 'An', { ...seat(a), ...end, match: 7 }).phase, 'play')
   const done = call('finish', 'An', { ...seat(a), ...end })
-  assert.deepEqual([done.phase, done.last], ['lobby', { score: 50000, cleared: 20, kills: 300, mode: 'campaign', level: 'easy', scored: true }])
+  assert.deepEqual([done.phase, done.last], ['lobby', { score: 50000, cleared: 25, kills: 300, mode: 'campaign', level: 'easy', scored: true }])
   call('finish', 'An', { ...seat(a), ...end })
-  const row = { mode: 'campaign', level: 'easy', online: 1, score: 50000, cleared: 20, kills: 300, outcome: 1 }
+  const row = { mode: 'campaign', level: 'easy', online: 1, score: 50000, cleared: 25, kills: 300, outcome: 1 }
   assert.deepEqual(scores(), [{ name: 'An', ...row }, { name: 'Bo', ...row }])
   assert.equal(call('start', 'An', seat(a)).match, 2)
 })
@@ -64,8 +64,8 @@ test('kết quả vô lý không được ghi', () => {
   const { t, call, scores } = setup(), a = call('create', 'An')
   call('join', 'Bo', { code: a.code }); call('start', 'An', seat(a))
   t.now += 5000
-  assert.equal(call('finish', 'An', { ...seat(a), match: 1, score: 10, cleared: 20, kills: 1 }).last, null)
-  for (const bad of [{ score: 1e12 }, { score: -1 }, { cleared: 21 }, { cleared: 0 }, { kills: 1.5 }, { score: '9' }]) {
+  assert.equal(call('finish', 'An', { ...seat(a), match: 1, score: 10, cleared: 25, kills: 1 }).last, null)
+  for (const bad of [{ score: 1e12 }, { score: -1 }, { cleared: 26 }, { cleared: 0 }, { kills: 1.5 }, { score: '9' }]) {
     const { run } = call('begin', 'An', { mode: 'campaign', level: 'hard' })
     t.now += 600000
     assert.equal(call('score', 'An', { run, score: 100, cleared: 3, kills: 20, ...bad }).status, 400, JSON.stringify(bad))
@@ -111,4 +111,18 @@ test('thư chỉ tới đúng người', () => {
   call('sync', 'Bo', { ...seat(b), mail: [{ kind: 'sig', dst: a.me, data: 'chào' }, { kind: 'net', dst: '*', data: 'x' }, { kind: 'net', dst: a.me, data: 'y'.repeat(20000) }] })
   assert.deepEqual(call('sync', 'An', seat(a)).mail, [{ kind: 'sig', src: b.me, data: 'chào' }])
   assert.deepEqual(call('sync', 'Bo', seat(b)).mail, [])
+})
+
+test('phòng thử thách tuần: tuần do máy chủ chốt, không vào bảng xếp hạng', () => {
+  const { weekOf } = require('../../../frontend/src/weekly.mjs')
+  const { t, call, scores } = setup(), a = call('create', 'An', { settings: { mode: 'weekly', week: 5 } }), b = call('join', 'Bo', { code: a.code })
+  assert.equal(a.settings.mode, 'weekly')
+  const s = call('start', 'An', seat(a))
+  assert.equal(s.settings.week, weekOf(t.now))
+  t.now += 600e3
+  const end = call('finish', 'An', { ...seat(a), match: s.match, score: 900, cleared: 2, kills: 5 })
+  assert.equal(end.status, 200)
+  assert.equal(end.last.scored, false)
+  assert.equal(scores().length, 0)
+  assert.equal(b.status, 200)
 })

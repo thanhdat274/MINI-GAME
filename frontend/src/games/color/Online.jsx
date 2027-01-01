@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { post, errorText } from '../../site'
 import { holdSeat, joinAny } from '../../rooms'
 import { askUser } from '../../ask'
@@ -93,7 +94,7 @@ export default function Online({ code: given, settings, sound, exit }) {
     {error && <p role="alert">{error}</p>}
     {host === me ? <button className="primary" disabled={names.length < 2 || busy} onClick={() => send('start')}>{names.length < 2 ? 'Chờ thêm người vào phòng…' : 'Bắt đầu trận · ' + names.length + ' người'}</button>
       : <p role="status">Chờ chủ phòng bắt đầu…</p>}
-    <button className="mode-switch" disabled={busy} onClick={leave}>Rời phòng</button>
+    <ModeButton disabled={busy} onClick={leave}>Rời phòng</ModeButton>
   </main>
 
   const pic = picture(state.pic), cells = [...state.board]

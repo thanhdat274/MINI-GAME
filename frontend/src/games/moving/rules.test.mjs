@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {start,control,advance,nearest,holders} from './rules.mjs'
+import {stages,level,start,control,advance,nearest,holders} from './rules.mjs'
 
 // Use movement commands only, including the narrow turn from the dining room.
 function complete(id){
@@ -21,13 +21,13 @@ function complete(id){
   current=-1
   if(i)go(-1.5,0)
   if(i>=4)go(-4.45,0)
-  if(i===4&&id>=4)go(-4.45,3.3)
+  if(i===4&&level(id).map>=4)go(-4.45,3.3)
   current=i
   go(b.x,b.z,true)
   cmd({action:'grab'})
   if(p.hold!==i)throw Error('grab '+id+' '+i+' at '+[p.x,p.z,p.hold])
   if(i===1)for(let k=0;k<12;k++)cmd({r:-1})
-  if(i===4&&id>=4){
+  if(i===4&&level(id).map>=4){
    for(let k=0;k<12;k++)cmd({r:1})
    go(-4.41,3.3);go(-4.41,0)
    for(let k=0;k<12;k++)cmd({r:-1})
@@ -39,11 +39,11 @@ function complete(id){
  }
  return g
 }
-test('All five maps can be cleared solo without damage',()=>{
- for(let i=1;i<=5;i++){
+test('All fifteen stages can be cleared solo without damage',()=>{
+ for(let i=1;i<=stages.length;i++){
   const g=complete(i)
   assert.equal(g.phase,'end')
-  assert.equal(g.stars,3)
+  assert.equal(g.stars,3,stages[i-1])
  }
 })
 test('Two players can share a sofa and one can release without throwing the other',()=>{

@@ -186,3 +186,17 @@ test('quick game always ends within the turn cap', () => {
     assert.ok(state.players[state.winner])
   }
 })
+
+test('chỉ ba lần mặt 6 liên tiếp mới mất lượt, mặt 1 không tính', () => {
+  const start = () => createGame([{ colorIdx: 0, name: 'A' }, { colorIdx: 1, name: 'B' }])
+  const roll = (game, dice) => {
+    const next = applyRoll(game, dice)
+    return next.phase === 'move' ? applyMove(next, getLegalMoves(next, dice)[0]) : next
+  }
+  let game = [1, 1, 6].reduce(roll, start())
+  assert.equal(game.turn, 0)
+  assert.equal(game.skipped, false)
+  game = [6, 6].reduce(roll, start())
+  assert.equal(game.consecutiveSixes, 2)
+  assert.equal(applyRoll(game, 6).turn, 1)
+})

@@ -39,7 +39,7 @@ async function run(){
  await click(a,/Xây chuồng.*45 xu/)
  await click(a,/Cho ăn.*3 xu/)
  await a.getByText(/nữa/).first().waitFor()
- await click(a,/Xây dựng/)
+ await click(a,/^Xây/)
  await click(a,/Mở · 60 xu/)
  await a.getByText(/8\/24 ô/).waitFor()
  await click(a,/Ruộng/)

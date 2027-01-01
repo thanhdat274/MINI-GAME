@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { CAST, byLevel } from '../../bots.mjs'
 import { finishGame } from '../../results'
@@ -181,7 +182,7 @@ export default function Archery({ player }) {
   const can = !match.done && !botTurn
   return <main className="archery">
     <div className="ac-bar">
-      <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ</button>
+      <ModeButton onClick={leave}>⚙ Đổi chế độ</ModeButton>
       {!match.done && <button className="mode-switch" onClick={() => setPaused(p => !p)}>{paused ? '▶ Tiếp tục' : '⏸ Dừng'}</button>}
       <button className="mode-switch" onClick={again}>Ván mới</button>
       <SoundButton sound={sound}/>

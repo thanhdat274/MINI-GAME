@@ -1,4 +1,4 @@
-import {trace,hill} from './rules.mjs'
+import {trace,hill,level} from './rules.mjs'
 const colors=['#176ce2','#e63945']
 export function mount(canvas){
  const c=canvas.getContext('2d')
@@ -21,10 +21,12 @@ export function mount(canvas){
   if(a&&cache!==g.rev){cache=g.rev;shot=trace({...g,turn:a.turn,wind:a.wind,blocks:a.before},a)}
   const flying=a&&now<g.ready,frame=Math.max(0,Math.floor(elapsed/22))
   const t=reduced?0:now/1000,s=flying?a.turn%2:g.turn%2
+  const {look,rain,snow,glass,night,moon}=level(g.id),dark=look===3
   const [top,low,far,near,grass,rock]=[
    ['#4698e5','#ffefbc','#71b6c4','#449993','#84bf42','#955639'],
    ['#654582','#ffb361','#cc7064','#913e55','#ffb02d','#834043'],
-   ['#405bb1','#cef7ff','#94bbe1','#4c779d','#f2fbff','#475685']][g.id-1]
+   ['#405bb1','#cef7ff','#94bbe1','#4c779d','#f2fbff','#475685'],
+   moon?['#0b1030','#39406e','#5b6284','#454b6b','#c9cbd6','#6d7086']:['#101a44','#4a4f8f','#3c4a80','#25386a','#3f7a5b','#3d3250']][look]
   const sky=c.createLinearGradient(0,0,0,h*.83)
   sky.addColorStop(0,top);sky.addColorStop(1,low)
   c.setTransform(1,0,0,1,0,0);rect(0,0,w,h,sky)
@@ -32,10 +34,11 @@ export function mount(canvas){
   c.setTransform(scale,0,0,-scale,w/2-scale*50,floor)
   const maxY=floor/scale
   const Y=y=>y<15?y:15+(maxY-16)*(1-Math.exp((15-y)/(maxY-16)))
-  circle(69,maxY*.71,5,'#fff6b641');circle(69,maxY*.71,3.4,'#fff3b3')
-  for(let i=0;i<13;i++){
+  if(dark)for(let i=0;i<46;i++)circle(rand(i)*130-15,(.35+rand(i+7)*.62)*maxY,.1+rand(i+3)*.14,'#ffffffcc')
+  circle(69,maxY*.71,5,moon?'#7fc0ff41':'#fff6b641');circle(69,maxY*.71,3.4,moon?'#63a8e8':dark?'#f3f1da':'#fff3b3')
+  if(!moon)for(let i=0;i<13;i++){
    const x=(i*29+t*.38)%132-16,y=(.48+rand(i)*.4)*maxY
-   for(let j=0;j<5;j++)circle(x+j*1.56,y+Math.sin(j*.8),1.18+rand(j)*.6,'#ffffff3d')
+   for(let j=0;j<5;j++)circle(x+j*1.56,y+Math.sin(j*.8),1.18+rand(j)*.6,dark?'#ffffff1c':'#ffffff3d')
   }
   for(let i=-4;i<15;i++){
    const x=i*10,y=7+rand(i)*maxY*.37
@@ -44,9 +47,9 @@ export function mount(canvas){
    poly([[x-3.2,y-(y+2)*.2],[x,y],[x+3.4,y-(y+2)*.2],[x+1,y*.9],[x-.4,y*.8]],'#fff9efad')
   }
   for(let i=-3;i<13;i++)circle(i*12,-10,13+rand(i)*5,near)
-  for(let i=-16;i<110;i++){
+  if(!moon)for(let i=-16;i<110;i++){
    const x=i*1.2,y=rand(i)*4
-   for(let j=0;j<3;j++)poly([[x-1.4+j*.23,y+j-.7],[x,y+j+1.9],[x+1.4-j*.23,y+j-.7]],j===2&&g.id===3?grass:'#16465583')
+   for(let j=0;j<3;j++)poly([[x-1.4+j*.23,y+j-.7],[x,y+j+1.9],[x+1.4-j*.23,y+j-.7]],j===2&&look===2?grass:'#16465583')
   }
   rect(-100,-90,300,90,rock)
   for(let i=-18;i<120;i++)rect(i*1.25,-3-rand(i)*6,1.26,3+rand(i)*6,'#27173527')
@@ -61,6 +64,10 @@ export function mount(canvas){
   const blocks=flying?a.before:g.blocks
   const crash=shot?(frame-shot.frames.length)*.022:0
   function brick(x,y,shade){
+   if(glass){
+    rect(x-1.28,y-1.17,2.56,2.34,'#4c86b5');rect(x-1.16,y-1.05,2.32,2.1,shade==='#b6a39a'?'#9fdcf3':'#c6f0ff')
+    poly([[x-1,y-.9],[x-.5,y-.9],[x+.7,y+.9],[x+.2,y+.9]],'#ffffff99');return
+   }
    rect(x-1.28,y-1.17,2.56,2.34,'#463e51')
    rect(x-1.19,y-1.04,2.37,2.14,shade)
    rect(x-1.16,y+.76,2.31,.31,'#fff9dc')
@@ -81,7 +88,7 @@ export function mount(canvas){
      if(b.col%2===0){
       poly([[b.x-1.6,roof+.44],[b.x,roof+3],[b.x+1.6,roof+.44]],shade)
       poly([[b.x,roof+.44],[b.x,roof+3],[b.x+1.6,roof+.44]],'#18224958')
-      circle(b.x,y,.44,'#413549');rect(b.x-.44,y-.69,.88,.68,'#413549')
+      circle(b.x,y,.44,dark?'#ffd56b':'#413549');rect(b.x-.44,y-.69,.88,.68,dark?'#ffd56b':'#413549')
      }
      if(b.col===2){
       line(cx,roof+2.65,cx,roof+6,.17,'#593b39')
@@ -100,6 +107,11 @@ export function mount(canvas){
    line(x+dir,2,x-dir*(2.2-2.2*r),3.7+r*.7,.52,'#512834')
    circle(x,2.83,.48,'#fabc32')
    if(k!==s||!flying)circle(x-dir*2.2,4.04,.65,'#31384e')
+  }
+  if(rain||snow)for(let i=0;i<90;i++){
+   const x=rand(i)*140-20,y=maxY-((t*(snow?5:46)+rand(i+9)*maxY)%maxY)
+   if(snow)circle(x+Math.sin(t+i),y,.16+rand(i+2)*.14,'#ffffffd0')
+   else line(x,y,x-g.wind*.07,y+1.5,.09,'#d6ecff99')
   }
   if(!flying&&g.phase==='play'){
    const {frames}=trace(g,aim,true)

@@ -1,3 +1,4 @@
+import {weekOf,ruleOf} from '../../weekly.mjs'
 export const maps=[
  {name:'Thung lũng xanh',ground:'#84c979',shade:'#539d65',road:'#ffe0a3',route:[[0,118],[175,118],[175,345],[360,345],[360,91],[590,91],[590,305],[800,305]],pads:[[76,215],[125,43],[255,165],[95,320],[256,415],[277,268],[436,214],[463,358],[468,39],[527,163],[665,161],[696,387]]},
  {name:'Sa mạc cổ',ground:'#e8aa60',shade:'#c57c48',road:'#ffe4a2',route:[[0,354],[129,354],[129,96],[315,96],[315,268],[497,268],[497,366],[677,366],[677,101],[800,101]],pads:[[50,238],[211,300],[203,163],[302,384],[383,75],[412,194],[553,113],[580,282],[586,420],[755,318],[754,202],[626,39]]},
@@ -21,7 +22,9 @@ export const types=[
  ['Sét',130,151,26,.86,'#c692ff','Đánh lan tối đa 3 mục tiêu'],
  ['Phép',100,184,49,1.05,'#ff82bc','Xuyên giáp, mạnh khi đấu boss']
 ]
-export const enemies=['Lính','Sói','Giáp sắt','Boss','Dơi','Thầy thuốc','Slime','Slime con']
+export const enemies=['Lính','Sói','Giáp sắt','Boss','Dơi','Thầy thuốc','Slime','Slime con','Chúa sói','Rồng lửa']
+export const bosses=[3,8,9]
+export const isBoss=kind=>bosses.includes(kind)
 export const targetModes=[['first','Đầu'],['strong','Máu nhiều'],['weak','Máu ít'],['near','Gần nhất']]
 // Hai hướng tiến hóa khi tháp đã đạt cấp 3: [tên, hệ số sát thương, mô tả].
 export const branches=[
@@ -32,6 +35,19 @@ export const branches=[
  [['Nguyền rủa',1.2,'Mục tiêu nhận thêm 40% sát thương'],['Tử quang',2,'Sát thương gấp đôi']]
 ]
 export const waves=12
+// Luật của thử thách tuần: [biểu tượng, tên, mô tả, thay đổi].
+export const weeklyRules=[
+ ['💨','Bão tốc độ','Quái chạy nhanh hơn 25%, mỗi con cho thêm 2 vàng',{speed:1.25,bonus:2}],
+ ['🐜','Bầy đàn','Quái đông gấp rưỡi nhưng ít máu hơn',{count:1.5,hp:.68}],
+ ['🪙','Ngân khố cạn','Bắt đầu với 180 vàng, qua mỗi đợt được thêm 70',{start:180,pay:70}],
+ ['👹','Trùm nối trùm','Cứ hai đợt lại có một trùm, máu trùm còn 60%',{every:2,boss:.6}],
+ ['🚫','Cấm pháo và sét','Chỉ xây được Cung, Băng và Phép',{ban:[1,3]}]
+]
+// Ván của một tuần: ai mở cũng cùng bản đồ và cùng luật.
+export const weekGame=(week=weekOf())=>({map:week%maps.length,rule:ruleOf(weeklyRules,week),week})
+export const twist=g=>weeklyRules[g?.rule]?.[3]||{}
+export const allowed=(g,kind)=>!twist(g).ban?.includes(kind)
+const crowd=(g,w)=>Math.round((7+w)*(twist(g).count||1))
 export const price=t=>Math.round(types[t.kind][1]*[0,1.25,1.8,2.6][t.level])
 export const range=t=>types[t.kind][2]+(Math.min(3,t.level)-1)*17+(t.kind===0&&t.branch===1?60:0)
 export const damage=t=>Math.round(types[t.kind][3]*[0,1,1.95,3.55,3.55][t.level]*(t.level>3?branches[t.kind][t.branch][1]:1))
@@ -47,14 +63,14 @@ export function position(id,d,lane=0,fly=false){
  }
  return null
 }
-export function create(map=0,{hard=0,endless=false}={}){
- return {map,hard,endless,gold:240,hp:20,wave:0,kills:0,phase:'build',towers:maps[map].pads.map(()=>null),mobs:[],fx:[],time:0,serial:0,ice:0,fire:0,remaining:0}
+export function create(map=0,{hard=0,endless=false,rule,week}={}){
+ return {...(weeklyRules[rule]?{rule,week}:{}),map,hard,endless,gold:weeklyRules[rule]?.[3].start||240,hp:20,wave:0,kills:0,phase:'build',towers:maps[map].pads.map(()=>null),mobs:[],fx:[],time:0,serial:0,ice:0,fire:0,remaining:0}
 }
 function hurt(g,e,n){
  if(e.hp<=0)return
  e.hp-=n*(e.curse>0?1.4:1)
  if(e.hp<=0){
-  g.kills++;g.gold+=[7,8,12,75,9,12,9,3][e.kind]
+  g.kills++;g.gold+=[7,8,12,75,9,12,9,3,75,75][e.kind]+(twist(g).bonus||0)
   if(e.kind===6)for(const j of [0,1])mob(g,7,e.max*.3,Math.max(0,e.d-j*22),e.lane)
   g.fx.push({kind:5,x:e.x,y:e.y,life:.32})
  }
@@ -64,7 +80,7 @@ export function act(g,cmd){
  const {op,i,kind}=cmd
  if(op==='wave'){
   if(g.phase!=='build'||cmd.wave!==g.wave)return 'Đợt mới đã bắt đầu.'
-  g.phase='fight';g.wave++;g.remaining=7+g.wave;g.delay=0
+  g.phase='fight';g.wave++;g.remaining=crowd(g,g.wave);g.delay=0
   return ''
  }
  if(op==='ice'||op==='fire'){
@@ -81,6 +97,7 @@ export function act(g,cmd){
  const t=g.towers[i]
  if(op==='build'){
   if(t||!Number.isInteger(kind)||!types[kind])return 'Ô đã có tháp hoặc loại tháp không hợp lệ.'
+  if(!allowed(g,kind))return 'Tuần này không được xây tháp này.'
   const paid=types[kind][1]
   if(g.gold<paid)return 'Chưa đủ vàng.'
   const [x,y]=maps[g.map].pads[i]
@@ -103,20 +120,21 @@ export function act(g,cmd){
  }
  return ''
 }
-function kindOf(w,n){
- if(w%4===0&&n===4)return 3
+function kindOf(w,n,g){
+ const every=twist(g).every||4
+ if(w%every===0&&n===4)return bosses[(w/every-1)%3]
  if(w>=5&&n%7===2)return 4
  if(w>=6&&n%9===5)return 5
  if(w>=7&&n%8===1)return 6
  return w>=3&&n%4===0?2:w>=2&&n%3===0?1:0
 }
-export const preview=w=>[...new Set(Array.from({length:7+w},(_,i)=>kindOf(w,i+1)))].sort()
+export const preview=(w,g)=>[...new Set(Array.from({length:crowd(g,w)},(_,i)=>kindOf(w,i+1,g)))].sort()
 function mob(g,kind,hp,d,lane){
- g.mobs.push({id:++g.serial,kind,hp,max:hp,d,lane,...position(g.map,d,lane,kind===4),slow:0,freeze:0,curse:0,speed:[58,100,44,40,74,50,46,82][kind]+2*Math.min(20,g.wave)})
+ g.mobs.push({id:++g.serial,kind,hp,max:hp,d,lane,...position(g.map,d,lane,kind===4),slow:0,freeze:0,curse:0,speed:([58,100,44,40,74,50,46,82,46,38][kind]+2*Math.min(20,g.wave))*(twist(g).speed||1),...(kind>7?{act:5}:{})})
 }
 function spawn(g){
- const n=g.remaining--,w=g.wave,kind=kindOf(w,n)
- const hp=Math.round((43+9*w+2.35*w*w)*[1,.7,1.85,8,.75,1.1,1.5][kind]*[1,1.13,1.26,1.15,1.2][g.map]*levels[g.hard||0][1]*1.07**Math.max(0,w-waves))
+ const n=g.remaining--,w=g.wave,kind=kindOf(w,n,g),t=twist(g)
+ const hp=Math.round((43+9*w+2.35*w*w)*[1,.7,1.85,8,.75,1.1,1.5,1,6.6,7.4][kind]*(t.hp||1)*(isBoss(kind)?t.boss||1:1)*[1,1.13,1.26,1.15,1.2][g.map]*levels[g.hard||0][1]*1.07**Math.max(0,w-waves))
  mob(g,kind,hp,0,n%lanes(g.map).length)
  g.delay=Math.max(.3,1-.045*w)
 }
@@ -150,9 +168,9 @@ function attack(g,t){
  for(const e of hits){
   if(e===target||k===3)g.fx.push({kind:k,x:from.x,y:from.y,u:e.x,v:e.y,life:.23})
   if(k===2)e.slow=grown===0?3.5:2
-  if(k===2&&grown===1&&e===target)e.freeze=Math.max(e.freeze,e.kind===3?.2:.5)
+  if(k===2&&grown===1&&e===target)e.freeze=Math.max(e.freeze,isBoss(e.kind)?.2:.5)
   if(k===4&&grown===0)e.curse=3
-  hurt(g,e,damage(t)*(e.kind===2&&k!==4?.56:e.kind===3&&k===4?1.6:1))
+  hurt(g,e,damage(t)*(e.kind===2&&k!==4?.56:isBoss(e.kind)&&k===4?1.6:1))
   from=e
  }
 }
@@ -161,20 +179,33 @@ function step(g,dt){
  for(const k of ['fire','ice'])g[k]=Math.max(0,g[k]-dt)
  if(g.remaining&&g.delay<=0)spawn(g)
  g.fx=g.fx.filter(f=>(f.life-=dt)>0)
- for(const t of g.towers)if(t&&(t.cool-=dt)<=0)attack(g,t)
- for(const e of g.mobs){
+ for(const t of g.towers){
+  if(!t)continue
+  if(t.stun>0){t.stun-=dt;continue}
+  if((t.cool-=dt)<=0)attack(g,t)
+ }
+ for(const e of g.mobs.slice()){
   if(e.hp<=0)continue
   e.freeze-=dt;e.slow-=dt;e.curse-=dt
-  if(e.kind===5&&e.freeze<=0)for(const o of g.mobs)if(o!==e&&o.hp>0&&distance(o,e)<95)o.hp=Math.min(o.max,o.hp+o.max*(o.kind===3?.01:.05)*dt)
+  if(e.kind===5&&e.freeze<=0)for(const o of g.mobs)if(o!==e&&o.hp>0&&distance(o,e)<95)o.hp=Math.min(o.max,o.hp+o.max*(isBoss(o.kind)?.01:.05)*dt)
+  if(e.kind>7&&e.freeze<=0&&(e.act-=dt)<=0){
+   e.act=e.kind===8?6:5
+   // Chúa sói gọi bầy, Rồng lửa phun lửa làm tháp gần nhất tê liệt.
+   if(e.kind===8)for(const j of [1,2])mob(g,1,e.max*.07,Math.max(0,e.d-j*24),e.lane)
+   else{
+    const t=g.towers.filter(Boolean).filter(t=>distance(t,e)<190).sort((a,b)=>distance(a,e)-distance(b,e))[0]
+    if(t){t.stun=2.5;g.fx.push({kind:1,x:e.x,y:e.y,u:t.x,v:t.y,life:.4})}
+   }
+  }
   e.d+=dt*e.speed*(e.freeze>0?0:e.slow>0?.48:1)
   const point=position(g.map,e.d,e.lane,e.kind===4)
   if(point)Object.assign(e,point)
-  else{e.hp=0;g.hp=Math.max(0,g.hp-[1,1,2,6,1,1,2,1][e.kind])}
+  else{e.hp=0;g.hp=Math.max(0,g.hp-[1,1,2,6,1,1,2,1,6,6][e.kind])}
  }
  g.mobs=g.mobs.filter(e=>e.hp>0)
  if(!g.hp)g.phase='loss'
  else if(!g.remaining&&!g.mobs.length){
-  g.gold+=45;g.fx=[]
+  g.gold+=twist(g).pay||45;g.fx=[]
   g.phase=g.wave===waves&&!g.endless?'win':'build'
  }
 }

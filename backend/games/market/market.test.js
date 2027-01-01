@@ -71,11 +71,11 @@ test('4 shared seats, stale checkout, reconnect, guest expiry',()=>{
  call(4,'sync',{},409)
  let g=first.g
  for(let i=0;i<2;i++)g=call(i,'scan',{i,bill:1,rev:g.rev}).g
- const payment={rev:g.rev,bill:1,value:3}
+ const sold=total(g.bill),payment={rev:g.rev,bill:1,value:g.bill.cash-sold}
  call(3,'pay',payment)
  call(0,'pay',payment,409)
  api=market(db,()=>now)
- assert.equal(call(0).g.money,157)
+ assert.equal(call(0).g.money,140+sold)
  now+=31000
  assert.deepEqual(call(4).guests,['P4'])
  db.close()
@@ -92,12 +92,12 @@ test('Shelf edits do not interrupt a pending scan or pay an order twice',()=>{
  const initial=call('owner','sync')
  code=initial.code
  call('partner','sync')
- const rev=initial.g.rev
+ const rev=initial.g.rev,bill=initial.g.bill,change=bill.cash-total(bill)
  call('partner','order',{i:0,value:1,rev})
  call('owner','scan',{i:0,bill:1,rev})
  call('partner','scan',{i:0,bill:1,rev},409)
  call('owner','scan',{i:1,bill:1,rev})
- assert.equal(call('owner','pay',{bill:1,value:3,rev}).g.money,154)
- call('partner','pay',{bill:1,value:3,rev},409)
+ assert.equal(call('owner','pay',{bill:1,value:change,rev}).g.money,140-3+total(bill))
+ call('partner','pay',{bill:1,value:change,rev},409)
  db.close()
 })

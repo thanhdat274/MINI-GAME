@@ -1,4 +1,4 @@
-body:has(.ship-players) header{display:none}
+@media(max-width:740px),(orientation:landscape) and (max-height:540px){body:has(.ship-players) header{display:none}}
 .ship{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;width:min(1080px,100%);margin:0 auto;padding:16px 14px 36px;--ship-border:var(--border);--violet:#7444eb;--lilac:var(--surface-soft);--yellow:var(--accent)}
 .ship p{margin:0;font-size:14px;overflow-wrap:anywhere}
 .ship :is(.ship-me,.ship-players,.ship-skins,.ship-grade) small{letter-spacing:0;color:inherit}
@@ -261,7 +261,6 @@ body:has(.ship-players) header{display:none}
 
 /* Màn hình bắt đầu */
 .ship.ship-entry-bar{padding-bottom:0}
-.ship-bar .mode-switch,.ship-setup-col .mode-switch{margin:0;justify-self:start}
 .ship.ship-entry-rules,.ship.ship-entry-me{display:block;width:auto;margin:0 0 14px;padding:0;text-align:left}
 .ship-entry-rules summary{padding:12px 0;font-weight:700;cursor:pointer}
 .entry-choices .ship-stage-grid{--columns:5}

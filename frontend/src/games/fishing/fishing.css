@@ -45,3 +45,12 @@ main.fishGame{display:grid;grid-template-columns:minmax(0,1fr);width:min(96%,650
  .fishWater .pond{max-height:76dvh}
  .fishRanks{grid-column:1/-1}
 }
+/* Sổ cá trên máy tính: hai vùng nước một hàng, mỗi vùng ba loài một hàng. */
+@media(min-width:1000px) and (min-height:541px){
+ main.fishGame:has(>.fishAlbum){width:min(97%,1080px);gap:6px}
+ main.fishGame>.fishAlbum{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+ main.fishGame>.fishAlbum .fishGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ main.fishGame:has(>.fishAlbum)>.pond{height:min(24dvh,220px);object-fit:cover}
+ main.fishGame .fishAlbum h2{font-size:16px;margin:0 0 4px}
+ main.fishGame .fishAlbum button{padding:4px}
+}

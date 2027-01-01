@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   BALL_R,
+  POCKETS,
   HEAD_X,
   createRack,
   newMatch,
@@ -269,4 +270,18 @@ test('9 bóng: hai máy đánh với nhau xong ván', () => {
   let state = newMatch({ mode: 'bot', kind: '9' })
   for (let i = 0; i < 300 && state.winner === null; i++) state = state.choice ? chooseAfterBreak(state, 'play') : simulateShot(state, chooseBotShot(state, 'hard'))
   assert.notEqual(state.winner, null)
+})
+
+test('đánh bi cuối của nhóm vào lỗ là hợp lệ, kèm bi 8 thì thua', () => {
+  const pocket = POCKETS.find(p => p.x > 900 && p.y > 400)
+  const state = { ...newMatch({ mode: 'bot' }), isBreak: false, ballInHand: null, groups: ['solid', 'stripe'] }
+  state.balls = state.balls.map(b => b.id === 0 ? { ...b, x: pocket.x - 300, y: pocket.y - 300 } : b.id === 1 ? { ...b, x: pocket.x - 90, y: pocket.y - 90 }
+    : b.id < 8 ? { ...b, pocketed: true } : b.id === 8 ? { ...b, x: 200, y: 100 } : { ...b, x: 100 + b.id * 45, y: 60 })
+  const shot = simulateShot(state, { angle: Math.PI / 4, power: 10 })
+  assert.equal(shot.balls.find(b => b.id === 1).pocketed, true)
+  assert.equal(shot.foul, null)
+  assert.equal(shot.turn, 0)
+  const balls = shot.balls.map(b => b.id === 8 ? { ...b, pocketed: true } : b)
+  const both = evaluateShot({ ...state, balls }, { firstHit: 1, pocketed: [1, 8], pocketedAt: { 1: 5, 8: 5 }, railsAfterContact: new Set() })
+  assert.equal(both.winReason, 'early-8')
 })

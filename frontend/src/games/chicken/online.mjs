@@ -1,6 +1,6 @@
 // Đồng bộ ván hai người online. Chủ phòng chạy ván thật. Khách tự lái tàu của mình và tự báo khi trúng,
 // nên thấy sao thì tính vậy dù mạng chậm. Gói nào cũng tự đủ nên mất hay đến trễ đều không sao.
-import { DT, WEAPONS, bumped, createGame, isOver, steer, step, strike } from './rules.mjs'
+import { DT, WEAPONS, bumped, createGame, gameOf, isOver, steer, step, strike } from './rules.mjs'
 
 const AWAY = 4, KEEP = 1.2, NEAR = 70
 const PHASES = ['intro', 'fight', 'clear', 'over', 'won'], FOES = ['cock', 'hen', 'chick', 'rock', 'boss']
@@ -18,8 +18,8 @@ export const pack = s => ({
   d: s.drops.map(o => [...spot(o), DROPS.indexOf(o.kind)]), r: s.rings.map(o => [...spot(o), n0(o.r)]),
   p: s.ships.map(p => [n0(p.x), n0(p.y), n2(p.lean), p.lives, GUNS.indexOf(p.weapon), p.power, p.legs, p.rockets, n2(p.down), n2(p.safe), +p.alive, +p.away, p.kills])
 })
-export const unpack = (d, { mode, level }) => ({
-  mode, level, phase: PHASES[d.a[0]], t: d.a[1], wave: d.a[2], cleared: d.a[3], score: d.a[4], kills: d.a[5], chain: d.a[6], best: d.a[7],
+export const unpack = (d, settings) => ({
+  ...gameOf(settings), phase: PHASES[d.a[0]], t: d.a[1], wave: d.a[2], cleared: d.a[3], score: d.a[4], kills: d.a[5], chain: d.a[6], best: d.a[7],
   foes: d.f.map(o => ({ ...unspot(o), type: FOES[o[5]], r: o[6], hp: o[7], max: 100, look: o[8], big: Boolean(o[9] & 1), disc: Boolean(o[9] & 2), flash: o[9] & 4 ? .06 : 0 })),
   shots: d.q.map(o => ({ ...unspot(o), kind: GUNS[o[5]] })), eggs: d.c.map(o => ({ ...unspot(o), kind: EGGS[o[5]], r: SIZES[EGGS[o[5]]] })),
   drops: d.d.map(o => ({ ...unspot(o), kind: DROPS[o[5]] })), rings: d.r.map(o => ({ ...unspot(o), r: o[5] })),
@@ -28,7 +28,7 @@ export const unpack = (d, { mode, level }) => ({
 
 // saved: ván đang dở khi chủ phòng tải lại trang.
 export function createHost({ roster, settings, match, me, saved, seed = Math.floor(Math.random() * 2 ** 31) }) {
-  const s = saved || createGame({ ...settings, players: roster.length, seed })
+  const s = saved || createGame({ seed, ...gameOf(settings), players: roster.length })
   const seat = roster.findIndex(p => p.pid === me)
   const seats = new Map(roster.map((p, id) => [p.pid, { id, heard: 0, last: null, got: saved ? null : [0, 0, 0], rocket: false, paused: false }]).filter(([pid]) => pid !== me))
   s.ships.forEach(p => { p.remote = p.id !== seat })

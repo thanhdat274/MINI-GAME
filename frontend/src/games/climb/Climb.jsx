@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
@@ -228,9 +229,9 @@ export default function Climb(){
  </div>
  <aside className="climbSide">
  <div className="climbTeams">{s.players.map(q=><section key={q.i} style={{borderColor:colors[q.i]}}>{mode===2?q.i%2?'🔴 ':'🔵 ':''}{q.i===me?'★ ':''}{names[q.i]} · Bậc {q.best} · Cứu {q.rescues} {q.anchor?'⚓':''}</section>)}</div>
- <button className="mode-switch" disabled={busy} onClick={async()=>{if(phase!=='play'||await askUser('Rời chuyến leo núi?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
+ <ModeButton disabled={busy} onClick={async()=>{if(phase!=='play'||await askUser('Rời chuyến leo núi?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton>
  </aside>
  </div>}
- {phase==='lobby'&&<button className="mode-switch" disabled={busy} onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>}
+ {phase==='lobby'&&<ModeButton disabled={busy} onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton>}
  </main>
 }

@@ -1,11 +1,11 @@
 const {randomInt}=require('node:crypto')
 const {fresh,tick,act}=require('../../../frontend/src/games/market/rules.mjs')
 module.exports=(db,clock=Date.now)=>{
- db.exec('CREATE TABLE IF NOT EXISTS markets(owner TEXT PRIMARY KEY,code TEXT UNIQUE,data TEXT,version INTEGER)')
- const mine=db.prepare('SELECT * FROM markets WHERE owner=?')
- const find=db.prepare('SELECT * FROM markets WHERE code=?')
+ const wallet=require('../../site/businessWallet')(db,'markets')
+ const mine=db.prepare('SELECT '+wallet.columns+' FROM markets WHERE owner=?')
+ const find=db.prepare('SELECT '+wallet.columns+' FROM markets WHERE code=?')
  const insert=db.prepare('INSERT OR IGNORE INTO markets VALUES(?,?,?,0)')
- const save=db.prepare('UPDATE markets SET data=?,version=version+1 WHERE code=? AND version=?')
+
  return (op,d,id,send)=>{
   if(!id)return send({},403)
   const now=clock(),name=String(d.nick||d.name||'Chủ tiệm').slice(0,20)
@@ -17,11 +17,13 @@ module.exports=(db,clock=Date.now)=>{
     continue
    }
    const r=JSON.parse(row.data),{g}=r,owner=id===row.owner
+   g.residents=row.residents
+   const account=wallet.open(row,r,owner)
    const prev=r.guests.length
    r.guests=r.guests.filter(v=>v.seen>now-30000&&!(op==='leave'&&id===v.id))
    let dirty=prev!==r.guests.length,message=''
    if(op==='leave'){
-    if(!dirty||save.run(JSON.stringify(r),row.code,row.version).changes)return send({left:true})
+    if(!dirty||account.save())return send({left:true})
     continue
    }
    if(owner){
@@ -42,7 +44,7 @@ module.exports=(db,clock=Date.now)=>{
     dirty=true
    }
    if(tick(g,now)||op!=='sync'){g.rev++;dirty=true}
-   if(dirty&&!save.run(JSON.stringify(r),row.code,row.version).changes)continue
+   if(dirty&&!account.save())continue
    return send({g,code:row.code,owner,guests:r.guests.map(v=>v.name),now,message})
   }
   send({error:'Cửa hàng đang bận.'},409)

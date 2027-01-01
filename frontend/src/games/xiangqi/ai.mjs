@@ -9,7 +9,7 @@ export const LEVELS = {
 }
 
 const VALUE = [0, 0, 120, 120, 900, 450, 410, 60]
-const MATE = 100000
+export const MATE = 100000
 // Điểm theo vị trí, nhìn từ phía Đỏ. Tính một lần rồi tra bảng.
 const TABLE = VALUE.map((value, type) => Array.from({ length: 90 }, (_, sq) => {
   const r = Math.floor(sq / 9), c = sq % 9, wing = Math.abs(c - 4), up = 9 - r
@@ -51,13 +51,19 @@ function opening(game, random) {
 }
 
 export function chooseMove(game, { level = 'medium', random = Math.random, time } = {}) {
-  const config = { ...LEVELS[level], ...(time && LEVELS[level].time && { time }) }
   const legal = legalMoves(current(game))
   if (!legal.length || result(game)) return null
   if (legal.length === 1) return legal[0]
   const book = opening(game, random)
   if (book && legal.some(m => m.from === book.from && m.to === book.to)) return book
+  return study(game, { level, random, time }).move
+}
 
+// Trả về nước tốt nhất và điểm của nó, nhìn từ bên sắp đi. `skip` bỏ qua một nước để xem lựa chọn kế tiếp.
+export function study(game, { level = 'medium', random = Math.random, time, skip } = {}) {
+  const config = { ...LEVELS[level], ...(time && LEVELS[level].time && { time }) }
+  const legal = legalMoves(current(game)).filter(move => !skip || move.from !== skip.from || move.to !== skip.to)
+  if (!legal.length || result(game)) return null
   const board = current(game).board.slice()
   let turn = current(game).turn, nodes = 0, hurry = false, score = 0
   let h1 = 0, h2 = 0
@@ -166,8 +172,8 @@ export function chooseMove(game, { level = 'medium', random = Math.random, time 
     return { from, to, fixed: over ? (over.winner === me ? MATE : over.winner ? -MATE : 0) : seen ? -20 : null, score: 0 }
   })
   const winning = roots.find(root => root.fixed === MATE)
-  if (winning) return { from: winning.from, to: winning.to }
-  let best = roots[0]
+  if (winning) return { move: { from: winning.from, to: winning.to }, score: MATE - 1 }
+  let best = roots[0], top = 0
   const start = config.time ? 1 : config.depth
   try {
     for (let depth = start; depth <= config.depth; depth++) {
@@ -184,9 +190,10 @@ export function chooseMove(game, { level = 'medium', random = Math.random, time 
         if (root.score > alpha) alpha = root.score
       }
       best = leader
+      top = best.score
       roots = [leader, ...roots.filter(root => root !== leader)]
       if (Math.abs(best.score) > MATE / 2) break
     }
   } catch (error) { if (error !== TIMEOUT) throw error }
-  return { from: best.from, to: best.to }
+  return { move: { from: best.from, to: best.to }, score: top }
 }

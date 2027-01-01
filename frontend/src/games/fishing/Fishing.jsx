@@ -1,4 +1,5 @@
 import React,{useRef,useEffect,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import {read,save} from '../../storage'
 import {post,errorText} from '../../site'
 import {askUser} from '../../ask'
@@ -155,7 +156,7 @@ export default function Fishing({player}){
   window.addEventListener('keydown',handle);window.addEventListener('keyup',handle)
   return()=>{window.removeEventListener('keydown',handle);window.removeEventListener('keyup',handle)}
  },[live,pulling,phase,p.seq,busy,paused,online])
- const exit=<button disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời cuộc thi? Cá đã câu vẫn được giữ.'))request('leave')}}>Rời phòng</button>
+ const exit=<ModeButton disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời cuộc thi? Cá đã câu vẫn được giữ.'))request('leave')}}>Rời phòng</ModeButton>
  const status=error&&<span role="status">{error}</span>
  if(page==='enter')return <Entering/>
  if(page==='menu')return <StartScreen path="cau-ca-thu-gian" start={()=>{sound.prepare();warn('');set(mode==='online'?'online':'play')}}>
@@ -245,6 +246,6 @@ export default function Fishing({player}){
   {status}
   {page==='result'&&<button className="primary" disabled={busy} onClick={()=>request('again')}>Thi lại cùng phòng</button>}
   {['gear','tank'].includes(page)&&<button onClick={()=>{if(fromPlay.current){fromPlay.current=false;set('play')}else menu()}}>{fromPlay.current?'Quay lại câu cá':'Quay lại'}</button>}
-  {(page==='result'||live&&!online)&&<button className="mode-switch" onClick={menu}>⚙ Đổi chế độ</button>}
+  {(page==='result'||live&&!online)&&<ModeButton onClick={menu}>⚙ Đổi chế độ</ModeButton>}
  </main>
 }

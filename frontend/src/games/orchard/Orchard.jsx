@@ -1,4 +1,5 @@
 import React,{useState,useEffect,useRef} from 'react'
+import ModeButton from '../../ModeButton'
 import {fruits,boxes,tools,drops,create,aim,step,drop,use,dt} from './rules.mjs'
 import Field,{Icon} from './Field'
 import Duel from './Duel'
@@ -125,6 +126,7 @@ export default function Orchard({player}){
        <b><small>Điểm</small>{g.score}</b><b><small>Kỷ lục</small>{best}</b>
        <span><small>Tiếp</small><Icon k={g.next}/></span>
        <SoundButton sound={sound}/>
+       <ModeButton onClick={()=>{choose('go');set('menu')}}>⚙ Đổi chế độ</ModeButton>
        <button aria-label="Tạm dừng" disabled={phase!=='play'} onClick={()=>set('pause')}>Ⅱ</button>
      </div>
      <div className="orchardBox">
@@ -138,8 +140,7 @@ export default function Orchard({player}){
        {phase!=='play'&&<div className="orchardOverlay">
          <div><h2>{!g.end?'Tạm dừng':g.left===0?'Xong thử thách ngày!':'Hộp đã đầy!'}</h2>
          <b>{g.score} điểm · Combo ×{g.peak}</b>
-         {g.end?<button className="orchardGo" onClick={start}>Chơi lại</button>:<button className="orchardGo" onClick={()=>set('play')}>Tiếp tục</button>}
-         <button onClick={()=>{choose('go');set('menu')}}>Ra màn hình bắt đầu</button></div>
+         {g.end?<button className="orchardGo" onClick={start}>Chơi lại</button>:<button className="orchardGo" onClick={()=>set('play')}>Tiếp tục</button>}</div>
        </div>}
      </div>
    <div className="orchardTools">{Object.entries(tools).map(([id,[icon,label]],idx)=><button key={id} disabled={phase!=='play'||!g.tools[id]} onClick={()=>tool(id)}>{icon} {label} ×{g.tools[id]} <kbd>{idx+1}</kbd></button>)}</div>

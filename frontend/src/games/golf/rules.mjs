@@ -90,7 +90,8 @@ export function newMatch({
   level = 'medium',
   holesCount = 9,
   playerCount = 2,
-  playerName = 'Bạn'
+  playerName = 'Bạn',
+  course: own = null
 } = {}) {
   const players = []
   if (mode === 'solo') {
@@ -111,12 +112,12 @@ export function newMatch({
     }
   }
 
-  const count = holesCount === 3 ? 3 : 9
-  const holes = pickHoles(map, count)
+  const count = own ? 1 : holesCount === 3 ? 3 : 9
+  const holes = own ? [own] : pickHoles(map, count)
   const course = holes[0]
   return {
     mode,
-    map,
+    map: own ? 'own' : map,
     holes,
     level,
     holesCount: count,

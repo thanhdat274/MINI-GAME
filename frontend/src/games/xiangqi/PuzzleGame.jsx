@@ -28,6 +28,7 @@ export function PuzzleChoices({ player, length, index, onLength, onIndex }) {
       options={LENGTHS.map(n => [n, n + ' nước', `Đã giải ${listOf(n).filter(p => done[p.fen]).length}/${listOf(n).length}`])}/>
     <Choices title="Chọn thế" columns={6} value={index} onChange={onIndex}
       options={listOf(length).map((p, i) => [i, i + 1, done[p.fen] === 2 ? '★' : done[p.fen] ? '✓' : '·'])}/>
+    <p><a href="/thu-thach/xiangqi">📅 Giải thế hôm nay</a> để lấy sao và so hạng với mọi người.</p>
   </>
 }
 

@@ -1,4 +1,5 @@
 import {botTurn} from '../botTurn.mjs'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { finishGame } from '../../results'
 import React, { useEffect, useRef, useState } from 'react'
@@ -67,7 +68,7 @@ export default function Mandarin({ player }) {
   </StartScreen>
   return <main className="oaq" data-style={state.style} onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="oaq-top"><h1>Ô ăn quan</h1><SoundButton sound={sound}/></div>
-    <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {modes[mode]}{mode === 'cpu' && ' · ' + levels[level]}{(mode === 'cpu' || mode === 'local') && seats > 2 && ' · ' + seats + ' người'}</button>
+    <ModeButton onClick={leave}>⚙ Đổi chế độ · {modes[mode]}{mode === 'cpu' && ' · ' + levels[level]}{(mode === 'cpu' || mode === 'local') && seats > 2 && ' · ' + seats + ' người'}</ModeButton>
     <Rewards state={state} equip={equip}/>
     {mode === 'daily' ? <Daily key={state.day} day={state.day} sound={sound} earn={earn} solved={state.done.includes('puzzle')}/> :
       mode === 'learn' ? <Lesson sound={sound} exit={() => { choose('cpu'); leave() }}/> :

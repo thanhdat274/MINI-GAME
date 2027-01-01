@@ -1,4 +1,5 @@
 import React,{useState,useRef,useEffect} from 'react'
+import ModeButton from '../../ModeButton'
 import {read,save} from '../../storage'
 import {askUser} from '../../ask'
 import {finishGame} from '../../results'
@@ -184,7 +185,7 @@ export default function Kitchen({player}){
   window.addEventListener('keydown',onKey)
   return()=>window.removeEventListener('keydown',onKey)
  },[page])
- const exit=<button disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời ca trước khi kết thúc sẽ không nhận xu. Tiếp tục?'))request('leave')}}>Rời phòng</button>
+ const exit=<ModeButton disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời ca trước khi kết thúc sẽ không nhận xu. Tiếp tục?'))request('leave')}}>Rời phòng</ModeButton>
  const live=page==='play'
  const status=error&&<b role="status">{error}</b>
  if(page==='enter')return <Entering/>
@@ -201,7 +202,9 @@ export default function Kitchen({player}){
   <div className="kBar">
    {live?<><b>{icon} {Math.ceil(90-g.time)}s</b><span>✓ {g.served}/{g.goal}</span><b>🪙 {g.cash}</b></>:<><h1>Nhà hàng tốc độ</h1><b>🪙 {wallet.coins}</b></>}
    <SoundButton sound={sound}/>
-   {live&&(online?exit:<button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button>)}
+   {live&&online&&exit}
+   {(live&&!online||page==='pause')&&<ModeButton onClick={async()=>{set('pause');if(await askUser('Bỏ ca này và không nhận xu?'))menu()}}>⚙ Đổi chế độ</ModeButton>}
+   {live&&!online&&<button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button>}
   </div>
   {page==='store'&&<>
    <h2>Nâng cấp dùng cho mọi quán</h2>
@@ -232,7 +235,7 @@ export default function Kitchen({player}){
    <Station g={g} o={order} doIt={doIt}/>
    <small>Bếp {cooking(g)}/{g.pans} · Combo ×{g.combo} · Khách bỏ đi {g.lost} · Món hỏng {g.burnt}<span className="keys-only"> · Phím: 1–5 nguyên liệu, Space nấu/phục vụ, Tab đổi đơn{online?'':' · P tạm dừng'}</span></small>
   </>}
-  {page==='pause'&&<><h2>Tạm dừng</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><button className="mode-switch" onClick={async()=>{if(await askUser('Bỏ ca này và không nhận xu?'))menu()}}>⚙ Đổi chế độ</button></>}
+  {page==='pause'&&<><h2>Tạm dừng</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button></>}
   {page==='end'&&<>
    <h2>{g.served>=g.goal?'🌟 Đạt mục tiêu!':'Hết ca!'}</h2>
    <b>{title} · Doanh thu {g.cash} xu</b>
@@ -240,7 +243,7 @@ export default function Kitchen({player}){
    <small>{g.lost} khách bỏ đi · {g.burnt} món hỏng</small>
    {online?g.names.map((n,i)=><span key={i}>{n} · {g.actions[i]} thao tác</span>):<button className="primary" onClick={start}>Chơi lại</button>}
    {online&&<button className="primary" disabled={busy} onClick={()=>request('again')}>Nấu tiếp cùng phòng</button>}
-   <button className="mode-switch" onClick={menu}>⚙ Đổi chế độ</button>
+   <ModeButton onClick={menu}>⚙ Đổi chế độ</ModeButton>
   </>}
   {status}
   {page==='store'&&<button onClick={menu}>Quay lại</button>}

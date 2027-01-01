@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import {read,save} from '../../storage'
 import useGameSounds from '../../useGameSounds'
@@ -63,7 +64,7 @@ export default function Fruit({player}){
       {hud.slow>0&&<span>❄️ {hud.slow}s</span>}
       {hud.double>0&&<span>×2 {hud.double}s</span>}
       <SoundButton sound={sound}/>
-      <button className="mode-switch" onClick={()=>set('menu')}>⚙ Đổi chế độ</button>
+      <ModeButton onClick={()=>set('menu')}>⚙ Đổi chế độ</ModeButton>
       <button aria-label="Tạm dừng" disabled={phase!=='play'} onClick={()=>set('pause')}>Ⅱ</button>
     </div>
     <div className={'fruitField'+(rival?' fruitPair '+g.mode:'')}>
@@ -77,7 +78,6 @@ export default function Fruit({player}){
           <b>{g.record?'Kỷ lục mới! ':''}{rival?mine+' '+g.score+' – '+rival.score+' '+foe:g.score+' điểm'}</b>
           <p>{rival?'Vuốt một đường qua 3 quả để ném bom sang đối thủ':'Combo cao nhất ×'+g.best+' · Kỷ lục '+best(g.mode)}</p>
           {phase==='pause'?<button onClick={()=>set('play')}>Tiếp tục</button>:<button onClick={()=>start(g.mode)}>Chơi lại</button>}
-          <button onClick={()=>set('menu')}>Chọn chế độ</button>
         </div>
       </div>}
     </div>

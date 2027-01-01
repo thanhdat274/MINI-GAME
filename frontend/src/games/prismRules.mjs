@@ -5,7 +5,8 @@ export const TARGET=500
 export const standard={
   limit:20, seconds:20, cards:7, scoring:'win',
   dispute:true, shout:true, replay:true,
-  stack:false, mix:false, seven:false, zero:false, jump:false, untilPlayable:false, force:false, numberOut:false
+  stack:false, mix:false, seven:false, zero:false, jump:false, untilPlayable:false, force:false, numberOut:false,
+  teams:false // Đấu đội 2–2: bốn người, ngồi đối diện là cùng đội.
 }
 // Lần đầu chọn chơi với bạn bè: bật sẵn những luật nhà hay gặp nhất.
 export const friendly={...standard,stack:true,seven:true,zero:true,jump:true}
@@ -20,25 +21,34 @@ export const values={
 }
 export const modes=['standard','quick','friends']
 // Những mục không phải luật đánh, chỉnh được cả khi chơi luật chuẩn. Mattel có hai cách tính điểm.
-export const open=['limit','seconds','scoring']
+export const open=['limit','seconds','scoring','teams']
+// Đổi luật: bật đấu đội thì bàn có đúng bốn ghế, đổi số ghế khác bốn thì thôi chia đội.
+export function mixRules(rules,patch={}){
+  const next=pickRules({...rules,...patch})
+  if(patch?.teams===true) next.limit=4
+  else if(next.limit!==4) next.teams=false
+  return next
+}
+export const inTeams=r=>!!r.rules.teams&&r.players.length===4
+export const mates=(r,a,b)=>a===b||inTeams(r)&&a%2===b%2
 
 export function checkRules(mode,rules,seats=2){
   if(!rules||Object.keys(standard).some(k=>values[k]?!values[k].includes(rules[k]):typeof rules[k]!=='boolean')) return false
-  if(rules.limit<seats) return false
-  if(mode==='quick') return Object.keys(quick).every(k=>k==='limit'||rules[k]===quick[k])
+  if(rules.limit<seats||rules.teams&&rules.limit!==4) return false
+  if(mode==='quick') return Object.keys(quick).every(k=>k==='limit'||k==='teams'||rules[k]===quick[k])
   return mode==='friends'||rules.scoring!=='single'&&Object.keys(standard).every(k=>open.includes(k)||rules[k]===standard[k])
 }
 export const pickRules=rules=>Object.fromEntries(Object.keys(standard).map(k=>[k,rules?.[k]??standard[k]]))
 
 export function switchMode(room,mode){
   if(mode===room.mode||!modes.includes(mode)) return
-  const {limit}=room.rules
+  const {limit,teams}=room.rules
   const {seconds,scoring}=room.mode==='quick'?standard:room.rules
   if(room.mode==='friends') room.friendRules={...room.rules}
-  if(mode==='quick') room.rules={...quick,limit}
+  if(mode==='quick') room.rules={...quick,limit,teams}
   else if(mode==='standard'){
-    room.rules={...standard,limit,seconds,scoring:scoring==='single'?'win':scoring}
-  }else room.rules={...(room.friendRules??{...friendly,scoring}),limit,seconds}
+    room.rules={...standard,limit,teams,seconds,scoring:scoring==='single'?'win':scoring}
+  }else room.rules={...(room.friendRules??{...friendly,scoring}),limit,teams,seconds}
   room.mode=mode
 }
 
@@ -96,6 +106,9 @@ export function engine(randomInt,randomUUID){
       intro=r.players[r.dealer].name+' chia bài'
     }else{
       for(const p of r.players) p.score=0
+      // Người được chọn cùng đội với chủ phòng chuyển sang ngồi đối diện.
+      if(inTeams(r)&&r.pair>0&&r.pair<4) r.players.splice(2,0,...r.players.splice(r.pair,1))
+      r.pair=2
       r.round=1
       intro=chooseDealer(r)
     }
@@ -175,16 +188,19 @@ export function engine(randomInt,randomUUID){
       r.last+=' · '+victim.name+' rút '+draw(r,victim,r.debt)+' lá'
     }
     const left=r.players.map(q=>handPoints(q.hand))
-    const gained=left.reduce((a,b)=>a+b,0)
-    if(r.rules.scoring==='low') r.players.forEach((q,i)=>{q.score+=left[i]})
-    else p.score+=gained
-    r.result={winner:p.name,seat:r.players.indexOf(p),gained,left}
+    const seat=r.players.indexOf(p),side=r.players.filter((_,i)=>mates(r,i,seat))
+    const sum=from=>left.reduce((a,b,i)=>a+(mates(r,i,from)?b:0),0)
+    // Đấu đội: chỉ ăn điểm bài của đội kia, hai người cùng đội có chung điểm.
+    const gained=inTeams(r)?sum(seat+1):left.reduce((a,b)=>a+b,0)
+    if(r.rules.scoring==='low') r.players.forEach((q,i)=>{q.score+=sum(i)})
+    else for(const q of side) q.score+=gained
+    r.result={winner:side.map(q=>q.name).join(' và '),out:p.name,seat,gained,left}
     for(const q of r.players){ q.hand=[]; delete q.open; delete q.called }
     r.debt=0
     delete r.dispute
     delete r.drawn
     const scores=r.players.map(q=>q.score)
-    if(r.rules.scoring==='single') r.winner=p.name
+    if(r.rules.scoring==='single') r.winner=r.result.winner
     else if(Math.max(...scores)>=TARGET){
       const best=r.rules.scoring==='low'?Math.min(...scores):Math.max(...scores)
       r.winner=r.players.filter(q=>q.score===best).map(q=>q.name).join(', ')
@@ -197,9 +213,11 @@ export function engine(randomInt,randomUUID){
     if(r.phase!=='play'||!r.endAt||now<r.endAt) return false
     const n=r.players.length
     const order=r.players.map((p,i)=>({p,far:((i-r.turn)*r.dir+n)%n}))
-    order.sort((a,b)=>handPoints(a.p.hand)-handPoints(b.p.hand)||a.p.hand.length-b.p.hand.length||a.far-b.far)
+    const side=seat=>r.players.reduce((n,q,i)=>n+(mates(r,i,seat)?handPoints(q.hand):0),0)
+    for(const o of order) o.sum=side(r.players.indexOf(o.p))
+    order.sort((a,b)=>a.sum-b.sum||handPoints(a.p.hand)-handPoints(b.p.hand)||a.p.hand.length-b.p.hand.length||a.far-b.far)
     r.debt=0
-    r.last='Hết giờ · '+order[0].p.name+' còn ít điểm trên tay nhất'
+    r.last='Hết giờ · '+(inTeams(r)?'đội ':'')+order[0].p.name+' còn ít điểm trên tay nhất'
     endRound(r,order[0].p)
     r.result.timeUp=true
     return true
@@ -344,12 +362,22 @@ export function engine(randomInt,randomUUID){
   }
   // Chỉ bắt được trước khi người kế tiếp bắt đầu lượt.
   function capture(r,p,target,now){
-    if(r.phase!=='play'||!target||target===p||target.open===undefined) return false
+    if(r.phase!=='play'||!target||mates(r,r.players.indexOf(p),r.players.indexOf(target))||target.open===undefined) return false
     note(r,p.name+' bắt lỗi '+target.name+' · rút '+draw(r,target,2)+' lá',now)
     return true
   }
   // Rời bàn giữa trận: bài trả về chồng đã đánh, phạt đang chờ người đó thì bỏ.
+  // Đấu đội mà thiếu người thì dừng trận, đội kia thắng. Trả về những người thắng vì lý do đó.
   function remove(r,i){
+    if(inTeams(r)&&r.phase!=='lobby'){
+      const winners=r.phase==='play'?r.players.filter((_,s)=>s%2!==i%2):[]
+      r.players.splice(i,1)
+      for(const p of r.players){ p.hand=[]; delete p.open; delete p.called }
+      Object.assign(r,{phase:'lobby',result:null,debt:0,winner:winners.map(p=>p.name).join(' và ')||null})
+      delete r.dispute
+      delete r.drawn
+      return winners
+    }
     const [gone]=r.players.splice(i,1)
     const n=r.players.length
     r.result?.left.splice(i,1)

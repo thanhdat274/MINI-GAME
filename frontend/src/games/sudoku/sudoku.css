@@ -62,11 +62,6 @@
   color: var(--error);
 }
 
-.sudoku .mode-switch {
-  width: 100%;
-  margin: 0 0 14px;
-}
-
 .sudoku-aside-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -48,6 +48,7 @@ const games = {
   stick: { name:'Đấu trường người que', cover:'stick', path:'dau-truong-nguoi-que' },
   moto: { name:'Đua xe địa hình', cover:'moto', path:'dua-xe-dia-hinh' },
   dash: { name:'Vượt chướng ngại vật 3D', cover:'dash', path:'vuot-chuong-ngai-vat-3d' },
+  ink: { name:'Đại chiến sơn màu 3D', cover:'ink', path:'dai-chien-son-mau-3d' },
   penguin: { name:'Chim cánh cụt đẩy nhau', cover:'penguin', path:'chim-canh-cut-day-nhau' },
   color: { name:'Tô màu theo số', cover:'color', path:'to-mau-theo-so' },
   wolves: { name: 'Ma sói', cover: 'wolves', path: 'ma-soi' },

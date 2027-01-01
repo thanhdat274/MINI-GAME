@@ -1,4 +1,5 @@
 import {botTurn} from '../botTurn.mjs'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { launch } from '../../returnPlay'
@@ -14,6 +15,7 @@ import { LEVELS, acceptsDraw, chooseMove } from './ai.mjs'
 import { chooseDark } from './dark.mjs'
 import Table, { FACES, REASONS, moveSounds, sideName, sounds } from './Table'
 import Puzzle, { LENGTHS, PuzzleChoices, nextPuzzle } from './PuzzleGame'
+import Review from './Review.jsx'
 import Room, { hasSeat, inviteCode } from './Room'
 import './xiangqi.css'
 
@@ -43,6 +45,7 @@ function Local({ match, first, storeKey, player, sound, face, faceButton, playin
   const [hinting, setHinting] = useState(false)
   const [resigning, setResigning] = useState(false)
   const [note, setNote] = useState('')
+  const [review, setReview] = useState(false)
   const cancelHint = useRef(null)
   const pos = current(game), over = useMemo(() => result(game), [game])
   const bot = match.mode === 'bot', foe = CAST[LEVELS[match.level].bot]
@@ -117,6 +120,7 @@ function Local({ match, first, storeKey, player, sound, face, faceButton, playin
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [canUndo, myTurn, hinting, game, match])
+  if (review && over) return <Review game={game} over={over} me={bot ? match.side : 0} nameOf={nameOf} flipped={flipped} face={face} faceButton={faceButton} onClose={() => setReview(false)}/>
   return <Table game={game} me={bot ? match.side : 0} over={over} face={face} flipped={flipped} active={myTurn} hint={hint} nameOf={nameOf} status={status}
     detail={over ? REASONS[over.reason] + '.' : note || (match.deal && !game.moves.length && 'Quân úp đi theo chỗ đang đứng, đi xong thì lật ra.') || (hint && 'Nước gợi ý được khoanh trên bàn cờ.') ||
       (match.handicap !== 'none' && !game.moves.length && `Bên ${sideName(match.giver)} chấp ${HANDICAPS[match.handicap]}.`)}
@@ -124,6 +128,7 @@ function Local({ match, first, storeKey, player, sound, face, faceButton, playin
     lead={<>
       {bot && <BotSay bot={LEVELS[match.level].bot} mood={mood} beat={over ? 0 : Math.floor(game.moves.length / 8)}/>}
       {over && <button type="button" className="primary xq-wide" onClick={restart}>↻ Chơi lại</button>}
+      {over && !match.deal && game.moves.length > 1 && <button type="button" className="xq-better" onClick={() => setReview(true)}>Xem lại ván và nước sai</button>}
     </>}>
     {!match.deal && <button type="button" disabled={!canUndo} onClick={takeBack}>↶ Đi lại</button>}
     <button type="button" disabled={!myTurn || hinting} onClick={askHint}>{hinting ? 'Đang tìm…' : '💡 Gợi ý'}</button>
@@ -229,7 +234,7 @@ export default function Xiangqi({ player }) {
   return <main className="xq-page">
     <div className="xq-heading">
       <h1>{!online && ready.match.deal ? 'Cờ úp' : 'Cờ tướng'}</h1>
-      <button type="button" className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {modeName[mode]}{mode === 'bot' && ' · ' + LEVELS[ready.match.level].name}{mode === 'puzzle' && ' · ' + setup.length + ' nước'}</button>
+      <ModeButton onClick={leave}>⚙ Đổi chế độ · {modeName[mode]}{mode === 'bot' && ' · ' + LEVELS[ready.match.level].name}{mode === 'puzzle' && ' · ' + setup.length + ' nước'}</ModeButton>
     </div>
     {online ? <Room player={player} dark={setup.dark} sound={sound} face={setup.face} faceButton={faceButton}/>
       : mode === 'puzzle' ? <Puzzle key={ready.key} length={setup.length} index={puzzle} player={player} sound={sound} face={setup.face} faceButton={faceButton}

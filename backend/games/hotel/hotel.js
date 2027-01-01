@@ -11,13 +11,13 @@ module.exports=(db,clock=Date.now)=>{
  const insert=db.prepare('INSERT OR IGNORE INTO hotel_rooms VALUES(?,?,?,0)')
  const update=db.prepare('UPDATE hotel_rooms SET data=?,touched=?,rev=rev+1 WHERE code=? AND rev=?')
  const read=db.prepare('SELECT * FROM hotel_rooms WHERE code=?')
- const setup=d=>({mode:online.includes(d.mode)?d.mode:2,level:whole(d.level,3)?d.level:1,group:whole(d.group,2)?d.group:0})
+ const setup=d=>({mode:online.includes(d.mode)?d.mode:2,level:whole(d.level,3)?d.level:1,group:whole(d.group,2)?d.group:0,season:whole(d.season,4)?d.season:-1})
  return (op,d,id,send)=>{
   if(!id)return send({},403)
   const now=clock(),cut=now-3600000
   let code=String(d.code),note=''
   const name=String(d.nick||d.name||'Khách').slice(0,24)
-  const reply=(r,i)=>send({game:r.game||null,phase:r.game?.phase||'lobby',mode:r.mode,level:r.level,group:r.group,
+  const reply=(r,i)=>send({game:r.game||null,phase:r.game?.phase||'lobby',mode:r.mode,level:r.level,group:r.group,season:r.season??-1,
    names:r.names,bots:r.ids.map(x=>x.startsWith('bot:')),me:i,code,now,host:r.host??0,note})
   if(op==='create'){
    const r={...setup(d),ids:[id],names:[name],public:d.public===true}
@@ -68,7 +68,7 @@ module.exports=(db,clock=Date.now)=>{
     if(r.ids.length>=2){
      if(r.mode===3||r.mode===4)while(r.ids.length<SIZE){r.names.push('Máy '+(r.ids.length+1));r.ids.push('bot:'+r.ids.length)}
      const bots=r.ids.flatMap((x,j)=>x.startsWith('bot:')?[j]:[])
-     r.game=start({mode:r.mode,level:r.level,group:r.group,bots,players:r.ids.length,now,match:(r.match||0)+1,seed:randomInt(1,2**31-1)})
+     r.game=start({mode:r.mode,level:r.level,group:r.group,season:r.season>=0?r.season:undefined,bots,players:r.ids.length,now,match:(r.match||0)+1,seed:randomInt(1,2**31-1)})
      r.quit=[]
     }
     i=r.ids.indexOf(id);dirty=true

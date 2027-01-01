@@ -107,9 +107,14 @@ function enemy(c,e,t){
  if(e.type===4)dot(c,r*.8,0,r*.34,'#c9ff5a')
  if(e.type===5){dot(c,-r*.2,0,r*.5,'#ffe25d');dot(c,-r*.2,0,r*(.25+.1*Math.sin(t*12)),'#ff3b2f')}
  if(e.type===3){
+  if(e.kind===3)dot(c,-r*.1,0,r*.62,'#8ea3b8')
+  if(e.kind===4)dot(c,-r*.1,0,r*.62,'#8f6bff')
   for(let j=-1;j<=1;j++){dot(c,-r*.94,j*17,8,'#fabb43');dot(c,-r*.94,j*17,4,'#fff58c')}
  }
  c.restore()
+ if(e.type===3&&e.kind===3&&e.shot<1.5){
+  c.beginPath();c.arc(e.x,e.y,r+9,0,Math.PI*2);c.lineWidth=6;c.strokeStyle='#bfe3ff';c.stroke()
+ }
  if(e.burn>0)dot(c,e.x,e.y-r,5,'#ff852c')
  if(e.hp<e.max||e.type===3){
   box(c,e.x-r,e.y-r-9,r*2,4,'#191630');box(c,e.x-r,e.y-r-9,r*2*e.hp/e.max,4,'#ff577e')

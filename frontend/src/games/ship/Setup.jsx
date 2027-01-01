@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import ModeButton from '../../ModeButton'
 import GameSelect from '../../ui/GameSelect'
 import { read, save } from '../../storage'
 import { cleanRules, defaults, levels, limits, seriesLengths, sizes, winsNeeded } from './rules.mjs'
@@ -89,7 +90,7 @@ export function OnlineSetup({busy,error,act,back}) {
     <div className="ship-panel-title"><div><Ship kind={2}/></div><h1 id="ship-title">Bắn tàu online</h1></div>
     <div className="ship-setup-grid">
       <div className="ship-setup-col">
-        <button className="mode-switch" onClick={back}>⚙ Đổi chế độ</button>
+        <ModeButton onClick={back}>⚙ Đổi chế độ</ModeButton>
         <button disabled={busy} className="main wide" onClick={()=>act('quick',options)}>⚡ Chơi nhanh</button>
         <p>Chơi nhanh tìm phòng cùng chế độ, ưu tiên phòng cùng luật.</p>
         <button disabled={busy} className="wide" onClick={()=>act('create',options)}>➕ Tạo phòng</button>

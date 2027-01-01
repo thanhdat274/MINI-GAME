@@ -1,8 +1,10 @@
+import {demand} from '../town/rules.mjs'
+import {farmGoods} from '../farm/supply.mjs'
 export const goods=[
  ['🍎','Táo',3,6],['🥛','Sữa',5,9],['🍞','Bánh mì',4,8],
  ['🥚','Trứng',7,12],['🥕','Cà rốt',3,7],['🧃','Nước ép',6,11],
  ['🧀','Phô mai',10,18],['🍗','Gà quay',14,25],['🍫','Sô-cô-la',9,17],
- ['🦐','Tôm',20,34],['🍰','Bánh kem',18,32],['☕','Cà phê',12,23]
+ ['🦐','Tôm',20,34],['🍰','Bánh kem',18,32],['☕','Cà phê',12,23],...farmGoods
 ]
 export const tiers=['Tiệm tạp hóa','Cửa hàng tiện lợi','Siêu thị','Đại siêu thị']
 export const expansion=[100,280,650]
@@ -16,7 +18,17 @@ export const upgrades={
 }
 export const capacity=g=>g.owned.racks?12:6
 export const unlocked=g=>(g.tier+1)*3
-export const limit=(g,i)=>Math.floor(goods[i][3]*1.5)+Number(!!g.owned.neon)
+// Cứ 3 ngày bán hàng đổi một mùa. Món hợp mùa được tìm nhiều và khách chịu giá cao hơn 20%.
+export const seasons=[['🌸','Mùa xuân',[0,3,8,10]],['☀️','Mùa hạ',[1,5,9]],['🍂','Mùa thu',[2,6,11]],['❄️','Mùa đông',[4,7,8,11]]]
+export const season=g=>Math.floor((g.day-1)/3)%4
+// Ngày đầu luôn bình thường để người mới làm quen.
+export const happenings=[['🛍️','Ngày thường','Khách ghé như mọi khi.'],['💰','Ngày lĩnh lương','Khách chịu giá cao hơn 15%.'],['🎊','Lễ hội phố','Mỗi khách mua thêm 1 món.'],['🚚','Hàng về nhiều','Giá nhập giảm 20%.']]
+export const happening=g=>(g.day-1)*3%4
+// Cứ 5 khách có một khách đặc biệt.
+export const guests=[null,['🤑','Khách sộp','Trả đúng thì thưởng thêm 20%.'],['📦','Khách mua sỉ','Mua nhiều hơn 3 món.'],['🧐','Nhà phê bình','Tự tay thanh toán trong 30 giây được thưởng 12 xu.']]
+export const buyPrice=(g,i)=>Math.max(1,Math.floor(goods[i][2]*(happening(g)===3?.8:1)))
+export const inSeason=(g,i)=>seasons[season(g)][2].includes(i)
+export const limit=(g,i)=>Math.floor(goods[i][3]*1.5*(inSeason(g,i)?1.2:1)*(happening(g)===1?1.15:1))+Number(!!g.owned.neon)
 export const total=b=>b.items.reduce((sum,v)=>sum+v.price,0)
 export function fresh(name,now){
  return {name,money:140,tier:0,owned:{},on:{},inventory:goods.map((v,i)=>({price:v[3],back:i<3?2:0,shelf:i<3?3:0})),
@@ -32,16 +44,21 @@ function fill(g,v){
  v.shelf+=n;v.back-=n
  return n
 }
+export function extendInventory(g){
+ while(g.inventory.length<goods.length)g.inventory.push({price:goods[g.inventory.length][3],back:0,shelf:0})
+}
+export const availableItem=(g,i)=>i>=0&&(i<unlocked(g)||!!g.inventory[i]?.fromFarm||!!g.inventory[i]?.fromFactory||!!g.inventory[i]?.fromPort||!!g.inventory[i]?.fromTailor)
 function customer(g,now){
- const list=g.inventory.slice(0,unlocked(g)).flatMap((v,i)=>{
-  if(!v.shelf||v.price>limit(g,i))return []
+ const list=g.inventory.flatMap((v,i)=>{
+  if(!availableItem(g,i)||!v.shelf||v.price>limit(g,i))return []
   const weight=Math.max(1,goods[i][3]+3-v.price)
-  return Array(Math.min(9,weight)).fill(i)
+  return Array(Math.min(9,weight)*(inSeason(g,i)?2:1)).fill(i)
  })
  if(!list.length)return
  const items=[]
  let seed=(g.serial+1)*113
- const count=2+g.serial%3+g.tier+Number(!!g.owned.plants)
+ const kind=(g.serial+1)%5?0:1+Math.floor(g.serial/5)%3
+ const count=2+demand(g.residents)+g.serial%3+g.tier+Number(!!g.owned.plants)+(happening(g)===2?1:0)+(kind===2?3:0)
  for(let j=0;j<count;j++){
   seed=(Math.imul(seed,1664525)+1013904223)>>>0
   const available=list.filter(i=>g.inventory[i].shelf>0)
@@ -50,20 +67,21 @@ function customer(g,now){
   if(j>0&&v.price>goods[i][3]&&seed%3===0)break
   items.push({i,price:v.price});v.shelf--
  }
- const bill={id:++g.serial,items,scanned:0,arrived:now}
+ const bill={id:++g.serial,items,scanned:0,arrived:now,kind}
  bill.cash=Math.ceil((total(bill)+g.serial%7)/10)*10
  g.bill=bill
 }
 function settle(g,now,auto){
- const value=total(g.bill),fee=Math.min(g.money+value,Number(!!g.on.stocker)+(auto?2:0))
+ const {kind,arrived}=g.bill,tip=kind===1?Math.ceil(total(g.bill)*.2):kind===3&&!auto&&now-arrived<=30000?12:0
+ const value=total(g.bill)+tip,fee=Math.min(g.money+value,Number(!!g.on.stocker)+(auto?2:0))
  g.money+=value-fee;g.revenue+=value;g.fees+=fee;g.sales++;g.customers++
  g.bill=null;g.next=now+2500
  if(g.sales===8){
-  g.history.unshift({day:g.day,revenue:g.revenue,cost:g.cost,fees:g.fees,net:g.money-g.opening})
+  g.history.unshift({day:g.day,revenue:g.revenue,cost:g.cost,fees:g.fees,net:g.revenue-g.cost-g.fees})
   g.history.length=Math.min(7,g.history.length)
-  g.opening=g.money;g.day++;g.sales=g.revenue=g.cost=g.fees=0
+  g.day++;g.sales=g.revenue=g.cost=g.fees=0
  }
- return 'Đã thu '+value+' xu'+(fee?' · Phí nhân viên '+fee+' xu':'')
+ return 'Đã thu '+value+' xu'+(tip?' · '+guests[kind][1]+' thưởng '+tip+' xu':'')+(fee?' · Phí nhân viên '+fee+' xu':'')
 }
 export const delay=g=>g.owned.scanner?6000:12000
 export function tick(g,now){
@@ -79,12 +97,12 @@ export function tick(g,now){
 }
 export function act(g,d,now){
  const {op,i,value,key}=d
- const v=Number.isInteger(i)&&i>=0&&i<unlocked(g)?g.inventory[i]:null
+ const v=Number.isInteger(i)&&availableItem(g,i)?g.inventory[i]:null
  switch(op){
  case 'order':
-  check(v&&[1,5,10].includes(value))
+  check(v&&i<unlocked(g)&&[1,5,10].includes(value))
   check(v.back+value<=100,'Kho chứa tối đa 100 món mỗi loại.')
-  pay(g,goods[i][2]*value);v.back+=value
+  pay(g,buyPrice(g,i)*value);v.back+=value
   return 'Đã nhập '+value+' '+goods[i][1]
  case 'stock':
   check(v&&v.back>0&&v.shelf<capacity(g),'Kho trống hoặc kệ đã đầy.')

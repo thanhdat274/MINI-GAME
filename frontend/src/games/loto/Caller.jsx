@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import SoundButton from '../../SoundButton'
 import { askUser } from '../../ask'
 import { read, save } from '../../storage'
@@ -69,6 +70,6 @@ export default function Caller({ speed, rich, resume, voice, sound, back }) {
         : asked.length < 5 ? `${asked.length} số này đều đã gọi. Nhập đủ 5 số của hàng.` : 'Đúng rồi, các số này đều đã gọi. KINH!'}</p>}
     </section>
     <Numbers called={called} open/>
-    <button className="mode-switch" onClick={async () => { setRun(false); if (!s.count || over || await askUser('Dừng gọi số? Bạn có thể gọi tiếp ván này sau.')) back() }}>⚙ Đổi chế độ</button>
+    <ModeButton onClick={async () => { setRun(false); if (!s.count || over || await askUser('Dừng gọi số? Bạn có thể gọi tiếp ván này sau.')) back() }}>⚙ Đổi chế độ</ModeButton>
   </main>
 }

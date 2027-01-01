@@ -1,9 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
 import Invite from '../ship/Invite'
 import Table from './Table'
+import Strip from './Strip.jsx'
+import { CaromInfo } from './Bida'
+import { isCarom, railsName } from './carom.mjs'
 import { playPoolSound } from './sound.mjs'
 import { BALL_COLORS, CHOICE_LABELS, createShotEvents, getBall, groupName, isMoving, isNine, isStripe, lowestBall, needsCall, remainingInGroup, stepPhysics } from './rules.mjs'
 
@@ -47,7 +51,7 @@ function NineInfo({ game, seat }) {
   )
 }
 
-export default function Room({ kind, callPocket, onExit, onFinish }) {
+export default function Room({ view, onFail, kind, rails, target, callPocket, onExit, onFinish }) {
   const [room, setRoom] = useState(null)
   const [codeInput, setCodeInput] = useState(() => inviteCode() || '')
   const [error, setError] = useState('')
@@ -247,15 +251,15 @@ export default function Room({ kind, callPocket, onExit, onFinish }) {
     return (
       <main className="bida-wrap">
         <div className="bida-topbar">
-          <button type="button" className="mode-switch" onClick={onExit}>← Quay lại</button>
+          <ModeButton onClick={onExit}>⚙ Đổi chế độ</ModeButton>
         </div>
         <div className="bida-room-lobby">
-          <h2>Phòng Bida {kind} bóng online</h2>
+          <h2>{kind === 'carom' ? `Phòng Bi-a carom ${railsName(rails).toLowerCase()} online` : `Phòng Bida ${kind} bóng online`}</h2>
           <div className="bida-room-actions">
-            <button type="button" className="primary" disabled={busy} onClick={() => doAction('quick', { callPocket, kind })}>
+            <button type="button" className="primary" disabled={busy} onClick={() => doAction('quick', { callPocket, kind, rails, target })}>
               ⚡ Tìm trận nhanh
             </button>
-            <button type="button" disabled={busy} onClick={() => doAction('create', { callPocket, kind })}>
+            <button type="button" disabled={busy} onClick={() => doAction('create', { callPocket, kind, rails, target })}>
               + Tạo phòng riêng
             </button>
           </div>
@@ -295,9 +299,9 @@ export default function Room({ kind, callPocket, onExit, onFinish }) {
     : { ...g, calledPocket }
 
   return (
-    <main className="bida-wrap">
+    <main className={view === '3d' && room.names.length === 2 ? 'bida3' : 'bida-wrap'}>
       <div className="bida-topbar">
-        <button type="button" className="mode-switch" onClick={handleLeave}>← Rời phòng ({room.code})</button>
+        <ModeButton onClick={handleLeave}>← Rời phòng</ModeButton>
         <span>{g.winner !== null || room.left !== null ? 'Ván đã kết thúc' : myTurn ? 'Lượt của bạn' : room.names.length < 2 ? 'Đang chờ đối thủ...' : 'Lượt đối thủ'}</span>
         <div className="bida-topbar-actions">
           <button type="button" aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'} onClick={() => setMuted(m => !m)}>
@@ -306,19 +310,20 @@ export default function Room({ kind, callPocket, onExit, onFinish }) {
         </div>
       </div>
 
-      {room.names.length < 2 && <Invite code={room.code} path="bida-8-bong" people={room.names} me={room.seat} size={2} rules={[['Luật chơi', isNine(g) ? '9 bóng' : '8 bóng'], ['Bắt đầu', 'Khi đủ hai người']]} note={isNine(g) ? 'Chạm bi nhỏ nhất trước, vào bi 9 là thắng.' : 'Dọn hết nhóm bi của mình rồi mới đánh bi 8.'}/>}
+      {room.names.length < 2 && <Invite code={room.code} path="bida-8-bong" people={room.names} me={room.seat} size={2} rules={[['Luật chơi', isCarom(g) ? `Carom ${railsName(g.rails).toLowerCase()}, ${g.target} điểm` : isNine(g) ? '9 bóng' : '8 bóng'], ['Bắt đầu', 'Khi đủ hai người']]} note={isCarom(g) ? 'Bi cái phải chạm đủ hai bi kia mới được điểm.' : isNine(g) ? 'Chạm bi nhỏ nhất trước, vào bi 9 là thắng.' : 'Dọn hết nhóm bi của mình rồi mới đánh bi 8.'}/>}
 
       {room.names.length === 2 && (
         <>
           <div className="bida-hud">
             <div className={`bida-player ${g.turn === 0 && g.winner === null ? 'active' : ''}`}>
               <strong>{room.names[0]}{room.seat === 0 ? ' (Bạn)' : ''}</strong>
-              {isNine(g) ? <NineInfo game={g} seat={0} /> : <BallBadges balls={g.balls} group={g.groups[0]} />}
+              {isCarom(g) ? <CaromInfo game={g} seat={0} /> : isNine(g) ? <NineInfo game={g} seat={0} /> : <BallBadges balls={g.balls} group={g.groups[0]} />}
             </div>
             <div className={`bida-player ${g.turn === 1 && g.winner === null ? 'active' : ''}`}>
               <strong>{room.names[1]}{room.seat === 1 ? ' (Bạn)' : ''}</strong>
-              {isNine(g) ? <NineInfo game={g} seat={1} /> : <BallBadges balls={g.balls} group={g.groups[1]} />}
+              {isCarom(g) ? <CaromInfo game={g} seat={1} /> : isNine(g) ? <NineInfo game={g} seat={1} /> : <BallBadges balls={g.balls} group={g.groups[1]} />}
             </div>
+            {view === '3d' && <Strip game={g} />}
           </div>
 
           <div className={`bida-banner ${g.foul ? 'foul' : ''} ${g.winner !== null ? 'win' : ''}`}>
@@ -358,6 +363,8 @@ export default function Room({ kind, callPocket, onExit, onFinish }) {
           )}
 
           <Table
+            view={view}
+            onFail={onFail}
             state={displayState}
             aimAngle={aimAngle}
             setAimAngle={setAimAngle}

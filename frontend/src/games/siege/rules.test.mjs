@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {start,play,hp,trace,bot} from './rules.mjs'
+import {maps,start,play,hp,total,trace,bot} from './rules.mjs'
 const input={angle:41,power:76,type:0,rev:0,match:1}
 test('four projectiles, collapse and frost lock',()=>{
  for(let type=0;type<4;type++){
@@ -30,10 +30,11 @@ test('reject wrong player, repeated shots and illegal inputs',()=>{
  assert.equal(play(g,1,{...input,rev:1},1),false)
 })
 test('bot games always finish on each map',()=>{
- for(const id of [1,2,3]){
+ for(let id=1;id<=maps.length;id++){
   const g=start(id,2,0)
   while(g.phase==='play'&&g.rev<=32)assert.ok(play(g,g.turn,bot(g),g.ready))
   assert.equal(g.phase,'end')
   assert.ok(g.rev<=32)
+  assert.ok(hp(g,0)+hp(g,1)<total(g)*1.9,maps[id-1]+': máy phải bắn trúng')
  }
 })

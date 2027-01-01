@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import GameSelect from '../../ui/GameSelect'
 import {post,errorText} from '../../site'
@@ -48,6 +49,7 @@ function Duel({a,b,name,enemy}){
 export default function Pets({player}){
  const key='pets:v1:'+player.type+':'+player.name
  const [size,format]=useState(0),[save,store]=useState(()=>load(key)),[page,choosePage]=useState(false)
+ const [book,openBook]=useState(false)
  const [zone,travel]=useState(()=>Math.min(save?.stars||0,zones.length-1))
  const [code,type]=useState(()=>startCode('pets')),[online,lobby]=useState(!!code)
  const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false)
@@ -132,7 +134,7 @@ export default function Pets({player}){
   return()=>window.removeEventListener('keydown',onKey)
  },[Boolean(save?.battle),s?.game?.phase])
  const alert=error&&<p role="alert">{error}</p>
- const back=<button className="mode-switch" onClick={menu}>⚙ Đổi chế độ</button>
+ const back=<ModeButton onClick={menu}>⚙ Đổi chế độ</ModeButton>
  if(!s&&!online&&!page)return <StartScreen path={path} start={()=>{sound.prepare();size?lobby(true):choosePage(true)}}>
  <Choices title="Chế độ" columns={1} options={[[0,'Phiêu lưu','Bắt thú · Huấn luyện · Đấu máy'],[2,'Đấu tay đôi','2 người online'],[10,'Săn thủ lĩnh','2–10 người online']]} value={size} onChange={format}/>
  <p>{size?'Đấu công bằng với 12 loài ở cấp 6, dạng Siêu.':save?'Tiếp tục · '+save.team.length+'/12 loài · '+save.stars+'/'+zones.length+' huy hiệu':'Tiến trình được lưu trên trình duyệt này.'}</p>
@@ -149,7 +151,7 @@ export default function Pets({player}){
   }
   const i=Math.max(me,0),p=g?.players[i],foe=g?.boss||g?.players[1-i]
   return <main className="petGame">
-  <div className="petTop"><b>Phòng {code} · {names.length}/{s.size}</b><span><SoundButton sound={sound}/><button onClick={leave} disabled={busy}>Rời phòng</button></span></div>{alert}
+  <div className="petTop"><b>Phòng {code} · {names.length}/{s.size}</b><span><SoundButton sound={sound}/><ModeButton onClick={leave} disabled={busy}>Rời phòng</ModeButton></span></div>{alert}
   {!g?<>
   <Invite code={code} path={path} people={names.map((name,j)=>({name,tag:species[pets[j]]}))} host={host} me={me} size={s.size} busy={busy} change={me===host?v=>send('configure',v):undefined}
    rules={[['Thể thức',s.size,[[2,'Đấu tay đôi'],[10,'Săn thủ lĩnh']].filter(v=>v[0]>=names.length),'size']]} note={s.size===10?'2–10 người cùng hạ một thủ lĩnh. Càng đông thủ lĩnh càng khỏe.':'Hai người ra đòn cùng lúc.'}/>
@@ -181,7 +183,9 @@ export default function Pets({player}){
  <div className="petBattleBtns">
  {b.kind==='wild'&&<button className="primary" disabled={!save.seals} onClick={()=>change(action,4)}><kbd>C</kbd> Thu phục · {chance(b)}% · 1 ấn</button>}
  <button onClick={()=>change(action,5)}><kbd>Esc</kbd> Rút lui</button>
- </div></>:<div className="petCamp">
+ </div></>:<>
+ <div className="petTabs" role="group" aria-label="Khu trại">{['Phiêu lưu','Sổ thú'].map((t,i)=><button key={t} aria-pressed={book===!!i} onClick={()=>openBook(!!i)}>{t}{i?' · '+save.team.length+'/12':''}</button>)}</div>
+ <div className={'petCamp'+(book?' book':'')}>
  <div className="petCampMain">
  <div className="petZones">{zones.map((z,i)=><button key={z} disabled={i>save.stars} aria-pressed={i===zone} onClick={()=>travel(i)}>{i>save.stars?'🔒 ':i<save.stars?'✓ ':''}{z}</button>)}</div>
  <div className={'petField field'+zone}>
@@ -210,6 +214,6 @@ export default function Pets({player}){
   return <button key={id} aria-pressed={save.active===j} disabled={!pet} onClick={()=>change(camp,'pick',j)}><Pet id={id} form={pet?.form}/>{name}<small>{pet?'Cấp '+level(pet):id>=8?'Thủ lĩnh vùng '+(id-7)+(id<10?' & '+(id-3):''):'Vùng '+zones.flatMap((_,z)=>habitat(z).includes(id%4)?[z+1]:[]).join(', ')}</small></button>
  })}</div>
  </div>
- </div>}
+ </div></>}
  {back}</main>
 }

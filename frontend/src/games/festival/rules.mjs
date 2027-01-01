@@ -128,7 +128,7 @@ function simulate(g,now){
   const p=g.players[i]
   while(p.next<=now&&p.next<g.until){
    const t=p.next,q=p.q,rand=rng(g.seed+i*3487+t)
-   const accuracy=65+(i*13)%26
+   const accuracy=65+(i*7+g.seed)%26
    const delay=[680,1430,365,590,180,1640,840,240][kind]
    p.next=t+Math.floor(delay*(.72+rand(80)/100))
    dirty=true

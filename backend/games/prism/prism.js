@@ -1,6 +1,6 @@
 const { randomInt, randomUUID } = require('node:crypto')
 const who = require('../../core/who')
-const {standard,engine,switchMode,modes,checkRules,pickRules}=require('../../../frontend/src/games/prismRules.mjs')
+const {standard,engine,switchMode,modes,checkRules,pickRules,mixRules,mates}=require('../../../frontend/src/games/prismRules.mjs')
 const game=engine(randomInt,randomUUID)
 const {botMove,botWatch,schedule,publicView,levels}=require('../../../frontend/src/games/prismBot.mjs')
 const FORMAT=2 // Tăng khi đổi cách lưu phòng; phòng kiểu cũ coi như đã hết hạn.
@@ -47,10 +47,16 @@ module.exports=(db,clock=Date.now)=>{
       if((action==='leave' && r.players[i]===me)||now-r.players[i].seen>60000){
         // Bỏ ván đang đấu với người khác thì tính thua, để thoát phòng không né được ván sắp thua.
         if(r.phase==='play'&&rivals>1) result('prism',r.match,r.players[i],-1,true,now)
-        game.remove(r,i)
-        if(playing&&r.players.length===1&&!r.players[0].bot) result('prism',r.match,r.players[0],1,true,now)
+        const won=game.remove(r,i)
+        for(const p of won||[]) if(!p.bot&&rivals>1) result('prism',r.match,p,1,true,now)
+        if(!won&&playing&&r.players.length===1&&!r.players[0].bot) result('prism',r.match,r.players[0],1,true,now)
         changed=true
       }
+    }
+    // Đấu đội có thể xếp máy ngồi trước người, nên đưa người thật lên đầu trước khi chọn chủ phòng mới.
+    if(r.phase==='lobby'&&r.players[0]?.bot&&r.players.some(p=>!p.bot)){
+      r.players.sort((a,c)=>!!a.bot-!!c.bot)
+      r.result=null
     }
     if(!r.players.length||r.players[0].bot){
       db.prepare('DELETE FROM prism_rooms WHERE code=?').run(code)
@@ -89,12 +95,15 @@ module.exports=(db,clock=Date.now)=>{
         switchMode(r,b.mode)
       } else if(action==='start'){
         if(r.players.length<2) return bad('Cần ít nhất hai người.')
+        if(r.rules.teams&&r.players.length!==4) return bad('Đấu đội cần đủ bốn người, hãy thêm máy.')
         game.start(r)
       } else if(action==='finish'){
         r.phase='lobby' // Dừng trận giữa hai ván, không có người thắng.
         r.result=null
       } else {
-        const rules=pickRules({...r.rules,...b.rules})
+        if([1,2,3].includes(b.pair)) r.pair=b.pair
+        const rules=mixRules(r.rules,b.rules)
+        if(b.rules?.teams===true&&r.players.length>4) return bad('Đấu đội chỉ có bốn người, hãy bớt máy trước.')
         if(!checkRules(r.mode,rules,r.players.length)) return bad(r.mode==='standard'?'Chọn Chơi với bạn bè để bật tắt luật.':'Luật không hợp lệ.')
         r.rules=rules
       }
@@ -112,7 +121,7 @@ module.exports=(db,clock=Date.now)=>{
     }
     if(playing && r.phase!=='play' && Number.isInteger(r.result?.seat)){
       r.players.forEach((p,i)=>{
-        if(!p.bot) result('prism',r.match,p,i===r.result.seat?1:-1,rivals>1,now)
+        if(!p.bot) result('prism',r.match,p,mates(r,i,r.result.seat)?1:-1,rivals>1,now)
       })
     }
     if(changed||touch||called) save.run(code,JSON.stringify(r),now)

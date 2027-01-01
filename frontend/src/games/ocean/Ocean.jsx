@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import {read,save} from '../../storage'
 import {askUser} from '../../ask'
 import {finishGame} from '../../results'
@@ -187,7 +188,7 @@ export default function Ocean({player}){
   if(d<14){input.current.x=0;input.current.y=0}
   else{input.current.x=dx/d;input.current.y=dy/d}
  }
- const exit=<button disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời đấu trường?'))request('leave')}}>Rời phòng</button>
+ const exit=<ModeButton disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời đấu trường?'))request('leave')}}>Rời phòng</ModeButton>
  // Phòng online mở sẵn mọi loài để không ai hơn nhau nhờ kỷ lục.
  const free=mode==='online'||page==='wait'
  const fishes=<div className="entry-choices oceanFish">
@@ -206,7 +207,9 @@ export default function Ocean({player}){
   <div className="oceanBar">
    {page==='play'?<><b>★ {p.score}</b><span>Cấp {level(p)}</span><strong>{online?Math.ceil(120-g.time)+'s':'♥'.repeat(p.lives)}</strong></>:<h1>Cá lớn nuốt cá bé</h1>}
    <SoundButton sound={sound}/>
-   {page==='play'&&(online?exit:<button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button>)}
+   {page==='play'&&online&&exit}
+   {(page==='play'&&!online||page==='pause')&&<ModeButton onClick={async()=>{set('pause');if(await askUser('Bỏ ván đang chơi?'))reset()}}>⚙ Đổi chế độ</ModeButton>}
+   {page==='play'&&!online&&<button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button>}
   </div>
   {page==='online'&&<FindRoom code={code} type={type} busy={busy} request={request} back={reset}><b>{maps[map][0]} · {species[skin][0]}</b></FindRoom>}
   {page==='wait'&&<>
@@ -230,13 +233,13 @@ export default function Ocean({player}){
    </div>
    <small>Kéo để bơi<span className="keys-only"> · Di chuột hoặc WASD/←↑↓→ · Space kỹ năng{online?'':' · P tạm dừng · R chơi lại'}</span></small>
   </>}
-  {page==='pause'&&<><h2>Tạm dừng</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><button className="mode-switch" onClick={async()=>{if(await askUser('Bỏ ván đang chơi?'))reset()}}>⚙ Đổi chế độ</button></>}
+  {page==='pause'&&<><h2>Tạm dừng</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button></>}
   {page==='end'&&<>
    <h2>{online?'Kết quả đấu trường':g.won?'Đạt cấp 6!':'Hết mạng'}</h2>
    <b>{p.score} điểm · Cấp {level(p)} · Kỷ lục {g.endless?far:best}</b>
    {online?<div className="oceanRoster">{ranking(g).map((v,i)=><span key={i}>{i+1}. {v.name} · {v.score} điểm</span>)}</div>:<button className="primary" onClick={start}>Chơi lại</button>}
    {online&&<button className="primary" disabled={busy} onClick={()=>request('again')}>Chơi lại cùng phòng</button>}
-   <button className="mode-switch" onClick={reset}>⚙ Đổi chế độ</button>
+   <ModeButton onClick={reset}>⚙ Đổi chế độ</ModeButton>
   </>}
   {status}
  </main>

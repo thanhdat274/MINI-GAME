@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
@@ -243,7 +244,7 @@ export default function Claw({player}){
   if(!watching&&playing&&g.mode!==FREE&&!await askUser(s.code?'Rời phòng đang chơi?':'Bỏ ván đang chơi?'))return
   if(!s.code||watching)menu();else send('leave')
  }
- const exit=<button className="mode-switch" disabled={busy} onClick={leave}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
+ const exit=<ModeButton disabled={busy} onClick={leave}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton>
  if(!g)return <main className="clawGame">
   {error&&<p role="alert">{error}</p>}
   <h2>Phòng {s.code}</h2>

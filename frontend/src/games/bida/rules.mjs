@@ -1,5 +1,6 @@
 // Pure 8-ball and 9-ball pool (WPA) rules, 2D physics, raycast aiming, and AI.
 // Zero React or DOM dependencies so it can be unit-tested with `node --test`.
+import { caromFields, caromRack, caromShot, evaluateCarom, isCarom } from './carom.mjs'
 
 export const TABLE_W = 1000
 export const TABLE_H = 500
@@ -12,7 +13,7 @@ export const MAX_POWER = 24
 export const SHOT_POWER = 17
 export const BREAK_POWER = 22
 // Cú phá bi đi nhanh gấp đôi, nếu không thì kéo hết lực vẫn phạm lỗi.
-export const cueSpeed = (state, power) => power * (state.isBreak ? 2 : 1)
+export const cueSpeed = (state, power) => power * (isCarom(state) ? 1.6 : state.isBreak ? 2 : 1)
 export const SUBSTEPS = 6
 
 export const POCKETS = [
@@ -112,28 +113,30 @@ export function createNineRack() {
 export const isNine = state => state.kind === '9'
 export const lowestBall = balls => Math.min(...balls.filter(b => b.id && !b.pocketed).map(b => b.id))
 
-export function newMatch({ mode = 'bot', level = 'medium', callPocket = '8ball', kind = '8' } = {}) {
-  if (kind === '9') callPocket = 'free'
+export function newMatch({ mode = 'bot', level = 'medium', callPocket = '8ball', kind = '8', rails, target } = {}) {
+  const carom = kind === 'carom'
+  if (kind !== '8') callPocket = 'free'
   return {
     kind,
     fouls: [0, 0], // Số lỗi liên tiếp, chỉ dùng cho 9 bóng.
     canPush: false,
     pushing: false,
-    balls: kind === '9' ? createNineRack() : createRack(),
+    balls: carom ? caromRack() : kind === '9' ? createNineRack() : createRack(),
     turn: 0,
     groups: [null, null],
     isBreak: true,
-    ballInHand: 'kitchen',
+    ballInHand: carom ? null : 'kitchen',
     calledPocket: null,
     choice: null,
     winner: null,
     winReason: null,
-    lastEvent: 'Phá bi! Có thể kéo bi cái trong vạch đầu bàn rồi kéo lực bắn.',
+    lastEvent: carom ? 'Cú mở màn: chạm bi đỏ trước.' : 'Phá bi! Có thể kéo bi cái trong vạch đầu bàn rồi kéo lực bắn.',
     foul: null,
     mode,
     level,
     callPocket,
-    shots: 0
+    shots: 0,
+    ...(carom && caromFields({ rails, target }))
   }
 }
 
@@ -158,6 +161,8 @@ export function isMoving(balls) {
 export function createShotEvents() {
   return {
     firstHit: null,
+    hits: [], // Các bi mà bi cái đã chạm, theo thứ tự.
+    cueRails: 0, // Số băng bi cái đã chạm trước khi chạm đủ hai bi.
     pocketed: [],
     pocketedAt: {},
     railsAfterContact: new Set(),
@@ -233,7 +238,8 @@ export function stepPhysics(balls, dt = 1, events = null) {
   const h = dt / SUBSTEPS
   const restitutionBall = 0.94
   const restitutionRail = 0.82
-  const drag = Math.pow(0.985, h)
+  const open = balls.length > 3 // Bàn carom không có lỗ, nỉ trơn hơn và áp-phê ăn vào băng.
+  const drag = Math.pow(open ? 0.985 : 0.989, h)
 
   for (let s = 0; s < SUBSTEPS; s++) {
     // Integrate positions
@@ -244,7 +250,7 @@ export function stepPhysics(balls, dt = 1, events = null) {
       if (events && b.id === 0 && events.firstHit === null && b.x >= HEAD_X) events.crossed = true
 
       // Check pocket capture
-      for (const p of POCKETS) {
+      if (open) for (const p of POCKETS) {
         const d = Math.hypot(b.x - p.x, b.y - p.y)
         if (d < p.r) {
           b.pocketed = true
@@ -262,8 +268,19 @@ export function stepPhysics(balls, dt = 1, events = null) {
       if (b.pocketed) continue
 
       // Cushion bounces (skip inside pocket mouths)
-      if (!isNearPocketMouth(b.x, b.y)) {
+      if (!open || !isNearPocketMouth(b.x, b.y)) {
         let hitRail = false
+        if (!open && b.id === 0) {
+          const ox = b.x < BALL_R ? -1 : b.x > TABLE_W - BALL_R ? 1 : 0
+          const oy = b.y < BALL_R ? -1 : b.y > TABLE_H - BALL_R ? 1 : 0
+          if (ox || oy) {
+            const into = Math.abs(ox ? b.vx : b.vy) * b.spinX * 0.35
+            if (ox) b.vy += ox * into
+            else b.vx -= oy * into
+            b.spinX *= 0.7
+            if (events && events.hits.length < 2) events.cueRails += (ox ? 1 : 0) + (oy ? 1 : 0)
+          }
+        }
         if (b.x < BALL_R) {
           b.x = BALL_R
           b.vx = Math.abs(b.vx) * restitutionRail
@@ -317,6 +334,8 @@ export function stepPhysics(balls, dt = 1, events = null) {
 
         const isCueFirst = events && events.firstHit === null && (a.id === 0 || b.id === 0)
         if (events) {
+          const other = a.id === 0 ? b.id : b.id === 0 ? a.id : 0
+          if (other && !events.hits.includes(other)) events.hits.push(other)
           if (isCueFirst) {
             events.firstHit = a.id === 0 ? b.id : a.id
             events.behind = !events.crossed && (a.id === 0 ? b : a).x < HEAD_X
@@ -339,7 +358,7 @@ export function stepPhysics(balls, dt = 1, events = null) {
           const side = cue.spinX * Math.min(5, rel * 0.25)
           cue.vx += dirX * follow - dirY * side
           cue.vy += dirY * follow + dirX * side
-          cue.spinX = 0
+          cue.spinX = open ? 0 : cue.spinX * 0.7
           cue.spinY = 0
         }
       }
@@ -356,6 +375,9 @@ export function stepPhysics(balls, dt = 1, events = null) {
       if (speed < 0.03) {
         b.vx = 0
         b.vy = 0
+      } else if (!open && speed < 0.8) {
+        b.vx *= 0.99
+        b.vy *= 0.99
       } else if (speed < 0.2) {
         b.vx *= 0.96
         b.vy *= 0.96
@@ -402,6 +424,7 @@ function evaluateNine(state, events) {
 }
 
 export function evaluateShot(state, events) {
+  if (isCarom(state)) return evaluateCarom(state, events)
   if (isNine(state) && state.mode !== 'practice') return evaluateNine(state, events)
   const balls = state.balls.map(b => ({ ...b }))
   const turn = state.turn
@@ -513,7 +536,8 @@ export function evaluateShot(state, events) {
 
   // NORMAL SHOT
   const myGroup = groups[turn]
-  const onEight = myGroup !== null && remainingInGroup(state.balls, myGroup).length === 0
+  // state.balls là bàn sau cú đánh: bi cuối của nhóm vừa vào thì trước cú này vẫn chưa tới lượt bi 8.
+  const onEight = myGroup !== null && remainingInGroup(state.balls, myGroup).length === 0 && !pocketed.some(id => groupOf(id) === myGroup)
 
   let foul = null
   if (cueScratched) {
@@ -743,6 +767,7 @@ function segmentBlocked(balls, ax, ay, bx, by, ignoreIds = []) {
 }
 
 export function chooseBotShot(state, level = 'medium') {
+  if (isCarom(state)) return caromShot(state, level)
   const balls = state.balls
   let cue = getBall(balls, 0)
   if (!cue) return { angle: 0, power: 16, calledPocket: null, placeCue: null }

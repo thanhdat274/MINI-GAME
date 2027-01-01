@@ -1,9 +1,11 @@
 import {catalog} from './catalog.mjs'
 export const modes=['Sự nghiệp','Đấu máy','Chung thiết bị','Online','Đấu giá mù','Đấu giá tốc độ','Sinh tồn tài chính']
 export const traits=['Thận trọng','Săn hàng hiếm','Mạo hiểm','Buôn nhanh']
-export const goals=['Sau 15 ngày, đứng đầu và đạt 25.000 xu tài sản.','Thi đấu với các tay buôn do máy điều khiển.','Chuyển thiết bị cho người tiếp theo sau mỗi lượt.','Thi đấu trực tuyến, tối đa 12 người.','Mọi thùng đều kín, không được soi trước.','Mỗi lượt trả giá chỉ có 8 giây.','Phí thuê kho tăng mỗi ngày. Ai hết tài sản sẽ bị loại.']
+export const goals=['Sau 15 ngày, đứng đầu và đạt mốc tài sản: Dễ 25.000, Vừa 22.000, Khó 18.000 xu.','Thi đấu với các tay buôn do máy điều khiển.','Chuyển thiết bị cho người tiếp theo sau mỗi lượt.','Thi đấu trực tuyến, tối đa 12 người.','Mọi thùng đều kín, không được soi trước.','Mỗi lượt trả giá chỉ có 8 giây.','Phí thuê kho tăng mỗi ngày. Ai hết tài sản sẽ bị loại.']
 const rand=n=>Math.floor(Math.random()*n)
 const index=(v,n)=>Number.isInteger(v)&&v>=0&&v<n
+// Máy càng khó càng tranh giá cao nên mốc tài sản thấp dần, nếu không gần như không thể đạt.
+export const target=g=>[25000,22000,18000][g.level]??25000
 export const minimum=g=>g.bid+(g.leader<0?0:100)
 export const price=(g,x)=>Math.round(catalog[x.id].base*g.market[catalog[x.id].group]/100*(x.broken?.39:1))
 export const repair=x=>Math.ceil(catalog[x.id].base*.26)
@@ -74,7 +76,7 @@ function finish(g){
  const eligible=g.players.filter(p=>!p.out)
  const high=Math.max(...eligible.map(p=>wealth(g,p)))
  g.winners=g.players.flatMap((p,i)=>!p.out&&wealth(g,p)===high?[i]:[])
- if(g.mode===0&&high<25000)g.winners=[]
+ if(g.mode===0&&high<target(g))g.winners=[]
 }
 function next(g,t){
  g.last={leader:g.leader,day:g.day,bid:g.bid,value:g.lot.reduce((sum,x)=>sum+price(g,x),0),lot:g.lot}

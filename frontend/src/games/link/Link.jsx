@@ -1,4 +1,5 @@
 import { launch, useBoardSave, localGame } from '../../returnPlay'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { finishGame } from '../../results'
 import React,{useEffect,useRef,useState} from 'react'
@@ -129,7 +130,7 @@ export default function Link({player}){
       <p>Nối hai hình giống nhau bằng đường rẽ tối đa hai lần.</p>
       <div className="link-row">
         {inStage&&<button className="link-nav" disabled={!prevStage} aria-label="Màn trước" onClick={()=>restart(prevStage)}>◀</button>}
-        <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {level.name}</button>
+        <ModeButton onClick={leave}>⚙ Đổi chế độ · {level.name}</ModeButton>
         {inStage&&<button className="link-nav" disabled={!nextStage} aria-label="Màn sau" onClick={()=>restart(nextStage)}>▶</button>}
       </div>
       {inStage && rulesOf(level).length>0 && <p className="link-rules">{rulesOf(level).join(' · ')}</p>}

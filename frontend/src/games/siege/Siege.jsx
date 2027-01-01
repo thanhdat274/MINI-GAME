@@ -1,12 +1,14 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
+import GameSelect from '../../ui/GameSelect.jsx'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
 import {FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
 import {askUser} from '../../ask'
 
-import {maps,start,play,team,hp,ammo,bot} from './rules.mjs'
+import {maps,start,play,team,hp,ammo,bot,total,notes} from './rules.mjs'
 import {mount} from './scene'
 import SoundButton from '../../SoundButton'
 import useGameSounds from '../../useGameSounds'
@@ -62,7 +64,8 @@ export default function Siege({player}){
  },[room?.code,room?.game?.phase,room?.game?.match])
  if(screen==='menu')return <StartScreen path={path} start={()=>show(mode===2?'online':'solo')}>
   <Choices title="Chế độ" value={mode} onChange={choose} options={[[0,'Đấu máy'],[1,'Cùng máy'],[2,'Online']]}/>
-  <Choices title="Chiến trường" value={id} onChange={select} options={maps.map((m,i)=>[i+1,m])}/>
+  <GameSelect label="Chiến trường" value={id} onChange={select} options={maps.map((m,i)=>[i+1,(i+1)+' · '+m])}/>
+  {notes(id)&&<p>{notes(id)}</p>}
   {mode===0&&<Choices title="Độ khó" value={difficulty} onChange={skill} options={[[0,'Dễ'],[1,'Vừa'],[2,'Khó']]}/>}
   {mode===2&&<p>1 đấu 1 · 2 đấu 2 · 4 đấu 4</p>}
  </StartScreen>
@@ -78,7 +81,7 @@ export default function Siege({player}){
   <Invite code={code} path={path} people={names} host={host} me={me} size={8} busy={busy} rules={[[ 'Địa điểm',maps[room.mode-1] ]]}/>
   <p>{names.map((n,i)=>team[i%2]+" · "+n).join(" / ")}</p>
   {me===host?<button className="primary" disabled={busy||![2,4,8].includes(names.length)} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>Chờ chủ phòng bắt đầu</p>}
-  <button onClick={leave}>Rời phòng</button></main>
+  <ModeButton onClick={leave}>Rời phòng</ModeButton></main>
  return <main className="sg-game">{alert}
  <Battle key={g?code+':'+g.match:round} {...{id,mode,difficulty,g,me,names,busy,leave,code}}
  host={host===me} sync={room?.now} fire={d=>send('move',d)} again={()=>g?send('start'):replay(round+1)}/>
@@ -143,8 +146,8 @@ function Battle({id,mode,difficulty,g:server,me,names,busy,leave,code,host,sync,
  const status=ended?(g.winner===-1?'Hòa trận':'Đội '+team[g.winner]+' thắng!'):flying?'Đang bắn…':botTurn?'Máy đang ngắm…':server?(me===g.turn?'Đến lượt bạn':names[g.turn]+' đang ngắm'):'Lượt đội '+team[s]
  return <>
  <div className="sg-bar">
- {[0,1].map(k=><div key={k} className={'sg-side sg-'+k}><b>{team[k]} · {hp(g,k)}/19 {g.ice[k]?'❄':''}</b>
- <div><i style={{width:hp(g,k)/19*100+'%'}}/></div></div>)}
+ {[0,1].map(k=><div key={k} className={'sg-side sg-'+k}><b>{team[k]} · {hp(g,k)}/{total(g)} {g.ice[k]?'❄':''}</b>
+ <div><i style={{width:hp(g,k)/total(g)*100+'%'}}/></div></div>)}
  <strong>Gió {wind<0?'←':wind>0?'→':'·'} {Math.abs(wind)}</strong>
  </div>
  <section className="sg-field">
@@ -164,6 +167,6 @@ function Battle({id,mode,difficulty,g:server,me,names,busy,leave,code,host,sync,
  <label>Lực {d.power}%<input type="range" min="25" max="100" disabled={!active} value={d.power} onChange={e=>change({power:+e.target.value})}/></label>
  <button className="primary" disabled={!active} onClick={shoot}>Bắn</button>
  </div></>}
- <button className="mode-switch" disabled={busy} onClick={leave}>{server?'Rời phòng':'⚙ Đổi chế độ'}</button>
+ <ModeButton disabled={busy} onClick={leave}>{server?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton>
  </>
 }

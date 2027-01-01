@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { Board, PIECES, Players, Result } from './Table'
 import { SIZES, place, sizeOf, turnsOf } from './rules.mjs'
@@ -182,7 +183,7 @@ export default function Room({player, exit, sound, marks}) {
       {!waiting && <p className="rv-code">Bàn {board} · Mã phòng <strong>{room.code}</strong></p>}
       {!waiting && !room.ranked && <p>Ván giao hữu. Cần hai người khác nhau để tính điểm.</p>}
       <Ranking mode="room" size={size}/>
-      <button disabled={busy} onClick={leave}>Rời phòng</button>
+      <ModeButton disabled={busy} onClick={leave}>Rời phòng</ModeButton>
     </div>
     {left && room.forfeit && !game.done && <Result sound={sound} game={game} names={names} title={left === mark ? 'Bạn thua!' : 'Bạn thắng!'} bad={left === mark}
       winner={left === 'B' ? 'W' : 'B'} mode={'Phòng '+room.code+' · '+board} error={error}>

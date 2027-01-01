@@ -1,4 +1,5 @@
 import React,{useState,useEffect,useRef} from 'react'
+import ModeButton from '../../ModeButton'
 import {fruits,boxes,tools,aim,drop,use,run,line,duelTicks,countdown} from './rules.mjs'
 import Field,{Icon} from './Field'
 import {post,errorText} from '../../site'
@@ -105,7 +106,7 @@ export default function Duel({invited,box,sound,back}){
  }
  if(page==='enter')return <Entering/>
  const status=error&&<span role="status">{error}</span>
- const leave=<button disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời trận sẽ tính thua. Bạn vẫn rời?'))request('leave')}}>Rời phòng</button>
+ const leave=<ModeButton disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời trận sẽ tính thua. Bạn vẫn rời?'))request('leave')}}>Rời phòng</ModeButton>
  if(page==='find'||page==='wait')return <main className="orchard orchardRoom" onPointerDownCapture={()=>sound.prepare()}>
   <h1>Thả trái cây · Đấu online</h1>
   {page==='find'?<FindRoom code={code} type={type} busy={busy} request={request} back={()=>back()}>
@@ -146,7 +147,7 @@ export default function Duel({invited,box,sound,back}){
     <b>{game.scores[seat]} – {game.scores[rival]}</b>
     <p>{game.forfeit?'Có người rời trận':game.over[seat]?'Hộp của bạn tràn trước':game.over[rival]?'Hộp đối thủ tràn trước':'Hết giờ, so điểm'}</p>
     <button className="orchardGo" disabled={busy} onClick={()=>request('again')}>Đấu lại cùng phòng</button>
-    <button className="mode-switch" onClick={()=>back()}>⚙ Đổi chế độ</button>
+    <ModeButton onClick={()=>back()}>⚙ Đổi chế độ</ModeButton>
    </div></div>}
   </div>
   <aside className="orchardRivalBig">

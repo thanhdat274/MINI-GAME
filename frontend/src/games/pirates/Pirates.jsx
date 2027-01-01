@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
@@ -14,13 +15,14 @@ import loss from '../caro/audio/loss.mp3'
 import draw from '../caro/audio/draw.mp3'
 import {Entering,FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
-import {modes,goals,ships,monsters,ports,portPrice,islands,weather,storm,radius,ring,chestsFor,trade,port,side,start,advance,input} from './rules.mjs'
+import {modes,goals,ships,monsters,ports,portPrice,islands,weather,storm,radius,ring,chestsFor,roundsFor,trade,port,side,start,advance,input} from './rules.mjs'
 import {createView} from './scene.mjs'
 import './pirate.css'
 
 const path='hai-tac-san-kho-bau'
 const bindings={KeyA:1,ArrowLeft:1,KeyD:2,ArrowRight:2,KeyW:4,ArrowUp:4,KeyS:8,ArrowDown:8,KeyQ:64,KeyE:32,Space:16}
 const files={match,fire,hit,sunk,victory,loss,draw}
+const roundList=[[1,'1 hiệp'],[3,'3 hiệp · Thắng 2'],[5,'5 hiệp · Thắng 3']]
 const fresh=()=>({gold:0,level:0,kills:0,chests:0,victories:[],journeys:{}})
 function load(key){
  try{return JSON.parse(localStorage.getItem(key))||fresh()}catch{return fresh()}
@@ -32,6 +34,7 @@ function Settings({values,set,online=false}){
  <Choices title="Chế độ" columns={2} options={(online?[2,3,4,5]:[0,1,2,3,4,5,6]).map(i=>[i,modes[i]])} value={mode} onChange={m=>set({mode:m,size:m===3&&size===2?4:size})}/>
  <p>{goals[mode]}</p>
  {mode===5&&<Choices title="Quái vật" options={monsters.map((x,i)=>[i,x])} value={map} onChange={map=>set({map})}/>}
+ {roundsFor(mode)&&<Choices title="Số hiệp" options={roundList} value={values.rounds} onChange={rounds=>set({rounds})}/>}
  {mode>=2&&mode<=5&&<Choices title="Số tàu · Máy bù chỗ trống" options={sizes.map(v=>[v,mode===3?v/2+'v'+v/2:String(v)])} value={size} onChange={size=>set({size})}/>}
  </>
 }
@@ -115,7 +118,7 @@ export default function Pirates({player}){
  audio.current=sound
  const [code,room]=useState(()=>startCode('pirates'))
  const [page,go]=useState(code?'enter':'menu'),[kind,choose]=useState('solo')
- const [config,setup]=useState({mode:0,map:0,size:4,ship:0})
+ const [config,setup]=useState({mode:0,map:0,size:4,ship:0,rounds:3})
  const [profile,save]=useState(()=>load(profileKey)),bank=useRef(profile),last=useRef(-1)
  function write(data){
   bank.current=data;save(data)
@@ -124,8 +127,8 @@ export default function Pirates({player}){
  function deposit(g,finish=false){
   const p=g.players[0],b=bank.current,journeys={...b.journeys}
   const won=finish&&g.winner===side(g,0)
-  const gold=b.gold+p.gold+(won?50:0),kills=b.kills+p.kills-(g.paidKills||0),chests=b.chests+p.chests-(g.paidChests||0)
-  p.gold=0;g.paidKills=p.kills;g.paidChests=p.chests
+  const gold=b.gold+p.gold+(won?50:0),sunk=p.kills+(p.sunk||0),taken=p.chests+(p.taken||0),kills=b.kills+sunk-(g.paidKills||0),chests=b.chests+taken-(g.paidChests||0)
+  p.gold=0;g.paidKills=sunk;g.paidChests=taken
   if(g.mode===0||g.mode===6){
    if(finish)delete journeys[g.mode]
    else journeys[g.mode]=structuredClone(g)
@@ -157,9 +160,10 @@ export default function Pirates({player}){
  // So với lần trước để phát tiếng bắn, trúng đạn, nhặt rương và kết quả của tàu mình.
  function listen(g){
   const p=g.players?.[g.me],old=heard.current
-  heard.current=p?{begin:g.begin,fired:p.fired,hurt:p.hurt,kills:p.kills,chests:p.chests,phase:g.phase}:null
-  if(!p||old?.begin!==g.begin||old.phase!=='play')return
+  heard.current=p?{from:g.from,round:g.round,fired:p.fired,hurt:p.hurt,kills:p.kills,chests:p.chests,phase:g.phase}:null
   const play=audio.current.play
+  if(p&&old?.from===g.from&&old.round<g.round)return play(g.last===-1?'draw':g.last===side(g,g.me)?'victory':'loss')
+  if(!p||old?.from!==g.from||old.round!==g.round||old.phase!=='play')return
   if(g.phase==='end')return play(g.winner===-1?'draw':g.winner===side(g,g.me)?'victory':'loss')
   if(p.kills>old.kills)play('sunk')
   if(p.chests>old.chests)play('match')
@@ -173,11 +177,11 @@ export default function Pirates({player}){
   game.current=g;set({...g})
  }
  function local(){
-  const {mode,map,ship}=config,size=mode===6?1:mode===0?4:mode===1?2:config.size
+  const {mode,map,ship,rounds}=config,size=mode===6?1:mode===0?4:mode===1?2:config.size
   const ids=Array.from({length:size},(_,i)=>i)
   offset.current=0;held.current=0;last.current=-1;game.current=null;pausedAt.current=0;pausedRef.current=false;setPaused(false)
   const prev=profile.journeys[mode]
-  const g=prev?structuredClone(prev):{...start(size,mode,map,ids.slice(1),Date.now(),1,[ship],profile.level),me:0,host:0,names:ids.map(i=>i?'Máy '+i:'Bạn')}
+  const g=prev?structuredClone(prev):{...start(size,mode,map,ids.slice(1),Date.now(),1,[ship],profile.level,rounds),me:0,host:0,names:ids.map(i=>i?'Máy '+i:'Bạn')}
   if(prev){
    g.at=Date.now();g.begin=g.at
    const p=g.players[0],delta=profile.level-(g.level||0)
@@ -196,7 +200,7 @@ export default function Pirates({player}){
   const g=game.current,id=++seq.current
   if(op!=='sync'){pending.current=true;wait(true)}
   try{
-   const data={code,ship:config.ship,mode:g?.mode??config.mode,map:g?.map??config.map,size:g?.size??config.size,match:g?.match,keys:held.current,...patch}
+   const data={code,ship:config.ship,mode:g?.mode??config.mode,map:g?.map??config.map,size:g?.size??config.size,rounds:g?.rounds??config.rounds,match:g?.match,keys:held.current,...patch}
    const r=op==='quick'?await joinAny('pirates',data):await post('pirates/'+op,data)
    if(id!==seq.current)return
    if(r.left)return menu()
@@ -276,7 +280,7 @@ export default function Pirates({player}){
  <Invite code={s.code} path={path} people={names.map((name,i)=>({name,tag:(mode===3?i%2?'Đội đỏ · ':'Đội xanh · ':'')+ships[s.fleet[i]][0]}))} host={host} me={me} size={s.size} busy={busy}
   change={host===me?v=>send('configure',v.mode===3&&s.size===2?{...v,size:4}:v):undefined}
   rules={[['Chế độ',mode,[2,3,4,5].map(i=>[i,modes[i]]),'mode'],mode===5&&['Quái vật',s.map,monsters.map((v,i)=>[i,v]),'map'],
-   ['Số tàu',s.size,(mode===3?[4,6,10,20]:[2,4,6,10,20]).filter(v=>v>=names.length).map(v=>[v,mode===3?v/2+'v'+v/2:v+' tàu']),'size'],mode===2?['Vùng biển',({92:'Hẹp',108:'Vừa',126:'Rộng'})[ring(s.size)]+' · theo số tàu']:mode!==5&&['Rương trên biển',chestsFor(s.size)+' rương · theo số tàu']]} note={goals[mode]+'. Máy bù chỗ trống.'}/>
+   ['Số tàu',s.size,(mode===3?[4,6,10,20]:[2,4,6,10,20]).filter(v=>v>=names.length).map(v=>[v,mode===3?v/2+'v'+v/2:v+' tàu']),'size'],mode===2?['Vùng biển',({92:'Hẹp',108:'Vừa',126:'Rộng'})[ring(s.size)]+' · theo số tàu']:mode!==5&&['Rương trên biển',chestsFor(s.size)+' rương · theo số tàu'],roundsFor(mode)&&['Số hiệp',s.rounds||1,roundList,'rounds']]} note={goals[mode]+'. Máy bù chỗ trống.'}/>
  <Fleet value={s.fleet[me]} select={ship=>send('pick',{ship})}/>
  {host===me?
  <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>Chờ chủ phòng bắt đầu</p>}
@@ -286,17 +290,17 @@ export default function Pirates({player}){
  <b>{mode===3?s.score.join(' : '):mode===2?'⛵ '+s.players.filter(v=>v.hp).length:['Nắng','Bão','Sương'][weather(s)]}</b>
  {!!s.limit&&<b>{Math.ceil((s.limit-tick)/20)}s</b>}{!s.code&&phase==='play'&&<button type="button" aria-label="Tạm dừng" onClick={()=>togglePause()}>{paused?'▶':'⏸'}</button>}<SoundButton sound={sound}/></div>
  <div className="pirateStage">
- <Stage key={s.begin} {...{game,clock,change}} onPause={()=>togglePause()}/>
+ <Stage key={s.from||s.begin} {...{game,clock,change}} onPause={()=>togglePause()}/>
  <Radar s={s}/>
  <div className="pirateCompass"><span style={{transform:'rotate('+p.a+'rad)'}}>➤</span></div>
  {tick-p.found<24&&<div className="pirateFound">+15 vàng</div>}
  {s.boss&&<div className="pirateBoss">{monsters[s.map]}<progress max={s.boss.max} value={s.boss.hp}/></div>}
  {phase==='play'&&!p.dead&&!paused&&<Pad {...{change,p,t:tick}}/>}
  {paused&&phase==='play'&&<div className="piratePause"><h2>Tạm dừng</h2><button type="button" className="primary" onClick={()=>togglePause(false)}>▶ Tiếp tục</button></div>}
- {phase==='play'&&!paused&&(remaining>0||!!p.dead)&&<strong>{remaining>0?remaining:mode===2?'Tàu đã chìm':'Hồi sinh · '+Math.ceil((p.dead-tick)/20)+'s'}</strong>}
+ {phase==='play'&&!paused&&(remaining>0||!!p.dead)&&<strong>{remaining>0?(s.round>1?'Hiệp '+s.round+' · ':'')+remaining:mode===2?'Tàu đã chìm':'Hồi sinh · '+Math.ceil((p.dead-tick)/20)+'s'}</strong>}
  {phase==='end'&&<strong>{result}</strong>}
  </div>
- <div className="pirateGoal">{modes[mode]} · {mission}</div>
+ <div className="pirateGoal">{modes[mode]} · {s.rounds>1?'Hiệp '+s.round+'/'+s.rounds+' · '+(mode===3?(s.wins[0]||0)+' : '+(s.wins[1]||0):'Bạn thắng '+(s.wins[side(s,me)]||0))+' · ':''}{mission}</div>
  {phase==='end'?(host===me?<button className="primary" onClick={()=>s.code?send('start'):local()}>Chơi lại</button>:<p>Chờ chủ phòng mở trận mới.</p>):<small className="keys-only">WASD / mũi tên lái tàu · Space bắn tự ngắm · E đạn nổ · Q mìn{!s.code?' · P/Esc tạm dừng':''}</small>}
  </div>
  <aside className="pirateSide">
@@ -304,10 +308,10 @@ export default function Pirates({player}){
  <b>Hàng {p.cargo}/8 · A {portPrice(s,0)} / B {portPrice(s,1)} / C {portPrice(s,2)} vàng</b>
  {q?<div>Cảng {q.name} ({portPrice(s,ports.indexOf(q))}v) {['Mua','Bán','Sửa · 8'].map((v,i)=><button key={v} disabled={!!p.dead||[p.gold<portPrice(s,ports.indexOf(q))||p.cargo>=8,!p.cargo,p.gold<8||p.hp===p.max][i]} onClick={()=>trade(game.current,['buy','sell','repair'][i])}>{v}</button>)}</div>:<small>Giá cảng biến động theo chu kỳ · Áp sát A, B, C để giao thương.</small>}
  </div>}
- <div className="pirateTeams">{s.players.slice().sort((a,b)=>mode===4?b.chests-a.chests:b.kills-a.kills).map(v=><section key={v.i} style={{borderLeftColor:v.i===me?'gold':side(s,v.i)===side(s,me)?'cyan':'salmon'}}>{v.i===me?'★ ':''}{names[v.i]} · ♥ {v.hp} · ⚔ {v.kills} · 📦 {v.chests}</section>)}</div>
- <button className="mode-switch" onClick={async()=>{if(phase!=='play'||!s.code&&[0,6].includes(mode)||await askUser(s.code?'Rời trận đấu?':'Bỏ trận đang chơi? Vàng đã nhặt vẫn được giữ.'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':[0,6].includes(mode)?'Lưu và về cảng':'⚙ Đổi chế độ'}</button>
+ <div className={'pirateTeams'+(s.players.length>8?' many':'')}>{s.players.slice().sort((a,b)=>mode===4?b.chests-a.chests:b.kills-a.kills).map(v=><section key={v.i} style={{borderLeftColor:v.i===me?'gold':side(s,v.i)===side(s,me)?'cyan':'salmon'}}>{v.i===me?'★ ':''}{names[v.i]} · ♥ {v.hp} · ⚔ {v.kills}{s.rounds>1&&mode!==4?'':' · 📦 '+v.chests}{s.rounds>1&&mode!==3?' · 🏆 '+(s.wins[v.i]||0):''}</section>)}</div>
+ <ModeButton onClick={async()=>{if(phase!=='play'||!s.code&&[0,6].includes(mode)||await askUser(s.code?'Rời trận đấu?':'Bỏ trận đang chơi? Vàng đã nhặt vẫn được giữ.'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':[0,6].includes(mode)?'Lưu và thoát':'⚙ Đổi chế độ'}</ModeButton>
  </aside>
  </div>}
- {phase==='lobby'&&<button className="mode-switch" onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>}
+ {phase==='lobby'&&<ModeButton onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton>}
  </main>
 }

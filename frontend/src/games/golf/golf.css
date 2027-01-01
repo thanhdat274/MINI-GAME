@@ -381,3 +381,9 @@
     animation: none !important;
   }
 }
+/* Hố tự vẽ: bảng kết quả gọn để nút gửi link luôn nằm trong khung. */
+.golf-own .golf-result-card { padding: 12px 16px; width: min(100%, 420px); }
+.golf-own .golf-result-card :is(h2, p) { margin: 0 0 6px; }
+.golf-own .mk-share { gap: 4px; }
+.golf-own .golf-final-actions { margin-top: 8px; flex-wrap: nowrap; }
+.golf-own .golf-final-actions button { flex: 1; width: auto; margin: 0; white-space: nowrap; }

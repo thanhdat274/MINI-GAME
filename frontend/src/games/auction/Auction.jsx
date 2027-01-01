@@ -1,6 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import GameSelect from '../../ui/GameSelect'
+import SegmentedControl from '../../ui/SegmentedControl'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
 import {FindRoom} from '../../RoomLobby'
@@ -13,7 +15,7 @@ import match from '../memory/audio/match.mp3'
 import shield from '../ship/audio/shield.wav'
 import victory from '../caro/audio/victory.mp3'
 import loss from '../caro/audio/loss.mp3'
-import {start,act,advance,view,bot,modes,traits,goals,minimum,price,repair,wealth,tasks,fee} from './rules.mjs'
+import {start,act,advance,view,bot,modes,traits,goals,minimum,price,repair,wealth,tasks,fee,target} from './rules.mjs'
 import {catalog,warehouses,icons,rarity} from './catalog.mjs'
 import {Box} from './Cover'
 import './auction.css'
@@ -145,7 +147,7 @@ export default function Auction(){
  async function leave(){
   if(!g||ended||g.mode===0||me<0||await askUser('Rời phiên đấu giá hiện tại?'))s&&me>=0?send('leave'):menu()
  }
- const exit=<button className="mode-switch" disabled={busy} onClick={leave}>{s?'Rời phòng':g?.mode===0?'⚙ Lưu và thoát':'⚙ Đổi chế độ'}</button>
+ const exit=<ModeButton disabled={busy} onClick={leave}>{s?'Rời phòng':g?.mode===0?'⚙ Lưu và thoát':'⚙ Đổi chế độ'}</ModeButton>
  if(!g)return <main className="auctionGame">
  <h2>Phòng {code}</h2>{alert}
  <Invite code={code} path={path} people={names} host={s.host} me={me} size={12} busy={busy} change={me===s.host?v=>send('configure',v):undefined}
@@ -168,7 +170,7 @@ export default function Auction(){
  {alert}
  {ended&&<div className="aucResult"><h2>{g.winners.length?'🏆 '+g.winners.map(i=>names[i]).join(' & ')+' chiến thắng!':'Chưa có người đạt mục tiêu'}</h2>
  {summary}{(!s||me===s.host)&&<button className="primary" onClick={()=>s?send('start'):begin(true)}>Chơi lại</button>}</div>}
- {g.mode===0&&!ended&&<small>Sự nghiệp · Đứng đầu với 25.000 xu sau 15 ngày · {p.claimed.length}/5 nhiệm vụ</small>}
+ {g.mode===0&&!ended&&<small>Sự nghiệp · Đứng đầu với {money(target(g))} xu sau 15 ngày · {p.claimed.length}/5 nhiệm vụ</small>}
  {g.mode===6&&!ended&&<p>Phí thuê cuối ngày · {money(fee(g))} xu</p>}
  <div className="aucLayout"><section>
  <div className="aucUnit">
@@ -198,7 +200,7 @@ export default function Auction(){
  </section>
  <aside>
  {!ended&&<><h3>Tổng tài sản</h3>{summary}</>}
- {p&&<><div className="aucTabs">{['Túi ('+p.items.length+')','Chợ','Sổ đồ',...(g.mode===0?['Nhiệm vụ']:[])].map((label,i)=><button key={i} aria-pressed={tab===i} onClick={()=>setTab(i)}>{label}</button>)}</div>
+ {p&&<><SegmentedControl className="aucTabs" size="sm" fullWidth ariaLabel="Mục kho đấu giá" value={tab} onChange={setTab} options={['Túi ('+p.items.length+')','Chợ','Sổ đồ',...(g.mode===0?['Nhiệm vụ']:[])].map((label,i)=>[i,label])}/>
  {tab===0&&<><p>Đã mua {p.won} kho · Đã sửa {p.fixed} món</p>
  {!!p.items.length&&<button disabled={!canTrade} onClick={()=>move('bulk')}>Bán tất cả · {money(wealth(g,p)-p.cash)}</button>}
  <div className="aucStock">{p.items.map((x,j)=><div key={j}><Item x={x} g={g}/>

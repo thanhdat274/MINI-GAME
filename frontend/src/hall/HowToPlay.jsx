@@ -35,7 +35,7 @@ export default function HowToPlay({ id, small }) {
 
   return <>
     <button type="button" className={'how-open' + (small ? ' small' : '')} aria-haspopup="dialog" aria-label="Cách chơi" title="Cách chơi"
-      onClick={openDialog}>{small ? '?' : <><b aria-hidden="true">?</b> Cách chơi</>}</button>
+      onClick={openDialog}>{small ? '?' : <><b aria-hidden="true">?</b><span>Cách chơi</span></>}</button>
     {createPortal(<dialog className="how-to guide" ref={dialog} aria-label={'Cách chơi ' + name}
       onClose={handleClose}
       onKeyDown={e => e.stopPropagation() /* Phím tắt của ván không chạy khi đang đọc. */}

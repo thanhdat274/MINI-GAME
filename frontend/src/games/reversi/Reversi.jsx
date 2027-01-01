@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { botTurn } from '../botTurn.mjs'
 import { askUser } from '../../ask'
 import { launch, localGame, localKey } from '../../returnPlay'
@@ -240,7 +241,7 @@ export default function Reversi({ player }) {
   return <main className={'rv' + (mode !== 2 && size === 10 ? ' rv-big' : '')} onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="rv-head">
       <h1>Cờ lật</h1><SoundButton sound={sound}/>
-      <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ<span> · {modes[mode][1]}{mode === 0 && ' · ' + levels[level]}{mode !== 2 && ' · ' + size + ' × ' + size}</span></button>
+      <ModeButton onClick={leave}>⚙ Đổi chế độ · {modes[mode][1]}{mode === 0 && ' · ' + levels[level]}{mode !== 2 && ' · ' + size + ' × ' + size}</ModeButton>
     </div>
     {mode === 2 ? <Room sound={sound} player={player} exit={exit} marks={marks}/> :
       <Local restored={restored} size={size} sound={sound} cpu={mode === 0} player={player} level={level} side={side} marks={marks}

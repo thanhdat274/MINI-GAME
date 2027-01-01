@@ -8,6 +8,7 @@ import missSound from '../memory/audio/miss.mp3'
 import checkSound from './check.wav'
 import { K, DARK, RED, BLACK, checked as underCheck, current, legalMoves, repeatWarning } from './rules.mjs'
 import Board, { Piece } from './Board'
+import { MARKS } from './review.mjs'
 
 export const sounds = { move: moveSound, take: takeSound, win: winSound, loss: lossSound, draw: drawSound, check: checkSound, miss: missSound }
 // Tiếng của nước vừa đi, thêm tiếng chiếu tướng nếu ván chưa xong.
@@ -26,15 +27,16 @@ export const REASONS = {
 
 // Bàn cờ, hai người chơi và bảng bên cạnh. `active`: người dùng máy này đang được đi.
 // `me`: bên của người xem; cờ úp giấu mặt quân úp mà đối thủ vừa ăn.
-export default function Table({ game, me, over, flipped, active, hint, face, nameOf, noteOf, clockOf, bubbleOf, status, detail, notice, lead, onMove, children }) {
+export default function Table({ game, me, over, flipped, active, hint, face, nameOf, noteOf, clockOf, bubbleOf, status, detail, notice, lead, extra, review, onMove, children }) {
   const [selected, setSelected] = useState(-1)
-  const [step, setStep] = useState(null) // Nước đang xem lại sau khi tàn ván.
+  const [own, setOwn] = useState(null) // Nước đang xem lại sau khi tàn ván.
+  const step = review ? review.at : own, setStep = review ? review.go : setOwn
   const list = useRef(null)
   const total = game.moves.length, at = over && step !== null ? Math.min(step, total) : total
-  const now = current(game), pos = game.positions[at]
+  const now = current(game), shown = review ? review.shown : at, pos = game.positions[shown]
   const moves = useMemo(() => active ? legalMoves(now) : [], [now, active])
   const warning = useMemo(() => repeatWarning(game), [game])
-  useEffect(() => { setSelected(-1); setStep(null) }, [game, active])
+  useEffect(() => { setSelected(-1); setOwn(null) }, [game, active])
   useEffect(() => {
     if (!over || !total) return
     const onKey = e => {
@@ -67,7 +69,7 @@ export default function Table({ game, me, over, flipped, active, hint, face, nam
   const targets = selected >= 0 ? moves.filter(m => m.from === selected).map(m => m.to) : []
   const checked = underCheck(pos)
   const seat = side => {
-    const caught = game.moves.slice(0, at).map(m => m.hidden && !over && side !== me ? Math.sign(m.captured) * DARK : m.captured).filter(piece => piece * side < 0).sort((a, b) => Math.abs(a) - Math.abs(b))
+    const caught = game.moves.slice(0, shown).map(m => m.hidden && !over && side !== me ? Math.sign(m.captured) * DARK : m.captured).filter(piece => piece * side < 0).sort((a, b) => Math.abs(a) - Math.abs(b))
     return <div className={'xq-seat' + (!over && now.turn === side ? ' turn' : '')}>
       <Piece piece={side * K} face={face}/>
       <strong>{nameOf(side)}</strong>
@@ -80,7 +82,8 @@ export default function Table({ game, me, over, flipped, active, hint, face, nam
   const top = flipped ? RED : BLACK
   const jump = (to, label, icon, off) => <button type="button" aria-label={label} title={label} disabled={off} onClick={() => setStep(to)}>{icon}</button>
   const cell = i => game.moves[i] && (over
-    ? <button type="button" aria-current={at === i + 1 ? 'step' : undefined} onClick={() => setStep(i + 1)}>{game.moves[i].text}</button>
+    ? <button type="button" aria-current={at === i + 1 ? 'step' : undefined} onClick={() => setStep(i + 1)}>{game.moves[i].text}{review?.marks[i] && MARKS[review.marks[i]].icon &&
+      <i className={'xq-mark ' + review.marks[i]} title={MARKS[review.marks[i]].name}>{MARKS[review.marks[i]].icon}</i>}</button>
     : <b aria-current={at === i + 1 ? 'step' : undefined}>{game.moves[i].text}</b>)
 
   return <div className="xq-layout">
@@ -96,9 +99,9 @@ export default function Table({ game, me, over, flipped, active, hint, face, nam
     <div className="xq-stage">
       {seat(top)}
       <div className="xq-frame">
-        <Board game={game} at={at} flipped={flipped} face={face} selected={selected} canMove={canMove}
+        <Board game={game} at={shown} flipped={flipped} face={face} selected={selected} canMove={canMove}
           targets={targets}
-          last={hint || game.moves[at - 1]} check={checked ? pos.board.indexOf(pos.turn * K) : -1} onSquare={tap} onDrop={drop}/>
+          last={hint || game.moves[shown - 1]} check={checked ? pos.board.indexOf(pos.turn * K) : -1} onSquare={tap} onDrop={drop}/>
         {checked && !over && <span className="xq-shout" key={total} aria-hidden="true">Chiếu tướng!</span>}
       </div>
       {seat(-top)}
@@ -113,6 +116,7 @@ export default function Table({ game, me, over, flipped, active, hint, face, nam
         {game.moves.map((_, i) => i % 2 ? null : <li key={i}><i>{i / 2 + 1}.</i>{cell(i)}{cell(i + 1)}</li>)}
       </ol>
       <div className="xq-actions">{children}</div>
+      {extra}
     </aside>
   </div>
 }

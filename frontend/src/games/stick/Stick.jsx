@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
@@ -214,6 +215,6 @@ export default function Stick(){
  <small>{weapons[b.weapon]} {b.ammo||''} · {classes[b.hero][1]} {b.skill>s.tick?Math.ceil((b.skill-s.tick)/40)+'s':''}</small>
  </div>)}</div>
  </>}
- <button className="mode-switch" onClick={async()=>{if(phase!=='play'||await askUser('Rời trận đấu?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
+ <ModeButton onClick={async()=>{if(phase!=='play'||await askUser('Rời trận đấu?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton>
  </main>
 }

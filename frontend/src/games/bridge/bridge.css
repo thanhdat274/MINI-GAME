@@ -10,8 +10,6 @@ main.br-game{display:block;width:min(1060px,96vw);margin:4px auto;text-align:cen
 .br-tools button:nth-child(2){border-color:#d68332}
 .br-tools button:nth-child(3){border-color:#297bb9}
 .br-tools button:nth-child(5){border-color:#e06247}
-.br-select{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.br-select select{max-width:100%;min-height:44px;background:var(--surface);color:var(--ink);border-radius:10px;font:inherit}
 @media(max-width:550px){.br-game button{padding:6px 8px}.br-row{gap:3px}.br-stage{height:min(94vw,calc(100dvh - 314px))}.br-game [role=status]{min-height:34px}}
 
 .br-game .br-row button.primary{width:auto;min-width:108px}

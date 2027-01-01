@@ -12,6 +12,7 @@ export const DEFAULT_OPTIONS = {
   fullRank: false,         // keep playing until only one player is left
   special: false,          // bolt and shield cells
   vnBonus: true,           // VN Cá ngựa: rolling 1 or 6 both grant a bonus turn
+  allowJump: false,        // false = VN strict blockade, true = allow jumping over pawns
   botLevel: 'medium'       // 'easy' | 'medium' | 'hard'
 }
 
@@ -196,11 +197,13 @@ export function getLegalMoves(state, dice) {
 
       // Check intermediate cells for any blocking pawn
       let blocked = false
-      for (let d = 1; d < dice + (over > 0) && pawn.progress + d <= DOOR_PROGRESS; d++) {
-        const midPos = trackPosFor(player.colorIdx, pawn.progress + d)
-        if (findPawnAtTrack(state, midPos)) {
-          blocked = true
-          break
+      if (!state.options.allowJump) {
+        for (let d = 1; d < dice + (over > 0) && pawn.progress + d <= DOOR_PROGRESS; d++) {
+          const midPos = trackPosFor(player.colorIdx, pawn.progress + d)
+          if (findPawnAtTrack(state, midPos)) {
+            blocked = true
+            break
+          }
         }
       }
       for (let s = 1; s <= over; s++) blocked ||= hasOwnPawnAtHome(player, s)
@@ -358,7 +361,7 @@ export function applyMove(state, move) {
 
   const bolt = state.options.special && move.targetZone === 'track' && BOLT_CELLS.includes(move.targetPos)
   const diceBonus = state.dice === 6 || (state.options.vnBonus !== false && state.dice === 1)
-  const bonusTurn = !done && (diceBonus || Boolean(move.kick) || bolt) && state.consecutiveSixes < 2
+  const bonusTurn = !done && (diceBonus || Boolean(move.kick) || bolt)
   const nextTurn = bonusTurn ? state.turn : nextTurnAfter(state, finished)
   const nextPlayer = players[nextTurn]
 
@@ -391,7 +394,7 @@ export function applyMove(state, move) {
     skipped: false,
     turn: nextTurn,
     phase: 'roll',
-    consecutiveSixes: bonusTurn ? state.consecutiveSixes + 1 : 0,
+    consecutiveSixes: bonusTurn && state.dice === 6 ? state.consecutiveSixes + 1 : 0, // Chỉ đếm mặt 6, không đếm mặt 1 hay lượt thưởng vì đá ngựa
     message: msg
   })
 }

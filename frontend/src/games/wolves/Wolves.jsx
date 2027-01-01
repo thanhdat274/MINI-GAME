@@ -1,4 +1,5 @@
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import GameSelect from '../../ui/GameSelect'
 import {post,errorText} from '../../site'
 import {askUser} from '../../ask'
@@ -67,11 +68,19 @@ function Composition({n,o}){
   return <p className="wolfComp">{[...new Set(cards)].map(c=>title(c)+' ×'+cards.filter(x=>x===c).length).join(' · ')}</p>
  }catch(e){return <p className="wolfComp">{e.message}</p>}
 }
+const presets=[
+ ['Cơ bản 6 người',{wolf:2,seer:1,guard:1,villager:2}],
+ ['Kịch tính 9 người',{wolf:2,seer:1,guard:1,witch:1,hunter:1,villager:3}],
+ ['Hỗn loạn 12 người',{wolf:2,alpha:1,seer:1,guard:1,witch:1,hunter:1,cupid:1,fool:1,villager:3}]
+]
 function Setup({o,change,solo}){
  return <>
  <div className="wolfGrid">{Object.entries(modes).filter(([k])=>!solo||k!=='manual').map(([k,label])=><button key={k} aria-pressed={o.mode===k} onClick={()=>change(options(k))}>{label}</button>)}</div>
  <p className="wolfModeDesc">{{once:'3–10 người, xong trong một đêm. Có ba lá để giữa bàn và bài có thể bị đổi lúc nửa đêm.',classic:'5 vai cơ bản · Sói thắng khi đủ nửa làng.',extended:'Tự thêm vai đặc biệt theo số người, đủ 15 vai từ 19 người.',fast:'30 giây thảo luận, tối đa 20 giây mỗi lượt online.',custom:'Chọn số lượng từng vai. Ghế trống tự thêm Dân làng. Mỗi vai đặc biệt tối đa một người.',manual:'Cần thêm một quản trò. Chủ phòng xem mọi vai và tự kết thúc từng lượt. Khi chuyền máy, trả máy cho quản trò sau mỗi vòng.'}[o.mode]}</p>
- {o.mode==='custom'&&<div className="wolfGrid">{Object.keys(roles).map(k=><GameSelect key={k} label={title(k)} value={o.counts[k]||0} options={Array.from({length:k==='wolf'?25:k==='villager'?51:2},(_,i)=>[i,String(i)])} onChange={v=>change({...o,counts:{...o.counts,[k]:+v}})}/>)}</div>}
+ {o.mode==='custom'&&<>
+ <div className="wolfGrid">{presets.map(([label,counts])=><button key={label} type="button" onClick={()=>change({...o,counts:{...Object.fromEntries(Object.keys(roles).map(k=>[k,0])),...counts}})}>⚡ {label}</button>)}</div>
+ <div className="wolfGrid">{Object.keys(roles).map(k=><GameSelect key={k} label={title(k)} value={o.counts[k]||0} options={Array.from({length:k==='wolf'?25:k==='villager'?51:2},(_,i)=>[i,String(i)])} onChange={v=>change({...o,counts:{...o.counts,[k]:+v}})}/>)}</div>
+ </>}
  <details className="wolfRulesDetails"><summary>Luật phòng &amp; vai trò</summary>
  {o.mode!=='once'&&Object.entries(switches).map(([k,v])=><label key={k}><input type="checkbox" checked={o[k]} onChange={()=>change({...o,[k]:!o[k]})}/> {v}</label>)}
  {o.mode==='once'&&<p>Dân làng thắng nếu loại được một sói, hoặc không loại ai khi không ai cầm lá sói. Mỗi người một phiếu, hòa từ hai phiếu thì cùng bị loại. Sói lẻ được xem một lá giữa.</p>}
@@ -373,7 +382,7 @@ export default function Wolves({player}){
  </div>}
  </div>
  <div className="wolfBottomBar">
-  {phase==='lobby'?<button className="wolfGhostBtn" onClick={()=>send('leave')}>Rời phòng</button>:<button className="mode-switch wolfGhostBtn" onClick={async()=>{if(phase==='end'||await askUser('Thoát ván này?'))menu()}}>⚙ Đổi chế độ</button>}
+  {phase==='lobby'?<ModeButton onClick={()=>send('leave')}>Rời phòng</ModeButton>:<ModeButton onClick={async()=>{if(phase==='end'||await askUser('Thoát ván này?'))menu()}}>⚙ Đổi chế độ</ModeButton>}
   {playing&&host&&(shared||s.mod)&&<button className="moon wolfBarAction" onClick={async()=>{if(!s.mod||s.count===s.total||await askUser('Bỏ qua các lượt còn lại?'))send('next')}}>{phase==='talk'?'Bỏ phiếu ngay':'Kết thúc lượt'}</button>}
   {phase==='lobby'&&host&&<button className="moon wolfBarAction" disabled={live<least(s.o)} onClick={()=>send('start')}>Chia vai</button>}
   {phase==='end'&&host&&<button className="moon wolfBarAction" onClick={()=>send('start')}>{s.code?'Chơi lại cùng phòng':'Chơi lại'}</button>}

@@ -74,6 +74,9 @@ export default function Table({
           {result || (
             <>
               <div className="ludo-message" aria-live="polite">{state.message}</div>
+              {state.consecutiveSixes === 2 && state.phase !== 'over' && (
+                <p className="ludo-warn" role="status">⚠️ Đã ra 2 con 6 liên tiếp — ra 6 nữa sẽ mất lượt!</p>
+              )}
               {state.turnsLeft > 0 && <p className="ludo-left">⏱ Còn {Math.ceil(state.turnsLeft / state.players.length)} lượt mỗi người</p>}
               {notice}
               <div className="ludo-dice-box">

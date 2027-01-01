@@ -4,8 +4,6 @@
 .rv [role=alert]{color:var(--error)}
 .rv-head{grid-area:head;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
 .rv-head h1{flex:1;margin:0;font-size:clamp(34px,4vw,56px);letter-spacing:-1.5px;white-space:nowrap}
-.rv-head .mode-switch{flex:1 0 100%;margin:0}
-.rv-head .mode-switch span{color:inherit}
 .rv .sound-toggle{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:13px;background:var(--accent);color:var(--accent-ink)}
 .rv .sound-toggle[aria-pressed=false]{background:var(--surface-soft);color:var(--ink)}
 .rv-top{grid-area:top;display:grid;gap:12px;min-width:0}
@@ -112,14 +110,11 @@
   .rv{grid-template:"head" auto "top" auto "board" auto "side" auto/minmax(0,1fr);gap:12px;width:min(96%,max(320px,100dvh - 330px),860px);margin:14px auto 30px}
   .rv-entry{max-width:none}
   .rv-head h1{font-size:30px}
-  .rv-head .mode-switch{flex:none}
 }
 @media (max-width:540px) and (orientation:portrait){
   .rv{width:100%;padding:0 10px;margin-top:8px;gap:9px}
   .rv-head{gap:8px;flex-wrap:nowrap}
   .rv-head h1{font-size:25px;letter-spacing:-.5px}
-  .rv-head .mode-switch{padding:7px 9px;font-size:13px}
-  .rv-head .mode-switch span{display:none}
   .rv-top{gap:8px}
   .rv-players{gap:8px}
   .rv-players>div{padding:6px 8px;gap:7px}
@@ -136,8 +131,6 @@
   .rv-frame{--edge:13px;border-radius:14px;box-shadow:none}
   .rv-head{flex-wrap:nowrap;gap:8px}
   .rv-head h1{font-size:22px;letter-spacing:-.5px}
-  .rv-head .mode-switch{flex:none;padding:6px 9px;font-size:13px}
-  .rv-head .mode-switch span{display:none}
   .rv-top,.rv-side{gap:8px}
   .rv-players>div{padding:5px 8px;gap:6px}
   .rv-players .rv-disc{width:22px;height:22px}

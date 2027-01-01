@@ -1,0 +1,90 @@
+#root>main.sw-game{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:min(98%,1100px);max-height:var(--play-h);margin:8px auto;padding:0 0 10px;box-sizing:border-box;border:2px solid var(--border);border-radius:22px;background:var(--surface);color:var(--ink);overflow:hidden;box-shadow:0 4px var(--shadow)}
+.sw-game *{box-sizing:border-box}
+.sw-game button{min-height:44px;width:auto;margin:0;padding:6px 12px;font-size:14px}
+.sw-game button:disabled{opacity:.55;cursor:default}
+.sw-game h2{margin:0;font-size:17px}
+.sw-game p{margin:0;font-size:14px;line-height:1.4;color:var(--ink-muted)}
+.sw-game small{display:block;font-size:12.5px;color:var(--ink-muted)}
+.sw-game a{color:var(--ink);font-weight:700;font-size:14px}
+.sw-game progress{width:100%;height:10px;accent-color:#e0668f}
+.sw-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;background:#8c3357;color:#fff}
+.sw-top>b{font-size:15px;text-align:center}
+.sw-game .sw-top small{color:#ffe1ec;font-size:12px}
+.sw-game>.sw-tabs{width:auto;margin:0 12px}
+.sw-alert{margin:0 12px;padding:7px 12px;border-radius:12px;background:var(--surface-soft);font-weight:700;font-size:14px;text-align:center}
+.sw-body{flex:1 1 auto;min-height:0;min-width:0;margin:0;padding:0 12px;border:0;overflow:auto}
+.sw-home,.sw-two{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.sw-scene{display:block;width:100%;max-height:46dvh;border-radius:18px;background:#ffd3da}
+.sw-stage{display:block;width:100%;border-radius:14px}
+.sw-tap{cursor:pointer;outline:none}
+.sw-tap:hover{filter:brightness(1.05)}
+.sw-tap:focus-visible>rect:first-child{stroke:#8c3357;stroke-width:4}
+.sw-panel,.sw-two>section{display:grid;gap:7px;align-content:start;min-width:0}
+.sw-two>section{padding:10px;border:2px solid var(--divider);border-radius:16px;background:var(--surface-subtle)}
+.sw-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sw-row>div{flex:1;min-width:0}
+.sw-row strong{white-space:nowrap}
+.sw-item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 9px;border:2px solid var(--divider);border-radius:15px;background:var(--surface-subtle)}
+.sw-item>span{font-size:26px;text-align:center}
+.sw-item b{font-size:14.5px}
+.sw-pair{display:flex;gap:5px}
+.sw-chip{display:inline-block;width:13px;height:13px;margin-right:5px;border:2px solid;border-radius:50%;vertical-align:-2px}
+.sw-goods{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}
+.sw-goods span{position:relative;display:grid;justify-items:center;padding:6px 2px 4px;border-radius:12px;background:var(--surface);border:1.5px solid var(--divider);font-size:22px;text-align:center}
+.sw-goods i{width:27px;height:27px;border:4px solid;border-radius:50%}
+.sw-goods b{position:absolute;right:2px;top:2px;padding:1px 6px;border-radius:9px;background:#8c3357;color:#fff;font-size:12px}
+.sw-goods small{font-size:11.5px}
+.sw-form{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:7px;align-items:center;font-size:14px}
+.sw-form input{width:100%;min-width:0;min-height:44px;margin:0;padding:6px 8px;text-align:center}
+.sw-form .primary{grid-column:1/-1}
+.sw-colors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.sw-game .sw-colors button,.sw-game .sw-trims button,.sw-game .sw-looks button{padding:3px;border:2px solid var(--divider);border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:none}
+.sw-game [role=radio][aria-checked=true]:is(.sw-colors *,.sw-trims *),.sw-game .sw-looks button[aria-pressed=true]{border-color:#d9477b;box-shadow:0 0 0 2px #d9477b}
+.sw-colors i{display:block;width:20px;height:20px;margin:auto;border:3px solid;border-radius:50%}
+.sw-colors small{font-size:11.5px;white-space:nowrap}
+.sw-trims{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.sw-game .sw-trims button{font-size:21px}
+.sw-looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:7px}
+.sw-looks .sw-cloth{height:56px}
+.sw-looks small{font-size:10px}
+.sw-cloth{display:block;width:100%}
+.sw-prep,.sw-sew{display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0;padding:0 12px;overflow:auto}
+.sw-look{display:grid;gap:9px}
+.sw-look>.sw-cloth{height:min(26dvh,300px)}
+.sw-look>div{display:grid;gap:8px;min-width:0;align-content:center}
+.sw-check{display:flex;align-items:center;gap:8px;min-height:44px;padding:2px 10px;border-radius:12px;background:var(--surface-soft);font-size:13.5px;cursor:pointer}
+.sw-check input{width:20px;height:20px;min-height:0;margin:0;flex:none}
+.sw-time{display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px;font-size:14px}
+.sw-board{flex:0 1 auto;min-height:0;border-radius:18px;background:repeating-linear-gradient(0deg,#0000 0 23px,#ffffff55 23px 25px),repeating-linear-gradient(90deg,#6fb9a8 0 23px,#8accbc 23px 25px);border:5px solid #c98b5b}
+.sw-board svg{display:block;width:100%;height:min(50dvh,470px);touch-action:none;user-select:none}
+.sw-dot{cursor:pointer;outline:none}
+.sw-dot:focus-visible circle:last-child{stroke:#fff;stroke-width:4}
+.sw-open{animation:swOpen 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.sw-hint{animation:swHint .8s ease-in-out infinite}
+.sw-game .sw-note{text-align:center;font-weight:700;color:var(--ink)}
+.sw-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sw-game .sw-tools button{padding:4px}
+.sw-bob{animation:swBob 2.8s ease-in-out infinite}
+.sw-needle{animation:swNeedle .25s linear infinite}
+@keyframes swBob{50%{transform:translateY(-4px)}}
+@keyframes swNeedle{50%{transform:translateY(5px)}}
+@keyframes swOpen{50%{transform:scale(1.25)}}
+@keyframes swHint{50%{opacity:.35}}
+@media(min-width:900px){
+ .sw-home{grid-template-columns:1.45fr 1fr;align-items:start}
+ .sw-scene{max-height:none}
+ .sw-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+ .sw-wide{grid-column:1/-1}
+ .sw-look{grid-template-columns:1fr 1.2fr;align-items:center}
+ .sw-look>.sw-cloth{height:min(44dvh,360px)}
+}
+@media(max-width:740px){
+ #root>main.sw-game{gap:5px;padding-bottom:5px;max-height:none}
+ .sw-game>.sw-tabs{margin:0 5px}.sw-game .sw-tabs button{padding:2px;font-size:11.5px}
+ .sw-body,.sw-prep,.sw-sew{padding:0 6px}.sw-alert{margin:0 6px;padding:4px 8px;font-size:13px}
+ .sw-top{padding:4px 7px}
+ .sw-item{padding:4px 7px;grid-template-columns:28px minmax(0,1fr) auto}
+ .sw-board svg{height:min(44dvh,400px)}
+ .sw-game .sw-tools button{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.sw-bob,.sw-needle,.sw-open,.sw-hint{animation:none}}

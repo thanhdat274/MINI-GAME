@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
@@ -11,7 +12,7 @@ import miss from '../memory/audio/miss.mp3'
 import win from '../memory/audio/win.mp3'
 import {Entering,FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
-import {maps,teams,seconds,colors,city,exits,needFor,side,start,advance,input} from './rules.mjs'
+import {maps,teams,seconds,colors,city,exits,needFor,escapesFor,side,start,advance,input} from './rules.mjs'
 import {createView} from './scene.mjs'
 import './chase.css'
 
@@ -33,7 +34,7 @@ function Radar({s}){
  {city[s.map].map((b,i)=><rect key={i} x={b.x-6.5} y={b.y-6.5} width="13" height="13" rx="1" fill={b.park?'#3f8559':'#59637e'}/>)}
  {exits.map(e=><rect key={e.x} x={e.x-3} y="-3" width="6" height="6" fill="#34ff99"/>)}
  {s.loot<s.need&&s.bags.map(b=>!b.taken&&<circle key={b.i} cx={b.x} cy={b.y} r="2.15" fill="#ffdc2f"/>)}
- {s.players.map(p=><circle key={p.i} cx={p.x} cy={p.y} r="3.2" fill={p.jail?'#bbb':colors[p.team]} stroke={p.jail?'#fff':'#000'} strokeWidth=".6"/>)}
+ {s.players.map(p=>!p.out&&<circle key={p.i} cx={p.x} cy={p.y} r="3.2" fill={p.jail?'#bbb':colors[p.team]} stroke={p.jail?'#fff':'#000'} strokeWidth=".6"/>)}
  <circle cx={s.players[s.me].x} cy={s.players[s.me].y} r="5" strokeWidth="1.8" stroke="white" fill="none"/>
  </svg>
 }
@@ -193,29 +194,30 @@ export default function Chase(){
  {phase==='lobby'?<>
  <h2>Phòng {s.code}</h2>
  <Invite code={s.code} path={path} people={names.map((name,i)=>({name,tag:teams[side(s,i)]}))} host={host} me={me} size={20} busy={busy} change={host===me?v=>send('configure',v):undefined}
-  rules={[['Đội chủ phòng',s.mode,opts(teams),'mode'],['Thành phố',s.map,opts(maps),'map'],['Quân số tối thiểu',s.size,[2,6,10,20].map(v=>[v,v+' người']),'size'],['Túi tiền phải gom',needFor(Math.max(s.size,names.length))+' túi · theo số người']]} note="Thiếu người thì máy bù chỗ trống."/>
+  rules={[['Đội chủ phòng',s.mode,opts(teams),'mode'],['Thành phố',s.map,opts(maps),'map'],['Quân số tối thiểu',s.size,[2,6,10,20].map(v=>[v,v+' người']),'size'],['Túi tiền phải gom',needFor(Math.max(s.size,names.length))+' túi · theo số người'],['Cướp phải thoát',escapesFor(Math.max(s.size,names.length))+' người · theo số người']]} note="Thiếu người thì máy bù chỗ trống."/>
  {host===me?
  <button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>Chờ chủ phòng bắt đầu</p>}
  </>:<div className="chaseLayout">
  <div className="chaseMain">
- <div className="chaseHud"><b>{p.team?'🔴 Cướp':'🔵 Cảnh sát'}</b><b>💰 {s.loot}/{s.need}</b><b>🔒 {taken}/{s.players.filter(v=>v.team).length}</b><b>⏱ {Math.ceil(seconds-tick/20)}s</b>{!s.code&&phase==='play'&&<button type="button" aria-label="Tạm dừng" onClick={()=>togglePause()}>{paused?'▶':'⏸'}</button>}<SoundButton sound={sound}/></div>
+ <div className="chaseHud"><b>{p.team?'🔴 Cướp':'🔵 Cảnh sát'}</b><b>💰 {s.loot}/{s.need}</b><b>🔒 {taken}/{s.players.filter(v=>v.team).length}</b><b aria-label="Cướp đã thoát">🏁 {s.out||0}/{escapesFor(s.players.length)}</b><b>⏱ {Math.ceil(seconds-tick/20)}s</b>{!s.code&&phase==='play'&&<button type="button" aria-label="Tạm dừng" onClick={()=>togglePause()}>{paused?'▶':'⏸'}</button>}<SoundButton sound={sound}/></div>
  <div className="chaseStage">
  <Stage key={s.begin} {...{game,clock,change}} onPause={()=>togglePause()}/>
  <Radar s={s}/>
- {phase==='play'&&!paused&&<Pad {...{change,p,t:tick}}/>}
+ {phase==='play'&&!paused&&!p.out&&<Pad {...{change,p,t:tick}}/>}
  {paused&&phase==='play'&&<div className="chasePause"><h2>Tạm dừng</h2><button type="button" className="primary" onClick={()=>togglePause(false)}>▶ Tiếp tục</button><button type="button" onClick={local}>↻ Chơi lại</button></div>}
  {phase==='play'&&!paused&&(remaining>0||p.jail>tick)&&<strong>{remaining>0?remaining:'Bị bắt · '+Math.ceil((p.jail-tick)/20)+'s'}</strong>}
+ {phase==='play'&&!paused&&p.out&&<strong>Bạn đã thoát · Chờ đồng đội</strong>}
  {phase==='end'&&<strong>🏆 {teams[winner]} thắng!</strong>}
  </div>
- <div className="chaseGoal">{phase==='end'?(winner===p.team?'Bạn thắng!':'Đội bạn đã thua.'):(event&&tick-event.t<36?names[event.i]+' '+event.what:p.team?s.loot===s.need?'Chạy tới cổng xanh phía bắc!':'Nhặt túi vàng · Chạm đồng đội để cứu':'Áp sát để bắt cướp · Bảo vệ hai cổng phía bắc')}</div>
+ <div className="chaseGoal">{phase==='end'?(winner===p.team?'Bạn thắng!':'Đội bạn đã thua.'):(event&&tick-event.t<36?names[event.i]+' '+event.what:p.team?s.loot===s.need?'Chạy tới cổng xanh phía bắc! Cần thêm '+(escapesFor(s.players.length)-(s.out||0))+' người thoát':'Nhặt túi vàng · Chạm đồng đội để cứu':'Áp sát để bắt cướp · Bảo vệ hai cổng phía bắc')}</div>
  {phase==='end'?(host===me?<button className="primary" onClick={()=>s.code?send('start'):local()}>Chơi lại</button>:<p>Chờ chủ phòng mở trận mới.</p>):<small className="keys-only">WASD / ← ↑ ↓ → di chuyển · Shift tăng tốc{!s.code?' · P/Esc tạm dừng':''}</small>}
  </div>
  <aside className="chaseSide">
  <div className="chaseTeams">{teams.map((label,i)=><section key={i} style={{borderColor:colors[i]}}><b>{label}</b>
- {s.players.filter(q=>q.team===i).map(q=><div key={q.i}>{q.jail?'🔒 ':''}{q.i+1}. {names[q.i]} {q.i===me?'★':''} · {q.points}đ</div>)}</section>)}</div>
- <button className="mode-switch" onClick={async()=>{if(phase!=='play'||await askUser('Rời trận đấu?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
+ {s.players.filter(q=>q.team===i).map(q=><div key={q.i}>{q.out?'🏁 ':q.jail?'🔒 ':''}{q.i+1}. {names[q.i]} {q.i===me?'★':''} · {q.points}đ</div>)}</section>)}</div>
+ <ModeButton onClick={async()=>{if(phase!=='play'||await askUser('Rời trận đấu?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton>
  </aside>
  </div>}
- {phase==='lobby'&&<button className="mode-switch" onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>}
+ {phase==='lobby'&&<ModeButton onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton>}
  </main>
 }

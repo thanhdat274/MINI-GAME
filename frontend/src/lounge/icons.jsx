@@ -80,6 +80,7 @@ const art = {
   moto: ['#ffb765', <g {...line}><circle cx="12" cy="33" r="7" fill="#fff"/><circle cx="37" cy="33" r="7" fill="#fff"/><path d="M6 22l13 1 6 6 6-8 6 12M31 21l-3-7h6" fill="none" strokeWidth="4"/><circle cx="21" cy="9" r="5" fill="#f04b3a"/><path d="M20 15l-4 8" strokeWidth="4"/></g>],
   dash: ['#78d5ff', <g {...line}><circle cx="27" cy="10" r="5" fill="#ffd832"/><path d="M9 24l9-7 10 5 10-4M23 19l-6 11 12 2 4 9M17 30l-5 7H5" fill="none" strokeWidth="4"/></g>],
   color: ['#c9e8ff', <g stroke="#201d35" strokeWidth="2" strokeLinejoin="round"><path d="M9 9h20v20H9z" fill="#fffdf6"/><path d="M9 9h10v10H9z" fill="#ff6b6b"/><path d="M19 19h10v10H19z" fill="#ffda50"/><path d="m22 32 14-17 5 4-14 17-7 3z" fill="#7444eb"/></g>],
+  ink: ['#077cf9', <g fill="#ff6334"><circle cx="23" cy="25" r="15"/><circle cx="40" cy="9" r="5"/><circle cx="6" cy="13" r="4"/></g>],
   penguin: ['#62d6ef', <g transform="translate(24 25)"><Bird/></g>],
   wolves: ['#6b5bb5', <g {...line}><circle cx="35" cy="12" r="5" fill="#ffe58a"/><path d="M12 12l7 6h10l7-6 1 16-13 13L11 28z" fill="#c9cbe0"/><path d="M20 33l4 4 4-4z" fill="#201d35"/><path d="M17 25l4 2M31 25l-4 2" fill="none"/></g>],
   fishing: ['#7fd6f2', <g {...line}><path d="M8 40L30 8q10 2 9 18" fill="none"/><path d="M39 26v5" fill="none"/><path d="M13 32q8-8 17 0l5-4v9l-5-3q-9 7-17-2z" fill="#ff9a5c"/></g>],

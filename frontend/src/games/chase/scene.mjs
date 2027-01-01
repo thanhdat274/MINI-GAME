@@ -131,6 +131,7 @@ export function createView(canvas){
    box('#966210',b.x,h,b.y+.73,.22,.88,.14)
   }
   for(const p of g.players){
+   if(p.out&&p.i!==g.me)continue
    const a=seen.get(p.i)||{x:p.x,z:p.y}
    a.x+=(p.x-a.x)*.42;a.z+=(p.y-a.z)*.42;seen.set(p.i,a)
    const {x,z}=a,angle=Math.atan2(p.dx,p.dy),c=colors[p.team]

@@ -1,11 +1,11 @@
-import {track,tracks,cars,lapOf,spots} from './rules.mjs'
+import {track,trackOf,cars,lapOf,spots} from './rules.mjs'
 // Lightweight perspective view for browsers without WebGL.
 export function fallback(canvas,g,seat){
  const lap=lapOf(g.id),marks=spots(g.id),c=canvas.getContext('2d')
  function draw(game){
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-  const me=game.drivers[seat],map=tracks[g.id],pos=track(g.id,me.d,me.x)
+  const me=game.drivers[seat],map=trackOf(g.id),pos=track(g.id,me.d,me.x)
   c.fillStyle=map[2];c.fillRect(0,0,w,h)
   c.fillStyle=map[3];c.fillRect(0,h*.32,w,h)
   function project(d,x){

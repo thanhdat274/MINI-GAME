@@ -1,4 +1,5 @@
 import React,{useRef,useEffect,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import {post,errorText} from '../../site'
 import {pace} from '../../pace'
 import {askUser} from '../../ask'
@@ -165,7 +166,7 @@ export default function Football(){
   }
  },[page,online,seat,duo,round])
  useEffect(()=>{if(page==='end')audio.current.play(duo||g.winner===seat?'win':'miss')},[page])
- const leave=<button disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời trận sẽ tính thua. Bạn vẫn rời?'))request('leave')}}>Rời phòng</button>
+ const leave=<ModeButton disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời trận sẽ tính thua. Bạn vẫn rời?'))request('leave')}}>Rời phòng</ModeButton>
  const live=page==='play',status=error&&<span role="status">{error}</span>
  if(page==='enter')return <Entering/>
  if(page==='menu')return <StartScreen path="bong-da-dau-to" start={()=>{sound.prepare();warn('');if(mode==='online')set('online');else start(mode==='bot'?skill:0)}}>
@@ -183,7 +184,9 @@ export default function Football(){
   <div className="fcBar">
    {live?<><b>{names[0]}{online&&!seat?' (bạn)':''}</b><strong>{g.score[0]} – {g.score[1]}</strong><b>{names[1]}{online&&seat?' (bạn)':''}</b><span>{cup?rounds[round][0]+' · ':''}{g.pens?'Luân lưu':g.extra?'Bàn vàng':Math.ceil(g.left)+'s'}</span></>:<h1>Bóng đá đầu to</h1>}
    <SoundButton sound={sound}/>
-   {live&&(online?leave:<button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button>)}
+   {live&&online&&leave}
+   {(live&&!online||page==='pause')&&<ModeButton onClick={async()=>{set('pause');if(await askUser('Bỏ trận đang đá?'))menu()}}>⚙ Đổi chế độ</ModeButton>}
+   {live&&!online&&<button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button>}
   </div>
   {page==='online'&&<FindRoom code={code} type={type} busy={busy} request={request} back={menu}>
    <small>Trận {seconds} giây, bắt đầu khi có người thứ hai. Rời trận hoặc mất kết nối quá 15 giây sẽ tính thua.</small>
@@ -213,13 +216,13 @@ export default function Football(){
    </div>)}</div>
    <small>{g.pens?(g.pens.show?'Lượt tiếp theo sắp bắt đầu':duo?[0,1].map(i=>(i?'Đỏ':'Xanh')+(g.pens.picks[i]===null?' đang chọn':' đã chọn')).join(' · '):g.pens.picks[seat]===null?'Chọn trái, giữa hoặc phải. Thủ môn đoán trùng hướng là cản được.':'Bạn chọn '+sides[g.pens.picks[seat]]+', chờ đối thủ…'):duo?<span className="keys-only">Xanh · A D W F　|　Đỏ · ← → ↑ Space</span>:<span className="keys-only">← → di chuyển · ↑ nhảy · Space sút</span>}</small>
   </>}
-  {page==='pause'&&<><h2>Tạm dừng · {g.score.join(' – ')}</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><button className="mode-switch" onClick={async()=>{if(await askUser('Bỏ trận đang đá?'))menu()}}>⚙ Đổi chế độ</button></>}
+  {page==='pause'&&<><h2>Tạm dừng · {g.score.join(' – ')}</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button></>}
   {page==='end'&&<>
    <h2>{cup&&g.winner===0&&round===2?'🏆 Bạn vô địch!':cup&&g.winner?'Dừng bước ở '+rounds[round][0].toLowerCase():names[g.winner]+' thắng!'}</h2>
    <b>{g.score.join(' – ')} {g.forfeit?'· Đối thủ rời trận':g.pens?'· Luân lưu '+made(g.pens,0)+' – '+made(g.pens,1):g.extra?'· Bàn thắng vàng':''}</b>
    {!online&&(cup&&g.winner===0&&round<2?<button className="primary" onClick={()=>start(0,round+1)}>Vào {rounds[round+1][0].toLowerCase()} · {pitches[rounds[round+1][3]][0]}</button>:<button className="primary" onClick={()=>start(cup?0:g.bot)}>{cup?'Đá cúp mới':'Chơi lại'}</button>)}
    {online&&<button className="primary" disabled={busy} onClick={()=>request('again')}>Đá lại cùng phòng</button>}
-   <button className="mode-switch" onClick={menu}>⚙ Đổi chế độ</button>
+   <ModeButton onClick={menu}>⚙ Đổi chế độ</ModeButton>
   </>}
   {status}
  </main>

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
@@ -201,6 +202,6 @@ export default function Room({ sound, speed, setSpeed, earn }) {
     {error && <p role="alert">{error}</p>}
     {slow && <div className="oaq-slow"><p>{names[game.turn]} đã hơn 2 phút chưa đi.</p><button disabled={busy} onClick={() => act('claim')}>{seats > 2 ? 'Cho máy đi thay' : 'Nhận thắng'}</button></div>}
     {!show && !waiting && <Hint seats={seats}/>}
-    <div className="oaq-tools"><Speed value={speed} onChange={setSpeed}/><button disabled={busy} onClick={leave}>Rời phòng</button></div>
+    <div className="oaq-tools"><Speed value={speed} onChange={setSpeed}/><ModeButton disabled={busy} onClick={leave}>Rời phòng</ModeButton></div>
   </>
 }

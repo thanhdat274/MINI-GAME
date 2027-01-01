@@ -1,11 +1,15 @@
 const {randomInt}=require('node:crypto')
-const {LAWS,MODES,TIMES,callSam,deal,legalMoves,pass,play,seatView,viewOf,whyNot}=require('../../../frontend/src/games/tienlen/rules.mjs')
+const {MODES,TIMES,callSam,deal,legalMoves,pass,play,seatView,viewOf,whyNot}=require('../../../frontend/src/games/tienlen/rules.mjs')
 const {botCall,botMove}=require('../../../frontend/src/games/tienlen/bot.mjs')
+const phom=require('../../../frontend/src/games/tienlen/phom.mjs')
 const {keep,configure,ending,attend,away,regroup,settle}=require('../../site/rooms')
 const rnd=()=>randomInt(2**40)/2**40
-const RULES={law:Object.keys(LAWS),mode:Object.keys(MODES),stack:[true,false],instant:[true,false],level:[0,1,2],time:TIMES,size:[2,3,4]}
+const RULES={law:Object.keys(phom.ROOM_LAWS),mode:Object.keys(MODES),stack:[true,false],instant:[true,false],level:[0,1,2],time:TIMES,size:[2,3,4]}
 const BOT=1000,ABSENT=2000,GRACE=1200
 const isBot=id=>id.startsWith('bot:')
+const isPhom=g=>g?.kind==='phom'
+// Người này đã xong phần mình trong ván chưa.
+const finished=(g,i)=>isPhom(g)?g.turns[i]===phom.TURNS:g.out.includes(i)
 module.exports=(db,clock=Date.now)=>{
  const record=ending(db)
  db.exec('CREATE TABLE IF NOT EXISTS tienlen_rooms(code TEXT PRIMARY KEY,data TEXT,touched INTEGER,rev INTEGER)')
@@ -17,10 +21,15 @@ module.exports=(db,clock=Date.now)=>{
  // Hạn của lượt này. Người vắng lâu thì máy đánh thay sớm, khỏi bắt cả bàn chờ.
  const due=(r,now)=>{
   const id=r.ids[r.game.turn]
-  return r.begin+(isBot(id)?r.ids.every((x,i)=>isBot(x)||r.game.out.includes(i))?BOT/2:BOT:away(r,id,now)?ABSENT:r.config.time*1000)
+  return r.begin+(isBot(id)?r.ids.every((x,i)=>isBot(x)||finished(r.game,i))?BOT/2:BOT:away(r,id,now)?ABSENT:r.config.time*1000)
  }
  const put=(r,cards,now)=>{
   const {match,thrown}=r.game
+  if(isPhom(r.game)){
+   r.game=typeof cards==='number'?phom.drop(r.game,cards):phom[cards](r.game)
+   r.game.match=match;r.begin=now
+   return
+  }
   r.game=cards==='sam'?callSam(r.game):cards?play(r.game,cards):pass(r.game)
   Object.assign(r.game,{match,thrown:Array.isArray(cards)?[...thrown,...cards]:thrown})
   r.begin=now
@@ -29,6 +38,11 @@ module.exports=(db,clock=Date.now)=>{
  const step=(r,now)=>{
   const g=r.game,id=r.ids[g.turn],bot=isBot(id)
   if(now<due(r,now)+(bot?0:GRACE))return false
+  if(isPhom(g)){
+   const view=phom.viewOf(g),level=bot?r.config.level:1
+   put(r,g.stage==='take'?bot?phom.botTake(view,level,rnd):'draw':phom.botDrop(view,level,rnd),now)
+   return true
+  }
   const view=viewOf(g,g.turn,g.thrown)
   put(r,view.asking?bot&&botCall(view,r.config.level)?'sam':null:bot?botMove(view,r.config.level,rnd):g.top?null:legalMoves(g).find(m=>m.kind==='single').cards,now)
   return true
@@ -43,7 +57,7 @@ module.exports=(db,clock=Date.now)=>{
    // Trong ván, mọi số ghế đều xoay để người nhận là ghế 0, nên không lộ gì ngoài phần được thấy.
    send({...r.config,code,phase:!g?'lobby':g.phase==='over'?'end':'play',names:order.map(j=>r.names[j]),bots:order.map(j=>isBot(r.ids[j])),
     points:order.map(j=>r.points?.[r.ids[j]]||0),me:g?0:i,host:g?turn(r.host??0):r.host??0,
-    ...(g&&{match:g.match,game:seatView(g,i),thrown:g.thrown,left:g.phase==='play'?Math.max(0,due(r,now)-now):0})})
+    ...(g&&{match:g.match,game:isPhom(g)?phom.seatPhom(g,i):seatView(g,i),thrown:isPhom(g)?[]:g.thrown,left:g.phase==='play'?Math.max(0,due(r,now)-now):0})})
   }
   if(op==='create'){
    const r={config:{law:'nam',mode:'rank',stack:true,instant:true,level:1,time:30,size:4},ids:[id],names:[name],public:d.public===true}
@@ -82,7 +96,7 @@ module.exports=(db,clock=Date.now)=>{
     if(!r.game){r.ids.splice(i,1);r.names.splice(i,1)}
     else{
      // Rời giữa ván là thua, trừ khi đã về nhất. Máy đánh nốt tay bài.
-     if(live)(r.quit??=[]).push([id,r.names[i],r.game.out[0]===i?1:-1,i])
+     if(live)(r.quit??=[]).push([id,r.names[i],r.game.out?.[0]===i?1:-1,i])
      r.ids[i]='bot:'+i;r.names[i]='Máy '+(i+1)
      if(host)r.host=r.ids.findIndex(x=>!away(r,x,now))
      if(live&&r.game.turn===i)r.begin=now
@@ -99,15 +113,24 @@ module.exports=(db,clock=Date.now)=>{
     if(r.ids.length>=2){
      while(r.ids.length<r.config.size){r.names.push('Máy '+(r.ids.length+1));r.ids.push('bot:'+r.ids.length)}
      const match=(r.match||0)+1,leader=r.ids.indexOf(r.leader)
-     r.game=deal(r.ids.length,{law:r.config.law,mode:r.config.mode,stack:r.config.stack,instant:r.config.instant},
-      {random:rnd,scores:r.ids.map(x=>r.points?.[x]||0),leader:leader<0?null:leader,round:match})
-     Object.assign(r.game,{match,thrown:[]});r.begin=now;r.quit=[]
+     const scores=r.ids.map(x=>r.points?.[x]||0)
+     r.game=r.config.law==='phom'?phom.deal(r.ids.length,{random:rnd,scores,first:leader<0?randomInt(r.ids.length):leader,round:match}):deal(r.ids.length,{law:r.config.law,mode:r.config.mode,stack:r.config.stack,instant:r.config.instant},
+      {random:rnd,scores,leader:leader<0?null:leader,round:match})
+     Object.assign(r.game,{match},isPhom(r.game)?{}:{thrown:[]});r.begin=now;r.quit=[]
      live=true
     }
     i=r.ids.indexOf(id);dirty=true
    }else if(op==='lobby'&&host&&ended){
     regroup(r,now);i=r.ids.indexOf(id);dirty=true
-   }else if(['play','pass','sam'].includes(op)&&r.game){
+   }else if(isPhom(r.game)&&['play','eat','draw'].includes(op)){
+    const g=r.game
+    if(live&&d.match===g.match&&d.move===g.move&&g.turn===i){
+     const card=Array.isArray(d.cards)?d.cards[0]:null
+     const wrong=op==='play'?phom.canDrop(g,card,i)?'':'Không đánh được lá này.':g.stage!=='take'?'Hãy đánh một lá.':op==='eat'&&!phom.canEat(g,i)?'Lá này không ghép được phỏm.':''
+     if(wrong)return send({error:wrong},400)
+     put(r,op==='play'?card:op,now);dirty=true
+    }
+   }else if(!isPhom(r.game)&&['play','pass','sam'].includes(op)&&r.game){
     // Lệnh tới trễ, sau khi đã hết giờ hoặc sang ván mới, thì bỏ qua.
     const g=r.game
     if(live&&d.match===g.match&&d.move===g.move&&g.turn===i){

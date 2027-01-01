@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import GameSelect from '../../ui/GameSelect'
 import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
@@ -141,7 +142,7 @@ export default function Timber({player}){
  <Invite code={code} path={path} people={names} host={host} me={me} size={12} busy={busy} change={host===me?v=>send('configure',v):undefined}
   rules={[['Thể thức',s.mode,[0,4,5,6].map(i=>[i,modes[i]]),'mode'],s.mode===4&&['Thời gian mỗi lượt',s.seconds,[10,20,30].map(v=>[v,v+' giây']),'seconds'],['Tháp gỗ',layersFor(names.length)+' tầng · theo số người']]}/>
  {host===me?<button className="primary" disabled={busy||names.length<2} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>{me<0?'Khán giả · ':''}Chờ chủ phòng bắt đầu</p>}
- <button onClick={leave}>Rời phòng</button></main>
+ <ModeButton onClick={leave}>Rời phòng</ModeButton></main>
  const act=g.phase==='play'&&!busy&&!paused&&(s.code?g.turn===me:g.mode!==1||!g.turn)
  const watch=s.code&&(me<0||!g.alive.includes(me))
  const ids=choices(g),id=ids.includes(selected)?selected:null
@@ -178,6 +179,6 @@ export default function Timber({player}){
  </>}
  </>}
  <div className="tbRank">{rank.map(i=><div key={i} className={g.phase==='play'&&i===g.turn?'current':''}><span>{!g.alive.includes(i)?'✕ ':''}{names[i]}{s.code&&me===i?' (bạn)':''}</span><b>{g.scores[i]}</b></div>)}</div>
- <button className="mode-switch" disabled={busy} onClick={leave}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
+ <ModeButton disabled={busy} onClick={leave}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton>
  </div></div></main>
 }

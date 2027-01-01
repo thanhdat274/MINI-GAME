@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
@@ -159,7 +160,7 @@ export default function Badminton(){
   rules={[['Thể thức',s.size,[[2,'Đánh đơn'],[4,'Đánh đôi']].filter(v=>v[0]>=names.length),'size'],['Điểm mỗi ván',s.goal,[5,11,21].map(v=>[v,v+' điểm']),'goal'],
    ['Số ván',s.sets,[[1,'1 ván'],[3,'Thắng 2 trong 3']],'sets'],['Sân',s.court,courts.map((v,i)=>[i,v]),'court'],['Thời tiết',s.weather||0,weathers.map((v,i)=>[i,v]),'weather']]}/>
  {host===me?<button className="primary" disabled={busy||names.length!==s.size} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>Chờ chủ phòng bắt đầu</p>}
- <button onClick={leave}>Rời phòng</button></main>
+ <ModeButton onClick={leave}>Rời phòng</ModeButton></main>
  const u=progress(g,now),ready=u>=windowOf(g)&&u<1&&!paused
  return <main className="birdGame" onPointerDown={enable}>
  <div className="birdScore"><b>Xanh{g.sets>1&&` (${g.games[0]})`}　{g.points[0]}</b>
@@ -181,7 +182,7 @@ export default function Badminton(){
  </section>}
  <div className="birdTools">
  {playing&&!s.code&&<button onClick={toggle}>{paused?'▶ Tiếp tục':'Ⅱ Tạm dừng'}</button>}
- <button className="mode-switch" disabled={busy} onClick={leave}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
+ <ModeButton disabled={busy} onClick={leave}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton>
  <SoundButton sound={{enabled:!muted,toggle:()=>mute(!muted)}}/>
  </div>
  </main>

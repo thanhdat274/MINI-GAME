@@ -1,10 +1,29 @@
-export const stages=['Nhà vườn','Biệt thự ven hồ','Kho băng','Xưởng đóng gói','Chung cư trên mây']
+// map: mặt bằng gốc 1–5. kinds: món đồ theo chỗ đặt. rain: sân trơn, wind: gió đẩy đồ ngoài sân,
+// night: trời tối, tender: đồ dễ vỡ va nhẹ cũng hỏng.
+const usual=[0,1,2,3,4,5,6]
+const levels=[
+ {name:'Nhà vườn',map:1,n:3},{name:'Biệt thự ven hồ',map:2,n:4},{name:'Kho băng',map:3,n:5},{name:'Xưởng đóng gói',map:4,n:6},{name:'Chung cư trên mây',map:5,n:7},
+ {name:'Nhà vườn mùa mưa',map:1,n:5,rain:true},
+ {name:'Biệt thự nửa đêm',map:2,n:6,night:true},
+ {name:'Cửa hàng gốm sứ',map:1,n:6,tender:true,kinds:[2,1,2,3,4,6,2]},
+ {name:'Kho băng gió lớn',map:3,n:6,wind:true},
+ {name:'Xưởng ca đêm',map:4,n:7,night:true},
+ {name:'Chung cư ngày mưa',map:5,n:7,rain:true},
+ {name:'Phòng tranh bên hồ',map:2,n:7,rain:true,tender:true,kinds:[3,1,2,3,4,6,6]},
+ {name:'Kho băng nửa đêm',map:3,n:7,night:true,kinds:[6,1,2,3,4,2,6]},
+ {name:'Xưởng đồ sứ',map:4,n:7,tender:true,kinds:[2,1,2,2,4,2,6]},
+ {name:'Dọn nhà trong bão',map:5,n:7,night:true,rain:true,wind:true}]
+export const stages=levels.map(l=>l.name)
+export const level=id=>levels[id-1]
+export const notes=id=>{const l=level(id);return [l.rain&&'🌧 Sân ướt, đồ và người dễ trượt',l.wind&&'💨 Gió đẩy đồ ngoài sân',l.night&&'🌙 Trời tối, chỉ sáng quanh bạn và xe',l.tender&&'🏺 Đồ dễ vỡ, va nhẹ cũng hỏng'].filter(Boolean).join(' · ')}
+export const gust=(g,o)=>level(g.id).wind&&o.x>1&&o.x<5?Math.sin(g.time/1500)*1.5:0
 export const cargo=['Thùng sách','Sofa','Bình sứ','Ti vi','Bàn ăn','Chậu cây','Đèn bàn']
 export const colors=['#ff633e','#2587ef','#b455eb','#08ac85']
 const sizes=[[.94,.94,1,1],[3,1,3,1.12],[.68,.68,.72,1],[1.55,.52,1.4,1.08],[2.45,1.28,2.6,.87],[.86,.86,1.2,1.4],[.65,.65,.8,1.22]]
 export const fragile=k=>[2,3,6].includes(k)
 export const lift=t=>Math.max(0,Math.sin(t*Math.PI/4000))*1.4
-export function layout(id){
+export function layout(stage){
+ const id=level(stage).map
  const half=[1.65,1.28,1.36,1.24,1.19][id-1]
  const walls=[[1,-(5+half)/2,.32,5-half],[1,(half+2.3)/2,.32,2.3-half],[1,4.55,.32,.9],[1,3.2,.32,1.8,.86],
  [-8.14,0,.28,10],[8.14,0,.28,10],[0,-5.14,16,.28],[0,5.14,16,.28],
@@ -19,8 +38,10 @@ function body(k,x,z,a=0){
 }
 export function start(id,n,now,match=1){
  const items=[body(0,-1.5,0),body(1,-6.25,-.4,Math.PI/2),body(2,-1.5,3.25),body(3,-1.7,-3.35),body(4,-5.8,3.45),body(5,-6.4,-3.7),body(6,-4.35,-3.45)]
- return {phase:'play',match,id,begin:now,time:now,until:now+1000*(100+id*32),stars:0,
- items:items.slice(0,id+2),people:Array.from({length:n},(_,i)=>({
+ const {n:count,kinds=usual}=level(id)
+ items.forEach((b,i)=>{if(kinds[i]!==i)items[i]=body(kinds[i],b.x,b.z,b.a)})
+ return {phase:'play',match,id,begin:now,time:now,until:now+1000*(id<6?100+id*32:36+count*32),stars:0,
+ items:items.slice(0,count),people:Array.from({length:n},(_,i)=>({
  x:-2.55-Math.floor(i/2)*1.5,z:i%2?-.94:.04,w:.59,d:.59,h:1.32,y:0,a:0,inv:1,v:0,u:0,spin:0,
  face:0,hold:-1,down:0,cmd:{},last:0}))}
 }
@@ -94,8 +115,9 @@ function contact(a,b){
  b.v+=j*nx*b.inv;b.u+=j*nz*b.inv;b.spin+=rb*j*ib
  return speed
 }
-const ice=(g,o)=>g.id===3&&o.x>1&&o.x<5
-const belt=(g,o)=>g.id===4&&o.x>1&&o.x<5&&Math.abs(o.z)<1
+const ice=(g,o)=>level(g.id).map===3&&o.x>1&&o.x<5
+const wet=(g,o)=>level(g.id).rain&&o.x>1&&o.x<5
+const belt=(g,o)=>level(g.id).map===4&&o.x>1&&o.x<5&&Math.abs(o.z)<1
 function step(g,walls,dt){
  const now=g.time
  for(const p of g.people){
@@ -104,8 +126,8 @@ function step(g,walls,dt){
   if(now-p.last>2200)p.hold=-1
   if(p.hold>=0)continue
   const {x=0,z=0}=p.cmd,speed=4.85/Math.max(1,Math.hypot(x,z))
-  const drag=Math.min(1,dt*(ice(g,p)?3.4:19))
-  p.v+=(x*speed+(belt(g,p)?1.7:0)-p.v)*drag;p.u+=(z*speed-p.u)*drag
+  const drag=Math.min(1,dt*(ice(g,p)?3.4:wet(g,p)?7:19))
+  p.v+=(x*speed+(belt(g,p)?1.7:0)-p.v)*drag;p.u+=(z*speed+gust(g,p)-p.u)*drag
   p.x+=p.v*dt;p.z+=p.u*dt
   for(const w of walls)contact(p,w)
  }
@@ -116,8 +138,8 @@ function step(g,walls,dt){
    let x=0,z=0,r=0
    for(const p of crew){x+=p.cmd.x||0;z+=p.cmd.z||0;r+=p.cmd.r||0}
    const speed=4.25/(1+.37*b.m/crew.length)/Math.max(1,Math.hypot(x,z))
-   const grip=Math.min(1,dt*(ice(g,b)?3:17)/Math.sqrt(b.m))
-   b.v+=(speed*x+(belt(g,b)?1.7:0)-b.v)*grip;b.u+=(speed*z-b.u)*grip
+   const grip=Math.min(1,dt*(ice(g,b)?3:wet(g,b)?7:17)/Math.sqrt(b.m))
+   b.v+=(speed*x+(belt(g,b)?1.7:0)-b.v)*grip;b.u+=(speed*z+gust(g,b)-b.u)*grip
    b.spin+=(Math.sign(r)*2.65-b.spin)*grip
    b.y=Math.min(.69,b.y+dt*4);b.vy=0
   }else{
@@ -125,13 +147,14 @@ function step(g,walls,dt){
    if(b.y<=0){
     if(b.vy< -5.1&&fragile(b.k))b.damage=true
     b.y=0;b.vy=b.vy< -2?-b.vy*.18:0
-    const f=Math.exp(-dt*(ice(g,b)?.72:5))
+    const f=Math.exp(-dt*(ice(g,b)?.72:wet(g,b)?2:5))
     b.v=b.v*f+(belt(g,b)?2.4*(1-f):0);b.u*=f;b.spin*=f
    }
   }
   b.x+=b.v*dt;b.z+=b.u*dt;b.a+=b.spin*dt
-  for(const w of walls)if(contact(b,w)>5&&fragile(b.k))b.damage=true
-  for(const other of g.items.slice(0,i))if(!other.loaded&&contact(b,other)>4.8){
+  const {tender}=level(g.id)
+  for(const w of walls)if(contact(b,w)>(tender?3.9:5)&&fragile(b.k))b.damage=true
+  for(const other of g.items.slice(0,i))if(!other.loaded&&contact(b,other)>(tender?3.7:4.8)){
    if(fragile(b.k))b.damage=true
    if(fragile(other.k))other.damage=true
   }
@@ -144,7 +167,7 @@ function step(g,walls,dt){
    p.x=b.x+Math.cos(b.a)*side;p.z=b.z+Math.sin(b.a)*side
    p.v=b.v;p.u=b.u
   })
-  if(b.x>=5.42&&Math.abs(b.z)<1.65&&b.y<1.3&&(g.id!==5||lift(now-g.begin)<.28)){
+  if(b.x>=5.42&&Math.abs(b.z)<1.65&&b.y<1.3&&(level(g.id).map!==5||lift(now-g.begin)<.28)){
    b.loaded=true;b.y=0;b.spin=b.v=b.u=0
    for(const p of crew)p.hold=-1
   }

@@ -17,7 +17,7 @@ async function run(){
   await p.goto(url)
   return p
  }))
- const click=(p,s)=>p.locator('main button').filter({hasText:s}).first().click()
+ const click=(p,s)=>p.locator('main button, #mode-slot>:last-child').filter({hasText:s}).first().click()
  const ok=p=>p.locator('.cv-ask .primary').click()
  const go=p=>click(p,'Bắt đầu chơi')
  const field=p=>p.locator('.zLive canvas')
@@ -46,7 +46,7 @@ async function run(){
  await click(a,'Đổi chế độ');await ok(a)
  await a.setViewportSize({width:360,height:740})
  console.log('touch, armory, level up OK')
- await click(a,'Phối hợp online');await go(a);await click(a,'Tạo phòng')
+ await click(a,'Online');await go(a);await click(a,'Tạo phòng')
  await a.locator('.zGame h2').filter({hasText:'Phòng chờ'}).waitFor()
  await b.goto(a.url())
  await b.locator('.zGame h2').filter({hasText:'Phòng chờ'}).waitFor()

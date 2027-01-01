@@ -1,4 +1,5 @@
 import { finishGame } from '../results'
+import ModeButton from '../ModeButton'
 import { askUser, showCopy } from '../ask'
 import useSounds from './memory/useSounds'
 import SoundButton from '../SoundButton'
@@ -7,7 +8,7 @@ import {post,errorText} from '../site'
 import qrcode from 'qrcode-generator'
 import './prism.css'
 import {practice,update,levels} from './prismBot.mjs'
-import {open as alwaysOpen,switchMode,values,TARGET} from './prismRules.mjs'
+import {open as alwaysOpen,inTeams,mates,mixRules,switchMode,values,TARGET} from './prismRules.mjs'
 import StartScreen,{Choices} from '../StartScreen'
 import GameSelect from '../ui/GameSelect'
 import { useCountdown } from '../useCountdown'
@@ -57,7 +58,11 @@ function RulePanel({mode,rules,seats=2,local,onMode,onChange}){
         className={mode===id?'ps-go':''} onClick={()=>onMode(id)}>{label}</button>)}
     </div>}
     <p className="ps-hint">{fast?'Chia 5 lá, 10 giây mỗi lượt, được cộng dồn +2 và +4. Sau 4 phút, ai còn ít điểm trên tay nhất thắng.':custom?'Bật tắt từng luật nhà bên dưới.':'Theo tờ luật chính thức của Mattel: 108 lá, chia 7 lá, không cộng dồn.'}</p>
-    <div className="ps-opts">{Object.keys(options).map(k=><div key={k} className="ps-opt-item"><span>{local&&k==='limit'?'Số đối thủ':options[k]}</span>
+    {!local&&<div className="ps-actions" role="group" aria-label="Chia đội">
+      {[[false,'👤 Chơi lẻ'],[true,'👥 Đội 2–2']].map(([on,label])=><button type="button" key={label} aria-pressed={rules.teams===on} className={rules.teams===on?'ps-go':''} onClick={()=>onChange('teams',on)}>{label}</button>)}
+    </div>}
+    {rules.teams&&<p className="ps-hint">Bốn người, ngồi đối diện là cùng đội. Một người hết bài là cả đội thắng ván và ăn điểm bài của đội kia.</p>}
+    <div className="ps-opts">{Object.keys(options).filter(k=>!(local&&rules.teams&&k==='limit')).map(k=><div key={k} className="ps-opt-item"><span>{local&&k==='limit'?'Số đối thủ':options[k]}</span>
       <GameSelect ariaLabel={local&&k==='limit'?'Số đối thủ':options[k]} className="ps-gselect"
         disabled={!custom&&(fast?k!=='limit':!alwaysOpen.includes(k))}
         value={rules[k]}
@@ -69,12 +74,21 @@ function RulePanel({mode,rules,seats=2,local,onMode,onChange}){
       <span><b>{name}</b> · {note}</span></label>)}</div>}
   </>
 }
+// Khách chỉ xem luật nên gọn thành vài dòng, khỏi phải cuộn trên điện thoại.
+function RuleList({mode,rules}){
+  const on=Object.keys(toggles).filter(k=>k==='mix'?rules.mix&&rules.stack:rules[k])
+  return <ul className="ps-rule-list">
+    <li><b>{modeNames[mode]}</b> · {rules.teams?'👥 Đội 2–2':'👤 Chơi lẻ'}</li>
+    <li>{rules.limit} ghế · {rules.seconds}s mỗi lượt · {rules.cards} lá · {scoringNames[rules.scoring]}</li>
+    {mode==='friends'&&<li>{on.length?'Luật nhà: '+on.map(k=>toggles[k][0]).join(', '):'Không bật luật nhà nào'}</li>}
+  </ul>
+}
 function Scores({r}){
   const order=r.players.map((p,i)=>({...p,i,left:r.result?.left[i]})).sort((a,b)=>r.rules.scoring==='low'?a.score-b.score:b.score-a.score)
   return <div className="ps-scores"><table>
     <thead><tr><th>Người chơi</th>{r.result&&<th>Bài còn lại</th>}<th>Tổng điểm</th></tr></thead>
     <tbody>{order.map(p=><tr key={p.i} className={p.i===r.me?'me':undefined}>
-      <td>{p.name}{p.i===r.me&&!r.local?' (bạn)':''}</td>{r.result&&<td>{p.left??'–'}</td>}<td>{p.score}</td></tr>)}</tbody>
+      <td data-team={inTeams(r)?p.i%2:undefined}>{p.name}{p.i===r.me&&!r.local?' (bạn)':''}</td>{r.result&&<td>{p.left??'–'}</td>}<td>{p.score}</td></tr>)}</tbody>
   </table></div>
 }
 function RoomInvite({code}){
@@ -114,7 +128,7 @@ export default function Prism({player}){
   const sound=useSounds('prism')
   const key='prism:'+JSON.stringify([player.type,player.name])
   const invite=new URLSearchParams(location.search).get('phong')?.match(/^\d{6}$/)?.[0]
-  const [code,setCode]=useState(invite||'')
+  const [code,setCode]=useState(invite||''),[wide]=useState(()=>innerWidth>640)
   const [seat,setSeat]=useState(()=>invite?null:readSeat(key))
   const [room,setRoom]=useState(null)
   const [rooms,setRooms]=useState([])
@@ -214,7 +228,7 @@ export default function Prism({player}){
   const r=room,playing=r?.phase==='play',mine=playing&&r.me===r.turn
   useEffect(()=>{
     if(r?.local && Number.isInteger(r.result?.seat))
-      finishGame('prism',r.result.seat===r.me?1:-1,r.match.replace(/[^a-zA-Z0-9_-]/g,'_'))
+      finishGame('prism',mates(r,r.result.seat,r.me)?1:-1,r.match.replace(/[^a-zA-Z0-9_-]/g,'_'))
   },[r?.match,r?.result?.seat])
   const [copied,setCopied]=useState(false)
   useEffect(()=>{
@@ -257,7 +271,10 @@ export default function Prism({player}){
     setChoice(null)
     act('play',{card:choice.card,...body})
   }
-  const change=(k,v)=>act('rules',{rules:{...r.rules,[k]:v}})
+  const change=(k,v)=>act('rules',{rules:{[k]:v}})
+  // Ở phòng chờ, đội tính theo người được chọn cùng chủ phòng; vào ván thì ngồi xen kẽ.
+  const pair=r?.pair??2
+  const sideOf=i=>r.phase==='lobby'?(i===0||i===pair?0:1):i%2
   const bots=r?.botCount??0
   const humans=(r?.players.length??0)-bots
   const setBots=(count,level=r.level)=>act('bots',{count,level})
@@ -309,13 +326,15 @@ export default function Prism({player}){
   if(!entered) return <StartScreen path="UNO" start={begin} label={versus==='online'?'🌐 Vào sảnh online':undefined}>
     <Choices title="Chế độ chơi" value={versus} onChange={setVersus} options={[['bot','🤖 Đấu máy','1–19 máy'],['online','🌐 Chơi online','Có thể thêm máy, tối đa 20 ghế']]}/>
     {versus==='bot'?<>
+      <Choices title="Chia đội" value={setup.rules.teams} onChange={teams=>setSetup({...setup,rules:mixRules(setup.rules,{teams})})}
+        options={[[false,'👤 Chơi lẻ','Ai cũng là đối thủ'],[true,'👥 Đội 2–2','Bạn và Máy 2 cùng đội']]}/>
       <Choices title="Kiểu ván" value={setup.mode} onChange={mode=>{const next={...setup};switchMode(next,mode);setSetup(next)}}
         options={[['standard','🏆 Cả trận','Luật chuẩn, tới '+TARGET+' điểm'],['quick','⚡ Ván nhanh','5 lá, xong trong 4 phút'],['friends','🎉 Luật nhà','Tự bật tắt từng luật']]}/>
       <Choices title="Độ khó" value={setup.level} onChange={level=>setSetup({...setup,level})} options={levels.map((name,i)=>[i,name])}/>
       <details className="ps-more">
-        <summary>⚙ Tùy chỉnh bàn &amp; luật ({setup.rules.limit - 1} máy · {modeNames[setup.mode]})</summary>
+        <summary>⚙ Tùy chỉnh bàn &amp; luật ({setup.rules.teams?'đội 2–2':setup.rules.limit - 1+' máy'} · {modeNames[setup.mode]})</summary>
         <div className="ps ps-setup"><RulePanel local mode={setup.mode} rules={setup.rules}
-          onChange={(k,v)=>setSetup({...setup,rules:{...setup.rules,[k]:v}})}/></div>
+          onChange={(k,v)=>setSetup({...setup,rules:mixRules(setup.rules,{[k]:v})})}/></div>
       </details>
     </>:<p>Chủ phòng chọn luật chuẩn, ván nhanh hoặc bật tắt từng luật trong phòng.</p>}
   </StartScreen>
@@ -330,9 +349,9 @@ export default function Prism({player}){
         {roundLeft!==null&&<span className="ps-total" aria-label="Thời gian còn lại của ván">⏱ {Math.floor(roundLeft/60)}:{String(roundLeft%60).padStart(2,'0')}</span>}
         {playing&&<span className="ps-total">Bài bạn · {r.hand.length}</span>}
         {playing&&r.local&&<button className="ps-leave" onClick={togglePause}>{paused?'▶ Tiếp tục':'⏸ Dừng'}</button>}
-        <button className="ps-leave" disabled={busy} onClick={leave}>{r.local?'⚙ Đổi chế độ':'Rời phòng'}</button>
+        <ModeButton disabled={busy} onClick={leave}>{r.local?'⚙ Đổi chế độ':'Rời phòng'}</ModeButton>
       </div>}
-      {!seat&&<button className="ps-leave" disabled={busy} onClick={()=>setEntered(false)}>⚙ Đổi chế độ</button>}
+      {!seat&&<ModeButton disabled={busy} onClick={()=>setEntered(false)}>⚙ Đổi chế độ</ModeButton>}
     </div>
     {error&&<p className="ps-alert" role="alert">{error}</p>}
     {!seat?<div className="ps-grid">
@@ -352,7 +371,7 @@ export default function Prism({player}){
       </section>
     </div>:!r?<p className="ps-loading">Đang nối lại phòng…</p>:<>
       {!playing&&(r.winner||r.result)&&<section className="ps-panel ps-result">
-        <h2 className="ps-winner">🏆 {r.winner?r.winner+' thắng '+(r.rules.scoring==='single'?'ván này':'cả trận')+'!':r.result.winner+' hết bài, thắng ván '+r.round}</h2>
+        <h2 className="ps-winner">🏆 {r.winner?r.winner+' thắng '+(r.rules.scoring==='single'||!r.result?'ván này':'cả trận')+'!':r.result.winner+(inTeams(r)?' thắng ván ':' hết bài, thắng ván ')+r.round}</h2>
         {r.result&&<p>{r.last}. {r.rules.scoring==='low'?'Ai cũng cộng điểm bài còn trên tay. Có người chạm '+TARGET+' thì ít điểm nhất thắng.':r.rules.scoring==='single'?'':r.result.winner+' được '+r.result.gained+' điểm.'}</p>}
         {r.result&&<Scores r={r}/>}
         {r.local?<button className="ps-go ps-practice" onClick={()=>act('start')}>{r.winner?'Chơi lại':'Ván tiếp theo'}</button>
@@ -366,9 +385,9 @@ export default function Prism({player}){
           const active=playing&&r.turn===i
           const isMe=playing&&i===r.me
           const cls=[active?'active':'',isMe?'me':'',playing&&p.count===1?'uno':''].filter(Boolean).join(' ')
-          return <span key={i} className={cls||undefined} aria-current={active?'step':undefined} title={p.name}>
+          return <span key={i} className={cls||undefined} aria-current={active?'step':undefined} title={p.name} data-team={r.rules.teams&&r.players.length===4?sideOf(i):undefined}>
             {playing&&<small>{active?'▶':''}{i+1}</small>}
-            <em>{isMe?'Bạn':p.name}</em>
+            <em>{isMe?'Bạn':p.name}{playing&&!isMe&&mates(r,i,r.me)?' 🤝':''}</em>
             {playing?<b aria-label={p.count+' lá'}>{p.count}</b>:i===0?' ♛':''}
           </span>
         })}
@@ -379,7 +398,7 @@ export default function Prism({player}){
           <div className="ps-bots">
             <b>{humans} người · {bots} máy · {r.rules.limit-r.players.length} ghế trống</b>
             {r.me===0?<fieldset disabled={busy}>
-              <div className="ps-actions">
+              <div className="ps-actions ps-step">
                 <button disabled={r.players.length>=r.rules.limit} onClick={()=>setBots(bots+1)}>+ Thêm máy</button>
                 <button disabled={!bots} onClick={()=>setBots(bots-1)}>− Bớt máy</button>
               </div>
@@ -393,16 +412,21 @@ export default function Prism({player}){
               </div>
             </fieldset>:bots>0&&<p className="ps-hint">Độ khó của máy · {levels[r.level]}</p>}
           </div>
+          {r.rules.teams&&r.players.length===4&&(!host?<p className="ps-hint">🤝 Cùng đội với {r.players[0].name}: <b>{r.players[pair].name}</b></p>:<div className="ps-actions ps-pair" role="group" aria-label="Cùng đội với chủ phòng">
+            <span className="ps-wait">Cùng đội với bạn:</span>
+            {[1,2,3].map(i=><button key={i} disabled={busy} aria-pressed={pair===i} className={pair===i?'ps-go':''} onClick={()=>act('rules',{pair:i})}>{r.players[i].name}</button>)}
+          </div>)}
           <div className="ps-actions"><button onClick={copyCode} aria-live="polite">{copied?'✓ Đã chép mã':'Chép mã'}</button>
-          {r.me===0?<button className="ps-go" disabled={busy||r.players.length<2} onClick={()=>act('start')}>Bắt đầu</button>:<span className="ps-wait">Chờ chủ phòng</span>}</div>
-          {r.players.length<2&&<p className="ps-hint">Mời bạn hoặc thêm máy để bắt đầu.</p>}
+          {r.me===0?<button className="ps-go" disabled={busy||r.players.length<2||r.rules.teams&&r.players.length!==4} onClick={()=>act('start')}>Bắt đầu</button>:<span className="ps-wait">Chờ chủ phòng</span>}</div>
+          {r.rules.teams&&r.players.length<4?<p className="ps-hint">Đấu đội cần đủ bốn người. Mời bạn hoặc thêm máy.</p>:r.players.length<2&&<p className="ps-hint">Mời bạn hoặc thêm máy để bắt đầu.</p>}
         </section>
-        <section className="ps-panel"><h2>Luật của bàn</h2>
-          {!host&&<p className="ps-hint">Chỉ chủ phòng đổi được luật.</p>}
-          <fieldset disabled={busy||!host}>
+        {host?<details className="ps-panel ps-host-rules" open={wide}><summary><h2>Luật của bàn</h2><span>{modeNames[r.mode]} · {r.rules.teams?'Đội 2–2':'Chơi lẻ'}</span></summary>
+          <fieldset disabled={busy}>
             <RulePanel mode={r.mode} rules={r.rules} seats={r.players.length} onMode={mode=>act('mode',{mode})} onChange={change}/>
           </fieldset>
-        </section>
+        </details>:<section className="ps-panel"><h2>Luật của bàn</h2>
+          <RuleList mode={r.mode} rules={r.rules}/><p className="ps-hint">Chỉ chủ phòng đổi được luật.</p>
+        </section>}
       </div>:<>
         <section className="ps-table" style={{'--active-paint':r.color===null?'#7434c7':paints[r.color]}} aria-label="Bàn bài">
           <div className="ps-piles">

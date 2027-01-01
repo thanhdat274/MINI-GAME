@@ -112,6 +112,12 @@ main.ps{
   flex-direction:column;
   gap:12px;
 }
+.ps-rule-list{margin:0;padding:0;list-style:none;display:grid;gap:6px;line-height:1.4}
+.ps-host-rules{display:block}
+.ps-host-rules summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;cursor:pointer}
+.ps-host-rules summary span{font-size:14px;color:#ffdc7a}
+.ps-host-rules summary span::after{content:' ▾'}
+.ps-host-rules[open] summary span{display:none}
 .ps-actions,.ps-join{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .ps-actions>button{flex:1 1 140px}
 .ps-hint{font-size:14px;color:#bdb7df;margin:0}
@@ -807,4 +813,24 @@ main.ps{
   .ps-live .ps-piles :is(.ps-draw,.ps-card){width:58px;min-width:0;font-size:13px}
   .ps-live .ps-turn b{font-size:14px}
   .ps-live .ps-turn p{font-size:13px}
+}
+
+/* Đấu đội: hai màu đội, vạch dưới tên. */
+#root .ps-people span[data-team="0"]{box-shadow:inset 0 -3px #38bdf8}
+#root .ps-people span[data-team="1"]{box-shadow:inset 0 -3px #fb923c}
+.ps-scores td[data-team]::before{content:'';display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%;background:#38bdf8}
+.ps-scores td[data-team="1"]::before{background:#fb923c}
+/* Phòng chờ trên điện thoại dọc: gọn lại để vừa một màn hình */
+@media (max-width:640px) and (orientation:portrait){
+  .ps-grid{gap:8px}
+  .ps-grid .ps-panel{padding:10px 12px;gap:8px;border-radius:16px}
+  .ps-panel .ps-step{display:none}
+  .ps-panel .ps-bots,.ps-panel .ps-bots fieldset{gap:6px}
+  .ps-panel .ps-invite{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center}
+  .ps-panel .ps-invite>div:first-child,.ps-panel .ps-invite>p{grid-column:1/-1}
+  .ps-panel .ps-invite img{width:92px;height:92px}
+  .ps-panel .ps-invite>.ps-hint{display:none}
+  .ps-pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .ps-pair .ps-wait{grid-column:1/-1;padding:0}
+  .ps-pair button{min-width:0;padding-inline:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }

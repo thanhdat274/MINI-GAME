@@ -1,4 +1,5 @@
 import { launch, saveView, viewOf } from '../../returnPlay'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { finishGame } from '../../results'
 import React, { useState, useEffect, useMemo, useRef } from 'react'
@@ -184,7 +185,7 @@ export default function Ludo({ player }) {
         <button type="button" className="ludo-reset-btn" aria-pressed={fast} onClick={() => setFast(!fast)}>
           {fast ? '⏩ Nhanh' : '▶ Thường'}
         </button>
-        <button type="button" className="mode-switch" onClick={openSetup}>⚙ Đổi chế độ</button>
+        <ModeButton onClick={openSetup}>⚙ Đổi chế độ</ModeButton>
       </>}
       result={state.phase === 'over' && (
         <Result state={state}>

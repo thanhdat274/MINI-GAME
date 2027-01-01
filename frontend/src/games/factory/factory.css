@@ -1,0 +1,223 @@
+#root > main.fc-game {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(98%, 1060px);
+  margin: 8px auto;
+  padding: 0 0 10px;
+  border: 2px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--ink);
+  overflow: hidden;
+  box-shadow: 0 4px var(--shadow);
+}
+.fc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--brand);
+  color: #fff;
+}
+.fc-top b { font-size: 14px; }
+.fc-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 0 12px;
+}
+.fc-tabs button {
+  flex: 1;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  color: var(--ink);
+  font-size: 14px;
+}
+.fc-tabs button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--border);
+}
+.fc-alert {
+  margin: 0 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 14px;
+  text-align: center;
+}
+.fc-body {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  min-width: 0;
+  flex: 1 1 0;
+  overflow: auto;
+}
+.fc-lines {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.fc-lines button {
+  display: grid;
+  gap: 2px;
+  min-height: 52px;
+  padding: 8px;
+  background: var(--surface-subtle);
+  color: var(--ink);
+  text-align: left;
+}
+.fc-lines button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.fc-lines button small { color: inherit; opacity: 0.85; font-size: 12px; }
+.fc-stage, .fc-panel {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 2px solid var(--divider);
+  border-radius: 16px;
+  background: var(--surface-subtle);
+}
+.fc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.fc-head h2, .fc-panel h2, .fc-panel h3 { margin: 0; font-size: 17px; }
+.fc-head button { min-height: 40px; padding: 6px 12px; }
+.fc-queue, .fc-recipes { display: grid; gap: 8px; }
+.fc-job, .fc-recipe {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px;
+  border: 1.5px solid var(--divider);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.fc-job-info small, .fc-recipe small { display: block; font-size: 12.5px; color: var(--ink-muted); }
+.fc-bar {
+  position: relative;
+  flex: 1 1 140px;
+  height: 14px;
+  border-radius: 99px;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+  overflow: hidden;
+}
+.fc-green {
+  position: absolute;
+  left: 25%;
+  width: 50%;
+  top: 0;
+  bottom: 0;
+  background: #22c55e44;
+}
+.fc-fill {
+  position: relative;
+  height: 100%;
+  background: var(--brand);
+  transition: width 0.1s linear;
+}
+.fc-job-actions { display: flex; gap: 6px; }
+.fc-job-actions button, .fc-recipe button { min-height: 40px; padding: 6px 12px; width: auto; }
+.fc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.fc-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--divider);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 14px;
+}
+.fc-import {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px auto;
+  gap: 8px;
+  align-items: center;
+}
+.fc-import input { margin: 0; min-height: 42px; padding: 6px 10px; }
+.fc-import button { width: auto; min-height: 42px; padding: 6px 14px; }
+.fc-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.fc-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.fc-empty { margin: 0; color: var(--ink-muted); font-size: 14px; }
+
+@media (max-width: 740px) {
+  .fc-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fc-import { grid-template-columns: minmax(0, 1fr); }
+}
+
+.fc-game .fc-body{flex:1 1 auto;min-height:0}
+.fc-game .fc-lines button{background:#fff0c4;color:#553621;border:2px solid #dfb767;border-radius:14px;text-align:center;justify-items:center;align-content:center;min-width:0}
+.fc-game .fc-lines button[aria-pressed=true]{background:#ffd978;border-color:#b36a25;color:#402817;box-shadow:inset 0 0 0 3px #fff5d1}
+.fc-lines svg{display:block;width:100%;max-height:114px}
+.fc-top{background:#18545a}
+.fc-output{grid-template-columns:1fr}
+.fc-game button{min-height:44px}
+.fc-game .fc-green{background:#50c88a}
+.fc-game .fc-fill{background:#143d5855;border-right:4px solid #232e46}
+.fc-belt{animation:fcBelt .6s linear infinite}
+.fc-pack{animation:fcPack 1.5s ease-in-out infinite}
+@keyframes fcBelt{to{stroke-dashoffset:-12}}
+@keyframes fcPack{0%{transform:translateX(-2px)}70%{transform:translateX(8px)}100%{transform:translateX(8px);opacity:.5}}
+@media(min-width:900px){
+ .fc-game .fc-body:has(.fc-stage){grid-template-columns:1.05fr 1fr}
+ .fc-game .fc-lines{grid-template-columns:repeat(2,minmax(0,1fr));background:repeating-linear-gradient(135deg,#9fc9c7 0 22px,#94bdba 22px 44px);padding:10px;border-radius:16px}
+ .fc-stage{align-content:center}
+}
+@media(max-width:740px){
+ #root>main.fc-game{gap:5px;margin:3px auto;max-height:calc(100dvh - 63px)}
+ .fc-game .fc-lines{gap:4px}
+ .fc-lines svg{max-height:clamp(44px,8dvh,84px)}
+ .fc-game .fc-lines button{padding:3px;font-size:13px}
+ .fc-game .fc-tabs button{padding:2px;font-size:12px}
+ .fc-body,.fc-tabs{padding:0 5px}
+ .fc-top{padding:4px 6px}
+ .fc-game .fc-top b{font-size:12px}
+ .fc-job,.fc-recipe,.fc-stage,.fc-panel{gap:5px;padding:5px}
+ .fc-recipe>div{flex:1;min-width:0}
+ .fc-head h2,.fc-game .fc-recipe,.fc-job,.fc-job button,.fc-head button,.fc-recipe button{font-size:13px}
+ .fc-bar{flex:1 1 64px}
+ .fc-job-actions button,.fc-recipe button,.fc-head button{padding:4px 6px}
+ .fc-queue,.fc-recipes,.fc-body{gap:4px}
+ .fc-alert{padding:4px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.fc-belt,.fc-pack{animation:none}.fc-fill{transition:none}}
+
+#root>main.fc-game{align-items:stretch}
+.fc-game .fc-recipe button:disabled,.fc-game .fc-job-actions button:disabled,.fc-game .fc-head button:disabled{opacity:.52;cursor:default}
+.fc-game .fc-top,.fc-game .fc-tabs,.fc-game .fc-body{width:100%;box-sizing:border-box}
+.fc-game .fc-bar{flex-basis:78px}
+@media(prefers-reduced-motion:reduce){.fc-game .fc-fill{transition:none}}

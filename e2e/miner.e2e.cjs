@@ -16,9 +16,9 @@ async function run(){
   p.on('pageerror',e=>errors.push(e.message))
   await p.clock.install()
   await p.goto(url)
-  const click=s=>p.locator('main button').filter({hasText:s}).first().click()
+  const click=s=>p.locator('main button, #mode-slot>:last-child').filter({hasText:s}).first().click()
   // Dừng đồng hồ để móc còn thẳng đứng khi thả, máy chậm vẫn trúng cục vàng.
-  await p.locator('main button').filter({hasText:'Bắt đầu chơi'}).waitFor()
+  await p.locator('main button, #mode-slot>:last-child').filter({hasText:'Bắt đầu chơi'}).waitFor()
   await p.clock.pauseAt(Date.now()+60000)
   await click('Bắt đầu chơi')
   const svg=p.locator('.mineStage svg[role=button]')

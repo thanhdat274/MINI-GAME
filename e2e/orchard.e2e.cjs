@@ -15,7 +15,7 @@ async function run(){
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   await p.goto(url)
-  const click=s=>p.locator('main button').filter({hasText:s}).first().click()
+  const click=s=>p.locator('main button, #mode-slot>:last-child').filter({hasText:s}).first().click()
   await click('Bắt đầu')
   const field=p.getByLabel('Hộp thả trái cây')
   await field.scrollIntoViewIfNeeded()
@@ -52,7 +52,7 @@ async function run(){
  const [a,b]=await Promise.all([{width:375,height:740},{width:1280,height:840}].map(async viewport=>{
   const p=await browser.newPage({viewport});p.setDefaultTimeout(8000);p.on('pageerror',e=>{throw e});await p.goto(url);return p
  }))
- const click=(p,s)=>p.locator('main button').filter({hasText:s}).first().click()
+ const click=(p,s)=>p.locator('main button, #mode-slot>:last-child').filter({hasText:s}).first().click()
  await click(a,'Online');await click(a,'Bắt đầu chơi');await click(a,'Tạo phòng')
  await a.locator('h2').filter({hasText:'Phòng chờ'}).waitFor()
  if(process.env.SHOTS)await a.screenshot({path:process.env.SHOTS+'/orchard-wait.png'})

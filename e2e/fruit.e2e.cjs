@@ -14,7 +14,7 @@ async function run(){
   p.setDefaultTimeout(6500)
   p.on('pageerror',e=>console.error(e.message))
   await p.goto(url)
-  const click=s=>p.locator('main button').filter({hasText:s}).first().click()
+  const click=s=>p.locator('main button, #mode-slot>:last-child').filter({hasText:s}).first().click()
   await click('Cổ điển')
   await click('Bắt đầu chơi')
   const field=p.locator('.fruitField canvas')
@@ -39,7 +39,7 @@ async function run(){
   await p.getByText('Hết mạng!').waitFor({timeout:12000})
   await click('Chơi lại')
   await p.getByLabel('Tạm dừng',{exact:true}).click()
-  await click('Chọn chế độ')
+  await click('Đổi chế độ')
   await p.reload()
   assert.match(await p.locator('.entry-choices button').first().innerText(),/★ [1-9]/)
   await click('Thư giãn')
@@ -50,8 +50,8 @@ async function run(){
  // Hai người: vuốt ở sân trên (xoay ngược) chỉ tính cho Đỏ, hết giờ có người thắng.
  const p=await browser.newPage({viewport:{width:375,height:667},hasTouch:true})
  await p.goto(url)
- await p.locator('main button').filter({hasText:'Hai người'}).click()
- await p.locator('main button').filter({hasText:'Bắt đầu chơi'}).click()
+ await p.locator('main button, #mode-slot>:last-child').filter({hasText:'Hai người'}).click()
+ await p.locator('main button, #mode-slot>:last-child').filter({hasText:'Bắt đầu chơi'}).click()
  const box=await p.getByLabel('Sân của Đỏ').boundingBox(),client=await p.context().newCDPSession(p)
  const red=p.locator('.fruitHalf.foe>b')
  for(let i=0;i<200&&!/[1-9]/.test(await red.innerText());i++){

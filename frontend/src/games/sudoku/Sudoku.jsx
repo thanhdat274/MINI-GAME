@@ -1,4 +1,5 @@
 import { launch, sudokuKey } from '../../returnPlay'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { read, save } from '../../storage'
@@ -561,9 +562,9 @@ export default function Sudoku({ player }) {
           <button onClick={restartCurrent}>↻ Chơi lại</button>
         </div>
 
-        <button type="button" className="mode-switch" onClick={returnToLobby}>
+        <ModeButton onClick={returnToLobby}>
           ⚙ Đổi chế độ
-        </button>
+        </ModeButton>
 
         <div className="sudoku-best">
           <span>🏆 Kỷ lục ({diffLabel})</span>

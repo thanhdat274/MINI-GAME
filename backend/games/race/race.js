@@ -1,7 +1,8 @@
 const {randomInt}=require('node:crypto')
 const who=require('../../core/who')
 const {keep,ending,configure}=require('../../site/rooms')
-const {create,advance,order,cars,tracks}=require('../../../frontend/src/games/racing/rules.mjs')
+const {create,advance,order,cars,tracks,OWN}=require('../../../frontend/src/games/racing/rules.mjs')
+const {lay}=require('../../../frontend/src/games/racing/own.mjs')
 module.exports=db=>{
  const record=ending(db)
  db.exec('CREATE TABLE IF NOT EXISTS race_rooms(code TEXT PRIMARY KEY,data TEXT,rev INTEGER,touched INTEGER)')
@@ -15,11 +16,12 @@ module.exports=db=>{
   const user={name:me.name,car:Number.isInteger(d.car)&&cars[d.car]?d.car:0}
   const now=Date.now(),cutoff=now-3600000
   let code=String(d.code)
-  const reply=(r,i)=>send({code,seat:i,users:r.users,track:r.track,game:r.game,keys:r.keys})
+  const reply=(r,i)=>send({code,seat:i,users:r.users,track:r.track,own:r.own||'',game:r.game,keys:r.keys})
   const fail=(error,status=400)=>send({error},status)
   if(op==='create'){
    db.prepare('DELETE FROM race_rooms WHERE touched<?').run(cutoff)
-   const r={users:[user],ids:[me.id],public:d.public===true,track:Number.isInteger(d.track)&&tracks[d.track]?d.track:0,game:null}
+   const r={users:[user],ids:[me.id],public:d.public===true,own:lay(d.own),track:Number.isInteger(d.track)&&tracks[d.track]?d.track:0,game:null}
+   if(d.track===OWN&&r.own)r.track=OWN
    do{code=String(randomInt(100000,1000000))}while(!insert.run(code,JSON.stringify(r),now).changes)
    return reply(r,0)
   }
@@ -28,6 +30,7 @@ module.exports=db=>{
    const row=get.get(code)
    if(!row||row.touched<cutoff)return fail('Phòng đã đóng hoặc hết hạn.',404)
    const r=JSON.parse(row.data)
+   if(r.own)lay(r.own)
    if(op==='again'&&r.game?.end){
     Object.assign(r,{ids:[],users:[],seen:{},game:null,keys:null})
    }
@@ -43,7 +46,8 @@ module.exports=db=>{
     }
    }else if(op==='configure'){
     if(i!==0||r.game)return fail('Chỉ chủ phòng đổi được trước khi bắt đầu.',403)
-    configure(r,d,{track:tracks.map((_,j)=>j)})
+    r.own=lay(d.own)||r.own
+    configure(r,d,{track:[...tracks.keys(),...r.own?[OWN]:[]]})
    }else if(op==='start'){
     if(r.game||i!==0||r.ids.length<2)return fail('Chủ phòng cần ít nhất 2 người để bắt đầu.')
     r.game=create(r.track,r.users);r.at=now;r.keys=r.users.map(()=>({}))

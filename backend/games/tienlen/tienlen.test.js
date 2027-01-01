@@ -164,3 +164,52 @@ test('đối thủ bỏ hết rồi mình rời thì ván hai người vẫn có
  assert.deepEqual(s.results(),[['guest:guest0',-1],['guest:guest1',1]])
  s.db.close()
 })
+test('phỏm online: giấu bài, chỉ người tới lượt được ăn hoặc đánh, ván chạy tới hết và cộng điểm',()=>{
+ const phom=require('../../../frontend/src/games/tienlen/phom.mjs')
+ const s=room();s.open(3,{law:'phom',size:4,level:0})
+ s.call(0,'start')
+ const first=s.data()
+ if(first.game.phase==='play')for(let i=0;i<3;i++){
+  const v=s.call(i,'sync')
+  assert.deepEqual(v.game.hands[0],first.game.hands[i])
+  assert.ok(v.game.hands.slice(1).flat().every(c=>c===null)&&v.game.stock.every(c=>c===null)&&!v.game.fed)
+  // Chưa tới lượt thì lệnh bị bỏ qua.
+  if(v.game.turn)assert.equal(s.call(i,'draw',{match:v.match,move:v.game.move}).game.move,v.game.move)
+ }
+ let over
+ for(let n=0;n<400&&!over;n++){
+  s.now+=1000
+  for(const i of [0,1,2]){
+   const v=s.call(i,'sync'),d={match:v.match,move:v.game.move}
+   if(v.phase==='end'){over=v;break}
+   if(v.game.turn)continue
+   if(v.game.stage==='take'){
+    s.call(i,'play',{...d,cards:[v.game.hands[0][0]]},400)
+    if(!phom.canEat(v.game,0))s.call(i,'eat',d,400)
+    s.call(i,phom.canEat(v.game,0)?'eat':'draw',d)
+   }else{
+    s.call(i,'draw',d,400);s.call(i,'play',{...d,cards:['x']},400)
+    s.call(i,'play',{...d,cards:[phom.botDrop(phom.viewOf(v.game,0))]})
+   }
+  }
+ }
+ assert.ok(over)
+ assert.equal(over.points.reduce((a,b)=>a+b,0),0)
+ assert.ok(over.game.hands.flat().every(c=>c!==null))
+ assert.equal(s.results().length,3)
+ s.call(0,'start');assert.equal(s.data().game.round,2)
+ s.db.close()
+})
+test('phỏm online: hết giờ thì máy bốc và đánh hộ, rời giữa ván tính thua',()=>{
+ let s
+ do{s?.db.close();s=room();s.open(2,{law:'phom',size:2});s.call(0,'start')}while(s.data().game.phase!=='play')
+ const turn=s.data().game.turn
+ s.now+=32000;s.call(1-turn,'sync')
+ assert.equal(s.data().game.turns[turn],1)
+ s.call(1,'leave')
+ let v
+ for(let n=0;n<200&&v?.phase!=='end';n++){s.now+=16000;v=s.call(0,'sync')}
+ assert.equal(v.phase,'end')
+ assert.equal(s.results().find(r=>r[0]==='guest:guest1')[1],-1)
+ s.db.close()
+})

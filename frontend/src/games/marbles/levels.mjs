@@ -217,7 +217,12 @@ export const LEVELS = [...FIRST,
   make(32, 'Pháo đài', 'Gạch ở bốn góc, bi nấp bên trong.', 4, [[0, 0], ...ring(6, 1.7)], [brick(-108, -92, 44, 16), brick(64, -92, 44, 16), brick(-108, 76, 44, 16), brick(64, 76, 44, 16)]),
   make(33, 'Xoắn ốc', 'Bi xoáy từ tâm ra ngoài.', 4, Array.from({ length: 9 }, (_, i) => [Math.cos(i * 1.1 + 1.1) * (.76 + i * .36), Math.sin(i * 1.1 + 1.1) * (.76 + i * .36)])),
   make(34, 'Bão cát', 'Cát, gạch và mười viên bi rải rác.', 6, [...ring(6, 3.1), ...ring(4, 1.4, .125)], [brick(-140, -8, 44, 16), brick(96, -8, 44, 16)], [sand(0, 0, 56)]),
-  make(35, 'Huyền thoại sân đình', 'Màn cuối: mười một viên, tường và cát đủ cả.', 6, [[0, 0], ...ring(5, 1.6), ...ring(5, 3.2, .1)], [brick(-150, -70, 18, 60), brick(132, 10, 18, 60)], [sand(0, 95, 46)])
+  make(35, 'Huyền thoại sân đình', 'Màn cuối kinh điển: mười một viên, tường và cát đủ cả.', 6, [[0, 0], ...ring(5, 1.6), ...ring(5, 3.2, .1)], [brick(-150, -70, 18, 60), brick(132, 10, 18, 60)], [sand(0, 95, 46)]),
+  make(36, 'Cổng thành đôi', 'Hai cánh cổng gạch che lối vào — lách khe giữa hoặc đánh băng.', 5, [[-1.6, -1.6], [1.6, -1.6], [0, -2.6], [-1.6, 1.6], [1.6, 1.6], [0, 0], [0, 2.6]], [brick(-96, -10, 68, 20), brick(28, -10, 68, 20)]),
+  make(37, 'Hẻm núi chữ H', 'Ba bức tường tạo thành hẻm chữ H — chọn góc đặt bi thật chuẩn.', 5, [[-3.1, -1.2], [-3.1, 1.2], [0, -2.5], [0, 2.5], [3.1, -1.2], [3.1, 1.2], [0, -1.3], [0, 1.3]], [brick(-72, -62, 16, 124), brick(56, -62, 16, 124), brick(-56, -8, 112, 16)]),
+  make(38, 'Vòng cát xoáy', 'Bốn bãi cát bao quanh tâm — đánh mạnh tay kẻo hụt lực.', 5, [[0, 0], ...ring(8, 2.3)], [], [sand(-72, -72, 42), sand(72, -72, 42), sand(-72, 72, 42), sand(72, 72, 42)]),
+  make(39, 'Tam giác hộ vệ', 'Ba viên gạch dựng thành khiên bảo vệ cụm bi giữa sân.', 6, [[0, 0], ...ring(3, 1.15), ...ring(6, 2.55, .08)], [brick(-44, -126, 88, 16), brick(-138, 66, 60, 16), brick(78, 66, 60, 16)], [sand(0, 0, 44)]),
+  make(40, 'Đại hội sân trường', 'Thử thách tối thượng: 12 viên bi, 4 tường gạch và 2 bãi cát.', 7, [...ring(6, 1.5), ...ring(6, 3.1, .08)], [brick(-126, -78, 18, 62), brick(108, -78, 18, 62), brick(-126, 16, 18, 62), brick(108, 16, 18, 62)], [sand(-52, 0, 42), sand(52, 0, 42)])
 ]
 
 // Màn mỗi ngày: dựng từ ngày (YYYY-MM-DD) nên ai mở hôm đó cũng gặp cùng một màn.

@@ -49,3 +49,12 @@ test('tìm trận chỉ ghép phòng cùng chế độ',()=>{
  const code=send('create',0,{mode:4,public:true}).code
  assert.equal(find(4),code);assert.equal(find(2),undefined);db.close()
 })
+test('phòng chọn được mùa, mùa lạ thì về thường',()=>{
+ const {db,state,send}=lab()
+ let r=send('create',0,{mode:3,season:2});state.code=r.code;assert.equal(r.season,2)
+ send('join',1)
+ assert.equal(send('configure',0,{mode:3,season:9}).season,-1)
+ assert.equal(send('start',0).game.season,undefined)
+ state.code=send('create',5,{mode:3,season:0}).code;send('join',6)
+ assert.equal(send('start',5).game.season,0);db.close()
+})

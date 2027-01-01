@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen, { Choices } from '../../StartScreen'
 import { post, errorText } from '../../site'
 import { holdSeat, joinAny, startCode } from '../../rooms'
@@ -214,7 +215,7 @@ export default function Escape({ player }) {
     if (s.code) { if (s.phase !== 'play' || await askUser('Rời phòng khi cả đội đang giải mã?')) send('leave') }
     else if (s.phase !== 'play' || await askUser('Dừng ở đây? Ván đang chơi sẽ được lưu lại.', 'Dừng')) menu()
   }
-  const exit = <button className="mode-switch" disabled={busy} onClick={leave}>{s.code ? 'Rời phòng' : '⚙ Đổi chế độ'}</button>
+  const exit = <ModeButton disabled={busy} onClick={leave}>{s.code ? 'Rời phòng' : '⚙ Đổi chế độ'}</ModeButton>
   const alert = error && <p role="alert">{error}</p>
   const name = i => i === s.me ? 'Bạn' : s.names[i]
 

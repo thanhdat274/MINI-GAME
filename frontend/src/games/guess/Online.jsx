@@ -1,4 +1,5 @@
 import Sketch from '../paint/Sketch'
+import ModeButton from '../../ModeButton'
 import React,{useEffect,useRef,useState} from 'react'
 import { askUser } from '../../ask'
 import {keyOf} from '../../rooms'
@@ -156,7 +157,7 @@ export default function Online({own,sound,invite,onRoom,paintOnly=false}){
       const text=names.join(' & ')+' · '+room.note+' 💕 Tâm đầu ý hợp'
       try{await navigator.clipboard.writeText(text);warn('Đã chép kết quả!')}catch{warn(text)}
     }}>Chia sẻ kết quả</button>}
-    <button disabled={busy} onClick={async ()=>{if(phase==='end'||(phase==='wait'&&(seat!==0||names.length===1))||await askUser('Rời phòng sẽ kết thúc trận cho mọi người và bạn bị tính thua. Tiếp tục?'))request('leave')}}>Rời phòng</button>
+    <ModeButton disabled={busy} onClick={async ()=>{if(phase==='end'||(phase==='wait'&&(seat!==0||names.length===1))||await askUser('Rời phòng sẽ kết thúc trận cho mọi người và bạn bị tính thua. Tiếp tục?'))request('leave')}}>Rời phòng</ModeButton>
   </>
 }
 

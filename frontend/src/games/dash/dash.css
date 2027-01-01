@@ -19,3 +19,9 @@
 .dashCloset button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 .dashCloset button:disabled{opacity:.65}
 @media(max-height:520px){.dashGame{margin:0 auto}.dashStage canvas{height:62dvh}.dashKeys button{padding:6px}.dashHud{margin:4px}}
+.dashEnd{display:flex;align-items:flex-start;justify-content:center;gap:10px}
+.dashEnd>*{flex:1;max-width:420px;margin:0}
+.dashEnd .mk-share{justify-items:stretch}
+.dashEnd button{width:100%;margin:0}
+#root#root#root .dashStage strong small{display:block}
+.dashEnd+p{margin:8px 0}

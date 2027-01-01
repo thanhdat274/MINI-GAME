@@ -1,3 +1,4 @@
+import {weekOf,ruleOf} from '../../weekly.mjs'
 export const weapons=[
  // Tên, loại, sát thương, hồi chiêu, số đạn, hiệu ứng
  ['Súng lục','shot',19,.38,1,'crit'],
@@ -44,6 +45,17 @@ export const maps=[
 ]
 export const levels=[['Thường',1,1],['Khó',1.4,1.25],['Ác mộng',1.9,1.6]]
 export const loots=[['Cứu thương','✚','#5dff9b'],['Bom','✸','#ff8b52'],['Cuồng nộ','⚡','#ffe25d']]
+// Năm loại trùm lần lượt xuất hiện.
+export const bosses=['Trùm đạn','Trùm húc','Trùm gọi bầy','Trùm khiên thép','Bóng ma']
+// Luật của thử thách tuần: [biểu tượng, tên, mô tả, thay đổi].
+export const weeklyRules=[
+ ['🧟','Bầy đàn','Zombie đông gấp rưỡi nhưng ít máu hơn',{count:1.5,hp:.65}],
+ ['💨','Cuồng chạy','Zombie chạy nhanh hơn 30%, bạn đánh mạnh hơn 25%',{speed:1.3,power:1.25}],
+ ['💔','Mong manh','Chỉ có 60 máu nhưng đòn đánh mạnh gấp rưỡi',{life:60,power:1.5}],
+ ['👹','Trùm nối trùm','Cứ hai đợt lại có trùm, máu trùm còn 70%',{every:2,boss:.7}],
+ ['🏜️','Khan hiếm','Không rơi đồ, không hồi máu giữa đợt, kinh nghiệm gấp rưỡi',{dry:true,xp:1.5}]
+]
+export const twist=g=>weeklyRules[g?.rule]?.[3]||{}
 export const W=900,H=580,finalWave=12
 const clamp=(x,l,h)=>Math.max(l,Math.min(h,x))
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
@@ -73,12 +85,15 @@ const railed=(g,o,r)=>{
 export const won=g=>g.phase==='win'||!!g.endless&&g.wave>finalWave
 function wave(g){
  g.wave++;g.delay=.7
- g.remaining=(6+g.wave*2)*Math.ceil((g.players.filter(p=>!p.left).length+1)/2)
- g.boss=g.wave%3===0
+ g.remaining=Math.round((6+g.wave*2)*Math.ceil((g.players.filter(p=>!p.left).length+1)/2)*(twist(g).count||1))
+ g.boss=g.wave%(twist(g).every||3)===0
 }
-export function create(users,{map=0,level=0,endless=false}={}){
- const g={map,hard:level,endless,loot:[],barrels:maps[map].barrels.map(()=>0),players:users.map(({name,gun},i)=>({name,gun,x:W/2+(i-(users.length-1)/2)*50,y:H/2,hp:100,max:100,dx:0,dy:0,cool:0,angle:0,kills:0,guard:0,rage:0,revive:0,dashCd:0,stats:skills.map(()=>0)})),
-  enemies:[],shots:[],fx:[],wave:0,time:0,phase:'play',level:1,xp:0,need:5,kills:0,serial:0,seed:Math.floor(Math.random()*4294967296)}
+// Ván của một tuần: ai mở cũng cùng bản đồ, cùng luật, cùng súng.
+export const weekGame=(week=weekOf())=>({map:week%maps.length,gun:week*7%weapons.length,rule:ruleOf(weeklyRules,week),week})
+export function create(users,{map=0,level=0,endless=false,rule,week}={}){
+ const life=weeklyRules[rule]?.[3].life||100
+ const g={...(weeklyRules[rule]?{rule,week}:{}),map,hard:level,endless,loot:[],barrels:maps[map].barrels.map(()=>0),players:users.map(({name,gun},i)=>({name,gun,x:W/2+(i-(users.length-1)/2)*50,y:H/2,hp:life,max:life,dx:0,dy:0,cool:0,angle:0,kills:0,guard:0,rage:0,revive:0,dashCd:0,stats:skills.map(()=>0)})),
+  enemies:[],shots:[],fx:[],wave:0,time:0,phase:'play',level:1,xp:0,need:5,kills:0,serial:0,seed:week===undefined?Math.floor(Math.random()*4294967296):week*2654435761>>>0}
  wave(g);return g
 }
 export function dash(g,i){
@@ -114,24 +129,27 @@ export function choose(g,i,index){
  return true
 }
 function spawn(g,boss){
+ const t=twist(g)
  const v=random(g),type=boss?3:v<.18&&g.wave>1?1:v>.81&&g.wave>2?2:v>.73&&g.wave>3?4:v>.66&&g.wave>4?5:0
- const r=[14,11,21,34,14,16][type],hp=([23,16,74,325,26,30][type]+g.wave*[4,3,8,66,4,4][type])*levels[g.hard][1]*1.06**Math.max(0,g.wave-finalWave)*(boss?g.players.filter(p=>!p.left).length:1)
+ const r=[14,11,21,34,14,16][type],hp=([23,16,74,325,26,30][type]+g.wave*[4,3,8,66,4,4][type])*(t.hp||1)*(boss?t.boss||1:1)*levels[g.hard][1]*1.06**Math.max(0,g.wave-finalWave)*(boss?g.players.filter(p=>!p.left).length:1)
  const edge=Math.floor(random(g)*4)
  // Chỉ một phần zombie chui lên từ mộ, và không chui lên sát người chơi, để không bị vây ngay đợt đầu.
  const graves=maps[g.map].rocks,grave=maps[g.map].graves&&!boss&&random(g)<Math.min(.6,.1+g.wave*.1)&&graves[Math.floor(random(g)*graves.length)]
  const free=grave&&g.players.every(p=>Math.hypot(p.x-grave[0],p.y-grave[1])>210)
  const x=free?grave[0]:edge<2?(edge?W-r:r):random(g)*(W-2*r)+r
  const y=free?grave[1]+grave[2]+r:edge>=2?(edge===2?r:H-r):random(g)*(H-2*r)+r
- g.enemies.push({id:++g.serial,x,y,r,type,hp,max:hp,kind:boss?(g.wave/3-1)%3:0,speed:[34,68,24,36,30,52][type]+Math.min(g.wave,20)*2,slow:0,burn:0,flash:0,shot:1.7})
+ g.enemies.push({id:++g.serial,x,y,r,type,hp,max:hp,kind:boss?(g.wave/(t.every||3)-1)%bosses.length:0,speed:([34,68,24,36,30,52][type]+Math.min(g.wave,20)*2)*(t.speed||1),slow:0,burn:0,flash:0,shot:1.7})
 }
 function fx(g,type,a,b,r,color){
  g.fx.push({type,x:a.x,y:a.y,u:b.x,v:b.y,r,color,t:.2})
 }
+// Trùm khiên thép giơ khiên trước mỗi loạt đạn, lúc đó chỉ nhận 20% sát thương.
+export const shielded=e=>e.type===3&&e.kind===3&&e.shot<1.5
 const colors={crit:'#ffda65',fast:'#ffec97',push:'#ff9561',fire:'#ff6b39',ice:'#68edff',pierce:'#d2a0ff'}
 function hit(g,p,e,damage,effect){
  if(e.hp<=0)return
  e.flash=.1
- e.hp-=damage*(effect==='crit'&&random(g)<.24?2:1)
+ e.hp-=damage*(twist(g).power||1)*(shielded(e)?.2:1)*(effect==='crit'&&random(g)<.24?2:1)
  if(effect==='ice'||p.stats[7])e.slow=.85+p.stats[7]*.2
  if(effect==='fire'){e.burn=1.8;e.owner=g.players.indexOf(p)}
  if(effect==='push'){
@@ -139,14 +157,14 @@ function hit(g,p,e,damage,effect){
   e.x=clamp(e.x+(e.x-p.x)*n,e.r,W-e.r);e.y=clamp(e.y+(e.y-p.y)*n,e.r,H-e.r)
  }
  if(e.hp<=0){
-  p.kills++;g.kills++;g.xp+=e.type===3?8:e.type===2?2:1
+  p.kills++;g.kills++;g.xp+=(e.type===3?8:e.type===2?2:1)*(twist(g).xp||1)
   if(p.hp>0)p.hp=Math.min(p.max,p.hp+2*p.stats[8])
   fx(g,'burst',e,e,e.r*1.4,'#aaff87')
   if(e.type===5){
    fx(g,'burst',e,e,62,'#ff8b52')
    for(const q of g.players)if(!q.left&&dist(q,e)<62)hurt(g,q,14)
   }
-  if(e.type===3||g.loot.length<4&&random(g)<.05)g.loot.push({kind:e.type===3?0:Math.floor(random(g)*3),x:e.x,y:e.y,t:14})
+  if(!twist(g).dry&&(e.type===3||g.loot.length<4&&random(g)<.05))g.loot.push({kind:e.type===3?0:Math.floor(random(g)*3),x:e.x,y:e.y,t:14})
  }
  if(effect&&p.stats[6]){
   for(const other of g.enemies)if(other!==e&&dist(other,e)<66)hit(g,p,other,damage*.18*p.stats[6],null)
@@ -274,13 +292,23 @@ function step(g,dt){
    g.shots.push({owner:-1,x:e.x,y:e.y,vx:Math.cos(a)*170,vy:Math.sin(a)*170,color:'#a6ff4d',power:9,life:2.4})
   }
   if(e.type===3&&(e.shot-=dt)<=0){
-   e.shot=[2.3,3.2,3.6][e.kind]
+   e.shot=[2.3,3.2,3.6,4.4,3.2][e.kind]
    if(e.kind===2&&g.enemies.length+born.length<40)for(let j=0;j<3;j++){
     const hp=(16+g.wave*3)*levels[g.hard][1]
     born.push({id:++g.serial,x:e.x+(j-1)*30,y:e.y+36,r:11,type:1,hp,max:hp,kind:0,speed:68+Math.min(g.wave,20)*2,slow:0,burn:0,flash:0,shot:1.7})
    }
-   if(e.kind===0)for(let j=0;j<8;j++){
-    const t=a+j*Math.PI/4
+   // Bóng ma biến mất rồi hiện ra cách người chơi một quãng, bắn chùm năm viên.
+   if(e.kind===4){
+    const u=random(g)*Math.PI*2
+    fx(g,'burst',e,e,46,'#b9a4ff')
+    e.x=p.x+Math.cos(u)*190;e.y=p.y+Math.sin(u)*190;place(g,e,e.r)
+    fx(g,'burst',e,e,46,'#b9a4ff')
+    const v=Math.atan2(p.y-e.y,p.x-e.x)
+    for(let j=-2;j<=2;j++)g.shots.push({owner:-1,x:e.x,y:e.y,vx:Math.cos(v+j*.24)*150,vy:Math.sin(v+j*.24)*150,color:'#b9a4ff',life:3})
+   }
+   const spray=e.kind===0?8:e.kind===3?14:0
+   for(let j=0;j<spray;j++){
+    const t=a+j*Math.PI*2/spray
     g.shots.push({owner:-1,x:e.x,y:e.y,vx:Math.cos(t)*132,vy:Math.sin(t)*132,color:'#ff5878',life:4})
    }
   }
@@ -313,7 +341,7 @@ function step(g,dt){
  if(!g.remaining&&!g.enemies.length){
   if(g.wave===finalWave&&!g.endless){g.phase='win';return}
   wave(g);g.delay=2;g.shots=[]
-  for(const p of g.players)if(!p.left){p.hp=Math.min(p.max,p.hp+20);p.revive=0}
+  for(const p of g.players)if(!p.left){if(!twist(g).dry)p.hp=Math.min(p.max,p.hp+20);p.revive=0}
  }
  if(g.xp>=g.need)upgrade(g)
 }

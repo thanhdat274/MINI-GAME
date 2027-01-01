@@ -54,6 +54,7 @@ function MoreRules({ options, field }) {
         {field('Kết thúc', 'fullRank', [[false, 'Có người thắng'], [true, 'Đủ thứ hạng']])}
       </>}
       {field('Thưởng lượt', 'vnBonus', [[true, 'Cá ngựa VN (1 & 6)'], [false, 'Quốc tế (chỉ 6)']])}
+      {field('Cản đường', 'allowJump', [[false, 'Chặn đường (VN)'], [true, 'Nhảy qua quân']])}
       {field('Ô đặc biệt', 'special', [[false, 'Tắt'], [true, 'Bật']])}
       {options.special && (
         <p className="ludo-note">⚡ Dừng ở ô tia chớp được tung thêm. 🛡️ Ngựa đứng ở ô khiên không bị đá.</p>

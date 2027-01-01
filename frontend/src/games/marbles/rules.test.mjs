@@ -57,7 +57,7 @@ test('máy tính được cú bắn hợp lệ và ăn được bi ở mức kh�
 test('mọi màn và màn mỗi ngày: bi nằm trong vòng, không chồng nhau, không đè gạch', async () => {
   const { LEVELS, dailyLevel } = await import('./levels.mjs')
   const days = Array.from({ length: 90 }, (_, i) => dailyLevel(new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)))
-  assert.equal(LEVELS.length, 35)
+  assert.equal(LEVELS.length, 40)
   assert.deepEqual(dailyLevel('2027-01-05'), dailyLevel('2027-01-05'))
   assert.notDeepEqual(days[0].targets, days[1].targets)
   for (const lv of [...LEVELS, ...days]) {

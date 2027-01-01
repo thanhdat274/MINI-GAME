@@ -11,6 +11,7 @@ import './pwa.css'
 import Account from './Account'
 import ThemeToggle from './ThemeToggle'
 import BackToLibrary from './BackToLibrary'
+import { ModeSlot } from './ModeButton'
 const Memory = React.lazy(()=>import('./games/memory/Memory'))
 const Caro = React.lazy(()=>import('./games/caro/Caro'))
 import Home, { categories, padImage } from './Home'
@@ -67,9 +68,16 @@ const games = new Map([
   ['/dau-truong-nguoi-que',[React.lazy(()=>import('./games/stick/Stick')),'Đấu trường người que']],
   ['/quan-ly-sieu-thi',[React.lazy(()=>import('./games/market/Market')),'Quản lý siêu thị']],
   ['/sinh-ton-dao-hoang',[React.lazy(()=>import('./games/island/Island')),'Sinh tồn đảo hoang']],
+  ['/thi-tran-hanh-phuc',[React.lazy(()=>import('./games/town/Town')),'Thị trấn hạnh phúc']],
+  ['/quan-ly-nha-may-che-bien',[React.lazy(()=>import('./games/factory/Factory')),'Quản lý nhà máy chế biến']],
+  ['/quan-ly-cang-bien',[React.lazy(()=>import('./games/port/Port')),'Quản lý cảng biển']],
+  ['/xuong-may-hanh-phuc',[React.lazy(()=>import('./games/tailor/Tailor')),'Xưởng may hạnh phúc']],
+  ['/van-chuyen-hang-hoa',[React.lazy(()=>import('./games/freight/Freight')),'Vận chuyển hàng hóa']],
+  ['/nha-hang-hanh-phuc',[React.lazy(()=>import('./games/bistro/Bistro')),'Nhà hàng hạnh phúc']],
   ['/nong-trai-vui-ve',[React.lazy(()=>import('./games/farm/Farm')),'Nông trại vui vẻ']],
   ['/dua-xe-dia-hinh',[React.lazy(()=>import('./games/moto/Moto')),'Đua xe địa hình']],
   ['/vuot-chuong-ngai-vat-3d',[React.lazy(()=>import('./games/dash/Dash')),'Vượt chướng ngại vật 3D']],
+  ['/dai-chien-son-mau-3d',[React.lazy(()=>import('./games/ink/Ink')),'Đại chiến sơn màu 3D']],
   ['/chim-canh-cut-day-nhau',[React.lazy(()=>import('./games/penguin/Penguin')),'Chim cánh cụt đẩy nhau']],
   ['/to-mau-theo-so',[React.lazy(()=>import('./games/color/Color')),'Tô màu theo số']],
   ['/ma-soi',[React.lazy(()=>import('./games/wolves/Wolves')),'Ma sói']],
@@ -122,7 +130,7 @@ const games = new Map([
 // Bắn tàu có thanh đầu trang riêng nên tự đặt nút Cách chơi.
 const guideOf = route => {
   const [path, query = ''] = route.split('?')
-  if(path==='/gap-thu-bong-3d'||path==='/dua-xe-mini-3d'||path==='/vuot-chuong-ngai-vat-3d')return path.slice(1)
+  if(path==='/dai-chien-son-mau-3d'||path==='/gap-thu-bong-3d'||path==='/dua-xe-mini-3d'||path==='/vuot-chuong-ngai-vat-3d')return path.slice(1)
   const clean = path.slice(1).replace(/-(2d|3d)$/, '')
   if (clean === 'noi-tu') return new URLSearchParams(query).get('lang') === 'vi' ? 'noi-tu-viet' : 'noi-tu-anh'
   return clean
@@ -243,7 +251,7 @@ function App() {
     </nav></header>
     {!Game && <Update/>}
     <LoadGuard at={route}>{Game ? <>
-      {Game!==Ship && <div className="back" role="navigation" aria-label={title}><BackToLibrary/><strong className="game-caption">{title}</strong><div className="back-actions"><FullscreenButton/>{guideOf(route) && <React.Suspense fallback={<button type="button" className="how-open" disabled><b aria-hidden="true">?</b> Cách chơi</button>}><HowToPlay id={guideOf(route)}/></React.Suspense>}</div></div>}
+      {Game!==Ship && <div className="back" role="navigation" aria-label={title}><BackToLibrary/><ModeSlot/><strong className="game-caption">{title}<span id="mode-detail"/></strong><div className="back-actions"><FullscreenButton/>{guideOf(route) && <React.Suspense fallback={<button type="button" className="how-open" disabled><b aria-hidden="true">?</b><span>Cách chơi</span></button>}><HowToPlay id={guideOf(route)}/></React.Suspense>}</div></div>}
       <React.Suspense fallback={<main>Đang tải trò chơi…</main>}>
         <Game key={(Game===Chain ? 'chain' : route)+player.type + player.name} player={player}/>
       </React.Suspense>
