@@ -11,12 +11,23 @@ const sources={
  ports:['$.coins','coins',''],
  tailors:['$.coins','coins','']
 }
+// Sổ thu chi: cơ sở dữ liệu tự cộng dồn theo giờ mỗi khi phần đóng góp của một trò đổi,
+// nên mọi nơi ghi tiền đều được tính mà không tốn thêm câu lệnh. Giữ 62 ngày gần nhất.
+const keys={farms:'farm',markets:'market',bistros:'bistro',freights:'freight',factories:'factory',towns:'town',ports:'port',tailors:'tailor'}
+const ledger='CREATE TABLE IF NOT EXISTS business_ledger(owner TEXT,hour INTEGER,game TEXT,income INTEGER,expense INTEGER,PRIMARY KEY(owner,hour,game));'
+ +Object.entries(sources).map(([name,[path]])=>{
+  const change=`(json_extract(NEW.data,'${path}')-json_extract(OLD.data,'${path}'))`,hour="CAST(strftime('%s','now') AS INTEGER)/3600"
+  return `CREATE TRIGGER IF NOT EXISTS ${name}_ledger AFTER UPDATE OF data ON ${name} WHEN ${change}<>0 BEGIN
+ INSERT INTO business_ledger VALUES(NEW.owner,${hour},'${keys[name]}',MAX(${change},0),MAX(-${change},0))
+  ON CONFLICT(owner,hour,game) DO UPDATE SET income=income+excluded.income,expense=expense+excluded.expense;
+ DELETE FROM business_ledger WHERE owner=NEW.owner AND hour<${hour}-1488;
+END`}).join(';')
 const initialized=new WeakSet()
 module.exports=function businessWallet(db,table){
  if(!initialized.has(db)){
   db.exec(Object.entries(sources).map(([name,[,,extra]])=>
    'CREATE TABLE IF NOT EXISTS '+name+'(owner TEXT PRIMARY KEY,code TEXT UNIQUE,data TEXT,'+extra+'version INTEGER)'
-  ).join(';'))
+  ).join(';')+';'+ledger)
   initialized.add(db)
  }
  const key=sources[table][1]
@@ -49,3 +60,5 @@ module.exports=function businessWallet(db,table){
  const residents=['markets','bistros','ports','tailors'].includes(table)?`,COALESCE((SELECT json_extract(t.data,'$.pop') FROM towns t WHERE t.owner=${table}.owner),0) AS residents`:''
  return {columns:'*,('+other+') AS other'+residents,open}
 }
+module.exports.sources=sources
+module.exports.keys=keys

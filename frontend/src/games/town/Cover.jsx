@@ -1,5 +1,5 @@
 import React from 'react'
-import {businesses} from './rules.mjs'
+import {businesses,beauty} from './rules.mjs'
 
 export function Tree({x=0,y=0,s=1,pink=false}){
  return <g transform={'translate('+x+' '+y+') scale('+s+')'}>
@@ -19,18 +19,51 @@ const palette={
  freight:['#ffbe44','#d4812f','#e2eaf4'],bistro:['#ff8548','#c44d33','#ffebc2'],
  port:['#4cc3d9','#2a7f9e','#f3f8ff'],tailor:['#ff8fb8','#c9557f','#fff0e2']
 }
-export function Building({type,night=false}){
+function Decor({type,night}){
+ const ground=<ellipse cy="4" rx="27" ry="13" fill="#fff3cf" stroke="#d3bd88" strokeWidth="1.5"/>
+ if(type==='fountain')return <g strokeLinecap="round" strokeLinejoin="round">
+ {ground}
+ <path d="M-22 -2Q-22 11 0 11T22 -2Z" fill="#c8b7a6" stroke="#8a7563" strokeWidth="1.5"/>
+ <ellipse cy="-2" rx="22" ry="9" fill="#55c4ea" stroke="#f4ead9" strokeWidth="3"/>
+ <path d="M0 -3V-25" stroke="#e5d8c6" strokeWidth="6"/><ellipse cy="-25" rx="11" ry="4.5" fill="#7bdcf4" stroke="#f4ead9" strokeWidth="2.5"/>
+ <path className="tw-spray" d="M0 -27V-39M-1 -35Q-15 -44 -16 -8M1 -35Q15 -44 16 -8M-1 -34Q-8 -40 -8 -3M1 -34Q8 -40 8 -3" fill="none" stroke="#e4fbff" strokeWidth="2.5"/>
+ </g>
+ if(type==='statue')return <g stroke="#6f6250" strokeWidth="1.5" strokeLinejoin="round">
+ {ground}
+ <path d="M-13 -3L0 3L13 -3V-15L0 -21L-13 -15Z" fill="#d8d0c2"/><path d="M0 3V-9L13 -15V-3Z" fill="#b9ae9c"/><path d="M-13 -15L0 -9L13 -15" fill="none"/>
+ <path d="M-7 -15Q-8 -36 0 -37Q8 -36 7 -15Q0 -11 -7 -15Z" fill="#f0c04f"/>
+ <path d="M6 -33L15 -50" stroke="#f0c04f" strokeWidth="5" strokeLinecap="round"/><path d="M-5 -32L-9 -21" stroke="#d9a232" strokeWidth="4.5" strokeLinecap="round"/>
+ <circle cy="-43" r="7" fill="#ffd56a"/><path d="M15 -66l2.6 6 6.4 .6 -4.8 4.3 1.4 6.3 -5.6 -3.3 -5.6 3.3 1.4 -6.3 -4.8 -4.3 6.4 -.6Z" fill="#fff0a0"/>
+ </g>
+ if(type==='bench')return <g stroke="#6d4a30" strokeWidth="1.5" strokeLinejoin="round">
+ <Tree x={-20} y={-5} s={.75}/>
+ <path d="M-9 3v9M13 -7v9M-1 7v9M21 -3v9" strokeWidth="3"/>
+ <path d="M-12 2L14 -11L24 -6L-2 8Z" fill="#d78d4c"/><path d="M-12 2V-12L14 -25V-11Z" fill="#eeaa63"/><path d="M-12 -5L14 -18" fill="none"/>
+ </g>
+ return <g strokeLinecap="round">
+ <ellipse cy="5" rx="15" ry="7" fill="#87b557"/>
+ {night&&<><ellipse cy="5" rx="38" ry="18" fill="#ffe78a55"/><circle cy="-50" r="20" fill="#ffe78a66"/></>}
+ <path d="M0 5V-42" stroke="#425062" strokeWidth="5"/><path d="M-7 5H7" stroke="#425062" strokeWidth="6"/>
+ <path d="M-7 -42L-10 -56H10L7 -42Z" fill={night?'#ffe867':'#fff6cf'} stroke="#425062" strokeWidth="2.5" strokeLinejoin="round"/><path d="M-12 -56L0 -64L12 -56Z" fill="#425062"/>
+ {[-8,8].map(x=><circle key={x} cx={x} cy="3" r="4" fill={x<0?'#ff8fab':'#ffd24f'}/>)}
+ </g>
+}
+// Mỗi cấp nhà có màu mái riêng để nhìn bản đồ là nhận ra.
+const roofs={house:[null,['#4fb0a5','#2f7f7c','#fff4d8'],['#7d6fd0','#54489c','#fffaf0']],flat:[null,['#ffb257','#d17c35','#fdf3e2'],['#5d8fe8','#3a62ad','#e9f1ff']]}
+export function Building({type,night=false,lv=0}){
+ if(beauty[type])return <Decor type={type} night={night}/>
  if(type==='park')return <g>
  <Tree x={-25} y={-1} s={.95}/><Tree x={16} y={-9} pink/>
  <ellipse cy="9" rx="25" ry="11" fill="#fff6d5"/><ellipse cy="8" rx="21" ry="8" fill="#60cbea"/>
  <path d="M-10 6Q-2 -20 0 5Q4 -22 11 6M0 0V-15" fill="none" stroke="#e0fdff" strokeWidth="3"/>
  </g>
- const [roof,side,wall]=palette[type]
- const levels=type==='flat'||type==='office'?3:type==='clinic'||type==='school'?2:1
+ const [roof,side,wall]=roofs[type]?.[lv]||palette[type]
+ const levels=type==='flat'?[3,4,6][lv]:type==='house'?lv?2:1:type==='office'?3:type==='clinic'||type==='school'?2:1
  const h=33+(levels-1)*22
- const shop=type==='market'||type==='bistro'
+ const villa=type==='house'&&lv===2,shop=type==='market'||type==='bistro'
  return <g stroke="#704636" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">
  <path d="M-40 3L-1 -17L50 -1L9 22Z" fill="#23554344" stroke="none"/>
+ {villa&&<g><path d="M-50 -1L-3 -25L50 1L3 25Z" fill="#8fce62" stroke="#fff8e4" strokeWidth="3"/><Tree x={-34} y={-8} s={.6} pink/></g>}
  <path d="M0 19L35 1V-32L0 -14Z" fill="#a47050"/>
  <g transform="matrix(1 .5 0 1 -35 0)">
  <rect y={-h} width="35" height={h} fill={wall}/>
@@ -66,11 +99,14 @@ export function Building({type,night=false}){
  <path d="M-27 -6L0 -19L26 -6L0 7Z" fill="none" stroke="#fff4c990" strokeWidth="2"/>
  </>}
  {type==='clinic'&&<path d="M-12 -6H12M0 -16V5" stroke="#fff7ed" strokeWidth="8"/>}
+ {type==='flat'&&lv===2&&<><path d="M0 -6V-34" stroke="#44527a" strokeWidth="3"/><circle cy="-36" r="4" fill={night?'#ff6a5a':'#ffd24f'}/></>}
  {businesses[type]&&<g transform={'translate(0 '+(type==='farm'?-37:-21)+')'}>
  <path d="M-18 -13Q-18 -20 -10 -20H10Q18 -20 18 -13V6Q18 13 9 13H5L0 19L-5 13H-10Q-18 13 -18 6Z" fill="#fffef2" stroke="#594a3d" strokeWidth="2"/>
  <text textAnchor="middle" y="5" fontSize="22" stroke="none">{businesses[type][2]}</text>
  </g>}
- </g></g>
+ </g>
+ {villa&&<g><path d="M8 22L30 11L44 18L22 29Z" fill="#58c7ea" stroke="#fffdf2" strokeWidth="2.5"/><path d="M19 22l7 -3M25 24l7 -3" stroke="#dcf8ff"/></g>}
+ </g>
 }
 export default function TownCover(){
  return <svg viewBox="0 0 260 156" aria-hidden="true">

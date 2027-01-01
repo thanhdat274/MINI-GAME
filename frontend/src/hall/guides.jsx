@@ -1006,11 +1006,11 @@ export const guides = [
   },
   {
     id:'thi-tran-hanh-phuc',name:'Thị trấn hạnh phúc',cover:'town',people:'Một thị trưởng · Bạn bè ghé thăm',
-    goal:'Xây làng quê thành đô thị và chăm lo đời sống cư dân bằng sáu cơ sở kinh doanh của bạn.',
-    steps:['Trong Xây dựng, chọn công trình rồi chạm ô đất cạnh đường. Kéo bản đồ để xem xung quanh. Dùng nút + và − để thu phóng.','Chạm cơ sở kinh doanh khi không cầm công cụ để mở trò tương ứng. Có thể dời cả sáu cơ sở.','Mỗi phút cư dân tiêu thụ lương thực và hàng chế biến. Điều xe từ trại hoặc nhà máy đến thị trấn để bổ sung.','Vào Dân cư để chọn mức thuế và thu tiền thuê nhà cùng tiền thuế vào ví chung. Dùng mã thị trấn để thăm bạn.'],
-    figure:<strong>🌾　🏭　🚚　🏡</strong>,caption:'Mỗi món được giao bổ sung 6 suất dự trữ.',
-    tips:['Hạnh phúc từ 55% sẽ thu hút người mới nếu còn chỗ ở. Dưới 30% cư dân bắt đầu rời đi. Công viên, trường học, bệnh viện và việc làm giúp cư dân hài lòng.','Một ngày kéo dài 6 phút, lễ hội mỗi 10 phút nhân đôi thuế kỳ đó. Thu nhập lúc vắng mặt tính tối đa 8 giờ mỗi lần.'],
-    score:'Đạt 15, 40 và 90 cư dân để lên thị trấn, thành phố và đại đô thị. Dân số tăng giúp quán đông khách hơn và mỗi giỏ hàng mua được nhiều món hơn.',
+    goal:'Xây làng quê thành đô thị và điều hành cả chuỗi bảy cơ sở kinh doanh từ một nơi.',
+    steps:['Trong mục Xây, chọn công trình rồi chạm ô đất cạnh đường. Ô vàng đậm là đúng khu. Kéo để xem bản đồ, dùng nút + và − để thu phóng.','Chạm vào nhà để nâng cấp: nhà cấp 4 lên nhà phố rồi biệt thự, chung cư lên cao tầng rồi tháp căn hộ.','Chấm đỏ trên mái là cơ sở đang cần bạn. Chạm vào để mở trò đó. Xe và tàu trên bản đồ là chuyến hàng đang chạy thật.','Mục Kho gom hàng của cả chuỗi. Chọn một món để giao, chuyển xưởng, xuất khẩu hoặc bán. Xem Cần xử lý để biết ai đang thiếu hàng.','Mục Dân cư để chọn mức thuế và thu tiền. Mục Tài chính có biểu đồ thu chi, lợi nhuận từng cơ sở, mục tiêu tiết kiệm và bảng tỷ phú.'],
+    figure:<strong>🏭　🛍️　⚓　🏡</strong>,caption:'Bốn khu: công nghiệp, thương mại, cảng biển và dân cư.',
+    tips:['Hạnh phúc từ 55% thu hút người mới nếu còn chỗ ở, dưới 30% cư dân rời đi. Công viên, trường học, bệnh viện và việc làm giúp cư dân hài lòng.','Xây đúng khu thêm tối đa 6% hạnh phúc. Đài phun nước, tượng đài, đèn đường và ghế đá thêm tối đa 10%.','Một món hàng thành 6 suất dự trữ cho dân, một món quần áo thành 12 suất.','Một ngày kéo dài 6 phút, lễ hội mỗi 10 phút nhân đôi thuế kỳ đó. Thu nhập lúc vắng mặt tính tối đa 8 giờ mỗi lần.'],
+    score:'Đạt 15, 40 và 90 cư dân để lên thị trấn, thành phố và đại đô thị. Bảng tỷ phú xếp theo số xu trong ví chung, bạn có thể ẩn tên mình.',
     play:[['thi-tran-hanh-phuc','Chơi ngay']]
   },
   {
