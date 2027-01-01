@@ -1,4 +1,5 @@
 import { finishGame } from '../../results'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import React, { useEffect, useRef, useState } from 'react'
 import { read, save } from '../../storage'
@@ -219,7 +220,7 @@ export default function Tug({ player }) {
 
   return <main className="tug">
     <div className="tug-bar">
-      <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ</button>
+      <ModeButton onClick={leave}>⚙ Đổi chế độ</ModeButton>
       <button className="mode-switch" disabled={status !== 'play'} onClick={paused ? resume : pause}>{paused ? '▶ Tiếp tục' : '⏸ Dừng'}</button>
       <button className="mode-switch" disabled={status !== 'play'} onClick={restart}>Ván mới</button>
       <SoundButton sound={sound}/>

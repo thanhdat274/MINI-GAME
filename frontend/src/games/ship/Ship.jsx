@@ -1,4 +1,5 @@
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react'
+import ModeButton, { ModeSlot } from '../../ModeButton'
 import { askUser } from '../../ask'
 import Practice from './Practice'
 import { isOffline } from '../../pwa'
@@ -244,6 +245,7 @@ function ConnectedShip({player}) {
   const playing = ['placing','battle','done'].includes(phase)
   const bar = <>
     <BackToLibrary/>
+    <ModeSlot/>
     <HowToPlay small id="ban-tau"/>
     <SoundButton sound={sound}/>
   </>
@@ -254,7 +256,7 @@ function ConnectedShip({player}) {
   return <main className="ship" onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="ship-bar">
       {bar}
-      {['countdown','placing','battle'].includes(phase) && <button disabled={busy} className={room.bot ? 'mode-switch' : undefined} onClick={()=>act('leave')}>{room.bot ? '⚙ Đổi chế độ' : 'Rời trận'}</button>}
+      {['countdown','placing','battle'].includes(phase) && <ModeButton disabled={busy} onClick={()=>act('leave')}>{room.bot ? '⚙ Đổi chế độ' : 'Rời trận'}</ModeButton>}
     </div>
     {!room ? seat ? <section className="ship-panel"><h1>Đang kết nối lại…</h1><button className="wide" onClick={forget}>Bỏ phòng này</button></section> :
       <OnlineSetup busy={busy} error={error} act={act} back={()=>{setError('');setLobby(false)}}/> :

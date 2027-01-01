@@ -1,4 +1,5 @@
 import React,{useEffect,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import SoundButton from '../../SoundButton'
 import {save} from '../../storage'
@@ -67,7 +68,7 @@ export default function Local({setup,saved,saveKey,sound,exit}){
   const handoffReason=asked?'Trả lời đề nghị thương lượng':g.phase==='auction'?'Lượt trả giá đấu giá':g.phase==='debt'?'Xoay tiền trả nợ':g.phase==='deal'?'Quyết định mua đất':g.phase==='visit'?'Nâng cấp nhà':g.phase==='seize'?'Mua lại đất':'Gieo xúc xắc'
   return <main className="tc">
     <header><b>Cờ tỷ phú</b><SoundButton sound={sound}/>
-      <button className="mode-switch" onClick={async ()=>{if(g.phase==='end'||await askUser('Rời ván? Ván được lưu để chơi tiếp sau.'))exit()}}>⚙ Đổi chế độ</button></header>
+      <ModeButton onClick={async ()=>{if(g.phase==='end'||await askUser('Rời ván? Ván được lưu để chơi tiếp sau.'))exit()}}>⚙ Đổi chế độ</ModeButton></header>
     {err&&<p role="alert">{err}</p>}
     {mode==='local'&&g.phase!=='end'&&<div key={seat+'-'+g.phase+'-'+(asked?.id||'')} className="tc-handoff" style={{'--p':colors[seat]}} role="status">
       <i>{seat+1}</i>

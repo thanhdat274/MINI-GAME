@@ -536,7 +536,8 @@ export function evaluateShot(state, events) {
 
   // NORMAL SHOT
   const myGroup = groups[turn]
-  const onEight = myGroup !== null && remainingInGroup(state.balls, myGroup).length === 0
+  // state.balls là bàn sau cú đánh: bi cuối của nhóm vừa vào thì trước cú này vẫn chưa tới lượt bi 8.
+  const onEight = myGroup !== null && remainingInGroup(state.balls, myGroup).length === 0 && !pocketed.some(id => groupOf(id) === myGroup)
 
   let foul = null
   if (cueScratched) {

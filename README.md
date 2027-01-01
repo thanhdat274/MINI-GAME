@@ -301,7 +301,7 @@ Cơ sở dữ liệu SQLite lưu một dòng cho mỗi người thật trong m�
 
 Mở `/ca-ngua`, chọn bàn 2D hoặc 3D ở màn hình bắt đầu. Link cũ `/ca-ngua-2d` và `/ca-ngua-3d` vẫn dùng được. **Ván nhanh** cho mỗi người 2 ngựa, một con xuất phát sẵn, ra quân bằng 1, 5, 6, ngựa đầu tiên về chuồng là thắng, tối đa 25 lượt mỗi người. Hai bàn dùng chung luật và ván đang chơi, đổi qua lại được giữa ván. Chơi 2–4 người trên cùng thiết bị, mỗi màu là người hoặc máy.
 
-- Tung được 1 hoặc 6 thì xuất quân. Tung 1, 6 hoặc đá được quân thì tung thêm (kiểu Quốc tế chỉ mặt 6), tối đa hai lượt thưởng liên tiếp. Không nhảy qua quân khác trên đường đua.
+- Tung được 1 hoặc 6 thì xuất quân. Tung 1, 6 hoặc đá được quân thì tung thêm (kiểu Quốc tế chỉ mặt 6). Tung 6 lần thứ ba liên tiếp thì mất lượt. Không nhảy qua quân khác trên đường đua.
 - Máy có ba mức: Dễ đi ngẫu nhiên, Vừa thỉnh thoảng đi ngẫu nhiên, Khó tránh ô dễ bị đá và ưu tiên đá quân đi xa.
 - Tùy chọn: 2 hoặc 4 ngựa; vào chuồng là được hoặc phải xếp từ bậc 6 xuống; dừng khi có người thắng hoặc đấu đủ thứ hạng.
 - Ô đặc biệt (mặc định tắt): ô tia chớp cho tung thêm, quân đứng ở ô khiên không bị đá.

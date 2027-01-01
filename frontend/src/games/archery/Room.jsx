@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
@@ -132,7 +133,7 @@ export default function Room({ sound, choice, back }) {
     }
     back()
   }
-  const bar = <div className="ac-bar"><button className="mode-switch" onClick={exit}>⚙ Đổi chế độ</button><SoundButton sound={sound}/></div>
+  const bar = <div className="ac-bar"><ModeButton onClick={exit}>⚙ Đổi chế độ</ModeButton><SoundButton sound={sound}/></div>
   const alerts = <>{offline && <p className="ac-note" role="alert">Mất kết nối, đang thử lại…</p>}{error && <p className="ac-note" role="alert">{error}</p>}</>
 
   if (!room) return <main className="archery">{bar}<section className="ac-card ac-lobby">
@@ -180,7 +181,7 @@ export default function Room({ sound, choice, back }) {
           {room.left !== null && room.game.done && <p>Đối thủ đã rời phòng.</p>}
           {room.left === null && <button className="primary" disabled={busy || room.again.includes(me)} onClick={() => act('again')}>
             {room.again.includes(me) ? 'Chờ mọi người đồng ý…' : room.again.length ? (team ? 'Mọi người muốn chơi lại!' : 'Đối thủ muốn chơi lại!') : 'Chơi lại'}</button>}
-          <button disabled={busy} onClick={() => act('leave')}>Rời phòng</button>
+          <ModeButton disabled={busy} onClick={() => act('leave')}>Rời phòng</ModeButton>
         </div>}
       </Field>
       <p className="ac-news" role="status">{over ? '' : (news || `Phòng ${room.code}.`) + (shooter === null || flight ? '' : shooter === me ? ' Tới lượt bạn.' : ` Tới lượt ${people[shooter]}.`)}</p>

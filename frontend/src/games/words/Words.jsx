@@ -1,4 +1,5 @@
 import { goTo } from '../../navigation.js'
+import ModeButton from '../../ModeButton'
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react'
 import StartScreen, { Choices } from '../../StartScreen'
 import BackToLibrary from '../../BackToLibrary'
@@ -174,7 +175,7 @@ export default function Words({player}) {
       <small>✦ NGÔN NGỮ · 1–2 NGƯỜI</small>
       <div className="word-title"><h1>Nối từ</h1><SoundButton sound={sound}/></div>
       <p>Dùng tiếng cuối của từ trước để bắt đầu từ mới. Mỗi từ có hai tiếng, đúng dấu và không được lặp lại.</p>
-      <button className="mode-switch" onClick={setup}>⚙ Đổi chế độ{cpu && ' · ' + LEVELS[level]}</button>
+      <ModeButton onClick={setup}>⚙ Đổi chế độ{cpu && ' · ' + LEVELS[level]}</ModeButton>
       <div className="word-players">{names.map((name,i)=>
         <div key={i} className={turn===i?'current':''}><strong>{name}</strong><b>{Math.floor((chain.length-i)/2)} từ</b></div>)}</div>
       <details className="word-log" open>

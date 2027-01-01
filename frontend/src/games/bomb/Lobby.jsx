@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
@@ -57,7 +58,7 @@ export default function Online({ setup, back, ...shared }) {
         <button disabled={busy || code.length !== 6}>Vào phòng</button>
       </form>
       {error && <p role="alert">{error}</p>}
-      <button type="button" className="bomb-back" onClick={back}>⚙ Đổi chế độ</button>
+      <ModeButton onClick={back}>⚙ Đổi chế độ</ModeButton>
     </div>
   </main>
 }
@@ -134,7 +135,7 @@ function Room({ seat, leave, mode, setMode, sound }) {
   }
 
   if (!room) return <main className="bomb"><p role="status">{trouble ? 'Chưa kết nối được máy chủ. Đang thử lại…' : 'Đang vào phòng…'}</p>
-    <button type="button" onClick={() => quit()}>Rời phòng</button></main>
+    <ModeButton onClick={() => quit()}>Rời phòng</ModeButton></main>
   const g = game.current, host = room.host === room.me
   const notice = <>{trouble && <p role="alert">Mất kết nối máy chủ. Đang thử lại…</p>}{error && <p role="alert">{error}</p>}</>
 
@@ -145,7 +146,7 @@ function Room({ seat, leave, mode, setMode, sound }) {
       {notice}
       {s && <Hud s={s} wins={g.wins} goal={room.settings.wins} me={g.seat}/>}
       <Bar time={s?.time || 0} mode={mode} setMode={setMode} sound={sound}>
-        <button type="button" onClick={() => quit(true)}>Rời phòng</button>
+        <ModeButton onClick={() => quit(true)}>Rời phòng</ModeButton>
       </Bar>
       {failed && mode === '2d' && <p role="status">3D quá nặng với máy này nên game đã chuyển sang 2D.</p>}
       {!s ? <p role="status" className="bomb-wait">Đang nối với chủ phòng…</p> :
@@ -200,7 +201,7 @@ function Room({ seat, leave, mode, setMode, sound }) {
       {host ? <button type="button" className="primary bomb-go" disabled={slots.length + bots < 2} onClick={start}>
         {slots.length + bots < 2 ? 'Chờ thêm người hoặc thêm máy' : 'Bắt đầu'}</button>
         : <p role="status" className="bomb-wait">Đang chờ chủ phòng bắt đầu…</p>}
-      <button type="button" className="bomb-back" onClick={() => quit()}>Rời phòng</button>
+      <ModeButton onClick={() => quit()}>Rời phòng</ModeButton>
       <p className="bomb-keys">Di chuyển: <kbd>W A S D</kbd> hoặc <kbd>← ↑ ↓ →</kbd>. Đặt bom: <kbd>Space</kbd> hoặc <kbd>Enter</kbd>.</p>
     </div>
   </main>

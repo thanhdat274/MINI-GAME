@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import GameSelect from '../../ui/GameSelect.jsx'
 import {post,errorText} from '../../site'
@@ -80,7 +81,7 @@ export default function Siege({player}){
   <Invite code={code} path={path} people={names} host={host} me={me} size={8} busy={busy} rules={[[ 'Địa điểm',maps[room.mode-1] ]]}/>
   <p>{names.map((n,i)=>team[i%2]+" · "+n).join(" / ")}</p>
   {me===host?<button className="primary" disabled={busy||![2,4,8].includes(names.length)} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>Chờ chủ phòng bắt đầu</p>}
-  <button onClick={leave}>Rời phòng</button></main>
+  <ModeButton onClick={leave}>Rời phòng</ModeButton></main>
  return <main className="sg-game">{alert}
  <Battle key={g?code+':'+g.match:round} {...{id,mode,difficulty,g,me,names,busy,leave,code}}
  host={host===me} sync={room?.now} fire={d=>send('move',d)} again={()=>g?send('start'):replay(round+1)}/>
@@ -166,6 +167,6 @@ function Battle({id,mode,difficulty,g:server,me,names,busy,leave,code,host,sync,
  <label>Lực {d.power}%<input type="range" min="25" max="100" disabled={!active} value={d.power} onChange={e=>change({power:+e.target.value})}/></label>
  <button className="primary" disabled={!active} onClick={shoot}>Bắn</button>
  </div></>}
- <button className="mode-switch" disabled={busy} onClick={leave}>{server?'Rời phòng':'⚙ Đổi chế độ'}</button>
+ <ModeButton disabled={busy} onClick={leave}>{server?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton>
  </>
 }

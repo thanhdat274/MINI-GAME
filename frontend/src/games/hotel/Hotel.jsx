@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
@@ -259,7 +260,7 @@ export default function Hotel({player}){
   {error&&<p role="alert">{error}</p>}
   </StartScreen>
  }
- const {game:g,phase,me,names,host,mode}=s,leaveButton=<button className="mode-switch" onClick={leave}>{s.code?'Rời phòng':g?.mode===6?'⚙ Lưu và ra ngoài':'⚙ Đổi chế độ'}</button>
+ const {game:g,phase,me,names,host,mode}=s,leaveButton=<ModeButton onClick={leave}>{s.code?'Rời phòng':g?.mode===6?'⚙ Lưu và thoát':'⚙ Đổi chế độ'}</ModeButton>
  if(phase==='lobby')return <main className="hotel-game">
   <h2>Phòng {s.code}</h2>
   {error&&<p role="alert">{error}</p>}

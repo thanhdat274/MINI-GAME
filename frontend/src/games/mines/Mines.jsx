@@ -1,4 +1,5 @@
 import {buzz} from '../../feel'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { launch, useBoardSave, localGame } from '../../returnPlay'
 import { finishGame } from '../../results'
@@ -158,7 +159,7 @@ export default function Mines({player}) {
   </StartScreen>
   return <main className={'xpMine cols'+level.cols+(level.cols<=level.rows*1.5?' xpSide':'')+(level.hex?' xpHex':'')} style={{'--cols':level.cols,'--rows':level.rows}}>
     <div className="xpTitle"><Icon/>Dò mìn<a href="/" aria-label="Đóng">×</a></div>
-    <div className="xpMenu"><button onClick={leave}>⚙ Đổi độ khó · {level.name}{level.hex&&' ⬡'}</button>
+    <div className="xpMenu"><ModeButton onClick={leave}>⚙ Đổi độ khó · {level.name}{level.hex&&' ⬡'}</ModeButton>
       <button aria-pressed={mark} onClick={()=>setMark(!mark)}><Icon flag/>Cờ</button>
       <button disabled={status!=='playing'} onClick={help}>💡 Gợi ý</button>
       <SoundButton sound={sound}/>

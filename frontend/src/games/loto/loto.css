@@ -3,7 +3,6 @@
 .loto .room-find,.loto-lobby,.loto-caller{max-width:560px;margin-inline:auto}
 .loto-note{margin:10px 0;text-align:center;font-size:15px}
 .loto-error{color:var(--error);text-align:center;font-weight:700}
-.loto .mode-switch{margin:12px auto 0;display:block}
 .loto-lobby>.primary{margin-top:6px;min-height:50px}
 .loto .ship-invite{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px 14px;align-items:center;margin:12px 0}
 .loto .ship-invite svg{display:block;width:100%;border:3px solid var(--border);border-radius:14px}

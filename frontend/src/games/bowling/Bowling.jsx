@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { CAST, byLevel } from '../../bots.mjs'
 import { finishGame } from '../../results'
@@ -200,7 +201,7 @@ export default function Bowling({ player }) {
   </StartScreen>
 
   const bar = <div className="bw-bar">
-    <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ</button>
+    <ModeButton onClick={leave}>⚙ Đổi chế độ</ModeButton>
     {!puzzle && !match.done && <button className="mode-switch" onClick={() => setPaused(p => !p)}>{paused ? '▶ Tiếp tục' : '⏸ Dừng'}</button>}
     <button className="mode-switch" onClick={again}>{puzzle && !loose ? 'Làm lại' : 'Ván mới'}</button>
     <SoundButton sound={sound}/>

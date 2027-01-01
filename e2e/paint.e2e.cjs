@@ -3,7 +3,7 @@ const {chromium}=require('playwright')
 process.env.DB_PATH=':memory:'
 delete process.env.TURSO_DATABASE_URL
 delete process.env.VERCEL
-const click=(p,name)=>p.locator('main button').filter({hasText:name}).first().click()
+const click=(p,name)=>p.locator('main button, #mode-slot>:last-child').filter({hasText:name}).first().click()
 async function stroke(p){
  await p.getByRole('button',{name:'Đỏ',exact:true}).click()
  const svg=p.locator('.gs-sketch')

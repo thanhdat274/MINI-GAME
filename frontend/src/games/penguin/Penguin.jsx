@@ -1,4 +1,5 @@
 import React,{useMemo,useRef,useState,useEffect} from 'react'
+import ModeButton from '../../ModeButton'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
 import {askUser} from '../../ask'
@@ -177,7 +178,7 @@ export default function Penguin(){
  <Invite code={s.code} path={path} people={names.map((name,i)=>({name,tag:'Chim '+(i+1)}))} host={s.host} me={me} size={16} busy={busy} change={s.host===me?v=>send('configure',v):undefined}
   rules={[['Sân băng',s.arena,ARENAS.map(v=>[v[0],v[1]]),'arena'],['Cỡ sân',({180:'Nhỏ',210:'Vừa',250:'Rộng',290:'Rất rộng'})[sizeFor(Math.max(2,names.length))]+' · tự đổi theo số người']]} note={ARENAS.find(v=>v[0]===s.arena)?.[2]}/>
  {s.host===me?<button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>Chờ chủ phòng bắt đầu…</p>}
- <button className="mode-switch" onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
+ <ModeButton onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton>
  </>:<div className="pengLayout">
  <div className="pengMain">
  <div className="pengRow"><b>Vòng {s.round}</b><b>🐧 {live(s).length}/{names.length}</b>{s.drift&&phase!=='end'&&<b>🌊 Trôi {['→','↘','↓','↙','←','↖','↑','↗'][Math.round(deg(s.drift.x,s.drift.y)/45)%8]}</b>}<b>{paused?'Tạm dừng':phase==='slide'?'Đang trượt':phase==='end'?'Kết thúc':s.code?Math.max(0,Math.ceil((s.until-now)/1000))+' giây':'Ngắm hướng'}</b>{!s.code&&phase!=='end'&&<button type="button" aria-label="Tạm dừng" onClick={()=>setPaused(v=>!v)}>{paused?'▶':'⏸'}</button>}<SoundButton sound={sound}/></div>
@@ -194,7 +195,7 @@ export default function Penguin(){
  <label>Lực {p}%<input aria-label="Lực" type="range" min="0" max="100" value={p} onChange={e=>power(+e.target.value)}/></label>
  <button className="primary" disabled={busy} onClick={launch}>Chốt hướng<kbd className="game-kbd keys-only">Space</kbd></button></>:<p>{s.pieces[me].out?'Bạn đã rơi xuống biển · Đang xem':phase==='slide'?'💨 Cả đàn cùng lao!':'Đã chốt · '+s.ready+'/'+live(s).length+' sẵn sàng'}</p>}</>}
  <div className={'pengPeople'+(names.length>8?' many':'')}>{names.map((name,i)=><span key={i} style={{borderColor:color(i),opacity:s.pieces?.[i].out ? .55 : 1}}>{i+1}. {name} {i===me?'(bạn)':''} {s.pieces?.[i].out?'🌊':''}</span>)}</div>
- <button className="mode-switch" onClick={async()=>{if(phase==='end'||await askUser('Rời trận đấu?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
+ <ModeButton onClick={async()=>{if(phase==='end'||await askUser('Rời trận đấu?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton>
  </aside>
  </div>}
  </main>

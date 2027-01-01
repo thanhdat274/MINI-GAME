@@ -1,4 +1,5 @@
 import React, { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { moment } from '../../feel'
 import SoundButton from '../../SoundButton'
@@ -226,8 +227,8 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
         <div className="ludo-setup-card ludo-online">
           <div className="ludo-topbar">
             {auth
-              ? <button type="button" className="ludo-reset-btn" disabled={busy} onClick={leave}>{watching ? 'Thôi xem' : 'Rời phòng'}</button>
-              : <button type="button" className="mode-switch" onClick={exit}>⚙ Đổi chế độ</button>}
+              ? <ModeButton disabled={busy} onClick={leave}>{watching ? 'Thôi xem' : 'Rời phòng'}</ModeButton>
+              : <ModeButton onClick={exit}>⚙ Đổi chế độ</ModeButton>}
             <SoundButton sound={sound} />
           </div>
           <h1>{auth ? `Phòng ${auth.code}` : '🌐 Cá ngựa online'}</h1>
@@ -260,7 +261,7 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
       {...{ play, choices, canRoll, viewMode, setViewMode, sound }}
       onRoll={roll}
       onSelectPawn={selectPawn}
-      actions={<button type="button" className="ludo-reset-btn" disabled={busy} onClick={leave}>{watching ? 'Thôi xem' : 'Rời phòng'}</button>}
+      actions={<ModeButton disabled={busy} onClick={leave}>{watching ? 'Thôi xem' : 'Rời phòng'}</ModeButton>}
       badges={room.slots.map((slot, i) => (i === room.seat ? ' (bạn)' : '') + (slot.left ? ' · đã rời' : slot.auto ? ' · máy đi hộ' : ''))}
       notice={
         <>

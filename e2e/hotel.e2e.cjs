@@ -17,7 +17,7 @@ async function run(){
   return p
  }
  const phone={viewport:{width:375,height:740},hasTouch:true},desk={viewport:{width:1220,height:860},colorScheme:'dark'}
- const button=(p,s)=>p.locator('main button').filter({hasText:s}).first()
+ const button=(p,s)=>p.locator('main button, #mode-slot>:last-child').filter({hasText:s}).first()
  const click=(p,s)=>button(p,s).click()
  const go=p=>click(p,'Bắt đầu chơi')
  const fits=async p=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'cuộn ngang')
@@ -54,8 +54,8 @@ async function run(){
    assert.equal(await p.locator('.hotel-race span').count(),hotels)
    if(name==='Săn khách VIP'){await work(p,()=>false,14000);await shot(p,'vip-desktop-dark')}
    if(name==='Tự do'){
-    await click(p,'Xây');await click(p,'Lưu và ra ngoài');await p.reload();await click(p,'Tự do')
-    await p.getByText('Đã lưu · 5 phòng').waitFor();await go(p);await p.locator('.hotel-room').nth(4).waitFor();await click(p,'Lưu và ra ngoài')
+    await click(p,'Xây');await click(p,'Lưu và thoát');await p.reload();await click(p,'Tự do')
+    await p.getByText('Đã lưu · 5 phòng').waitFor();await go(p);await p.locator('.hotel-room').nth(4).waitFor();await click(p,'Lưu và thoát')
     await click(p,'Ván mới');await go(p);await yes(p);await p.locator('.hotel-room').nth(3).waitFor();assert.equal(await p.locator('.hotel-room').count(),4)
    }else{await click(p,'Đổi chế độ');await yes(p)}
   }

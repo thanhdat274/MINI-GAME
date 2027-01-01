@@ -1,4 +1,5 @@
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import GameSelect from '../../ui/GameSelect'
 import {post,errorText} from '../../site'
 import {askUser} from '../../ask'
@@ -373,7 +374,7 @@ export default function Wolves({player}){
  </div>}
  </div>
  <div className="wolfBottomBar">
-  {phase==='lobby'?<button className="wolfGhostBtn" onClick={()=>send('leave')}>Rời phòng</button>:<button className="mode-switch wolfGhostBtn" onClick={async()=>{if(phase==='end'||await askUser('Thoát ván này?'))menu()}}>⚙ Đổi chế độ</button>}
+  {phase==='lobby'?<ModeButton onClick={()=>send('leave')}>Rời phòng</ModeButton>:<ModeButton onClick={async()=>{if(phase==='end'||await askUser('Thoát ván này?'))menu()}}>⚙ Đổi chế độ</ModeButton>}
   {playing&&host&&(shared||s.mod)&&<button className="moon wolfBarAction" onClick={async()=>{if(!s.mod||s.count===s.total||await askUser('Bỏ qua các lượt còn lại?'))send('next')}}>{phase==='talk'?'Bỏ phiếu ngay':'Kết thúc lượt'}</button>}
   {phase==='lobby'&&host&&<button className="moon wolfBarAction" disabled={live<least(s.o)} onClick={()=>send('start')}>Chia vai</button>}
   {phase==='end'&&host&&<button className="moon wolfBarAction" onClick={()=>send('start')}>{s.code?'Chơi lại cùng phòng':'Chơi lại'}</button>}

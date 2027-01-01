@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import GameSelect from '../../ui/GameSelect'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
@@ -301,14 +302,14 @@ export default function Room({ sound, skin, quick }) {
         {room.left === null && <button className="primary" disabled={busy || room.again.includes(me)} onClick={() => act('again')}>
           {room.again.includes(me) ? 'Đang chờ đối thủ đồng ý…' : '🔄 Chơi lại'}
         </button>}
-        <button disabled={busy} onClick={() => act('leave')}>Rời phòng</button>
+        <ModeButton disabled={busy} onClick={() => act('leave')}>Rời phòng</ModeButton>
       </div>
     </div>}
 
     {!over && <div className="mb-room-foot">
       {canClaim && <button onClick={() => act('claim')}>Nhận thắng (đối thủ im lặng)</button>}
       {!waiting && !canClaim && game?.turn !== me && waitSec <= 60 && <small>Có thể nhận thắng sau {waitSec}s nếu đối thủ không bắn.</small>}
-      <button disabled={busy} onClick={() => act('leave')}>Rời phòng</button>
+      <ModeButton disabled={busy} onClick={() => act('leave')}>Rời phòng</ModeButton>
     </div>}
   </section>
 }

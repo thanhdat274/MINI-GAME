@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
@@ -111,7 +112,7 @@ export default function Park(){
   if(!s||s.me<0)return menu()
   if(!game||game.phase==='end'||await askUser('Rời phòng giữa trận sẽ tính thua. Tiếp tục?'))send('leave')
  }
- const exit=<button className="mode-switch" disabled={busy} onClick={leave}>{s?'Rời phòng':'⚙ Lưu và thoát'}</button>
+ const exit=<ModeButton disabled={busy} onClick={leave}>{s?'Rời phòng':'⚙ Lưu và thoát'}</ModeButton>
  if(s&&!game)return <main className="parkGame"><h2>Phòng {s.code}</h2>{alert}
  <Invite code={s.code} path={path} people={s.names} host={s.host} me={s.me} size={4} busy={busy} change={s.me===s.host?v=>send('configure',v):undefined}
   rules={[['Cách chơi',s.mode,[3,4].map(i=>[i,modes[i]]),'mode']]} note={goals[s.mode]}/>

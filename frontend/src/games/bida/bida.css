@@ -394,7 +394,6 @@
 #root#root#root#root .bida3 > .bida-topbar{position:absolute;z-index:3;inset:12px 12px auto;justify-self:stretch;display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;width:auto;margin:0;padding:0;pointer-events:none}
 #root#root#root#root .bida3 > .bida-topbar > span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #root#root#root#root .bida3 > .bida-topbar button{pointer-events:auto}
-#root#root#root#root .bida3 > .bida-topbar .mode-switch{flex:none}
 
 #root#root#root#root .bida3 > .bida-hud{position:absolute;z-index:2;top:12px;left:50%;translate:-50%;display:grid;grid-template-columns:1fr 1fr;gap:8px 0;width:min(600px,100% - 400px);margin:0;pointer-events:none}
 #root#root#root#root .bida3 .bida-player{box-sizing:border-box;min-width:0;min-height:50px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:5px 14px;border:2px solid var(--line);border-radius:14px 0 0 14px;background:#0b1428e6;box-shadow:none}

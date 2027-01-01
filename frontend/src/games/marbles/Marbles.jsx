@@ -1,4 +1,5 @@
 import { finishGame } from '../../results'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import SoundButton from '../../SoundButton'
@@ -222,7 +223,7 @@ export default function Marbles({ player }) {
         <button className={showSkins ? 'active' : ''} onClick={() => setShowSkins(v => !v)}>
           🔮 Bi cái ({totalStars}★)
         </button>
-        <button onClick={leave}>⚙ Đổi chế độ</button>
+        <ModeButton onClick={leave}>⚙ Đổi chế độ</ModeButton>
         <SoundButton sound={sound}/>
       </div>
     </div>

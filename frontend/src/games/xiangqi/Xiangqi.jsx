@@ -1,4 +1,5 @@
 import {botTurn} from '../botTurn.mjs'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { launch } from '../../returnPlay'
@@ -233,7 +234,7 @@ export default function Xiangqi({ player }) {
   return <main className="xq-page">
     <div className="xq-heading">
       <h1>{!online && ready.match.deal ? 'Cờ úp' : 'Cờ tướng'}</h1>
-      <button type="button" className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {modeName[mode]}{mode === 'bot' && ' · ' + LEVELS[ready.match.level].name}{mode === 'puzzle' && ' · ' + setup.length + ' nước'}</button>
+      <ModeButton onClick={leave}>⚙ Đổi chế độ · {modeName[mode]}{mode === 'bot' && ' · ' + LEVELS[ready.match.level].name}{mode === 'puzzle' && ' · ' + setup.length + ' nước'}</ModeButton>
     </div>
     {online ? <Room player={player} dark={setup.dark} sound={sound} face={setup.face} faceButton={faceButton}/>
       : mode === 'puzzle' ? <Puzzle key={ready.key} length={setup.length} index={puzzle} player={player} sound={sound} face={setup.face} faceButton={faceButton}

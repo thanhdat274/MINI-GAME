@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { read, save } from '../../storage'
 import { launch } from '../../returnPlay'
 import { askUser } from '../../ask'
@@ -131,10 +132,9 @@ export default function TienLen({ player }) {
   const final = done(match), whole = final && match.setup.length > 1
   const best = Math.max(...game.scores), champions = game.scores.flatMap((n, i) => n === best ? [i] : [])
   const shared = { title: whole && (champions.length > 1 ? 'Đồng hạng nhất trận' : champions[0] === 0 ? 'Bạn thắng cả trận!' : people[champions[0]].name + ' thắng cả trận'), total: whole, children: <div className="tl-actions">
-    <button onClick={leave}>⚙ Đổi chế độ</button>
     <button className="primary" onClick={() => final ? fresh(match.setup) : again()}>{final ? 'Chơi lại' : 'Ván tiếp'}</button>
   </div> }
-  const exit = <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ</button>, label = 'Ván ' + round + (match.setup.length ? '/' + match.setup.length : '')
+  const exit = <ModeButton onClick={leave}>⚙ Đổi chế độ</ModeButton>, label = 'Ván ' + round + (match.setup.length ? '/' + match.setup.length : '')
   if (isPhom) return <PhomTable {...{ game, people, sound, exit }} act={phomStep} title={'Phỏm · ' + levels[level]} round={label}><PhomResult {...{ game, people }} {...shared}/></PhomTable>
   return <Table {...{ game, people, sound, talk }} seen={match.seen} title={((game.rules.law || 'nam') === 'nam' ? MODES[game.rules.mode] : LAWS[game.rules.law]) + ' · ' + levels[level]}
     round={label} act={step} exit={exit}>

@@ -1,4 +1,5 @@
 import { finishGame } from '../../results'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import React, { useRef, useState } from 'react'
 import { read, save } from '../../storage'
@@ -151,7 +152,7 @@ function Match({ setup, player, mode, setMode, sound, again, quit, pass }) {
     <Hud s={s} wins={wins} goal={goal}/>
     <Bar time={s.time} mode={mode} setMode={setMode} sound={sound}>
       <button type="button" disabled={s.over} onClick={() => setPaused(!paused)}>{paused ? 'Tiếp tục' : 'Tạm dừng'}</button>
-      <button type="button" className="mode-switch" onClick={async () => { if (result?.final || await askUser('Bỏ trận đang chơi để đổi chế độ?')) quit() }}>⚙ Đổi chế độ</button>
+      <ModeButton onClick={async () => { if (result?.final || await askUser('Bỏ trận đang chơi để đổi chế độ?')) quit() }}>⚙ Đổi chế độ</ModeButton>
     </Bar>
     {failed && mode === '2d' && <p role="status">3D quá nặng với máy này nên game đã chuyển sang 2D.</p>}
     <Stage mode={mode} theme={theme} onFail={() => { setFailed(true); setMode('2d'); setTimeout(setFailed, 5000, false) }} frame={frame}>

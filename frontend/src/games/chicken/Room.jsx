@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
@@ -52,7 +53,7 @@ export default function Online({ sound, setup, back }) {
   if (seat) return <Room key={seat.token} seat={seat} sound={sound} gone={message => { sit(null); setError(message) }}
     leave={() => { post('chicken/leave', seat).catch(() => {}); sit(null); back() }}/>
   return <main className="ga">
-    <div className="ga-bar"><button className="mode-switch" onClick={back}>⚙ Đổi chế độ</button></div>
+    <ModeButton onClick={back}>⚙ Đổi chế độ</ModeButton>
     <section className="ga-card ga-lobby">
       <h1>Bắn gà vũ trụ online</h1>
       <p>Hai người, mỗi người một máy, cùng lái tàu bắn gà.</p>
@@ -113,7 +114,7 @@ function Room({ seat, sound, gone, leave }) {
     leave()
   }
   const bar = <div className="ga-bar">
-    <button className="mode-switch" onClick={quit}>⚙ Đổi chế độ</button>
+    <ModeButton onClick={quit}>⚙ Đổi chế độ</ModeButton>
     {duel && <PauseButton game={duel.game}/>}
     <SoundButton sound={sound}/>
     {duel && <EmotePicker send={emote => duel.game.emote(emotes.indexOf(emote))}/>}

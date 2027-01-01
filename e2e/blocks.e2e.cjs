@@ -17,7 +17,7 @@ async function run(){
    await p.goto(url)
    return p
  }))
- const click=(p,s)=>p.locator('main button').filter({hasText:s}).first().click()
+ const click=(p,s)=>p.locator('main button, #mode-slot>:last-child').filter({hasText:s}).first().click()
  const ok=p=>p.locator('.cv-ask .primary').click()
  const go=p=>click(p,'Bắt đầu chơi')
  const fresh=async s=>{await click(a,'Ván mới');await click(a,s)}
@@ -59,7 +59,7 @@ async function run(){
  await score(a,1)
  await pause()
  console.log('6 local modes OK')
- await click(a,'Ván mới');await a.locator('main button').filter({hasText:/^Online/}).click();await go(a);await click(a,'Tạo phòng')
+ await click(a,'Ván mới');await a.locator('main button, #mode-slot>:last-child').filter({hasText:/^Online/}).click();await go(a);await click(a,'Tạo phòng')
  await a.getByText('Phòng chờ').waitFor()
  await b.goto(a.url())
  await board(a).waitFor();await board(b).waitFor()

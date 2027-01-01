@@ -2,7 +2,6 @@
 .xq-page i{font-style:normal}
 .xq-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .xq-heading h1{margin:0;font-size:34px;letter-spacing:-1px}
-.xq-heading .mode-switch{margin:0}
 .xq-wide{width:100%}
 .xq-page button:disabled{opacity:.45;cursor:default}
 
@@ -140,7 +139,6 @@
 .xq-page{width:calc(100% - 12px);margin-top:8px}
 .xq-heading{gap:8px;margin-bottom:6px}
 .xq-heading h1{font-size:24px;white-space:nowrap}
-.xq-heading .mode-switch{padding:6px 10px;font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){
 .xq-holder{transition:none}

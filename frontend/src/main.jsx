@@ -11,6 +11,7 @@ import './pwa.css'
 import Account from './Account'
 import ThemeToggle from './ThemeToggle'
 import BackToLibrary from './BackToLibrary'
+import { ModeSlot } from './ModeButton'
 const Memory = React.lazy(()=>import('./games/memory/Memory'))
 const Caro = React.lazy(()=>import('./games/caro/Caro'))
 import Home, { categories, padImage } from './Home'
@@ -243,7 +244,7 @@ function App() {
     </nav></header>
     {!Game && <Update/>}
     <LoadGuard at={route}>{Game ? <>
-      {Game!==Ship && <div className="back" role="navigation" aria-label={title}><BackToLibrary/><strong className="game-caption">{title}</strong><div className="back-actions"><FullscreenButton/>{guideOf(route) && <React.Suspense fallback={<button type="button" className="how-open" disabled><b aria-hidden="true">?</b> Cách chơi</button>}><HowToPlay id={guideOf(route)}/></React.Suspense>}</div></div>}
+      {Game!==Ship && <div className="back" role="navigation" aria-label={title}><BackToLibrary/><ModeSlot/><strong className="game-caption">{title}<span id="mode-detail"/></strong><div className="back-actions"><FullscreenButton/>{guideOf(route) && <React.Suspense fallback={<button type="button" className="how-open" disabled><b aria-hidden="true">?</b><span>Cách chơi</span></button>}><HowToPlay id={guideOf(route)}/></React.Suspense>}</div></div>}
       <React.Suspense fallback={<main>Đang tải trò chơi…</main>}>
         <Game key={(Game===Chain ? 'chain' : route)+player.type + player.name} player={player}/>
       </React.Suspense>

@@ -10,7 +10,7 @@
 .moto-nitro{position:absolute;top:50px;left:10px;width:min(150px,38%);height:12px;border:2px solid #1d1a30cc;border-radius:8px;background:#1d1a3088;overflow:hidden;pointer-events:none}
 .moto-nitro i{display:block;height:100%;background:linear-gradient(90deg,#ff8a1f,#ffe45c)}
 .moto-count,.moto-note{position:absolute;left:50%;transform:translateX(-50%);margin:0;pointer-events:none;color:#fff;font-weight:900}
-.moto-count{top:22%;font-size:84px;line-height:1;text-shadow:0 4px 0 #1d1a30,0 0 12px #1d1a30}
+.moto-count{top:9%;font-size:84px;line-height:1;text-shadow:0 4px 0 #1d1a30,0 0 12px #1d1a30}
 .moto-note{top:80px;width:max-content;max-width:90%;padding:7px 16px;border-radius:20px;background:#1d1a30d0;font-size:18px}
 .moto-pads{display:grid;grid-template-columns:repeat(4,1fr) 1.5fr;gap:8px;margin:14px 0}
 .moto-pads button{min-width:0;min-height:68px;padding:4px 2px;font-size:24px;touch-action:none;user-select:none;-webkit-user-select:none}

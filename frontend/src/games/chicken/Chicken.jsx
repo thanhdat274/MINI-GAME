@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { read, save } from '../../storage'
@@ -159,7 +160,7 @@ function Match({ match, sound: button, enabled, saveKey, bestKey, bank, legs, ag
   }
   return <main className="ga">
     <div className="ga-bar">
-      <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ</button>
+      <ModeButton onClick={leave}>⚙ Đổi chế độ</ModeButton>
       <button className="mode-switch" disabled={Boolean(done)} onClick={() => paused ? unpause() : pause()}>{paused ? '▶ Tiếp tục' : '⏸ Dừng'}</button>
       <button className="mode-switch" disabled={Boolean(done)} onClick={restart}>Ván mới</button>
       <SoundButton sound={button}/>

@@ -1,4 +1,5 @@
 import React,{useState,useEffect,useRef} from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import SoundButton from '../../SoundButton'
 import {tiles,fresh,step,worth,rent,offer,auto,winner} from './rules.mjs'
@@ -39,9 +40,9 @@ export default function Quick({versus,rounds,sound,exit}){
     return t.name+(l && l.id!==id?' −'+rent(g,i):'')
   }
   return <main className="tp">
-    <header><strong>Cờ tỷ phú · Nhanh</strong><SoundButton sound={sound}/><button className="mode-switch" onClick={async ()=>{
+    <header><strong>Cờ tỷ phú · Nhanh</strong><SoundButton sound={sound}/><ModeButton onClick={async ()=>{
       if(done||await askUser('Bỏ ván hiện tại?'))exit()
-    }}>⚙ Đổi chế độ</button></header>
+    }}>⚙ Đổi chế độ</ModeButton></header>
     <div className="tp-scores">{players.map((a,j)=><section key={j} style={{borderColor:colors[j],background:!done&&id===j?colors[j]:'var(--surface)',color:!done&&id===j?'#171832':'var(--ink)'}}>
       <b>{names[j]} · {a.cash} xu</b><br/>Tài sản {worth(g,j)} · {a.tickets} vé
     </section>)}</div>

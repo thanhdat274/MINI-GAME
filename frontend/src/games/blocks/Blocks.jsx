@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import {post,errorText} from '../../site'
 import {pace} from '../../pace'
 import {read,save} from '../../storage'
@@ -203,7 +204,9 @@ export default function Blocks({player}){
      {playing&&g.mode==='sprint'&&<strong>{a.lines}/40 · {g.time.toFixed(1)}s</strong>}
      {playing&&quest&&<small>Ải {g.level} · {labels[quest[0]]} {a[quest[0]]}/{quest[1]}</small>}
      <SoundButton sound={sound}/>
-     {playing&&(online?<button disabled={busy} onClick={async()=>{if(await askUser('Rời trận sẽ tính thua. Bạn vẫn rời?'))request('leave')}}>Rời</button>:<button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button>)}
+     {playing&&online&&<ModeButton disabled={busy} onClick={async()=>{if(await askUser('Rời trận sẽ tính thua. Bạn vẫn rời?'))request('leave')}}>Rời phòng</ModeButton>}
+     {(playing&&!online||page==='pause')&&<ModeButton onClick={menu}>⚙ Đổi chế độ</ModeButton>}
+     {playing&&!online&&<button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button>}
    </div>
    {page==='online'&&<FindRoom code={code} type={type} busy={busy} request={request} back={menu}>
      <h2>Đấu online 1v1</h2><small>Trận bắt đầu khi có người thứ hai. Rời trận đang chơi sẽ tính thua.</small>
@@ -211,21 +214,21 @@ export default function Blocks({player}){
    {page==='wait'&&<>
      <h2>Phòng chờ</h2><p>Trận bắt đầu ngay khi đối thủ vào.</p>
      <Invite code={code} path="xep-gach" people={room?.names||[]} me={0} size={2} rules={[['Thể thức','Đấu 1v1'],['Cách thắng','Trụ lại sau cùng']]}/>
-     <button disabled={busy} onClick={()=>request('leave')}>Rời phòng</button>
+     <ModeButton disabled={busy} onClick={()=>request('leave')}>Rời phòng</ModeButton>
    </>}
    {page==='rank'&&<><h2>Top 10 online</h2>{rows.length?rows.map((r,i)=><b key={i}>{i+1}. {r.name} · {r.wins} trận thắng</b>):!busy&&'Chưa có người thắng.'}</>}
    {playing&&<>
      <div className="blocksBoards">{g.boards.map((b,i)=><Board key={i} {...{g,i,send,update}} title={g.boards.length===1?'Bạn':names[i]+(i===seat&&online?' (bạn)':'')} enabled={g.mode==='duo'||i===seat}/>)}</div>
      <small>{g.mode==='free'?'Kéo khối hoặc chọn rồi chạm ô góc trên trái':g.mode==='duo'?<span className="keys-only">P1 · A D W S F Q  /  P2 · ← → ↑ ↓ Space C</span>:<span className="keys-only">←→ di chuyển · ↑ xoay · Z xoay ngược · Space thả · C giữ · P dừng · R chơi lại</span>}</small>
    </>}
-   {page==='pause'&&<><h2>Tạm dừng · {modes[g.mode][0]}</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><small>Ván được lưu, lần sau chọn Chơi tiếp.</small><button className="mode-switch" onClick={menu}>⚙ Đổi chế độ</button></>}
+   {page==='pause'&&<><h2>Tạm dừng · {modes[g.mode][0]}</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><small>Ván được lưu, lần sau chọn Chơi tiếp.</small></>}
    {page==='result'&&<>
      <h2>{g.boards.length===2?g.winner===null?'Hòa':names[g.winner]+' thắng!':g.mode==='sprint'&&g.winner===0?'⚡ Xong 40 hàng trong '+g.time.toFixed(2)+'s!':quest&&g.winner===0?g.level===8?'Hoàn thành 8 ải!':'Qua ải!':g.mode==='rush'&&g.time>=120?'Hết giờ!':'Hết chỗ đặt gạch'}</h2>
      {g.boards.map((b,i)=><b key={i}>{g.boards.length===2?names[i]+' · ':''}{b.score} điểm · {b.lines} hàng</b>)}
      {quest&&g.winner===0&&g.level<8&&<button className="primary" onClick={()=>start('quest',g.level+1)}>Ải tiếp theo</button>}
      {!online&&<button onClick={()=>start(g.mode,g.level,false,!!a.std)}>Chơi lại</button>}
      {online&&<button className="primary" disabled={busy} onClick={()=>request('again')}>Đấu lại cùng phòng</button>}
-     <button className="mode-switch" onClick={menu}>⚙ Đổi chế độ</button>
+     <ModeButton onClick={menu}>⚙ Đổi chế độ</ModeButton>
    </>}
    {status}
    {page==='rank'&&<button disabled={busy} onClick={menu}>Quay lại</button>}

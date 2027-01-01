@@ -143,7 +143,7 @@ async function solo(p){
   await p.locator('.gs .gs-hot').waitFor({timeout:32000})
   await see(p,'Suýt nữa')
   assert.equal((await profile(p)).combo,0)
-  await click(p,'Đổi chế độ')
+  await p.locator('.mode-top:visible').tap()
   await enter(p,'Đua 90s','Bắt đầu chơi')
   for(let i=0;i<17;i++)await click(p,'Bỏ qua')
   await p.locator('.guess-blitz-bar .urgent').waitFor()
@@ -207,7 +207,7 @@ async function online(page){
     // Có người rời là nút Phục thù của người khác biến mất, nên chờ tất cả thấy nút rồi mới rời.
     await Promise.all(group.map(p=>see(p,'Phục thù')))
     await Promise.all(group.map(async p=>{
-      await click(p,'Rời phòng')
+      await p.locator('.mode-top:visible').tap()
       await see(p,'Vào phòng')
     }))
   }

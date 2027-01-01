@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { finishGame } from '../../results'
 import { launch } from '../../returnPlay'
@@ -286,7 +287,7 @@ export default function Sokoban({ player }) {
       <h1>Đẩy thùng vào kho</h1>
       <div className="sk-nav">
         {!own && <button disabled={!prevLevel} aria-label="Màn trước" onClick={() => open(prevLevel)}>◀</button>}
-        <button className="mode-switch" onClick={leave}>{testing ? '✎ Sửa màn' : '⚙ ' + nameOf(level)}</button>
+        <ModeButton onClick={leave}>{testing ? '✎ Sửa màn' : '⚙ Đổi chế độ · ' + nameOf(level)}</ModeButton>
         {!own && <button disabled={!canNext} aria-label="Màn sau" onClick={() => open(following)}>▶</button>}
       </div>
       <div className="sk-stats">

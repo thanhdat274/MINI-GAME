@@ -17,7 +17,7 @@ async function run(){
   await p.goto(url)
   return p
  }))
- const click=(p,s)=>p.locator('main button').filter({hasText:s}).first().click()
+ const click=(p,s)=>p.locator('main button, #mode-slot>:last-child').filter({hasText:s}).first().click()
  const ok=p=>p.locator('.cv-ask .primary').click()
  const go=p=>click(p,'Bắt đầu chơi')
  const field=p=>p.locator('.oceanLive canvas')

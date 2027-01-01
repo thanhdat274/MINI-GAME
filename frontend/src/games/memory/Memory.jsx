@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { read, save } from '../../storage'
 import './memory.css'
@@ -188,9 +189,9 @@ function Game({ player, size, group, restart, leave, theme }) {
       <small>✦ TRÍ NHỚ · 1 NGƯỜI</small>
       <h1>Lật ảnh</h1>
       <p>Lật {group === 3 ? 'ba' : 'hai'} thẻ mỗi lượt. Tìm đủ các {word} hình giống nhau với ít lượt nhất!</p>
-      <button className="mode-switch" onClick={async () => {
+      <ModeButton onClick={async () => {
         if (start === null || won || await askUser('Bỏ ván đang chơi để chọn lại?')) leave()
-      }}>⚙ Đổi chế độ · {size} {group === 3 ? 'bộ ba' : 'cặp'} · {theme}</button>
+      }}>⚙ Đổi chế độ · {size} {group === 3 ? 'bộ ba' : 'cặp'} · {theme}</ModeButton>
       <Stats {...stats}/>
       <div className="memory-actions">
         <button id="restart" onClick={() => restart()}>↻ Chơi lại</button>

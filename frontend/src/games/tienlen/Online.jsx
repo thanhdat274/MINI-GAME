@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { errorText, post } from '../../site'
 import { holdSeat, joinAny, startCode } from '../../rooms'
 import { askUser } from '../../ask'
@@ -68,7 +69,7 @@ export default function Online({ sound, back }) {
   const leave = async () => {
     if (phase !== 'play' || await askUser('Rời phòng giữa ván sẽ tính là thua. Vẫn rời?')) send('leave')
   }
-  const exit = <button className="mode-switch" onClick={leave}>Rời phòng</button>
+  const exit = <ModeButton onClick={leave}>Rời phòng</ModeButton>
   if (phase === 'lobby') return <main className="tl-room tl-lobby">
     {error && <p role="alert" className="tl-alert">{error}</p>}
     <h2>Phòng {s.code}</h2>

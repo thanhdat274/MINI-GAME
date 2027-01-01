@@ -21,7 +21,7 @@ export const patience=9000
 export const notes=id=>{const l=stage(id);return [l.lag&&(l.snow?'❄ Tuyết':'🌧 Mưa')+' làm ghi chuyển chậm',l.fog&&'🌫 Chữ ga chỉ hiện khi tàu qua đèn',l.glass&&'🏺 Tàu dễ vỡ chỉ chờ được 9 giây',l.express&&'⚡ Có tàu tốc hành'].filter(Boolean).join(' · ')}
 // Trong sương mù, tàu chưa qua đèn thì chưa biết ga đến.
 export const known=(g,t)=>!stage(g.id).fog||t.x> -6.8
-export const colors=['#e63742','#147ae2','#8e46cb','#ef8409']
+export const colors=['#e63742','#147ae2','#8e46cb','#b85800']
 export function start(id,n,now,match=1){
  return {id,match,phase:'play',time:now,begin:now,next:now,limit:stage(id).limit,goal:stage(id).goal,
  score:0,lives:3,serial:0,trains:[],bits:[0,0,0,0,0],owners:[0,0,1,2,3].map(i=>i%n),seed:(now%2147483646)+1}

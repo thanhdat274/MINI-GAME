@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import {read,save} from '../../storage'
 import {askUser} from '../../ask'
 import {finishGame} from '../../results'
@@ -206,7 +207,7 @@ export default function Racing({player}){
    window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',hide);window.removeEventListener('choivui:modal',onModal)
   }
  },[page,online,seat])
- const live=page==='play',exit=<button disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời cuộc đua đang chạy?'))request('leave')}}>Rời phòng</button>
+ const live=page==='play',exit=<ModeButton disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời cuộc đua đang chạy?'))request('leave')}}>Rời phòng</ModeButton>
  const rounds=cup?.total||4,ongoing=cup?.results.length<rounds,resume=mode==='cup'&&ongoing&&!fresh
  async function make(){
   if(from!=='draft'){
@@ -215,7 +216,7 @@ export default function Racing({player}){
   }
   set('make')
  }
- async function quit(){if(kind.current==='test'||await askUser(kind.current==='cup'?'Bỏ chặng đang đua? Kết quả các chặng trước vẫn được giữ.':'Bỏ cuộc đua đang chạy?'))menu()}
+ async function quit(){set('pause');if(kind.current==='test'||await askUser(kind.current==='cup'?'Bỏ chặng đang đua? Kết quả các chặng trước vẫn được giữ.':'Bỏ cuộc đua đang chạy?'))menu()}
  // Phòng online mở sẵn mọi xe để không ai hơn nhau nhờ số sao.
  const free=mode==='online'||page==='wait',locked=i=>!free&&stars<cars[i][2]
  const garage=<div className="entry-choices raceCars">
@@ -243,7 +244,9 @@ export default function Racing({player}){
    <div className="raceBar">
     {live?<><b>{g.trial?clock(Math.max(0,p.done||g.time)):'#'+(order(g).indexOf(p)+1)+'/'+g.drivers.length}</b><span>Vòng {Math.min(lapsOf(g.id),Math.max(1,Math.floor(p.d/lapOf(g.id))+1))}/{lapsOf(g.id)}</span><strong>{Math.round(p.v*3.6)} km/h</strong></>:<><h1>Đua xe mini 3D</h1><b>★ {stars}</b></>}
     <SoundButton sound={sound}/>
-    {live&&(online?exit:<button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button>)}
+    {live&&online&&exit}
+   {(live&&!online||page==='pause')&&<ModeButton onClick={quit}>{kind.current==='test'?'✎ Sửa đường':'⚙ Đổi chế độ'}</ModeButton>}
+   {live&&!online&&<button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button>}
    </div>
    {page==='online'&&<FindRoom code={code} type={type} busy={busy} request={request} back={menu}><b>{cars[car][0]} · {id===OWN?'Đường tự vẽ':tracks[id][0]}</b></FindRoom>}
    {page==='wait'&&<>
@@ -269,7 +272,7 @@ export default function Racing({player}){
     </button>)}</div>
     <small>{simple?'Chế độ nhẹ · ':''}Tự tăng ga · Thả drift để có Mini-Turbo<span className="keys-only"> · ← → lái · ↓ phanh · Space drift · N Nitro · E vật phẩm{!online?' · P tạm dừng · R chạy lại':''}</span></small>
    </>}
-   {page==='pause'&&<><h2>Tạm dừng</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><button className="mode-switch" onClick={quit}>{kind.current==='test'?'✎ Sửa đường':'⚙ Đổi chế độ'}</button></>}
+   {page==='pause'&&<><h2>Tạm dừng</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button></>}
    {page==='end'&&<>
     <h2>{trackOf(g.id)[0]} · {g.trial?p.done?clock(p.done):'Hết giờ':'Hạng '+(order(g).indexOf(p)+1)}</h2>
     <b>{kind.current==='test'?p.done?'Mốc cho người chơi: '+clock(p.done):'Chưa tới đích, chạy lại hoặc sửa đường nhé.':g.trial&&mode==='gift'&&p.done?p.done<gift.time?'Bạn thắng người vẽ '+(gift.time-p.done).toFixed(2)+' giây!':'Người vẽ chạy '+clock(gift.time)+'. Thử lại nhé!':g.trial?g.fresh?g.old?'Nhanh hơn '+(g.old-p.done).toFixed(2)+' giây!':'Kỷ lục đầu tiên!':g.old?'Kỷ lục '+clock(g.old):'Chưa có kỷ lục':'+'+(g.reward||0)+' ★'}</b>
@@ -284,7 +287,7 @@ export default function Racing({player}){
     {kind.current==='solo'&&<button className="primary" onClick={()=>launch()}>Đua lại</button>}
     {kind.current==='cup'&&!ongoing&&<button className="primary" onClick={()=>launch(true,true)}>Giải mới</button>}
     {online&&<button className="primary" disabled={busy} onClick={()=>request('again')}>Đua lại cùng phòng</button>}
-    <button className="mode-switch" onClick={menu}>{kind.current==='test'?'✎ Sửa đường':'⚙ Đổi chế độ'}</button>
+    <ModeButton onClick={menu}>{kind.current==='test'?'✎ Sửa đường':'⚙ Đổi chế độ'}</ModeButton>
    </>}
    {status}
  </main>

@@ -1,6 +1,5 @@
 .esc-wrap{display:grid;gap:14px;width:min(560px,92%);margin:20px auto}
 .esc-wrap h2,.esc-wrap p{margin:0}
-.esc-wrap .mode-switch,.esc-side .mode-switch{margin:0}
 .esc-wrap span,.esc-game span,.esc-sheet span{color:inherit}
 .esc-wrap [role=alert],.esc-game [role=alert]{color:var(--error);font-weight:bold}
 .esc-game small,.esc-sheet small{letter-spacing:0}

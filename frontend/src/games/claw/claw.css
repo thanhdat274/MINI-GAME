@@ -40,5 +40,4 @@ dialog.clawAlbum{width:min(720px,94%);max-height:88dvh;padding:0 16px 16px;overf
 .clawToy.missing svg{filter:grayscale(1);opacity:.28}
 @media(max-width:480px){.clawStage canvas{height:min(48dvh,430px)}.clawPad .clawDrop{flex:1}}
 @media(max-height:520px){.clawStage canvas{height:62dvh}}
-.clawFoot .mode-switch{margin:0}
 .entry-settings .clawAlbumButton{margin:10px 0 14px}

@@ -1,4 +1,5 @@
 import {botTurn} from '../botTurn.mjs'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { launch, localKey, localGame } from '../../returnPlay'
 import React, {useState,useEffect,useMemo,useRef} from 'react'
@@ -235,7 +236,7 @@ export default function Caro({player}) {
       <small>✦ CHIẾN THUẬT · {mode===2 || renju ? '15 × 15' : `${size} × ${size}`}</small>
       <div className="caro-title"><h1>Cờ caro</h1><SoundButton sound={sound}/></div>
       <p>X đi trước. {renju && mode!==2 ? 'X phải nối đúng 5 quân và không được đi vào ô cấm, O nối từ 5 quân là thắng.' : <>Nối {exact && mode!==2 ? 'đúng' : 'ít nhất'} 5 quân theo hàng ngang, dọc hoặc chéo để thắng.{block && mode!==2 && ' Đúng 5 quân mà bị chặn cả hai đầu thì chưa thắng.'}</>}</p>
-      <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {modes[mode][1]}{mode===0 && ' · '+levels[level]}</button>
+      <ModeButton onClick={leave}>⚙ Đổi chế độ · {modes[mode][1]}{mode===0 && ' · '+levels[level]}</ModeButton>
     </div>
     {mode===2 ? <Room sound={sound} player={player} exit={exit} block={block} renju={renju}/> : <Local restored={restored} sound={sound} cpu={mode===0} player={player}
       level={level} block={block} exact={exact} size={size} renju={renju} opponent={opponent} playing={playing}/>}

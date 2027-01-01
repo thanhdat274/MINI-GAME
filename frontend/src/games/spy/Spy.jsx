@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import GameSelect from '../../ui/GameSelect'
 import SoundButton from '../../SoundButton'
@@ -188,10 +189,10 @@ export default function Spy({player}){
       {s.mode==='chat'&&!!s.lines?.length&&<div className="spyLog">{[...s.lines].reverse().map(([i,t],j)=><div key={j}><b>{s.names[i]}</b> · {t}</div>)}</div>}
       {(!local||p!=='deal')&&<div className="spyPeople">{s.names.map((n,i)=><span key={i}>{!local&&i===0?'♛ ':''}{n}{!local&&i===me?' (bạn)':''}{s.out?.includes(i)?' ×':''}{s.roles?.[i]!=null?' · '+roles[s.roles[i]]:''}</span>)}</div>}
       {!local&&<small>Phòng {s.code} · Tải lại trang rồi vào lại bằng cùng trình duyệt để tiếp tục.</small>}
-      <button className="mode-switch" onClick={async()=>{
+      <ModeButton onClick={async()=>{
         if(p==='wait')return send('leave')
         if(p==='end'||await askUser(local?'Rời màn chơi sẽ mất ván hiện tại. Tiếp tục?':'Ván vẫn tiếp tục. Hãy lưu mã phòng để vào lại. Rời màn chơi?'))resetHome()
-      }}>⚙ Về menu trò chơi</button>
+      }}>⚙ Đổi chế độ</ModeButton>
     </>}
     {error&&<b role="status">{error}</b>}
     <details><summary>Cách chơi</summary>

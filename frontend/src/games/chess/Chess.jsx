@@ -1,4 +1,5 @@
 import {botTurn} from '../botTurn.mjs'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { launch, saveView, viewOf } from '../../returnPlay'
 import { finishGame } from '../../results'
@@ -206,15 +207,15 @@ export default function Chess({ player }) {
   if (!playing) {
     const looks = <Looks profile={profile} onChange={receive}/>
     if (online) return <Room player={player} fischer={fischer} sound={sound} view={view} setView={setView} look={look} looks={looks} onFinish={refresh}>
-      <button type="button" className="mode-switch" onClick={() => setOnline(false)}>⚙ Đổi chế độ</button></Room>
+      <ModeButton onClick={() => setOnline(false)}>⚙ Đổi chế độ</ModeButton></Room>
     const unfinished = game?.moves.length > 0 && !over
     if (solving) return <Puzzle key={solving} length={length} index={puzzle} player={player} sound={sound} look={look} view={view} setView={setView}
       next={() => { setPuzzle(nextPuzzle(player, length, puzzle)); setSolving(solving + 1) }}
-      leave={dirty => <><button type="button" className="mode-switch" onClick={async () => {
+      leave={dirty => <><ModeButton onClick={async () => {
         if (dirty && !await askUser('Bỏ thế đang giải để ra ngoài chọn lại?')) return
         setPuzzle(nextPuzzle(player, length))
         setSolving(0)
-      }}>⚙ Đổi chế độ</button><SoundButton sound={sound}/></>}/>
+      }}>⚙ Đổi chế độ</ModeButton><SoundButton sound={sound}/></>}/>
     return <StartScreen path="co-vua" label={{ resume: '▶ Chơi tiếp', online: '🌐 Vào sảnh online' }[mode]}
       start={mode === 'resume' ? resume : mode === 'puzzle' ? () => { sound.prepare(); setSolving(1) } : mode === 'online' ? () => { sound.prepare(); setOnline(true) } : () => start()}>
       <Choices title="Chế độ chơi" value={mode} onChange={setMode} columns={2} options={[
@@ -272,7 +273,7 @@ export default function Chess({ player }) {
     <button type="button" onClick={() => setFlipped(!flipped)}>Xoay bàn</button>
     <button type="button" disabled={!!over || !game.moves.length} className={resigning ? 'danger' : ''} onClick={resign}>
       {resigning ? 'Chắc chắn?' : 'Đầu hàng'}</button>
-    <button type="button" className="mode-switch" onClick={change}>⚙ Đổi chế độ</button>
+    <ModeButton onClick={change}>⚙ Đổi chế độ</ModeButton>
     <SoundButton sound={sound}/>
   </Table>
 }

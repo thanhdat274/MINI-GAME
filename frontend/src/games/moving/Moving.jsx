@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import GameSelect from '../../ui/GameSelect.jsx'
 import {post,errorText} from '../../site'
@@ -79,7 +80,7 @@ export default function Moving({player}){
  if(room&&!g)return <main className="mv3-game"><h2>Phòng {code}</h2>{alert}
   <Invite code={code} path={path} people={names} host={host} me={me} size={4} busy={busy} rules={[[ 'Địa điểm',stages[room.mode-1] ]]}/>
   {me===host?<button className="primary" disabled={busy||names.length<2} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>Chờ chủ phòng bắt đầu</p>}
-  <button onClick={leave}>Rời phòng</button></main>
+  <ModeButton onClick={leave}>Rời phòng</ModeButton></main>
  return <main className="mv3-game">{alert}
  <Game key={g?code+'-'+g.match:id+'-'+round} id={g?.id??id} server={g} me={me??0} input={input}
  names={names||[player.name]} bestKey={key+id} host={host===me} code={code} busy={busy}
@@ -196,11 +197,11 @@ function Game({id,server,me,input,names,bestKey,host,code,busy,again,next,leave}
  <div className="mv3-pad" aria-label="Cần di chuyển" onPointerDown={steer} onPointerMove={steer} onLostPointerCapture={release}><i ref={stick}/></div>
  <small>WASD / ↑↓←→<br/>Di chuyển</small>
  <div className="mv3-buttons">
- <button {...rotate('KeyQ')}>↶ Xoay Q</button><button {...rotate('KeyR')}>Xoay R ↷</button>
- <button className="mv3-grab" onClick={()=>act('grab')}>{held>=0?'Thả':'Nâng'} · E</button>
- <button onClick={()=>act('throw')} disabled={held<0}>Ném · Space</button>
+ <button {...rotate('KeyQ')}>↶ Xoay<span className="keys-only"> Q</span></button><button {...rotate('KeyR')}>Xoay<span className="keys-only"> R</span> ↷</button>
+ <button className="mv3-grab" onClick={()=>act('grab')}>{held>=0?'Thả':'Nâng'}<span className="keys-only"> · E</span></button>
+ <button onClick={()=>act('throw')} disabled={held<0}>Ném<span className="keys-only"> · Space</span></button>
  </div>
  </div></>}
- <button className="mode-switch" disabled={busy} onClick={leave}>{server?'Rời phòng':'⚙ Đổi chế độ'}</button>
+ <ModeButton disabled={busy} onClick={leave}>{server?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton>
  </>
 }

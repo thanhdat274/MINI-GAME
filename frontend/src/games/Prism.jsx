@@ -1,4 +1,5 @@
 import { finishGame } from '../results'
+import ModeButton from '../ModeButton'
 import { askUser, showCopy } from '../ask'
 import useSounds from './memory/useSounds'
 import SoundButton from '../SoundButton'
@@ -348,9 +349,9 @@ export default function Prism({player}){
         {roundLeft!==null&&<span className="ps-total" aria-label="Thời gian còn lại của ván">⏱ {Math.floor(roundLeft/60)}:{String(roundLeft%60).padStart(2,'0')}</span>}
         {playing&&<span className="ps-total">Bài bạn · {r.hand.length}</span>}
         {playing&&r.local&&<button className="ps-leave" onClick={togglePause}>{paused?'▶ Tiếp tục':'⏸ Dừng'}</button>}
-        <button className="ps-leave" disabled={busy} onClick={leave}>{r.local?'⚙ Đổi chế độ':'Rời phòng'}</button>
+        <ModeButton disabled={busy} onClick={leave}>{r.local?'⚙ Đổi chế độ':'Rời phòng'}</ModeButton>
       </div>}
-      {!seat&&<button className="ps-leave" disabled={busy} onClick={()=>setEntered(false)}>⚙ Đổi chế độ</button>}
+      {!seat&&<ModeButton disabled={busy} onClick={()=>setEntered(false)}>⚙ Đổi chế độ</ModeButton>}
     </div>
     {error&&<p className="ps-alert" role="alert">{error}</p>}
     {!seat?<div className="ps-grid">

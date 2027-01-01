@@ -1,7 +1,6 @@
 .sk-game{display:grid;grid-template-columns:minmax(250px,300px) minmax(0,1fr);grid-template-areas:"side board" "pads board";grid-template-rows:auto 1fr;align-items:start;width:min(1080px,94%);margin:14px auto 36px;gap:16px 32px}
 .sk-side{grid-area:side}
 .sk-game h1{font-size:clamp(28px,3.6vw,40px);letter-spacing:-1.2px;margin:0 0 12px}
-.sk-game .mode-switch{width:100%}
 .sk-stats,.sk-tools{display:flex;gap:8px;margin:0 0 12px}
 .sk-stats div{flex:1;text-align:center;background:var(--surface-soft);padding:8px 2px;border-radius:14px;font-size:13px;font-weight:bold}
 .sk-stats b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
@@ -15,8 +14,7 @@
 .sk-move{transition:transform .09s linear}
 .sk-stuck{filter:drop-shadow(0 0 .14px #ff2e3d) drop-shadow(0 0 .08px #ff2e3d)}
 .sk-nav{display:flex;gap:6px;margin:0 0 12px}
-.sk-nav>button:not(.mode-switch){flex:none;width:44px;min-height:44px;padding:0}
-.sk-nav .mode-switch{flex:1;margin:0}
+.sk-nav>button{flex:none;width:44px;min-height:44px;padding:0}
 .sk-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;background:#201d35e8;color:#fff;text-align:center}
 .sk-end h2{margin:0;color:#ffda50;font-size:24px}
 .sk-end strong{font-size:34px;line-height:1;color:#ffda50}
@@ -48,7 +46,7 @@
 .sk-side{display:contents}
 .sk-game h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .sk-stats,.sk-note{order:-1}
-.sk-stats,.sk-tools,.sk-game p,.sk-game .mode-switch{margin:0}
+.sk-stats,.sk-tools,.sk-game p{margin:0}
 .sk-stats{gap:6px}
 .sk-stats div{padding:3px}
 .sk-stats b{font-size:18px}
@@ -65,7 +63,7 @@
 @media(orientation:landscape) and (max-height:540px){
 .sk-game{gap:8px 14px;margin-top:4px;grid-template-columns:160px minmax(0,1fr) 150px;grid-template-areas:"side board pads";grid-template-rows:auto;align-items:center}
 .sk-game h1,.sk-keys{display:none}
-.sk-stats,.sk-tools,.sk-game p,.sk-game .mode-switch{margin:0 0 6px}
+.sk-stats,.sk-tools,.sk-game p{margin:0 0 6px}
 .sk-game .sk-note{min-height:0;font-size:12px}
 .sk-stats,.sk-tools{gap:5px}
 .sk-stats div{padding:3px 0;font-size:12px}
@@ -91,7 +89,6 @@
 .sk-coop .sk-side{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.3fr);gap:6px;align-items:center}
 .sk-coop .sk-note{display:none}
 .sk-coop .sk-side>*{margin:0}
-.sk-coop .mode-switch{padding:6px 4px;font-size:13px}
 .sk-coop .sk-tools{flex-wrap:nowrap}
 }
 @media(prefers-reduced-motion:reduce){.sk-move{transition:none}}

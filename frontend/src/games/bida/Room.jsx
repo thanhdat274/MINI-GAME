@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
@@ -250,7 +251,7 @@ export default function Room({ view, onFail, kind, rails, target, callPocket, on
     return (
       <main className="bida-wrap">
         <div className="bida-topbar">
-          <button type="button" className="mode-switch" onClick={onExit}>← Quay lại</button>
+          <ModeButton onClick={onExit}>⚙ Đổi chế độ</ModeButton>
         </div>
         <div className="bida-room-lobby">
           <h2>{kind === 'carom' ? `Phòng Bi-a carom ${railsName(rails).toLowerCase()} online` : `Phòng Bida ${kind} bóng online`}</h2>
@@ -300,7 +301,7 @@ export default function Room({ view, onFail, kind, rails, target, callPocket, on
   return (
     <main className={view === '3d' && room.names.length === 2 ? 'bida3' : 'bida-wrap'}>
       <div className="bida-topbar">
-        <button type="button" className="mode-switch" onClick={handleLeave}>← Rời phòng</button>
+        <ModeButton onClick={handleLeave}>← Rời phòng</ModeButton>
         <span>{g.winner !== null || room.left !== null ? 'Ván đã kết thúc' : myTurn ? 'Lượt của bạn' : room.names.length < 2 ? 'Đang chờ đối thủ...' : 'Lượt đối thủ'}</span>
         <div className="bida-topbar-actions">
           <button type="button" aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'} onClick={() => setMuted(m => !m)}>

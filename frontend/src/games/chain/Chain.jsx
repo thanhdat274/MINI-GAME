@@ -1,4 +1,5 @@
 import {outputFor} from '../../feedback.mjs'
+import ModeButton from '../../ModeButton'
 import GameSelect from '../../ui/GameSelect'
 import { askUser } from '../../ask'
 import { goTo } from '../../navigation.js'
@@ -383,7 +384,7 @@ export default function Chain({player}) {
       <div className="chain-head-actions">
         {active && <button type="button" onClick={()=>togglePause()}>{paused ? '▶ Tiếp tục' : '⏸ Dừng'}</button>}
         <SoundButton sound={sound}/>
-        <button type="button" className="mode-switch" onClick={async ()=>{if(!active || await askUser('Bỏ ván đang chơi để chọn chế độ khác?')){sound.stop();setPaused(false);setGame(null)}}}>⚙ Đổi chế độ</button>
+        <ModeButton onClick={async ()=>{if(!active || await askUser('Bỏ ván đang chơi để chọn chế độ khác?')){sound.stop();setPaused(false);setGame(null)}}}>⚙ Đổi chế độ</ModeButton>
       </div>
     </div>
     <section className="chain-panel" aria-label="Bàn chơi Nối từ">

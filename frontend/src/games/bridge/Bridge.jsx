@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import GameSelect from '../../ui/GameSelect.jsx'
 import {post,errorText} from '../../site'
@@ -73,7 +74,7 @@ export default function Bridge({player}){
  if(room&&!g)return <main className="br-game"><h2>Phòng {code}</h2>{alert}
   <Invite code={code} path={path} people={names} host={host} me={me} size={4} busy={busy} rules={[[ 'Công trình','Màn '+room.mode+' · 5 phút' ]]}/>
   {me===host?<button className="primary" disabled={busy||names.length<2} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>Chờ chủ phòng bắt đầu</p>}
-  <button onClick={leave}>Rời phòng</button></main>
+  <ModeButton onClick={leave}>Rời phòng</ModeButton></main>
  const l=level(room?.mode??id)
  return <main className="br-game">{alert}
  {g&&<div className="br-row"><b>{code} · {g.phase==='play'?Math.max(0,Math.ceil((g.until-room.now)/1000))+' giây':g.winner<0?'Hòa':names[g.winner]+' thắng'}</b>
@@ -83,7 +84,7 @@ export default function Bridge({player}){
  {g.phase==='end'&&me===host&&<button className="primary" disabled={busy} onClick={()=>send('start')}>Chơi lại</button>}
  </>:<Workshop key={l.id+'-'+g?.match} {...{l,busy}} free={!room&&mode===1} bestKey={key+l.id}
  submit={room?edges=>send('move',{edges,match:g.match}):null} next={()=>select(id+1)}/>}
- <button className="mode-switch" disabled={busy} onClick={leave}>{room?'Rời phòng':'⚙ Đổi chế độ'}</button>
+ <ModeButton disabled={busy} onClick={leave}>{room?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton>
  </main>
 }
 

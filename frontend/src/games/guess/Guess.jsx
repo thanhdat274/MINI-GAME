@@ -1,4 +1,5 @@
 import { finishGame } from '../../results'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import React, { useEffect, useRef, useState } from 'react'
 import { read, save } from '../../storage'
@@ -87,7 +88,7 @@ export default function Guess({ player }) {
   </StartScreen>
   return <main className="guess" onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="guess-top"><h1>Đoán từ</h1><SoundButton sound={sound}/></div>
-    <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {MODES.find(([id]) => id === mode)[1]}{leveled && ' · ' + LEVELS[level].name}</button>
+    <ModeButton onClick={leave}>⚙ Đổi chế độ · {MODES.find(([id]) => id === mode)[1]}{leveled && ' · ' + LEVELS[level].name}</ModeButton>
     {mode === 'show' && <Show invite={invite} sound={sound} own={own} playing={playing}/>}
     {mode === 'free' && <Free level={level} topic={topic} hard={hard && canHard} sound={sound} own={own} playing={playing}/>}
     {mode === 'today' && <Today level={level} sound={sound}/>}

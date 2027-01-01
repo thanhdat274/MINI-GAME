@@ -358,7 +358,7 @@ export function applyMove(state, move) {
 
   const bolt = state.options.special && move.targetZone === 'track' && BOLT_CELLS.includes(move.targetPos)
   const diceBonus = state.dice === 6 || (state.options.vnBonus !== false && state.dice === 1)
-  const bonusTurn = !done && (diceBonus || Boolean(move.kick) || bolt) && state.consecutiveSixes < 2
+  const bonusTurn = !done && (diceBonus || Boolean(move.kick) || bolt)
   const nextTurn = bonusTurn ? state.turn : nextTurnAfter(state, finished)
   const nextPlayer = players[nextTurn]
 
@@ -391,7 +391,7 @@ export function applyMove(state, move) {
     skipped: false,
     turn: nextTurn,
     phase: 'roll',
-    consecutiveSixes: bonusTurn ? state.consecutiveSixes + 1 : 0,
+    consecutiveSixes: bonusTurn && state.dice === 6 ? state.consecutiveSixes + 1 : 0, // Chỉ đếm mặt 6, không đếm mặt 1 hay lượt thưởng vì đá ngựa
     message: msg
   })
 }

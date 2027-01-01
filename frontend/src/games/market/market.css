@@ -42,7 +42,7 @@
 .mkGame footer{font-size:12px;color:var(--ink-muted);padding:0 10px}
 .mkToast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:12;pointer-events:none;border-radius:18px;padding:12px;background:#232742;color:white;max-width:90vw;width:max-content}
 @media(max-width:410px){.mkGame fieldset{padding:3px 8px 8px}.mkTabs{padding:9px 4px;gap:3px}.mkGame .mkLine{font-size:14px}.mkCoins button{padding:11px 4px}}
-@media(min-width:650px){.mkGame .mkStore{height:130px}.mkStore svg{height:145%;margin-top:-36px}.mkGame .mkStore h1{font-size:16px}}
+@media(min-width:650px){.mkGame .mkStore{height:130px}.mkStore svg{height:145%;margin-top:-8px}.mkGame .mkStore h1{font-size:16px}}
 .mkChangeBtns{display:flex;gap:6px}
 .mkGame kbd{display:inline-block;padding:1px 5px;border-radius:6px;background:#0002;font:700 11px/1.2 ui-monospace,monospace;vertical-align:middle}
 .mkStockAll{margin:0 0 10px!important;padding:10px!important;font-size:15px!important}

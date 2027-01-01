@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
@@ -49,7 +50,7 @@ export default function Online({ sound, back }) {
   if (seat) return <Room key={seat.token} seat={seat} sound={sound} gone={message => { sit(null); setError(message) }}
     leave={() => { post('tug/leave', seat).catch(() => {}); sit(null); back() }}/>
   return <main className="tug">
-    <div className="tug-bar"><button className="mode-switch" onClick={back}>⚙ Đổi chế độ</button></div>
+    <ModeButton onClick={back}>⚙ Đổi chế độ</ModeButton>
     <section className="tug-card tug-lobby">
       <h1>Kéo co online</h1>
       <p>Mỗi người một máy, tối đa 8 người chia hai đội. Đội thiếu người thì máy vào kéo cho đủ.</p>
@@ -181,7 +182,7 @@ function Room({ seat, sound, gone, leave }) {
 
   const quit = async () => { if (await askUser(fighting && playing(room) ? 'Rời trận đang đấu? Bạn sẽ bị tính thua nếu trận có tính điểm.' : 'Rời phòng để chọn chế độ khác?')) leave() }
   const bar = <div className="tug-bar">
-    <button className="mode-switch" onClick={quit}>⚙ Đổi chế độ</button>
+    <ModeButton onClick={quit}>⚙ Đổi chế độ</ModeButton>
     <SoundButton sound={sound}/>
   </div>
   const notice = <>{trouble && <p role="alert">Mất kết nối máy chủ. Đang thử lại…</p>}{error && <p role="alert">{error}</p>}</>

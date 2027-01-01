@@ -2,7 +2,6 @@
 .tl{--cw:clamp(50px,min(6.2vw,11.5dvh),84px);position:relative;display:flex;flex-direction:column;gap:8px;width:min(1080px,96%);margin:0 auto}
 #root#root > main.tl{align-items:stretch;text-align:left;height:var(--play-h);min-height:0;margin-block:0;padding-block:2px 6px;overflow:hidden}
 .tl-bar{display:flex;align-items:center;gap:12px;flex:none}
-.tl-bar .mode-switch{margin:0;flex:none;white-space:nowrap}
 .tl-bar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tl-bar span{color:var(--ink-muted);font-size:14px;font-weight:700}
 .tl-bar b{margin-left:auto;flex:none;font-variant-numeric:tabular-nums}
@@ -104,7 +103,7 @@
 
 @media(max-width:560px) and (orientation:portrait){
   .tl{--cw:clamp(44px,min(13.5vw,9.4dvh),64px);width:auto;margin-inline:8px;gap:6px}
-  .tl-bar{gap:8px}.tl-bar .mode-switch{padding:6px 10px;font-size:13px}.tl-bar span{font-size:12.5px}
+  .tl-bar{gap:8px}.tl-bar span{font-size:12.5px}
   .tl-mat,.tl-n2 .tl-mat,.tl-n3 .tl-mat{grid-template:"left top right" auto "pile pile pile" minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);padding:14px 24px 10px;gap:8px}
   .tl-n2 .tl-mat{grid-template-columns:0 1fr 0}
   .tl-n3 .tl-mat{grid-template:"left right" auto "pile pile" minmax(0,1fr) / 1fr 1fr}

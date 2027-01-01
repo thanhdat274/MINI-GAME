@@ -1,4 +1,5 @@
 import {useLexicon} from './useLexicon'
+import ModeButton from '../../ModeButton'
 import {lettersFor} from './game.mjs'
 import { askUser } from '../../ask'
 import React,{useState,useEffect,useEffectEvent,useRef} from 'react'
@@ -187,8 +188,8 @@ export default function Online({player,sound,exit,initialCount,initialLimit,invi
       </div>
       <div className="chain-head-actions">
         <SoundButton sound={sound}/>
-        {auth ? <button type="button" disabled={busy} onClick={async ()=>{if (!active || watching || await askUser('Rời phòng sẽ bỏ cuộc trong ván này.')) act('leave')}}>{watching?'Thôi xem':'Rời phòng'}</button> :
-          <button type="button" disabled={busy} className="mode-switch" onClick={exit}>⚙ Đổi chế độ</button>}
+        {auth ? <ModeButton disabled={busy} onClick={async ()=>{if (!active || watching || await askUser('Rời phòng sẽ bỏ cuộc trong ván này.')) act('leave')}}>{watching?'Thôi xem':'Rời phòng'}</ModeButton> :
+          <ModeButton disabled={busy} onClick={exit}>⚙ Đổi chế độ</ModeButton>}
       </div>
     </div>
     {!active ? <div className="online-scroll">

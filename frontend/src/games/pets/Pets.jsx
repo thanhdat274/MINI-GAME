@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import GameSelect from '../../ui/GameSelect'
 import {post,errorText} from '../../site'
@@ -133,7 +134,7 @@ export default function Pets({player}){
   return()=>window.removeEventListener('keydown',onKey)
  },[Boolean(save?.battle),s?.game?.phase])
  const alert=error&&<p role="alert">{error}</p>
- const back=<button className="mode-switch" onClick={menu}>⚙ Đổi chế độ</button>
+ const back=<ModeButton onClick={menu}>⚙ Đổi chế độ</ModeButton>
  if(!s&&!online&&!page)return <StartScreen path={path} start={()=>{sound.prepare();size?lobby(true):choosePage(true)}}>
  <Choices title="Chế độ" columns={1} options={[[0,'Phiêu lưu','Bắt thú · Huấn luyện · Đấu máy'],[2,'Đấu tay đôi','2 người online'],[10,'Săn thủ lĩnh','2–10 người online']]} value={size} onChange={format}/>
  <p>{size?'Đấu công bằng với 12 loài ở cấp 6, dạng Siêu.':save?'Tiếp tục · '+save.team.length+'/12 loài · '+save.stars+'/'+zones.length+' huy hiệu':'Tiến trình được lưu trên trình duyệt này.'}</p>
@@ -150,7 +151,7 @@ export default function Pets({player}){
   }
   const i=Math.max(me,0),p=g?.players[i],foe=g?.boss||g?.players[1-i]
   return <main className="petGame">
-  <div className="petTop"><b>Phòng {code} · {names.length}/{s.size}</b><span><SoundButton sound={sound}/><button onClick={leave} disabled={busy}>Rời phòng</button></span></div>{alert}
+  <div className="petTop"><b>Phòng {code} · {names.length}/{s.size}</b><span><SoundButton sound={sound}/><ModeButton onClick={leave} disabled={busy}>Rời phòng</ModeButton></span></div>{alert}
   {!g?<>
   <Invite code={code} path={path} people={names.map((name,j)=>({name,tag:species[pets[j]]}))} host={host} me={me} size={s.size} busy={busy} change={me===host?v=>send('configure',v):undefined}
    rules={[['Thể thức',s.size,[[2,'Đấu tay đôi'],[10,'Săn thủ lĩnh']].filter(v=>v[0]>=names.length),'size']]} note={s.size===10?'2–10 người cùng hạ một thủ lĩnh. Càng đông thủ lĩnh càng khỏe.':'Hai người ra đòn cùng lúc.'}/>

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { errorText, post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
@@ -171,6 +172,6 @@ export default function Room({ sound }) {
       {offline && <p role="status">Đang kết nối lại…</p>}
     </section>
     <aside className="rebus-map"><p>Phòng <b>{room.code}</b> · {room.players.filter(p => !p.left).length}/{ROOM.capacity} người</p>
-      <Players room={room}/><button className="rebus-reset" disabled={busy} onClick={leave}>Rời phòng</button></aside>
+      <Players room={room}/><ModeButton disabled={busy} onClick={leave}>Rời phòng</ModeButton></aside>
   </div>
 }

@@ -1,4 +1,5 @@
 import { launch } from '../../returnPlay'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { finishGame, gameId } from '../../results'
 import React,{useEffect,useRef,useState,useMemo} from 'react'
@@ -163,7 +164,7 @@ export default function Stars({player}){
         <button onClick={reset}>Ván mới</button>
         <SoundButton sound={sound}/>
       </div>
-      <button className="mode-switch" onClick={()=>{setPaused(false);setPlaying(false);window.scrollTo(0,0)}}>⚙ Đổi chế độ · {rule.name}</button>
+      <ModeButton onClick={()=>{setPaused(false);setPlaying(false);window.scrollTo(0,0)}}>⚙ Đổi chế độ · {rule.name}</ModeButton>
     </section>
     <div className="star-play">
       <div className="star-board" aria-label="Bàn gộp số" onPointerDown={e=>{

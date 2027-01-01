@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import GameSelect from '../../ui/GameSelect'
 import {post,errorText} from '../../site'
@@ -145,7 +146,7 @@ export default function Auction(){
  async function leave(){
   if(!g||ended||g.mode===0||me<0||await askUser('Rời phiên đấu giá hiện tại?'))s&&me>=0?send('leave'):menu()
  }
- const exit=<button className="mode-switch" disabled={busy} onClick={leave}>{s?'Rời phòng':g?.mode===0?'⚙ Lưu và thoát':'⚙ Đổi chế độ'}</button>
+ const exit=<ModeButton disabled={busy} onClick={leave}>{s?'Rời phòng':g?.mode===0?'⚙ Lưu và thoát':'⚙ Đổi chế độ'}</ModeButton>
  if(!g)return <main className="auctionGame">
  <h2>Phòng {code}</h2>{alert}
  <Invite code={code} path={path} people={names} host={s.host} me={me} size={12} busy={busy} change={me===s.host?v=>send('configure',v):undefined}

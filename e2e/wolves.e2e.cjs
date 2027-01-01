@@ -19,7 +19,7 @@ async function run(){
  }))
  const a=pages[0],click=(p,name)=>p.locator('main').getByRole('button',{name,exact:true}).click()
  const go=p=>click(p,'▶ Bắt đầu chơi')
- const mode=(p,name)=>p.locator('main button').filter({hasText:name}).first().click()
+ const mode=(p,name)=>p.locator('main button, #mode-slot>:last-child').filter({hasText:name}).first().click()
  const ok=p=>p.locator('.cv-ask .primary').click()
  await go(a)
  for(let i=0;i<10;i++){
@@ -27,7 +27,7 @@ async function run(){
   await a.locator('button.moon').click()
  }
  await click(a,'Bỏ phiếu ngay')
- await click(a,'⚙ Đổi chế độ');await ok(a)
+ await mode(a,'Đổi chế độ');await ok(a)
  // Chơi với máy: bấm hết lượt của mình tới cuối ván
  await mode(a,'Chơi với máy');await go(a)
  for(let i=0;i<120&&!await a.getByRole('heading',{name:/🏆/}).count();i++){
@@ -44,7 +44,7 @@ async function run(){
  await a.getByRole('heading',{name:/🏆/}).first().waitFor()
  if(process.env.SHOTS)await a.screenshot({path:process.env.SHOTS+'/wolf-solo.png'})
  console.log('Solo OK')
- await click(a,'⚙ Đổi chế độ');if(await a.locator('.cv-ask .primary').count())await ok(a)
+ await mode(a,'Đổi chế độ');if(await a.locator('.cv-ask .primary').count())await ok(a)
  const all=fn=>Promise.all(pages.map(fn))
  await all(async(p,i)=>{
   await mode(p,'Online');await go(p)

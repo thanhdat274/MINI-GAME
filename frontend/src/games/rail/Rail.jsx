@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import GameSelect from '../../ui/GameSelect.jsx'
 import {post,errorText} from '../../site'
@@ -80,7 +81,7 @@ export default function Rail({player}){
  if(room&&!g)return <main className="rr-game"><h2>Phòng {code}</h2>{alert}
   <Invite code={code} path={path} people={names} host={host} me={me} size={4} busy={busy} rules={[[ 'Ca trực',stages[room.mode-1] ]]}/>
   {me===host?<button className="primary" disabled={busy||names.length<2} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>Chờ chủ phòng bắt đầu</p>}
-  <button onClick={leave}>Rời phòng</button></main>
+  <ModeButton onClick={leave}>Rời phòng</ModeButton></main>
  return <main className="rr-game">{alert}
  <Board key={g?code+'-'+g.match:id+'-'+round} id={g?.id??id} server={g} me={me??0}
  names={names||[player.name]} bestKey={key+(g?.id??id)} host={host===me} busy={busy} send={send}
@@ -160,6 +161,6 @@ function Board({id,server,me,names,bestKey,host,busy,send,again,leave}){
  {l}<strong style={{color:k<2?g.bits[k]?'#ff8890':'#6bf6c1':'#ffdb76'}}>{values[k]}</strong>
  {server&&<small>{g.owners[k]===me?'Bạn':names[g.owners[k]]||'Cả đội'}</small>}</button>)}</div>
  <div className="rr-bar"><span>{me<0?'Đang xem':g.time-g.begin<9000&&notes(id)?notes(id):g.time-g.begin<12000?'Tàu B → chọn AB rồi B. Chạm đèn để giữ tàu.':'Chờ tàu trước qua cầu rồi mở đèn cho tàu sau.'}</span>
- <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ</button></div>
+ <ModeButton onClick={leave}>⚙ Đổi chế độ</ModeButton></div>
  </>
 }

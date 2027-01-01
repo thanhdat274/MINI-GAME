@@ -243,7 +243,6 @@ p,.row{margin:10px 0}
 .room-find form{display:flex;gap:8px;margin:0}
 .room-find form button{flex:none}
 .room-find button{min-height:46px}
-.room-find .mode-switch{margin:0}
 .room-entering{justify-content:center;min-height:40dvh}
 .mode-switch{min-height:44px;margin:0 0 14px;padding:8px 14px;font-size:14px}
 @media(max-width:620px){.game-entry.with-choices{grid-template-columns:1fr;padding:14px;gap:12px}.with-choices .entry-cover{width:150px}}

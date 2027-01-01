@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
@@ -246,6 +247,6 @@ export default function Festival(){
  <Board s={s}/>
  </>}
  </>}
- <div><button className="mode-switch" onClick={async()=>{if(['lobby','end'].includes(phase)||await askUser('Rời đại hội?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button></div>
+ <div><ModeButton onClick={async()=>{if(['lobby','end'].includes(phase)||await askUser('Rời đại hội?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton></div>
  </main>
 }

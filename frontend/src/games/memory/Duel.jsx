@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { read, save } from '../../storage'
 import SoundButton from '../../SoundButton'
@@ -49,7 +50,7 @@ export default function Duel({ player, bot, size, group, theme, special, first, 
     <aside>
       <h1>Lật ảnh</h1>
       <p>Mỗi lượt lật {group} thẻ. Lật trúng {word} thì được đi tiếp. Ai nhiều điểm hơn khi hết thẻ là thắng.</p>
-      <button className="mode-switch" onClick={() => quit(leave)}>⚙ Đổi chế độ · {bot ? 'Đấu máy ' + mind.name.toLowerCase() : 'Cùng máy'}{group === 3 && ' · Bộ ba'}</button>
+      <ModeButton onClick={() => quit(leave)}>⚙ Đổi chế độ · {bot ? 'Đấu máy ' + mind.name.toLowerCase() : 'Cùng máy'}{group === 3 && ' · Bộ ba'}</ModeButton>
       <div className="memory-actions">
         <button id="restart" onClick={() => quit(restart)}>↻ Chơi lại</button>
         {bot && <div id="best">🏆 Đã thắng {wins} ván</div>}

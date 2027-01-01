@@ -7,7 +7,6 @@ main.hotel-live{width:min(97%,660px);--roof:#e2574f;--wall:#f6d9a8;--sign:#ffd04
 .hotel-game h2{font-size:clamp(20px,4vw,25px)}
 .hotel-game button{min-height:44px}
 .hotel-game :is(span,small){letter-spacing:0;color:inherit}
-.hotel-game .mode-switch{margin:0;justify-self:center}
 .hotel-game [role=alert]{color:var(--error)}
 .hotel-game .ship-invite{display:grid;grid-template-columns:132px minmax(0,1fr);gap:8px 12px;align-items:center}
 .hotel-game .ship-invite svg{display:block;width:100%;background:#fff;border-radius:12px}

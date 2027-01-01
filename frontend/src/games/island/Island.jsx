@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
 import {askUser} from '../../ask'
@@ -187,6 +188,6 @@ export default function Island(){
  {tab===0?<Actions {...{g,p,send}}/>:tab===3?<Friends {...{g,join}}/>:<Workshop {...{p,send}} build={tab===2}/>}
  </section>
  </div>
- <button className="mode-switch" onClick={menu}>⚙ Đổi đảo</button>
+ <ModeButton onClick={menu}>⚙ Đổi đảo</ModeButton>
  </main>
 }

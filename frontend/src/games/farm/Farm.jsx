@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import {post,errorText} from '../../site'
 import {askUser} from '../../ask'
 import SoundButton from '../../SoundButton'
@@ -226,6 +227,6 @@ export default function Farm(){
  {tab===4&&<Friends s={s} visit={visit} unlink={unlink}/>}
  </fieldset>
  <footer>{owner?'Tự lưu trên máy chủ · Lưu mã khôi phục trong mục Bạn bè để không mất trại.':'Đang thăm trại · Chỉ chủ trại có thể thu hoạch.'}</footer>
- <button className="mode-switch" onClick={menu}>⚙ Đổi trại</button>
+ <ModeButton onClick={menu}>⚙ Đổi trại</ModeButton>
  </main>
 }

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { read, save } from '../../storage'
 import { finishGame } from '../../results'
@@ -337,7 +338,7 @@ export default function Bida({ player }) {
   return (
     <main className={view === '3d' ? 'bida3' : 'bida-wrap'}>
       <div className="bida-topbar">
-        <button type="button" className="mode-switch" onClick={changeMode}>⚙ Đổi chế độ</button>
+        <ModeButton onClick={changeMode}>⚙ Đổi chế độ</ModeButton>
         <div className="bida-topbar-actions">
           <button type="button" onClick={restart}>Chơi lại</button>
           <SoundButton sound={{ enabled: !muted, toggle: () => setMuted(m => !m) }} />

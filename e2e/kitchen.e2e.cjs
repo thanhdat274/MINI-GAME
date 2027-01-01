@@ -16,7 +16,7 @@ async function run(){
   p.on('pageerror',e=>errors.push(e.message))
   return p
  }))
- const button=(p,s)=>p.locator('main button').filter({hasText:s}).first()
+ const button=(p,s)=>p.locator('main button, #mode-slot>:last-child').filter({hasText:s}).first()
  const click=(p,s)=>button(p,s).click()
  const ok=p=>p.locator('.cv-ask .primary').click()
  const go=p=>click(p,'Bắt đầu chơi')

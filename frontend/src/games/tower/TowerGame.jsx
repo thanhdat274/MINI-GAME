@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import {post,errorText} from '../../site'
 import {read,save} from '../../storage'
 import {askUser} from '../../ask'
@@ -154,7 +155,7 @@ export default function TowerGame({player}){
   window.addEventListener('blur',pause);document.addEventListener('visibilitychange',hide);window.addEventListener('choivui:modal',modal);window.addEventListener('pagehide',persist)
   return()=>{clearInterval(timer);persist();window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',hide);window.removeEventListener('choivui:modal',modal);window.removeEventListener('pagehide',persist)}
  },[live,online,fast])
- const leave=<button disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời trận? Đồng đội có thể tiếp tục phòng thủ.'))request('leave')}}>Rời phòng</button>
+ const leave=<ModeButton disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời trận? Đồng đội có thể tiếp tục phòng thủ.'))request('leave')}}>Rời phòng</ModeButton>
  const old=page==='menu'&&saved(),boss=g?.mobs.find(m=>isBoss(m.kind))
  const status=error&&<span role="status">{error}</span>
  if(page==='enter')return <Entering/>
@@ -174,7 +175,9 @@ export default function TowerGame({player}){
   <div className="tdBar">
    {live?<><b>♥ {g.hp}</b><strong>🪙 {g.gold}</strong><span>{weeklyRules[g.rule]?.[0]} Đợt {g.wave}{g.endless?'':'/'+waves}</span></>:<h1>Thủ thành</h1>}
    <SoundButton sound={sound}/>
-   {live&&(online?leave:<><button onClick={()=>speed(!fast)}>{fast?'2×':'1×'}</button><button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button></>)}
+   {live&&online&&leave}
+   {(live&&!online||page==='pause')&&<ModeButton onClick={menu}>⚙ Đổi chế độ</ModeButton>}
+   {live&&!online&&<><button onClick={()=>speed(!fast)}>{fast?'2×':'1×'}</button><button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button></>}
   </div>
   {page==='online'&&<FindRoom code={code} type={type} busy={busy} request={request} back={menu}>
     <b>{team?'📅 '+weekly[1]+' · '+maps[weekMap].name+' · 12 đợt':maps[map].name+' · '+(endless?'Vô tận':'12 đợt')+' · '+levels[hard][0]}</b><small>2–4 người cùng xây tháp và dùng chung vàng, kỹ năng, máu thành. Đủ hai người là bắt đầu, người sau vào thêm được.</small>
@@ -216,13 +219,13 @@ export default function TowerGame({player}){
     {online&&<small>{(v=>v.length?'Cùng chơi với '+v.join(', '):'Đồng đội đã rời trận')(room.names.filter((_,i)=>i!==room.seat&&!room.away.includes(i)))}</small>}
    </div>
   </>}
-  {page==='pause'&&<><h2>Tạm dừng · Đợt {g.wave}</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><small>Ván được lưu, lần sau chọn Chơi tiếp.</small><button className="mode-switch" onClick={menu}>⚙ Đổi chế độ</button></>}
+  {page==='pause'&&<><h2>Tạm dừng · Đợt {g.wave}</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><small>Ván được lưu, lần sau chọn Chơi tiếp.</small></>}
   {page==='end'&&<>
    <h2>{g.endless?'Trụ được '+(g.wave-1)+' đợt':g.phase==='win'?'🏆 Giữ thành thành công!':'Cổng thành đã vỡ'}</h2>
    <b>{g.rule!==undefined?weeklyRules[g.rule][1]+' · ':''}{maps[g.map].name} · Đợt {g.wave}{g.endless?'':'/'+waves}</b><p>Hạ {g.kills} quái · Còn {g.hp} máu</p>
    {!online&&<button className="primary" onClick={()=>begin(false,g)}>Chơi lại</button>}
    {online&&<button className="primary" disabled={busy} onClick={()=>request('again')}>Thủ lại cùng phòng</button>}
-   <button className="mode-switch" onClick={menu}>⚙ Đổi chế độ</button>
+   <ModeButton onClick={menu}>⚙ Đổi chế độ</ModeButton>
   </>}
   {status}
  </main>

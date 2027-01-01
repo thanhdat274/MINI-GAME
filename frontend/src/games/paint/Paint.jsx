@@ -1,4 +1,5 @@
 import React,{useEffect,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import Online from '../guess/Online'
 import {draw,fold} from '../guess/show.mjs'
@@ -41,7 +42,7 @@ function Local({sound,exit}){
       <b>⭐ {score} điểm</b>
       <div style={{display:'flex',gap:6}}>
         {(stage==='draw'||stage==='guess')&&<button type="button" onClick={()=>setPaused(p=>!p)}>{paused?'▶ Tiếp tục':'⏸ Dừng'}</button>}
-        <button type="button" className="mode-switch" onClick={exit}>⚙ Đổi chế độ</button>
+        <ModeButton onClick={exit}>⚙ Đổi chế độ</ModeButton>
       </div>
     </div>
     {paused&&<div className="gs-line"><h2>Đang tạm dừng</h2><button className="gs-main" onClick={()=>setPaused(false)}>Tiếp tục</button></div>}
@@ -95,7 +96,7 @@ export default function Paint({player}){
     </div>
     <section>
       {local?<Local sound={sound} exit={()=>{set(false);setMode('local')}}/>:<>
-        <button className="mode-switch" onClick={()=>{joined(false);setMode('online')}}>⚙ Đổi chế độ</button>
+        <ModeButton onClick={()=>{joined(false);setMode('online')}}>⚙ Đổi chế độ</ModeButton>
         <Online paintOnly onRoom={joined} sound={sound} invite={invite} own={key=>JSON.stringify([key,player.type,player.name])}/>
       </>}
     </section>

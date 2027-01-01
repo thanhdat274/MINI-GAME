@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen, { Choices } from '../../StartScreen'
 import SoundButton from '../../SoundButton'
 import { errorText, post } from '../../site'
@@ -233,7 +234,7 @@ export default function Loto({ player }) {
   const leave = async () => {
     if (['lobby', 'end'].includes(phase) || await askUser(s.code ? 'Rời phòng giữa ván sẽ tính là thua. Vẫn rời?' : 'Bỏ ván đang chơi?')) s.code ? send('leave') : menu()
   }
-  const exit = <button className="mode-switch" onClick={leave}>{s.code ? 'Rời phòng' : '⚙ Đổi chế độ'}</button>
+  const exit = <ModeButton onClick={leave}>{s.code ? 'Rời phòng' : '⚙ Đổi chế độ'}</ModeButton>
   const alert = error && <p role="alert" className="loto-error">{error}</p>
   if (phase === 'lobby') return <main className="loto loto-lobby">
     {alert}

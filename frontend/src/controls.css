@@ -27,7 +27,6 @@
 }
 
 /* Chữ đọc rõ trên nền màu riêng của từng game. */
-.pengGame.pengLive .mode-switch{color:var(--ink)}
 .pengGame .pengPeople span{color:#fff}
 #root .gs-btn .gs-value{color:inherit}
 #root#root .pengSide > p span{color:inherit}
@@ -109,7 +108,6 @@
   #root#root#root .bida-wrap > .bida-hud{grid-area:1/2;position:static;width:auto;min-width:0;display:flex;gap:5px}
   #root#root#root .bida-wrap > .bida-hud .bida-player{flex:1;min-width:0;padding:3px 8px}
   #root#root#root .bida-wrap > .bida-stage{grid-column:1/-1}
-  #root#root#root .bida-topbar .mode-switch{flex:1;min-width:0}
 
   #root#root#root main.bowling{grid-template-rows:auto auto auto 1fr;gap:5px 8px}
   #root#root#root .bowling .bw-bar{display:grid;grid-template-columns:1fr 1fr;gap:5px}
@@ -127,7 +125,6 @@
   #root#root#root .ludo-panel .ludo-scoreboard{font-size:12px}
 
   #root#root#root .caro .caro-heading{display:flex;gap:5px;align-items:center}
-  #root#root#root .caro .caro-heading .mode-switch{flex:1;min-width:0;margin:0}
   #root#root#root .caro .players{gap:5px}
   #root#root#root .caro .players > div{min-height:38px;padding-block:3px}
   #root#root#root .caro .turn{margin:4px 0}
@@ -151,7 +148,6 @@
   #root#root#root .link-game .link-stats > div{padding-block:4px}
 
   #root#root#root .oaq > .oaq-top{grid-row:1;justify-self:end;position:static}
-  #root#root#root .oaq > .mode-switch{grid-row:1;margin:0 50px 0 0}
   #root#root#root .oaq > .oaq-status{font-size:13px;line-height:1.25}
   #root#root#root .oaq-table{min-width:0}
   #root#root#root .oaq .oaq-frame{width:100%;margin-inline:0}
@@ -214,12 +210,10 @@
   #root#root#root .tm .tm-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%}
   #root#root#root .tm .tm-tools button{width:100%;min-width:0;height:44px;font-size:10px}
   #root#root#root .tm .tm-foot{width:100%;min-width:0}
-  #root#root#root .tm .tm-foot .mode-switch{flex:1;min-width:0}
 
   #root#root#root .sudoku .sudoku-tools button{overflow:hidden;line-height:1.1}
   #root#root#root .sudoku .sudoku-tools button svg{width:14px;height:14px}
   #root#root#root .sudoku > aside{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #root#root#root .sudoku > aside .mode-switch{grid-column:1/-1}
   #root#root#root .sudoku > aside button{font-size:11px;min-height:36px;height:36px}
 
   #root#root#root .ludo-panel .ludo-scoreboard{padding:5px 8px}
@@ -273,7 +267,6 @@
   #root#root#root .loto-play .loto-side{display:grid;grid-template-columns:1fr 1fr auto;gap:5px;margin:0;align-items:start}
   #root#root#root .loto-play .loto-side details{margin:0;min-width:0;padding-inline:4px;font-size:12px}
   #root#root#root .loto-play .loto-side details[open]{grid-column:1/-1}
-  #root#root#root .loto-play .loto-side .mode-switch{margin:0;padding:6px;font-size:12px}
   #root#root#root .isLayout > section + section .isActions{grid-template-columns:repeat(4,minmax(0,1fr))}
   #root#root#root .isLayout > section + section .isActions button{font-size:11px;padding:4px 2px}
   #root#root#root .isBag{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
@@ -333,7 +326,6 @@
   #root#root#root .loto-play .loto-side{display:grid;grid-template-columns:1fr 1fr auto;gap:4px;margin:0;align-items:start}
   #root#root#root .loto-play .loto-side details{margin:0;min-width:0;padding-inline:2px;font-size:11px}
   #root#root#root .loto-play .loto-side details[open]{grid-column:1/-1}
-  #root#root#root .loto-play .loto-side .mode-switch{margin:0;padding:4px;font-size:11px}
   #root#root#root .isLayout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:6px;flex:1 1 0;min-height:0}
   #root#root#root .isLayout > section{min-height:0;height:100%;overflow:auto;margin:0}
   #root#root#root .isLayout > section:first-child{display:flex;flex-direction:column;overflow:hidden}
@@ -409,7 +401,6 @@
   #root#root#root .aucLayout > section .aucCrates{grid-template-columns:repeat(6,minmax(0,1fr))}
   #root#root#root .aucLayout > section .aucCrates svg{height:clamp(18px,(var(--play-h) - 200px)/2.6,70px)}
   #root#root#root .pengSide > p{display:none}
-  #root#root#root .memory > aside > .mode-switch{max-width:100%;white-space:normal;font-size:12px}
   #root#root#root .farmLand button{height:clamp(40px,(var(--play-h) - 260px),90px);min-height:0}
 }
 @media (orientation:landscape) and (min-width:760px) and (max-height:540px){
@@ -575,7 +566,7 @@
 @media (orientation:landscape) and (max-height:540px){
   #root#root#root .ludo-topbar{left:calc(var(--play-h) + 10px);right:8px;width:auto;gap:4px}
   #root#root#root .ludo-top-actions{display:flex;flex-wrap:nowrap;gap:4px;width:100%}
-  #root#root#root .ludo-top-actions button{flex:1 1 auto;width:auto;min-width:0;margin:0;padding:4px 5px;font-size:11.5px;white-space:nowrap}
+  #root#root#root .ludo-top-actions button{flex:1 1 auto;width:auto;min-width:0;margin:0;min-height:42px;padding:4px 6px;font-size:12.5px;white-space:nowrap}
   #root#root#root .ludo-panel{padding-top:54px}
   #root#root#root .dashGame .dashHud{padding-right:118px}
   #root#root#root .dashGame .dashHud > :nth-child(3){margin-right:0}
@@ -607,7 +598,6 @@
   #root#root#root .parkForecast{margin:0}
   #root#root#root .parkForecast button{padding:5px 8px}
   #root#root#root .parkShop button svg{height:22px}
-  #root#root#root .parkGame > .mode-switch{min-height:40px;padding-block:5px}
 }
 @media (min-width:741px) and (max-width:1150px) and (orientation:portrait){
   /* Cờ tỷ phú trên máy tính bảng: nút gieo và ô tự gieo chung hàng, nhường chỗ cho đất đai. */

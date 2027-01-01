@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import {read,save} from '../../storage'
 import {askUser} from '../../ask'
 import StartScreen,{Choices} from '../../StartScreen'
@@ -125,13 +126,13 @@ export default function Miner({player}){
    <div className="mineBar">
      {active?<><b>Màn {g.level}{g.endless?'':'/'+total}</b><strong>{g.earned} / {g.target}</strong><b className={g.left<=10?'late':''}>{Math.ceil(g.left)}s</b></>:<h2>Đào vàng</h2>}
      <SoundButton sound={sound}/>
+     {(active||page==='shop')&&<ModeButton onClick={leave}>⚙ Đổi chế độ</ModeButton>}
      {active&&<button aria-label="Tạm dừng" disabled={page==='pause'} onClick={()=>set('pause')}>Ⅱ</button>}
    </div>
    {active&&<>
      <div className={'mineStage'+(g.shake>0?' mineShake':'')}>
        <Mine g={g} cast={cast}/>
-       {page==='pause'&&<div className="minePause"><h2>Tạm dừng</h2><button className="mineGo" onClick={()=>set('play')}>Tiếp tục</button>
-         <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ</button></div>}
+       {page==='pause'&&<div className="minePause"><h2>Tạm dừng</h2><button className="mineGo" onClick={()=>set('play')}>Tiếp tục</button></div>}
      </div>
      <div className="mineControls">
        <button className="mineGo" disabled={page!=='play'||g.hook!=='swing'} onClick={cast}>{g.held?'Kéo '+loot[g.held.kind][0].toLowerCase():g.hook==='swing'?'Thả móc ↓':'Đang kéo…'}</button>
@@ -153,7 +154,7 @@ export default function Miner({player}){
      <b>Màn {g.level} · {g.earned}/{g.target}</b>
      <p>Tổng điểm {g.total} · Kỷ lục {best}</p>
      <button className="mineGo" onClick={()=>begin(true)}>Chơi lại</button>
-     <button className="mode-switch" onClick={()=>set('menu')}>⚙ Đổi chế độ</button>
+     <ModeButton onClick={()=>set('menu')}>⚙ Đổi chế độ</ModeButton>
    </>}
  </main>
 }

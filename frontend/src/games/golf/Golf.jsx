@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import StartScreen, { Choices } from '../../StartScreen'
 import SoundButton from '../../SoundButton'
@@ -379,9 +380,9 @@ export default function Golf({ player }) {
             {paused ? '▶' : 'Ⅱ'}
           </button>
           <SoundButton sound={{ enabled: !muted, toggle: () => setMuted(m => !m) }} />
-          <button type="button" className="mode-switch" onClick={changeMode}>
+          <ModeButton onClick={changeMode}>
             {mode === 'own' ? '✎ Sửa hố' : '⚙ Đổi chế độ'}
-          </button>
+          </ModeButton>
         </div>
       </div>
 
@@ -456,9 +457,6 @@ export default function Golf({ player }) {
               <div className="golf-final-actions">
                 <button type="button" className="primary" onClick={startMatch}>
                   ↻ Chơi lại
-                </button>
-                <button type="button" className="mode-switch" onClick={changeMode}>
-                  {mode === 'own' ? '✎ Sửa hố' : '⚙ Đổi chế độ'}
                 </button>
               </div>
             </div>

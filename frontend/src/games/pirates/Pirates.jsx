@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
@@ -308,9 +309,9 @@ export default function Pirates({player}){
  {q?<div>Cảng {q.name} ({portPrice(s,ports.indexOf(q))}v) {['Mua','Bán','Sửa · 8'].map((v,i)=><button key={v} disabled={!!p.dead||[p.gold<portPrice(s,ports.indexOf(q))||p.cargo>=8,!p.cargo,p.gold<8||p.hp===p.max][i]} onClick={()=>trade(game.current,['buy','sell','repair'][i])}>{v}</button>)}</div>:<small>Giá cảng biến động theo chu kỳ · Áp sát A, B, C để giao thương.</small>}
  </div>}
  <div className={'pirateTeams'+(s.players.length>8?' many':'')}>{s.players.slice().sort((a,b)=>mode===4?b.chests-a.chests:b.kills-a.kills).map(v=><section key={v.i} style={{borderLeftColor:v.i===me?'gold':side(s,v.i)===side(s,me)?'cyan':'salmon'}}>{v.i===me?'★ ':''}{names[v.i]} · ♥ {v.hp} · ⚔ {v.kills}{s.rounds>1&&mode!==4?'':' · 📦 '+v.chests}{s.rounds>1&&mode!==3?' · 🏆 '+(s.wins[v.i]||0):''}</section>)}</div>
- <button className="mode-switch" onClick={async()=>{if(phase!=='play'||!s.code&&[0,6].includes(mode)||await askUser(s.code?'Rời trận đấu?':'Bỏ trận đang chơi? Vàng đã nhặt vẫn được giữ.'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':[0,6].includes(mode)?'Lưu và về cảng':'⚙ Đổi chế độ'}</button>
+ <ModeButton onClick={async()=>{if(phase!=='play'||!s.code&&[0,6].includes(mode)||await askUser(s.code?'Rời trận đấu?':'Bỏ trận đang chơi? Vàng đã nhặt vẫn được giữ.'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':[0,6].includes(mode)?'Lưu và thoát':'⚙ Đổi chế độ'}</ModeButton>
  </aside>
  </div>}
- {phase==='lobby'&&<button className="mode-switch" onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>}
+ {phase==='lobby'&&<ModeButton onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton>}
  </main>
 }

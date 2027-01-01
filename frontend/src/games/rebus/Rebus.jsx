@@ -1,4 +1,5 @@
 import { goTo } from '../../navigation.js'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import React, { useRef, useState } from 'react'
 import { read } from '../../storage'
@@ -53,7 +54,7 @@ export default function Rebus({ player }) {
 
   return <main className="rebus">
     <header><h1>Đuổi hình bắt chữ</h1><SoundButton sound={sound}/></header>
-    <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ · {modes.find(([id]) => id === mode)[1]}{mode === 'climb' && ' · ' + levels.find(l => l.id === level).name}</button>
+    <ModeButton onClick={leave}>⚙ Đổi chế độ · {modes.find(([id]) => id === mode)[1]}{mode === 'climb' && ' · ' + levels.find(l => l.id === level).name}</ModeButton>
     {mode === 'climb' ? <Climb player={player} sound={sound} level={level}/> :
       mode === 'blitz' ? <Blitz player={player} sound={sound} playing={playing}/> : <Room player={player} sound={sound}/>}
   </main>

@@ -1,7 +1,6 @@
 .tp{width:min(96vw,640px);margin:12px auto 90px;text-align:center;color:var(--ink);container-type:inline-size}
 .tp header,.tp-scores{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .tp header strong{font-size:1.3rem;margin-right:auto}
-.tp .mode-switch{margin:0}
 .tp-scores section{flex:1;border:3px solid;border-radius:15px;padding:7px 0;font-size:clamp(12px,3.6cqw,16px)}
 .tp-board{display:grid;grid-template:repeat(6,1fr)/repeat(6,1fr);aspect-ratio:1;background:#162040;gap:1cqw;padding:1.2cqw;border-radius:4cqw;box-shadow:0 5px #090e25}
 .tp-cell,.tp-center{display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -30,7 +29,6 @@ main.tc{display:block;width:min(96%,1180px);max-width:none;margin:12px auto 90px
 .tc header,.tc-bar,.tc form{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px auto}
 .tc header{background:transparent;border:0;padding:0;margin:4px auto 10px}
 .tc header b{margin-right:auto;font-size:20px;letter-spacing:-.4px}
-.tc header .mode-switch{margin:0}
 .tc-card{max-width:480px;margin:12px auto;border:2px solid var(--border);background:var(--surface);border-radius:20px;padding:16px;box-shadow:0 4px var(--shadow)}
 .tc-card input{width:60%;min-width:0;padding:10px;border:2px solid var(--border);border-radius:12px;font:inherit;background:var(--surface);color:var(--ink)}
 .tc .tc-lobby{max-width:760px}

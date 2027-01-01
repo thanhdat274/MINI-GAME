@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
@@ -214,9 +215,9 @@ export default function Chase(){
  <aside className="chaseSide">
  <div className="chaseTeams">{teams.map((label,i)=><section key={i} style={{borderColor:colors[i]}}><b>{label}</b>
  {s.players.filter(q=>q.team===i).map(q=><div key={q.i}>{q.out?'🏁 ':q.jail?'🔒 ':''}{q.i+1}. {names[q.i]} {q.i===me?'★':''} · {q.points}đ</div>)}</section>)}</div>
- <button className="mode-switch" onClick={async()=>{if(phase!=='play'||await askUser('Rời trận đấu?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
+ <ModeButton onClick={async()=>{if(phase!=='play'||await askUser('Rời trận đấu?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton>
  </aside>
  </div>}
- {phase==='lobby'&&<button className="mode-switch" onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>}
+ {phase==='lobby'&&<ModeButton onClick={async()=>{s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</ModeButton>}
  </main>
 }

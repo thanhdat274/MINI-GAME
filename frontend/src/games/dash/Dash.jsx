@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
 import {askUser} from '../../ask'
@@ -251,6 +252,6 @@ export default function Dash(){
  <div className="dashKeys">{[[-1,'←'],[1,'→'],[0,'Nhảy ↑'],['dive','Lao ⚡']].map(([dir,label])=><button key={dir} onClick={()=>action(dir)}>{label}</button>)}</div>
  <small className="keys-only">Tự chạy · A/D hoặc ←→ đổi làn · Space nhảy · Shift/S lao trên không{!s.code?' · P tạm dừng · R chơi lại':''}</small></>:<p>Bạn đã bị loại · Đang xem cuộc đua</p>}
  </>}
- <div><button className="mode-switch" onClick={async()=>{if(['lobby','end'].includes(phase)||!mine||await askUser('Rời cuộc đua?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':s.own&&mode==='own'?'✎ Sửa đường':'⚙ Đổi chế độ'}</button></div>
+ <div><ModeButton onClick={async()=>{if(['lobby','end'].includes(phase)||!mine||await askUser('Rời cuộc đua?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':s.own&&mode==='own'?'✎ Sửa đường':'⚙ Đổi chế độ'}</ModeButton></div>
  </main>
 }

@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react'
+import ModeButton from '../ModeButton'
 import { askUser } from '../ask'
 import GameSelect from './GameSelect'
 import './maker.css'
@@ -65,7 +66,7 @@ export default function Maker({ title, cols, rows, draft, change, paint, has, to
         <button type="button" onClick={clear}>Vẽ lại</button>
       </div>
       <button type="button" className="primary mk-try" disabled={Boolean(wrong)} onClick={test}>{tryLabel}</button>
-      <button type="button" className="mode-switch" onClick={leave}>⚙ Đổi chế độ</button>
+      <ModeButton onClick={leave}>⚙ Đổi chế độ</ModeButton>
     </section>
   </main>
 }

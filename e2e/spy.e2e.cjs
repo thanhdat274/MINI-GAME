@@ -3,7 +3,7 @@ const {chromium}=require('playwright')
 process.env.DB_PATH=':memory:'
 delete process.env.TURSO_DATABASE_URL
 delete process.env.VERCEL
-const click=(p,name)=>p.locator('main button').filter({hasText:name}).first().click({timeout:6000})
+const click=(p,name)=>p.locator('main button, #mode-slot>:last-child').filter({hasText:name}).first().click({timeout:6000})
 async function run(){
  const {server}=await import('../serve.mjs')
  await new Promise(r=>server.listen(0,'127.0.0.1',r))
@@ -71,7 +71,7 @@ async function run(){
  await b.goto(a.url())
  await click(b,'Vào phòng')
  await b.locator('.secret h2').waitFor({timeout:5000})
- await click(a,'Về menu trò chơi')
+ await click(a,'Đổi chế độ')
  await b.getByText('Bắt đầu chơi',{exact:true}).waitFor({timeout:5000})
  console.log('host transfer OK')
  }finally{await browser.close();server.close()}

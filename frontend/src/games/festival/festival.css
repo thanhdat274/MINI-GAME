@@ -39,7 +39,7 @@
 .festButtons button:disabled{opacity:.45}
 .festButtons.count2 button{font-size:clamp(15px,3.5vw,25px)}
 .festButtons button.lit{background:#ffcf3d;color:#251e3f;box-shadow:0 5px #ce741f}
-.festLight{padding:18px;font-size:22px;border-radius:16px;background:#ffdadc}
+.festLight{padding:18px;font-size:22px;border-radius:16px;background:#ffdadc;color:#201d35}
 .festLight.go{background:#73f4ac}
 .festTrack{height:34px;border-radius:15px;background:#f8a3aa;width:94%;position:relative}
 .festTrack span{position:absolute;top:0;height:100%;width:28%;background:#1ed389}

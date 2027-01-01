@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { Box, Goal, Wall, Worker } from './art'
 import { blank, has, isEdge, problem, put } from './draft.mjs'
@@ -53,7 +54,7 @@ export default function Maker({ draft, change, test, leave }) {
         <button onClick={clear}>Vẽ lại</button>
       </div>
       <button className="primary sk-try" disabled={Boolean(wrong)} onClick={test}>▶ Giải thử</button>
-      <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ</button>
+      <ModeButton onClick={leave}>⚙ Đổi chế độ</ModeButton>
       <p className="sk-keys">Kéo chuột để vẽ tường liền nhau. Chạm lại một món để gỡ. Bàn phím: chọn bảng, mũi tên và dấu cách.</p>
     </section>
     <div className="sk-board">

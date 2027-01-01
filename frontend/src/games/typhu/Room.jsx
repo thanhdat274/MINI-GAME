@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import {post,errorText} from '../../site'
 import SoundButton from '../../SoundButton'
@@ -150,7 +151,7 @@ export default function Room({exit,sound,limit,capacity,sealed,speed,strict,them
   const host=room&&room.host===room.seat
   return <main className="tc">
     <header><b>{room?'Phòng '+room.code:'Cờ tỷ phú online'}</b>
-    <SoundButton sound={sound}/><button className="mode-switch" disabled={busy} onClick={async ()=>{if(!room){clear();exit()}else if(room.game?await askUser('Tạm rời và giữ ghế? Nếu bạn là người cuối cùng, phòng sẽ đóng.'):await askUser('Rời phòng chờ?'))send('away')}}>{room?(room.game?'Tạm rời':'Rời phòng'):'⚙ Đổi chế độ'}</button></header>
+    <SoundButton sound={sound}/><ModeButton disabled={busy} onClick={async ()=>{if(!room){clear();exit()}else if(room.game?await askUser('Tạm rời và giữ ghế? Nếu bạn là người cuối cùng, phòng sẽ đóng.'):await askUser('Rời phòng chờ?'))send('away')}}>{room?(room.game?'Tạm rời':'Rời phòng'):'⚙ Đổi chế độ'}</ModeButton></header>
     {offline&&<p role="status">Mất kết nối · Đang tự kết nối lại…</p>}
     {err&&<p role="alert">{err}</p>}
     {!room?<section className="tc-card">

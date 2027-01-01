@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import ModeButton from '../../ModeButton'
 import { post, errorText } from '../../site'
 import { holdSeat, joinAny, startCode } from '../../rooms'
 import { askUser } from '../../ask'
@@ -306,7 +307,7 @@ export default function Moto({ player }) {
     <SoundButton sound={sound}/>
     {!s && !end && live.current && <button type="button" aria-label="Tạm dừng" onClick={() => togglePause()}>{paused ? '▶' : '⏸'}</button>}
     {!s && !end && ['free', 'survival'].includes(live.current?.match.mode) && <button onClick={stopFree}>Kết thúc</button>}
-    <button className="mode-switch" disabled={busy && !!s} onClick={leave}>⚙ Đổi chế độ</button>
+    <ModeButton disabled={busy && !!s} onClick={leave}>⚙ Đổi chế độ</ModeButton>
   </div>
   const pickMode = <Choices title="Chế độ của phòng" value={s?.room} onChange={m => { set({ ...s, room: m }); send(s.phase === 'lobby' ? 'setup' : 'sync', { mode: m }) }}
     options={ONLINE.map(id => [id, `${MODES[id].icon} ${MODES[id].room || MODES[id].name}`, MODES[id].note])} columns={3}/>

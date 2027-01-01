@@ -1,4 +1,5 @@
 import React,{useState,useRef,useEffect} from 'react'
+import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
 import {askUser} from '../../ask'
@@ -222,6 +223,6 @@ export default function Market(){
  {tab===4&&<Team s={s} visit={visit}/>}
  </fieldset>
  <footer>Tự lưu trên máy chủ · Giữ cookie trình duyệt để quay lại tiệm.</footer>
- <button className="mode-switch" onClick={menu}>⚙ Đổi tiệm</button>
+ <ModeButton onClick={menu}>⚙ Đổi tiệm</ModeButton>
  </main>
 }
