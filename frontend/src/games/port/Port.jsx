@@ -11,7 +11,7 @@ import flip from '../memory/audio/flip.mp3'
 import match from '../memory/audio/match.mp3'
 import win from '../memory/audio/win.mp3'
 import BusinessWallet from '../BusinessWallet'
-import {products} from '../farm/rules.mjs'
+import {wares as products} from '../tailor/clothes.mjs'
 import {accepts} from '../freight/rules.mjs'
 import Scene from './Scene'
 import Loading from './Loading'
@@ -19,7 +19,7 @@ import {classes,places,seas,upgrades,level,nextXp,room,held,berths,offerCount,re
 import './port.css'
 
 const tabs=['Bến cảng','Kho cảng','Nâng cấp','Nhiệm vụ']
-const targets={market:'Siêu thị',bistro:'Nhà hàng',town:'Thị trấn',factory:'Nhà máy'}
+const targets={market:'Siêu thị',bistro:'Nhà hàng',town:'Thị trấn',factory:'Nhà máy',tailor:'Xưởng may'}
 const label=i=>products[i][0]+' '+products[i][1]
 function Amount({max,value,set,name}){
  return <input type="number" min="1" max={max} aria-label={name} value={value} onChange={e=>set(e.target.value)}/>
@@ -107,6 +107,7 @@ export default function Port(){
  <button className="primary" disabled={!valid(qty,inMax)} onClick={()=>send('import',{source,i:inItem,count:Number(qty)})}>{space?'Nhập kho':'Kho đã đầy'}</button></div>
  :<p>{source==='farm'?<>Trại chưa có hàng. <a href="/nong-trai-vui-ve">Ra trại thu hoạch ↗</a></>:<>Nhà máy chưa có thành phẩm. <a href="/quan-ly-nha-may-che-bien">Mở nhà máy ↗</a></>}</p>}
  <a href={'/van-chuyen-hang-hoa?don='+source+'&to=harbor'+(inItem===undefined?'':'&item='+inItem)}>🚚 Chở bằng xe tải để nhận thêm cước ↗</a>
+ <a href="/xuong-may-hanh-phuc?tab=chuoi">🧵 Gửi quần áo từ xưởng may ↗</a>
  </section>
  <section className="pt-panel"><h2>📤 Chuyển hàng cho chuỗi</h2>
  <SegmentedControl size="sm" fullWidth ariaLabel="Nơi nhận" value={target} onChange={v=>{to(v);outMany('1')}} options={Object.entries(targets)}/>
@@ -120,7 +121,7 @@ export default function Port(){
   return <div key={key} className="pt-offer"><span>{icon}</span><div><b>{name} · {g.up[key]}/{costs.length}</b><small>{text}</small><i>{costs.map((_,k)=><em key={k} className={k<g.up[key]?'on':''}/>)}</i></div>
   <button className="primary" disabled={!cost||g.coins<cost} onClick={()=>send('upgrade',{key})}>{cost?cost+' xu':'Tối đa'}</button></div>})}</div>}
  {tab===3&&<div className="pt-panel pt-quest"><div className="pt-row"><h2>📋 Nhiệm vụ chuỗi số {g.quests+1}</h2><b>🎁 {questPay(g)} xu</b></div>
- <p>{g.quest?'Làm đủ bảy việc ở bảy trò để nhận thưởng vào ví chung.':'Nhận nhiệm vụ để bắt đầu đếm. Mỗi trò trong chuỗi góp một việc.'}</p>
+ <p>{g.quest?'Làm đủ tám việc ở tám trò để nhận thưởng vào ví chung.':'Nhận nhiệm vụ để bắt đầu đếm. Mỗi trò trong chuỗi góp một việc.'}</p>
  {jobs.map(j=>{const ok=j.have>=j.goal,done=Math.min(j.have,j.goal);return <div key={j.key} className={'pt-job'+(ok?' pt-ok':'')}><span>{ok?'✅':j.icon}</span><div><b>{j.name}</b><progress value={done} max={j.goal}/></div><strong>{done}/{j.goal}</strong>{j.path?<a href={'/'+j.path} aria-label={'Mở trò: '+j.name}>↗</a>:<button aria-label="Về bến cảng" onClick={()=>show(0)}>⚓</button>}</div>})}
  <button className="primary" disabled={!!g.quest&&!ready} onClick={()=>send('quest')}>{!g.quest?'Nhận nhiệm vụ':ready?'Nhận '+questPay(g)+' xu':'Chưa hoàn thành'}</button></div>}
  </fieldset></main>

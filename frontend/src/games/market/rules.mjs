@@ -47,7 +47,7 @@ function fill(g,v){
 export function extendInventory(g){
  while(g.inventory.length<goods.length)g.inventory.push({price:goods[g.inventory.length][3],back:0,shelf:0})
 }
-export const availableItem=(g,i)=>i>=0&&(i<unlocked(g)||!!g.inventory[i]?.fromFarm||!!g.inventory[i]?.fromFactory||!!g.inventory[i]?.fromPort)
+export const availableItem=(g,i)=>i>=0&&(i<unlocked(g)||!!g.inventory[i]?.fromFarm||!!g.inventory[i]?.fromFactory||!!g.inventory[i]?.fromPort||!!g.inventory[i]?.fromTailor)
 function customer(g,now){
  const list=g.inventory.flatMap((v,i)=>{
   if(!availableItem(g,i)||!v.shelf||v.price>limit(g,i))return []

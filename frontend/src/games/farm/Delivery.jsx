@@ -15,7 +15,7 @@ export default function Delivery({f,send}){
  }
  return <section className="fv-delivery">
  <b>Chuyển hàng miễn phí</b>
- <div className="fv-tools"><a href="/van-chuyen-hang-hoa?don=trai">🚚 Tự lái xe nhận thêm tiền cước ↗</a><a href="/quan-ly-nha-may-che-bien?tab=raw">🏭 Nhập nguyên liệu vào nhà máy ↗</a><a href="/quan-ly-cang-bien?tab=kho">⚓ Đưa ra cảng xuất khẩu ↗</a></div>
+ <div className="fv-tools"><a href="/van-chuyen-hang-hoa?don=trai">🚚 Tự lái xe nhận thêm tiền cước ↗</a><a href="/quan-ly-nha-may-che-bien?tab=raw">🏭 Nhập nguyên liệu vào nhà máy ↗</a><a href="/quan-ly-cang-bien?tab=kho">⚓ Đưa ra cảng xuất khẩu ↗</a><a href="/xuong-may-hanh-phuc?tab=kho">🧵 Gửi len và màu nhuộm tới xưởng may ↗</a></div>
  {i>=0?<><div className="fv-tools">
  <GameSelect ariaLabel="Hàng cần chuyển" value={i} options={products.flatMap(([icon,name],k)=>f.bag[k]>0?[[k,icon+' '+name+' × '+f.bag[k]]]:[])} onChange={v=>{pick(v);change('1')}}/>
  <label>Số lượng <input type="number" min="1" max={max} value={qty} onChange={e=>change(e.target.value)}/></label>
@@ -25,7 +25,7 @@ export default function Delivery({f,send}){
  <button disabled={!valid} onClick={()=>move('market')}>🛒 Gửi siêu thị<small>Giá gợi ý {goods[shelfId[i]][3]} xu/món</small></button>
  </div>
  <small>Trừ ngay trong kho trại. Tiền bán tự vào ví chung của chủ.</small></>:null}
- {last&&<small>Lần gần nhất · {last.count} {products[last.i][1]} → {last.target==='town'?'Thị trấn':last.target==='harbor'?'Kho cảng':last.target==='factory'?'Nhà máy':last.target==='market'?'Siêu thị':'Nhà hàng'}</small>}
+ {last&&<small>Lần gần nhất · {last.count} {products[last.i][1]} → {last.target==='town'?'Thị trấn':last.target==='harbor'?'Kho cảng':last.target==='factory'?'Nhà máy':last.target==='tailor'?'Xưởng may':last.target==='market'?'Siêu thị':'Nhà hàng'}</small>}
  <div className="fv-tools"><a href="/nha-hang-hanh-phuc?tu=trai">Mở bếp nhà hàng ↗</a><a href="/quan-ly-sieu-thi?tu=trai">Mở kho siêu thị ↗</a></div>
  </section>
 }

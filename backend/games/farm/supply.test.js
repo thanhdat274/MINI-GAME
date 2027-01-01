@@ -22,7 +22,7 @@ function setup(t){
  return {db,call,transfer,advance:n=>now+=n}
 }
 test('Mã hàng ở cả ba trò, không đổi mã hàng cũ',()=>{
- assert.equal(new Set(shelfId).size,products.length)
+ assert.equal(new Set(shelfId).size,shelfId.length)
  products.forEach(([,name],i)=>{
   assert.equal(goods[shelfId[i]][1],name)
   assert.equal(Boolean(specials[i]),i!==9)

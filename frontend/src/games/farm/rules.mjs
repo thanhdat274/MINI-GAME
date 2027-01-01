@@ -137,8 +137,10 @@ export function play(f,op,i,seed,now,owner){
   const o=f.orders.list[i]
   check(Number.isInteger(i)&&o&&!o.done,'Khách này đã nhận hàng.')
   check(f.bag[o.i]>=o.n,'Kho chưa đủ '+products[o.i][1]+'.')
-  f.bag[o.i]-=o.n;o.done=true;f.coins+=o.coins;f.xp+=o.xp
-  return caller(o)[1]+' cảm ơn bạn · +'+o.coins+' xu'
+  const coins=Math.round(o.coins*(f.uniform>0?1.3:1))
+  if(f.uniform>0)f.uniform--
+  f.bag[o.i]-=o.n;o.done=true;f.coins+=coins;f.xp+=o.xp
+  return caller(o)[1]+' cảm ơn bạn · +'+coins+' xu'
  }
  case 'daily':
   check(day(now)>f.gift,'Hôm nay đã nhận quà.')

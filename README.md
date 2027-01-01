@@ -440,10 +440,10 @@ Quản lý quán 2.5D theo thời gian thực. Lưu qua cookie và bảng bistro
 Giữ nguyên đường dẫn /nong-trai-vui-ve và mã hàng cũ. Xây máy kéo, máy gặt, các xưởng, xe tải và cảng. Chuồng có ong, cá và vườn cây. Chợ cho rao một sản phẩm mỗi trại, giá 1 xu đến 5 lần giá gốc. Hợp tác xã dùng mã trại của người lập. Mỗi trại góp tối đa 6 món, tổng 10 món mở thưởng trong ngày theo giờ Việt Nam.
 
 ### Chuyển hàng từ trại
-Tại Kho, chọn số lượng và gửi tới Nhà hàng hạnh phúc hoặc Quản lý siêu thị theo cookie hiện tại. Giao dịch trừ kho trại và cộng kho đích trong cùng lần ghi nguyên tử. Bếp dùng một sản phẩm cho mỗi suất đặc biệt, trừ len. Siêu thị nhận đủ 22 loại, tối đa 100 món mỗi loại trong kho dự trữ. Tiền bán sau phí vào ví chung.
+Tại Kho, chọn số lượng và gửi tới Nhà hàng hạnh phúc hoặc Quản lý siêu thị theo cookie hiện tại. Giao dịch trừ kho trại và cộng kho đích trong cùng lần ghi nguyên tử. Bếp dùng một sản phẩm cho mỗi suất đặc biệt, trừ len. Siêu thị nhận đủ 22 loại nông sản và 8 loại quần áo, tối đa 100 món mỗi loại trong kho dự trữ. Tiền bán sau phí vào ví chung.
 
 ### Ví chung
-Nông trại, nhà hàng, siêu thị, vận chuyển, nhà máy, thị trấn và cảng biển cùng chủ theo cookie dùng tổng số dư của bảy trò. Mỗi trò góp vốn ban đầu đúng một lần khi tạo. Trong dữ liệu, từng trò lưu vốn và các khoản thu chi riêng, có thể âm khi dùng tiền từ trò khác. Tổng không được âm. Khách và thiết bị khôi phục chỉ dùng được phần khả dụng của trò đang hỗ trợ. Xóa cookie không khôi phục được ví bằng mã trại.
+Nông trại, nhà hàng, siêu thị, vận chuyển, nhà máy, thị trấn, cảng biển và xưởng may cùng chủ theo cookie dùng tổng số dư của tám trò. Mỗi trò góp vốn ban đầu đúng một lần khi tạo. Trong dữ liệu, từng trò lưu vốn và các khoản thu chi riêng, có thể âm khi dùng tiền từ trò khác. Tổng không được âm. Khách và thiết bị khôi phục chỉ dùng được phần khả dụng của trò đang hỗ trợ. Xóa cookie không khôi phục được ví bằng mã trại.
 
 ### Vận chuyển hàng hóa — /van-chuyen-hang-hoa
 Chở thuê đến cảng hoặc chọn hàng từ trại chính của trình duyệt để giao đến bếp, siêu thị, nhà máy, thị trấn hoặc kho cảng. Kho cảng cũng gửi hàng đi được. Chọn tuyến bằng chạm hoặc phím mũi tên. Hàng được giữ trên xe đến lúc giao hoặc trả về trại. Tiền cước và chi phí nâng cấp gara dùng ví chung. Xe đầu tiên miễn phí, không cộng vốn mới.
@@ -453,8 +453,12 @@ Nhà máy là trò thứ năm dùng ví chung theo cookie. Nhà máy mới có 2
 
 ### Quản lý cảng biển — /quan-ly-cang-bien
 Trò thứ bảy dùng ví chung, bảng `ports`, API `/port/*`. Cảng mới có 4 cà rốt và không cộng thêm vốn. Mỗi tàu sinh từ một mã số: boong luôn có ít nhất một cách xếp kín. Xếp thùng trên trình duyệt, lúc xuất bến gửi cả cách xếp một lần để máy chủ kiểm tra chồng thùng, hàng trong kho và tính tiền. Phí bến và tiền mua hàng chở về trừ thẳng vào tiền chuyến, nên ví rỗng vẫn chơi được. Tiền chỉ vào ví khi bấm nhận tàu đã về, tối đa 6 tàu trên biển.
-Kho cảng nhập trực tiếp từ trại, nhà máy hoặc bằng xe tải, rồi chuyển tới siêu thị, nhà hàng, thị trấn, nhà máy. Dân số thị trấn quyết định có 2 đến 5 tàu chào hàng. Nhiệm vụ chuỗi đếm số liệu thật của cả bảy trò từ lúc nhận. Kiểm tra: `node --test frontend/src/games/port/rules.test.mjs backend/games/port/port.test.js` và `e2e/port.e2e.cjs`.
+Kho cảng nhập trực tiếp từ trại, nhà máy hoặc bằng xe tải, rồi chuyển tới siêu thị, nhà hàng, thị trấn, nhà máy. Dân số thị trấn quyết định có 2 đến 5 tàu chào hàng. Nhiệm vụ chuỗi đếm số liệu thật của cả tám trò từ lúc nhận. Kiểm tra: `node --test frontend/src/games/port/rules.test.mjs backend/games/port/port.test.js` và `e2e/port.e2e.cjs`.
+
+### Xưởng may hạnh phúc — /xuong-may-hanh-phuc
+Trò thứ tám dùng ví chung, bảng `tailors`, API `/tailor/*`. Xưởng mới có ít vải và màu, không cộng thêm vốn. Khách đầu hàng luôn mang sẵn vải nên ví rỗng vẫn chơi được. Mỗi món sinh đường may từ một mã số. Trình duyệt gửi cả đường kim một lần, máy chủ kiểm tra từng mũi, chấm sao theo số lần cắt chỉ ít nhất rồi mới trả tiền. Chế độ Nhanh tay tính giờ theo đồng hồ máy chủ.
+Quần áo dùng mã hàng 22–29, nối tiếp mã nông sản, khai báo ở `frontend/src/games/tailor/clothes.mjs`. Nguyên liệu nhập từ trại, nhà máy, cảng hoặc bằng xe tải. Quần áo gửi tới siêu thị, kho cảng, thị trấn. Đồng phục lưu số lượt ở trường `uniform` của nhà hàng, nhà máy, vận chuyển và trại. Kiểm tra: `node --test frontend/src/games/tailor/rules.test.mjs backend/games/tailor/tailor.test.js` và `e2e/tailor.e2e.cjs`.
 
 ### Thị trấn hạnh phúc — /thi-tran-hanh-phuc
-Tạo thị trấn lần đầu góp 180 xu vào ví. Chạm biển hiệu để mở một trong sáu trò. Thị trấn cũ được tự thêm cảng vào ô trống sát đường. Nối công trình vào đường trung tâm, mở đất từ 7×7 đến 11×11. Mỗi phút cập nhật dân số, tiêu thụ, thuế và tiền thuê nhà, tối đa 8 giờ mỗi lần tính bù. Thu tiền trong mục Dân cư. Lễ hội mỗi 10 phút nhân đôi thuế. Dân số đã lưu làm tăng sức mua tại siêu thị và tần suất khách ghé quán.
+Tạo thị trấn lần đầu góp 180 xu vào ví. Chạm biển hiệu để mở một trong bảy trò. Thị trấn cũ được tự thêm cảng và xưởng may vào ô trống sát đường. Nối công trình vào đường trung tâm, mở đất từ 7×7 đến 11×11. Mỗi phút cập nhật dân số, tiêu thụ, thuế và tiền thuê nhà, tối đa 8 giờ mỗi lần tính bù. Thu tiền trong mục Dân cư. Lễ hội mỗi 10 phút nhân đôi thuế. Dân số đã lưu làm tăng sức mua tại siêu thị và tần suất khách ghé quán.
 Mục Tiếp tế mở tuyến xe từ trại hoặc nhà máy, một món tương ứng sáu suất lương thực hoặc hàng chế biến. Mã sáu số trong mục Bạn bè chỉ cho xem thị trấn, không cấp quyền quản lý hay xem ví.

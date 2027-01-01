@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {addPort,fresh,stats,act,advance,minute,festival,zone} from './rules.mjs'
+import {addMissing,fresh,stats,act,advance,minute,festival,zone} from './rules.mjs'
 test('Giữ đường thông, chỗ ở và các cơ sở ban đầu',()=>{
  const g=fresh('A',0)
  for(const p of [13,57,36,14])assert.throws(()=>act(g,{op:'remove',p}))
@@ -9,15 +9,16 @@ test('Giữ đường thông, chỗ ở và các cơ sở ban đầu',()=>{
  assert.equal(g.land[24],'farm')
  assert.equal(g.coins,180)
  act(g,{op:'build',kind:'school',p:13})
- assert.equal(stats(g).jobs,34)
+ assert.equal(stats(g).jobs,39)
  assert.throws(()=>act(g,{op:'expand'}))
 })
-test('Thị trấn cũ được thêm cảng vào ô trống sát đường',()=>{
+test('Thị trấn cũ được thêm cảng và xưởng may vào ô trống sát đường',()=>{
  const g=fresh('A',0)
- delete g.land[50]
- assert.ok(addPort(g))
- assert.equal(addPort(g),false)
- act(g,{op:'build',kind:'park',p:68})
+ delete g.land[50];delete g.land[2]
+ assert.ok(addMissing(g))
+ assert.ok(['port','tailor'].every(k=>Object.values(g.land).includes(k)))
+ assert.equal(addMissing(g),false)
+ act(g,{op:'build',kind:'park',p:2})
 })
 test('Lễ hội, giới hạn 8 giờ và mở rộng',()=>{
  const g=fresh('A',0)

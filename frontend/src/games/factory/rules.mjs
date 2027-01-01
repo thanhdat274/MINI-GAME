@@ -69,6 +69,7 @@ export function act(g,{op,i,count,recipe},now,bag){
   check(job&&job.start>now&&job.start===recipe,'Chỉ hủy được mẻ chưa chạy.')
   for(const [id,n] of formulas[job.recipe].parts)stock(g,id)[id]+=n
   q.pop()
+  if(job.uniform)g.uniform++
   return 'Đã trả nguyên liệu vào kho.'
  }
  check(op==='produce'&&Number.isInteger(recipe)&&formulas[recipe]?.line===i,'Công thức không hợp lệ.')
@@ -78,7 +79,9 @@ export function act(g,{op,i,count,recipe},now,bag){
  for(const [id,n] of r.parts)stock(g,id)[id]-=n*count
  for(let k=0;k<count;k++){
   const start=q.at(-1)?.end??now
-  q.push({recipe,start,end:start+seconds(r,line.lv)*1000})
+  const uniform=g.uniform>0
+  if(uniform)g.uniform--
+  q.push({recipe,start,end:start+Math.ceil(seconds(r,line.lv)*(uniform?.7:1))*1000,...(uniform&&{uniform})})
  }
  return 'Đã xếp '+count+' mẻ '+products[r.out][1]
 }

@@ -8,7 +8,8 @@ const sources={
  freights:['$.coins','coins',''],
  factories:['$.coins','coins',''],
  towns:['$.coins','coins',''],
- ports:['$.coins','coins','']
+ ports:['$.coins','coins',''],
+ tailors:['$.coins','coins','']
 }
 const initialized=new WeakSet()
 module.exports=function businessWallet(db,table){
@@ -45,6 +46,6 @@ module.exports=function businessWallet(db,table){
   }
   return {save,encode}
  }
- const residents=['markets','bistros','ports'].includes(table)?`,COALESCE((SELECT json_extract(t.data,'$.pop') FROM towns t WHERE t.owner=${table}.owner),0) AS residents`:''
+ const residents=['markets','bistros','ports','tailors'].includes(table)?`,COALESCE((SELECT json_extract(t.data,'$.pop') FROM towns t WHERE t.owner=${table}.owner),0) AS residents`:''
  return {columns:'*,('+other+') AS other'+residents,open}
 }

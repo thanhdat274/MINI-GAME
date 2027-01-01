@@ -1028,8 +1028,17 @@ export const guides = [
     steps:['Cho một tàu cập bến rồi chạm vào tàu để xếp hàng. Tàu neo có giờ, đi trễ bị trừ 25% tiền.','Chạm một thùng trên bờ rồi chạm ô trên boong, hoặc kéo thả. Chạm lại thùng đang chọn hay bấm R để xoay. Ô có nắp hầm không xếp được.','Thùng nào cũng có thể chở hàng thuê. Chọn hàng trong kho cảng để được giá cao hơn, nhất là món tàu đang thích. Mỗi ô của thùng chứa một món.','Xếp ít nhất nửa boong thì được xuất bến. Khi tàu về, chạm vào tàu để nhận tiền vào ví chung.'],
     figure:<strong>🌾 🏭 → ⚓ → 🚢 → 🪙</strong>,caption:'Nông trại và nhà máy gửi hàng ra cảng, tàu chở đi và mang tiền về.',
     tips:['Kín boong thêm 20%, tàu cân bằng thêm 15%. Gặp bão mà tàu nghiêng thì mất 20%.','Chở đủ đơn lớn để nhận thưởng. Có thể mua hàng giá rẻ chở về kho cảng, rồi chuyển cho siêu thị, nhà hàng, thị trấn hoặc nhà máy.','Thị trấn càng đông dân, càng nhiều tàu ghé. Đội tàu nhà không tốn phí bến.'],
-    score:'Nhiệm vụ chuỗi cần làm đủ bảy việc ở bảy trò, tính từ lúc nhận. Thưởng bắt đầu từ 180 xu và tăng dần.',
+    score:'Nhiệm vụ chuỗi cần làm đủ tám việc ở tám trò, tính từ lúc nhận. Thưởng bắt đầu từ 180 xu và tăng dần.',
     play:[['quan-ly-cang-bien','Chơi ngay']]
+  },
+  {
+    id:'xuong-may-hanh-phuc',name:'Xưởng may hạnh phúc',cover:'tailor',people:'1 người',
+    goal:'May đồ cho các bạn thú, mở sàn diễn và may đồng phục cho cả chuỗi kinh doanh.',
+    steps:['Chạm một khách để nhận đơn, chọn màu vải và phụ kiện đúng ý khách rồi cắt vải.','Chạm hoặc kéo kim qua các chấm để may hết đường nét đứt. Mỗi đường chỉ may một lần. Hết đường đi thì bấm Cắt chỉ rồi bắt đầu ở chấm khác.','Cắt chỉ càng ít càng đẹp. May với số lần ít nhất được 3 sao, mỗi lần cắt thừa mất 1 sao.','May để bán thì món đồ vào tủ. Mẫu đã đạt 3 sao có thể giao cho máy may hàng loạt.'],
+    figure:<strong>🧶 → 🧵 → 👗 → 🪙</strong>,caption:'Vải và len thành quần áo, tiền vào ví chung.',
+    tips:['Nên bắt đầu ở chấm có số đường lẻ: 1, 3 hoặc 5 đường. Mèo thợ phụ chỉ được mũi kim kế tiếp.','Khách có túi vải mang sẵn vải, không tốn nguyên liệu. Nhanh tay kịp giờ được thêm 25%.','Len và nông sản nhuộm màu lấy từ trại, nhà máy hoặc cảng. Quần áo bán được ở tiệm, siêu thị, thị trấn và tàu biển. Tàu đi Nhật, Hàn, Pháp trả giá cao.','Đồng phục giúp nhà hàng, nhà máy, xe tải và trại kiếm thêm.'],
+    score:'Sàn diễn đổi chủ đề mỗi 10 phút. Chọn 3 bộ đã may, đúng màu và đúng mẫu để được nhiều xu. Từ 90 xu được một huy chương.',
+    play:[['xuong-may-hanh-phuc','Chơi ngay']]
   },
   {
     id:'van-chuyen-hang-hoa',name:'Vận chuyển hàng hóa',cover:'freight',people:'1 người',

@@ -56,7 +56,8 @@ function finish(f,o){
  if(o.stage==='ask')o.stage='queue'
  else if(o.stage==='ready'){o.stage='eat';o.time=9}
  else if(o.stage==='bill'){
-  const tip=Math.max(0,Math.floor(o.patience/4))+Math.min(20,pretty(f)*2)
+  const tip=Math.max(0,Math.floor(o.patience/4))+Math.min(20,pretty(f)*2)+(f.uniform>0?6:0)
+  if(f.uniform>0)f.uniform--
   const value=dishes[o.dish][4]+tip
   if(o.dish>=regularCount){
    f.farmSold=(f.farmSold||0)+1

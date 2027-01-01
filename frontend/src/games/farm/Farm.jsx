@@ -88,7 +88,7 @@ function Today({now}){
  return <div className="farmToday"><span>{icon} <b>{name}</b> · {hot.map(i=>products[i][0]).join(' ')} bán thêm 30%</span><span>{mark} <b>{title}</b> · {note}</span></div>
 }
 function Orders({f,now,send}){
- return <><Today now={now}/>
+ return <><Today now={now}/>{f.uniform>0&&<p>👖 Đồng phục mới · {f.uniform} đơn tới thêm 30% xu</p>}
  {orders(f,now).list.map((o,k)=>{
   const [face,name]=caller(o),[icon,item]=products[o.i]
   return <div className="farmRow" key={k}><div><b>{face} {name} cần {o.n} {icon} {item}</b><small>Trả {o.coins} xu · +{o.xp} kinh nghiệm · Trong kho có {f.bag[o.i]}</small></div>

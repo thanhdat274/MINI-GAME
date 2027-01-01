@@ -1,10 +1,10 @@
 import React,{useState,useEffect,useRef} from 'react'
 import GameSelect from '../../ui/GameSelect'
 import {read,save} from '../../storage'
-import {products} from '../farm/rules.mjs'
+import {wares as products} from '../tailor/clothes.mjs'
 import {Face,colors,shades} from './Cover'
 import {clock} from './Scene'
-import {deck,turn,cover,taken,snap,needs,quote,places,seas,classes,maxVoyages} from './rules.mjs'
+import {deck,turn,cover,taken,snap,needs,quote,liked,fashion,places,seas,classes,maxVoyages} from './rules.mjs'
 
 const key='port:draft'
 // Cách xếp dở của từng tàu, giữ trên trình duyệt.
@@ -95,14 +95,14 @@ export default function Loading({ship,g,now,busy,sail,release,back}){
  const spare=i=>g.bag[i]-(use[i]||0)+(cur?.x!==null&&cur?.item===i?size:0)
  // Món đã gán cho thùng còn trên bờ vẫn phải kiểm lại khi kho thay đổi.
  const short=Object.entries(use).find(([i,n])=>g.bag[i]<n)
- const goods=cur?[[-1,'📦 Hàng thuê'],...products.flatMap((p,i)=>spare(i)>=size||cur.item===i?[[i,p[0]+' '+p[1]+' · còn '+g.bag[i]+(ship.wants.includes(i)?' ⭐':'')]]:[])]:[]
+ const goods=cur?[[-1,'📦 Hàng thuê'],...products.flatMap((p,i)=>spare(i)>=size||cur.item===i?[[i,p[0]+' '+p[1]+' · còn '+g.bag[i]+(liked(ship,i)?' ⭐':'')]]:[])]:[]
  const w=d.w*W,h=d.h*H,late=now>ship.due,order=ship.order,cost=ship.back.cost
  const full=g.away.length>=maxVoyages
  return <div className="pt-load">
  <div className="pt-head"><button onClick={back} aria-label="Quay lại bến">←</button>
  <div><b>{places[ship.place][1]} {classes[ship.cls][0]} đi {places[ship.place][0]}</b><small>{seas[ship.sea].join(' ')} · {ship.own?'Tàu nhà, miễn phí bến':'Phí bến '+q.fee+' xu'}</small></div>
  <strong className={late?'pt-late':''}>⏱ {late?'Trễ −25%':clock(ship.due-now)}</strong></div>
- <div className="pt-wish"><span>⭐ Giá cao: <b>{ship.wants.map(i=>products[i][0]+' '+products[i][1]).join(', ')}</b></span>
+ <div className="pt-wish"><span>⭐ Giá cao: <b>{ship.wants.map(i=>products[i][0]+' '+products[i][1]).join(', ')}{fashion.includes(ship.place)&&', 👗 mọi quần áo'}</b></span>
  <span className={q.order?'pt-ok':''}>📜 Đơn lớn: {products[order.i][0]} {Math.min(use[order.i]||0,order.count)}/{order.count} → +{order.bonus} xu</span></div>
  <div className="pt-work">
  <div className="pt-sea">

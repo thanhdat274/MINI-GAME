@@ -129,6 +129,7 @@ export default function Town(){
  <div className="tw-row"><span>🌾 Lương thực · {g.food}<small>Dùng {m.food} suất/phút</small></span><a href="/van-chuyen-hang-hoa?don=trai&to=town">Xe từ trại ↗</a></div>
  <div className="tw-row"><span>🏭 Chế biến · {g.goods}<small>Dùng {m.goods} suất/phút</small></span><a href="/van-chuyen-hang-hoa?don=factory&to=town">Xe từ nhà máy ↗</a></div>
  <div className="tw-row"><span>⚓ Hàng nhập khẩu<small>Dân càng đông, càng nhiều tàu ghé cảng</small></span><a href="/quan-ly-cang-bien?tab=kho">Kho cảng ↗</a></div>
+ <div className="tw-row"><span>🧵 Quần áo mới<small>Mỗi món thành 12 suất hàng chế biến</small></span><a href="/xuong-may-hanh-phuc?tab=chuoi">Xưởng may ↗</a></div>
  <small>1 món = 6 suất. Giỏ hàng thêm tối đa {demand(g.pop)} món. Khách ghé quán mỗi {((8-demand(g.pop))*.55).toFixed(2)} giây nếu còn bàn.</small>
  </>}
  {tab===3&&<>

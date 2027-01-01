@@ -16,6 +16,6 @@ export default function Pantry({f,request}){
  <button onClick={()=>request('cookfarm',{i})}>Nấu {dish[1]} · {dish[4]} xu<small>Dùng 1 {products[i][1]} cho khách tiếp theo</small></button></>:<small>Gửi nguyên liệu từ trại hoặc thành phẩm từ nhà máy.</small>}
  <small>Chờ khách · {f.specials?.length||0} suất{orders.length>0?' · Đang phục vụ '+specials[next][1]:''}</small>
  <small>Đã bán {f.farmSold||0} suất · {f.farmRevenue||0} xu gồm tiền boa</small>
- <div className="bs-row"><a href="/nong-trai-vui-ve?tu=kho">Về kho nông trại ↗</a><a href="/van-chuyen-hang-hoa?don=trai">🚚 Chở hàng ↗</a><a href="/quan-ly-nha-may-che-bien?tab=out">🏭 Nhà máy ↗</a><a href="/quan-ly-cang-bien?tab=kho">⚓ Kho cảng ↗</a></div>
+ <div className="bs-row"><a href="/nong-trai-vui-ve?tu=kho">Về kho nông trại ↗</a><a href="/van-chuyen-hang-hoa?don=trai">🚚 Chở hàng ↗</a><a href="/quan-ly-nha-may-che-bien?tab=out">🏭 Nhà máy ↗</a><a href="/quan-ly-cang-bien?tab=kho">⚓ Kho cảng ↗</a><a href="/xuong-may-hanh-phuc?tab=chuoi">🧵 May đồng phục ↗</a></div>
  </>
 }

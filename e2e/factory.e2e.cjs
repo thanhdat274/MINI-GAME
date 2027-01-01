@@ -31,7 +31,7 @@ async function run(){
  await p.getByText(market?/Chở tới Siêu thị/:/Chở tới Nhà hàng/).click()
  await start()
  await p.getByLabel('Thành phẩm nhà máy').waitFor()
- for(const label of market?['Nhà máy','Nút 12','Nút 13','Nút 14','Siêu thị']:['Thị trấn','Nút 2','Nút 3','Nút 4','Nhà hàng'])await p.getByRole('button',{name:label,exact:true}).click()
+ for(const label of market?['Nhà máy','Nút 12','Nút 13','Nút 14','Siêu thị']:['Thị trấn','Nút 2','Xưởng may','Nút 4','Nhà hàng'])await p.getByRole('button',{name:label,exact:true}).click()
  await btn(/Xuất phát ·/).click()
  await btn(/Giao hàng ·/).click({timeout:22000})
  await p.getByText(market?/Mở kho siêu thị/:/Mở kho nhà hàng/).click()

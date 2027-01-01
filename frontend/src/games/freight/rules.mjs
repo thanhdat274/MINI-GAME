@@ -1,17 +1,18 @@
 import {rawIds} from '../factory/rules.mjs'
-import {products} from '../farm/rules.mjs'
+import {wares as products,isClothes,usable} from '../tailor/clothes.mjs'
 import {specials} from '../farm/supply.mjs'
 
-export const stops={town:0,factory:10,bistro:4,port:9,harbor:9,market:14}
-export const labels={town:'Thị trấn',factory:'Nhà máy',bistro:'Nhà hàng',port:'Bến cảng',harbor:'Kho cảng',market:'Siêu thị'}
+export const stops={town:0,factory:10,bistro:4,port:9,harbor:9,market:14,tailor:2}
+export const labels={town:'Thị trấn',factory:'Nhà máy',bistro:'Nhà hàng',port:'Bến cảng',harbor:'Kho cảng',market:'Siêu thị',tailor:'Xưởng may'}
 export const start=5
 // Nơi gửi → các nơi nhận được phép.
 export const routes={
- farm:['bistro','market','town','factory','harbor'],
- factory:['bistro','market','town','harbor'],
- harbor:['bistro','market','town','factory']
+ farm:['bistro','market','town','factory','harbor','tailor'],
+ factory:['bistro','market','town','harbor','tailor'],
+ harbor:['bistro','market','town','factory','tailor'],
+ tailor:['market','town','harbor']
 }
-export const accepts=(target,i)=>target==='bistro'?!!specials[i]:target==='town'?i!==9:target!=='factory'||rawIds.includes(i)
+export const accepts=(target,i)=>target==='bistro'?!!specials[i]:target==='town'?i!==9:target==='factory'?rawIds.includes(i):target==='tailor'?usable(i):true
 export const roads=Array.from({length:15},(_,i)=>i).flatMap(i=>[
  ...(i%5<4?[[i,i+1]]:[]),...(i<10?[[i,i+5]]:[])
 ])
@@ -23,8 +24,8 @@ export const regions=['🌾 Đồng bằng','⛰️ Đèo dốc','🏮 Phố c�
 export const regionOf=done=>done%regions.length
 export const isExpress=done=>done%3===2
 export function layout(done){
- // Hạn chế một nút trong lõi, giữ các đường bao luôn thông.
- const blocked=[7,3,11,6,8,12,1,13,2][done%9]
+ // Hạn chế một nút trong lõi, giữ các đường bao luôn thông. Nút 2 là Xưởng may nên không chặn.
+ const blocked=[7,3,11,6,8,12,1,13,7][done%9]
  const pool=[1,2,3,6,7,8,11,12,13].filter(i=>i!==blocked)
  const a=done*3%8
  return {blocked,stars:[pool[a],pool[(a+5)%8]],slow:pool[(a+2)%8],region:regionOf(done),express:isExpress(done)}
@@ -42,8 +43,9 @@ export function quote(g,path,count){
  const starVal=region===1?12:8
  const bonus=stars.filter(i=>path.includes(i)).length*starVal
  const base=12+count*4+bonus+Math.max(0,16-Math.ceil(duration/1000))
- const reward=express?Math.round(base*1.5):base
- return {times,duration,bonus,reward,region,express,starVal}
+ const uniform=g.uniform>0
+ const reward=Math.round(base*(express?1.5:1)*(uniform?1.25:1))
+ return {uniform,times,duration,bonus,reward,region,express,starVal}
 }
 export function dispatch(g,{target,i,count,path,source='farm'},bag,now){
  check(Object.hasOwn(routes,source)&&(target==='port'||routes[source].includes(target)),'Tuyến không hợp lệ.')
@@ -57,7 +59,7 @@ export function dispatch(g,{target,i,count,path,source='farm'},bag,now){
  if(hired){i=null;count=1}
  else{
   check(Number.isInteger(i)&&products[i]&&Number.isInteger(count)&&count>0&&count<=capacity(g)&&bag?.[i]>=count,'Không đủ hàng hoặc xe quá tải.')
-  check(target!=='bistro'||specials[i],'Nhà hàng không dùng len.')
+  check(accepts(target,i),labels[target]+' không nhận món này.')
   bag[i]-=count
  }
  const info=quote(g,path,count)
@@ -68,6 +70,7 @@ export function finish(g,now){
  const j=g.job
  check(j&&j.until<=now,'Xe chưa đến nơi.')
  g.coins+=j.reward;g.earned+=j.reward;g.done++
+ if(j.uniform)g.uniform=Math.max(0,g.uniform-1)
  g.history.unshift({source:j.source,cargo:j.cargo,target:j.target,count:j.count,reward:j.reward})
  g.history=g.history.slice(0,6);g.job=null
 }

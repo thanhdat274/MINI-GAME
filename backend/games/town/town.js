@@ -1,5 +1,5 @@
 const {randomInt}=require('node:crypto')
-const {fresh,advance,act,addPort}=require('../../../frontend/src/games/town/rules.mjs')
+const {fresh,advance,act,addMissing}=require('../../../frontend/src/games/town/rules.mjs')
 module.exports=(db,clock=Date.now)=>{
  const wallet=require('../../site/businessWallet')(db,'towns')
  const mine=db.prepare('SELECT '+wallet.columns+' FROM towns WHERE owner=?')
@@ -17,7 +17,7 @@ module.exports=(db,clock=Date.now)=>{
    }
    const g=JSON.parse(row.data),owner=row.owner===id
    const account=wallet.open(row,g,owner)
-   const placed=addPort(g)
+   const placed=addMissing(g)
    let dirty=advance(g,now)||placed,message=''
    if(owner&&g.name!==name){g.name=name;dirty=true}
    if(op!=='sync'){

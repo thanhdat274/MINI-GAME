@@ -1,4 +1,4 @@
-import {products} from '../farm/rules.mjs'
+import {wares as products,isClothes} from '../tailor/clothes.mjs'
 
 export const minute=60000
 // Cỡ tàu: tên, ngang, dọc, phí bến, phút neo đậu.
@@ -8,6 +8,9 @@ export const places=[
  ['Singapore','🦁',1,1,1],['Nhật Bản','🌸',1,1.5,1.1],['Hàn Quốc','🍲',2,1.5,1.15],['Ấn Độ','🐘',3,2,1.25],
  ['Úc','🦘',4,2.5,1.35],['Ai Cập','🐪',5,3,1.45],['Pháp','🥐',6,4,1.6],['Brasil','🦜',8,5,1.8]
 ]
+// Ba nơi chuộng thời trang, luôn trả giá cao cho quần áo.
+export const fashion=[1,2,6]
+export const liked=(ship,i)=>ship.wants.includes(i)||isClothes(i)&&fashion.includes(ship.place)
 export const seas=[['🌤️','Biển êm'],['🌬️','Gió nhẹ'],['⛈️','Có bão']]
 export const upgrades={
  berth:['⚓','Bến đậu','Thêm 1 tàu neo cùng lúc',[300,900]],
@@ -142,8 +145,8 @@ export function quote(ship,load,now=0){
  for(const v of load){
   const n=d.pieces[v.k].cells.length,own=v.item!==null
   cells+=n
-  base+=own?n*handling*place[4]+n*products[v.item][2]*(ship.wants.includes(v.item)?1.6:1.25)*rate:n*hireRate*place[4]
-  const weight=own?heavy[v.item]:d.pieces[v.k].weight
+  base+=own?n*handling*place[4]+n*products[v.item][2]*(liked(ship,v.item)?1.6:1.25)*rate:n*hireRate*place[4]
+  const weight=own?heavy[v.item]??1:d.pieces[v.k].weight
   for(const p of cover(d,v)){mass+=weight;pull+=weight*(p%d.w+.5-d.w/2)}
  }
  const tilt=mass?pull/mass/(d.w/2):0
@@ -156,7 +159,7 @@ export function quote(ship,load,now=0){
 }
 export const voyage=(g,ship)=>Math.round(places[ship.place][3]*minute*(1-.15*g.up.light))
 
-// ----- Nhiệm vụ chuỗi: mốc đếm lấy từ dữ liệu thật của cả bảy trò -----
+// ----- Nhiệm vụ chuỗi: mốc đếm lấy từ dữ liệu thật của cả tám trò -----
 export const errands=[
  ['farm','🌾','Kiếm kinh nghiệm ở Nông trại','nong-trai-vui-ve',n=>8+4*n],
  ['factory','🏭','Làm món ở Nhà máy','quan-ly-nha-may-che-bien',n=>1+n],
@@ -164,6 +167,7 @@ export const errands=[
  ['bistro','🍜','Phục vụ khách ở Nhà hàng','nha-hang-hanh-phuc',n=>2+3*n],
  ['market','🛒','Tính tiền khách Siêu thị','quan-ly-sieu-thi',n=>1+n],
  ['town','🏡','Giao món tới Thị trấn','thi-tran-hanh-phuc',n=>1+n],
+ ['tailor','🧵','May đồ ở Xưởng may','xuong-may-hanh-phuc',n=>1+n],
  ['port','⚓','Cho tàu xuất bến',null,n=>n]
 ]
 export const questSize=g=>Math.min(6,1+g.quests)
@@ -177,6 +181,7 @@ export function progress(g,counts){
 export function receive(g,i,count){
  check(Number.isInteger(i)&&products[i]&&Number.isInteger(count)&&count>0&&count<=100,'Chọn từ 1 đến 100 món.')
  check(held(g)+count<=room(g),'Kho cảng không đủ chỗ. Hãy chở bớt hàng hoặc mở rộng kho.')
+ while(g.bag.length<products.length)g.bag.push(0)
  g.bag[i]+=count
 }
 export function take(g,i,count){

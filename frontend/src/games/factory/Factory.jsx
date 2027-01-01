@@ -108,7 +108,7 @@ export default function Factory() {
     <ModeButton onClick={menu}>⚙ Đổi chế độ</ModeButton>
     <div className="fc-top">
       <BusinessWallet amount={g.coins} game="factory"/>
-      <b>Đã làm {g.made} món · 🚚 {g.shipped} đã giao</b>
+      <b>Đã làm {g.made} món · 🚚 {g.shipped} đã giao{g.uniform>0&&` · 👕 ${g.uniform} mẻ nhanh`}</b>
       <SoundButton sound={sound}/>
     </div>
     <div className="fc-tabs">
@@ -211,6 +211,7 @@ export default function Factory() {
               <a href={`/van-chuyen-hang-hoa?don=factory&to=market&item=${chosenOut}`}>🛒 Chở tới Siêu thị ↗</a>
               <a href={`/van-chuyen-hang-hoa?don=factory&to=town&item=${chosenOut}`}>🏡 Giao tới thị trấn ↗</a>
               <a href={`/van-chuyen-hang-hoa?don=factory&to=harbor&item=${chosenOut}`}>⚓ Chở ra cảng ↗</a>
+              {chosenOut === 16 && <a href="/xuong-may-hanh-phuc?tab=kho">🧵 Làm hồ vải ở xưởng may ↗</a>}
             </div>}
           </div>
         </> : <p className="fc-empty">Chưa có thành phẩm nào. Hãy chạy dây chuyền để sản xuất.</p>}

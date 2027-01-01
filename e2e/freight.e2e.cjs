@@ -19,7 +19,7 @@ async function run(){
  await start()
  const first=p.locator('.ft-board')
  await first.waitFor()
- for(const label of ['Nút 7','Nút 2','Nút 3','Nút 4','Nhà hàng','Bến cảng'])await p.getByRole('button',{name:label,exact:true}).tap()
+ for(const label of ['Nút 7','Nút 2','Xưởng may','Nút 4','Nhà hàng','Bến cảng'])await p.getByRole('button',{name:label,exact:true}).tap()
  const depart=btn(/Xuất phát ·/)
  await depart.waitFor()
  if(process.env.FREIGHT_SHOT)await p.screenshot({path:'freight-mobile.png'})

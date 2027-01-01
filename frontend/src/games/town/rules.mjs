@@ -1,10 +1,12 @@
+import {isClothes} from '../tailor/clothes.mjs'
 export const businesses={
  farm:['Nông trại','nong-trai-vui-ve','🌾',4],
  factory:['Nhà máy','quan-ly-nha-may-che-bien','🏭',8],
  freight:['Vận tải','van-chuyen-hang-hoa','🚚',3],
  bistro:['Nhà hàng','nha-hang-hanh-phuc','🍜',4],
  market:['Siêu thị','quan-ly-sieu-thi','🛒',5],
- port:['Cảng biển','quan-ly-cang-bien','⚓',6]
+ port:['Cảng biển','quan-ly-cang-bien','⚓',6],
+ tailor:['Xưởng may','xuong-may-hanh-phuc','🧵',5]
 }
 export const buildings={
  road:['Đường',5,'🛣️','Mở lối xây dựng'],
@@ -24,15 +26,16 @@ export const minute=60000
 export function fresh(name,now){
  const land={}
  for(let k=0;k<7;k++)land[tile(3,k)]=land[tile(k,3)]='road'
- for(const [x,y,b] of [[2,1,'farm'],[4,0,'factory'],[5,2,'market'],[5,4,'bistro'],[0,4,'freight'],[2,5,'house'],[4,5,'house'],[1,2,'park'],[6,4,'port']])land[tile(x,y)]=b
+ for(const [x,y,b] of [[2,1,'farm'],[4,0,'factory'],[5,2,'market'],[5,4,'bistro'],[0,4,'freight'],[2,5,'house'],[4,5,'house'],[1,2,'park'],[6,4,'port'],[2,0,'tailor']])land[tile(x,y)]=b
  return {name,n:7,land,pop:8,coins:180,rev:0,tick:0,at:now,food:18,goods:10,rate:1,tax:0,rent:0,events:0,delivered:0}
 }
-// Thị trấn lập trước khi có cảng: đặt cảng vào ô trống sát đường đầu tiên.
-export function addPort(g){
- if(Object.values(g.land).includes('port'))return false
+// Thị trấn lập trước khi có cảng hoặc xưởng may: đặt cơ sở vào ô trống sát đường đầu tiên.
+export const addMissing=g=>['port','tailor'].map(kind=>addShop(g,kind)).some(Boolean)
+export function addShop(g,kind){
+ if(Object.values(g.land).includes(kind))return false
  for(let k=g.n*g.n-1;k>=0;k--){
   const p=tile(k%g.n,Math.floor(k/g.n))
-  if(!g.land[p]&&around(p,g.n).some(q=>g.land[q]==='road')){g.land[p]='port';return true}
+  if(!g.land[p]&&around(p,g.n).some(q=>g.land[q]==='road')){g.land[p]=kind;return true}
  }
  return false
 }
@@ -74,8 +77,8 @@ export function advance(g,now){
 }
 export function deliver(g,source,i,count){
  if(!Number.isInteger(count)||count<1||i===9)throw Error('Chỉ nhận thực phẩm.')
- const kind=source==='factory'?'goods':'food'
- g[kind]+=count*6
+ const kind=isClothes(i)||source==='factory'?'goods':'food'
+ g[kind]+=count*(isClothes(i)?12:6)
  g.delivered+=count
  g.rev++
 }

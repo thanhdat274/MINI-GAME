@@ -1,21 +1,24 @@
 const {randomUUID,randomInt}=require('node:crypto')
 const {fresh,act,receive,take}=require('../../../frontend/src/games/port/rules.mjs')
-const {upgrade,products}=require('../../../frontend/src/games/farm/rules.mjs')
+const {upgrade}=require('../../../frontend/src/games/farm/rules.mjs')
+const {wares:products}=require('../../../frontend/src/games/tailor/clothes.mjs')
+const tailor=require('../../../frontend/src/games/tailor/rules.mjs')
 const factory=require('../../../frontend/src/games/factory/rules.mjs')
 const town=require('../../../frontend/src/games/town/rules.mjs')
 const {deposit}=require('../farm/supply')
-const names={bistro:'nhà hàng',market:'siêu thị',town:'thị trấn',factory:'nhà máy'}
+const names={bistro:'nhà hàng',market:'siêu thị',town:'thị trấn',factory:'nhà máy',tailor:'xưởng may'}
 module.exports=(db,clock=Date.now)=>{
  const wallet=require('../../site/businessWallet')(db,'ports')
  const of=(table,path)=>`(SELECT ${path?`json_extract(t.data,'${path}')`:'t.data'} FROM ${table} t WHERE t.owner=ports.owner)`
  // Một câu đọc đủ cảng, ví, kho trại, kho nhà máy và các mốc của nhiệm vụ chuỗi.
  const read=db.prepare(`SELECT ${wallet.columns},${of('farms')} AS farm,${of('factories')} AS mill,
   ${of('freights','$.done')} AS trips,${of('bistros','$.served')} AS served,${of('markets','$.g.customers')} AS customers,
-  ${of('towns','$.delivered')} AS delivered FROM ports WHERE owner=?`)
+  ${of('towns','$.delivered')} AS delivered,${of('tailors','$.sewn')} AS sewn FROM ports WHERE owner=?`)
  const create=db.prepare('INSERT OR IGNORE INTO ports VALUES(?,?,?,0)')
  const findTown=db.prepare('SELECT data FROM towns WHERE owner=?')
+ const findTailor=db.prepare('SELECT data FROM tailors WHERE owner=?')
  const write=table=>db.prepare('UPDATE '+table+' SET data=?,version=version+1 WHERE owner=?')
- const saveFarm=write('farms'),saveMill=write('factories'),saveTown=write('towns')
+ const saveFarm=write('farms'),saveMill=write('factories'),saveTown=write('towns'),saveTailor=write('tailors')
  return (op,d,id,send)=>{
   if(!id)return send({},403)
   const now=clock(),change=op!=='sync'
@@ -30,7 +33,7 @@ module.exports=(db,clock=Date.now)=>{
    const g=JSON.parse(row.data),account=wallet.open(row,g,true)
    const f=row.farm&&upgrade(JSON.parse(row.farm)),mill=row.mill&&JSON.parse(row.mill)
    if(mill)factory.advance(mill,now)
-   const counts={farm:f?.xp||0,factory:mill?.made||0,freight:row.trips||0,bistro:row.served||0,market:row.customers||0,town:row.delivered||0}
+   const counts={farm:f?.xp||0,factory:mill?.made||0,freight:row.trips||0,bistro:row.served||0,market:row.customers||0,town:row.delivered||0,tailor:row.sewn||0}
    let message='',gift
    if(change){
     if(d.rev!==g.rev)throw Object.assign(Error('Cảng vừa thay đổi. Hãy thử lại.'),{status:409})
@@ -59,6 +62,13 @@ module.exports=(db,clock=Date.now)=>{
       town.deliver(city,d.i<16?'farm':'factory',d.i,d.count)
       saveTown.run(JSON.stringify(city),id)
       counts.town=city.delivered
+     }else if(d.target==='tailor'){
+      const home=findTailor.get(id)
+      if(!home)throw Error('Mở Xưởng may hạnh phúc trước khi giao.')
+      const shop=JSON.parse(home.data)
+      tailor.receive(shop,d.i,d.count)
+      shop.rev++
+      saveTailor.run(JSON.stringify(shop),id)
      }else gift=d.target
      message='Đã chuyển '+d.count+' '+products[d.i][1].toLowerCase()+' tới '+names[d.target]+'.'
     }else message=act(g,{...d,op},{now,seed:randomInt(2**31),pop:row.residents,counts})
