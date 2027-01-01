@@ -7,13 +7,14 @@ import {goods,unlocked,availableItem,extendInventory} from '../market/rules.mjs'
 import * as port from '../port/rules.mjs'
 import * as tailor from '../tailor/rules.mjs'
 import * as recycle from '../recycle/rules.mjs'
+import * as energy from '../energy/rules.mjs'
 import {canMove,canTruck} from './logistics.mjs'
 import {stats} from './rules.mjs'
 
 const sum=list=>list.reduce((a,b)=>a+(b||0),0)
 const name=i=>wares[i][1].toLowerCase()
 // Trò chưa mở thì phần tương ứng là null.
-export function survey({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard},town,now){
+export function survey({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid},town,now){
  const alerts={},warnings=[],tips=[],trucks=[],ships=[],rooms={}
  const note=(key,text)=>(alerts[key]??=[]).push(text)
  if(farm)upgrade(farm)
@@ -90,6 +91,15 @@ export function survey({farm,factory,freight,bistro,market,port:quay,tailor:shop
   if(yard.job)note('recycle','Có chuyến đang phân loại dở')
   rooms.recycle=[recycle.held(yard),recycle.room(yard)]
  }
+ if(grid){
+  energy.advance(grid,now)
+  const counts=energy.tally({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,town},now),dust=grid.plants.filter(p=>p&&energy.dusty(grid,p,now)).length
+  const areas=Object.keys(energy.sources).reduce((a,k)=>a+(k==='home'?0:energy.pending(grid,counts,k)),0)
+  if(areas)note('energy',areas+' khu chờ nối điện')
+  if(dust)note('energy',dust+' trạm phát bám bụi')
+  if(energy.charge(grid)>=energy.room(grid))note('energy','Pin đã đầy, hãy bán bớt điện')
+  if(grid.job)note('energy','Có khu đang nối dở')
+ }
  for(const [key,label] of [['port','Kho cảng'],['tailor','Tủ đồ may'],['recycle','Kho tái chế']])if(rooms[key]){
   const [n,max]=rooms[key]
   if(n>=max*.9){warnings.push(['full',label+' gần đầy, '+n+'/'+max+' chỗ.']);note(key,'Kho gần đầy')}
@@ -126,7 +136,7 @@ export function survey({farm,factory,freight,bistro,market,port:quay,tailor:shop
  return {
   alerts,warnings,tips:tips.slice(0,8),trucks,ships,rooms,stock,
   value:sum(stock.map(v=>v.total*v.price))+fabric,
-  revs:{farm:farm?.rev,factory:factory?.rev,port:quay?.rev,tailor:shop?.rev,recycle:yard?.rev},
-  open:Object.fromEntries(Object.entries({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard}).map(([k,v])=>[k,!!v]))
+  revs:{farm:farm?.rev,factory:factory?.rev,port:quay?.rev,tailor:shop?.rev,recycle:yard?.rev,energy:grid?.rev},
+  open:Object.fromEntries(Object.entries({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid}).map(([k,v])=>[k,!!v]))
  }
 }

@@ -73,6 +73,7 @@ export function act(g,{op,i,count,recipe},now,bag){
   q.pop()
   if(job.uniform)g.uniform++
   if(job.green)g.green++
+  if(job.power)g.power++
   return 'Đã trả nguyên liệu vào kho.'
  }
  check(op==='produce'&&Number.isInteger(recipe)&&formulas[recipe]?.line===i,'Công thức không hợp lệ.')
@@ -82,10 +83,11 @@ export function act(g,{op,i,count,recipe},now,bag){
  for(const [id,n] of r.parts)stock(g,id)[id]-=n*count
  for(let k=0;k<count;k++){
   const start=q.at(-1)?.end??now
-  const uniform=g.uniform>0,green=g.green>0
+  const uniform=g.uniform>0,green=g.green>0,power=g.power>0
   if(uniform)g.uniform--
   if(green)g.green--
-  q.push({recipe,start,end:start+Math.ceil(seconds(r,line.lv)*(uniform?.7:1)*(green?.75:1))*1000,...(uniform&&{uniform}),...(green&&{green})})
+  if(power)g.power--
+  q.push({recipe,start,end:start+Math.ceil(seconds(r,line.lv)*(uniform?.7:1)*(green?.75:1)*(power?.8:1))*1000,...(uniform&&{uniform}),...(green&&{green}),...(power&&{power})})
  }
  return 'Đã xếp '+count+' mẻ '+products[r.out][1]
 }

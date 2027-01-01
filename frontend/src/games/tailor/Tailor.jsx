@@ -73,7 +73,7 @@ function Shop({g,now,send}){
  {!g.lines.length&&<p>Máy chỉ may được mẫu bạn đã tự may đạt 3 sao. Máy vẫn chạy khi bạn rời trang.</p>}
  <SegmentedControl size="sm" fullWidth ariaLabel="Số món mỗi mẻ" value={n} onChange={set} options={['1','3','5'].map(v=>[v,v+' món'])}/></section>
  {open.map(i=>{const [icon,name,,cloth,wool]=clothes[i],c=Number(n),learned=g.best[i]===3,ok=g.cloth>=cloth*c&&g.wool>=wool*c
- return <div key={i} className="sw-item"><span>{icon}</span><div><b>{name}</b><small>{[cloth&&cloth*c+' vải thường',wool&&wool*c+' vải len'].filter(Boolean).join(', ')} · {clock(seconds(g,i)*c*1000)}</small></div>
+ return <div key={i} className="sw-item"><span>{icon}</span><div><b>{name}</b><small>{[cloth&&cloth*c+' vải thường',wool&&wool*c+' vải len'].filter(Boolean).join(', ')} · {clock(Math.ceil(seconds(g,i)*c*(g.power>0?.8:1))*1000)+(g.power>0?' ⚡':'')}</small></div>
  <button disabled={!learned||!ok||g.lines.length>=machines(g)} onClick={()=>send('run',{i,count:c})}>{!learned?'Cần 3 ⭐':ok?'Chạy máy':'Thiếu vải'}</button></div>})}</div>
 }
 function Chain({s,send,now}){

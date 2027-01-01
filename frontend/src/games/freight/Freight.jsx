@@ -99,7 +99,7 @@ export default function Freight(){
  <div className="ft-top"><BusinessWallet amount={g.coins} game="freight"/><b>🚚 {g.done} chuyến</b><SoundButton sound={sound}/></div>
  <div className="ft-body"><div>
  <Map g={g} path={path} target={dest} now={now} choose={n=>{show(0);move(n)}}/>
- <div className="ft-key"><b>{regions[layout(g.done).region]}</b><b>★ +{layout(g.done).region===1?12:8} xu</b><b>🟠 Chậm ×2</b><b>🔴 Cấm đi</b>{layout(g.done).express&&<b>⚡ Hỏa tốc ×1.5</b>}{g.uniform>0&&<b>🎒 Đồng phục +25% · {g.uniform} chuyến</b>}{g.green>0&&<b>🔩 Xe nhanh +30% · {g.green} chuyến</b>}</div>
+ <div className="ft-key"><b>{regions[layout(g.done).region]}</b><b>★ +{layout(g.done).region===1?12:8} xu</b><b>🟠 Chậm ×2</b><b>🔴 Cấm đi</b>{layout(g.done).express&&<b>⚡ Hỏa tốc ×1.5</b>}{g.uniform>0&&<b>🎒 Đồng phục +25% · {g.uniform} chuyến</b>}{g.green>0&&<b>🔩 Xe nhanh +30% · {g.green} chuyến</b>}{g.power>0&&<b>⚡ Xe điện +20% · {g.power} chuyến</b>}</div>
  </div>
  <div className="ft-panel">
  <SegmentedControl className="ft-tabs" size="sm" fullWidth ariaLabel="Mục điều phối" value={tab} onChange={k=>{show(k);warn('')}} options={pages.map((label,k)=>[k,label])}/>

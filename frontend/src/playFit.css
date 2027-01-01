@@ -11,7 +11,7 @@
 }
 /* Điện thoại và máy tính bảng dọc: xếp một cột. */
 @media (max-width:1150px) and (orientation:portrait){
-  #root#root > main:is(.star-game,.ps-live,.spyGame,.marbles,.archery,.bowling,.ship,.bida-wrap,.ludo-page,.chaseGame,.climbGame,.pirateGame,.pengGame,.caro,.rv,.xq-page,.tc,.chess-page,.auctionGame,.parkGame,.guess,.rebus,.clawGame,.esc-game,.golf-wrap,.tug,.memory,.loto,.wolfGame,.link-game,.chain,.farmGame,.oaq,.mkGame,.timber,.isGame,.sudoku,.orchard,.tm,.dashGame,.oceanGame,.sk-game,.xpMine,.bs-game,.ft-game,.fc-game,.pt-game,.sw-game,.rc-game,.ink-game,.tw-game,.blocksGame,.bomb,.br-game,.fishGame,.football,.hotel-game,.kGame,.minerGame,.moto,.mv3-game,.paintGame,.petGame,.rr-game,.sg-game,.tl,.tdGame,.zGame):not(.game-entry){
+  #root#root > main:is(.star-game,.ps-live,.spyGame,.marbles,.archery,.bowling,.ship,.bida-wrap,.ludo-page,.chaseGame,.climbGame,.pirateGame,.pengGame,.caro,.rv,.xq-page,.tc,.chess-page,.auctionGame,.parkGame,.guess,.rebus,.clawGame,.esc-game,.golf-wrap,.tug,.memory,.loto,.wolfGame,.link-game,.chain,.farmGame,.oaq,.mkGame,.timber,.isGame,.sudoku,.orchard,.tm,.dashGame,.oceanGame,.sk-game,.xpMine,.bs-game,.ft-game,.fc-game,.pt-game,.sw-game,.rc-game,.en-game,.ink-game,.tw-game,.blocksGame,.bomb,.br-game,.fishGame,.football,.hotel-game,.kGame,.minerGame,.moto,.mv3-game,.paintGame,.petGame,.rr-game,.sg-game,.tl,.tdGame,.zGame):not(.game-entry){
     display:flex;flex-direction:column;align-items:stretch;gap:6px;
     height:var(--play-h);min-height:0;margin:0 auto;padding-block:2px 6px;overflow-x:clip;overflow-y:auto
   }

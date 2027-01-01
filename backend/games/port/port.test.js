@@ -95,11 +95,11 @@ test('Dân số tăng thì có thêm tàu, nhiệm vụ đọc mốc thật củ
  db.exec("UPDATE towns SET data=json_set(data,'$.pop',45)")
  call('port','dock',{i:3,rev:0})
  call('port','quest',{rev:1})
- for(const k of ['factory','freight','bistro','market','tailor','recycle'])call(k)
+ for(const k of ['factory','freight','bistro','market','tailor','recycle','energy'])call(k)
  db.exec(`UPDATE farms SET data=json_set(data,'$.xp',99);UPDATE factories SET data=json_set(data,'$.made',9);
  UPDATE freights SET data=json_set(data,'$.done',9);UPDATE bistros SET data=json_set(data,'$.served',9);
  UPDATE markets SET data=json_set(data,'$.g.customers',9);UPDATE towns SET data=json_set(data,'$.delivered',9);
- UPDATE tailors SET data=json_set(data,'$.sewn',9);UPDATE recycles SET data=json_set(data,'$.loads',9)`)
+ UPDATE tailors SET data=json_set(data,'$.sewn',9);UPDATE recycles SET data=json_set(data,'$.loads',9);UPDATE energies SET data=json_set(data,'$.lit',9)`)
  call('port','quest',{rev:2},400)
  db.exec("UPDATE ports SET data=json_set(data,'$.sent',1)")
  const before=call('port').g.coins

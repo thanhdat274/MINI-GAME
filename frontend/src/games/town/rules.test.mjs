@@ -12,11 +12,11 @@ test('Giữ đường thông, chỗ ở và các cơ sở ban đầu',()=>{
  const g=fresh('A',0)
  for(const p of [tile(2,1),tile(4,5),center,tile(4,3)])assert.throws(()=>act(g,{op:'remove',p}))
  assert.throws(()=>act(g,{op:'build',kind:'park',p:0}))
- act(g,{op:'move',from:tile(2,1),p:tile(2,2)})
- assert.equal(g.land[tile(2,2)],'farm')
+ act(g,{op:'move',from:tile(2,1),p:tile(2,4)})
+ assert.equal(g.land[tile(2,4)],'farm')
  assert.equal(g.coins,180)
  act(g,{op:'build',kind:'school',p:tile(2,1)})
- assert.equal(stats(g).jobs,44)
+ assert.equal(stats(g).jobs,49)
  assert.throws(()=>act(g,{op:'expand'}))
 })
 test('Thị trấn cũ giữ nguyên công trình, tiền và dân khi đổi cách đánh số ô',()=>{
@@ -28,13 +28,13 @@ test('Thị trấn cũ giữ nguyên công trình, tiền và dân khi đổi c�
  for(const [x,y,b] of [[2,1,'farm'],[6,4,'port'],[3,6,'road'],[4,5,'house']])assert.equal(g.land[tile(x,y)],b)
  assert.equal(Object.keys(g.land).length,23)
  assert.equal(upgrade(g),false)
- act(g,{op:'build',kind:'park',p:tile(2,2)})
+ act(g,{op:'build',kind:'park',p:tile(2,4)})
 })
-test('Thị trấn cũ được thêm cảng, xưởng may và nhà máy tái chế vào ô trống sát đường',()=>{
+test('Thị trấn cũ được thêm cảng, xưởng may, nhà máy tái chế và năng lượng vào ô trống sát đường',()=>{
  const g=fresh('A',0)
- delete g.land[tile(2,5)];delete g.land[tile(2,0)];delete g.land[tile(0,2)]
+ delete g.land[tile(2,5)];delete g.land[tile(2,0)];delete g.land[tile(0,2)];delete g.land[tile(2,2)]
  assert.ok(addMissing(g))
- assert.ok(['port','tailor','recycle'].every(k=>Object.values(g.land).includes(k)))
+ assert.ok(['port','tailor','recycle','energy'].every(k=>Object.values(g.land).includes(k)))
  assert.equal(addMissing(g),false)
  act(g,{op:'build',kind:'park',p:tile(2,0)})
 })
@@ -68,9 +68,9 @@ test('Nâng nhà cấp 4 lên biệt thự, dời nhà giữ cấp, dỡ nhà m�
  assert.throws(()=>act(g,{op:'improve',p:to}),/nhà ở/)
  assert.equal(g.coins,800)
  assert.deepEqual([stats(g).cap,stats(g).luxury,worth(g)-before],[22,2,200])
- act(g,{op:'move',from:p,p:tile(2,2)})
+ act(g,{op:'move',from:p,p:tile(2,4)})
  assert.equal(stats(g).cap,22)
- act(g,{op:'remove',p:tile(2,2)})
+ act(g,{op:'remove',p:tile(2,4)})
  assert.throws(()=>act(g,{op:'remove',p:tile(5,4)}))
  assert.deepEqual(g.lv,{})
  g.coins=10
@@ -79,10 +79,10 @@ test('Nâng nhà cấp 4 lên biệt thự, dời nhà giữ cấp, dỡ nhà m�
 test('Xây đúng khu và trang trí làm cư dân vui hơn',()=>{
  const g=fresh('A',0)
  assert.equal(stats(g).order,6)
- act(g,{op:'move',from:tile(2,1),p:tile(4,2)})
+ act(g,{op:'move',from:tile(2,1),p:tile(4,2)});act(g,{op:'move',from:tile(2,2),p:tile(6,2)})
  assert.equal(stats(g).order,5)
  const before=stats(g).happy
- act(g,{op:'build',kind:'fountain',p:tile(2,2)})
+ act(g,{op:'build',kind:'fountain',p:tile(2,4)})
  assert.equal(stats(g).happy,before+4)
  assert.equal(stats(g).order,5)
  assert.deepEqual(zones.map((_,k)=>area([tile(0,0),tile(5,0),tile(0,5),tile(5,5)][k])),[0,1,2,3])

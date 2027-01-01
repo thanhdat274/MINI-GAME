@@ -21,7 +21,7 @@ test('Xây nhà, thu tiền và cập nhật dân số cho cửa hàng',t=>{
  const before=call('farm').farm.coins
  const {code,g}=call('town')
  assert.equal(g.coins,before+180)
- const build={rev:0,p:42,kind:'house'}
+ const build={rev:0,p:82,kind:'house'}
  call('town','build',build)
  call('town','build',build,409)
  assert.equal(call('farm').farm.coins,before+140)
@@ -67,10 +67,10 @@ test('Nâng nhà, đặt mục tiêu và giấu chúng với khách',t=>{
  assert.equal(guest.g.lv[104],1)
  assert.ok(call('town','sync',{code}).chain.stock.length)
 })
-test('Kho chung đọc đúng chín trò, chuyển hàng bằng thao tác của từng trò',async t=>{
+test('Kho chung đọc đúng mười trò, chuyển hàng bằng thao tác của từng trò',async t=>{
  const {moveCall}=await import('../../../frontend/src/games/town/logistics.mjs')
  const {call}=setup(t)
- for(const k of ['factory','freight','bistro','market','port','tailor','recycle'])call(k)
+ for(const k of ['factory','freight','bistro','market','port','tailor','recycle','energy'])call(k)
  const item=()=>call('town').chain.stock.find(v=>v.id===10)
  const go=(from,to,count)=>{
   const [path,body]=moveCall(from,to,10,count,call('town').chain.revs),[game,op]=path.split('/')
@@ -91,7 +91,7 @@ test('Sổ thu chi ghi mọi khoản, không ghi vốn mở trò, xếp hạng t
   return r
  }
  call('farm');call('market');call('bistro')
- call('town','build',{rev:call('town').g.rev,p:42,kind:'park'})
+ call('town','build',{rev:call('town').g.rev,p:82,kind:'park'})
  db.exec("UPDATE farms SET data=json_set(data,'$.bag[0]',10)")
  const before=call('town').g.coins
  call('farm','sell',{rev:0,i:0})

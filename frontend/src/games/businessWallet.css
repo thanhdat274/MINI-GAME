@@ -1,4 +1,4 @@
-.tw-head button.business-wallet,.fc-top button.business-wallet,.ft-top button.business-wallet,.farmStats button.business-wallet,.mkGame header button.business-wallet,.bs-top button.business-wallet,.pt-top button.business-wallet,.sw-top button.business-wallet,.rc-top button.business-wallet{
+.tw-head button.business-wallet,.fc-top button.business-wallet,.ft-top button.business-wallet,.farmStats button.business-wallet,.mkGame header button.business-wallet,.bs-top button.business-wallet,.pt-top button.business-wallet,.sw-top button.business-wallet,.rc-top button.business-wallet,.en-top button.business-wallet{
  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 5px;
  min-height:44px;padding:4px 8px;font-weight:800;font-size:14px;background:#ffdf80;
  color:#573315;box-shadow:0 2px #b26e24;border:0;border-radius:13px;line-height:1.2;cursor:pointer
@@ -17,6 +17,6 @@
 .business-balance button{width:100%;min-height:44px}
 @media(max-width:550px){
  .tw-head button.business-wallet,
- .fc-top button.business-wallet,.ft-top button.business-wallet,.farmStats button.business-wallet,.mkGame header button.business-wallet,.bs-top button.business-wallet,.pt-top button.business-wallet,.sw-top button.business-wallet,.rc-top button.business-wallet{max-width:100px;padding:4px;font-size:12px}
+ .fc-top button.business-wallet,.ft-top button.business-wallet,.farmStats button.business-wallet,.mkGame header button.business-wallet,.bs-top button.business-wallet,.pt-top button.business-wallet,.sw-top button.business-wallet,.rc-top button.business-wallet,.en-top button.business-wallet{max-width:100px;padding:4px;font-size:12px}
  .business-wallet span{width:100%;font-size:11px}
 }

@@ -257,8 +257,10 @@ export function act(g,d,{now,seed,pop}){
   check(whole(d.count,5),'Mỗi mẻ từ 1 đến 5 món.')
   check(held(g)+g.lines.reduce((a,v)=>a+v.count,0)+d.count<=room(g),'Tủ đồ không đủ chỗ.')
   spend(d.i,d.count)
-  g.lines.push({id:++g.serial,i:d.i,count:d.count,at:now,until:now+seconds(g,d.i)*d.count*1000})
-  return 'Máy đã chạy.'
+  const power=g.power>0
+  if(power)g.power--
+  g.lines.push({id:++g.serial,i:d.i,count:d.count,at:now,until:now+Math.ceil(seconds(g,d.i)*d.count*(power?.8:1))*1000})
+  return power?'Máy chạy bằng điện sạch, nhanh hơn 20%.':'Máy đã chạy.'
  }
  if(d.op==='gather'){
   const v=g.lines.find(v=>v.id===d.id)

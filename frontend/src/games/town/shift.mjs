@@ -7,11 +7,12 @@ import * as market from '../market/rules.mjs'
 import * as port from '../port/rules.mjs'
 import * as tailor from '../tailor/rules.mjs'
 import * as recycle from '../recycle/rules.mjs'
+import * as energy from '../energy/rules.mjs'
 import * as town from './rules.mjs'
 import {specials} from '../farm/supply.mjs'
 import {crew,pace,prices,keeps,shift,maxAway,working} from './crew.mjs'
 
-const purse={farm:'coins',factory:'coins',freight:'coins',bistro:'cash',market:'money',port:'coins',tailor:'coins',recycle:'coins',town:'coins'}
+const purse={farm:'coins',factory:'coins',freight:'coins',bistro:'cash',market:'money',port:'coins',tailor:'coins',recycle:'coins',energy:'coins',town:'coins'}
 const order=Object.keys(crew)
 const ids=n=>Array.from({length:n},(_,i)=>i)
 const least=(list,by)=>list.reduce((a,b)=>a===undefined||by(b)<by(a)?b:a,undefined)
@@ -207,6 +208,31 @@ const duties={
     if(o){act({op:'order',order:o.seed});return 'Giao đơn xanh'}
    },
    ()=>{const k=ids(recycle.greens.length).find(k=>at(k)>8);if(k!==undefined){act({op:'sell',k,count:Math.min(100,at(k)-8)});return 'Bán hàng xanh'}}
+  ]]
+ },
+ energy:({s,t,seed,cash})=>{
+  const g=energy.advance(s.energy,t),counts=energy.tally(s,t)
+  const act=d=>energy.act(g,d,{now:t,seed:seed(),pop:s.town.pop,counts})
+  let wired=false
+  return [[
+   ()=>{const at=g.plants.findIndex(p=>p&&energy.dusty(g,p,t));if(at>=0){act({op:'clean',at});return 'Lau trạm phát'}},
+   ()=>{if(g.plants.some(p=>p?.kind==='bio')&&energy.fuel(g)<3&&cash()>=energy.fuelPrice*5){act({op:'fuel',count:5});return 'Mua nhiên liệu'}}
+  ],[
+   // Mỗi ca nối một khu của chuỗi, xoay vòng vài ô nên chỉ đạt 2 sao.
+   ()=>{
+    if(wired||g.job)return
+    const source=Object.keys(energy.sources).find(k=>k!=='home'&&energy.pending(g,counts,k))
+    if(!source)return
+    wired=true
+    act({op:'pick',source})
+    const b=energy.board(g.job),moves=b.wires.flatMap(i=>{let k=0;while(energy.turn(b.first[i],k)!==b.goal[i])k++;return Array(k).fill(i)})
+    for(let k=0;energy.starsOf(b,moves.length)===3;k++)moves.push(...Array(4).fill(b.wires[k%b.wires.length]))
+    act({op:'wire',moves})
+    return 'Nối điện'
+   }
+  ],[
+   ()=>{const o=g.orders.slice(0,energy.orderCount(s.town.pop)).find(o=>energy.charge(g)>=o.need);if(o){act({op:'order',order:o.seed});return 'Giao hợp đồng điện'}},
+   ()=>{const extra=energy.charge(g)-Math.round(energy.room(g)*.7);if(extra>0){act({op:'sell',count:extra});return 'Bán điện'}}
   ]]
  },
  town:({s:{town:g}})=>{

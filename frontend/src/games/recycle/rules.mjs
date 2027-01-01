@@ -185,8 +185,10 @@ export function act(g,d,{now,seed,pop,counts}){
   check(most(g,d.k)>=d.count,'Không đủ nguyên liệu. Hãy phân loại thêm rác.')
   check(held(g)+busy(g)+d.count<=room(g),'Kho thành phẩm không đủ chỗ.')
   for(const [b,n] of recipes[d.k][0])g.raw[b]-=n*d.count
-  g.lines.push({id:++g.serial,k:d.k,count:d.count,at:now,until:now+seconds(g,d.k)*d.count*1000})
-  return 'Máy đã chạy.'
+  const power=g.power>0
+  if(power)g.power--
+  g.lines.push({id:++g.serial,k:d.k,count:d.count,at:now,until:now+Math.ceil(seconds(g,d.k)*d.count*(power?.8:1))*1000})
+  return power?'Máy chạy bằng điện sạch, nhanh hơn 20%.':'Máy đã chạy.'
  }
  if(d.op==='gather'){
   const v=g.lines.find(v=>v.id===d.id)

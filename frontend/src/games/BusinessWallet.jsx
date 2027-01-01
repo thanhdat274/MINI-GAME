@@ -11,7 +11,8 @@ const games=[
  ['market','🛒 Quản lý siêu thị','quan-ly-sieu-thi','Nhập hàng lên kệ & bán lẻ thu ngân'],
  ['port','⚓ Quản lý cảng biển','quan-ly-cang-bien','Xếp tàu xuất khẩu & nhập hàng cho cả chuỗi'],
  ['tailor','🧵 Xưởng may hạnh phúc','xuong-may-hanh-phuc','May đồ cho khách & đồng phục cho cả chuỗi'],
- ['recycle','♻️ Nhà máy tái chế','nha-may-tai-che','Biến rác của cả chuỗi thành phân bón, hộp giấy, phụ tùng']
+ ['recycle','♻️ Nhà máy tái chế','nha-may-tai-che','Biến rác của cả chuỗi thành phân bón, hộp giấy, phụ tùng'],
+ ['energy','⚡ Đế chế năng lượng','de-che-nang-luong','Phát điện, nối dây và cấp điện cho cả chuỗi']
 ]
 export default function BusinessWallet({amount,game,limited=false}){
  const dialog=useRef(null)
@@ -22,7 +23,7 @@ export default function BusinessWallet({amount,game,limited=false}){
   </button>
   {createPortal(<dialog className="business-balance" ref={dialog} aria-label={label}>
    <h2>{label} · {amount.toLocaleString('vi')} xu</h2>
-   <p>{limited?'Bạn đang dùng quyền hỗ trợ hoặc mã khôi phục. Chỉ phần tiền còn khả dụng của trò này được hiển thị.':'Cả 9 trò dùng chung một ví. Vào mục Dân cư ở thị trấn để thu thuế và tiền thuê nhà.'}</p>
+   <p>{limited?'Bạn đang dùng quyền hỗ trợ hoặc mã khôi phục. Chỉ phần tiền còn khả dụng của trò này được hiển thị.':'Cả 10 trò dùng chung một ví. Vào mục Dân cư ở thị trấn để thu thuế và tiền thuê nhà.'}</p>
    {!limited&&<div className="business-chain">
     {games.map(([id,title,url,note])=>id===game
      ?<div key={id} className="business-here"><b>{title} · Đang mở</b><small>{note}</small></div>

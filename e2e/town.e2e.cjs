@@ -30,23 +30,23 @@ async function run(){
  await p.goto(root);await shot('start');await start()
  await p.locator('.tw-map').waitFor();await shot('m-new')
  await btn(/Nhà dân.*40/).click();await shot('m-build')
- await btn(/^Đất ô 42$/).tap()
- await btn(/^Nhà cấp 4 ô 42$/).waitFor()
+ await btn(/^Đất ô 44$/).tap()
+ await btn(/^Nhà cấp 4 ô 44$/).waitFor()
  await btn(/Dừng xây/).click()
  assert.match(await p.locator('.business-wallet').innerText(),/140/)
  // Chạm nhà để nâng cấp.
- await p.locator('.tw-building[data-p="42"]').click({force:true})
+ await p.locator('.tw-building[data-p="44"]').click({force:true})
  await btn(/Nâng cấp · 60/).waitFor();await shot('m-upgrade');await btn(/Nâng cấp · 60/).click()
- await btn(/^Nhà phố ô 42$/).waitFor()
+ await btn(/^Nhà phố ô 44$/).waitFor()
 
  // Mở cả chuỗi, cho xe và tàu chạy.
- for(const k of ['farm','factory','freight','bistro','market','port','tailor','recycle'])await api(k+'/sync')
+ for(const k of ['farm','factory','freight','bistro','market','port','tailor','recycle','energy'])await api(k+'/sync')
  const now=Date.now()
  edit('farms',f=>{f.bag=f.bag.map((_,i)=>i<22?i%4*3+4:0);f.coins+=5200;f.trips[9]={count:0,ready:now+38000};f.plots[0]={seed:0,ready:now-5}})
  edit('tailors',f=>{f.bag[22]=3;f.bag[25]=5})
  edit('freights',f=>{f.job={source:'farm',target:'market',i:0,count:4,path:[1,2],cargo:'🥕 Cà rốt',at:now-20000,until:now+40000,duration:60000,reward:20}})
  edit('ports',f=>{f.ships.push({...f.offers[0],id:91,at:now,due:now+600000});f.away.push({id:92,cls:1,place:1,at:now-9000,until:now+90000,pay:50},{id:93,cls:2,place:2,at:now-90000,until:now-1,pay:90})})
- edit('towns',g=>{g.pop=26;g.coins-=900;g.tax=120;for(const [q,b] of [[41,'flat'],[104,'house'],[2,'park'],[22,'farm'],[45,'statue'],[64+20+1,'lamp'],[24,'fountain'],[122,'bench'],[44,'office']])if(!g.land[q])g.land[q]=b;g.lv[104]=2;g.rev++})
+ edit('towns',g=>{g.pop=26;g.coins-=900;g.tax=120;for(const [q,b] of [[41,'flat'],[104,'house'],[2,'park'],[22,'farm'],[45,'statue'],[64+20+1,'lamp'],[24,'fountain'],[122,'bench'],[80,'office']])if(!g.land[q])g.land[q]=b;g.lv[104]=2;g.rev++})
  await p.reload();await start();await p.locator('.tw-alert').first().waitFor()
  assert.ok(await p.locator('.tw-alert').count()>=4)
  await p.getByText(/^🥕 [0-9]+s$/).waitFor({state:'attached'})
@@ -58,7 +58,7 @@ async function run(){
  await tab('Dân cư');await shot('m-people')
  // Nhiệm vụ: nhận thưởng lễ hội, mở hội, đặt quà, làm bước đầu của chuỗi và nhận hợp đồng.
  await tab(/^Nhiệm vụ/);await p.locator('.tw-goals').first().waitFor();await shot('m-event')
- const seven=[['farms','got',{0:99}],['factories','got',{18:99}],['freights','done',99],['bistros','served',99],['markets','customers',99],['ports','sent',99],['tailors','sewn',99],['recycles','loads',99]]
+ const seven=[['farms','got',{0:99}],['factories','got',{18:99}],['freights','done',99],['bistros','served',99],['markets','customers',99],['ports','sent',99],['tailors','sewn',99],['recycles','loads',99],['energies','lit',99]]
  const before=Object.fromEntries(seven.map(([t])=>[t,0]))
  for(const [t,k,v] of seven)edit(t,g=>{before[t]=g[k];g[k]=v})
  edit('towns',g=>{g.food=g.goods=200;g.coins+=900})

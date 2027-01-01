@@ -92,7 +92,10 @@ export function play(f,op,i,seed,now,owner){
   // Phân hữu cơ từ Nhà máy tái chế giúp cây lớn nhanh hơn 35%.
   const green=f.green>0
   if(green)f.green--
-  f.plots[i]={seed,wet,ready:now+Math.ceil(grow(seed,now,wet)*(green?.65:1))}
+  // Điện từ Đế chế năng lượng thắp sáng nhà kính.
+  const power=f.power>0
+  if(power)f.power--
+  f.plots[i]={seed,wet,ready:now+Math.ceil(grow(seed,now,wet)*(green?.65:1)*(power?.8:1))}
   return 'Đã gieo '+name
  }
  case 'water':{

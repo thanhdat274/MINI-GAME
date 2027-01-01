@@ -38,7 +38,7 @@ function check(ok,msg){if(!ok)throw Error(msg)}
 export function quote(g,path,count){
  const {slow,stars,region,express}=layout(g.done)
  const step=2000-300*g.engine
- const green=g.green>0,times=path.map(i=>step*(i===slow?2:1)*(green?.7:1))
+ const green=g.green>0,power=g.power>0,times=path.map(i=>step*(i===slow?2:1)*(green?.7:1)*(power?.8:1))
  times[0]=0
  const duration=times.reduce((a,b)=>a+b,0)
  const starVal=region===1?12:8
@@ -46,7 +46,7 @@ export function quote(g,path,count){
  const base=12+count*4+bonus+Math.max(0,16-Math.ceil(duration/1000))
  const uniform=g.uniform>0
  const reward=Math.round(base*(express?1.5:1)*(uniform?1.25:1))
- return {uniform,green,times,duration,bonus,reward,region,express,starVal}
+ return {uniform,green,power,times,duration,bonus,reward,region,express,starVal}
 }
 export function dispatch(g,{target,i,count,path,source='farm'},bag,now){
  check(Object.hasOwn(routes,source)&&(target==='port'||routes[source].includes(target)),'Tuyến không hợp lệ.')
@@ -73,6 +73,7 @@ export function finish(g,now){
  g.coins+=j.reward;g.earned+=j.reward;g.done++
  if(j.uniform)g.uniform=Math.max(0,g.uniform-1)
  if(j.green)g.green=Math.max(0,g.green-1)
+ if(j.power)g.power=Math.max(0,g.power-1)
  g.history.unshift({source:j.source,cargo:j.cargo,target:j.target,count:j.count,reward:j.reward})
  g.history=g.history.slice(0,6);g.job=null
 }

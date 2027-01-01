@@ -30,7 +30,7 @@ function Works({g,now,send}){
  {g.lines.map(v=>{const done=v.until<=now;return <div key={v.id} className="rc-line"><span>{greens[v.k][0]}</span><div><b>{v.count} {greens[v.k][1].toLowerCase()}</b><progress value={Math.min(now-v.at,v.until-v.at)} max={v.until-v.at}/></div><button className="primary" disabled={!done} onClick={()=>send('gather',{id:v.id})}>{done?'Cất kho':clock(v.until-now)}</button></div>})}
  <SegmentedControl size="sm" fullWidth ariaLabel="Số món mỗi mẻ" value={n} onChange={set} options={['1','3','5','10'].map(v=>[v,v+' món'])}/></section>
  {recipes.map(([parts,,need],k)=>{const ok=most(g,k)>=count,locked=need>lv
- return <div key={k} className="rc-line"><span>{greens[k][0]}</span><div><b>{greens[k][1]}</b><small>{parts.map(([b,c])=>bins[b][0]+' '+c*count+' '+bins[b][1].toLowerCase()).join(' + ')} · {clock(seconds(g,k)*count*1000)}</small></div>
+ return <div key={k} className="rc-line"><span>{greens[k][0]}</span><div><b>{greens[k][1]}</b><small>{parts.map(([b,c])=>bins[b][0]+' '+c*count+' '+bins[b][1].toLowerCase()).join(' + ')} · {clock(Math.ceil(seconds(g,k)*count*(g.power>0?.8:1))*1000)}{g.power>0&&' ⚡'}</small></div>
  <button disabled={locked||!ok||space<count||g.lines.length>=machines(g)} onClick={()=>send('run',{k,count})}>{locked?'Cấp '+need:!ok?'Thiếu rác':space<count?'Kho đầy':'Chạy máy'}</button></div>})}</div>
 }
 function Orders({s,now,send}){

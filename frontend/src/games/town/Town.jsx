@@ -104,7 +104,7 @@ export default function Town(){
  if(!s&&entering)return <main className="tw-game">Đang mở thị trấn…</main>
  if(!s)return <StartScreen path={path} start={()=>{sound.prepare();request('sync',{code:visit?code:''})}} disabled={busy||visit&&code.length!==6}>
  <Choices title="Chọn thị trấn" value={visit} onChange={mode} options={[[false,'Thị trấn của tôi'],[true,'Thăm bạn']]}/>
- {visit?<Code value={code} type={type}/>:<small>Thị trấn mới có 8 cư dân, 8 cơ sở kinh doanh và 180 xu vốn xây dựng.</small>}
+ {visit?<Code value={code} type={type}/>:<small>Thị trấn mới có 8 cư dân, 9 cơ sở kinh doanh và 180 xu vốn xây dựng.</small>}
  {error&&<p role="alert">{error}</p>}
  </StartScreen>
  const {g,owner,chain}=s,m=stats(g),link=location.origin+'/'+path+'?pho='+s.code
