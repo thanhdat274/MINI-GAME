@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {open,view,act,held} from './quests.mjs'
+import {open,view,act} from './quests.mjs'
+import {held} from './stores.mjs'
 import {chapters,events,goals} from './tales.mjs'
 import {fresh as town,act as build,stats,tile} from './rules.mjs'
 import {fresh as farm,day,season,play} from '../farm/rules.mjs'

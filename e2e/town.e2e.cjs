@@ -92,6 +92,29 @@ async function run(){
  await tab('Dân cư');await btn(/Bạn bè và mã/).click()
  const code=(await p.locator('.tw-panel b').first().innerText()).match(/[0-9]{6}/)[0]
 
+ // Giao thương giữa hai người: đăng bán, mua, tặng quà, lập nhóm, góp tàu, ghi danh.
+ const other=await browser.newContext({viewport:{width:1250,height:820}}),q=await other.newPage()
+ q.on('pageerror',e=>errors.push(e.message))
+ q.setDefaultTimeout(8000)
+ const qb=name=>q.getByRole('button',{name}).first(),qapi=(path,body={})=>q.evaluate(([path,body])=>fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json()),[path,body])
+ await q.goto(root);const friend=(await qapi('town/sync')).code;for(const k of ['farm','tailor'])await qapi(k+'/sync')
+ db.prepare("UPDATE towns SET data=json_set(data,'$.pop',20,'$.coins',1500) WHERE code=?").run(friend)
+ await tab(/^Chợ/);await btn('＋ Đăng bán').click();await btn('Thêm món').click();await shot('m-sell');await btn('Đăng tin').click();await p.getByText(/Đã đăng tin bán/).waitFor();await shot('m-mine')
+ await q.goto(root+'?tab=cho');await qb(/Bắt đầu chơi/).click();await q.locator('.tw-offers button').first().click();await qb('Thêm món').click()
+ if(out)await q.screenshot({path:out+'/d-trade.png'})
+ await qb(/^Mua · /).click();await q.getByText(/Đã mua 2 /).waitFor()
+ await q.locator('.tw-trade select[aria-label="Tên hợp tác xã"]').selectOption('1');await qb(/Thành lập · 300/).click();await q.getByText(/Đã lập hợp tác xã/).waitFor()
+ await qb('Ghi danh thị trấn').click();await q.getByText(/Đã ghi danh/).waitFor()
+ await p.reload();await start();await tab(/^Chợ/);await tab(/^Quà/);await p.getByText(/ mua 2 .*xu/).waitFor();await shot('m-mail');await btn('Nhận hết').click();await p.getByText(/Đã nhận 1 gói/).waitFor()
+ await p.getByLabel('Mã thị trấn của bạn bè').fill(friend);await btn('Thêm bạn').click();await btn('Gửi quà').click();await p.getByText(/Đã gửi 1 /).waitFor()
+ await tab('Nhóm');await shot('m-coops');await btn('Vào nhóm').click();await p.getByText(/Chào mừng bạn/).waitFor();await shot('m-coop')
+ await p.locator('.tw-trade .tw-goals').getByRole('button',{name:'Góp'}).first().click();await shot('m-load');await btn('Đóng').click()
+ await tab('Thi đua');await btn(/^Tặng tim cho/).click();await p.getByText(/Đã tặng tim/).waitFor();await btn('Ghi danh thị trấn').click();await p.getByText(/Đã ghi danh/).waitFor();await shot('m-board')
+ await q.goto(root+'?tab=cho');await qb(/Bắt đầu chơi/).click();await qb('Nhận hết').waitFor()
+ if(out){await q.waitForTimeout(700);await q.screenshot({path:out+'/d-full.png'});await q.emulateMedia({colorScheme:'dark'});await q.screenshot({path:out+'/d-dark-full.png'})}
+ await q.locator('.tw-board').getByRole('button',{name:/^Ghé thăm/}).click();await qb('Về phố tôi').waitFor();if(out)await q.screenshot({path:out+'/d-visit.png'})
+ await other.close()
+
  await p.setViewportSize({width:1250,height:820})
  await tab('Xây');await shot('d-map')
  // Mở hết đất để xem bản đồ lớn nhất.

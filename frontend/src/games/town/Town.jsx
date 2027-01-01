@@ -17,12 +17,13 @@ import Stock from './Stock'
 import Finance from './Finance'
 import Team from './Team'
 import Tasks from './Tasks'
+import Bazaar from './Bazaar'
 import './town.css'
 const path='thi-tran-hanh-phuc'
-const tabs=['Xây','Dân cư','Kho','Tài chính','Bạn bè','Nhân viên','Nhiệm vụ']
+const tabs=['Xây','Dân cư','Kho','Tài chính','Bạn bè','Nhân viên','Nhiệm vụ','Chợ']
 // Thứ tự hiện trên thanh chọn. Số là mã mục, giữ nguyên để liên kết cũ vẫn đúng.
-const menuOrder=[0,1,6,5,2,3]
-const opened=()=>({kho:2,'tai-chinh':3,'nhan-vien':5,'nhiem-vu':6})[new URLSearchParams(location.search).get('tab')]||0
+const menuOrder=[0,1,6,7,5,2,3]
+const opened=()=>({kho:2,'tai-chinh':3,'nhan-vien':5,'nhiem-vu':6,cho:7})[new URLSearchParams(location.search).get('tab')]||0
 const invite=()=>new URLSearchParams(location.search).get('pho')?.match(/^\d{6}$/)?.[0]||''
 function Code({value,type}){
  return <input className="tw-code" inputMode="numeric" maxLength={6} aria-label="Mã thị trấn" placeholder="Mã 6 số" value={value} onChange={e=>type(e.target.value.replace(/\D/g,''))}/>
@@ -143,7 +144,7 @@ export default function Town(){
  <div className="tw-foot">{festive(g)?'🎉 Đang có lễ hội · Thuế ×2 · Hạnh phúc +15':tool?tool==='move'?from===null?'Chọn công trình cần dời':'Chạm ô trống mới':tool==='remove'?'Chọn công trình cần dỡ':buildings[tool][0]+' · '+buildings[tool][3]+(place?' · Hợp '+place[0].toLowerCase():''):owner?busySites?'🔔 '+busySites+' cơ sở cần bạn · Chạm vào để mở':'Chạm cơ sở để mở game · Kéo để xem':'Bạn đang thăm thị trấn'}</div>
  </div>}
  <div className="tw-panel">
- <SegmentedControl className="tw-tabs" size="sm" fullWidth ariaLabel="Mục quản lý thị trấn" value={tab} onChange={change} options={(owner?menuOrder:[1,4]).map(k=>[k,k===6&&tasks?.waiting?<>{tabs[k]}<em className="tw-dot" aria-label={tasks.waiting+' việc chờ'}>{tasks.waiting}</em></>:tabs[k]])}/>
+ <SegmentedControl className="tw-tabs" size="sm" fullWidth ariaLabel="Mục quản lý thị trấn" value={tab} onChange={change} options={(owner?menuOrder:[1,4]).map(k=>{const n=k===6?tasks?.waiting:k===7?tasks?.mail:0;return [k,n?<>{tabs[k]}<em className="tw-dot" aria-label={n+' việc chờ'}>{n}</em></>:tabs[k]]})}/>
  {(error||msg)&&<button className="tw-note" role="status" onClick={()=>{warn('');tell('')}}>{error||msg} ×</button>}
  <fieldset disabled={busy}>
  {house&&<div className="tw-card"><b>{house[0]} · {house[1]} chỗ ở</b>
@@ -171,6 +172,7 @@ export default function Town(){
  {owner&&tab===3&&<Finance g={g} chain={chain} request={request}/>}
  {owner&&tab===5&&<Team refresh={()=>request('sync',{},true)} play={sound.play}/>}
  {owner&&tab===6&&<Tasks s={tasks} ask={quest} now={now}/>}
+ {owner&&tab===7&&<Bazaar refresh={()=>{request('sync',{},true);quest()}} play={sound.play} now={now} share={()=>change(4)} visit={code=>request('sync',{code})}/>}
  {tab===4&&<>
  <b>Mã thị trấn · {s.code}</b>
  <button onClick={async()=>{try{await navigator.clipboard.writeText(link);tell('Đã sao chép liên kết mời.')}catch{tell(link)}}}>Sao chép liên kết mời</button>

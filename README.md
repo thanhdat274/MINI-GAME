@@ -475,4 +475,13 @@ Mã sáu số trong mục Bạn bè chỉ cho xem thị trấn, không cấp quy
 - Lễ hội mùa đổi mỗi tuần theo mùa của nông trại, tính từ 0 giờ thứ Năm giờ Việt Nam. Bảy việc, mỗi trò một việc, đếm từ lần đầu mở thị trấn trong tuần; món hợp mùa tính gấp đôi. Mỗi việc 60 xu. Xong cả bảy thì tốn suất dự trữ để mở hội: 300 xu, công trình quà, trang phục cư dân và 10 phút lễ hội. Đã có quà thì nhận gấp đôi xu.
 - Chuỗi nhiệm vụ gồm sáu chương làm lần lượt. Xong cả sáu có cổng vàng, rồi lặp lại với mục tiêu cao hơn, tối đa gấp 5.
 - Hợp đồng lớn: ba lời mời mỗi ngày, nhận một cái một lúc, giao trong 24 giờ từ kho trại, nhà máy, xưởng may và cảng. Giao đủ được trả 1,5 lần giá thường, hết hạn thì trả giá thường cho phần đã giao.
-- Mục tiêu và thưởng lễ hội, cỡ hợp đồng nhân 1, 2, 4, 7 theo cấp thị trấn. Chữ và số liệu ở `tales.mjs`, luật ở `quests.mjs`. Trại và nhà máy đếm món đã làm ở `got`. `backend/site/whole.js` đọc và ghi cả tám trò trong một giao dịch, dùng chung cho nhân viên và nhiệm vụ. Kiểm tra: `node --test frontend/src/games/town/quests.test.mjs backend/site/quests.test.js`.
+- Mục tiêu và thưởng lễ hội, cỡ hợp đồng nhân 1, 2, 4, 7 theo cấp thị trấn. Chữ và số liệu ở `tales.mjs`, luật ở `quests.mjs`. Trại và nhà máy đếm món đã làm ở `got`. `backend/site/whole.js` đọc và ghi cả tám trò trong một giao dịch, dùng chung cho nhân viên, nhiệm vụ và giao thương. Kiểm tra: `node --test frontend/src/games/town/quests.test.mjs backend/site/quests.test.js`.
+
+**Chợ và giao thương** (`?tab=cho`), API `/trade/*`, mã ở `backend/site/trade.js`, số liệu ở `trade.mjs`, lấy và cất hàng ở `stores.mjs`:
+- Mở khi thị trấn từng đạt 15 cư dân. Người mới vẫn được nhận quà, vào nhóm, nhờ góp hàng và góp tàu.
+- Mua bán: tối đa 6 tin, mỗi tin 50 món, giá từ 50% đến 200% giá gốc, treo 48 giờ, phí chợ 5% trừ vào người bán. Hàng bán và tiền đặt mua bị giữ ngay khi đăng. Có thể đăng riêng cho một bạn.
+- Mọi thứ gửi cho người khác vào bảng `parcels` để họ tự nhận, nên máy chủ không sửa ván của người khác. Món chưa có chỗ cất thì nằm lại trong hộp thư.
+- Tặng quà và góp giúp: chỉ gửi hàng, tổng tối đa 300 xu giá gốc mỗi ngày. Lời nhắn và tên hợp tác xã chọn từ danh sách có sẵn.
+- Hợp tác xã: lập mất 300 xu, tối đa 12 người. Mỗi tuần hai tàu chung, bốn món mỗi tàu, lượng hàng theo số người và số tàu đã chở. Góp được trả giá gốc ngay, tàu đầy thêm 60% phần đã góp.
+- Thi đua tuần: tự ghi danh. Điểm gồm hạnh phúc, dân số, cấp nhà, trang trí, quà lễ hội và tiền trong ví (tối đa 200 điểm), cộng 5 điểm mỗi tim, tối đa 10 tim. Từ ba người ghi danh, ba hạng đầu nhận 500, 300, 200 xu, còn lại 50 xu, gửi khi mở mục Chợ tuần sau. Tuần đổi lúc 0 giờ thứ Năm giờ Việt Nam.
+- Không gửi mã người chơi ra ngoài, chỉ gửi tên và mã thị trấn. Kiểm tra: `node --test frontend/src/games/town/trade.test.mjs backend/site/trade.test.js`.

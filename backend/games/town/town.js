@@ -44,7 +44,7 @@ module.exports=(db,clock=Date.now)=>{
    }
    if(dirty&&!account.save())continue
    if(!owner){
-    for(const key of ['coins','tax','rent','goal','hidden','quest'])delete g[key]
+    for(const key of ['coins','tax','rent','goal','hidden','quest','sent'])delete g[key]
     return send({g,now,owner,code:row.code,message})
    }
    return send({g,now,owner,code:row.code,message,chain:chain(row,g,now)})

@@ -4,6 +4,7 @@ import {advance as runMill,formulas} from '../factory/rules.mjs'
 import {level as skill,clothes,firstWare} from '../tailor/rules.mjs'
 import {wares} from '../tailor/clothes.mjs'
 import {advance,zone,gifts} from './rules.mjs'
+import {held,take} from './stores.mjs'
 import {works,events,scale,goals,feast,taskPay,eventPay,hours,chapters,chapterPay,stepPay,buyers} from './tales.mjs'
 
 const check=(ok,msg)=>{if(!ok)throw Error(msg)}
@@ -17,8 +18,6 @@ const counts={
  port:s=>s.port?.sent||0,tailor:s=>s.tailor?.sewn||0,town:s=>s.town.delivered||0
 }
 const keys=Object.keys(goals)
-const stores=['farm','factory','tailor','port']
-export const held=(s,i)=>stores.reduce((a,k)=>a+(s[k]?.bag?.[i]||0),0)
 const since=(s,key,base,k)=>Math.max(0,counts[key](s,k)-(base||0))
 const loop=n=>Math.min(5,1+Math.floor(n/chapters.length))
 const step=q=>{const [key,n]=chapters[q.story.n%chapters.length][3][q.story.step];return [key,n*loop(q.story.n)]}
@@ -139,12 +138,8 @@ export function act(s,{op,key,value},now){
  check(op==='give','Thao tác không hợp lệ.')
  check(v.deals.on.have.some(Boolean),'Kho chưa có món nào cần giao.')
  d.on.items.forEach(([i],k)=>{
-  let left=v.deals.on.have[k]
-  d.on.given[k]+=left
-  for(const key of stores){
-   const bag=s[key]?.bag,m=Math.min(left,bag?.[i]||0)
-   if(m){bag[i]-=m;left-=m}
-  }
+  take(s,i,v.deals.on.have[k])
+  d.on.given[k]+=v.deals.on.have[k]
  })
  if(d.on.items.some(([,n],k)=>d.on.given[k]<n))return 'Đã giao phần hàng đang có.'
  const {pay}=d.on
