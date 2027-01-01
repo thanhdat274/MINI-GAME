@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { ALL_WAVES, DT, H, LEGS, LEVELS, MAX_ROCKETS, MAX_POWER, W, bumped, createGame, isBoss, isOver, outcomeOf, shotsFor, step, strike, timesOf, waveTitle } from './rules.mjs'
+import { ALL_WAVES, DT, H, LEGS, LEVELS, MAX_ROCKETS, MAX_POWER, W, bumped, createGame, isBoss, isOver, outcomeOf, shotsFor, step, strike, timesOf, waveTitle, WEEKLY } from './rules.mjs'
 import { pilot } from './pilot.mjs'
 
 const run = (s, seconds, key = () => ({})) => { for (let i = 0; i < seconds * 60 && !isOver(s); i++) step(s, s.ships.map(key)) }
@@ -15,7 +15,7 @@ test('cùng hạt giống và cùng phím thì ván giống hệt', () => {
 test('mỗi chặng có bốn đợt gà rồi tới trùm', () => {
   const s = createGame(), bosses = []
   for (s.wave = 0; s.wave < ALL_WAVES; s.wave++) if (isBoss(s)) bosses.push(waveTitle(s).main)
-  assert.deepEqual(bosses, ['Gà Vệ Tinh', 'Song Kê Sao Chổi', 'Gà Mẹ Trạm Ấp', 'Nữ Hoàng Lông Vũ'])
+  assert.deepEqual(bosses, ['Gà Vệ Tinh', 'Song Kê Sao Chổi', 'Gà Mẹ Trạm Ấp', 'Nữ Hoàng Lông Vũ', 'Gà Máy Hố Đen'])
 })
 
 test('tàu không ra khỏi bàn, đi chéo không nhanh hơn', () => {
@@ -150,4 +150,12 @@ test('xưởng tàu: mua đủ tiền mới được, nâng cấp có tác dụn
   assert.deepEqual(cleanGear({ gun: 99, life: -4, rocket: 'x' }), { life: 0, gun: 3, rocket: 0, magnet: 0 })
   const plain = createGame({ level: 'easy' }).ships[0]
   assert.equal(plain.lives, LEVELS.easy.lives)
+})
+
+test('thử thách tuần: mỗi luật đổi đúng một điều và chơi được', () => {
+  const sizes = WEEKLY.map((_, rule) => createGame({ seed: 3, rule, week: 9 }))
+  assert.deepEqual(sizes.map(s => s.ships[0].lives).filter(n => n > 4), [5, 7])
+  assert.equal(sizes[2].ships[0].weapon, 'beam')
+  for (const s of sizes) for (let i = 0; i < 1500; i++) step(s, [{}])
+  assert.equal(sizes[2].ships[0].weapon, 'beam')
 })

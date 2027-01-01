@@ -146,3 +146,22 @@
 .xq-holder{transition:none}
 .xq-shout{animation:none;display:none}
 }
+
+/* Xem lại ván kèm chấm từng nước. */
+.xq-better{width:100%;background:var(--mint);color:var(--ink)}
+.xq-better[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.xq-review{display:grid;gap:10px}
+.xq-review label{font-weight:bold}
+.xq-review progress{display:block;width:100%;margin-top:4px;accent-color:#7444eb}
+.xq-review svg{display:block;width:100%;height:60px;border:2px solid var(--border);border-radius:12px;cursor:pointer}
+.xq-moves li .xq-mark,.xq-mark{display:inline-block;min-width:20px;margin-left:5px;padding:0 4px;border-radius:9px;color:white;font-size:12px;font-weight:bold;font-style:normal;line-height:18px;text-align:center}
+.xq-mark.great{background:#1668a8}
+.xq-mark.best{background:#0b7a57}
+.xq-mark.soft{background:#8a6400}
+.xq-mark.wrong{background:#b84a00}
+.xq-mark.blunder{background:#c92350}
+.xq-score{width:100%;border-collapse:collapse;font-size:14px;text-align:center}
+.xq-score :is(th,td){padding:3px 4px}
+.xq-score th{font-size:13px;border-bottom:2px solid}
+.xq-score :is(th,td):first-child{text-align:left}
+.xq-score td .xq-mark{margin:0 7px 0 0}

@@ -1,5 +1,6 @@
 export const modes=['Phiêu lưu','Đấu máy','Sinh tồn','Đấu đội','Săn kho báu','Săn Boss','Thế giới tự do']
 export const goals=['Gom 3 rương, hạ 1 tàu rồi về cảng A','Hạ 3 tàu trước đối thủ','Sống sót trong vòng biển thu hẹp','Đội đầu tiên đạt 10 mạng thắng','Gom 6 rương trước đối thủ','Cùng hạ quái vật trước khi hết giờ','Đến cảng A, B hoặc C để mua bán và sửa tàu']
+export const roundsFor=mode=>mode>=1&&mode<=4
 export const ships=[['Én Gió',14,85,18],['Hải Ưng',11,110,23],['Thiết Giáp',9,145,27]]
 export const monsters=['Bạch tuộc Tím','Cá mập Vây Đỏ']
 export const islands=[[27,28,9],[149,38,10],[82,147,10],[55,75,8],[121,104,10],[88,35,7],[31,125,8],[151,144,6],[106,65,5],[67,112,6]].map(([x,y,r])=>({x,y,r}))
@@ -42,8 +43,8 @@ function chest(g){
  }while(land(p)||g.loot.some(q=>dist(q,p)<10)||g.players.some(q=>dist(q,p)<5))
  return p
 }
-export function start(n,mode,map,bots,now,match=1,fleet=[],level=0){
- const g={mode,map,bots,match,phase:'play',tick:0,at:now+1800,begin:now+1800,players:[],shots:[],loot:[],stock:0,level,ring:ring(n),score:[0,0],limit:[0,1800,2400,3600,3000,3000,0][mode]}
+export function start(n,mode,map,bots,now,match=1,fleet=[],level=0,rounds=1){
+ const g={mode,map,bots,match,phase:'play',tick:0,at:now+1800,begin:now+1800,from:now+1800,players:[],shots:[],loot:[],stock:0,level,ring:ring(n),score:[0,0],rounds:roundsFor(mode)&&[3,5].includes(rounds)?rounds:1,round:1,wins:{},limit:[0,1800,2400,3600,3000,3000,0][mode]}
  if(mode===5)g.boss={x:90,y:90,hp:220*n,max:220*n,a:0}
  for(let i=0;i<n;i++){
   const type=valid(fleet[i],3)?fleet[i]:i%3
@@ -170,7 +171,31 @@ function step(g){
  if(g.mode===3&&(timeout||Math.max(...g.score)>=10))g.winner=g.score[0]===g.score[1]?-1:Number(g.score[1]>g.score[0])
  if(g.mode===4&&(timeout||top('chests').chests>=6))g.winner=top('chests').i
  if(g.mode===5&&(!g.boss.hp||timeout))g.winner=g.boss.hp?99:0
- if(g.winner!==undefined)g.phase='end'
+ if(g.winner!==undefined)finish(g)
+}
+// Đấu nhiều hiệp: thắng quá nửa số hiệp là thắng trận. Hết hiệp mà bằng điểm thì hòa.
+function finish(g){
+ if(g.rounds>1){
+  const w=g.winner
+  if(w>=0)g.wins[w]=(g.wins[w]||0)+1
+  const table=Object.entries(g.wins).sort((a,b)=>b[1]-a[1])
+  const most=table[0]?.[1]||0,done=most>g.rounds/2||g.round>=g.rounds
+  if(!done)return nextRound(g,w)
+  g.winner=!most||table[1]?.[1]===most?-1:Number(table[0][0])
+ }
+ g.phase='end'
+}
+function nextRound(g,w){
+ g.last=w;g.round++;delete g.winner
+ Object.assign(g,{tick:0,shots:[],loot:[],score:[0,0]})
+ for(const p of g.players){
+  p.sunk=(p.sunk||0)+p.kills;p.found=undefined;p.hurt=undefined;p.fired=undefined
+  p.taken=(p.taken||0)+p.chests
+  Object.assign(p,{kills:0,chests:0,fire:0,special:0,mine:0})
+  spawn(g,p)
+ }
+ while(g.loot.length<chestsFor(g.players.length))g.loot.push(chest(g))
+ g.at+=3000;g.begin=g.at
 }
 export function advance(g,now){
  if(g.phase!=='play'||now<g.at+50)return false

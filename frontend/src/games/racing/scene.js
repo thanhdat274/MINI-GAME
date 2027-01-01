@@ -2,7 +2,7 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {lightMode} from '../../quality'
 import {sizer} from '../../three-kit.mjs'
-import {track,tracks,cars,lapOf,spots,away} from './rules.mjs'
+import {track,trackOf,themeOf,cars,lapOf,spots,away} from './rules.mjs'
 
 const yaw=p=>Math.atan2(p.dx,p.dz)
 function batch(){
@@ -23,7 +23,7 @@ function batch(){
  return {add,box,cone,mesh}
 }
 function environment(id){
- const {box,cone,add,mesh}=batch(),accent=tracks[id][4],lap=lapOf(id)
+ const look=themeOf(id),{box,cone,add,mesh}=batch(),accent=trackOf(id)[4],lap=lapOf(id)
  function band(d,e,l,r,h,color){
   const a=track(id,d,l),b=track(id,d,r),c=track(id,e,l),f=track(id,e,r)
   const geo=new T.BufferGeometry()
@@ -37,12 +37,12 @@ function environment(id){
   put(0,2.2,.5,17,.35,3,'#b9c6dd');put(0,4.6,-6.6,.4,3.2,2.2,accent);put(0,3.2,-6.8,6,.3,1.6,'#b9c6dd')
   for(const s of [-1,1]){put(s*4.6,1.6,1.4,1.1,1.1,2.4,'#56637f');put(s*1,.6,0,.3,1.6,.5,'#333')}
  }
- if(id===7){
+ if(look===7&&away(id,-15,-45)>14){
   // Đài không lưu nằm giữa sân.
   cone(-15,9,-45,2.2,20,'#c9d3e6',1.7);cone(-15,20,-45,3.4,3,'#ffd98a',4.4);cone(-15,22,-45,4.6,.8,'#3c4a68',3.6)
  }
  for(let d=0;d<lap;d+=4){
-  band(d,d+4,-8,8,0,id===2?'#657e96':id===7?'#2c3142':'#454459')
+  band(d,d+4,-8,8,0,look===2?'#657e96':look===7?'#2c3142':'#454459')
   for(const s of [-1,1]){
    band(d,d+4,s*7.35,s*8,.04,d%8?'#fff3d7':'#f2495e')
    band(d,d+4,s*6.87,s*7,.045,'#fffaf2')
@@ -53,18 +53,18 @@ function environment(id){
     box(p.x,1.24,p.z,.38,.32,.38,accent)
    }
    // Đèo núi có hộ lan hai bên, sân bay có đèn đường băng xanh trắng.
-   if(id===6)box(p.x,.75,p.z,.22,.34,4.2,d%8?'#e9edf2':'#d8433b',yaw(p))
-   if(id===7){const q=track(id,d,s*9.4);box(q.x,.16,q.z,.5,.32,.5,d%8?'#fff6c9':'#4d8dff')}
+   if(look===6)box(p.x,.75,p.z,.22,.34,4.2,d%8?'#e9edf2':'#d8433b',yaw(p))
+   if(look===7){const q=track(id,d,s*9.4);box(q.x,.16,q.z,.5,.32,.5,d%8?'#fff6c9':'#4d8dff')}
    if(d%8)continue
    const n=(d*7+(s+1)*11)%39
    const o=track(id,d,s*(15+n%15)),x=o.x,z=o.z
-   if(away(id,x,z)<(id===0||id===1?14.5:12))continue
-   if(id===0){
+   if(away(id,x,z)<(look===0||look===1?14.5:12))continue
+   if(look===0){
     const h=7+n*.8
     box(x,h/2-1,z,8,h,7,n%2?'#37366a':'#292b50',yaw(o))
     for(let j=2;j<h-1;j+=3)box(x,j,z,8.1,.5,7.1,n%3?'#61e8ef':'#ed89ff',yaw(o))
     if(!n)cone(x,h+2,z,.5,8,'#ffdb66')
-   }else if(id===1){
+   }else if(look===1){
     if(n%3){
      box(x,1,z,.65,4,.65,'#36946c')
      box(x+.8,1.45,z,1.6,.5,.5,'#2d8057')
@@ -72,15 +72,15 @@ function environment(id){
     }else{
      cone(x,2,z,5,7,'#b3563c',3.5);cone(x,6,z,3.6,2,'#ef935c',3.1)
     }
-   }else if(id===2){
+   }else if(look===2){
     box(x,.6,z,.65,3,.65,'#66586b')
     cone(x,3,z,2.7,5,'#266672');cone(x,4,z,2.4,4.4,'#f9ffff')
     cone(x,5,z,1.9,4.4,'#419998');cone(x,5.7,z,1.6,3.8,'white')
-   }else if(id===4){
+   }else if(look===4){
     box(x,1,z,.7,4,.7,'#5a4330')
     cone(x,4,z,3.2,6,n%2?'#1f7a45':'#2c8f4c');cone(x,6.4,z,2.3,4.6,n%3?'#39a85a':'#258049')
     if(n%4===0)cone(x+3,.4,z+1,1.3,1.4,'#58b25c',.5)
-   }else if(id===5){
+   }else if(look===5){
     if(n%3){
      box(x,2.2,z,.5,6,.5,'#a8743f')
      for(let j=0;j<5;j++)box(x+Math.cos(j*1.26)*1.5,5.3,z+Math.sin(j*1.26)*1.5,3.2,.22,.8,j%2?'#2fae62':'#47c877',-j*1.26)
@@ -88,13 +88,13 @@ function environment(id){
      cone(x,2.8,z,2.6,1.2,n%2?'#ff5f87':'#ffd24a');box(x,1.2,z,.18,3,.18,'#fff')
      box(x+2.4,-.1,z,1.2,.3,2.4,'#5fd4ff',.4)
     }
-   }else if(id===6){
+   }else if(look===6){
     if(n%4===0){cone(x,1.6,z,3.6,5+n*.12,'#7d7468',1.1);cone(x+2.6,.3,z+1.4,1.6,2.2,'#948a7c',.7)}
     else{
      box(x,1,z,.6,3.4,.6,'#5a4330')
      cone(x,3.6,z,2.7,4.8,n%2?'#2d5f3f':'#3a7549');cone(x,5.9,z,2,4,'#4a8a55')
     }
-   }else if(id===7){
+   }else if(look===7){
     if(n%13===0&&away(id,x,z)>19)plane(x,z,yaw(o))
     else if(n%5===0){box(x,2,z,9,5,6,'#3c4a68',yaw(o));box(x,3.1,z,9.1,.9,6.1,'#ffd98a',yaw(o));box(x,4.7,z,9.6,.4,6.6,'#5b6b8f',yaw(o))}
     else if(n%3===0){box(x,4.5,z,.3,10,.3,'#8b97b3');box(x,9.6,z,2.6,.5,.7,'#fff3c4',yaw(o))}
@@ -108,9 +108,9 @@ function environment(id){
  }
  for(let i=0;i<30;i++){
   const x=Math.cos(i*2.4)*230,z=Math.sin(i*2.4)*230,h=18+i%7*8
-  cone(x,h/2-1,z,43,h,['#2d3260','#bf6147','#8db2cf','#502e41','#3b7d5b','#4fb3d9','#6d5a5e','#18233f'][id],id===3?11:0)
-  if(id===2||id===6&&h>38)cone(x,h*.85,z,14,h*.33,'#fff')
-  if(id===3)cone(x,h-1,z,11,3,'#ff6128',9)
+  cone(x,h/2-1,z,43,h,['#2d3260','#bf6147','#8db2cf','#502e41','#3b7d5b','#4fb3d9','#6d5a5e','#18233f'][look],look===3?11:0)
+  if(look===2||look===6&&h>38)cone(x,h*.85,z,14,h*.33,'#fff')
+  if(look===3)cone(x,h-1,z,11,3,'#ff6128',9)
  }
  for(const m of spots(id)){
   if(m.kind===4){
@@ -174,7 +174,7 @@ export function scene(canvas,g,seat){
  const low=lightMode(),renderer=new T.WebGLRenderer({canvas,antialias:!low,alpha:false})
  const fit=sizer(renderer,canvas,1.5)
  const world=new T.Scene(),camera=new T.PerspectiveCamera(58,1,.12,380)
- const lap=lapOf(g.id),[, ,sky,ground]=tracks[g.id]
+ const lap=lapOf(g.id),[, ,sky,ground]=trackOf(g.id)
  world.background=new T.Color(sky);world.fog=new T.Fog(sky,48,215)
  const sun=new T.DirectionalLight(0xfff1d9,2.15)
  sun.position.set(-45,95,55)

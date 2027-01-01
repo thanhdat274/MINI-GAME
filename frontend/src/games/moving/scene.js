@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-import {layout,colors,nearest,lift} from './rules.mjs'
+import {layout,colors,nearest,lift,level,gust} from './rules.mjs'
 
 export function mount(canvas,initial,me){
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-9,9,6,-6,.1,90)
@@ -13,12 +13,17 @@ export function mount(canvas,initial,me){
  light.position.set(-6,14,6);light.castShadow=true
  Object.assign(light.shadow.camera,{left:-12,right:12,top:10,bottom:-10,near:.1,far:40})
  light.shadow.mapSize.set(1024,1024);light.shadow.normalBias=.026
- scene.add(light,new T.HemisphereLight(0xfffaff,0xffdec4,1.78))
- const {id}=initial
+ const {map:id,rain,night,wind}=level(initial.id)
  const lawn=[0x87c956,0x4cb7aa,0xc0e5fc,0x7aa4ae,0xb1c3f0][id-1]
  const wall=[0x258e99,0xde6956,0x5780c6,0x24607d,0x9163ac][id-1]
  const ink=0x213452,cream=0xfff0c6,yellow=0xffb421,red=0xff5137,wood=0xbb7043
  scene.background=new T.Color(lawn)
+ if(night||rain){light.intensity=night?.5:1.35;scene.background.multiplyScalar(night?.3:.75)}
+ scene.add(light,new T.HemisphereLight(night?0x9db4ff:0xfffaff,night?0x4a4a78:0xffdec4,night?.62:rain?1.45:1.78))
+ // Đêm: đèn đội đầu theo người chơi và đèn sàn xe.
+ const lamps=night?[new T.PointLight(0xffdf9c,26,8,1.6),new T.PointLight(0xffc46a,30,8,1.6)]:[]
+ lamps.forEach((l,i)=>{l.position.set(i?6:-3,3.2,0);scene.add(l)})
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
  const geo=new Map(),mats=new Map()
  function group(parent=scene,x=0,y=0,z=0){
   const o=new T.Group();o.position.set(x,y,z);parent.add(o);return o
@@ -184,6 +189,8 @@ export function mount(canvas,initial,me){
   return {o,model,hands,legs,arrow}
  })
  const sparks=Array.from({length:18},(_,i)=>box(scene,[yellow,cream,red,wall][i%4],0,0,0,.11,.16,.06))
+ const drops=rain?Array.from({length:120},()=>{const o=box(scene,0xd8efff,0,0,0,.025,.62,.025);o.castShadow=false;return {o,x:Math.random()*22-11,z:Math.random()*15-7.5,s:Math.random()}}):[]
+ const streaks=wind?Array.from({length:22},()=>{const o=box(scene,0xffffff,0,0,0,.035,.03,.95);o.castShadow=false;return {o,x:1.2+Math.random()*3.6,y:.5+Math.random()*1.9,z:Math.random()*10}}):[]
  let previousCount=0,celebrate=-5
  const target=ring(scene,0xffed32,1)
  const startTime=performance.now()
@@ -215,6 +222,13 @@ export function mount(canvas,initial,me){
   target.visible=selected>=0
   bed.position.y=id===5?lift(g.time-g.begin):0
   belt.forEach((m,i)=>m.position.x=1.28+((i*.35+t*1.7)%3.5))
+  for(const d of drops)d.o.position.set(d.x,calm?3*d.s:7-(t*13+d.s*7)%7,d.z)
+  const blow=gust(g,{x:3})
+  for(const d of streaks){
+   if(!calm)d.z=((d.z+blow*.16)%10+10)%10
+   d.o.position.set(d.x,d.y,d.z-5);d.o.visible=Math.abs(blow)>.35
+  }
+  if(lamps[0]&&p)lamps[0].position.set(p.x,3.1,p.z)
   g.items.forEach((b,i)=>{
    const {o,crack}=objects[i]
    if(b.loaded){

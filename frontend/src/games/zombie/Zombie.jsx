@@ -14,8 +14,9 @@ import match from '../memory/audio/match.mp3'
 import miss from '../memory/audio/miss.mp3'
 import flip from '../memory/audio/flip.mp3'
 import win from '../memory/audio/win.mp3'
-import {weapons,skills,types,traits,create,input,choose,dash,advance,finalWave,maps,levels,place,wading,won} from './rules.mjs'
+import {weapons,skills,types,traits,create,input,choose,dash,advance,finalWave,maps,levels,place,wading,won,bosses,weeklyRules} from './rules.mjs'
 import {draw,suits} from './scene'
+import {weekOf,ruleOf} from '../../weekly.mjs'
 import './zombie.css'
 
 const files={match,miss,flip,win}
@@ -33,7 +34,8 @@ export default function Zombie({player}){
  audio.current=sound
  const seat=room?.seat??0,online=!!room,g=state.current,p=g?.players[seat]
  // Chế độ 12 đợt tính mạng hạ, vô tận tính số đợt.
- const record=key+(endless?':vo-tan':'')+(hard?':'+hard:'')
+ const week=weekOf(),turn=ruleOf(weeklyRules,week),weekly=weeklyRules[turn],weekMap=week%maps.length,weekGun=week*7%weapons.length
+ const record=mode==='weekly'?key+':tuan:'+week:key+(endless?':vo-tan':'')+(hard?':'+hard:'')
  const best=()=>Number(read(record))||0
  function menu(){
   show(null);state.current=null;snap.current=null;pending.current=null;type('');warn('');set('menu')
@@ -45,7 +47,7 @@ export default function Zombie({player}){
   if(page==='wait')request('join',i)
  }
  function start(){
-  state.current=create([{name:player.nick,gun}],rule)
+  state.current=mode==='weekly'?create([{name:player.nick,gun:weekGun}],{map:weekMap,rule:turn,week}):create([{name:player.nick,gun}],rule)
   set('play')
  }
  function end(game){
@@ -185,17 +187,18 @@ export default function Zombie({player}){
  const status=error&&<span role="status">{error}</span>
  if(page==='enter')return <Entering/>
  if(page==='menu')return <StartScreen path="sinh-ton-zombie" start={()=>{sound.prepare();warn('');if(mode==='online')set('online');else start()}}>
-   <Choices title="Chế độ" value={mode} onChange={pickMode} options={[['solo','Chơi đơn','Kỷ lục '+best()+(endless?' đợt':' mạng hạ')],['online','Phối hợp online','2–4 người']]}/>
+   <Choices title="Chế độ" value={mode} onChange={pickMode} columns={3} options={[['solo','Chơi đơn','Một mình'],['weekly','📅 Tuần này','Luật đổi mỗi tuần'],['online','Online','2–4 người']]}/>
    {mode==='online'&&<small>Bản đồ, luật và độ khó dưới đây áp dụng khi bạn tạo phòng.</small>}
-   <Choices title="Bản đồ" value={map} onChange={chart} columns={2} options={maps.map((m,i)=>[i,m.name,m.note])}/>
+   {mode!=='online'&&<p className="entry-note">{mode==='weekly'&&<>{weekly[0]} <b>{weekly[1]}</b> · {weekly[2]}. {maps[weekMap].name}, súng {weapons[weekGun][0]}. </>}Kỷ lục {best()+(mode==='solo'&&endless?' đợt':' mạng hạ')}</p>}
+   {mode!=='weekly'&&<><Choices title="Bản đồ" value={map} onChange={chart} columns={2} options={maps.map((m,i)=>[i,m.name,m.note])}/>
    <Choices title="Mục tiêu" value={endless} onChange={stretch} options={[[false,'12 đợt','Sống sót là thắng'],[true,'Vô tận','Trụ càng lâu càng tốt']]}/>
    <Choices title="Độ khó" value={hard} onChange={tough} options={levels.map(([name],i)=>[i,name])}/>
-   {armory}
+   {armory}</>}
    {status}
  </StartScreen>
  return <main className={'zGame '+(live?'zLive':'')} onPointerDownCapture={()=>sound.prepare()}>
   <div className="zBar">
-   {live?<><b>Đợt {g.wave}{g.endless?'':'/'+finalWave}</b><span>Cấp {g.level}</span><strong>♥ {Math.ceil(p.hp)}/{p.max}</strong><b>☠ {g.kills}</b></>:<h1>Sinh tồn Zombie</h1>}
+   {live?<><b>{weeklyRules[g.rule]?.[0]} Đợt {g.wave}{g.endless?'':'/'+finalWave}</b><span>Cấp {g.level}</span><strong>♥ {Math.ceil(p.hp)}/{p.max}</strong><b>☠ {g.kills}</b></>:<h1>Sinh tồn Zombie</h1>}
    <SoundButton sound={sound}/>
    {live&&(online?exit:<button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button>)}
   </div>
@@ -222,7 +225,7 @@ export default function Zombie({player}){
      const x=e.clientX-s.sx,y=e.clientY-s.sy,n=Math.max(35,Math.hypot(x,y))
      control.current.x=s.dx=x/n;control.current.y=s.dy=y/n
     }} onLostPointerCapture={e=>{if(stick.current?.id===e.pointerId){stick.current=null;control.current={x:0,y:0}}}}/>
-    {boss&&<div className="zBoss">BOSS <progress value={boss.hp} max={boss.max}/></div>}
+    {boss&&<div className="zBoss">{bosses[boss.kind]||'Trùm'} <progress value={boss.hp} max={boss.max}/></div>}
     {p.hp<=0&&<b className="zDown">Chờ đồng đội hồi sinh…</b>}
     {g.phase==='upgrade'&&<div className="zUpgrade">
       <b>Cấp {g.level} · Chọn một kỹ năng (phím 1–3) {online&&Math.ceil(g.wait)+'s'}</b>

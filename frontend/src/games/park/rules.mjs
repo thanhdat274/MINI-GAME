@@ -14,6 +14,12 @@ export const catalog=[
  ['Rạp xiếc',500,34,42,0,48]
 ]
 export const events=['Nắng đẹp','Đoàn học sinh','Mưa rào','Ngày hội','Nắng nóng','Cuối tuần']
+// Mùa đổi sau mỗi 5 ngày. Công trình hợp mùa hút khách hơn 35%, quầy hợp mùa bán thêm 1 xu mỗi khách.
+export const seasons=[['🌸','Mùa xuân',[1,8]],['☀️','Mùa hạ',[4,6]],['🍂','Mùa thu',[0,5]],['❄️','Mùa đông',[7,9]]]
+export const season=g=>g.season===undefined?-1:(g.season+Math.floor((g.day-1)/5))%4
+// Khách đặc biệt ghé cách ngày, có công trình họ thích thì đông thêm và được thưởng.
+export const guests=[['🎬','Đoàn làm phim',2,160],['👑','Hoàng tử nhí',1,110],['📸','Nhóm chụp ảnh',0,120],['🍨','Hội mê kem',6,90],['🤡','Gánh xiếc bạn',9,150],['🧑‍🚀','Phi hành gia',3,140],['🌷','Câu lạc bộ hoa',8,80]]
+export const guest=g=>g.season===undefined||g.day%2?null:guests[(g.day/2-1+g.season*3)%guests.length]
 export const limits=[15,0,7,10,10]
 const valid=(i,n)=>Number.isInteger(i)&&i>=0&&i<n
 export const shared=g=>g.mode===3
@@ -21,17 +27,18 @@ export const owner=(g,i)=>shared(g)?0:i
 export const count=p=>new Set(p.lots.filter(Boolean).map(x=>x.id)).size
 export const score=p=>Math.round(p.cash+p.total*3+p.rating*8+p.lots.reduce((a,b)=>a+(b?catalog[b.id][1]*b.lv*.7:0),0))
 export const cost=(b,op)=>op==='fix'?Math.ceil((100-b.health)*.8):op==='remove'?Math.floor(catalog[b.id][1]*b.lv*.35):Math.ceil(catalog[b.id][1]*b.lv*.65)
-export function start(n,mode,now=0,match=1){
+export function start(n,mode,now=0,match=1,season){
  if(!valid(mode,5)||!valid(n-1,4))throw Error('Cấu hình không hợp lệ')
  const parks=Array.from({length:mode===3?1:n},()=>({
   cash:mode===2?750:950,price:9,total:0,rating:75,staff:1,promo:false,area:8,
   lots:Array(12).fill(null),report:null
  }))
- return {match,mode,day:1,phase:'play',parks,ready:Array(n).fill(false),rev:parks.map(()=>0),until:now+90000}
+ return {...(season===undefined?{}:{season}),match,mode,day:1,phase:'play',parks,ready:Array(n).fill(false),rev:parks.map(()=>0),until:now+90000}
 }
 export const event=g=>[0,1,2,0,4,5,3][(g.day-1)%7]
 export function forecast(g,p){
- const e=event(g)
+ const e=event(g),hot=seasons[season(g)]?.[2]||[],star=guest(g)
+ let met=false
  let capacity=0,appeal=0,sales=0,upkeep=p.staff*26,green=0,active=0,synergy=0
  const adj=i=>[i%4?i-1:-1,i%4<3?i+1:-1,i-4,i+4].filter(j=>j>=0&&j<p.lots.length)
  for(let i=0;i<p.lots.length;i++){
@@ -39,7 +46,9 @@ export function forecast(g,p){
   if(!b||b.health<=0)continue
   const [, ,a,c,s,u]=catalog[b.id],scale=1+(b.lv-1)*.55
   const rain=e===2&&![5,9].includes(b.id)?.72:1
-  capacity+=c*scale;appeal+=a*scale*rain
+  const fit=hot.includes(b.id)
+  if(star?.[2]===b.id)met=true
+  capacity+=c*scale;appeal+=a*scale*rain*(fit?1.35:1)
   if(c)active++
   if(b.id===8){
    green+=b.lv
@@ -48,16 +57,17 @@ export function forecast(g,p){
   }
   if(s){
    const nearRides=adj(i).filter(j=>p.lots[j]&&p.lots[j].health>0&&catalog[p.lots[j].id][3]>0).length
-   sales+=Math.round(s*scale)*(e===4&&b.id===6?2:1)+(nearRides?1:0)
+   sales+=Math.round(s*scale)*(e===4&&b.id===6?2:1)+(nearRides?1:0)+(fit?1:0)
    if(nearRides)synergy+=nearRides
   }
   upkeep+=Math.round(u*scale)
  }
+ if(met)appeal+=14
  const demand=Math.max(0,Math.floor((10+appeal+p.rating*.28+count(p)*3)*(1.45-p.price*.056)*[1,1.22,1,1.35,.93,1.27][e]+(p.promo?35:0)))
  const visitors=Math.min(Math.floor(capacity),demand)
  const rating=Math.max(0,Math.min(100,Math.round(77+green*6+Math.min(3,sales)*2+count(p)*2-Math.max(0,visitors-p.staff*45)*.45-Math.max(0,p.price-10)*3-Math.min(15,(demand-visitors)*.28)-(active?0:40))))
- const tickets=visitors*p.price,food=visitors*Math.min(9,sales)
- return {demand,capacity:Math.floor(capacity),visitors,rating,tickets,food,upkeep,profit:tickets+food-upkeep,synergy}
+ const tickets=visitors*p.price,food=visitors*Math.min(9,sales),gift=met&&visitors?star[3]:0
+ return {demand,capacity:Math.floor(capacity),visitors,rating,tickets,food,upkeep,gift,profit:tickets+food+gift-upkeep,synergy}
 }
 function finishDay(g,t){
  for(const p of g.parks){

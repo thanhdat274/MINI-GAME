@@ -13,6 +13,7 @@ import { chessRequest } from './api'
 import Looks from './Looks.jsx'
 import Review from './Review.jsx'
 import Table, { REASONS, sideName, sounds } from './Table'
+import Puzzle, { PuzzleChoices, nextPuzzle } from './PuzzleGame'
 import Room, { hasSeat, inviteCode } from './Room'
 import './chess.css'
 
@@ -62,6 +63,9 @@ export default function Chess({ player }) {
   const [hinting, setHinting] = useState(false)
   const [resigning, setResigning] = useState(false)
   const [review, setReview] = useState(false)
+  const [length, setLength] = useState(2)
+  const [puzzle, setPuzzle] = useState(() => nextPuzzle(player, 2))
+  const [solving, setSolving] = useState(0) // Mỗi lần mở một thế là một mã mới.
   const [reward, setReward] = useState(null)
   const lookKey = JSON.stringify(['chessLook', player.type, player.name])
   const [profile, setProfile] = useState(null)
@@ -204,14 +208,23 @@ export default function Chess({ player }) {
     if (online) return <Room player={player} fischer={fischer} sound={sound} view={view} setView={setView} look={look} looks={looks} onFinish={refresh}>
       <button type="button" className="mode-switch" onClick={() => setOnline(false)}>⚙ Đổi chế độ</button></Room>
     const unfinished = game?.moves.length > 0 && !over
+    if (solving) return <Puzzle key={solving} length={length} index={puzzle} player={player} sound={sound} look={look} view={view} setView={setView}
+      next={() => { setPuzzle(nextPuzzle(player, length, puzzle)); setSolving(solving + 1) }}
+      leave={dirty => <><button type="button" className="mode-switch" onClick={async () => {
+        if (dirty && !await askUser('Bỏ thế đang giải để ra ngoài chọn lại?')) return
+        setPuzzle(nextPuzzle(player, length))
+        setSolving(0)
+      }}>⚙ Đổi chế độ</button><SoundButton sound={sound}/></>}/>
     return <StartScreen path="co-vua" label={{ resume: '▶ Chơi tiếp', online: '🌐 Vào sảnh online' }[mode]}
-      start={mode === 'resume' ? resume : mode === 'online' ? () => { sound.prepare(); setOnline(true) } : () => start()}>
-      <Choices title="Chế độ chơi" value={mode} onChange={setMode} columns={unfinished ? 2 : 3} options={[
+      start={mode === 'resume' ? resume : mode === 'puzzle' ? () => { sound.prepare(); setSolving(1) } : mode === 'online' ? () => { sound.prepare(); setOnline(true) } : () => start()}>
+      <Choices title="Chế độ chơi" value={mode} onChange={setMode} columns={2} options={[
         ...(unfinished ? [['resume', 'Chơi tiếp', `${bot ? `Đấu với ${rival(match.level).name}` : 'Cùng máy'}${match.back ? ', Cờ 960' : ''}, ${game.moves.length} nước`]] : []),
-        ['bot', 'Đấu máy', 'Leo bậc nhân vật'], ['local', 'Cùng máy', '2 người'], ['online', 'Online', 'Tính Elo']]}/>
-      {mode !== 'resume' && <Choices title="Kiểu cờ" value={fischer} onChange={setFischer} options={[
+        ['bot', 'Đấu máy', 'Leo bậc nhân vật'], ['local', 'Cùng máy', '2 người'], ['puzzle', 'Cờ thế', 'Chiếu hết trong 2, 3 nước'], ['online', 'Online', 'Tính Elo']]}/>
+      {!['resume', 'puzzle'].includes(mode) && <Choices title="Kiểu cờ" value={fischer} onChange={setFischer} options={[
         [false, 'Cờ vua', 'Xếp quân quen thuộc'], [true, 'Cờ 960', 'Hàng quân sau xếp ngẫu nhiên']]}/>}
       <Choices title="Bàn cờ" value={view} onChange={setView} options={[['2d', 'Bàn 2D'], ['3d', 'Bàn 3D']]}/>
+      {mode === 'puzzle' && <PuzzleChoices player={player} length={length} index={puzzle} onIndex={setPuzzle}
+        onLength={next => { setLength(next); setPuzzle(nextPuzzle(player, next)) }}/>}
       {mode === 'bot' && <>
         <div className="entry-choices">
           <h2>Đối thủ máy</h2>

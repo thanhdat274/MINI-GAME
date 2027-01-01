@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react'
 import StartScreen,{Choices} from '../../StartScreen'
+import GameSelect from '../../ui/GameSelect.jsx'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
 import {FindRoom} from '../../RoomLobby'
@@ -58,9 +59,7 @@ export default function Bridge({player}){
  },[room?.code])
  if(screen==='menu')return <StartScreen path={path} start={()=>show(mode===2?'online':'solo')}>
   <Choices title="Chế độ" value={mode} onChange={choose} options={[[0,'Chơi đơn'],[1,'Tự do'],[2,'Online']]}/>
-  <label className="br-select">Công trình <select value={id} onChange={e=>select(+e.target.value)}>
-   {Array.from({length:50},(_,i)=><option key={i} value={i+1}>{read(key+(i+1))?'✓ ':''}{i+1} · {spans[level(i+1).theme]} · {level(i+1).n} nhịp</option>)}
-  </select></label>
+  <GameSelect label="Công trình" value={id} onChange={select} options={Array.from({length:50},(_,i)=>[i+1,(read(key+(i+1))?'✓ ':'')+(i+1)+' · '+spans[level(i+1).theme]+' · '+level(i+1).n+' nhịp'])}/>
   <p>{['Hoàn thành 50 màn trong ngân sách.','Thử nghiệm không giới hạn chi phí.','2–4 người · 5 phút · Chủ phòng chọn màn.'][mode]}</p>
  </StartScreen>
  const alert=error&&<p role="alert">{error}</p>

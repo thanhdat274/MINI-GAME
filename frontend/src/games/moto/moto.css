@@ -52,3 +52,15 @@
 .moto .ship-invite strong{font-size:26px;letter-spacing:3px;text-align:center}
 .moto .ship-invite p{grid-column:1/-1;margin:0}
 @media(max-width:420px){.moto-pads button{padding:4px 0}.moto-pads small{font-size:11px}.moto-bar b{font-size:14px}.moto-pads{gap:6px}}
+/* Hết cuộc đua: kết quả nằm trong màn hình, cạnh đường đua hoặc ngay dưới. */
+.moto:has(>.moto-end) .moto-stage canvas{height:min(30dvh,240px)}
+.moto:has(>.moto-end)>.moto-end{padding-block:8px;margin-block:8px}
+.moto-end h2{margin:2px 0 6px}
+@media(orientation:landscape){
+ .moto:has(>.moto-end){display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,38%);gap:8px 14px;align-items:start}
+ .moto:has(>.moto-end)>.moto-end{grid-column:2;grid-row:2/9;margin:0;max-width:none;max-height:var(--play-h);overflow:auto;width:auto;box-sizing:border-box}
+ .moto:has(>.moto-end)>:not(.moto-end){grid-column:1;min-width:0}
+ .moto:has(>.moto-end)>.moto-bar{grid-column:1/-1;grid-row:1}
+ .moto:has(>.moto-end) .moto-stage canvas{height:min(56dvh,480px)}
+}
+@media(max-height:540px){.moto-rank{margin:4px 0}.moto-rank li{padding:3px 8px;font-size:14px}.moto-end p{margin:3px 0;font-size:13px}}

@@ -40,7 +40,7 @@ async function run(){
  await a.getByLabel('Tạm dừng',{exact:true}).click()
  await click(a,'Đổi chế độ')
  console.log('touch, spells, upgrades, sell and resume OK')
- await click(a,'Phối hợp online');await go(a);await click(a,'Tạo phòng')
+ await click(a,'Online');await go(a);await click(a,'Tạo phòng')
  await a.locator('.tdGame h2').filter({hasText:'Phòng chờ'}).waitFor()
  await b.goto(a.url())
  await pad(a,6).tap();await pad(b,6).click()

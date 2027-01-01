@@ -2,6 +2,7 @@ const {randomInt}=require('node:crypto')
 const {start,input,advance,side,valid}=require('../../../frontend/src/games/pirates/rules.mjs')
 const {keep,ending,attend,away,regroup,outcome,settle}=require('../../site/rooms')
 const sizeOK=(m,n)=>m===3?[4,6,10,20].includes(n):valid(n,21)&&n>=2
+const roundsOK=v=>[1,3,5].includes(v)
 const modeOK=m=>[2,3,4,5].includes(m)
 module.exports=(db,clock=Date.now)=>{
  const record=ending(db)
@@ -18,10 +19,10 @@ module.exports=(db,clock=Date.now)=>{
   const name=String(d.nick||d.name||'Khách').slice(0,24)
   const reply=(r,i)=>{
    const g=r.game
-   send({fleet:r.ids.map(x=>r.fleet[x]??0),...g,phase:g?.phase||'lobby',mode:r.mode,map:r.map,size:r.size,names:r.names,me:i,code,now,host:r.host??0})
+   send({fleet:r.ids.map(x=>r.fleet[x]??0),...g,phase:g?.phase||'lobby',mode:r.mode,map:r.map,size:r.size,rounds:r.rounds||1,names:r.names,me:i,code,now,host:r.host??0})
   }
   if(op==='create'){
-   const r={mode:modeOK(d.mode)?d.mode:2,map:valid(d.map,2)?d.map:0,size:sizeOK(d.mode,d.size)?d.size:4,fleet:{[id]:ship},ids:[id],names:[name],public:d.public===true}
+   const r={mode:modeOK(d.mode)?d.mode:2,map:valid(d.map,2)?d.map:0,size:sizeOK(d.mode,d.size)?d.size:4,rounds:roundsOK(d.rounds)?d.rounds:1,fleet:{[id]:ship},ids:[id],names:[name],public:d.public===true}
    db.prepare('DELETE FROM pirates_rooms WHERE touched<?').run(cut)
    do{code=String(randomInt(100000,1000000))}while(!insert.run(code,JSON.stringify(r),now).changes)
    return reply(r,0)
@@ -62,7 +63,7 @@ module.exports=(db,clock=Date.now)=>{
     }
     dirty=true
    }else if(!g&&op==='configure'&&i===(r.host??0)&&modeOK(d.mode)&&valid(d.map,2)&&sizeOK(d.mode,d.size)&&d.size>=r.ids.length){
-    r.mode=d.mode;r.map=d.map;r.size=d.size;dirty=true
+    r.mode=d.mode;r.map=d.map;r.size=d.size;if(roundsOK(d.rounds))r.rounds=d.rounds;dirty=true
    }else if(!g&&op==='pick'){
     r.fleet[id]=ship;dirty=true
    }else if(op==='start'&&i===(r.host??0)&&(ended||!g&&r.ids.length>=2)){
@@ -71,7 +72,7 @@ module.exports=(db,clock=Date.now)=>{
     if(r.ids.length>=2){
      while(r.ids.length<r.size){r.names.push('Máy '+(r.ids.length+1));r.ids.push('bot:'+r.ids.length)}
      const bots=r.ids.flatMap((x,j)=>x.startsWith('bot:')?[j]:[])
-     r.game=start(r.ids.length,r.mode,r.map,bots,now,(r.match||0)+1,r.ids.map(x=>r.fleet[x]));r.quit=[]
+     r.game=start(r.ids.length,r.mode,r.map,bots,now,(r.match||0)+1,r.ids.map(x=>r.fleet[x]),0,r.rounds);r.quit=[]
     }
     i=r.ids.indexOf(id);dirty=true
    }else if(op==='sync'&&g&&g.match===d.match){

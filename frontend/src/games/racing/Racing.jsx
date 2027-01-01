@@ -14,7 +14,11 @@ import flip from '../memory/audio/flip.mp3'
 import match from '../memory/audio/match.mp3'
 import miss from '../memory/audio/miss.mp3'
 import win from '../memory/audio/win.mp3'
-import {tracks,cars,items,lapOf,lapsOf,advance,order,placing,cupTable,race,trial,track} from './rules.mjs'
+import {tracks,cars,items,lapOf,lapsOf,advance,order,placing,cupTable,race,trial,track,OWN,setOwn,trackOf} from './rules.mjs'
+import {decode,encode,readDraft,sample,empty as blank,toMap} from './own.mjs'
+import Maker from './Maker.jsx'
+import {Share} from '../../ui/Maker'
+import {shareLink} from '../../shareLink'
 import {scene} from './scene'
 import {fallback} from './fallback'
 import Cover from './Cover'
@@ -42,10 +46,14 @@ function MiniMap({game,seat}){
 export default function Racing({player}){
  const key='mini3d:'+player.type+':'+player.name
  const [invite]=useState(()=>startCode('race'))
- const [page,set]=useState(invite?'enter':'menu'),[mode,choose]=useState('solo'),[size,stretch]=useState(4),[fresh,renew]=useState(false),[id,select]=useState(0),[skill,difficulty]=useState(2)
+ const [page,set]=useState(invite?'enter':'menu'),[asked]=useState(()=>new URLSearchParams(location.search).get('duong')),[gift]=useState(()=>decode(asked)),[mode,choose]=useState(gift?'gift':'solo'),[size,stretch]=useState(4),[fresh,renew]=useState(false),[id,select]=useState(0),[skill,difficulty]=useState(2)
  const [stars,award]=useState(Number(read(key))||0),[car,pick]=useState(()=>{const n=Number(read(key+':car'));return cars[n]&&cars[n][2]<=Number(read(key))?n:0})
  const [cup,series]=useState(()=>{try{return JSON.parse(read(key+':cup'))||null}catch{return null}})
  const [room,show]=useState(null),[code,type]=useState(invite),[error,warn]=useState(''),[busy,lock]=useState(false)
+ // Đường tự vẽ: bản vẽ dở lưu trên máy, chạy thử tới đích mới có link.
+ const draftKey=key+':ve',[draft,draw]=useState(()=>readDraft(read(draftKey))),[from,begin]=useState(draft?'draft':'sample'),[duel,face]=useState(false)
+ const edit=v=>{draw(v);save(draftKey,JSON.stringify(v))}
+ const own=mode==='own'||mode==='gift',lane=own?OWN:id
  const [simple,lite]=useState(false)
  const sound=useGameSounds('race:sound',files),audio=useRef(sound)
  audio.current=sound
@@ -53,26 +61,28 @@ export default function Racing({player}){
  const kind=useRef('solo'),paid=useRef(false),tape=useRef({list:[]})
  const g=state.current,online=!!room,seat=room?.seat??0,p=g?.drivers[seat]
  function menu(){
-  state.current=null;snap.current=null;show(null);warn('');type('');renew(false);set('menu')
+  state.current=null;snap.current=null;show(null);warn('');type('');renew(false);set(kind.current==='test'?'make':'menu');kind.current='solo'
   if(mode!=='online'&&cars[car][2]>stars)pick(0)
   holdSeat('race','')
   if(location.search)history.replaceState(null,'','/dua-xe-mini-3d')
  }
  function ride(i){pick(i);save(key+':car',String(i))}
- const ghostKey=i=>key+':bong:'+i
+ const ghostKey=i=>key+':bong:'+(i===OWN?gift?.code:i)
  const record=i=>{try{return JSON.parse(read(ghostKey(i)))||null}catch{return null}}
  function solo(){
-  kind.current='trial'
-  const old=record(id)
-  state.current=trial(id,car);tape.current={old,list:[]}
+  kind.current=mode==='own'?'test':'trial'
+  if(own)setOwn(toMap(mode==='own'?draft:gift.draft))
+  const old=mode==='own'?null:record(lane)
+  state.current=trial(lane,car);tape.current={old,list:[]}
   paid.current=false;set('play')
  }
  function launch(champ=false,restart=false){
   kind.current=champ?'cup':'solo'
+  if(own)setOwn(toMap(gift.draft))
   const old=champ&&!restart&&ongoing?cup:null
   const config=old||{car,skill,total:size,results:[]}
   if(champ)series(config)
-  state.current=race(champ?config.results.length:id,config.car,config.skill)
+  state.current=race(champ?config.results.length:lane,config.car,config.skill)
   paid.current=false;set('play')
  }
  function result(game){
@@ -82,7 +92,7 @@ export default function Racing({player}){
   if(game.trial){
    const {old,list}=tape.current
    game.old=old?.time
-   if(me.done&&(!old||me.done<old.time)){game.fresh=true;save(ghostKey(game.id),JSON.stringify({time:me.done,list}))}
+   if(me.done&&(!old||me.done<old.time)){game.fresh=true;if(kind.current!=='test')save(ghostKey(game.id),JSON.stringify({time:me.done,list}))}
    audio.current.play(game.fresh?'win':'match');set('end');return
   }
   const earned=me.done?(place===0?3:place<3?2:1):0
@@ -174,7 +184,7 @@ export default function Racing({player}){
   function keypress(e){
    if(e.altKey||e.metaKey||e.ctrlKey||document.querySelector('dialog[open]'))return
    if((e.code==='Escape'||e.code==='KeyP')&&!online){e.preventDefault();set('pause');return}
-   if(e.code==='KeyR'&&!e.repeat&&!online){e.preventDefault();if(kind.current==='trial')solo();else launch(kind.current==='cup');return}
+   if(e.code==='KeyR'&&!e.repeat&&!online){e.preventDefault();if(['trial','test'].includes(kind.current))solo();else launch(kind.current==='cup');return}
    const k=binds[e.code]
    if(!k)return
    e.preventDefault()
@@ -195,7 +205,14 @@ export default function Racing({player}){
  },[page,online,seat])
  const live=page==='play',exit=<button disabled={busy} onClick={async()=>{if(page==='wait'||await askUser('Rời cuộc đua đang chạy?'))request('leave')}}>Rời phòng</button>
  const rounds=cup?.total||4,ongoing=cup?.results.length<rounds,resume=mode==='cup'&&ongoing&&!fresh
- async function quit(){if(await askUser(kind.current==='cup'?'Bỏ chặng đang đua? Kết quả các chặng trước vẫn được giữ.':'Bỏ cuộc đua đang chạy?'))menu()}
+ async function make(){
+  if(from!=='draft'){
+   if(draft&&!await askUser('Bản đang vẽ dở sẽ bị thay. Vẽ bản mới?'))return
+   edit(from==='blank'?blank():sample());begin('draft')
+  }
+  set('make')
+ }
+ async function quit(){if(kind.current==='test'||await askUser(kind.current==='cup'?'Bỏ chặng đang đua? Kết quả các chặng trước vẫn được giữ.':'Bỏ cuộc đua đang chạy?'))menu()}
  // Phòng online mở sẵn mọi xe để không ai hơn nhau nhờ số sao.
  const free=mode==='online'||page==='wait',locked=i=>!free&&stars<cars[i][2]
  const garage=<div className="entry-choices raceCars">
@@ -206,12 +223,16 @@ export default function Racing({player}){
  </div>
  const status=error&&<span role="status">{error}</span>
  if(page==='enter')return <Entering/>
- if(page==='menu')return <StartScreen path="dua-xe-mini-3d" start={()=>{sound.prepare();warn('');if(mode==='online')set('online');else if(mode==='trial')solo();else launch(mode==='cup',!resume)}}>
-   <Choices title="Chế độ" value={mode} onChange={v=>{choose(v);if(v!=='online'&&cars[car][2]>stars)pick(0)}} columns={2} options={[['solo','Đua đơn','với 7 máy'],['cup','Giải vô địch','4, 6 hoặc 8 chặng'],['trial','Tính giờ','Đua với bóng của bạn'],['online','Online','2–8 người']]}/>
+ if(page==='make')return <Maker draft={draft} change={edit} leave={()=>{begin('draft');set('menu')}} test={()=>{sound.prepare();solo()}}/>
+ if(page==='menu')return <StartScreen path="dua-xe-mini-3d" start={()=>{sound.prepare();warn('');if(mode==='online')set('online');else if(mode==='own')make();else if(mode==='trial'||mode==='gift'&&!duel)solo();else launch(mode==='cup',!resume)}}>
+   <Choices title="Chế độ" value={mode} onChange={v=>{choose(v);if(v!=='online'&&cars[car][2]>stars)pick(0)}} columns={gift?2:3} options={[...gift?[['gift','Đường bạn đố',clock(gift.time)+' là hòa']]:[],['solo','Đua đơn','với 7 máy'],['cup','Giải vô địch','4, 6 hoặc 8 chặng'],['trial','Tính giờ','Đua với bóng của bạn'],['own','Tự vẽ đường','Gửi link đố bạn'],['online','Online','2–8 người']]}/>
+   {asked&&!gift&&<p className="entry-note" role="alert">Link đường đua bị hỏng hoặc thiếu. Hãy xin lại link.</p>}
+   {mode==='own'&&<><Choices title="Bắt đầu từ" value={from} onChange={begin} options={[...draft?[['draft','Bản đang vẽ','Vẽ tiếp']]:[],['sample','Đường mẫu','Sửa cho nhanh'],['blank','Bảng trống','Tự vẽ hết']]}/><p className="entry-note">Vẽ xong phải tự chạy tới đích một lần thì mới có link để gửi.</p></>}
+   {mode==='gift'&&<><Choices title="Cách đua" value={duel} onChange={face} options={[[false,'Tính giờ','Vượt người vẽ'],[true,'Đua với máy','7 đối thủ']]}/><p className="entry-note">Người vẽ chạy hết {clock(gift.time)}. {record(OWN)?'Kỷ lục của bạn: '+clock(record(OWN).time)+'.':'Bạn nhanh hơn được không?'}</p></>}
    {mode==='cup'&&ongoing&&<Choices title="Giải đang dở" value={fresh} onChange={renew} options={[[false,'Đua tiếp','Chặng '+(cup.results.length+1)+'/'+rounds],[true,'Giải mới','Bỏ giải cũ']]}/>}
    {mode==='cup'&&!resume&&<Choices title="Độ dài giải" value={size} onChange={stretch} options={[[4,'4 chặng'],[6,'6 chặng'],[8,'8 chặng','Đủ mọi đường đua']]}/>}
-   {mode!=='cup'&&<Choices title={mode==='online'?'Đường đua khi bạn mở phòng':'Đường đua'} columns={2} value={id} onChange={select} options={tracks.map(([name,note],i)=>[i,name,mode==='trial'&&record(i)?'★ '+clock(record(i).time):note])}/>}
-   {['solo','cup'].includes(mode)&&!resume&&<Choices title="Độ khó" value={skill} onChange={difficulty} options={[[1,'Dễ'],[2,'Vừa'],[3,'Khó']]}/>}
+   {!['cup','own','gift'].includes(mode)&&<Choices title={mode==='online'?'Đường đua khi bạn mở phòng':'Đường đua'} columns={2} value={id} onChange={select} options={tracks.map(([name,note],i)=>[i,name,mode==='trial'&&record(i)?'★ '+clock(record(i).time):note])}/>}
+   {(['solo','cup'].includes(mode)||mode==='gift'&&duel)&&!resume&&<Choices title="Độ khó" value={skill} onChange={difficulty} options={[[1,'Dễ'],[2,'Vừa'],[3,'Khó']]}/>}
    {!resume&&garage}
    {status}
  </StartScreen>
@@ -245,12 +266,13 @@ export default function Racing({player}){
     </button>)}</div>
     <small>{simple?'Chế độ nhẹ · ':''}Tự tăng ga · Thả drift để có Mini-Turbo<span className="keys-only"> · ← → lái · ↓ phanh · Space drift · N Nitro · E vật phẩm{!online?' · P tạm dừng · R chạy lại':''}</span></small>
    </>}
-   {page==='pause'&&<><h2>Tạm dừng</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><button className="mode-switch" onClick={quit}>⚙ Đổi chế độ</button></>}
+   {page==='pause'&&<><h2>Tạm dừng</h2><button className="primary" onClick={()=>set('play')}>Tiếp tục</button><button className="mode-switch" onClick={quit}>{kind.current==='test'?'✎ Sửa đường':'⚙ Đổi chế độ'}</button></>}
    {page==='end'&&<>
-    <h2>{tracks[g.id][0]} · {g.trial?p.done?clock(p.done):'Hết giờ':'Hạng '+(order(g).indexOf(p)+1)}</h2>
-    <b>{g.trial?g.fresh?g.old?'Nhanh hơn '+(g.old-p.done).toFixed(2)+' giây!':'Kỷ lục đầu tiên!':g.old?'Kỷ lục '+clock(g.old):'Chưa có kỷ lục':'+'+(g.reward||0)+' ★'}</b>
+    <h2>{trackOf(g.id)[0]} · {g.trial?p.done?clock(p.done):'Hết giờ':'Hạng '+(order(g).indexOf(p)+1)}</h2>
+    <b>{kind.current==='test'?p.done?'Mốc cho người chơi: '+clock(p.done):'Chưa tới đích, chạy lại hoặc sửa đường nhé.':g.trial&&mode==='gift'&&p.done?p.done<gift.time?'Bạn thắng người vẽ '+(gift.time-p.done).toFixed(2)+' giây!':'Người vẽ chạy '+clock(gift.time)+'. Thử lại nhé!':g.trial?g.fresh?g.old?'Nhanh hơn '+(g.old-p.done).toFixed(2)+' giây!':'Kỷ lục đầu tiên!':g.old?'Kỷ lục '+clock(g.old):'Chưa có kỷ lục':'+'+(g.reward||0)+' ★'}</b>
     {!g.trial&&<ol>{order(g).map(v=><li key={v.id}>{v.name} · {v.left?'Đã rời':v.done?v.done.toFixed(2)+'s':'Chưa về đích'}</li>)}</ol>}
-    {g.trial&&<button className="primary" onClick={solo}>Chạy lại</button>}
+    {kind.current==='test'&&p.done>0&&<Share send={()=>shareLink('Đua xe mini 3D','Đố bạn chạy đường mình vẽ nhanh hơn '+clock(p.done)+'!',location.origin+'/dua-xe-mini-3d?duong='+encode(draft,p.done))}/>}
+    {g.trial&&<button className={kind.current==='test'&&p.done?'':'primary'} onClick={solo}>Chạy lại</button>}
     {kind.current==='cup'&&<>
       <h2>{ongoing?'Tổng điểm':'🏆 '+g.drivers[cupTable(cup.results)[0].id].name+' vô địch!'}</h2>
       <ol>{cupTable(cup.results).map(v=><li key={v.id}>{g.drivers[v.id].name} · {v.score} điểm</li>)}</ol>
@@ -259,7 +281,7 @@ export default function Racing({player}){
     {kind.current==='solo'&&<button className="primary" onClick={()=>launch()}>Đua lại</button>}
     {kind.current==='cup'&&!ongoing&&<button className="primary" onClick={()=>launch(true,true)}>Giải mới</button>}
     {online&&<button className="primary" disabled={busy} onClick={()=>request('again')}>Đua lại cùng phòng</button>}
-    <button className="mode-switch" onClick={menu}>⚙ Đổi chế độ</button>
+    <button className="mode-switch" onClick={menu}>{kind.current==='test'?'✎ Sửa đường':'⚙ Đổi chế độ'}</button>
    </>}
    {status}
  </main>

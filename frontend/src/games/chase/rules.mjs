@@ -15,11 +15,16 @@ export const blocked=(map,x,y)=>{
 }
 // Càng đông càng nhiều túi tiền: Cướp phải gom đủ số túi rồi mới thoát, trên phố luôn dư 4 túi (tối đa 12).
 export const needFor=n=>Math.min(9,3+Math.floor(n/3))
+// Ít người thì tên cướp có hai mạng; từ 11 người thì giam lâu gấp đôi và phải giam đủ 5 giây mới cứu được.
+// Trận đông phải đưa nửa đội Cướp qua cổng mới thắng, một người thoát không kết thúc trận.
+export const escapesFor=n=>Math.max(1,Math.ceil(Math.floor(n/2)/2))
+export const crowded=n=>n>10
+export const jailTime=n=>crowded(n)?600:300
 export function start(n,mode,map,bots,now,match=1){
  if(!Number.isInteger(n)||n<2||n>20||!valid(mode,2)||!valid(map,maps.length))throw Error('Thiết lập trận không hợp lệ.')
  const points=[[20,60],[80,60],[40,40],[60,40],[0,40],[100,40],[20,20],[80,20],[40,80],[60,80],[40,20],[60,20]]
  const g={mode,map,bots,match,phase:'play',begin:now+3000,at:now+3000,tick:0,need:needFor(n),
-  bags:points.slice(0,needFor(n)+4).map(([x,y],i)=>({x:map===2?100-x:x,y:map===1?100-y:y,i})),loot:0,events:[]}
+  bags:points.slice(0,needFor(n)+4).map(([x,y],i)=>({x:map===2?100-x:x,y:map===1?100-y:y,i})),loot:0,lives:n<4?2:1,events:[]}
  g.players=Array.from({length:n},(_,i)=>{
   const team=side(g,i),slot=Math.floor(i/2)
   return {i,team,x:[40,60,20,80,0,100,30,70,10,90][slot],y:team?100:0,dx:0,dy:team?-1:1,moving:false,keys:0,until:0,boost:0,cool:0,jail:0,safe:0,points:0}
@@ -28,7 +33,7 @@ export function start(n,mode,map,bots,now,match=1){
 }
 export function input(g,i,keys){
  const p=g.players[i]
- if(!p||!valid(keys,32)||g.phase!=='play'||p.jail>g.tick)return false
+ if(!p||!valid(keys,32)||g.phase!=='play'||p.out||p.jail>g.tick)return false
  if(!keys&&!p.keys)return false
  p.keys=keys;p.until=g.tick+18
  if(keys&16)p.run=true
@@ -64,7 +69,7 @@ function route(g,p,q){
 }
 function steer(g,p){
  const cops=g.players.filter(b=>!b.team)
- const free=g.players.filter(b=>b.team&&!b.jail)
+ const free=g.players.filter(b=>b.team&&!b.jail&&!b.out)
  let goal
  if(!p.team){
   const sorted=free.sort((a,b)=>dist(a,p)-dist(b,p))
@@ -85,7 +90,7 @@ function steer(g,p){
  if(dist(p,goal)<14||g.tick%120<5)p.run=true
 }
 function move(g,p){
- if(p.jail>g.tick)return
+ if(p.out||p.jail>g.tick)return
  if(p.jail){p.jail=0;p.safe=g.tick+50}
  let x,y
  const bot=g.bots.includes(p.i)
@@ -111,15 +116,15 @@ function log(g,i,what){g.events=[{i,what,t:g.tick},...g.events.slice(0,4)]}
 function step(g){
  g.tick++
  for(const p of g.players)move(g,p)
- const cops=g.players.filter(b=>!b.team),thieves=g.players.filter(b=>b.team)
+ const cops=g.players.filter(b=>!b.team),thieves=g.players.filter(b=>b.team&&!b.out)
  for(const p of thieves){
   if(p.jail)continue
   const cop=nearest(p,cops)
   if(g.tick>=p.safe&&dist(p,cop)<1.85){
-   p.jail=g.tick+300;p.moving=false;p.keys=0;p.boost=0;cop.points++
+   p.jail=g.tick+jailTime(g.players.length);p.moving=false;p.keys=0;p.boost=0;cop.points++
    log(g,cop.i,'bắt được #'+(p.i+1));continue
   }
-  for(const mate of thieves)if(mate.jail&&dist(p,mate)<2.4){
+  for(const mate of thieves)if(mate.jail&&dist(p,mate)<2.4&&(!crowded(g.players.length)||mate.jail-g.tick<500)){
    mate.jail=0;mate.safe=g.tick+55;p.points++;log(g,p.i,'cứu #'+(mate.i+1))
   }
   if(g.loot<g.need){
@@ -127,10 +132,18 @@ function step(g){
     bag.taken=true;g.loot++;p.points++;log(g,p.i,'lấy túi tiền');break
    }
   }else if(exits.some(e=>dist(p,e)<3)){
-   g.winner=1;log(g,p.i,'thoát thành công');break
+   p.out=true;p.moving=false;p.keys=0;p.points+=2;g.out=(g.out||0)+1;log(g,p.i,'thoát thành công')
+   if(g.out>=escapesFor(g.players.length)){g.winner=1;break}
   }
  }
- if(g.winner===undefined&&(thieves.every(p=>p.jail)||g.tick>=seconds*20))g.winner=0
+ if(g.winner===undefined&&thieves.every(p=>p.jail&&!p.out)&&g.lives>1){
+  // Còn mạng: thả ở góc phố xa Cảnh sát nhất.
+  g.lives--
+  const corner=[[0,0],[100,0],[0,100],[100,100]].map(([x,y])=>({x,y})).sort((a,b)=>dist(b,nearest(b,cops))-dist(a,nearest(a,cops)))[0]
+  for(const p of thieves)Object.assign(p,{...corner,jail:0,safe:g.tick+60,tx:undefined,ty:undefined})
+  log(g,thieves[0].i,'trốn thoát, còn 1 mạng')
+ }
+ if(g.winner===undefined&&(!thieves.some(p=>!p.jail&&!p.out)&&thieves.some(p=>p.jail)||g.tick>=seconds*20))g.winner=0
  if(g.winner!==undefined)g.phase='end'
 }
 export function advance(g,now){

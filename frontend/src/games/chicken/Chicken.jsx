@@ -4,9 +4,10 @@ import { errorText, post } from '../../site'
 import { read, save } from '../../storage'
 import SoundButton from '../../SoundButton'
 import StartScreen, { Choices } from '../../StartScreen'
-import { DT, LEVELS, MODES, PRICES, UPGRADES, buy, cleanGear, createGame, isOver, step } from './rules.mjs'
+import { DT, LEVELS, MODES, PRICES, UPGRADES, WEEKLY, buy, cleanGear, createGame, isOver, step } from './rules.mjs'
 import { Banner, RocketButton, Facts, Hud, Stage, levelOptions, modeOptions, number, useControls, useFit, useSound, useTicking } from './parts'
 import Online, { hasSeat, inviteCode } from './Room'
+import { ruleOf, weekOf } from '../../weekly.mjs'
 import './chicken.css'
 
 const pick = (value, list) => list.includes(value) ? value : list[0]
@@ -16,7 +17,7 @@ const NAMES = ['Người 1', 'Người 2']
 export default function Chicken({ player }) {
   const [setup, setSetup] = useState(() => {
     const old = parse(read('gaSetup')) || {}
-    return { who: pick(old.who, ['solo', 'local', 'online']), mode: pick(old.mode, Object.keys(MODES)), level: pick(old.level, Object.keys(LEVELS)) }
+    return { who: pick(old.who, ['solo', 'local', 'online']), mode: pick(old.mode, [...Object.keys(MODES), 'weekly']), level: pick(old.level, Object.keys(LEVELS)) }
   })
   const [enabled, setEnabled] = useState(() => read('gaSound') !== '0')
   const [resume, setResume] = useState(true)
@@ -32,10 +33,11 @@ export default function Chicken({ player }) {
   const change = patch => { const next = { ...setup, ...patch }; setSetup(next); save('gaSetup', JSON.stringify(next)) }
   const button = { enabled, toggle: () => { setEnabled(!enabled); save('gaSound', enabled ? '0' : '1') } }
   const saveKey = JSON.stringify(['ga-save-v2', player.type, player.name, who])
-  const bestKey = (s, side = who) => JSON.stringify(['ga-v2', player.type, player.name, side, s.mode, s.level])
+  const bestKey = (s, side = who) => JSON.stringify(['ga-v2', player.type, player.name, side, ...(s.week !== undefined || s.mode === 'weekly' ? ['tuan', s.week ?? week] : [s.mode, s.level])])
+  const week = weekOf(), rule = ruleOf(WEEKLY, week)
 
-  if (online) return <Online sound={button} setup={{ mode, level }} back={() => { change({ who: 'online' }); setOnline(false); window.scrollTo(0, 0) }}/>
-  const fresh = (from = setup) => ({ id: Date.now(), who, s: createGame({ players: who === 'local' ? 2 : 1, mode: from.mode, level: from.level, seed: Math.floor(Math.random() * 2 ** 31), gear: yard.gear }), run: null })
+  if (online) return <Online sound={button} setup={{ mode: mode === 'weekly' ? 'campaign' : mode, level }} back={() => { change({ who: 'online' }); setOnline(false); window.scrollTo(0, 0) }}/>
+  const fresh = (from = setup) => ({ id: Date.now(), who, s: createGame({ players: who === 'local' ? 2 : 1, ...(from.week !== undefined || from.mode === 'weekly' ? { level: 'medium', seed: week, rule, week } : { mode: from.mode, level: from.level, seed: Math.floor(Math.random() * 2 ** 31), gear: yard.gear }) }), run: null })
   if (match) return <Match key={match.id} match={match} sound={button} enabled={enabled} saveKey={saveKey} bestKey={bestKey(match.s)} bank={bank} legs={yard.legs}
     again={() => setMatch(fresh(match.s))} quit={() => { setResume(true); setMatch(null); window.scrollTo(0, 0) }}/>
 
@@ -50,10 +52,10 @@ export default function Chicken({ player }) {
     <Choices title="Chế độ" value={who} onChange={value => { change({ who: value }); setResume(true) }} options={[
       ['solo', '🚀 Một mình', 'Tính bảng xếp hạng'], ['local', '👥 Cùng máy', 'Hai người, chung sức'], ['online', '🌐 Chơi online', 'Hai người, hai máy']]}/>
     {going && <Choices title="Ván chơi" value={resume} onChange={setResume} options={[
-      [true, 'Chơi tiếp', `${MODES[going.s.mode]} · ${LEVELS[going.s.level].name} · đợt ${going.s.wave + 1}`], [false, 'Ván mới', 'Bỏ ván cũ, giữ kỷ lục']]}/>}
+      [true, 'Chơi tiếp', `${going.s.rule === undefined ? MODES[going.s.mode] + ' · ' + LEVELS[going.s.level].name : 'Tuần: ' + WEEKLY[going.s.rule][1]} · đợt ${going.s.wave + 1}`], [false, 'Ván mới', 'Bỏ ván cũ, giữ kỷ lục']]}/>}
     {who !== 'online' && !(going && resume) && <>
-      <Choices title="Hành trình" value={mode} onChange={value => change({ mode: value })} options={modeOptions}/>
-      <Choices title="Độ khó" value={level} onChange={value => change({ level: value })} options={levelOptions}/>
+      <Choices title="Hành trình" value={mode} onChange={value => change({ mode: value })} columns={3} options={[...modeOptions, ['weekly', '📅 Tuần này', 'Luật đổi mỗi tuần']]}/>
+      {mode === 'weekly' ? <p className="entry-note">{WEEKLY[rule][0]} <b>{WEEKLY[rule][1]}</b> · {WEEKLY[rule][2]}. Ai cũng dùng tàu gốc, độ khó Vừa.</p> : <Choices title="Độ khó" value={level} onChange={value => change({ level: value })} options={levelOptions}/>}
       <p className="entry-note">🏆 {best ? `Kỷ lục: ${number(best.score)} điểm, qua ${best.cleared} đợt` : 'Chưa có kỷ lục'}</p>
     </>}
     {who !== 'online' && <details className="ga-yard entry-choices">
@@ -97,7 +99,7 @@ function Match({ match, sound: button, enabled, saveKey, bestKey, bank, legs, ag
   useFit()
 
   // Ván một mình xin mã ở máy chủ để cuối ván được ghi bảng xếp hạng.
-  if (solo && !match.resumed && !live.asked) {
+  if (solo && s.rule === undefined && !match.resumed && !live.asked) {
     live.asked = true
     live.begun = post('chicken/begin', { mode: s.mode, level: s.level }).then(({ run }) => { live.run = run; if (!live.over) keep() }, () => {})
   }
@@ -118,6 +120,7 @@ function Match({ match, sound: button, enabled, saveKey, bestKey, bank, legs, ag
     if (record) save(bestKey, JSON.stringify({ score: s.score, cleared: s.cleared }))
     setDone({ won: s.phase === 'won', record, old: old?.score })
     if (!solo) return
+    if (s.rule !== undefined) return setRank('Thử thách tuần chỉ giữ kỷ lục trên máy này.')
     if (!s.cleared) return setRank('Qua ít nhất một đợt mới được ghi bảng xếp hạng.')
     setRank('Đang ghi kết quả…')
     await live.begun

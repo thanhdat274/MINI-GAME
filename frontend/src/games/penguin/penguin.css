@@ -21,4 +21,6 @@
  .pengGame.pengLive .pengIce{width:min(100%,calc(100dvh - 175px))}
  .pengSide{max-height:calc(100dvh - 120px);overflow-y:auto;padding-right:4px}
  .pengPeople{grid-template-columns:1fr}
+ .pengPeople.many{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px;margin:4px 0}
+ .pengPeople.many span{padding:4px 6px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }

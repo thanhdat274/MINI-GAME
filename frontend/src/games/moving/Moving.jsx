@@ -1,12 +1,13 @@
 import React,{useEffect,useRef,useState} from 'react'
 import StartScreen,{Choices} from '../../StartScreen'
+import GameSelect from '../../ui/GameSelect.jsx'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
 import {FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
 import {askUser} from '../../ask'
 import {read,save} from '../../storage'
-import {stages,start,advance,control,cargo,colors,nearest,lift} from './rules.mjs'
+import {stages,start,advance,control,cargo,colors,nearest,lift,level,notes} from './rules.mjs'
 import {mount} from './scene'
 import SoundButton from '../../SoundButton'
 import useGameSounds from '../../useGameSounds'
@@ -64,10 +65,8 @@ export default function Moving({player}){
  },[room?.code,room?.game?.phase,room?.game?.match])
  if(screen==='menu')return <StartScreen path={path} start={()=>show(mode===2?'online':'solo')}>
   <Choices title="Chế độ" value={mode} onChange={choose} options={[[0,'Chơi đơn'],[2,'Online']]}/>
-  <label className="mv3-select">Địa điểm <select value={id} onChange={e=>select(+e.target.value)}>
-   {stages.map((name,i)=><option key={i} value={i+1}>{i+1} · {name} {mode===0?'★'.repeat(+read(key+(i+1))||0):''}</option>)}
-  </select></label>
-  <p>{mode===0?'Tự khiêng mọi món đồ, kể cả sofa.':'Cùng 2–4 người chuyển đồ lên xe. Chủ phòng chọn địa điểm.'}</p>
+  <GameSelect label="Địa điểm" value={id} onChange={select} options={stages.map((name,i)=>[i+1,(i+1)+' · '+name+' '+(mode===0?'★'.repeat(+read(key+(i+1))||0):'')])}/>
+  <p>{mode===0?'Tự khiêng mọi món đồ, kể cả sofa.':'Cùng 2–4 người chuyển đồ lên xe. Chủ phòng chọn địa điểm.'}{notes(id)&&<><br/>{notes(id)}</>}</p>
  </StartScreen>
  const alert=error&&<p role="alert">{error}</p>
  if(screen==='online'&&!room)return <main className="mv3-game"><h2>Chuyển nhà siêu quậy 3D</h2><FindRoom {...{code,type,busy}} request={send} back={menu}>{alert}</FindRoom></main>
@@ -96,7 +95,7 @@ function command(input){
  return input.portrait?{...cmd,x:-cmd.z,z:cmd.x}:cmd
 }
 function Game({id,server,me,input,names,bestKey,host,code,busy,again,next,leave}){
- const canvas=useRef(),snapshot=useRef(server),paused=useRef(false)
+ const canvas=useRef(),snapshot=useRef(server),local=useRef(),paused=useRef(false)
  const sound=useGameSounds('moving:sound',sounds),audio=useRef(sound)
  audio.current=sound;snapshot.current=server
  const [pause,toggle]=useState(false),[hud,update]=useState({})
@@ -111,6 +110,7 @@ function Game({id,server,me,input,names,bestKey,host,code,busy,again,next,leave}
  useEffect(()=>{
   reset()
   const game=server?structuredClone(server):start(id,1,0)
+  local.current=game
   const stage=mount(canvas.current,game,me)
   const keys=['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyQ','KeyR','KeyE','Space']
   function down(e){
@@ -144,7 +144,7 @@ function Game({id,server,me,input,names,bestKey,host,code,busy,again,next,leave}
    count=loaded;damage=broken;hold=held
    stage.draw(game)
    const h={pair:held>=0&&game.people.filter(q=>q.hold===held).length===2,portrait:pad.portrait,held,near,loaded,broken,end,stars:game.stars,seconds:Math.max(0,Math.ceil((game.until-game.time)/1000)),
-    ready:id!==5||lift(game.time-game.begin)<.28,down:p?.down>game.time}
+    ready:level(id).map!==5||lift(game.time-game.begin)<.28,down:p?.down>game.time}
    const key=JSON.stringify(h)
    if(key!==lastHud){lastHud=key;update(h)}
    if(end){
@@ -170,9 +170,10 @@ function Game({id,server,me,input,names,bestKey,host,code,busy,again,next,leave}
  function rotate(key){
   return {onPointerDown:e=>{e.currentTarget.setPointerCapture(e.pointerId);pad.keys.add(key)},onLostPointerCapture:()=>pad.keys.delete(key)}
  }
+ const total=level(id).n,item=j=>cargo[(server||local.current).items[j].k]
  const {held,near,loaded,broken,end,stars,seconds}=hud
  return <>
- <div className="mv3-head"><b>{stages[id-1]}</b><span>📦 {loaded??0}/{id+2}</span>
+ <div className="mv3-head"><b>{stages[id-1]}</b><span>📦 {loaded??0}/{total}</span>
  <span>Hỏng {broken??0}</span><strong>{seconds??'…'} s</strong>
  {!server&&!end&&<button onClick={pauseGame} aria-label={pause?'Tiếp tục':'Tạm dừng'}>{pause?'▶':'Ⅱ'}</button>}
  <SoundButton sound={sound}/></div>
@@ -183,14 +184,14 @@ function Game({id,server,me,input,names,bestKey,host,code,busy,again,next,leave}
  <b>{pause?'Tạm dừng':stars?'Đã chuyển đủ đồ!':'Hết giờ'}</b>
  {pause?<button className="primary" onClick={pauseGame}>Tiếp tục</button>:<>
  <strong>{'★'.repeat(stars)}{'☆'.repeat(3-stars)}</strong>
- <span>{loaded}/{id+2} món · {broken} hỏng</span>
- <div>{!server&&stars>0&&id<5&&<button className="primary" onClick={next}>Màn tiếp</button>}
+ <span>{loaded}/{total} món · {broken} hỏng</span>
+ <div>{!server&&stars>0&&id<stages.length&&<button className="primary" onClick={next}>Màn tiếp</button>}
  {(!server||host)?<button disabled={busy} onClick={again}>Chơi lại</button>:<span>Chờ chủ phòng</span>}</div>
  </>}
  </div>}
  </div>
  {!end&&me>=0&&<>
- <div className="mv3-status" role="status">{hud.down?'Choáng!':held>=0?(hud.pair?'Cùng khiêng ':'Đang khiêng ')+cargo[held].toLowerCase()+' · '+(hud.ready?(pad.portrait?'Đưa lên xe ↑':'Đưa tới xe bên phải →'):'Đợi sàn nâng hạ xuống'):near>=0?'Có thể nâng · '+cargo[near]:'Đến gần đồ cần chuyển'}</div>
+ <div className="mv3-status" role="status">{hud.down?'Choáng!':held>=0?(hud.pair?'Cùng khiêng ':'Đang khiêng ')+item(held).toLowerCase()+' · '+(hud.ready?(pad.portrait?'Đưa lên xe ↑':'Đưa tới xe bên phải →'):'Đợi sàn nâng hạ xuống'):near>=0?'Có thể nâng · '+item(near):'Đến gần đồ cần chuyển'}</div>
  <div className="mv3-controls" onContextMenu={e=>e.preventDefault()}>
  <div className="mv3-pad" aria-label="Cần di chuyển" onPointerDown={steer} onPointerMove={steer} onLostPointerCapture={release}><i ref={stick}/></div>
  <small>WASD / ↑↓←→<br/>Di chuyển</small>

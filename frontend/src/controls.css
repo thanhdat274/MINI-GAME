@@ -164,6 +164,7 @@
 
   #root#root#root main.hotel-live{grid-template-columns:minmax(0,1fr) 160px}
   #root#root#root .hotel-live .hotel-col-main{min-width:0;width:100%}
+  #root#root#root .hotel-live .hotel-col-side{grid-template-columns:minmax(0,1fr)}
   #root#root#root .hotel-live .hotel-top,#root#root#root .hotel-live .hotel-house{width:100%;min-width:0}
   #root#root#root .hotel-live .hotel-top{gap:3px;font-size:12px}
   #root#root#root .hotel-live .hotel-goal,#root#root#root .hotel-live .hotel-news{font-size:12px;line-height:1.25}

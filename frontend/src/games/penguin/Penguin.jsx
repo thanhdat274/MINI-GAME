@@ -193,7 +193,7 @@ export default function Penguin(){
  <label>Hướng {a}°<input aria-label="Hướng" type="range" min="0" max="359" value={a} onChange={e=>angle(+e.target.value)}/></label>
  <label>Lực {p}%<input aria-label="Lực" type="range" min="0" max="100" value={p} onChange={e=>power(+e.target.value)}/></label>
  <button className="primary" disabled={busy} onClick={launch}>Chốt hướng<kbd className="game-kbd keys-only">Space</kbd></button></>:<p>{s.pieces[me].out?'Bạn đã rơi xuống biển · Đang xem':phase==='slide'?'💨 Cả đàn cùng lao!':'Đã chốt · '+s.ready+'/'+live(s).length+' sẵn sàng'}</p>}</>}
- <div className="pengPeople">{names.map((name,i)=><span key={i} style={{borderColor:color(i),opacity:s.pieces?.[i].out ? .55 : 1}}>{i+1}. {name} {i===me?'(bạn)':''} {s.pieces?.[i].out?'🌊':''}</span>)}</div>
+ <div className={'pengPeople'+(names.length>8?' many':'')}>{names.map((name,i)=><span key={i} style={{borderColor:color(i),opacity:s.pieces?.[i].out ? .55 : 1}}>{i+1}. {name} {i===me?'(bạn)':''} {s.pieces?.[i].out?'🌊':''}</span>)}</div>
  <button className="mode-switch" onClick={async()=>{if(phase==='end'||await askUser('Rời trận đấu?'))s.code?send('leave'):menu()}}>{s.code?'Rời phòng':'⚙ Đổi chế độ'}</button>
  </aside>
  </div>}

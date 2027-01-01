@@ -279,3 +279,40 @@ test('Ván nhanh: khóa luật, hết giờ thì ít điểm trên tay nhất th
   assert.equal(r.winner,'P2')
   assert.equal(r.phase,'lobby')
 })
+
+test('đấu đội 2–2: ngồi đối diện cùng đội, chung điểm, chỉ ăn điểm đội kia',async()=>{
+  const {engine,mixRules,checkRules,standard,mates,handPoints,switchMode}=await import('./prismRules.mjs')
+  const {practice,update,choose}=await import('./prismBot.mjs')
+  const rules=mixRules({...standard,limit:9},{teams:true})
+  assert.deepEqual([rules.limit,rules.teams,checkRules('standard',rules,2)],[4,true,true])
+  assert.equal(mixRules(rules,{limit:6}).teams,false)
+  assert.equal(checkRules('quick',{...rules,limit:5},2),false)
+  const game=engine(n=>Math.floor(Math.random()*n),()=>'x')
+  const r={rules,mode:'standard',phase:'lobby',pair:1,players:['a','b','c','d'].map(name=>({name,hand:[]}))}
+  game.start(r)
+  assert.deepEqual(r.players.map(p=>p.name),['a','c','b','d'])
+  Object.assign(r,{turn:0,color:'0',top:'01',debt:0,dispute:undefined,drawn:undefined})
+  ;[['05'],['07'],['09','09'],['w★']].forEach((hand,i)=>{r.players[i].hand=hand})
+  assert.equal(game.move(r,r.players[0],'play',{card:'05'},0),undefined)
+  assert.equal(r.result.winner,'a và b')
+  assert.deepEqual(r.players.map(p=>p.score),[57,0,57,0])
+  assert.ok(mates(r,0,2)&&!mates(r,0,1))
+  // Không bắt lỗi đồng đội, rời bàn thì đội kia thắng.
+  game.start(r)
+  r.players[2].open=5
+  assert.equal(game.capture(r,r.players[0],r.players[2],6),false)
+  const names=r.players.map(p=>p.name),winners=game.remove(r,1)
+  assert.deepEqual([winners.map(p=>p.name),r.phase,r.winner],[[names[0],names[2]],'lobby',names[0]+' và '+names[2]])
+  // Máy chơi trọn trận đội ở cả ba chế độ.
+  for(const mode of ['standard','quick','friends']){
+    const t=practice({level:2})
+    t.rules=mixRules(t.rules,{teams:true})
+    switchMode(t,mode)
+    assert.ok(t.rules.teams&&checkRules(mode,t.rules,4))
+    let now=0
+    update(t,'start',{},now)
+    for(let i=0;i<4000&&t.phase==='play';i++) update(t,'tick',{},now+=1000)
+    assert.notEqual(t.phase,'play')
+    assert.equal(t.players[0].score,t.players[2].score)
+  }
+})

@@ -808,3 +808,9 @@ main.ps{
   .ps-live .ps-turn b{font-size:14px}
   .ps-live .ps-turn p{font-size:13px}
 }
+
+/* Đấu đội: hai màu đội, vạch dưới tên. */
+#root .ps-people span[data-team="0"]{box-shadow:inset 0 -3px #38bdf8}
+#root .ps-people span[data-team="1"]{box-shadow:inset 0 -3px #fb923c}
+.ps-scores td[data-team]::before{content:'';display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%;background:#38bdf8}
+.ps-scores td[data-team="1"]::before{background:#fb923c}

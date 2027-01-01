@@ -14,7 +14,7 @@ import match from '../memory/audio/match.mp3'
 import miss from '../memory/audio/miss.mp3'
 import win from '../memory/audio/win.mp3'
 import {modes,online,levels,groups,tiers,types,asks,staff,extras,events,stages,goalNames,PER,LOBBY,SLOTS,HEARTS,VIPS,
- start,act,advance,side,stars,built,event,goal,medals,lossesOf,canStay,bestRoom,roomPrice,upPrice,hirePrice,extraPrice} from './rules.mjs'
+ start,act,advance,side,stars,built,event,goal,medals,lossesOf,canStay,bestRoom,season,seasons,roomPrice,upPrice,hirePrice,extraPrice} from './rules.mjs'
 import {Guest,RoomArt} from './Art'
 import './hotel.css'
 
@@ -60,7 +60,7 @@ export default function Hotel({player}){
  const [profile,setProfile]=useState(()=>({...fresh(),...parse(mine,{})}))
  const [saved,setSaved]=useState(()=>parse(mine+':free',null))
  const unlocked=Math.min(stages.length-1,profile.medals.filter(Boolean).length)
- const [config,setConfig]=useState({mode:0,level:1,group:0,stage:unlocked,help:0,kind:'solo',resume:true})
+ const [config,setConfig]=useState({mode:0,level:1,group:0,stage:unlocked,help:0,kind:'solo',resume:true,season:-1})
  const [s,show]=useState(null),live=useRef(null),offset=useRef(0),outbox=useRef([]),flying=useRef(false),seq=useRef(0),asking=useRef(false),heard=useRef(null),last=useRef(0)
  const [busy,wait]=useState(false),[error,warn]=useState(''),[pick,choose]=useState(null),[panel,setPanel]=useState(false),[upgrade,setUpgrade]=useState(false),[paused,setPaused]=useState(false)
  const [toast,say]=useState('')
@@ -86,7 +86,7 @@ export default function Hotel({player}){
   const players=mode===2||mode===5?1+help:mode===3||mode===4?4:1
   let game
   if(mode===6&&c.resume&&saved){game=structuredClone(saved);game.begin=game.at=Date.now()+1500}
-  else game=start({mode,level:mode===0||mode===6?1:level,stage,group,players,bots:Array.from({length:players-1},(_,i)=>i+1),now:Date.now(),seed:1+Math.floor(Math.random()*2**30)})
+  else game=start({mode,level:mode===0||mode===6?1:level,stage,group,season:mode===0||mode===6||c.season<0?undefined:c.season,players,bots:Array.from({length:players-1},(_,i)=>i+1),now:Date.now(),seed:1+Math.floor(Math.random()*2**30)})
   sound.prepare();offset.current=0;reset();last.current=0
   setConfig({...c,resume:true})
   put({game,phase:'play',mode,level,group,me:0,host:0,code:'',names:game.seats.map((_,i)=>i?'Máy '+i:player.name),bots:game.seats.map((_,i)=>i>0)})
@@ -247,6 +247,8 @@ export default function Hotel({player}){
   {!(both&&kind==='online')&&<>
   <Rules value={config} set={patch}/>
   {(mode===2||mode===5)&&<Choices title="Đồng đội máy" options={[0,1,2,3].map(n=>[n,n?n+' máy':'Không'])} value={config.help} onChange={help=>patch({help})}/>}
+  {mode>0&&mode<6&&<Choices title="Mùa" columns={5} options={[[-1,'Thường'],...seasons.map((v,i)=>[i,v[0]+' '+v[1][4].toUpperCase()+v[1].slice(5)])]} value={config.season} onChange={season=>patch({season})}/>}
+  {mode>0&&mode<6&&config.season>=0&&<p>{seasons[config.season][2]}. Có thêm khách đặc biệt.</p>}
   {mode===6&&saved&&<Choices title={'Đã lưu · '+built(saved.hotels[0])+' phòng · '+stars(saved.hotels[0])+' sao'} options={[[true,'Chơi tiếp'],[false,'Ván mới']]} value={config.resume} onChange={resume=>patch({resume})}/>}
   {!!best&&<p>Kỷ lục: {mode===2?time(best):mode===4?best+' khách VIP':mode===5?'xong sớm '+time(best):best+' xu'}</p>}
   </>}
@@ -335,7 +337,7 @@ export default function Hotel({player}){
  </div>
  {aim&&<div className="hotel-goal"><span>{mode===0?'Màn '+(g.stage+1)+' · ':''}{Math.min(aim[0],aim[1])}/{aim[1]} {aim[2]}</span><progress max={aim[1]} value={aim[0]}/></div>}
  {g.hotels.length>1&&<div className="hotel-race">{g.hotels.map((x,i)=><span key={i} className={i===own?'own':''}><small>{teams[i]}</small>{mode===4?'👑 '+x.vip+'/'+VIPS:'🪙 '+x.earned}</span>)}</div>}
- <div className={'hotel-news'+(ev>=0?' on':'')} role="status">{toast||(ev>=0?events[ev][1]+' '+events[ev][0]+': '+events[ev][2]:hint(g,h,queued)||modes[mode][2])}</div>
+ <div className={'hotel-news'+(ev>=0?' on':'')} role="status">{toast||(ev>=0?events[ev][1]+' '+events[ev][0]+': '+events[ev][2]:hint(g,h,queued)||(season(g)<0?modes[mode][2]:seasons[season(g)].slice(0,2).join(' ')+': '+seasons[season(g)][2]))}</div>
  {chosen&&<p className="hotel-tip"><b>{types[chosen.type][0]}</b> cần phòng {tiers[chosen.want][0]} {row(chosen.want)}. Chạm phòng đang sáng viền.</p>}
  {playing&&<div className="hotel-tools"><button className="hotel-expand-btn" aria-expanded={panel} onClick={()=>{setPanel(!panel);setUpgrade(false)}}>🏗️ Mở rộng</button>
   <button aria-pressed={upgrade} onClick={()=>{setUpgrade(!upgrade);choose(null)}}>⬆ Nâng hạng phòng <kbd>U</kbd></button></div>}

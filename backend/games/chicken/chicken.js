@@ -15,7 +15,7 @@ function clean(input, old) {
   return { mode: pick(s.mode, MODES, old.mode), level: pick(s.level, LEVELS, old.level) }
 }
 // Ván chạy trên trình duyệt nên máy chủ không xem lại được từng phát bắn. Ở đây chỉ loại kết quả không thể có:
-// qua đợt nhanh hơn mức tối thiểu, điểm vượt trần, chiến dịch quá 20 đợt.
+// qua đợt nhanh hơn mức tối thiểu, điểm vượt trần, chiến dịch quá số đợt.
 function checked({ score, cleared, kills }, { mode, level }, spent) {
   const whole = n => Number.isSafeInteger(n) && n >= 0
   if (![score, cleared, kills].every(whole) || cleared > (mode === 'campaign' ? ALL_WAVES : 1000) || kills > (cleared + 1) * 200) return null

@@ -10,7 +10,7 @@ import StartScreen, { Choices } from '../../StartScreen'
 import useGameSounds from '../../useGameSounds'
 import Field, { Score, Sheet } from './Field'
 import Online, { hasSeat, inviteCode } from './Room'
-import { LENGTHS, LEVELS, STAGES, TRIES, bowl, botShot, cleanShot, countOf, frameAt, labelOf, maskOf, newMatch, simulate, sparesOf, stageStars, strikesOf, totalOf } from './rules.mjs'
+import { LENGTHS, LEVELS, LIVES, STAGES, TRIES, bowl, botShot, cleanShot, countOf, frameAt, labelOf, maskOf, newMatch, simulate, spareRack, sparePoints, sparesOf, stageStars, strikesOf, totalOf } from './rules.mjs'
 import { files } from './sound.mjs'
 import './bowling.css'
 
@@ -42,8 +42,9 @@ export default function Bowling({ player }) {
   const [stars, setStars] = useState(() => { try { return JSON.parse(read(key('stages'))) || {} } catch { return {} } })
   const [stage, setStage] = useState(() => Math.max(0, STAGES.findIndex(s => !stars[s.id])))
   const [task, setTask] = useState({ tries: 0, over: '' })  // over: '' | 'won' | 'lost'
+  const [hunt, setHunt] = useState({ n: 0, pins: [1], cleared: 0, run: 0, points: 0, lives: LIVES }) // Dọn ky lẻ
   const sound = useGameSounds('bowling:sound', files)
-  const me = player.nick || player.name, bot = CAST[byLevel[level]], puzzle = mode === 'stages', at = STAGES[stage]
+  const me = player.nick || player.name, bot = CAST[byLevel[level]], loose = mode === 'spares', puzzle = mode === 'stages' || loose, at = STAGES[stage]
   const names = mode === 'solo' ? [me] : mode === 'bot' ? [me, bot.icon + ' ' + bot.name] : Array.from({ length: people }, (_, i) => 'Người ' + (i + 1))
   const bestOf = n => Number(read(key('best-' + n))) || 0
   const winsOf = id => Number(read(key('bot-' + id))) || 0
@@ -61,11 +62,12 @@ export default function Bowling({ player }) {
     lastFirst.current = 1 - lastFirst.current // Đổi người ném trước sau mỗi ván.
     setStage(index)
     setTask({ tries: 0, over: '' })
+    setHunt({ n: 0, pins: spareRack(0), cleared: 0, run: 0, points: 0, lives: LIVES })
     setMatch(newMatch({ frames, players: names.length, first: mode === 'bot' ? lastFirst.current : 0 }))
     setRound(n => n + 1)
     setPaused(false)
     setFlight(null); setShared(null); setRecord(false)
-    setNews(puzzle ? STAGES[index].hint : 'Ngắm lệch khỏi ky đầu một chút, vào khe giữa ky 1 và ky 3, dễ được strike hơn.')
+    setNews(loose ? 'Dọn hết các ky đang đứng bằng một lần ném.' : puzzle ? STAGES[index].hint : 'Ngắm lệch khỏi ky đầu một chút, vào khe giữa ky 1 và ky 3, dễ được strike hơn.')
     setSay({ mood: 'start', beat: Math.floor(Math.random() * 9) })
   }
   async function start() {
@@ -76,7 +78,7 @@ export default function Bowling({ player }) {
     setPlaying(true)
     window.scrollTo(0, 0)
   }
-  const busy = !puzzle && !match.done && (match.n > 0 || flight)
+  const busy = loose ? hunt.lives > 0 && (hunt.n > 0 || flight) : !puzzle && !match.done && (match.n > 0 || flight)
   async function leave() {
     if (busy && !await askUser('Bỏ ván đang chơi để đổi chế độ?')) return
     sound.stop()
@@ -125,10 +127,21 @@ export default function Bowling({ player }) {
 
   // Thử thách: phải dọn hết trong một lần ném, có ba lần thử.
   function fireStage(shot) {
-    const clean = !flight && !task.over && cleanShot(shot)
+    const clean = !flight && (loose ? hunt.lives > 0 : !task.over) && cleanShot(shot)
     if (!clean) return
-    const before = maskOf(at.pins), sim = simulate(before, clean, true), down = countOf(before) - countOf(sim.left)
+    const before = maskOf(loose ? hunt.pins : at.pins), sim = simulate(before, clean, true), down = countOf(before) - countOf(sim.left)
     setFlight({ sim, shot: clean, by: 0, before, left: sim.left, down, mine: true, kind: !sim.left ? 'spare' : down ? 'open' : sim.gutter ? 'gutter' : 'zero' })
+  }
+  function landedLoose() {
+    const won = !flight.left, lives = hunt.lives - (won ? 0 : 1), run = won ? hunt.run + 1 : 0, cleared = hunt.cleared + (won ? 1 : 0)
+    const gain = won ? sparePoints(hunt.pins, hunt.run) : 0, points = hunt.points + gain
+    setNews(won ? `Dọn sạch! +${gain} điểm${run > 1 ? `, ${run} thế liền` : ''}.` : `Còn ${countOf(flight.left)} ky. ${lives ? `Còn ${lives} mạng.` : ''}`)
+    setFlight(null)
+    setHunt({ n: hunt.n + 1, pins: lives ? spareRack(cleared, Math.random, hunt.pins) : hunt.pins, cleared, run, points, lives })
+    if (won) sound.play('win')
+    if (lives) return
+    finishGame('bowling', cleared >= 6 ? 1 : -1)
+    if (points > bestOf('spares')) { setRecord(true); save(key('best-spares'), String(points)) }
   }
   function landedStage() {
     const tries = task.tries + 1, won = !flight.left
@@ -167,11 +180,11 @@ export default function Bowling({ player }) {
   if (!playing) return <StartScreen path="bowling" start={start} label={mode === 'online' ? '🌐 Vào sảnh online' : loading ? 'Đang chuẩn bị…' : undefined}>
     <Choices title="Chế độ" value={mode} onChange={next => loading || setMode(next)} columns={2} options={[
       ['bot', '🤖 Đấu máy', 'Ba mức độ khó'], ['solo', '🎯 Một mình', 'Phá kỷ lục'],
-      ['stages', '🧩 Thử thách', `${STAGES.length} thế ky khó`], ['local', '👥 Cùng máy', '2–4 người thay phiên'], ['online', '🌐 Chơi online', '2–4 người']]}/>
+      ['stages', '🧩 Thử thách', `${STAGES.length} thế ky khó`], ['spares', '🧹 Dọn ky lẻ', 'Ba mạng, càng lúc càng khó'], ['local', '👥 Cùng máy', '2–4 người thay phiên'], ['online', '🌐 Chơi online', '2–4 người']]}/>
     {mode === 'bot' && <Choices title="Độ khó" value={level} onChange={setLevel} options={LEVELS.map(l => [l.id, l.name])}/>}
     {mode === 'local' && <Choices title="Số người" value={people} onChange={setPeople} options={[2, 3, 4].map(n => [n, n + ' người'])}/>}
     {mode === 'online' && <Choices title="Số người trong phòng" value={size} onChange={setSize} options={[2, 3, 4].map(n => [n, n + ' người'])}/>}
-    {puzzle ? <>
+    {loose ? <p className="entry-note">Mỗi thế ky chỉ được ném một lần. Trượt {LIVES} lần là hết ván. 🏆 Kỷ lục: {bestOf('spares')} điểm</p> : puzzle ? <>
       <div className="entry-choices">
         <h2>Chặng · {Object.values(stars).reduce((a, b) => a + b, 0)}/{STAGES.length * 3} ⭐</h2>
         <div role="group" aria-label="Chặng" className="bw-stages" style={{ '--columns': 3 }}>{STAGES.map((s, i) => {
@@ -189,9 +202,22 @@ export default function Bowling({ player }) {
   const bar = <div className="bw-bar">
     <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ</button>
     {!puzzle && !match.done && <button className="mode-switch" onClick={() => setPaused(p => !p)}>{paused ? '▶ Tiếp tục' : '⏸ Dừng'}</button>}
-    <button className="mode-switch" onClick={again}>{puzzle ? 'Làm lại' : 'Ván mới'}</button>
+    <button className="mode-switch" onClick={again}>{puzzle && !loose ? 'Làm lại' : 'Ván mới'}</button>
     <SoundButton sound={sound}/>
   </div>
+  if (loose) return <main className="bowling">
+    {bar}
+    <div className="bw-stage"><div><b>Thế {hunt.cleared + LIVES - hunt.lives + (hunt.lives ? 1 : 0)} · {hunt.points} điểm</b><br/><small>Dọn ky {hunt.pins.join(', ')} trong một lần ném</small></div>
+      <span className="bw-tries" role="img" aria-label={`Còn ${hunt.lives} mạng`}>{'❤️'.repeat(hunt.lives)}</span></div>
+    <Field id={round + ':' + hunt.n} standing={maskOf(hunt.pins)} by={0} flight={flight} can={hunt.lives > 0} sound={sound} onShot={fireStage} onLanded={landedLoose}>
+      {!hunt.lives && <div className="bw-end" role="alert">
+        <h2>{hunt.points} điểm</h2>
+        <p>Dọn được {hunt.cleared} thế ky. {record ? '🎉 Kỷ lục mới!' : `Kỷ lục: ${bestOf('spares')} điểm.`}</p>
+        <button className="primary" onClick={() => begin()}>Chơi lại</button>
+      </div>}
+    </Field>
+    <p className="bw-news" role="status">{news}</p>
+  </main>
   if (puzzle) return <main className="bowling">
     {bar}
     <div className="bw-stage"><div><b>Chặng {stage + 1}. {at.name}</b><br/><small>Dọn ky {at.pins.join(', ')} trong một lần ném</small></div>

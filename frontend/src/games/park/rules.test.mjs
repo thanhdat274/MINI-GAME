@@ -30,3 +30,17 @@ test('Mỗi ngày chỉ nhận cứu trợ một lần',()=>{
  g.day++
  assert.ok(aid())
 })
+
+test('Mùa hợp công trình và khách đặc biệt thưởng thêm',async()=>{
+ const {season,guest,guests}=await import('./rules.mjs')
+ const plain=start(1,0,0,1),g=start(1,0,0,1,1)
+ assert.equal(season(plain),-1);assert.equal(guest({...plain,day:2}),null)
+ assert.deepEqual([1,6,11,16].map(day=>season({...g,day})),[1,2,3,0])
+ for(const x of [plain,g])x.parks[0].lots[0]={id:4,lv:1,health:100}
+ assert.ok(forecast(g,g.parks[0]).demand>forecast(plain,plain.parks[0]).demand)
+ g.day=2
+ const star=guest(g);assert.ok(guests.includes(star))
+ assert.equal(forecast(g,g.parks[0]).gift,0)
+ g.parks[0].lots[1]={id:star[2],lv:1,health:100};g.parks[0].lots[2]={id:0,lv:1,health:100}
+ assert.equal(forecast(g,g.parks[0]).gift,star[3])
+})

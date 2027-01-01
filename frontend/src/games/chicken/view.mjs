@@ -420,6 +420,26 @@ const BOSS_PAINTERS = [
     oval(g, 11, -31, 2.8, 3.2, '#4ce6ff', '#0b4d6e', 0.8)
     drawEyes(g, -10.5, 9.8, 6.8, '#8c2eff', '#6824b8', true)
     drawBeak(g, 0.5, 1.45)
+  },
+
+  // Gà Máy Hố Đen: thân thép tối, lõi năng lượng cam và một mắt quét
+  g => {
+    const steel = lin(g, -34, -20, 34, 46, [[0, '#8c97b5'], [0.4, '#3a4260'], [0.75, '#171b2e'], [1, '#4b5474']])
+    sym(g, () => {
+      poly(g, 'M20 2L62 -24L70 6L52 30L22 30Z', steel, '#05060d', 1.6)
+      poly(g, 'M30 6L58 -10L62 4L48 20L30 22Z', '#ff7a1f', 'rgba(5,6,13,.7)', 1)
+      oval(g, 64, -6, 5, 9, '#ffd28a', '#5a2200', 1)
+    })
+    drawClaws(g, 48, 1.35)
+    oval(g, 0, 18, 34, 32, steel, '#05060d', 1.8)
+    oval(g, 0, 20, 17, 17, rad(g, 0, 20, 2, 0, 20, 17, [[0, '#fff6dd'], [0.35, '#ffb13d'], [0.75, '#d0440a'], [1, '#2a0a02']]), '#05060d', 2)
+    oval(g, 0, 20, 6, 6, '#08050a')
+    oval(g, 0, -12, 25, 22, steel, '#05060d', 1.6)
+    sym(g, () => poly(g, 'M10 -30L20 -50L24 -26Z', '#ff7a1f', '#05060d', 1.2))
+    poly(g, 'M-4 -32L0 -58L4 -32Z', '#ffd28a', '#05060d', 1.2)
+    poly(g, 'M-20 -18L20 -18L16 -6L-16 -6Z', '#08060f', '#05060d', 1)
+    oval(g, 0, -12, 6, 5, rad(g, 0, -12, 1, 0, -12, 6, [[0, '#ffffff'], [0.5, '#ff5a3c'], [1, '#8a0d0d']]))
+    drawBeak(g, 0.5, 1.45)
   }
 ]
 
@@ -703,7 +723,8 @@ export function createView(canvas, calm = calmMode()) {
       ['#030616', '#0b1236', '#161b4f', '#0a0f2b'],
       ['#020c14', '#062436', '#0b3d4f', '#041724'],
       ['#10030a', '#2b0a1b', '#471525', '#170610'],
-      ['#070217', '#1d0840', '#381263', '#0e0424']
+      ['#070217', '#1d0840', '#381263', '#0e0424'],
+      ['#010205', '#0a0d1c', '#1b1526', '#050409']
     ][look]
     palettes.forEach((col, i) => skyGrad.addColorStop(i / 3, col))
     p.fillStyle = skyGrad; p.fillRect(0, 0, W, H)
@@ -721,7 +742,8 @@ export function createView(canvas, calm = calmMode()) {
       ['#3b5cff', '#8b3dff', '#22d3ee'],
       ['#14d9b8', '#2575fc', '#74f7d4'],
       ['#ff5436', '#c42467', '#ffa63b'],
-      ['#b83dff', '#ff47a3', '#ffd470']
+      ['#b83dff', '#ff47a3', '#ffd470'],
+      ['#ff8a2b', '#4a5cff', '#ffd9a0']
     ][look]
     nebula(95, 165, 250, 170, -0.4, c1, '68')
     nebula(445, 420, 290, 210, 0.35, c2, '60')
@@ -799,6 +821,13 @@ export function createView(canvas, calm = calmMode()) {
         const rockFill = rad(p, ax - ar * 0.4, ay - ar * 0.4, 0.5, ax, ay, ar * 1.2, [[0, '#784654'], [1, '#1d0a12']])
         oval(p, ax, ay, ar * 1.3, ar * 0.9, rockFill, null, 0, i * 0.7)
       }
+    } else if (look === 4) {
+      // Hố đen với đĩa bồi tụ rực cháy
+      const disc = [[2.5, .1, '#7a3a12', .5], [2.15, .2, '#e0701d', .7], [1.75, .22, '#ffc266', .85], [1.45, .1, '#fff3d6', .95]]
+      ring(W / 2, 235, 74, disc, Math.PI, TAU)
+      oval(p, W / 2, 235, 92, 92, rad(p, W / 2, 235, 66, W / 2, 235, 92, [[0, 'rgba(255,214,150,.95)'], [.25, 'rgba(255,140,50,.5)'], [1, 'rgba(255,110,30,0)']]))
+      oval(p, W / 2, 235, 70, 70, '#020206')
+      ring(W / 2, 235, 74, disc, 0, Math.PI)
     } else {
       // Thiên hà xoắn ốc đa nhánh rực rỡ
       p.save(); p.translate(W / 2, 248)

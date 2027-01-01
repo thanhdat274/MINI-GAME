@@ -41,7 +41,7 @@ test('mô phỏng luôn ra cùng kết quả và không đổi giữa các bản
   assert.equal(r.simulate(ALL, shot).left, a.left)
   assert.ok(a.frames.length < 9 * 60 && a.frames.every(f => f.length === 22 && f.every(Number.isFinite)))
   // Hàm lượng giác và lũy thừa có thể lệch nhau giữa các trình duyệt.
-  assert.ok(!/Math\.(?!sqrt|max|min|round|random)/.test(readFileSync(new URL('./rules.mjs', import.meta.url), 'utf8')))
+  assert.ok(!/Math\.(?!sqrt|max|min|round|floor|random)/.test(readFileSync(new URL('./rules.mjs', import.meta.url), 'utf8')))
 })
 
 test('bóng rơi rãnh thì không đổ ky, ném thẳng góc đẹp thì đổ hết', () => {
@@ -119,4 +119,23 @@ test('máy khó ném hơn máy vừa, máy vừa hơn máy dễ', () => {
   })
   assert.ok(easy < medium - 15 && medium < hard - 15, [easy, medium, hard].join())
   assert.ok(easy > 50 && hard < 240, [easy, medium, hard].join())
+})
+
+test('dọn ky lẻ: thế ky khó dần, không lặp liền nhau, thế nào cũng dọn được', async () => {
+  const { spareRack, sparePoints, maskOf, simulate, cleanShot, SPOTS } = await import('./rules.mjs')
+  let last = null
+  const seen = new Map()
+  for (let n = 0; n < 600; n++) {
+    const pins = spareRack(Math.floor(n / 30), Math.random, last)
+    assert.notEqual(String(pins), String(last))
+    seen.set(String(pins), pins)
+    last = pins
+  }
+  assert.ok(sparePoints(spareRack(0, () => 0.5), 0) < sparePoints(spareRack(30, () => 0.5), 0))
+  for (const pins of seen.values()) {
+    let ok = false
+    for (const p of [0.6, 0.8, 1]) for (const x of [-0.4, -0.2, 0, 0.2, 0.4]) for (let t = -0.62; t <= 0.62 && !ok; t += 0.01)
+      ok = !simulate(maskOf(pins), cleanShot({ x, a: (t - x) / SPOTS[0][1], p, s: 0 })).left
+    assert.ok(ok, 'Không dọn được ky ' + pins)
+  }
 })

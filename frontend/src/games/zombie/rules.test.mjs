@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {create,advance,choose,input,weapons,maps,won} from './rules.mjs'
+import {create,advance,choose,input,weapons,maps,won,weeklyRules,bosses} from './rules.mjs'
 test('24 vũ khí tự tấn công và lên cấp, 3 lựa chọn khác nhau',()=>{
  assert.equal(weapons.length,24)
  for(let i=0;i<24;i++){
@@ -102,4 +102,23 @@ test('Bệnh viện hồi máu, Nhà ga có tàu báo trước rồi mới chạ
  assert.equal(train(s),null)
  advance(s,12);assert.ok(train(s).warn);assert.equal(q.hp,100)
  advance(s,2.5);assert.ok(q.hp<=65&&q.hp>=60)
+})
+
+test('thử thách tuần và đủ năm loại trùm',()=>{
+ const seen=new Set()
+ const g=create([{gun:0}],{endless:true});g.seed=9
+ for(let i=0;i<9000&&seen.size<bosses.length;i++){
+  const p=g.players[0];p.hp=p.max
+  if(g.phase==='upgrade'){choose(g,0,0);continue}
+  for(const e of g.enemies)if(e.type===3)seen.add(e.kind)
+  g.xp=0
+  for(const e of g.enemies)if(e.type===3?e.shot<.5:true)e.hp=Math.min(e.hp,1)
+  advance(g,.1)
+ }
+ assert.deepEqual([...seen].sort(),[0,1,2,3,4])
+ weeklyRules.forEach((r,rule)=>{
+  const a=create([{gun:2}],{rule,week:rule}),b=create([{gun:2}],{rule,week:rule})
+  assert.equal(a.players[0].max,r[3].life||100)
+  advance(a,10);advance(b,10);assert.deepEqual(a,b)
+ })
 })

@@ -21,7 +21,7 @@ module.exports = function bida(db, clock = Date.now) {
   const expire = db.prepare('DELETE FROM bida_rooms WHERE updated<=?')
   const waiting = db.prepare("SELECT code,state FROM bida_rooms WHERE updated>? AND json_extract(state,'$.open')=1 ORDER BY json_extract(state,'$.since')")
 
-  const kindOf = value => value === '9' ? '9' : '8'
+  const kindOf = value => ['9', 'carom'].includes(value) ? value : '8'
   const load = (code, now) => {
     const row = typeof code === 'string' && get.get(code, now - HOUR)
     return row ? JSON.parse(row.state) : null
@@ -56,7 +56,8 @@ module.exports = function bida(db, clock = Date.now) {
     if (action === 'quick') {
       const found = waiting.all(now - WAITING).find(row => {
         const r = JSON.parse(row.state)
-        return r.players.length === 1 && r.players[0].id !== me.id && kindOf(r.game.kind) === kindOf(body.kind)
+        return r.players.length === 1 && r.players[0].id !== me.id && kindOf(r.game.kind) === kindOf(body.kind) &&
+          (r.game.kind !== 'carom' || r.game.rails === newMatch({ kind: 'carom', rails: body.rails }).rails)
       })
       if (found) {
         code = found.code
@@ -90,7 +91,7 @@ module.exports = function bida(db, clock = Date.now) {
         again: [],
         lastShot: null,
         version: 1,
-        game: newMatch({ mode: 'online', callPocket, kind: kindOf(body?.kind) })
+        game: newMatch({ mode: 'online', callPocket, kind: kindOf(body?.kind), rails: body?.rails, target: body?.target })
       }
       store.run(newCode, JSON.stringify(room), now)
       return [view(room, 0, now), 200]
@@ -171,7 +172,7 @@ module.exports = function bida(db, clock = Date.now) {
       if (room.players.length < 2 || room.left !== null || room.game.winner === null) return fail('Không thể chơi lại', 409)
       if (!room.again.includes(seat)) room.again.push(seat)
       if (room.again.length === 2) {
-        room.game = newMatch({ mode: 'online', callPocket: room.game.callPocket || '8ball', kind: kindOf(room.game.kind) })
+        room.game = newMatch({ mode: 'online', callPocket: room.game.callPocket || '8ball', kind: kindOf(room.game.kind), rails: room.game.rails, target: room.game.target })
         room.again = []
         room.lastShot = null
         room.match = randomUUID()

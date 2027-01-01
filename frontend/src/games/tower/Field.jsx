@@ -26,13 +26,16 @@ const Ground=React.memo(function Ground({id}){
  </>
 })
 function Mob({e}){
- const tint=e.freeze>0||e.slow>0?'#67e7ff':['#94c349','#e89452','#a6a3c6','#bd4c85','#8d6bd1','#f4f1ff','#49cfa0','#7fe6c3'][e.kind]
- return <g transform={'translate('+e.x+' '+e.y+') scale('+[1,.88,1.2,1.65,.85,1,1.25,.75][e.kind]+')'}>
+ const tint=e.freeze>0||e.slow>0?'#67e7ff':['#94c349','#e89452','#a6a3c6','#bd4c85','#8d6bd1','#f4f1ff','#49cfa0','#7fe6c3','#5d6b8c','#f2653a'][e.kind]
+ return <g transform={'translate('+e.x+' '+e.y+') scale('+[1,.88,1.2,1.65,.85,1,1.25,.75,1.6,1.7][e.kind]+')'}>
   <ellipse cy="14" rx="16" ry="6" fill="#37253966"/>
   <g stroke="#342134" strokeWidth="2.7" fill={tint} strokeLinejoin="round">
    <path d="M-10 7V16M10 7V16" strokeWidth="6"/>
    {e.kind===4&&<path d="M-12-4-36-20-30-2-36 8-12 6M12-4 36-20 30-2 36 8 12 6"/>}
    <rect x="-15" y="-17" width="30" height="30" rx="10"/>
+   {e.kind===9&&<path d="M-12-6-38-26-32-4-38 8-13 8M12-6 38-26 32-4 38 8 13 8" fill="#a5281f"/>}
+   {e.kind===9&&<path d="M-11-15-15-30-3-17M11-15 15-30 3-17" fill="#ffcb32"/>}
+   {e.kind===8&&<><path d="M-14-10-22-28-2-16M14-10 22-28 2-16"/><path d="M-8-17-9-27-3-22 0-29 3-22 9-27 8-17Z" fill="#ffcb32"/></>}
    {e.kind===1&&<path d="M-14-10-20-24-3-16M14-10 20-24 3-16"/>}
    {e.kind===2&&<path d="M-18-5Q-15-30 0-21 15-30 18-5Z" fill="#585e80"/>}
    {e.kind===3&&<path d="M-14-12-19-27-7-21 0-30 7-21 19-27 14-12Z" fill="#ffcb32"/>}
@@ -52,7 +55,7 @@ export default function Field({g,index,select,kind}){
   {m.pads.map(([x,y],i)=><g key={i} role="button" tabIndex={0} aria-label={'Ô xây '+(i+1)} transform={'translate('+x+' '+y+')'} onClick={()=>select(i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(i)}}}>
    <circle r="35" fill="transparent"/>
    <circle cy="3" r="27" fill={index===i?'#ffdc54':'#fff0c6'} stroke={i===index?'#fff':'#69533b'} strokeWidth="4"/>
-   {g.towers[i]?<Tower t={g.towers[i]}/>:<path d="M-12 3H12M0-9V15" stroke="#754735" strokeWidth="7" strokeLinecap="round"/>}
+   {g.towers[i]?<g opacity={g.towers[i].stun>0?.45:1}><Tower t={g.towers[i]}/>{g.towers[i].stun>0&&<text y="-20" textAnchor="middle" fontSize="26">🔥</text>}</g>:<path d="M-12 3H12M0-9V15" stroke="#754735" strokeWidth="7" strokeLinecap="round"/>}
   </g>)}
   <g pointerEvents="none">
    {g.mobs.map(e=><Mob key={e.id} e={e}/>)}

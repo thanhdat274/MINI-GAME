@@ -6,6 +6,7 @@ import EmotePicker, { Reaction } from '../ship/Emotes'
 import { xiangqiRequest as request } from './api'
 import Table, { REASONS, moveSounds } from './Table'
 import Ranking from './Ranking'
+import Review from './Review.jsx'
 import { RED, BLACK, createGame, current, play } from './rules.mjs'
 import { later, retryDelay } from '../../later'
 
@@ -47,6 +48,7 @@ export default function Room({ player, dark, sound, face, faceButton }) {
   const [busy, setBusy] = useState(false)
   const [offline, setOffline] = useState(false)
   const [turned, setTurned] = useState(false)
+  const [review, setReview] = useState(null)
   const [confirm, setConfirm] = useState('')
   const inFlight = useRef(false)
   const shown = useRef(null)
@@ -60,6 +62,7 @@ export default function Room({ player, dark, sound, face, faceButton }) {
     setPending(null)
     setOffline(false)
     setTurned(false)
+    setReview(null)
     setConfirm('')
     heard.current = null
   }
@@ -206,6 +209,7 @@ export default function Room({ player, dark, sound, face, faceButton }) {
     <button type="button" disabled={busy} onClick={() => act(action)}>{label}</button>
   </div>
 
+  if (review) return <Review {...review} me={review.color} nameOf={side => review.names[at(side)]} flipped={review.color === BLACK} face={face} faceButton={faceButton} onClose={() => setReview(null)}/>
   return <Table game={game} me={color} over={over} face={face} flipped={color === BLACK !== turned}
     active={!over && !busy && !offline && turn === color} status={status} detail={detail}
     nameOf={side => room.names[at(side)] + (side === color ? ' (bạn)' : '')}
@@ -226,6 +230,7 @@ export default function Room({ player, dark, sound, face, faceButton }) {
     lead={<>
       {over && !room.left && <button type="button" className="primary xq-wide" disabled={busy || again.includes(color)} onClick={() => act('again')}>
         {again.includes(color) ? 'Đang chờ đối thủ…' : again.length ? 'Đối thủ mời đấu lại: Đồng ý' : '↻ Đấu lại, đổi bên'}</button>}
+      {over && !room.deal && game.moves.length > 1 && <button type="button" className="xq-better" onClick={() => setReview({ game, over, color, names: room.names })}>Xem lại ván và nước sai</button>}
     </>}>
     {!room.ranked && !room.deal && <button type="button" disabled={busy || !!over || back !== 0 || game.moves.length < (color === RED ? 1 : 2)} onClick={() => act('back')}>Xin đi lại</button>}
     <button type="button" disabled={busy || !!over || offer !== 0 || game.moves.length < 2} onClick={() => act('draw')}>Xin hòa</button>

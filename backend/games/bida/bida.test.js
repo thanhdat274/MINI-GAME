@@ -96,3 +96,23 @@ test('9 bóng: không ghép với phòng 8 bóng, đẩy bi và chơi lại gi�
   assert.equal(after.status, 200)
   assert.notDeepEqual(after.game.choice, ['play', 'pass'])
 })
+
+test('carom: chỉ ghép phòng cùng số băng, giữ luật khi chơi lại', () => {
+  const s = setup(), rules = { kind: 'carom', rails: 1, target: 3 }
+  const a = s.call('An', 'quick', rules)
+  assert.deepEqual([a.game.kind, a.game.rails, a.game.target, a.game.balls.length], ['carom', 1, 3, 3])
+  assert.notEqual(s.call('Chi', 'quick', { ...rules, rails: 3 }).code, a.code)
+  const b = s.call('Bình', 'quick', rules)
+  assert.equal(b.code, a.code)
+  const seats = [a, b].map(r => ({ code: r.code, token: r.token }))
+  let game = b.game, n = 0
+  while (game.winner === null && n++ < 400) {
+    const shot = chooseBotShot(game, 'hard')
+    game = s.call('x', 'shoot', { ...seats[game.turn], ...shot }).game
+  }
+  assert.equal(game.points[game.winner], 3)
+  assert.equal(s.rows().length, 2)
+  s.call('An', 'again', seats[0])
+  const next = s.call('Bình', 'again', seats[1]).game
+  assert.deepEqual([next.kind, next.rails, next.target, next.points], ['carom', 1, 3, [0, 0]])
+})

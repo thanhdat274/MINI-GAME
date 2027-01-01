@@ -62,3 +62,12 @@ test('tự do chơi lâu vẫn chạy, xây kín tòa nhà',()=>{
  while(g.tick<9000)step(g)
  assert.equal(g.phase,'play');assert.equal(built(g.hotels[0]),SLOTS);assert.equal(stars(g.hotels[0]),5)
 })
+test('mùa: Tự do đổi mùa, có khách đặc biệt, đủ sáu sự kiện; ván không mùa giữ như cũ',async()=>{
+ const {season,seasons,types}=await import('./rules.mjs')
+ const g=start({mode:6,bots:[0],pace:3,seed:11}),seen=new Set(),when=new Set(),ev=new Set()
+ while(g.tick<4*PER*130){step(g);for(const q of g.hotels[0].queue)seen.add(q.type);when.add(season(g));ev.add(event(g))}
+ assert.equal(when.size,seasons.length);assert(seen.has(5)&&seen.has(6)&&types.length===7);assert(ev.has(4)&&ev.has(5))
+ assert.equal(season(start({mode:2})),-1);assert.equal(season(start({mode:0,stage:3})),-1)
+ const won=[0,1,2,3].map(s=>{const r=play({mode:5,season:s,bots:[0],pace:3,seed:9});return r.winner})
+ assert.deepEqual(won,[0,0,0,0])
+})

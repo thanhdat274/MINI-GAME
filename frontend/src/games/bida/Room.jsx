@@ -4,6 +4,8 @@ import { post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
 import Invite from '../ship/Invite'
 import Table from './Table'
+import { CaromInfo } from './Bida'
+import { isCarom, railsName } from './carom.mjs'
 import { playPoolSound } from './sound.mjs'
 import { BALL_COLORS, CHOICE_LABELS, createShotEvents, getBall, groupName, isMoving, isNine, isStripe, lowestBall, needsCall, remainingInGroup, stepPhysics } from './rules.mjs'
 
@@ -47,7 +49,7 @@ function NineInfo({ game, seat }) {
   )
 }
 
-export default function Room({ kind, callPocket, onExit, onFinish }) {
+export default function Room({ kind, rails, target, callPocket, onExit, onFinish }) {
   const [room, setRoom] = useState(null)
   const [codeInput, setCodeInput] = useState(() => inviteCode() || '')
   const [error, setError] = useState('')
@@ -250,12 +252,12 @@ export default function Room({ kind, callPocket, onExit, onFinish }) {
           <button type="button" className="mode-switch" onClick={onExit}>← Quay lại</button>
         </div>
         <div className="bida-room-lobby">
-          <h2>Phòng Bida {kind} bóng online</h2>
+          <h2>{kind === 'carom' ? `Phòng Bi-a carom ${railsName(rails).toLowerCase()} online` : `Phòng Bida ${kind} bóng online`}</h2>
           <div className="bida-room-actions">
-            <button type="button" className="primary" disabled={busy} onClick={() => doAction('quick', { callPocket, kind })}>
+            <button type="button" className="primary" disabled={busy} onClick={() => doAction('quick', { callPocket, kind, rails, target })}>
               ⚡ Tìm trận nhanh
             </button>
-            <button type="button" disabled={busy} onClick={() => doAction('create', { callPocket, kind })}>
+            <button type="button" disabled={busy} onClick={() => doAction('create', { callPocket, kind, rails, target })}>
               + Tạo phòng riêng
             </button>
           </div>
@@ -306,18 +308,18 @@ export default function Room({ kind, callPocket, onExit, onFinish }) {
         </div>
       </div>
 
-      {room.names.length < 2 && <Invite code={room.code} path="bida-8-bong" people={room.names} me={room.seat} size={2} rules={[['Luật chơi', isNine(g) ? '9 bóng' : '8 bóng'], ['Bắt đầu', 'Khi đủ hai người']]} note={isNine(g) ? 'Chạm bi nhỏ nhất trước, vào bi 9 là thắng.' : 'Dọn hết nhóm bi của mình rồi mới đánh bi 8.'}/>}
+      {room.names.length < 2 && <Invite code={room.code} path="bida-8-bong" people={room.names} me={room.seat} size={2} rules={[['Luật chơi', isCarom(g) ? `Carom ${railsName(g.rails).toLowerCase()}, ${g.target} điểm` : isNine(g) ? '9 bóng' : '8 bóng'], ['Bắt đầu', 'Khi đủ hai người']]} note={isCarom(g) ? 'Bi cái phải chạm đủ hai bi kia mới được điểm.' : isNine(g) ? 'Chạm bi nhỏ nhất trước, vào bi 9 là thắng.' : 'Dọn hết nhóm bi của mình rồi mới đánh bi 8.'}/>}
 
       {room.names.length === 2 && (
         <>
           <div className="bida-hud">
             <div className={`bida-player ${g.turn === 0 && g.winner === null ? 'active' : ''}`}>
               <strong>{room.names[0]}{room.seat === 0 ? ' (Bạn)' : ''}</strong>
-              {isNine(g) ? <NineInfo game={g} seat={0} /> : <BallBadges balls={g.balls} group={g.groups[0]} />}
+              {isCarom(g) ? <CaromInfo game={g} seat={0} /> : isNine(g) ? <NineInfo game={g} seat={0} /> : <BallBadges balls={g.balls} group={g.groups[0]} />}
             </div>
             <div className={`bida-player ${g.turn === 1 && g.winner === null ? 'active' : ''}`}>
               <strong>{room.names[1]}{room.seat === 1 ? ' (Bạn)' : ''}</strong>
-              {isNine(g) ? <NineInfo game={g} seat={1} /> : <BallBadges balls={g.balls} group={g.groups[1]} />}
+              {isCarom(g) ? <CaromInfo game={g} seat={1} /> : isNine(g) ? <NineInfo game={g} seat={1} /> : <BallBadges balls={g.balls} group={g.groups[1]} />}
             </div>
           </div>
 

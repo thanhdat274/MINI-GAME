@@ -11,8 +11,8 @@ export const WEAPONS = {
   fan: { name: 'Súng chùm', every: .22 },   // Tỏa rộng ra hai bên.
   beam: { name: 'Tia xuyên', every: .42 }   // Xuyên qua cả hàng gà.
 }
-export const REGIONS = ['Hành tinh vành đai', 'Tinh vân xanh', 'Bãi đá đỏ', 'Lõi thiên hà']
-export const BOSSES = ['Gà Vệ Tinh', 'Song Kê Sao Chổi', 'Gà Mẹ Trạm Ấp', 'Nữ Hoàng Lông Vũ']
+export const REGIONS = ['Hành tinh vành đai', 'Tinh vân xanh', 'Bãi đá đỏ', 'Lõi thiên hà', 'Rìa hố đen']
+export const BOSSES = ['Gà Vệ Tinh', 'Song Kê Sao Chổi', 'Gà Mẹ Trạm Ấp', 'Nữ Hoàng Lông Vũ', 'Gà Máy Hố Đen']
 export const WAVE_NAMES = {
   arc: 'Đội hình cánh cung', train: 'Đoàn gà nối đuôi', orbit: 'Vòng quay quỹ đạo',
   saucer: 'Gà lái đĩa bay', swing: 'Đàn gà lắc lư', rocks: 'Mưa thiên thạch', dive: 'Gà lao cảm tử'
@@ -21,8 +21,18 @@ const PLAN = [
   ['arc', 'train', 'rocks', 'dive'],
   ['swing', 'saucer', 'dive', 'train'],
   ['orbit', 'rocks', 'dive', 'saucer'],
-  ['train', 'swing', 'orbit', 'dive']
+  ['train', 'swing', 'orbit', 'dive'],
+  ['saucer', 'orbit', 'rocks', 'dive']
 ]
+// Luật của thử thách tuần: [biểu tượng, tên, mô tả, thay đổi].
+export const WEEKLY = [
+  ['💣', 'Mưa bom', 'Trứng nào cũng là trứng nổ, có thêm 1 mạng', { bomb: true, lives: 5 }],
+  ['⚡', 'Trứng siêu tốc', 'Trứng rơi nhanh hơn 35%, điểm gấp rưỡi', { speed: 1.35, worth: 1.5 }],
+  ['🔦', 'Chỉ tia xuyên', 'Cả ván chỉ dùng Tia xuyên', { weapon: 'beam' }],
+  ['🥚', 'Bão trứng', 'Gà đẻ dày gấp đôi, có 7 mạng', { eggs: 2, lives: 7 }],
+  ['🚀', 'Kho tên lửa', 'Gà trâu hơn rưỡi, mỗi đợt được thêm 2 tên lửa', { hp: 1.5, rockets: 2 }]
+]
+export const twist = s => WEEKLY[s.rule]?.[3] || {}
 export const WAVES = 5                                // Bốn đợt gà rồi tới trùm.
 export const ALL_WAVES = REGIONS.length * WAVES
 export const MAX_POWER = 5, MAX_LIVES = 7, LEGS = 25, MAX_ROCKETS = 5 // Đủ 25 đùi gà được một tên lửa.
@@ -61,11 +71,13 @@ function outfit(p, gear) {
 }
 
 const homeOf = (id, count) => ({ x: W * (id + 1) / (count + 1), y: H - 80 })
-export function createGame({ players = 1, mode = 'campaign', level = 'medium', seed = 1, gear = null } = {}) {
+export function createGame({ players = 1, mode = 'campaign', level = 'medium', seed = 1, gear = null, rule, week } = {}) {
+  const change = WEEKLY[rule]?.[3] || {}
   const s = {
+    ...(WEEKLY[rule] ? { rule, week } : {}),
     mode, level, seed, t: 0, wave: 0, cleared: 0, phase: 'intro', clock: 0, waveTime: 0, id: 0, score: 0, kills: 0, chain: 0, best: 0, gifted: false, eggClock: 0,
     foes: [], queue: [], shots: [], eggs: [], drops: [], rings: [], events: [],
-    ships: Array.from({ length: players }, (_, id) => ({ id, ...homeOf(id, players), lean: 0, lives: LEVELS[level].lives, weapon: 'ion', power: 1, legs: 0, rockets: 1, wait: 0, down: 0, safe: 3, alive: true, away: false, kills: 0 }))
+    ships: Array.from({ length: players }, (_, id) => ({ id, ...homeOf(id, players), lean: 0, lives: change.lives || LEVELS[level].lives, weapon: change.weapon || 'ion', power: 1, legs: 0, rockets: 1, wait: 0, down: 0, safe: 3, alive: true, away: false, kills: 0 }))
   }
   if (gear) for (const p of s.ships) outfit(p, gear)
   openWave(s)
@@ -109,9 +121,10 @@ function openWave(s) {
   s.clock = s.wave % WAVES === 0 ? 3 : 2
   // Người đã hết mạng được đồng đội cứu khi qua đợt.
   for (const p of s.ships) if (!p.alive && s.wave) {
-    Object.assign(p, homeOf(p.id, s.ships.length), { alive: true, lives: 1, down: 0, safe: 4, power: 1, weapon: 'ion' })
+    Object.assign(p, homeOf(p.id, s.ships.length), { alive: true, lives: 1, down: 0, safe: 4, power: 1, weapon: twist(s).weapon || 'ion' })
     s.events.push({ type: 'back', x: p.x, y: p.y, id: p.id })
   }
+  if (twist(s).rockets) for (const p of s.ships) p.rockets = Math.min(MAX_ROCKETS, p.rockets + twist(s).rockets)
   s.events.push({ type: isBoss(s) ? 'warn' : 'wave' })
 }
 
@@ -121,7 +134,7 @@ const foe = (s, item) => add(s, s.foes, { r: 22, delay: 0, flash: 0, x: W / 2, y
 function spawnWave(s) {
   const kind = kindOf(s), region = regionOf(s), n = strengthOf(region), hard = LEVELS[s.level]
   Object.assign(s, { phase: 'fight', waveTime: 0, gifted: false, eggClock: 1.6, diveClock: 2.6 })
-  const life = (base = 1) => Math.max(1, Math.round((base + (n - 1) * .8) * hard.hp))
+  const life = (base = 1) => Math.max(1, Math.round((base + (n - 1) * .8) * hard.hp * (twist(s).hp || 1)))
   // Gà đội mũ kính thả trứng nổ, chỉ có từ chặng 2. Khăn càng đậm màu thì gà càng trâu.
   const bird = i => {
     const type = n > 1 && i % 4 === 1 ? 'hen' : 'cock', hp = life(type === 'hen' ? 1.6 : 1)
@@ -151,7 +164,7 @@ function spawnWave(s) {
     }
   } else {
     const look = lookOf(s), twins = look === 1 ? 2 : 1
-    const hp = Math.round((170 + 150 * (n - 1)) * hard.hp * (s.ships.length > 1 ? 1.6 : 1) / twins)
+    const hp = Math.round((170 + 150 * (n - 1)) * hard.hp * (twist(s).hp || 1) * (s.ships.length > 1 ? 1.6 : 1) / twins)
     for (let i = 0; i < twins; i++) put({ type: 'boss', look, r: twins > 1 ? 46 : 62, hp, move: 'boss', i, twins, sx: W / 2, sy: -140, wait: 2.4 + i * .8, turn: 0, extra: 0 })
   }
 }
@@ -181,7 +194,8 @@ function place(f, t) {
 const target = (s, x) => s.ships.filter(p => p.alive && !p.down && !p.away).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]
 function lay(s, x, y, angle = Math.PI / 2, speed = 170, pop = false) {
   if (s.eggs.length > 90) return
-  const v = speed * LEVELS[s.level].speed
+  const v = speed * LEVELS[s.level].speed * (twist(s).speed || 1)
+  pop ||= twist(s).bomb && !isBoss(s)
   add(s, s.eggs, { x, y, vx: Math.cos(angle) * v, vy: Math.sin(angle) * v, r: pop ? 10 : 7, kind: pop ? 'bomb' : 'egg', fuse: pop ? 1.1 + random(s) * .5 : 0 })
 }
 
@@ -208,6 +222,12 @@ function bossTurn(s, f, dt) {
   } else if (f.look === 2) { // Trạm quay: ba tia xoắn ốc.
     for (let i = 0; i < 3; i++) lay(s, f.x, y, turn * .3 + i / 3 * Math.PI * 2, 145)
     f.wait = .32 * rush
+  } else if (f.look === 4) { // Gà Máy: bức tường trứng chừa một lối chui, xen với hai vòng xoáy ngược chiều.
+    if (turn % 3 === 0) {
+      const hole = 1 + Math.floor(random(s) * 9)
+      for (let i = 0; i < 12; i++) if (i !== hole && i !== hole + 1) lay(s, 22 + i * 45, y, Math.PI / 2, 150)
+    } else for (let i = 0; i < 10; i++) lay(s, f.x, y, i / 10 * Math.PI * 2 + turn * (turn % 2 ? .2 : -.2), 140)
+    f.wait = 1.3 * rush
   } else { // Nữ hoàng xòe đuôi quét qua lại, thỉnh thoảng thả trứng nổ và gọi gà con.
     if (turn % 5 === 0) fan(3, .5, 150, true)
     else for (let i = -2; i <= 2; i++) lay(s, f.x, y, Math.PI / 2 + i * .34 + Math.sin(turn * .5) * .3, 165)
@@ -278,7 +298,7 @@ function layEggs(s, dt) {
   if (s.eggClock > 0 || isBoss(s)) return
   const birds = s.foes.filter(f => (f.type === 'cock' || f.type === 'hen') && f.y > 15 && f.y < H * .55 && f.x > 15 && f.x < W - 15)
   // Đàn càng ít con thì ném càng thưa.
-  s.eggClock = (.55 + random(s) * .65) / (LEVELS[s.level].eggs * (.8 + strengthOf(regionOf(s)) * .17)) * (birds.length < 6 ? 1.6 : 1)
+  s.eggClock = (.55 + random(s) * .65) / (LEVELS[s.level].eggs * (twist(s).eggs || 1) * (.8 + strengthOf(regionOf(s)) * .17)) * (birds.length < 6 ? 1.6 : 1)
   if (!birds.length) return
   const f = birds[Math.floor(random(s) * birds.length)]
   lay(s, f.x, f.y + 18, Math.PI / 2, f.type === 'hen' ? 150 : 160 + strengthOf(regionOf(s)) * 11, f.type === 'hen')
@@ -332,10 +352,11 @@ function moveShips(s, inputs, dt) {
   }
 }
 
-const earn = (s, n) => { s.score += Math.round(n * timesOf(s) * LEVELS[s.level].worth) }
+const earn = (s, n) => { s.score += Math.round(n * timesOf(s) * LEVELS[s.level].worth * (twist(s).worth || 1)) }
 function gift(s, x, y, kind) {
   s.gifted = true
   kind ||= ['power', 'power', 'ion', 'fan', 'beam'][Math.floor(random(s) * 5)]
+  if (twist(s).weapon && WEAPONS[kind]) kind = 'power'
   add(s, s.drops, { kind, x: clamp(x, 30, W - 30), y, vy: 95, r: 17 })
 }
 const leg = (s, x, y) => add(s, s.drops, { kind: 'leg', x, y, vx: (random(s) - .5) * 120, vy: -90, r: 12, hops: 0 })

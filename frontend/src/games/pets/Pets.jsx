@@ -48,6 +48,7 @@ function Duel({a,b,name,enemy}){
 export default function Pets({player}){
  const key='pets:v1:'+player.type+':'+player.name
  const [size,format]=useState(0),[save,store]=useState(()=>load(key)),[page,choosePage]=useState(false)
+ const [book,openBook]=useState(false)
  const [zone,travel]=useState(()=>Math.min(save?.stars||0,zones.length-1))
  const [code,type]=useState(()=>startCode('pets')),[online,lobby]=useState(!!code)
  const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false)
@@ -181,7 +182,9 @@ export default function Pets({player}){
  <div className="petBattleBtns">
  {b.kind==='wild'&&<button className="primary" disabled={!save.seals} onClick={()=>change(action,4)}><kbd>C</kbd> Thu phục · {chance(b)}% · 1 ấn</button>}
  <button onClick={()=>change(action,5)}><kbd>Esc</kbd> Rút lui</button>
- </div></>:<div className="petCamp">
+ </div></>:<>
+ <div className="petTabs" role="group" aria-label="Khu trại">{['Phiêu lưu','Sổ thú'].map((t,i)=><button key={t} aria-pressed={book===!!i} onClick={()=>openBook(!!i)}>{t}{i?' · '+save.team.length+'/12':''}</button>)}</div>
+ <div className={'petCamp'+(book?' book':'')}>
  <div className="petCampMain">
  <div className="petZones">{zones.map((z,i)=><button key={z} disabled={i>save.stars} aria-pressed={i===zone} onClick={()=>travel(i)}>{i>save.stars?'🔒 ':i<save.stars?'✓ ':''}{z}</button>)}</div>
  <div className={'petField field'+zone}>
@@ -210,6 +213,6 @@ export default function Pets({player}){
   return <button key={id} aria-pressed={save.active===j} disabled={!pet} onClick={()=>change(camp,'pick',j)}><Pet id={id} form={pet?.form}/>{name}<small>{pet?'Cấp '+level(pet):id>=8?'Thủ lĩnh vùng '+(id-7)+(id<10?' & '+(id-3):''):'Vùng '+zones.flatMap((_,z)=>habitat(z).includes(id%4)?[z+1]:[]).join(', ')}</small></button>
  })}</div>
  </div>
- </div>}
+ </div></>}
  {back}</main>
 }

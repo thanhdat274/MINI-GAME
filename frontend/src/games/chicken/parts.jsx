@@ -2,12 +2,12 @@ import {pixelRatio} from '../../pixels.mjs'
 import {lightMode} from '../../quality'
 import React, { useEffect, useRef, useState } from 'react'
 import { feel } from '../../feel'
-import { ALL_WAVES, H, LEGS, LEVELS, MAX_POWER, MODES, W, WEAPONS, bossesOf, isOver, timesOf, waveTitle } from './rules.mjs'
+import { ALL_WAVES, BOSSES, H, LEGS, LEVELS, MAX_POWER, MODES, W, WEAPONS, bossesOf, isOver, timesOf, waveTitle } from './rules.mjs'
 import { PILOTS, createView } from './view.mjs'
 import { createSound } from './sound.mjs'
 
 export const levelOptions = Object.entries(LEVELS).map(([id, l]) => [id, l.name, `${l.lives} mạng · điểm ×${l.worth.toLocaleString('vi-VN')}`])
-export const modeOptions = [['campaign', MODES.campaign, `${ALL_WAVES} đợt, 4 trùm`], ['endless', MODES.endless, 'Càng lâu càng khó']]
+export const modeOptions = [['campaign', MODES.campaign, `${ALL_WAVES} đợt, ${BOSSES.length} trùm`], ['endless', MODES.endless, 'Càng lâu càng khó']]
 export const GUNS = { ion: '🔹', fan: '✳️', beam: '⚡' }
 const KEYS = {
   KeyW: [0, 'up'], KeyS: [0, 'down'], KeyA: [0, 'left'], KeyD: [0, 'right'], Space: [0, 'fire'], KeyE: [0, 'rocket'],

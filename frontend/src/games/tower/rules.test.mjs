@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {create,advance,act,maps,routes,branches,won,preview} from './rules.mjs'
+import {create,advance,act,maps,routes,branches,won,preview,isBoss,weeklyRules,allowed} from './rules.mjs'
 test('Xây, nâng cấp, bán, chặn lệnh cũ',()=>{
  const g=create()
  const cmd={op:'build',i:0,kind:0}
@@ -43,7 +43,7 @@ test('Ô xây không đè lên đường hoặc lên nhau',()=>{
 test('Mọi bản đồ đủ 12 đợt, 3 boss và lưu giữa ván',()=>{
  for(let id=0;id<maps.length;id++){
   let g=create(id)
-  const bosses=new Set()
+  const bosses=new Set(),kinds=new Set()
   for(let wave=0;wave<12;wave++){
    for(const [i,kind] of [[5,1],[2,0],[6,2],[8,4],[3,3],[1,0],[9,1],[10,4],[4,2],[11,4],[0,3],[7,0]])act(g,{op:'build',i,kind})
    g.towers.forEach((t,i)=>t&&act(g,{op:'upgrade',i,id:t.id,level:t.level}))
@@ -51,10 +51,10 @@ test('Mọi bản đồ đủ 12 đợt, 3 boss và lưu giữa ván',()=>{
    g=JSON.parse(JSON.stringify(g))
    for(let j=0;j<100&&g.phase==='fight';j++){
     advance(g,1)
-    if(g.mobs.some(e=>e.kind===3))bosses.add(g.wave)
+    for(const e of g.mobs)if(isBoss(e.kind)){bosses.add(g.wave);kinds.add(e.kind)}
    }
   }
-  assert.deepEqual([...bosses],[4,8,12])
+  assert.deepEqual([...bosses],[4,8,12]);assert.deepEqual([...kinds],[3,8,9])
   assert.equal(g.phase,'win')
  }
 })
@@ -82,4 +82,25 @@ test('Tiến hóa tháp, dơi né pháo, slime tách đôi, vô tận',()=>{
  g.mobs=[];advance(g,.04)
  assert.equal(g.phase,'build');assert.ok(won(g))
  assert.ok(preview(7).includes(6))
+})
+
+test('thử thách tuần: cấm tháp, ngân khố cạn, trùm nối trùm và tái tạo được sau khi lưu',()=>{
+  const banned=weeklyRules.findIndex(r=>r[3].ban),g=create(0,{rule:banned,week:5})
+  assert.equal(allowed(g,1),false);assert.equal(allowed(g,0),true)
+  assert.equal(create(0,{rule:2,week:5}).gold,180)
+  const many=create(0,{rule:3,week:5})
+  assert.ok(preview(2,many).some(isBoss));assert.ok(!preview(2,create(0)).some(isBoss))
+  assert.equal(JSON.parse(JSON.stringify(many)).rule,3)
+  assert.equal(create(0).rule,undefined)
+})
+test('Rồng lửa làm tê liệt tháp, Chúa sói gọi bầy',()=>{
+  for(const [w,kind] of [[8,8],[12,9]]){
+    const g=create(0);g.life=1e6;g.gold=1e6;g.wave=w-1
+    for(let i=0;i<8;i++)act(g,{op:'build',i,kind:0})
+    for(const t of g.towers)if(t)t.cool=1e9
+    act(g,{op:'wave',wave:w-1})
+    let seen=false,stun=false,wolves=0
+    for(let i=0;i<20*70;i++){advance(g,.05);if(g.mobs.some(m=>m.kind===kind))seen=true;wolves=Math.max(wolves,g.mobs.filter(m=>m.kind===1).length);if(g.towers.some(t=>t?.stun>0))stun=true}
+    assert.ok(seen);assert.ok(kind===9?stun:wolves>1)
+  }
 })

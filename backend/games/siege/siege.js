@@ -1,5 +1,5 @@
 const {randomInt}=require('node:crypto')
-const {start,play,bot,side}=require('../../../frontend/src/games/siege/rules.mjs')
+const {maps,start,play,bot,side}=require('../../../frontend/src/games/siege/rules.mjs')
 const {keep,attend,away,regroup,ending,settle,configure}=require('../../site/rooms')
 module.exports=(db,clock=Date.now)=>{
  const record=ending(db)
@@ -13,7 +13,7 @@ module.exports=(db,clock=Date.now)=>{
   const now=clock(),cut=now-3600000,name=String(d.nick||d.name||'Khách').slice(0,24)
   const reply=r=>send({phase:r.game?.phase||"lobby",code,now,names:r.names,me:r.ids.indexOf(id),host:r.host??0,game:r.game,mode:r.mode,seconds:r.seconds})
   if(op==='create'){
-   const r={ids:[id],names:[name],public:d.public===true,mode:Number.isInteger(d.mode)&&d.mode>=1&&d.mode<=3?d.mode:1}
+   const r={ids:[id],names:[name],public:d.public===true,mode:Number.isInteger(d.mode)&&d.mode>=1&&d.mode<=maps.length?d.mode:1}
    keep(r,r.names,id,now)
    db.prepare('DELETE FROM siege_rooms WHERE touched<?').run(cut)
    do{code=String(randomInt(100000,1000000))}while(!add.run(code,JSON.stringify(r),now).changes)
@@ -63,7 +63,7 @@ module.exports=(db,clock=Date.now)=>{
     }
     dirty=true
    }else if(op==='configure'&&!g&&i===(r.host??0)){
-    dirty=configure(r,d,{mode:Array.from({length:3},(_,i)=>i+1)})||dirty
+    dirty=configure(r,d,{mode:Array.from({length:maps.length},(_,i)=>i+1)})||dirty
    }else if(op==='start'&&i===(r.host??0)&&(!g||ended)&&r.ids.length>=2){
     if(ended)regroup(r,now)
     if(![2,4,8].includes(r.ids.length)&&!ended)return send({error:'Cần 2, 4 hoặc 8 người.'},409)

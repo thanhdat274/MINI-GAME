@@ -67,7 +67,7 @@ module.exports=(db,clock=Date.now)=>{
     dirty=configure(r,d,{mode:[3,4]})||dirty
    }else if(op==='start'&&i===(r.host??0)&&(!g||ended)&&r.ids.length>=2){
     if(ended)regroup(r,now)
-    if(r.ids.length>=2)r.game=start(r.ids.length,r.mode,now,(r.match||0)+1)
+    if(r.ids.length>=2)r.game=start(r.ids.length,r.mode,now,(r.match||0)+1,(r.match||0)%4)
     dirty=true
    }else if(op==='move'&&g){
     rejected=!act(g,i,d,now)

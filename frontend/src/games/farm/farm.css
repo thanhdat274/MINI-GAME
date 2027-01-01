@@ -58,3 +58,6 @@
 }
 @media(max-width:550px){.farmSeeds{grid-template-columns:repeat(3,1fr);gap:5px}.farmSeeds span{font-size:21px;display:inline}.farmGame fieldset{padding:9px}.farmLand small{font-size:11px}.farmCards article{padding:8px}.farmGame .farmRow button{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.farmGame .farmBlades,.farmLand button.ripe span{animation:none}}
+.farmToday{display:grid;gap:2px;margin:2px 0 8px;padding:8px 12px;border-radius:12px;border:2px solid var(--border);background:var(--accent);color:var(--accent-ink);font-size:13px;text-align:left}
+.farmToday span,.farmToday b{color:inherit;letter-spacing:0}
+@media (orientation:landscape){.farmToday{display:flex;flex-wrap:wrap;gap:2px 18px;padding:5px 12px}}

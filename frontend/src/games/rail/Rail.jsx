@@ -1,12 +1,13 @@
 import React,{useEffect,useRef,useState} from 'react'
 import StartScreen,{Choices} from '../../StartScreen'
+import GameSelect from '../../ui/GameSelect.jsx'
 import {post,errorText} from '../../site'
 import {holdSeat,joinAny,startCode} from '../../rooms'
 import {FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
 import {askUser} from '../../ask'
 import {read,save} from '../../storage'
-import {stages,start,advance,control,colors} from './rules.mjs'
+import {stages,start,advance,control,colors,notes,known} from './rules.mjs'
 import {mount,track} from './scene'
 import SoundButton from '../../SoundButton'
 import useGameSounds from '../../useGameSounds'
@@ -16,6 +17,8 @@ import miss from '../memory/audio/miss.mp3'
 import './rail.css'
 const sounds={flip,win,miss}
 
+// Vô tận giữ số 4 để không mất kỷ lục cũ, nhưng xếp cuối danh sách.
+const shifts=[...stages.map((_,i)=>i+1).filter(v=>v!==4),4]
 const path='dieu-phoi-duong-sat'
 export default function Rail({player}){
  const [mode,choose]=useState(0),[id,select]=useState(1),[code,type]=useState(()=>startCode('rail'))
@@ -63,10 +66,8 @@ export default function Rail({player}){
  },[room?.code,room?.game?.phase,room?.game?.match])
  if(screen==='menu')return <StartScreen path={path} start={()=>show(mode===2?'online':'solo')}>
   <Choices title="Chế độ" value={mode} onChange={choose} options={[[0,'Chơi đơn'],[2,'Online']]}/>
-  <label className="rr-select">Ca trực <select value={id} onChange={e=>select(+e.target.value)}>
-   {stages.map((name,i)=><option key={i} value={i+1}>{i+1} · {name} {mode===0&&read(key+(i+1))?' · '+read(key+(i+1))+' tàu':''}</option>)}
-  </select></label>
-  <p>{mode===0?'Điều khiển hai đèn và ba ghi. Đưa tàu về ga cùng chữ cái.':'2–4 người cùng trực. Một người giữ đèn, đồng đội chuyển ghi.'}</p>
+  <GameSelect label="Ca trực" value={id} onChange={select} options={shifts.map((v,i)=>[v,(i+1)+' · '+stages[v-1]+(mode===0&&read(key+v)?' · '+read(key+v)+' tàu':'')])}/>
+  <p>{mode===0?'Điều khiển hai đèn và ba ghi. Đưa tàu về ga cùng chữ cái.':'2–4 người cùng trực. Một người giữ đèn, đồng đội chuyển ghi.'}{notes(id)&&<><br/>{notes(id)}</>}</p>
  </StartScreen>
  const alert=error&&<p role="alert">{error}</p>
  if(screen==='online'&&!room)return <main className="rr-game"><h2>Điều phối đường sắt 3D</h2><FindRoom {...{code,type,busy}} request={send} back={menu}>{alert}</FindRoom></main>
@@ -145,10 +146,10 @@ function Board({id,server,me,names,bestKey,host,busy,send,again,leave}){
  <div className="rr-map">
  <canvas ref={canvas} aria-label="Đường sắt qua cầu tới bốn ga"/>
  {colors.map((c,i)=><b key={i} className="rr-badge" style={{...pos(11,[-5,-1,1,5][i],1.4),background:c}}>{'ABCD'[i]}</b>)}
- {g.trains.map(t=><b key={t.num} className="rr-badge rr-train" style={{...pos(t.x-.5,track(t.x-.5,t.lane,t.branch,t.dest),2),background:colors[t.target]}}>{'ABCD'[t.target]}</b>)}
+ {g.trains.map(t=><b key={t.num} className="rr-badge rr-train" style={{...pos(t.x-.5,track(t.x-.5,t.lane,t.branch,t.dest),2),background:known(g,t)?colors[t.target]:'#5d6b78'}}>{known(g,t)?'ABCD'[t.target]:'?'}{t.glass!=null&&t.x<=-7?Math.ceil(t.glass/1000):''}</b>)}
  {[[-7,-3],[-7,3],[0,0],[5,-3],[5,3]].map(([x,z],k)=>
  <button key={k} className="rr-point" aria-label={labels[k]+' · '+values[k]} disabled={!allowed(k)} onClick={()=>change(k)}
- style={{...pos(x,z),background:k<2?g.bits[k]?'#ba2438':'#008259':'#183450'}}>{k<2?g.bits[k]?'■':'▶':g.bits[k]?'↘':'↗'}</button>)}
+ data-wait={g.wait?.[k]?'':undefined} style={{...pos(x,z),background:k<2?g.bits[k]?'#ba2438':'#008259':'#183450'}}>{k<2?g.bits[k]?'■':'▶':g.bits[k]?'↘':'↗'}</button>)}
  {g.until>g.time&&!done&&<strong className="rr-note">{g.notice}</strong>}
  {(done||paused)&&<div className="rr-end">
  <strong>{paused?'Tạm dừng':g.stars?'Hoàn thành '+'★'.repeat(g.stars):g.lives<=0?'Hết tim':'Hết giờ'} · {g.score} tàu</strong>
@@ -158,7 +159,7 @@ function Board({id,server,me,names,bestKey,host,busy,send,again,leave}){
  <div className="rr-controls">{labels.map((l,k)=><button key={k} disabled={!allowed(k)} onClick={()=>change(k)}>
  {l}<strong style={{color:k<2?g.bits[k]?'#ff8890':'#6bf6c1':'#ffdb76'}}>{values[k]}</strong>
  {server&&<small>{g.owners[k]===me?'Bạn':names[g.owners[k]]||'Cả đội'}</small>}</button>)}</div>
- <div className="rr-bar"><span>{me<0?'Đang xem':g.time-g.begin<12000?'Tàu B → chọn AB rồi B. Chạm đèn để giữ tàu.':'Chờ tàu trước qua cầu rồi mở đèn cho tàu sau.'}</span>
+ <div className="rr-bar"><span>{me<0?'Đang xem':g.time-g.begin<9000&&notes(id)?notes(id):g.time-g.begin<12000?'Tàu B → chọn AB rồi B. Chạm đèn để giữ tàu.':'Chờ tàu trước qua cầu rồi mở đèn cho tàu sau.'}</span>
  <button className="mode-switch" onClick={leave}>⚙ Đổi chế độ</button></div>
  </>
 }

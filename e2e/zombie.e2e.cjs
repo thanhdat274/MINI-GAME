@@ -46,7 +46,7 @@ async function run(){
  await click(a,'Đổi chế độ');await ok(a)
  await a.setViewportSize({width:360,height:740})
  console.log('touch, armory, level up OK')
- await click(a,'Phối hợp online');await go(a);await click(a,'Tạo phòng')
+ await click(a,'Online');await go(a);await click(a,'Tạo phòng')
  await a.locator('.zGame h2').filter({hasText:'Phòng chờ'}).waitFor()
  await b.goto(a.url())
  await b.locator('.zGame h2').filter({hasText:'Phòng chờ'}).waitFor()

@@ -1,39 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { analyse } from '../analyse.mjs'
 import { current, legalMoves, play, result, undo, WHITE, BLACK } from './rules.mjs'
 import { MARKS, chance, finalScore, inspect, judge, verdict } from './review.mjs'
 import Table, { REASONS, sideName } from './Table'
 
-// Chấm song song nhiều thế cờ nhưng luôn chừa lại nhân cho trang.
-function analyse(game, report) {
+function start(game, report) {
   const jobs = game.positions.map((pos, ply) => {
     const played = game.moves[ply]
     return { ply, pos, played: played ? { from: played.from, to: played.to, promo: played.promo } : null }
   }).filter(({ pos }) => legalMoves(pos).length)
-  const workers = []
-  let stopped = false
-  const one = worker => {
-    const job = jobs.shift()
-    if (!job) return worker.terminate()
-    worker.onmessage = ({ data }) => { if (!stopped) { report(data); one(worker) } }
-    worker.onerror = () => {
-      worker.terminate()
-      if (!stopped) report({ ply: job.ply, ...inspect({ ...job, time: 60 }) })
-      if (!stopped) setTimeout(() => { if (!stopped) one(new Fallback()) })
-    }
-    worker.postMessage(job)
-  }
-  // Trình duyệt chặn worker thì chấm nhanh ngay trên trang, từng thế một.
-  class Fallback {
-    terminate() {}
-    postMessage(job) { setTimeout(() => this.onmessage({ data: { ply: job.ply, ...inspect({ ...job, time: 60 }) } })) }
-  }
-  const count = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1))
-  for (let i = 0; i < count; i++) {
-    const worker = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' })
-    workers.push(worker)
-    one(worker)
-  }
-  return () => { stopped = true; workers.forEach(worker => worker.terminate()) }
+  return analyse(jobs, () => new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' }), job => inspect({ ...job, time: 60 }), report)
 }
 
 export default function Review({ game, over, nameOf, flipped, view, setView, look, onClose }) {
@@ -47,7 +23,7 @@ export default function Review({ game, over, nameOf, flipped, view, setView, loo
     setScores({})
     const end = result({ ...game, resigned: 0 })
     if (end) setScores({ [total]: { score: finalScore(end), move: null } })
-    return analyse(game, data => setScores(all => all[data.ply] && data.ply === total && end ? all : { ...all, [data.ply]: data }))
+    return start(game, data => setScores(all => all[data.ply] && data.ply === total && end ? all : { ...all, [data.ply]: data }))
   }, [game])
 
   const marks = useMemo(() => game.moves.map((move, i) =>

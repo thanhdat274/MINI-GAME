@@ -76,3 +76,33 @@
   #root#root .wolfStage.is-lobby{overflow-y:auto;justify-content:flex-start}
   #root#root .wolfStage.is-lobby > *{flex:none;max-height:none}
 }
+/* Máy tính: thẻ phòng chờ rộng ra để danh sách người và luật nằm cạnh nhau, khỏi lật trang. */
+@media (min-width:860px) and (min-height:541px){
+  #root#root > main:is(.zGame,.kGame,.miniRace,.fishGame,.oceanGame,.tdGame):has(> .room-wait){width:min(96%,820px);gap:8px;padding-block:10px;margin-block:6px}
+  #root#root > main:is(.zGame,.kGame,.miniRace,.fishGame,.oceanGame,.tdGame):has(> .room-wait) > .room-wait{margin-block:0}
+  #root#root > main:is(.zGame,.kGame,.miniRace,.fishGame,.oceanGame,.tdGame):has(> .room-wait) > :is(button,.primary){align-self:center;width:min(100%,360px)}
+}
+#root#root > main.petGame:has(> .room-wait) > :is(.gs-wrap,.primary){align-self:center;width:min(100%,360px)}
+#root#root > main.petGame:has(> .room-wait) > .petPreview{align-self:center;max-height:120px;overflow:hidden}
+#root#root > main.petGame:has(> .room-wait) > .petPreview svg{height:110px;width:auto}
+/* Phòng chờ trên máy tính: gom vào giữa, giấu bàn trống, các nút rộng bằng thẻ phòng. */
+@media (min-width:860px) and (min-height:541px){
+  #root#root > main:has(.room-wait) :is(.caro-frame,.rv-frame,.oaq-table,.oaq-board,.mb-stage){display:none}
+  #root#root#root > main:is(.caro,.rv,.oaq,.marbles,.bowling):has(.room-wait){display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;width:min(96%,820px);margin-inline:auto}
+  #root#root#root > main:is(.caro,.rv,.oaq,.marbles,.bowling):has(.room-wait) > *{width:100%;max-width:none;max-height:none;flex:none;margin:0}
+  #root#root#root > main:is(.oaq):has(.room-wait) :is(.oaq-seat,.oaq-rewards,.oaq-tools){display:none}
+  #root#root#root > main:has(> .room-wait) > :is(button,.primary,.gs-wrap){align-self:center;width:min(100%,360px)}
+}
+#root#root#root .room-find{width:min(100%,560px);margin-inline:auto;text-align:left}
+#root#root > main > .room-find{padding:16px;box-sizing:border-box;border:2px solid var(--border);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 4px var(--shadow)}
+#root#root .pengGame:has(.room-find) h1{font-size:clamp(22px,3vw,30px);margin:4px 0 8px}
+/* Phòng có nhiều luật: chia hai cột trên máy tính để khỏi phải lật trang. */
+@media (min-width:1100px) and (min-height:541px){
+  #root#root#root :is(.ship-panel,.ludo-setup-card.ludo-online,.tug-card,.ga-card):has(.ship-invite){width:min(100%,860px);max-width:none;display:block;columns:2;column-gap:28px;box-sizing:border-box}
+  #root#root#root :is(.ship-panel,.ludo-setup-card.ludo-online,.tug-card,.ga-card):has(.ship-invite) > *{break-inside:avoid;margin-inline:0;max-width:none}
+  #root#root#root :is(.ship-panel,.ludo-setup-card.ludo-online,.tug-card,.ga-card):has(.ship-invite) > :is(h1,.ludo-topbar,.tug-teams){column-span:all}
+  #root#root#root .ludo-online:has(.ship-invite){padding-block:12px}
+  #root#root#root .ludo-online:has(.ship-invite) > *{margin-block:4px}
+  #root#root#root > main:is(.ga,.tug):has(.ship-invite){width:min(96%,860px);max-width:none}
+  #root#root#root .ship-panel:has(.ship-invite) :is(p,.ship-rules-title){margin-block:6px}
+}

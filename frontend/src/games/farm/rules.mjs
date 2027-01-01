@@ -25,8 +25,26 @@ export const need=n=>40*(n-1)**2
 export const level=f=>1+Math.floor(Math.sqrt(f.xp/40))
 export const land=f=>[60,180,450,1000,2000][f.plots.length/4-1]
 export const feed=(f,i)=>Math.ceil(stock[i][4]/(f.built[1]?2:1))
-export const price=(f,i)=>Math.floor(products[i][2]*(f.built[2]?1.25:1))
 export const day=now=>Math.floor((now+7*3600000)/86400000)
+// Mùa đổi mỗi tuần, sự kiện đổi mỗi ngày, tính từ ngày Việt Nam nên ai cũng như nhau.
+// Mỗi mùa có vài món bán được thêm 30%.
+export const seasons=[['🌸','Mùa xuân',[3,6]],['☀️','Mùa hạ',[1,5,7]],['🍂','Mùa thu',[4,8]],['❄️','Mùa đông',[0,2,9]]]
+export const happenings=[['🌤️','Ngày thường','Khách đặt hàng trả cao hơn giá chợ.'],['🎪','Phiên chợ','Mọi món bán thêm 20%.'],['🌧️','Mưa rào','Cây gieo hôm nay được tưới sẵn.'],['⭐','Ngày hội mùa','Thu hoạch được gấp đôi kinh nghiệm.']]
+export const season=now=>Math.floor(day(now)/7)%4
+export const happening=now=>day(now)*5%7%4
+export const price=(f,i,now)=>Math.floor(products[i][2]*(f.built[2]?1.25:1)*(now===undefined?1:(seasons[season(now)][2].includes(i)?1.3:1)*(happening(now)===1?1.2:1)))
+// Ba vị khách đặc biệt mỗi ngày, chỉ hỏi món trại đã làm được.
+const callers=[['👵','Bà Tư'],['👨‍🍳','Đầu bếp Nam'],['👩‍🏫','Cô giáo Mai'],['🧑‍🌾','Chú Bảy'],['👸','Tiểu thư Ngọc'],['🎅','Ông già vui tính'],['🧙','Thầy thuốc Lâm'],['🤠','Cao bồi Jack']]
+export function orders(f,now){
+ const today=day(now)
+ if(f.orders?.day===today)return f.orders
+ const can=products.flatMap((_,i)=>i<crops.length?level(f)>=crops[i][5]?[i]:[]:f.pens[i-crops.length]?[i]:[])
+ return {day:today,list:[0,1,2].map(k=>{
+  const i=can[(today*3+k*5)%can.length],base=products[i][2],n=Math.max(1,Math.min(6,Math.round(90/base)+k))
+  return {who:(today*3+k)%callers.length,i,n,coins:Math.ceil(base*n*(1.6+k*.2))+6,xp:4+k*4+Math.round(base*n/20),done:false}
+ })}
+}
+export const caller=o=>callers[o.who]
 export function fresh(name){
  return {name,coins:120,xp:0,plots:Array(4).fill(null),pens:[null,null,null,null],built:[false,false,false],bag:products.map(()=>0),gift:-1,rev:0}
 }
@@ -41,13 +59,15 @@ export function play(f,op,i,seed,now,owner){
  }
  const plot=Number.isInteger(i)&&i>=0&&i<f.plots.length
  const animal=Number.isInteger(i)&&i>=0&&i<stock.length
+ if(owner)f.orders=orders(f,now)
  switch(op){
  case 'plant':{
   check(plot&&!f.plots[i]&&Number.isInteger(seed)&&crops[seed])
   const [,name,cost,seconds,,from]=crops[seed]
   check(level(f)>=from,'Chưa mở khóa hạt giống này.')
   pay(cost)
-  f.plots[i]={seed,wet:f.built[0],ready:now+seconds*(f.built[0]?500:1000)}
+  const wet=f.built[0]||happening(now)===2
+  f.plots[i]={seed,wet,ready:now+seconds*(wet?500:1000)}
   return 'Đã gieo '+name
  }
  case 'water':{
@@ -60,7 +80,7 @@ export function play(f,op,i,seed,now,owner){
   const p=plot&&f.plots[i]
   check(p&&p.ready<=now,'Cây chưa chín.')
   f.bag[p.seed]++;f.plots[i]=null
-  f.xp+=crops[p.seed][6]
+  f.xp+=crops[p.seed][6]*(happening(now)===3?2:1)
   return '+1 '+crops[p.seed][1]+' vào kho'
  }
  case 'expand':
@@ -87,11 +107,18 @@ export function play(f,op,i,seed,now,owner){
   check(i===-1||Number.isInteger(i)&&products[i])
   let total=0
   f.bag.forEach((qty,j)=>{
-   if(i===-1||i===j){total+=qty*price(f,j);f.bag[j]=0}
+   if(i===-1||i===j){total+=qty*price(f,j,now);f.bag[j]=0}
   })
   check(total>0,'Kho đang trống.')
   f.coins+=total
   return 'Đã bán · +'+total+' xu'
+ }
+ case 'order':{
+  const o=f.orders.list[i]
+  check(Number.isInteger(i)&&o&&!o.done,'Khách này đã nhận hàng.')
+  check(f.bag[o.i]>=o.n,'Kho chưa đủ '+products[o.i][1]+'.')
+  f.bag[o.i]-=o.n;o.done=true;f.coins+=o.coins;f.xp+=o.xp
+  return caller(o)[1]+' cảm ơn bạn · +'+o.coins+' xu'
  }
  case 'daily':
   check(day(now)>f.gift,'Hôm nay đã nhận quà.')

@@ -16,6 +16,7 @@ import {
   getBall,
   isStripe
 } from './rules.mjs'
+import { caromColor, isCarom } from './carom.mjs'
 
 const RAIL = 44
 
@@ -54,11 +55,12 @@ export default function Table({
   const dragRef = useRef(null)
   const powerBarRef = useRef(null)
   const portrait = usePortraitTable()
+  const carom = isCarom(state)
 
   const logicalW = portrait ? TABLE_H + RAIL * 2 : TABLE_W + RAIL * 2
   const logicalH = portrait ? TABLE_W + RAIL * 2 : TABLE_H + RAIL * 2
 
-  const canInteract = !state.winner && !isMoving && !isBotTurn
+  const canInteract = state.winner === null && !isMoving && !isBotTurn
   const kbChargeRef = useRef(null)
   const powerRef = useRef(power)
   powerRef.current = power
@@ -258,8 +260,8 @@ export default function Table({
 
     // Felt surface
     const feltGrad = ctx.createRadialGradient(TABLE_W / 2, TABLE_H / 2, 60, TABLE_W / 2, TABLE_H / 2, TABLE_W * 0.65)
-    feltGrad.addColorStop(0, '#1e8a55')
-    feltGrad.addColorStop(1, '#0f5934')
+    feltGrad.addColorStop(0, carom ? '#2b78bd' : '#1e8a55')
+    feltGrad.addColorStop(1, carom ? '#14487c' : '#0f5934')
     ctx.fillStyle = feltGrad
     ctx.fillRect(0, 0, TABLE_W, TABLE_H)
 
@@ -268,7 +270,16 @@ export default function Table({
     ctx.lineWidth = 10
     ctx.strokeRect(0, 0, TABLE_W, TABLE_H)
 
+    // Bàn carom: chấm ngắm trên thành băng.
+    if (carom) {
+      ctx.fillStyle = '#f4e3bd'
+      const dot = (x, y) => { ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill() }
+      for (let i = 1; i < 8; i++) { dot(TABLE_W * i / 8, -20); dot(TABLE_W * i / 8, TABLE_H + 20) }
+      for (let i = 1; i < 4; i++) { dot(-20, TABLE_H * i / 4); dot(TABLE_W + 20, TABLE_H * i / 4) }
+    }
+
     // Head string (kitchen line)
+    if (!carom) {
     ctx.save()
     ctx.strokeStyle = 'rgba(255,255,255,0.22)'
     ctx.lineWidth = 2
@@ -278,6 +289,7 @@ export default function Table({
     ctx.lineTo(HEAD_X, TABLE_H - 4)
     ctx.stroke()
     ctx.restore()
+    }
 
     // Foot spot
     ctx.fillStyle = 'rgba(255,255,255,0.35)'
@@ -292,7 +304,7 @@ export default function Table({
     }
 
     // Pockets
-    for (const p of POCKETS) {
+    for (const p of carom ? [] : POCKETS) {
       ctx.fillStyle = '#0c0c0e'
       ctx.beginPath()
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
@@ -380,7 +392,7 @@ export default function Table({
       ctx.arc(b.x + 2.5, b.y + 3.5, BALL_R, 0, Math.PI * 2)
       ctx.fill()
 
-      const color = BALL_COLORS[b.id] || '#fff'
+      const color = carom ? caromColor(b.id, state.turn) : BALL_COLORS[b.id] || '#fff'
       if (isStripe(b.id)) {
         // White base with colored stripe band
         ctx.fillStyle = '#f8f9fa'
@@ -403,7 +415,7 @@ export default function Table({
       }
 
       // Number circle for 1..15
-      if (b.id !== 0) {
+      if (b.id !== 0 && !carom) {
         ctx.fillStyle = '#fff'
         ctx.beginPath()
         ctx.arc(b.x, b.y, BALL_R * 0.48, 0, Math.PI * 2)
@@ -442,7 +454,7 @@ export default function Table({
     }
 
     ctx.restore()
-  }, [state, aimAngle, power, portrait, logicalW, logicalH, canInteract, needCallPocket])
+  }, [state, aimAngle, power, portrait, logicalW, logicalH, canInteract, needCallPocket, carom])
 
   const pct = Math.round((power / MAX_POWER) * 100)
 
@@ -456,7 +468,7 @@ export default function Table({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        aria-label={`Bàn bida ${state.kind || 8} bóng`}
+        aria-label={carom ? 'Bàn bi-a carom' : `Bàn bida ${state.kind || 8} bóng`}
       />
 
       <div className="bida-controls" aria-label="Điều khiển cú đánh">

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {start,advance,control} from './rules.mjs'
+import {stages,stage,known,start,advance,control} from './rules.mjs'
 
 test('Red holds the train, owner can release it, stale commands ignored',()=>{
  const g=start(1,2,0)
@@ -16,9 +16,9 @@ test('Red holds the train, owner can release it, stale commands ignored',()=>{
  assert.ok(g.trains[0].x>-7)
 })
 test('All shifts playable with correctly timed releases and switches',()=>{
- for(const id of [1,2,3,4]){
+ for(let id=1;id<=stages.length;id++){
   const g=start(id,1,5678)
-  for(let i=0;i<2250&&g.phase==='play';i++){
+  for(let i=0;i<2600&&g.phase==='play';i++){
    g.bits[0]=g.bits[1]=1
    const next=g.trains.find(t=>t.x<=-7)
    if(next&&!g.trains.some(t=>t.x>-7&&t.x< 0))g.bits[next.lane]=0
@@ -32,6 +32,17 @@ test('All shifts playable with correctly timed releases and switches',()=>{
   if(id===4)assert.ok(g.score>=15)
   else assert.equal(g.stars,3)
  }
+})
+test('Mưa làm ghi chuyển chậm, hàng dễ vỡ chờ lâu thì mất tim, sương che chữ ga',()=>{
+ const g=start(5,1,0);g.next=1e6
+ control(g,0,{k:2,was:0,match:1});assert.equal(g.bits[2],0)
+ advance(g,400);assert.equal(g.bits[2],0)
+ advance(g,600);assert.equal(g.bits[2],1)
+ const h=start(7,1,0);h.next=1e6;h.bits[0]=1
+ h.trains=[{num:3,lane:0,x:-7,speed:1,target:0,glass:9000}]
+ advance(h,8900);assert.equal(h.lives,3)
+ advance(h,9100);assert.equal(h.lives,2)
+ assert.equal(known({id:6},{x:-8}),false);assert.equal(known({id:6},{x:-6}),true);assert.ok(stage(6).fog)
 })
 test('Collision costs one life, finite shift expires',()=>{
  const g=start(1,1,0)

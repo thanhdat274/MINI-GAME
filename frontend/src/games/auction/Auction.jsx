@@ -13,7 +13,7 @@ import match from '../memory/audio/match.mp3'
 import shield from '../ship/audio/shield.wav'
 import victory from '../caro/audio/victory.mp3'
 import loss from '../caro/audio/loss.mp3'
-import {start,act,advance,view,bot,modes,traits,goals,minimum,price,repair,wealth,tasks,fee} from './rules.mjs'
+import {start,act,advance,view,bot,modes,traits,goals,minimum,price,repair,wealth,tasks,fee,target} from './rules.mjs'
 import {catalog,warehouses,icons,rarity} from './catalog.mjs'
 import {Box} from './Cover'
 import './auction.css'
@@ -168,7 +168,7 @@ export default function Auction(){
  {alert}
  {ended&&<div className="aucResult"><h2>{g.winners.length?'🏆 '+g.winners.map(i=>names[i]).join(' & ')+' chiến thắng!':'Chưa có người đạt mục tiêu'}</h2>
  {summary}{(!s||me===s.host)&&<button className="primary" onClick={()=>s?send('start'):begin(true)}>Chơi lại</button>}</div>}
- {g.mode===0&&!ended&&<small>Sự nghiệp · Đứng đầu với 25.000 xu sau 15 ngày · {p.claimed.length}/5 nhiệm vụ</small>}
+ {g.mode===0&&!ended&&<small>Sự nghiệp · Đứng đầu với {money(target(g))} xu sau 15 ngày · {p.claimed.length}/5 nhiệm vụ</small>}
  {g.mode===6&&!ended&&<p>Phí thuê cuối ngày · {money(fee(g))} xu</p>}
  <div className="aucLayout"><section>
  <div className="aucUnit">

@@ -583,6 +583,7 @@
   #root#root .rebus-climb > *{min-height:0;max-height:100%;overflow:auto;margin:0}
 
   #root#root .golf-board-wrap{max-height:calc(var(--play-h) - 262px);height:calc(var(--play-h) - 262px)}
+  #root#root .golf-own .golf-board-wrap{max-height:calc(var(--play-h) - 92px);height:calc(var(--play-h) - 92px)}
   #root#root .tug-arena{height:calc(var(--play-h) - 420px);min-height:180px}
   #root#root .tug-arena svg{height:100%}
 

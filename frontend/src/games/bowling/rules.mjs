@@ -255,3 +255,21 @@ export const STAGES = [
   { id: 'big', name: 'Tách lớn', pins: [4, 7, 10], hint: 'Chạm mép ky 4 để nó bay ngang sang ky 10.' }
 ]
 export const stageStars = tries => Math.max(1, TRIES + 1 - tries)
+
+// ---- Dọn ky lẻ: thế ky ngẫu nhiên, mỗi thế ném một lần, trượt ba lần thì dừng ----
+export const LIVES = 3
+const RACKS = [
+  [[1], [5], [3], [2], [7], [10], [8], [9]],
+  [[2, 8], [3, 9], [1, 3], [1, 2], [4, 7], [6, 10], [3, 6], [2, 4]],
+  [[2, 4, 5], [3, 5, 6], [6, 9, 10], [4, 7, 8], [1, 2, 4], [1, 3, 6], [3, 10], [2, 7], [2, 4, 5, 8], [3, 5, 6, 9]],
+  [[1, 2, 4, 7], [1, 3, 6, 10], [3, 6, 7, 10], [5, 6], [4, 5], [5, 7], [5, 10], [3, 6, 9, 10], [2, 4, 7, 8]],
+  [[4, 7, 10], [6, 7, 10], [1, 2, 4, 10], [1, 3, 6, 7], [2, 4, 5, 7, 8], [3, 5, 6, 9, 10], [4, 7, 9], [6, 8, 10]]
+]
+// Càng dọn nhiều thế ky càng khó: cứ ba thế lên một bậc, thỉnh thoảng cho một thế dễ hơn để thở.
+export const tierOf = cleared => Math.min(RACKS.length - 1, Math.floor(cleared / 3))
+export function spareRack(cleared, random = Math.random, last = null) {
+  const tier = Math.max(0, tierOf(cleared) - (random() < 0.25 ? 1 : 0)), list = RACKS[tier].filter(r => String(r) !== String(last))
+  return list[Math.floor(random() * list.length)]
+}
+// Thế khó đáng nhiều điểm hơn, dọn liền mạch được thưởng thêm, tối đa 5.
+export const sparePoints = (pins, run) => 10 + (RACKS.findIndex(t => t.includes(pins)) + 1) * 5 + Math.min(5, run) * 2

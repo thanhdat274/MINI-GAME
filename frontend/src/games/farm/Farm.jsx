@@ -8,14 +8,15 @@ import match from '../memory/audio/match.mp3'
 import miss from '../memory/audio/miss.mp3'
 import win from '../memory/audio/win.mp3'
 import StartScreen,{Choices} from '../../StartScreen'
-import {crops,stock,products,buildings,feed,price,level,need,day,land} from './rules.mjs'
+import {crops,stock,products,buildings,feed,price,level,need,day,land,season,seasons,happening,happenings,orders,caller} from './rules.mjs'
 import Cover from './Cover'
 import './farm.css'
 
 const soundFiles={flip,match,miss,win}
 
 const game='nong-trai-vui-ve',path='/'+game
-const tabs=['Ruộng','Chuồng','Kho','Xây dựng','Bạn bè']
+// Số là thẻ nội dung, xếp theo thứ tự hiện trên thanh.
+const tabs=[[0,'Ruộng'],[1,'Chuồng'],[5,'Đơn'],[2,'Kho'],[3,'Xây'],[4,'Bạn bè']]
 function duration(s){
  const t=Math.ceil(s)
  if(t<60)return t+'s'
@@ -59,7 +60,7 @@ function Fields({f,owner,now,send,batch}){
  {owner&&<>
  <div className="farmSeeds">{crops.map(([icon,label,cost,,,lvl],i)=><button key={i} disabled={level(f)<lvl} aria-pressed={i===current} onClick={()=>choose(i)}>
  <kbd>{i+1}</kbd><span>{icon}</span>{label}<small>{level(f)<lvl?'🔒 Cấp '+lvl:cost?cost+' xu':'Miễn phí'}</small></button>)}</div>
- <p>{name} · {duration(time/(f.built[0]?2:1))} · Bán {price(f,current)} xu</p></>}
+ <p>{name} · {duration(time/(f.built[0]?2:1))} · Bán {price(f,current,now)} xu</p></>}
  <p>{owner?<>Chạm đất để gieo<span className="keys-only"> (phím 1–6 chọn hạt)</span>, chạm 💧 để tưới. Cây chín có viền vàng.</>:'Chạm ô có 💧 để tưới giúp chủ trại.'}</p>
  </div>
  </div>
@@ -73,12 +74,25 @@ function Animals({f,owner,now,send}){
   {!pen?'Xây chuồng + mua · '+cost+' xu':ready?'Thu '+product:'Cho ăn · '+feed(f,i)+' xu'}</button>:<p>{!pen?'Chưa nuôi':ready?'Đã có sản phẩm':'Đang đói'}</p>}</article>
  })}</div>
 }
-function Market({f,send}){
- const total=f.bag.reduce((sum,n,i)=>sum+n*price(f,i),0)
- return <>
+function Today({now}){
+ const [icon,name,hot]=seasons[season(now)],[mark,title,note]=happenings[happening(now)]
+ return <div className="farmToday"><span>{icon} <b>{name}</b> · {hot.map(i=>products[i][0]).join(' ')} bán thêm 30%</span><span>{mark} <b>{title}</b> · {note}</span></div>
+}
+function Orders({f,now,send}){
+ return <><Today now={now}/>
+ {orders(f,now).list.map((o,k)=>{
+  const [face,name]=caller(o),[icon,item]=products[o.i]
+  return <div className="farmRow" key={k}><div><b>{face} {name} cần {o.n} {icon} {item}</b><small>Trả {o.coins} xu · +{o.xp} kinh nghiệm · Trong kho có {f.bag[o.i]}</small></div>
+  {o.done?<b>✓ Đã giao</b>:<button disabled={f.bag[o.i]<o.n} onClick={()=>send('order',k)}>Giao hàng</button>}</div>
+ })}
+ <p>Khách mới tới lúc 0 giờ mỗi ngày. Mùa đổi sau mỗi tuần.</p></>
+}
+function Market({f,now,send}){
+ const total=f.bag.reduce((sum,n,i)=>sum+n*price(f,i,now),0)
+ return <><Today now={now}/>
  {total?<button className="farmGold" onClick={()=>send('sell',-1)}>Bán tất cả · {total} xu</button>:<p>Kho trống. Hãy thu hoạch cây hoặc lấy sản phẩm từ chuồng.</p>}
- {products.map(([icon,name],i)=><div key={i} className="farmRow"><div><b>{icon} {name} × {f.bag[i]}</b><small>{price(f,i)} xu mỗi món</small></div>
- <button disabled={!f.bag[i]} onClick={()=>send('sell',i)}>Bán {f.bag[i]*price(f,i)} xu</button></div>)}
+ {products.map(([icon,name],i)=><div key={i} className="farmRow"><div><b>{icon} {name} × {f.bag[i]}</b><small>{price(f,i,now)} xu mỗi món{seasons[season(now)][2].includes(i)?' · Đang vào mùa':''}</small></div>
+ <button disabled={!f.bag[i]} onClick={()=>send('sell',i)}>Bán {f.bag[i]*price(f,i,now)} xu</button></div>)}
  </>
 }
 function Build({f,send}){
@@ -135,7 +149,7 @@ export default function Farm(){
    if(r.message)notice(r.message)
    if(active&&!changing){
     if(op==='daily'||(prev&&level(r.farm)>level(prev.farm)))audio.current.play('win')
-    else if(['harvest','collect','sell','build','expand','buy'].includes(op))audio.current.play('match')
+    else if(['harvest','collect','sell','order','build','expand','buy'].includes(op))audio.current.play('match')
     else audio.current.play('flip')
    }
    return true
@@ -199,15 +213,16 @@ export default function Farm(){
  return <main className="farmGame">
  <div className="farmBanner"><Cover built={f.built} pens={f.pens}/>
  <h1>Trại của {f.name}</h1></div>
- <div className="farmStats"><b>⭐ Cấp {lv} · {f.xp-need(lv)}/{need(lv+1)-need(lv)}</b>
+ <div className="farmStats"><b>{seasons[season(now)][0]} Cấp {lv} · {f.xp-need(lv)}/{need(lv+1)-need(lv)}</b>
  {owner?<><b>🪙 {f.coins} xu</b>{day(now)>f.gift&&<button onClick={()=>{sound.play('win');load('daily')}}>🎁 +35</button>}</>:<button onClick={()=>visit('')}>Về trại tôi</button>}<SoundButton sound={sound}/></div>
- <div className="farmTabs">{tabs.map((t,i)=>(owner||[0,1,4].includes(i))&&<button key={i} aria-pressed={tab===i} onClick={()=>{select(i);warn('');notice('')}}>{t}{i===2&&owner?' ('+f.bag.reduce((a,b)=>a+b,0)+')':''}</button>)}</div>
+ <div className="farmTabs">{tabs.map(([i,t])=>(owner||[0,1,4].includes(i))&&<button key={i} aria-pressed={tab===i} onClick={()=>{select(i);warn('');notice('')}}>{t}{i===2&&owner?' ('+f.bag.reduce((a,b)=>a+b,0)+')':i===5?' ('+orders(f,now).list.filter(o=>!o.done).length+')':''}</button>)}</div>
  {(error||message)&&<div className="farmToast" role="status">{error||message}</div>}
  <fieldset disabled={working} key={s.code}>
  {tab===0&&<Fields {...props}/>}
  {tab===1&&<Animals {...props}/>}
  {owner&&tab===2&&<Market {...props}/>}
  {owner&&tab===3&&<Build {...props}/>}
+ {owner&&tab===5&&<Orders {...props}/>}
  {tab===4&&<Friends s={s} visit={visit} unlink={unlink}/>}
  </fieldset>
  <footer>{owner?'Tự lưu trên máy chủ · Lưu mã khôi phục trong mục Bạn bè để không mất trại.':'Đang thăm trại · Chỉ chủ trại có thể thu hoạch.'}</footer>

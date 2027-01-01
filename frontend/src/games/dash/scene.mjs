@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {sizer,stamper,stamps} from '../../three-kit.mjs'
 import {lightMode} from '../../quality'
-import {obstacles,courseOf,length,skins,roll,spin,tile,tilt} from './rules.mjs'
+import {themeOf,obstacles,courseOf,length,skins,roll,spin,tile,tilt} from './rules.mjs'
 
 export function scene(canvas){
  const renderer=new T.WebGLRenderer({canvas,antialias:!lightMode(),alpha:false})
@@ -53,14 +53,14 @@ export function scene(canvas){
   if(Math.abs(camera.aspect-aspect)>1e-4){camera.aspect=aspect;camera.updateProjectionMatrix()}
   const r=courseOf(g),t=g.time,end=length(r)
   if(old!==r){
-   old=r;cz=null;world.background=new T.Color(sky[r]);world.fog=new T.Fog(sky[r],34,96)
+   old=r;cz=null;world.background=new T.Color(sky[themeOf(r)]);world.fog=new T.Fog(sky[themeOf(r)],34,96)
   }
   cz=cz===null?focus.z:T.MathUtils.lerp(cz,focus.z,.22)
   cx=T.MathUtils.lerp(cx,focus.x,.17)
   camera.position.set(cx*.82,6.3,-cz+(aspect<1?10:8))
   camera.lookAt(cx*.78,.7,-cz-4.3)
   box.count=orb.count=0
-  const floor=floors[r]
+  const floor=floors[themeOf(r)]
   function road(from,to){
    cube(floor,0,-.56,(from+to)/2,12,1.1,to-from)
    for(const sign of [-1,1])cube(white,sign*5.85,.02,(from+to)/2,.28,.08,to-from)

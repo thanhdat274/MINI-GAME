@@ -12,7 +12,7 @@ import match from '../memory/audio/match.mp3'
 import shield from '../ship/audio/shield.wav'
 import victory from '../caro/audio/victory.mp3'
 import loss from '../caro/audio/loss.mp3'
-import {start,act,owner,score,modes,goals,limits,events,event,forecast,catalog,cost,count} from './rules.mjs'
+import {start,act,owner,score,modes,goals,limits,events,event,forecast,catalog,cost,count,seasons,season,guest} from './rules.mjs'
 import {Ride} from './Cover'
 import './park.css'
 
@@ -25,7 +25,7 @@ function load(mode){
 }
 export default function Park(){
  const [mode,choose]=useState(0),[solo,store]=useState(()=>load(0)),[page,choosePage]=useState(false)
- const [slot,select]=useState(0)
+ const [slot,select]=useState(0),[opening,open]=useState(0)
  const [code,type]=useState(()=>startCode('park')),[online,lobby]=useState(!!code)
  const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false)
  const lock=useRef(false),request=useRef(),seq=useRef(0),heard=useRef(null)
@@ -81,7 +81,7 @@ export default function Park(){
  function begin(){
   sound.prepare()
   if(mode>=3)return lobby(true)
-  if(!solo)persist(start(1,mode))
+  if(!solo)persist(start(1,mode,0,1,opening))
   choosePage(true)
  }
  const alert=error&&<p role="alert">{error}</p>
@@ -101,8 +101,9 @@ export default function Park(){
  },[Boolean(game),game?.phase])
   if(!s&&!page&&!online)return <StartScreen path={path} start={begin} label={solo?'Tiếp tục · Ngày '+solo.day:'▶ Bắt đầu chơi'}>
  <Choices title="Chế độ" columns={2} value={mode} onChange={v=>{choose(v);store(load(v))}} options={modes.map((v,i)=>[i,v,i<3?'1 người':'Online · 2–4 người'])}/>
+ {mode<3&&<Choices title={solo?'Mùa khi chơi từ đầu':'Mùa mở cửa'} columns={4} value={opening} onChange={open} options={seasons.map(([icon,name],i)=>[i,icon+' '+name[4].toUpperCase()+name.slice(5)])}/>}
  <p>{goals[mode]}</p>
- {solo&&<button onClick={async()=>{if(await askUser('Xóa tiến trình chế độ này và xây lại từ đầu?')){persist(start(1,mode));choosePage(true)}}}>Chơi từ đầu</button>}
+ {solo&&<button onClick={async()=>{if(await askUser('Xóa tiến trình chế độ này và xây lại từ đầu?')){persist(start(1,mode,0,1,opening));choosePage(true)}}}>Chơi từ đầu</button>}
  </StartScreen>
  if(!s&&online)return <main className="parkGame"><h2>{modes[mode]} · Công viên giải trí</h2>
  <FindRoom {...{code,type,busy}} request={send} back={menu}>{alert}</FindRoom></main>
@@ -152,12 +153,12 @@ return <main className="parkGame">
  {ended&&<section className="parkFinal">
  <h2>{g.mode===4?'🏆 '+g.winners.map(i=>s.names[i]).join(' & ')+' chiến thắng!':g.winners.length?'🏆 Hoàn thành mục tiêu!':'Chưa đạt mục tiêu'}</h2>
  <p>{p.total} khách · {p.rating}% hài lòng · {score(p)} điểm</p>
- {(!s||me===s.host)&&<button className="primary" onClick={()=>{select(0);s?send('start'):persist(start(1,g.mode))}}>Chơi lại</button>}
+ {(!s||me===s.host)&&<button className="primary" onClick={()=>{select(0);s?send('start'):persist(start(1,g.mode,0,1,g.season??0))}}>Chơi lại</button>}
  </section>}
  {s&&<div className="parkList">{s.names.map((name,i)=><span key={i}>{name}{i===me?' (bạn)':''} {g.mode===4?score(g.parks[i])+'đ':''} {g.ready[i]?'✓':''}</span>)}</div>}
  <div className="parkLayout"><div>
  <div className={'parkGround weather'+event(g)}>
- <div className="parkSky"><span>🎈</span><b>{events[event(g)]}</b><span>☁</span></div>
+ <div className="parkSky"><span>🎈</span><b>{seasons[season(g)]?seasons[season(g)][0]+' '+seasons[season(g)][1]+' · ':''}{events[event(g)]}</b><span>☁</span></div>
  <div className="parkLots">
  {p.lots.map((v,i)=><button key={i} aria-label={'Ô '+(i+1)+' '+(v?catalog[v.id][0]:i>=p.area?'chưa mở':'đất trống')} aria-pressed={slot===i} disabled={i>=p.area} onClick={()=>select(i)}>
  {v?<><Ride id={v.id}/><small>{v.health?'★'+v.lv:'🔧 Hỏng'}</small><span className="parkHp"><b style={{width:v.health+'%',background:v.health<35?'#e23d4d':v.health<70?'#f0a92b':'#2fae6c'}}/></span></>:i>=p.area?'🔒':'＋'}</button>)}
@@ -165,7 +166,7 @@ return <main className="parkGame">
  </div>
  <div className="parkGate">✦　CÔNG VIÊN NẮNG MAI　✦</div>
  </div>
- {r&&<div className="parkReport"><b>Ngày {ended?g.day:g.day-1} · {r.visitors} lượt khách · Lãi {r.profit} xu</b><br/>Vé +{r.tickets} · Quầy +{r.food} · Chi phí −{r.upkeep}</div>}
+ {r&&<div className="parkReport"><b>Ngày {ended?g.day:g.day-1} · {r.visitors} lượt khách · Lãi {r.profit} xu</b><br/>Vé +{r.tickets} · Quầy +{r.food}{r.gift?' · Khách đặc biệt +'+r.gift:''} · Chi phí −{r.upkeep}</div>}
  {!ended&&<div className="parkOps">
  <label><span style={{whiteSpace:'nowrap'}}>Vé</span> <input type="range" min="4" max="20" value={p.price} disabled={locked} onChange={e=>move('price',+e.target.value)}/> {p.price} xu</label>
  <label>Nhân viên <button disabled={locked||p.staff<=1} onClick={()=>move('staff',p.staff-1)}>−</button> {p.staff} <button disabled={locked||p.staff>=10} onClick={()=>move('staff',p.staff+1)}>+</button></label>
@@ -180,6 +181,7 @@ return <main className="parkGame">
  <small>Sức chứa {f.capacity} · Hài lòng {f.rating}% · Lãi {f.profit} xu{f.synergy>0?' · ✨ Cộng hưởng ×'+f.synergy:''}</small>
  <button className="primary" disabled={locked} onClick={()=>move('open')}>{me<0?'Đang xem':g.ready[me]?'Đợi người chơi khác':s?'Chốt ngày':'Mở cửa đón khách'} <kbd>Enter</kbd></button>
  </div>
+ {seasons[season(g)]&&<p className="parkToday">{seasons[season(g)][0]} Khách thích {seasons[season(g)][2].map(i=>catalog[i][0]).join(', ')}{guest(g)?' · '+guest(g)[0]+' '+guest(g)[1]+' tìm '+catalog[guest(g)[2]][0]+(f.gift?' ✓':'')+', thưởng '+guest(g)[3]+' xu':''}</p>}
  {!f.capacity&&<p>Xây hoặc sửa trò chơi để đón khách.</p>}
  <h3>Ô {slot+1} · {b?catalog[b.id][0]:'Chọn công trình'}</h3>
  {b?<div className="parkDetails"><Ride id={b.id}/><b>Cấp {b.lv}/3 · Độ bền {b.health}%</b>

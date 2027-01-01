@@ -8,7 +8,7 @@ import flip from '../memory/audio/flip.mp3'
 import match from '../memory/audio/match.mp3'
 import miss from '../memory/audio/miss.mp3'
 import win from '../memory/audio/win.mp3'
-import {goods,capacity,tiers,expansion,limit,unlocked,upgrades,delay} from './rules.mjs'
+import {goods,capacity,tiers,expansion,limit,unlocked,upgrades,delay,buyPrice,season,seasons,happening,happenings,guests,inSeason} from './rules.mjs'
 import Cover from './Cover'
 import './market.css'
 
@@ -55,7 +55,8 @@ function Checkout({g,now,send,switchTo}){
  const amount=b.items.slice(0,b.scanned).reduce((sum,v)=>sum+v.price,0)
  return <div className="mkCheckout">
  <div className="mkCheckoutMain">
- <div className="mkLine"><b><span className="mkFace">{people[(b.id-1)%people.length]}</span> Khách #{b.id}</b><b>Đã quét {b.scanned}/{b.items.length}</b></div>
+ <div className="mkLine"><b><span className="mkFace">{people[(b.id-1)%people.length]}</span> {b.kind?guests[b.kind][0]+' '+guests[b.kind][1]:'Khách #'+b.id}</b><b>Đã quét {b.scanned}/{b.items.length}</b></div>
+ {b.kind>0&&<p className="mkGuest">{guests[b.kind][2]}</p>}
  <div className="mkBelt">{b.items.map(({i},j)=><span key={j} className={j<b.scanned?'past':j===b.scanned?'current':''}>{goods[i][0]}</span>)}</div>
  {!done?<>
  <button className="mkMain" onClick={()=>send('scan',{i:b.scanned,bill:b.id})}><i aria-hidden="true"/> {g.owned.scanner?'Quét cả giỏ':'Quét mã · '+goods[b.items[b.scanned].i][1]} <kbd>Space</kbd></button>
@@ -74,11 +75,11 @@ function Checkout({g,now,send,switchTo}){
 }
 function Item({g,send,i}){
  const v=g.inventory[i],cap=capacity(g)
- const [icon,label,cost,base]=goods[i]
+ const [icon,label,,base]=goods[i],cost=buyPrice(g,i)
  const [price,edit]=useState(String(v.price))
  useEffect(()=>edit(String(v.price)),[v.price])
  return <article>
- <div className="mkLine"><b>{icon} {label}</b><small>Kho {v.back} · Kệ {v.shelf}/{cap}</small></div>
+ <div className="mkLine"><b>{icon} {label}{inSeason(g,i)?' '+seasons[season(g)][0]:''}</b><small>Kho {v.back} · Kệ {v.shelf}/{cap}</small></div>
  <div className="mkShelf">{Array.from({length:cap},(_,j)=><span key={j}>{j<v.shelf?icon:'·'}</span>)}</div>
  <div className="mkLine"><small>Giá nhập {cost} xu</small><button disabled={!v.back||v.shelf>=cap} onClick={()=>send('stock',{i})}>Xếp lên kệ</button></div>
  <div className="mkBuy">{[1,5,10].map(n=><button key={n} disabled={v.back+n>100||cost*n>g.money} onClick={()=>send('order',{i,value:n})}>Nhập {n}<small>{n*cost} xu</small></button>)}</div>
@@ -99,8 +100,12 @@ function Upgrade({g,send}){
  </article>)}
  </>
 }
+function Today({g}){
+ const [icon,name,hot]=seasons[season(g)],[mark,title,note]=happenings[happening(g)]
+ return <div className="mkToday"><span>{icon} <b>{name}</b> · khách tìm {hot.filter(i=>i<unlocked(g)).map(i=>goods[i][0]).join(' ')||'món ở tầng sau'}</span><span>{mark} <b>{title}</b> · {note}</span></div>
+}
 function Books({g}){
- return <>
+ return <><Today g={g}/>
  <h3>Ngày {g.day} · {g.sales}/8 hóa đơn</h3>
  {[['Đầu ngày',g.opening],['Doanh thu',g.revenue],['Nhập hàng và đầu tư',-g.cost],['Phí nhân viên',-g.fees],['Biến động tiền mặt',g.money-g.opening],['Tiền hiện có',g.money]].map(([k,v])=><div className="mkLine" key={k}><span>{k}</span><b>{v} xu</b></div>)}
  <p>Đã phục vụ {g.customers} khách. Mỗi 8 hóa đơn bắt đầu một ngày mới.</p>
@@ -206,12 +211,12 @@ export default function Market(){
  const {g}=s
  return <main className={g.bill&&tab===0?"mkGame mkServing":"mkGame"}>
  <div className="mkStore"><Cover g={g}/><h1>{tiers[g.tier]} · {g.name}</h1></div>
- <header><b>🪙 {g.money} xu</b><span>Ngày {g.day} · {g.sales}/8</span><div style={{display:'flex',gap:6,alignItems:'center'}}><SoundButton sound={sound}/><button onClick={()=>select(4)}>👥 {s.guests.length+1}/4</button></div></header>
+ <header><b>🪙 {g.money} xu</b><span>{seasons[season(g)][0]} Ngày {g.day} · {g.sales}/8</span><div style={{display:'flex',gap:6,alignItems:'center'}}><SoundButton sound={sound}/><button onClick={()=>select(4)}>👥 {s.guests.length+1}/4</button></div></header>
  <div className="mkTabs">{tabs.map((label,i)=><button key={label} aria-pressed={tab===i} onClick={()=>{select(i);tell('')}}>{label}</button>)}</div>
  {notice&&<div role="status" className="mkToast">{notice}</div>}
  <fieldset disabled={busy} key={s.code}>
  {tab===0&&<Checkout key={g.serial} {...{g,now,send}} switchTo={select}/>}
- {tab===1&&<>{g.inventory.slice(0,unlocked(g)).some(v=>v.back>0&&v.shelf<capacity(g))&&<button className="mkMain mkStockAll" onClick={stockAll}>📦 Xếp tất cả hàng lên kệ</button>}<div className="mkItems">{goods.slice(0,unlocked(g)).map((_,i)=><Item key={i} {...{g,i,send}}/>)}</div></>}
+ {tab===1&&<><Today g={g}/>{g.inventory.slice(0,unlocked(g)).some(v=>v.back>0&&v.shelf<capacity(g))&&<button className="mkMain mkStockAll" onClick={stockAll}>📦 Xếp tất cả hàng lên kệ</button>}<div className="mkItems">{goods.slice(0,unlocked(g)).map((_,i)=><Item key={i} {...{g,i,send}}/>)}</div></>}
  {tab===2&&<Upgrade {...{g,send}}/>}
  {tab===3&&<Books g={g}/>}
  {tab===4&&<Team s={s} visit={visit}/>}

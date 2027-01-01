@@ -18,8 +18,15 @@ export function pickMap(rand=Math.random){
 }
 // Phòng mở từ bản cũ chưa có map thì chạy ba đường đầu.
 export const courseOf=g=>g.map?.[g.round]??g.round
-export const length=r=>(courses[r].length)*18
-export const obstacles=courses.map(c=>c.slice(1).map((kind,i)=>({kind,z:18*(i+1),i})))
+const plan=list=>list.map((kind,i)=>({kind,z:18*(i+1),i})).filter(o=>o.kind)
+export const obstacles=courses.map(c=>plan(c.slice(1)))
+// Đường tự vẽ nằm ở số OWN, không có trong `courses` nên không bao giờ bị chọn ngẫu nhiên.
+export const OWN=courses.length
+let own={theme:0,list:[]}
+export function setOwn(course){own=course;obstacles[OWN]=plan(course.list)}
+export const themeOf=r=>r===OWN?own.theme:r
+export const nameOf=r=>r===OWN?'Đường tự vẽ':courses[r][0]
+export const length=r=>(r===OWN?own.list.length+1:courses[r].length)*18
 export const tilt=(o,t)=>Math.sin(t*3+o.i)*.21
 export const roll=(o,t)=>Math.sin(t*1.9+o.i)*6
 export const spin=(o,t)=>t*2.55+o.i
@@ -35,6 +42,13 @@ export function start(n,now,bots=[],match=1,rand=Math.random){
  if(!Number.isInteger(n)||n<6||n>30)throw Error('Cần 6–30 vận động viên.')
  const g={round:-1,bots,match,map:pickMap(rand)}
  round(g,Array.from({length:n},(_,i)=>i),now)
+ return g
+}
+// Một vòng duy nhất trên đường tự vẽ, chạy tới khi người chơi về đích hoặc hết giờ.
+export function startOwn(n,now,bots=[]){
+ const g={round:1,bots,match:1,map:[OWN,OWN,OWN],own:true}
+ round(g,Array.from({length:n},(_,i)=>i),now)
+ g.limit=n
  return g
 }
 export function input(g,i,lane,jump,dive=0){
@@ -104,8 +118,9 @@ export function advance(g,now){
   for(const b of g.runners)if(!b.done)run(g,b)
   for(const b of rank(g))if(!b.done&&b.z>=length(courseOf(g))&&g.order.length<g.limit){
    g.order.push(b.i);b.done=g.order.length
+   if(g.own)b.time=g.time
   }
-  if(g.order.length>=g.limit||g.time>=48){
+  if(g.order.length>=g.limit||g.time>=48||g.own&&g.runners[0].done){
    if(g.order.length<g.limit)g.order=rank(g).slice(0,g.limit).map(b=>b.i)
    if(g.round===2){g.phase='end';g.winner=g.order[0]}
    else{g.phase='break';g.until=now+3500}
