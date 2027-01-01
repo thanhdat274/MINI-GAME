@@ -60,6 +60,7 @@ export const GAMES = {
   stick: { name:'Đấu trường người que', icon:'🥊', path:'dau-truong-nguoi-que' },
   moto: { name:'Đua xe địa hình', icon:'🏍️', path:'dua-xe-dia-hinh' },
   dash: { name:'Vượt chướng ngại vật 3D', icon:'🏃', path:'vuot-chuong-ngai-vat-3d' },
+  ink: { name:'Đại chiến sơn màu 3D', icon:'🎨', path:'dai-chien-son-mau-3d' },
   penguin: { name:'Chim cánh cụt đẩy nhau', icon:'🐧', path:'chim-canh-cut-day-nhau' },
   color: { name:'Tô màu theo số', icon:'🖌️', path:'to-mau-theo-so' },
   wolves: { name: 'Ma sói', icon: '🐺', path: 'ma-soi' },
@@ -82,7 +83,7 @@ export const GAME_GROUPS = {
   puzzle: ['stars','mines','link','sudoku','memory','orchard','color','sokoban','escape'],
   board: ['caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves','tienlen'],
   folk: ['tug','loto','marbles','mandarin'],
-  action: ['claw','auction','park','climb','pirates','pets','badminton','siege','rail','moving','bridge','timber','festival','chase','stick','moto','dash','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks'],
+  action: ['claw','auction','park','climb','pirates','pets','badminton','siege','rail','moving','bridge','timber','festival','chase','stick','moto','dash','ink','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks'],
   word: ['guess','rebus','chain']
 }
 export const GAME_IDS = Object.keys(GAMES).filter(id=>id!=='daily')
@@ -228,6 +229,7 @@ export const GAME_TITLES = [
   { game: 'stick', wins: 5, icon: '🥊', name: 'Võ sĩ người que' },
   { game: 'moto', wins: 5, icon: '🏍️', name: 'Tay đua địa hình' },
   { game: 'dash', wins: 5, icon: '🏃', name: 'Vua vượt chướng ngại' },
+  { game: 'ink', wins: 5, icon: '🎨', name: 'Bậc thầy sơn màu' },
   { game: 'penguin', wins: 5, icon: '🐧', name: 'Chúa tể băng trôi' },
   { game: 'color', wins: 5, icon: '🖌️', name: 'Họa sĩ tí hon' },
   { game: 'wolves', wins: 5, icon: '🐺', name: 'Thợ săn sói' },

@@ -77,6 +77,7 @@ const games = new Map([
   ['/nong-trai-vui-ve',[React.lazy(()=>import('./games/farm/Farm')),'Nông trại vui vẻ']],
   ['/dua-xe-dia-hinh',[React.lazy(()=>import('./games/moto/Moto')),'Đua xe địa hình']],
   ['/vuot-chuong-ngai-vat-3d',[React.lazy(()=>import('./games/dash/Dash')),'Vượt chướng ngại vật 3D']],
+  ['/dai-chien-son-mau-3d',[React.lazy(()=>import('./games/ink/Ink')),'Đại chiến sơn màu 3D']],
   ['/chim-canh-cut-day-nhau',[React.lazy(()=>import('./games/penguin/Penguin')),'Chim cánh cụt đẩy nhau']],
   ['/to-mau-theo-so',[React.lazy(()=>import('./games/color/Color')),'Tô màu theo số']],
   ['/ma-soi',[React.lazy(()=>import('./games/wolves/Wolves')),'Ma sói']],
@@ -129,7 +130,7 @@ const games = new Map([
 // Bắn tàu có thanh đầu trang riêng nên tự đặt nút Cách chơi.
 const guideOf = route => {
   const [path, query = ''] = route.split('?')
-  if(path==='/gap-thu-bong-3d'||path==='/dua-xe-mini-3d'||path==='/vuot-chuong-ngai-vat-3d')return path.slice(1)
+  if(path==='/dai-chien-son-mau-3d'||path==='/gap-thu-bong-3d'||path==='/dua-xe-mini-3d'||path==='/vuot-chuong-ngai-vat-3d')return path.slice(1)
   const clean = path.slice(1).replace(/-(2d|3d)$/, '')
   if (clean === 'noi-tu') return new URLSearchParams(query).get('lang') === 'vi' ? 'noi-tu-viet' : 'noi-tu-anh'
   return clean

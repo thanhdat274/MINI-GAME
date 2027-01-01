@@ -27,6 +27,7 @@ import BistroCover from './games/bistro/Cover'
 import FarmCover from './games/farm/Cover'
 import MotoCover from './games/moto/Cover'
 import DashCover from './games/dash/Cover'
+import InkCover from './games/ink/Cover'
 import PenguinCover from './games/penguin/Cover'
 import ColorCover from './games/color/Cover'
 import WolvesCover from './games/wolves/Cover'
@@ -612,6 +613,7 @@ export const catalog = [
   {id:'farm',group:'mo-phong',path:'nong-trai-vui-ve',name:'Nông trại vui vẻ',detail:'1–8 người · Trồng trọt, chế biến & giao thương',Cover:FarmCover},
   {id:'moto',group:'hanh-dong',path:'dua-xe-dia-hinh',name:'Đua xe địa hình',detail:'1–12 người · 7 chế độ · Đấu máy & Online',Cover:MotoCover},
   {id:'dash',group:'hanh-dong',path:'vuot-chuong-ngai-vat-3d',name:'Vượt chướng ngại vật 3D',detail:'1–30 người · 7 đường đua · Đấu máy & Online',Cover:DashCover},
+  {id:'ink',group:'hanh-dong',path:'dai-chien-son-mau-3d',name:'Đại chiến sơn màu 3D',detail:'1–12 người · Đấu máy & Online',Cover:InkCover},
   {id:'penguin',group:'hanh-dong',path:'chim-canh-cut-day-nhau',name:'Chim cánh cụt đẩy nhau',detail:'1–16 người · Đấu máy & Online',Cover:PenguinCover},
   {id:'wolves',group:'chu',path:'ma-soi',name:'Ma sói',detail:'1–50 người · Đấu máy & Online',Cover:WolvesCover},
   {id:'fishing',group:'mo-phong',path:'cau-ca-thu-gian',name:'Câu cá thư giãn',detail:'1–8 người · Bể cá · Thi online',Cover:FishingCover},

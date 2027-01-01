@@ -1240,6 +1240,15 @@ export const guides = [
     play:[['to-mau-theo-so','Chơi ngay']]
   },
   {
+    id:'dai-chien-son-mau-3d',name:'Đại chiến sơn màu 3D',cover:'ink',people:'1–12 người',
+    goal:'Phủ màu lên sân và giành lại đất của đối thủ trong 3 phút.',
+    steps:['Chọn đấu tự do hoặc chia đội 2v2, 3v3, 4v4. Ghế đội xen kẽ xanh và cam. Máy lấp ghế đội còn thiếu.','Di chuyển bằng WASD, phím mũi tên hoặc cần trái. Giữ chuột trên sân để bắn hoặc kéo cần phải để vừa ngắm vừa bắn.','Dùng phím 1, 2, 3 hoặc chạm biểu tượng để đổi dụng cụ. Vòng trắng đánh dấu bạn.'],
+    figure:<strong>🔫　💣　🖌️</strong>,caption:'Phun xa, ném phủ rộng hoặc lăn liên tục.',
+    tips:['Trúng sơn địch khiến bạn chậm lại trong nửa giây. Tường chặn đường bắn.','Mỗi trận hoàn thành có sơn được đất sẽ tích lũy một lượt mở khóa trên thiết bị này.'],
+    score:'Khi hết giờ, màu chiếm nhiều ô sàn nhất thắng. Bằng điểm cao nhất là hòa.',
+    play:[['dai-chien-son-mau-3d','Chơi ngay']]
+  },
+  {
     id:'chim-canh-cut-day-nhau', name:'Chim cánh cụt đẩy nhau', cover:'penguin', people:'1–16 người',
     goal:'Đẩy đối thủ xuống biển và là chú chim cuối cùng đứng trên băng.',
     steps:['Chọn đấu máy hoặc mời bạn bè vào phòng bằng mã 6 số.','Chạm hoặc kéo từ chim có vòng vàng về phía muốn lao. Kéo xa để tăng lực, hoặc chỉnh bằng hai thanh trượt.','Nhấn Chốt hướng. Khi mọi người đã chọn xong, tất cả cùng lao. Online có 20 giây để chọn, hết giờ sẽ đứng yên.','Sau mỗi vòng, phần băng ngoài đường nét đứt sẽ tan.'],

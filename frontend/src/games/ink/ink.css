@@ -1,0 +1,32 @@
+.ink-game{width:min(100%,920px);margin:auto;text-align:center;color:var(--ink);padding:4px;box-sizing:border-box}
+.ink-row,.ink-tools{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.ink-row .mode-switch{margin:0}
+.ink-time{background:#172446;color:white;border-radius:12px;padding:6px 12px;font:800 20px monospace}
+.ink-scores{margin:5px auto;font-size:14px;font-weight:750}
+.ink-scores span{display:flex;align-items:center;gap:4px;max-width:180px;overflow-wrap:anywhere}
+.ink-scores i{width:14px;height:14px;border-radius:50%;flex-shrink:0}
+.ink-board{display:block;margin:auto;width:min(100%,max(250px,calc((100dvh - 260px)*1.333)));aspect-ratio:4/3;height:auto;border-radius:16px;cursor:crosshair;touch-action:none}
+.ink-controls{margin:8px auto;user-select:none;touch-action:none;flex-wrap:nowrap}
+.ink-controls button{min-height:44px;touch-action:none}
+.ink-tools{gap:4px;flex-wrap:nowrap}
+.ink-tools button{padding:6px;font-size:14px}
+.ink-tools button[aria-pressed=true]{background:#2155cd;color:white;box-shadow:0 0 0 2px #65bcff}
+.ink-game .ink-stick{border-radius:50%;width:78px;height:78px;background:#162649;display:grid;place-content:center;padding:0;flex-shrink:0}
+.ink-stick span{display:grid;place-content:center;border-radius:50%;background:#457deb;color:white;width:44px;height:44px;font-weight:bold}
+.ink-stick:last-child span{background:#da4223}
+.ink-end{background:var(--surface);padding:26px;border-radius:18px}
+@media(max-width:530px){
+ .ink-row{gap:4px;font-size:12px}
+ .ink-tools button{width:49px;font-size:12px;padding:3px}
+ .ink-game small{font-size:11px}
+ .ink-time{font-size:16px;padding:5px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .ink-game{position:relative}
+ .ink-board{width:min(62vw,calc((100dvh - 110px)*1.33))}
+ .ink-controls{position:absolute;top:46%;left:0;right:0;justify-content:space-between;pointer-events:none}
+ .ink-controls button{pointer-events:auto}
+ .ink-tools{position:absolute;right:0;top:82px}
+ .ink-tools button{font-size:11px;width:43px;padding:0}
+ .ink-game small{display:none}
+}

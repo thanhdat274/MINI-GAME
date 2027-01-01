@@ -433,6 +433,9 @@ Chơi đơn hoặc hợp tác 2–4 người. WASD di chuyển, E nâng/thả, Q
 ### Điều phối đường sắt 3D (/dieu-phoi-duong-sat)
 Chơi đơn hoặc hợp tác 2–4 người. Đóng mở hai tín hiệu trước cầu, chuyển ba ghi để đưa tàu về đúng ga A–D. Sai ga hoặc va chạm mất tim. Có 13 ca tính giờ (mưa, tuyết, sương mù, tàu dễ vỡ, tàu tốc hành) và chế độ vô tận.
 
+### Đại chiến sơn màu 3D — /dai-chien-son-mau-3d
+Đấu máy hoặc online, 2v2 đến 4v4 hoặc tự do (2–12). WASD di chuyển, giữ chuột để phun, 1–3 đổi dụng cụ. Cảm ứng dùng hai cần. Sau 180 giây, màu phủ nhiều ô nhất thắng.
+
 ### Nhà hàng hạnh phúc — /nha-hang-hanh-phuc
 Quản lý quán 2.5D theo thời gian thực. Lưu qua cookie và bảng bistros. Thăm bạn qua ?quan=123456. Khách chỉ được phụ việc bàn. Doanh thu vắng mặt tối đa 8 giờ cộng khoảng 99 giây mô phỏng chi tiết.
 
