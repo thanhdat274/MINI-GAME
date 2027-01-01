@@ -16,7 +16,7 @@ test('Giữ đường thông, chỗ ở và các cơ sở ban đầu',()=>{
  assert.equal(g.land[tile(2,2)],'farm')
  assert.equal(g.coins,180)
  act(g,{op:'build',kind:'school',p:tile(2,1)})
- assert.equal(stats(g).jobs,39)
+ assert.equal(stats(g).jobs,44)
  assert.throws(()=>act(g,{op:'expand'}))
 })
 test('Thị trấn cũ giữ nguyên công trình, tiền và dân khi đổi cách đánh số ô',()=>{
@@ -30,11 +30,11 @@ test('Thị trấn cũ giữ nguyên công trình, tiền và dân khi đổi c�
  assert.equal(upgrade(g),false)
  act(g,{op:'build',kind:'park',p:tile(2,2)})
 })
-test('Thị trấn cũ được thêm cảng và xưởng may vào ô trống sát đường',()=>{
+test('Thị trấn cũ được thêm cảng, xưởng may và nhà máy tái chế vào ô trống sát đường',()=>{
  const g=fresh('A',0)
- delete g.land[tile(2,5)];delete g.land[tile(2,0)]
+ delete g.land[tile(2,5)];delete g.land[tile(2,0)];delete g.land[tile(0,2)]
  assert.ok(addMissing(g))
- assert.ok(['port','tailor'].every(k=>Object.values(g.land).includes(k)))
+ assert.ok(['port','tailor','recycle'].every(k=>Object.values(g.land).includes(k)))
  assert.equal(addMissing(g),false)
  act(g,{op:'build',kind:'park',p:tile(2,0)})
 })

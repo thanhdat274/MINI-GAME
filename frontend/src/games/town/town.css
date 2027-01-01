@@ -17,6 +17,7 @@
 .tw-panel fieldset{display:grid;margin:0;padding:0;border:none;min-width:0;gap:14px}
 .tw-tabs button,.tw-row button{flex:1}
 .tw-panel .tw-tabs button{padding-inline:2px!important}
+.tw-panel>.tw-tabs button span{white-space:normal;line-height:1.2}
 .tw-panel>.tw-tabs button:first-child{flex:1.2}
 .tw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .tw-grid button{min-height:74px!important}

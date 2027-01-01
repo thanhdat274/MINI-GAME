@@ -10,10 +10,11 @@ import * as bistro from '../bistro/rules.mjs'
 import * as market from '../market/rules.mjs'
 import * as port from '../port/rules.mjs'
 import * as tailor from '../tailor/rules.mjs'
+import * as recycle from '../recycle/rules.mjs'
 
 const now=1e9
-const none={farm:null,factory:null,freight:null,bistro:null,market:null,port:null,tailor:null}
-const all=()=>({farm:farm.upgrade(farm.fresh('A')),factory:factory.fresh('A'),freight:freight.fresh(),bistro:bistro.fresh('A',now),market:market.fresh('A',now),port:port.fresh(1),tailor:tailor.fresh(1)})
+const none={farm:null,factory:null,freight:null,bistro:null,market:null,port:null,tailor:null,recycle:null}
+const all=()=>({farm:farm.upgrade(farm.fresh('A')),factory:factory.fresh('A'),freight:freight.fresh(),bistro:bistro.fresh('A',now),market:market.fresh('A',now),port:port.fresh(1),tailor:tailor.fresh(1),recycle:recycle.fresh(1)})
 test('Thị trấn chưa mở trò nào vẫn xem được',()=>{
  const r=survey(none,town('A',now),now)
  assert.deepEqual([r.stock,r.tips,r.trucks,r.ships,r.value],[[],[],[],[],0])
@@ -21,13 +22,14 @@ test('Thị trấn chưa mở trò nào vẫn xem được',()=>{
 })
 test('Một món nằm ở nhiều kho gộp thành một dòng, đúng giá trị',()=>{
  const s=all()
- s.farm.bag[0]=5;s.tailor.bag[22]=2
+ s.farm.bag[0]=5;s.tailor.bag[22]=2;s.recycle.bag[32]=3
  const r=survey(s,town('A',now),now),carrot=r.stock.find(v=>v.id===0)
  assert.deepEqual(carrot.at,{farm:5,raw:2,port:4})
  assert.equal(carrot.total,11)
  assert.deepEqual(r.stock.find(v=>v.id===22).at,{tailor:2})
  assert.deepEqual(r.stock.find(v=>v.name==='Bánh mì').at,{market:5})
- assert.ok(r.value>=11*4+2*24)
+ assert.deepEqual(r.stock.find(v=>v.id===32).at,{recycle:3})
+ assert.ok(r.value>=11*4+2*24+3*34)
  assert.equal(new Set(r.stock.map(v=>v.id)).size,r.stock.length)
 })
 test('Báo việc cần làm, xe và tàu đang chạy',()=>{
@@ -39,9 +41,10 @@ test('Báo việc cần làm, xe và tàu đang chạy',()=>{
  s.port.ships.push({...s.port.offers[0],id:1,at:now,due:now+60000})
  s.port.away.push({id:2,cls:0,place:0,at:now-90,until:now-1})
  s.tailor.lines.push({id:1,i:0,count:1,at:0,until:now})
+ s.recycle.lines.push({id:1,k:0,count:1,at:0,until:now})
  s.port.bag[0]=40
  const r=survey(s,town('A',now),now)
- for(const k of ['farm','factory','freight','bistro','market','port','tailor'])assert.ok(r.alerts[k]?.length,k)
+ for(const k of ['farm','factory','freight','bistro','market','port','tailor','recycle'])assert.ok(r.alerts[k]?.length,k)
  assert.deepEqual(r.trucks.map(v=>[v.from,v.to]),[['farm','town'],['port','market']])
  assert.equal(r.trucks[0].until-r.trucks[0].at,45000)
  assert.deepEqual(r.ships.map(v=>v.state),['dock','away'])
@@ -64,6 +67,7 @@ test('Gợi ý chỉ nêu tuyến có thật và không vượt số hàng đang
 test('Mỗi món chỉ hiện nơi nhận hợp lệ',()=>{
  assert.deepEqual(waysOut('farm',9),['market','port','tailor'])
  assert.deepEqual(waysOut('tailor',22),['market','town','port'])
+ assert.deepEqual(waysOut('recycle',30),['market','town','port'])
  assert.deepEqual(waysOut('raw',0),[])
  assert.throws(()=>moveCall('factory','market',16,1,{}))
  assert.deepEqual(moveCall('farm','port',0,2,{port:3}),['port/import',{rev:3,source:'farm',i:0,count:2}])

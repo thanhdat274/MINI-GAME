@@ -7,13 +7,14 @@ import {fresh as town,act as build,stats,tile} from './rules.mjs'
 import {fresh as farm,day,season,play} from '../farm/rules.mjs'
 import {fresh as factory,advance,formulas,act as mill} from '../factory/rules.mjs'
 import {fresh as tailor} from '../tailor/rules.mjs'
+import {fresh as recycle} from '../recycle/rules.mjs'
 
 const t0=1_800_000_000_000,DAY=86400000
-const make=()=>({farm:farm('A'),factory:factory('A'),freight:null,bistro:null,market:null,port:null,tailor:tailor(9),town:town('A',t0)})
+const make=()=>({farm:farm('A'),factory:factory('A'),freight:null,bistro:null,market:null,port:null,tailor:tailor(9),recycle:recycle(5),town:town('A',t0)})
 const half=()=>.5
 // Đặt sẵn số đã làm cho mọi cơ sở.
 function done(s,n){
- s.farm.got={0:n};s.factory.got={18:n,16:n};s.freight={done:n};s.bistro={served:n};s.market={customers:n};s.port={sent:n,bag:[]};s.tailor.sewn=n;s.town.delivered=n
+ s.farm.got={0:n};s.factory.got={18:n,16:n};s.freight={done:n};s.bistro={served:n};s.market={customers:n};s.port={sent:n,bag:[]};s.tailor.sewn=n;s.recycle.loads=n;s.town.delivered=n
 }
 test('Trại và nhà máy đếm món đã làm theo mã',()=>{
  const f=farm('A')
@@ -38,13 +39,13 @@ test('Lễ hội tính từ lúc mở, món hợp mùa gấp đôi, đổi khi s
  open(s,ends,half);assert.equal(s.town.quest.event.season,(k+1)%4)
  assert.equal(view(s,ends).event.tasks[0].have,0)
 })
-test('Xong bảy việc thì mở hội, nhận quà một lần và đặt lên bản đồ',()=>{
+test('Xong tám việc thì mở hội, nhận quà một lần và đặt lên bản đồ',()=>{
  const s=make();open(s,t0,half);done(s,0);open(s,t0,half)
- assert.throws(()=>act(s,{op:'party'},t0),/bảy nhiệm vụ/)
+ assert.throws(()=>act(s,{op:'party'},t0),/tám nhiệm vụ/)
  done(s,100)
  const g=s.town,coins=g.coins
  for(const key of Object.keys(goals))act(s,{op:'claim',key},t0)
- assert.equal(g.coins,coins+420)
+ assert.equal(g.coins,coins+480)
  assert.throws(()=>act(s,{op:'claim',key:'farm'},t0),/Đã nhận/)
  assert.throws(()=>act(s,{op:'claim',key:'constructor'},t0))
  g.food=g.goods=5
@@ -76,7 +77,7 @@ test('Chuỗi nhiệm vụ đi từng bước, xong sáu chương có cổng và
 })
 test('Mở trại sau khi có thị trấn thì hợp đồng xuất hiện ngay trong ngày',()=>{
  const s=make(),f=s.farm
- s.farm=s.factory=s.tailor=null
+ s.farm=s.factory=s.tailor=s.recycle=null
  open(s,t0,half);assert.equal(view(s,t0).deals.idle,true)
  s.farm=f;open(s,t0+1,half)
  const v=view(s,t0).deals

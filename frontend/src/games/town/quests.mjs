@@ -2,6 +2,7 @@
 import {crops,stock,cropId,animalId,level,day,season,seasons} from '../farm/rules.mjs'
 import {advance as runMill,formulas} from '../factory/rules.mjs'
 import {level as skill,clothes,firstWare} from '../tailor/rules.mjs'
+import {recipes as makes,level as green,firstGreen} from '../recycle/rules.mjs'
 import {wares} from '../tailor/clothes.mjs'
 import {advance,zone,gifts} from './rules.mjs'
 import {held,take} from './stores.mjs'
@@ -15,7 +16,7 @@ const counts={
  farm:(s,k)=>tally(s.farm?.got,k===undefined?[]:seasons[k][2]),
  factory:(s,k)=>tally(s.factory?.got,k===undefined?[]:events[k][2]),
  freight:s=>s.freight?.done||0,bistro:s=>s.bistro?.served||0,market:s=>s.market?.customers||0,
- port:s=>s.port?.sent||0,tailor:s=>s.tailor?.sewn||0,town:s=>s.town.delivered||0
+ port:s=>s.port?.sent||0,tailor:s=>s.tailor?.sewn||0,recycle:s=>s.recycle?.loads||0,town:s=>s.town.delivered||0
 }
 const keys=Object.keys(goals)
 const since=(s,key,base,k)=>Math.max(0,counts[key](s,k)-(base||0))
@@ -28,7 +29,8 @@ function offers(s,size,random){
  const f=s.farm,pools=[
   f?[...crops.flatMap((c,i)=>level(f)>=c[5]?[cropId(i)]:[]),...stock.flatMap((_,i)=>f.pens[i]?[animalId(i)]:[])]:[],
   s.factory?[...new Set(formulas.map(r=>r.out))]:[],
-  s.tailor?clothes.flatMap((c,i)=>skill(s.tailor)>=c[5]?[firstWare+i]:[]):[]
+  s.tailor?clothes.flatMap((c,i)=>skill(s.tailor)>=c[5]?[firstWare+i]:[]):[],
+  s.recycle?makes.flatMap((r,k)=>green(s.recycle)>=r[2]?[firstGreen+k]:[]):[]
  ].filter(v=>v.length)
  const first=Math.floor(random()*buyers.length)
  return pools.length?[0,1,2].map(k=>{
@@ -48,6 +50,8 @@ export function open(s,now,random=Math.random){
   const k=season(now)
   q.event={week:week(now),season:k,size,base:Object.fromEntries(keys.map(v=>[v,counts[v](s,k)])),got:[]}
  }
+ // Trò mới thêm giữa tuần cũng chỉ đếm từ lúc mở.
+ for(const v of keys)q.event.base[v]??=counts[v](s,q.event.season)
  if(!q.story)q.story={n:0,step:0,base:counts[chapters[0][3][0][0]](s)}
  q.deals??={day:-1,list:[],on:null}
  if(q.deals.day!==day(now)){
@@ -99,7 +103,7 @@ export function act(s,{op,key,value},now){
  if(op==='party'){
   const p=v.event.party,[,name,,prize]=events[q.event.season]
   check(!p.got,'Tuần này đã tổ chức rồi.')
-  check(p.ready,'Hãy làm xong bảy nhiệm vụ trước.')
+  check(p.ready,'Hãy làm xong tám nhiệm vụ trước.')
   check(g.food>=p.cost&&g.goods>=p.cost,'Cần '+p.cost+' suất lương thực và '+p.cost+' suất hàng chế biến.')
   g.food-=p.cost;g.goods-=p.cost;g.coins+=p.pay;g.party=g.tick+10
   q.event.got.push('town')

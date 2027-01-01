@@ -17,17 +17,17 @@ import './freight.css'
 
 const pages=['Điều xe','Gara','Nhật ký']
 const destinations={town:'/thi-tran-hanh-phuc',factory:'/quan-ly-nha-may-che-bien',bistro:'/nha-hang-hanh-phuc?tu=trai',market:'/quan-ly-sieu-thi?tu=trai',harbor:'/quan-ly-cang-bien?tab=kho',tailor:'/xuong-may-hanh-phuc?tab=kho'}
-const sources={farm:'Nông trại',factory:'Nhà máy',harbor:'Kho cảng',tailor:'Xưởng may'}
+const sources={farm:'Nông trại',factory:'Nhà máy',harbor:'Kho cảng',tailor:'Xưởng may',recycle:'Nhà máy tái chế'}
 export default function Freight(){
  const sound=useGameSounds('freight:sound',{flip,match})
  const [s,set]=useState(null),[busy,lock]=useState(false),[error,warn]=useState(''),[notice,tell]=useState('')
  const params=new URLSearchParams(location.search),source=params.get('don')
- const [mode,choose]=useState(['factory','harbor','tailor'].includes(source)?source:source?'farm':'port')
- const [target,to]=useState(['town','harbor','bistro','factory','tailor'].includes(params.get('to'))?params.get('to'):source==='raw'?'factory':source==='market'||params.get('to')==='market'||source==='tailor'?'market':'bistro'),[item,pick]=useState(Number(params.get('item')??-1)),[qty,amount]=useState(1),[route,plan]=useState([start])
+ const [mode,choose]=useState(['factory','harbor','tailor','recycle'].includes(source)?source:source?'farm':'port')
+ const [target,to]=useState(['town','harbor','bistro','factory','tailor'].includes(params.get('to'))?params.get('to'):source==='raw'?'factory':source==='market'||params.get('to')==='market'||source==='tailor'||source==='recycle'?'market':'bistro'),[item,pick]=useState(Number(params.get('item')??-1)),[qty,amount]=useState(1),[route,plan]=useState([start])
  const [tab,show]=useState(0),[now,time]=useState(0)
  const offset=useRef(0),seq=useRef(0),pending=useRef(false),state=useRef(null)
  const g=s?.g,j=g?.job,from=j?j.source:mode
- const bag=(from==='factory'?s?.finished:from==='harbor'?s?.quay:from==='tailor'?s?.closet:s?.bag)||[]
+ const bag=(from==='factory'?s?.finished:from==='harbor'?s?.quay:from==='tailor'?s?.closet:from==='recycle'?s?.heap:s?.bag)||[]
  const dest=j?.target||(mode==='port'?'port':target)
  const options=products.flatMap((p,i)=>bag[i]&&accepts(dest,i)?[i]:[])
  const i=options.includes(item)?item:options[0]
@@ -99,7 +99,7 @@ export default function Freight(){
  <div className="ft-top"><BusinessWallet amount={g.coins} game="freight"/><b>🚚 {g.done} chuyến</b><SoundButton sound={sound}/></div>
  <div className="ft-body"><div>
  <Map g={g} path={path} target={dest} now={now} choose={n=>{show(0);move(n)}}/>
- <div className="ft-key"><b>{regions[layout(g.done).region]}</b><b>★ +{layout(g.done).region===1?12:8} xu</b><b>🟠 Chậm ×2</b><b>🔴 Cấm đi</b>{layout(g.done).express&&<b>⚡ Hỏa tốc ×1.5</b>}{g.uniform>0&&<b>🎒 Đồng phục +25% · {g.uniform} chuyến</b>}</div>
+ <div className="ft-key"><b>{regions[layout(g.done).region]}</b><b>★ +{layout(g.done).region===1?12:8} xu</b><b>🟠 Chậm ×2</b><b>🔴 Cấm đi</b>{layout(g.done).express&&<b>⚡ Hỏa tốc ×1.5</b>}{g.uniform>0&&<b>🎒 Đồng phục +25% · {g.uniform} chuyến</b>}{g.green>0&&<b>🔩 Xe nhanh +30% · {g.green} chuyến</b>}</div>
  </div>
  <div className="ft-panel">
  <SegmentedControl className="ft-tabs" size="sm" fullWidth ariaLabel="Mục điều phối" value={tab} onChange={k=>{show(k);warn('')}} options={pages.map((label,k)=>[k,label])}/>
@@ -113,8 +113,8 @@ export default function Freight(){
  <button onClick={async()=>{if(await askUser('Hủy chuyến và bỏ tiền cước?'))send('cancel')}}>{dest==='port'?'Hủy chuyến':'Trả hàng về kho'}</button>
  </>:<>
  {dest==='port'?<b>{contracts[g.done%contracts.length]}</b>:max?<div className="ft-select">
- <GameSelect ariaLabel={from==='factory'?'Thành phẩm nhà máy':from==='harbor'?'Hàng trong kho cảng':from==='tailor'?'Đồ trong tủ xưởng may':'Hàng từ trại'} value={i} options={options.map(k=>[k,products[k][0]+' '+products[k][1]+' · còn '+bag[k]])} onChange={v=>{pick(v);amount(1)}}/>
- <GameSelect ariaLabel="Số lượng" value={count} options={Array.from({length:max},(_,a)=>[a+1,'× '+(a+1)])} onChange={amount}/></div>:<p>Kho chưa có hàng phù hợp. {from==='factory'?<a href="/quan-ly-nha-may-che-bien">Về nhà máy ↗</a>:from==='harbor'?<a href="/quan-ly-cang-bien">Về cảng ↗</a>:from==='tailor'?<a href="/xuong-may-hanh-phuc">Về xưởng may ↗</a>:<a href="/nong-trai-vui-ve">Ghé trại thu hoạch ↗</a>}</p>}
+ <GameSelect ariaLabel={from==='factory'?'Thành phẩm nhà máy':from==='harbor'?'Hàng trong kho cảng':from==='tailor'?'Đồ trong tủ xưởng may':from==='recycle'?'Hàng xanh trong kho':'Hàng từ trại'} value={i} options={options.map(k=>[k,products[k][0]+' '+products[k][1]+' · còn '+bag[k]])} onChange={v=>{pick(v);amount(1)}}/>
+ <GameSelect ariaLabel="Số lượng" value={count} options={Array.from({length:max},(_,a)=>[a+1,'× '+(a+1)])} onChange={amount}/></div>:<p>Kho chưa có hàng phù hợp. {from==='factory'?<a href="/quan-ly-nha-may-che-bien">Về nhà máy ↗</a>:from==='harbor'?<a href="/quan-ly-cang-bien">Về cảng ↗</a>:from==='tailor'?<a href="/xuong-may-hanh-phuc">Về xưởng may ↗</a>:from==='recycle'?<a href="/nha-may-tai-che">Về nhà máy tái chế ↗</a>:<a href="/nong-trai-vui-ve">Ghé trại thu hoạch ↗</a>}</p>}
  <p>{ready?'Đã nối tới điểm giao.': 'Chạm các nút kề nhau từ xe đến cờ xanh. Chạm lại để lùi.'}</p>
  <div className="ft-quote"><b>{path.length-1} chặng · {Math.ceil(info.duration/1000)}s</b><button disabled={path.length===1} onClick={()=>{plan([start]);warn('')}}>Vẽ lại</button></div>
  <button className="primary" disabled={!ready} onClick={()=>send('dispatch',{source:dest==='port'?'farm':from,target:dest,i,count,path})}>{ready?'Xuất phát · +'+info.reward+' xu':'Xuất phát'}</button>

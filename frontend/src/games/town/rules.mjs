@@ -1,4 +1,4 @@
-import {isClothes} from '../tailor/clothes.mjs'
+import {isClothes,isGreen} from '../tailor/clothes.mjs'
 export const businesses={
  farm:['Nông trại','nong-trai-vui-ve','🌾',4],
  factory:['Nhà máy','quan-ly-nha-may-che-bien','🏭',8],
@@ -6,7 +6,8 @@ export const businesses={
  bistro:['Nhà hàng','nha-hang-hanh-phuc','🍜',4],
  market:['Siêu thị','quan-ly-sieu-thi','🛒',5],
  port:['Cảng biển','quan-ly-cang-bien','⚓',6],
- tailor:['Xưởng may','xuong-may-hanh-phuc','🧵',5]
+ tailor:['Xưởng may','xuong-may-hanh-phuc','🧵',5],
+ recycle:['Tái chế','nha-may-tai-che','♻️',5]
 }
 // Công trình thưởng: mỗi loại một cái, đặt miễn phí, không mua được.
 export const gifts={
@@ -38,7 +39,7 @@ export const homes={
 }
 // Bốn khu do hai đường trung tâm chia ra. Xây đúng khu thì cư dân vui hơn.
 export const zones=[
- ['Khu công nghiệp','🏭',['farm','factory','tailor'],'#a8c48a'],
+ ['Khu công nghiệp','🏭',['farm','factory','tailor','recycle'],'#a8c48a'],
  ['Khu thương mại','🛍️',['market','bistro','office'],'#c9cf82'],
  ['Khu cảng biển','⚓',['port','freight'],'#9ccbb0'],
  ['Khu dân cư','🏡',['house','flat','park','school','clinic'],'#a0d15e']
@@ -57,7 +58,7 @@ export const minute=60000
 export function fresh(name,now){
  const land={}
  for(let k=0;k<7;k++)land[tile(3,k)]=land[tile(k,3)]='road'
- for(const [x,y,b] of [[2,1,'farm'],[1,2,'factory'],[2,0,'tailor'],[5,2,'market'],[4,1,'bistro'],[2,5,'port'],[1,4,'freight'],[4,5,'house'],[5,4,'house'],[4,4,'park']])land[tile(x,y)]=b
+ for(const [x,y,b] of [[2,1,'farm'],[1,2,'factory'],[2,0,'tailor'],[0,2,'recycle'],[5,2,'market'],[4,1,'bistro'],[2,5,'port'],[1,4,'freight'],[4,5,'house'],[5,4,'house'],[4,4,'park']])land[tile(x,y)]=b
  return {v:2,name,n:7,land,lv:{},pop:8,coins:180,rev:0,tick:0,at:now,food:18,goods:10,rate:1,tax:0,rent:0,events:0,delivered:0}
 }
 // Thị trấn cũ giữ nguyên vị trí mọi công trình, chỉ đổi cách đánh số ô để mở được đất rộng hơn.
@@ -67,8 +68,8 @@ export function upgrade(g){
  g.lv={};g.v=2;g.rev++
  return true
 }
-// Thị trấn lập trước khi có cảng hoặc xưởng may: đặt cơ sở vào ô trống sát đường đầu tiên.
-export const addMissing=g=>['port','tailor'].map(kind=>addShop(g,kind)).some(Boolean)
+// Thị trấn lập trước khi có cảng, xưởng may hoặc nhà máy tái chế: đặt cơ sở vào ô trống sát đường đầu tiên.
+export const addMissing=g=>['port','tailor','recycle'].map(kind=>addShop(g,kind)).some(Boolean)
 export function addShop(g,kind){
  if(Object.values(g.land).includes(kind))return false
  for(let k=g.n*g.n-1;k>=0;k--){
@@ -101,7 +102,7 @@ export function stats(g){
  charm=Math.min(10,charm)
  const happy=Math.max(0,Math.min(100,45+services.reduce((s,n)=>s+Math.round(10*Math.min(1,n/Math.max(1,g.pop))),0)
   +order+charm+(g.food>=food?10:-18)+(g.goods>=goods?8:-8)-(g.rate-1)*10
-  -Math.round(25*Math.max(0,g.pop-jobs)/Math.max(1,g.pop))+(festive(g)?15:0)-(climate(g.tick)==='Mưa'?5:0)))
+  -Math.round(25*Math.max(0,g.pop-jobs)/Math.max(1,g.pop))+(festive(g)?15:0)+(g.green>g.tick?6:0)-(climate(g.tick)==='Mưa'?5:0)))
  return {cap,jobs,food,goods,happy,services,luxury,order,charm,rent:Math.ceil(g.pop/6)+luxury}
 }
 // Tổng tiền đã bỏ ra cho công trình đang đứng trên đất.
@@ -129,8 +130,8 @@ export function advance(g,now){
 }
 export function deliver(g,source,i,count){
  if(!Number.isInteger(count)||count<1||i===9)throw Error('Chỉ nhận thực phẩm.')
- const kind=isClothes(i)||source==='factory'?'goods':'food'
- g[kind]+=count*(isClothes(i)?12:6)
+ const kind=isClothes(i)||isGreen(i)||source==='factory'?'goods':'food'
+ g[kind]+=count*(isClothes(i)?12:isGreen(i)?8:6)
  g.delivered+=count
  g.rev++
 }

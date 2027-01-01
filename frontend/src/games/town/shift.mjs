@@ -6,11 +6,12 @@ import * as bistro from '../bistro/rules.mjs'
 import * as market from '../market/rules.mjs'
 import * as port from '../port/rules.mjs'
 import * as tailor from '../tailor/rules.mjs'
+import * as recycle from '../recycle/rules.mjs'
 import * as town from './rules.mjs'
 import {specials} from '../farm/supply.mjs'
 import {crew,pace,prices,keeps,shift,maxAway,working} from './crew.mjs'
 
-const purse={farm:'coins',factory:'coins',freight:'coins',bistro:'cash',market:'money',port:'coins',tailor:'coins',town:'coins'}
+const purse={farm:'coins',factory:'coins',freight:'coins',bistro:'cash',market:'money',port:'coins',tailor:'coins',recycle:'coins',town:'coins'}
 const order=Object.keys(crew)
 const ids=n=>Array.from({length:n},(_,i)=>i)
 const least=(list,by)=>list.reduce((a,b)=>a===undefined||by(b)<by(a)?b:a,undefined)
@@ -175,6 +176,37 @@ const duties={
    }
   ],[
    ()=>{const i=ids(tailor.clothes.length).find(i=>g.bag[tailor.firstWare+i]>5);if(i!==undefined){act({op:'sell',i,count:Math.min(100,g.bag[tailor.firstWare+i]-5)});return 'Bán đồ may'}}
+  ]]
+ },
+ recycle:({s,t,seed})=>{
+  const g=s.recycle,counts=recycle.tally(s,t),at=k=>g.bag[recycle.firstGreen+k]
+  const act=d=>recycle.act(g,d,{now:t,seed:seed(),pop:s.town.pop,counts})
+  const batch=k=>Math.min(5,recycle.most(g,k),recycle.room(g)-recycle.held(g)-recycle.busy(g))
+  let sorted=false
+  return [[
+   ()=>{const v=g.lines.find(v=>v.until<=t);if(v){act({op:'gather',id:v.id});return 'Cất hàng xanh'}},
+   ()=>{
+    if(g.lines.length>=recycle.machines(g))return
+    const k=least(ids(recycle.recipes.length).filter(k=>recycle.recipes[k][2]<=recycle.level(g)&&batch(k)>0),at)
+    if(k!==undefined){act({op:'run',k,count:batch(k)});return 'Chạy máy tái chế'}
+   }
+  ],[
+   // Mỗi ca một chuyến, chỉ nhận rác của chuỗi. Cứ năm món thì nhầm một.
+   ()=>{
+    if(sorted||g.job)return
+    const source=Object.keys(recycle.sources).find(k=>k!=='home'&&recycle.pending(g,counts,k))
+    if(!source)return
+    sorted=true
+    act({op:'pick',source})
+    act({op:'sort',moves:recycle.load(g.job).map((v,i)=>{const a=recycle.answer(v);return i%5===4?a==='6'?'0':'6':a})})
+    return 'Phân loại rác'
+   }
+  ],[
+   ()=>{
+    const o=g.orders.slice(0,recycle.orderCount(s.town.pop)).find(o=>o.items.every(([k,n])=>at(k)>=n))
+    if(o){act({op:'order',order:o.seed});return 'Giao đơn xanh'}
+   },
+   ()=>{const k=ids(recycle.greens.length).find(k=>at(k)>8);if(k!==undefined){act({op:'sell',k,count:Math.min(100,at(k)-8)});return 'Bán hàng xanh'}}
   ]]
  },
  town:({s:{town:g}})=>{

@@ -89,7 +89,10 @@ export function play(f,op,i,seed,now,owner){
   check(level(f)>=from,'Chưa mở khóa hạt giống này.')
   pay(cost)
   const wet=f.built[0]||happening(now)===2
-  f.plots[i]={seed,wet,ready:now+grow(seed,now,wet)}
+  // Phân hữu cơ từ Nhà máy tái chế giúp cây lớn nhanh hơn 35%.
+  const green=f.green>0
+  if(green)f.green--
+  f.plots[i]={seed,wet,ready:now+Math.ceil(grow(seed,now,wet)*(green?.65:1))}
   return 'Đã gieo '+name
  }
  case 'water':{

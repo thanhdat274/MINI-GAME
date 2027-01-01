@@ -6,7 +6,7 @@ import {crew,prices,pace,keeps,shift} from './crew.mjs'
 const xu=n=>n.toLocaleString('vi')
 const signed=n=>(n>0?'+':n<0?'−':'')+xu(Math.abs(n))
 const site=k=>businesses[k]||['Thị trấn','','🏡']
-// Mục Nhân viên: danh sách tám người, chạm một người để thuê, nâng cấp, cho nghỉ và xem việc hôm nay.
+// Mục Nhân viên: danh sách mọi người, chạm một người để thuê, nâng cấp, cho nghỉ và xem việc hôm nay.
 export default function Team({refresh,play}){
  const [s,set]=useState(null),[on,pick]=useState(''),[msg,tell]=useState(''),[busy,lock]=useState(false),[now,time]=useState(0)
  const live=useRef(true),offset=useRef(0),pending=useRef(false)
@@ -39,7 +39,7 @@ export default function Team({refresh,play}){
  const me=on||'farm',v=c.staff[me],log=c.log[me],[job,face,skills]=crew[me],cost=prices[v?.lv||0]
  return <div className={'tw-item tw-crew'+(on?' tw-open':'')}>
  {msg&&<button className="tw-note" role="status" onClick={()=>tell('')}>{msg} ×</button>}
- <div className="tw-sum"><span>Đang làm<b>{active}/8</b></span><span>Ca tới<b>{active?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'–'}</b></span><span>Thu chi hôm nay<b>{signed(net)}</b></span></div>
+ <div className="tw-sum"><span>Đang làm<b>{active}/{Object.keys(crew).length}</b></span><span>Ca tới<b>{active?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'–'}</b></span><span>Thu chi hôm nay<b>{signed(net)}</b></span></div>
  <div className="tw-crew-body">
  <section className="tw-crew-list">
  <ul>{Object.entries(crew).map(([k,[name,icon]])=>{

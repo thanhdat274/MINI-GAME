@@ -1,11 +1,11 @@
 const {randomInt}=require('node:crypto')
 const {fresh,advance,act,addMissing}=require('../../../frontend/src/games/town/rules.mjs')
 const {survey}=require('../../../frontend/src/games/town/chain.mjs')
-const others={farm:'farms',factory:'factories',freight:'freights',bistro:'bistros',market:'markets',port:'ports',tailor:'tailors'}
+const others={farm:'farms',factory:'factories',freight:'freights',bistro:'bistros',market:'markets',port:'ports',tailor:'tailors',recycle:'recycles'}
 module.exports=(db,clock=Date.now)=>{
  const wallet=require('../../site/businessWallet')(db,'towns')
  const finance=require('../../site/finance')(db)
- // Một câu đọc đủ thị trấn, ví và dữ liệu bảy cơ sở để dựng kho chung, xe, tàu và việc cần làm.
+ // Một câu đọc đủ thị trấn, ví và dữ liệu tám cơ sở để dựng kho chung, xe, tàu và việc cần làm.
  const mine=db.prepare('SELECT '+wallet.columns+','+Object.entries(others).map(([k,t])=>`(SELECT o.data FROM ${t} o WHERE o.owner=towns.owner) AS s_${k}`).join(',')+' FROM towns WHERE owner=?')
  const visit=db.prepare('SELECT '+wallet.columns+' FROM towns WHERE code=?')
  const create=db.prepare('INSERT OR IGNORE INTO towns VALUES(?,?,?,0)')

@@ -47,7 +47,7 @@ function fill(g,v){
 export function extendInventory(g){
  while(g.inventory.length<goods.length)g.inventory.push({price:goods[g.inventory.length][3],back:0,shelf:0})
 }
-export const availableItem=(g,i)=>i>=0&&(i<unlocked(g)||!!g.inventory[i]?.fromFarm||!!g.inventory[i]?.fromFactory||!!g.inventory[i]?.fromPort||!!g.inventory[i]?.fromTailor)
+export const availableItem=(g,i)=>i>=0&&(i<unlocked(g)||!!g.inventory[i]?.fromFarm||!!g.inventory[i]?.fromFactory||!!g.inventory[i]?.fromPort||!!g.inventory[i]?.fromTailor||!!g.inventory[i]?.fromRecycle)
 function customer(g,now){
  const list=g.inventory.flatMap((v,i)=>{
   if(!availableItem(g,i)||!v.shelf||v.price>limit(g,i))return []
@@ -73,15 +73,16 @@ function customer(g,now){
 }
 function settle(g,now,auto){
  const {kind,arrived}=g.bill,tip=kind===1?Math.ceil(total(g.bill)*.2):kind===3&&!auto&&now-arrived<=30000?12:0
- const value=total(g.bill)+tip,fee=Math.min(g.money+value,Number(!!g.on.stocker)+(auto?2:0))
+ const green=g.green>0?4:0,value=total(g.bill)+tip+green,fee=Math.min(g.money+value,Number(!!g.on.stocker)+(auto?2:0))
  g.money+=value-fee;g.revenue+=value;g.fees+=fee;g.sales++;g.customers++
+ if(green)g.green--
  g.bill=null;g.next=now+2500
  if(g.sales===8){
   g.history.unshift({day:g.day,revenue:g.revenue,cost:g.cost,fees:g.fees,net:g.revenue-g.cost-g.fees})
   g.history.length=Math.min(7,g.history.length)
   g.day++;g.sales=g.revenue=g.cost=g.fees=0
  }
- return 'Đã thu '+value+' xu'+(tip?' · '+guests[kind][1]+' thưởng '+tip+' xu':'')+(fee?' · Phí nhân viên '+fee+' xu':'')
+ return 'Đã thu '+value+' xu'+(tip?' · '+guests[kind][1]+' thưởng '+tip+' xu':'')+(green?' · Hộp giấy tái chế +4 xu':'')+(fee?' · Phí nhân viên '+fee+' xu':'')
 }
 export const delay=g=>g.owned.scanner?6000:12000
 export function tick(g,now){

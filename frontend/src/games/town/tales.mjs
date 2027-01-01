@@ -2,7 +2,7 @@
 // Mỗi cơ sở một loại việc đếm được, kể cả khi nhân viên làm.
 export const works={
  farm:'Thu hoạch nông sản',factory:'Chế biến thành phẩm',freight:'Hoàn thành chuyến xe',bistro:'Phục vụ khách ăn',
- market:'Tính tiền khách mua',port:'Cho tàu xuất bến',tailor:'May quần áo',town:'Nhận hàng giao tới'
+ market:'Tính tiền khách mua',port:'Cho tàu xuất bến',tailor:'May quần áo',recycle:'Phân loại chuyến rác',town:'Nhận hàng giao tới'
 }
 // Lễ hội theo mùa của nông trại, đổi mỗi tuần: biểu tượng, tên, mã món chế biến tính gấp đôi, quà, mũ của cư dân.
 export const events=[
@@ -13,7 +13,7 @@ export const events=[
 ]
 // Thị trấn càng lớn thì mục tiêu và thưởng càng cao.
 export const scale=[1,2,4,7]
-export const goals={farm:12,factory:6,freight:3,bistro:12,market:8,port:2,tailor:4}
+export const goals={farm:12,factory:6,freight:3,bistro:12,market:8,port:2,tailor:4,recycle:2}
 export const feast=20,taskPay=60,eventPay=300,hours=24
 // Mỗi chương làm lần lượt từng bước, xong bước này mới mở bước sau.
 export const chapters=[
@@ -22,7 +22,7 @@ export const chapters=[
  ['⛵','Chuyến tàu ra khơi','Thuyền trưởng cần đồ ăn cho chuyến đi xa.',[['factory',6],['freight',3],['port',2],['bistro',10]]],
  ['🛍️','Ngày hội mua sắm','Siêu thị chuẩn bị đợt bán lớn nhất năm.',[['farm',15],['tailor',4],['freight',3],['market',12]]],
  ['🏘️','Phố nhỏ đông vui','Người mới dọn tới, ai cũng cần ăn ở và mua sắm.',[['town',10],['bistro',15],['market',10],['port',2]]],
- ['👑','Chuỗi kinh doanh vàng','Đưa cả tám cơ sở lên hàng đầu.',[['farm',20],['factory',8],['tailor',5],['freight',4],['port',3],['market',12],['bistro',16],['town',10]]]
+ ['👑','Chuỗi kinh doanh vàng','Đưa cả chín cơ sở lên hàng đầu.',[['farm',20],['factory',8],['tailor',5],['freight',4],['port',3],['market',12],['bistro',16],['recycle',3],['town',10]]]
 ]
 export const chapterPay=n=>200+50*(n%chapters.length)
 export const stepPay=40

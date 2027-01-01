@@ -1,18 +1,19 @@
 // Nhìn cả chuỗi từ thị trấn: tồn kho, việc cần làm, xe và tàu đang chạy. Chỉ máy chủ dùng tệp này.
-import {wares,materials,usable,isClothes,firstWare} from '../tailor/clothes.mjs'
+import {wares,materials,usable,isClothes,isGreen,firstWare,firstGreen} from '../tailor/clothes.mjs'
 import {upgrade,route,price as farmPrice} from '../farm/rules.mjs'
 import {shelfId,specials} from '../farm/supply.mjs'
 import {advance as runMill,formulas,rawIds,stock as shelfOf} from '../factory/rules.mjs'
 import {goods,unlocked,availableItem,extendInventory} from '../market/rules.mjs'
 import * as port from '../port/rules.mjs'
 import * as tailor from '../tailor/rules.mjs'
+import * as recycle from '../recycle/rules.mjs'
 import {canMove,canTruck} from './logistics.mjs'
 import {stats} from './rules.mjs'
 
 const sum=list=>list.reduce((a,b)=>a+(b||0),0)
 const name=i=>wares[i][1].toLowerCase()
 // Trò chưa mở thì phần tương ứng là null.
-export function survey({farm,factory,freight,bistro,market,port:quay,tailor:shop},town,now){
+export function survey({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard},town,now){
  const alerts={},warnings=[],tips=[],trucks=[],ships=[],rooms={}
  const note=(key,text)=>(alerts[key]??=[]).push(text)
  if(farm)upgrade(farm)
@@ -22,13 +23,13 @@ export function survey({farm,factory,freight,bistro,market,port:quay,tailor:shop
  // ----- Tồn kho từng món theo nơi cất -----
  const shelves={}
  if(market)shelfId.forEach((k,i)=>{const v=market.inventory[k];if(v)shelves[i]=v.back+v.shelf})
- const at={farm:farm?.bag,factory:factory?.bag,raw:factory?.raw,port:quay?.bag,tailor:shop?.bag,market:market&&shelves,bistro:bistro&&(bistro.pantry||{})}
+ const at={farm:farm?.bag,factory:factory?.bag,raw:factory?.raw,port:quay?.bag,tailor:shop?.bag,recycle:yard?.bag,market:market&&shelves,bistro:bistro&&(bistro.pantry||{})}
  const have=(key,i)=>at[key]?.[i]||0
  const stock=wares.flatMap(([icon,label,price],i)=>{
   const spots=Object.keys(at).flatMap(k=>have(k,i)>0?[[k,have(k,i)]]:[])
   return spots.length?[{id:i,icon,name:label,price,at:Object.fromEntries(spots),total:sum(spots.map(v=>v[1])),
    // Giá bán ngay đổi theo giờ nên lấy từ chính luật của từng trò.
-   sell:{...have('farm',i)&&{farm:farmPrice(farm,i,now)},...have('tailor',i)&&isClothes(i)&&{tailor:tailor.shopPrice(shop,i-firstWare,now)}}}]:[]
+   sell:{...have('farm',i)&&{farm:farmPrice(farm,i,now)},...have('tailor',i)&&isClothes(i)&&{tailor:tailor.shopPrice(shop,i-firstWare,now)},...have('recycle',i)&&isGreen(i)&&{recycle:recycle.shopPrice(i-firstGreen,now)}}}]:[]
  })
  const own=new Set(shelfId)
  if(market)market.inventory.forEach((v,k)=>{
@@ -81,7 +82,15 @@ export function survey({farm,factory,freight,bistro,market,port:quay,tailor:shop
   if(shop.job)note('tailor','Có món đang may dở')
   rooms.tailor=[tailor.held(shop),tailor.room(shop)]
  }
- for(const [key,label] of [['port','Kho cảng'],['tailor','Tủ đồ may']])if(rooms[key]){
+ if(yard){
+  const done=yard.lines.filter(v=>v.until<=now).length,counts=recycle.tally({farm,factory,freight,bistro,market,port:quay,tailor:shop,town},now)
+  const loads=Object.keys(recycle.sources).reduce((a,k)=>a+(k==='home'?0:recycle.pending(yard,counts,k)),0)
+  if(done)note('recycle',done+' máy tái chế xong')
+  if(loads)note('recycle',loads+' chuyến rác chờ phân loại')
+  if(yard.job)note('recycle','Có chuyến đang phân loại dở')
+  rooms.recycle=[recycle.held(yard),recycle.room(yard)]
+ }
+ for(const [key,label] of [['port','Kho cảng'],['tailor','Tủ đồ may'],['recycle','Kho tái chế']])if(rooms[key]){
   const [n,max]=rooms[key]
   if(n>=max*.9){warnings.push(['full',label+' gần đầy, '+n+'/'+max+' chỗ.']);note(key,'Kho gần đầy')}
  }
@@ -92,7 +101,7 @@ export function survey({farm,factory,freight,bistro,market,port:quay,tailor:shop
  if(lowGoods)warnings.push(['need','Thị trấn sắp hết hàng chế biến, còn '+town.goods+' suất.'])
 
  // ----- Gợi ý ai đang cần món gì -----
- const senders=['farm','factory','port','tailor']
+ const senders=['farm','factory','port','tailor','recycle']
  // Mỗi món chỉ gợi ý một nơi nhận, ưu tiên kho gửi nhiều hàng nhất.
  const used=new Set()
  function suggest(to,i,count,why){
@@ -117,7 +126,7 @@ export function survey({farm,factory,freight,bistro,market,port:quay,tailor:shop
  return {
   alerts,warnings,tips:tips.slice(0,8),trucks,ships,rooms,stock,
   value:sum(stock.map(v=>v.total*v.price))+fabric,
-  revs:{farm:farm?.rev,factory:factory?.rev,port:quay?.rev,tailor:shop?.rev},
-  open:Object.fromEntries(Object.entries({farm,factory,freight,bistro,market,port:quay,tailor:shop}).map(([k,v])=>[k,!!v]))
+  revs:{farm:farm?.rev,factory:factory?.rev,port:quay?.rev,tailor:shop?.rev,recycle:yard?.rev},
+  open:Object.fromEntries(Object.entries({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard}).map(([k,v])=>[k,!!v]))
  }
 }

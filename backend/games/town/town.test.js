@@ -67,10 +67,10 @@ test('Nâng nhà, đặt mục tiêu và giấu chúng với khách',t=>{
  assert.equal(guest.g.lv[104],1)
  assert.ok(call('town','sync',{code}).chain.stock.length)
 })
-test('Kho chung đọc đúng tám trò, chuyển hàng bằng thao tác của từng trò',async t=>{
+test('Kho chung đọc đúng chín trò, chuyển hàng bằng thao tác của từng trò',async t=>{
  const {moveCall}=await import('../../../frontend/src/games/town/logistics.mjs')
  const {call}=setup(t)
- for(const k of ['factory','freight','bistro','market','port','tailor'])call(k)
+ for(const k of ['factory','freight','bistro','market','port','tailor','recycle'])call(k)
  const item=()=>call('town').chain.stock.find(v=>v.id===10)
  const go=(from,to,count)=>{
   const [path,body]=moveCall(from,to,10,count,call('town').chain.revs),[game,op]=path.split('/')

@@ -9,6 +9,7 @@ export const crew={
  market:['Cửa hàng trưởng','🧑‍💼',['Xếp kệ, nhập thêm món sắp hết','Tính tiền cho khách','Chỉnh giá tốt nhất theo mùa']],
  port:['Cảng trưởng','⚓',['Nhận tiền tàu đã về','Đón tàu, xếp hàng thuê kín boong','Xếp hàng trong kho lên tàu để được giá cao']],
  tailor:['Thợ cả','🧵',['Cất đồ máy may xong, chạy mẻ mới','Mua vải khi sắp hết','Bán bớt đồ khi có trên 5 món']],
+ recycle:['Tổ trưởng xanh','🧑‍🔧',['Cất hàng đã tái chế, chạy mẻ mới','Phân loại một chuyến rác mỗi ca, đúng khoảng 8/10','Giao đơn đặt hàng, bán bớt khi có trên 8 món']],
  town:['Thư ký','🧑‍💻',['Thu tiền thuế và tiền thuê nhà','Chỉnh mức thuế theo hạnh phúc','Nâng cấp nhà khi hết chỗ ở']]
 }
 export const prices=[150,400,900]

@@ -72,6 +72,7 @@ const games = new Map([
   ['/quan-ly-nha-may-che-bien',[React.lazy(()=>import('./games/factory/Factory')),'Quản lý nhà máy chế biến']],
   ['/quan-ly-cang-bien',[React.lazy(()=>import('./games/port/Port')),'Quản lý cảng biển']],
   ['/xuong-may-hanh-phuc',[React.lazy(()=>import('./games/tailor/Tailor')),'Xưởng may hạnh phúc']],
+  ['/nha-may-tai-che',[React.lazy(()=>import('./games/recycle/Recycle')),'Nhà máy tái chế']],
   ['/van-chuyen-hang-hoa',[React.lazy(()=>import('./games/freight/Freight')),'Vận chuyển hàng hóa']],
   ['/nha-hang-hanh-phuc',[React.lazy(()=>import('./games/bistro/Bistro')),'Nhà hàng hạnh phúc']],
   ['/nong-trai-vui-ve',[React.lazy(()=>import('./games/farm/Farm')),'Nông trại vui vẻ']],

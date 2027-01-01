@@ -5,7 +5,7 @@ module.exports=db=>{
  // Một câu cho cả hai biểu đồ: theo giờ của hôm nay và theo ngày của 30 ngày qua.
  const book=db.prepare(`SELECT 'h' AS kind,(hour+7)%24 AS at,game,income,expense FROM business_ledger WHERE owner=?1 AND hour>=?2
   UNION ALL SELECT 'd',(hour+7)/24 AS at,game,SUM(income),SUM(expense) FROM business_ledger WHERE owner=?1 AND hour>=?3 GROUP BY at,game`)
- // Ví của mỗi người là tổng phần đóng góp ở tám trò. Chỉ xếp hạng người đã lập thị trấn.
+ // Ví của mỗi người là tổng phần đóng góp ở chín trò. Chỉ xếp hạng người đã lập thị trấn.
  const wealth=Object.entries(sources).map(([name,[path]])=>`SELECT owner,json_extract(data,'${path}') AS v FROM ${name}`).join(' UNION ALL ')
  const board=db.prepare(`WITH w AS (SELECT owner,SUM(v) AS money FROM (${wealth}) GROUP BY owner),
   r AS (SELECT w.owner,w.money,t.data,ROW_NUMBER() OVER (ORDER BY w.money DESC,t.rowid) AS place,COUNT(*) OVER () AS total FROM w JOIN towns t ON t.owner=w.owner)

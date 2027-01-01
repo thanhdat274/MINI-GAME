@@ -109,6 +109,7 @@ export default function Bistro(){
  {tab===0&&<>
  {owner&&f.bonus>0&&<button className="bs-note" onClick={()=>request('collect')}>Đã cộng {f.bonus} xu khi bạn vắng mặt ✓</button>}
   {f.uniform>0&&<small>👗 Đồng phục mới · {f.uniform} khách tới trả thêm 6 xu</small>}
+  {f.green>0&&<small>🏺 Lọ thủy tinh tái chế · {f.green} khách tới trả thêm 4 xu</small>}
   {f.residents>0&&<small>🏡 {f.residents} cư dân · Khách ghé thường xuyên hơn</small>}
  <h3>{owner?'Sổ phục vụ':'Phụ quán bạn'}</h3>
  <div className="bs-line"><span>😊 {f.served} khách</span><span>🪙 {f.tips} boa</span><span>😠 {f.lost} bỏ đi</span></div>

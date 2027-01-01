@@ -21,6 +21,8 @@ module.exports=(db,clock=Date.now)=>{
  const saveQuay=db.prepare('UPDATE ports SET data=?,version=version+1 WHERE owner=?')
  const shop=db.prepare('SELECT data FROM tailors WHERE owner=?')
  const saveShop=db.prepare('UPDATE tailors SET data=?,version=version+1 WHERE owner=?')
+ const yard=db.prepare('SELECT data FROM recycles WHERE owner=?')
+ const saveYard=db.prepare('UPDATE recycles SET data=?,version=version+1 WHERE owner=?')
  return (op,d,id,send)=>{
   if(!id)return send({},403)
   const now=clock(),write=op!=='sync'
@@ -40,14 +42,15 @@ module.exports=(db,clock=Date.now)=>{
    if(mill)factory.advance(mill,now)
    const pier=quay.get(id),harbor=pier&&JSON.parse(pier.data)
    const room=shop.get(id),atelier=room&&JSON.parse(room.data)
+   const plot=yard.get(id),depot=plot&&JSON.parse(plot.data)
    if(write){
     if(d.rev!==g.rev)throw Object.assign(Error('Chuyến xe vừa thay đổi. Hãy thử lại.'),{status:409})
     const j=g.job
-    let farmChanged=false,plantChanged=false,quayChanged=false,shopChanged=false
+    let farmChanged=false,plantChanged=false,quayChanged=false,shopChanged=false,yardChanged=false
     const from=op==='dispatch'?d.source:j?.source
-    const fromMill=from==='factory',fromQuay=from==='harbor',fromShop=from==='tailor'
-    const sender=fromMill?mill:fromQuay?harbor:fromShop?atelier:f
-    const touch=()=>{if(fromMill)plantChanged=true;else if(fromQuay)quayChanged=true;else if(fromShop)shopChanged=true;else farmChanged=true}
+    const fromMill=from==='factory',fromQuay=from==='harbor',fromShop=from==='tailor',fromYard=from==='recycle'
+    const sender=fromMill?mill:fromQuay?harbor:fromShop?atelier:fromYard?depot:f
+    const touch=()=>{if(fromMill)plantChanged=true;else if(fromQuay)quayChanged=true;else if(fromShop)shopChanged=true;else if(fromYard)yardChanged=true;else farmChanged=true}
     if(op==='dispatch'){
      if(d.target==='town'&&!findTown.get(id))throw Error('Mở Thị trấn hạnh phúc trước khi giao.')
      if(d.target==='harbor'&&!harbor)throw Error('Mở Quản lý cảng biển trước khi giao.')
@@ -85,6 +88,7 @@ module.exports=(db,clock=Date.now)=>{
     if(farmChanged){f.rev++;saveFarm.run(JSON.stringify(f),id)}
     if(quayChanged){harbor.rev++;saveQuay.run(JSON.stringify(harbor),id)}
     if(shopChanged){atelier.rev++;saveShop.run(JSON.stringify(atelier),id)}
+    if(yardChanged){depot.rev++;saveYard.run(JSON.stringify(depot),id)}
     if(plantChanged){
      mill.rev++
      if(facility)savePlant.run(JSON.stringify(mill),id)
@@ -95,7 +99,7 @@ module.exports=(db,clock=Date.now)=>{
     if(op==='finish'&&['bistro','market'].includes(j.target))g.coins+=deposit(db,id,sender.name||f?.name||'Chủ tiệm',j.target,j.i,j.count,now,j.source)
     db.exec('COMMIT')
    }
-   result={g,bag:f?.bag||[],finished:mill?.bag||[],quay:harbor?.bag||[],closet:atelier?.bag||[],now}
+   result={g,bag:f?.bag||[],finished:mill?.bag||[],quay:harbor?.bag||[],closet:atelier?.bag||[],heap:depot?.bag||[],now}
   }catch(e){
    if(write)db.exec('ROLLBACK')
    return send({error:e.message},e.status||400)
