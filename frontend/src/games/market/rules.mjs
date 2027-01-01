@@ -1,8 +1,10 @@
+import {demand} from '../town/rules.mjs'
+import {farmGoods} from '../farm/supply.mjs'
 export const goods=[
  ['🍎','Táo',3,6],['🥛','Sữa',5,9],['🍞','Bánh mì',4,8],
  ['🥚','Trứng',7,12],['🥕','Cà rốt',3,7],['🧃','Nước ép',6,11],
  ['🧀','Phô mai',10,18],['🍗','Gà quay',14,25],['🍫','Sô-cô-la',9,17],
- ['🦐','Tôm',20,34],['🍰','Bánh kem',18,32],['☕','Cà phê',12,23]
+ ['🦐','Tôm',20,34],['🍰','Bánh kem',18,32],['☕','Cà phê',12,23],...farmGoods
 ]
 export const tiers=['Tiệm tạp hóa','Cửa hàng tiện lợi','Siêu thị','Đại siêu thị']
 export const expansion=[100,280,650]
@@ -42,9 +44,13 @@ function fill(g,v){
  v.shelf+=n;v.back-=n
  return n
 }
+export function extendInventory(g){
+ while(g.inventory.length<goods.length)g.inventory.push({price:goods[g.inventory.length][3],back:0,shelf:0})
+}
+export const availableItem=(g,i)=>i>=0&&(i<unlocked(g)||!!g.inventory[i]?.fromFarm||!!g.inventory[i]?.fromFactory||!!g.inventory[i]?.fromPort)
 function customer(g,now){
- const list=g.inventory.slice(0,unlocked(g)).flatMap((v,i)=>{
-  if(!v.shelf||v.price>limit(g,i))return []
+ const list=g.inventory.flatMap((v,i)=>{
+  if(!availableItem(g,i)||!v.shelf||v.price>limit(g,i))return []
   const weight=Math.max(1,goods[i][3]+3-v.price)
   return Array(Math.min(9,weight)*(inSeason(g,i)?2:1)).fill(i)
  })
@@ -52,7 +58,7 @@ function customer(g,now){
  const items=[]
  let seed=(g.serial+1)*113
  const kind=(g.serial+1)%5?0:1+Math.floor(g.serial/5)%3
- const count=2+g.serial%3+g.tier+Number(!!g.owned.plants)+(happening(g)===2?1:0)+(kind===2?3:0)
+ const count=2+demand(g.residents)+g.serial%3+g.tier+Number(!!g.owned.plants)+(happening(g)===2?1:0)+(kind===2?3:0)
  for(let j=0;j<count;j++){
   seed=(Math.imul(seed,1664525)+1013904223)>>>0
   const available=list.filter(i=>g.inventory[i].shelf>0)
@@ -71,9 +77,9 @@ function settle(g,now,auto){
  g.money+=value-fee;g.revenue+=value;g.fees+=fee;g.sales++;g.customers++
  g.bill=null;g.next=now+2500
  if(g.sales===8){
-  g.history.unshift({day:g.day,revenue:g.revenue,cost:g.cost,fees:g.fees,net:g.money-g.opening})
+  g.history.unshift({day:g.day,revenue:g.revenue,cost:g.cost,fees:g.fees,net:g.revenue-g.cost-g.fees})
   g.history.length=Math.min(7,g.history.length)
-  g.opening=g.money;g.day++;g.sales=g.revenue=g.cost=g.fees=0
+  g.day++;g.sales=g.revenue=g.cost=g.fees=0
  }
  return 'Đã thu '+value+' xu'+(tip?' · '+guests[kind][1]+' thưởng '+tip+' xu':'')+(fee?' · Phí nhân viên '+fee+' xu':'')
 }
@@ -91,10 +97,10 @@ export function tick(g,now){
 }
 export function act(g,d,now){
  const {op,i,value,key}=d
- const v=Number.isInteger(i)&&i>=0&&i<unlocked(g)?g.inventory[i]:null
+ const v=Number.isInteger(i)&&availableItem(g,i)?g.inventory[i]:null
  switch(op){
  case 'order':
-  check(v&&[1,5,10].includes(value))
+  check(v&&i<unlocked(g)&&[1,5,10].includes(value))
   check(v.back+value<=100,'Kho chứa tối đa 100 món mỗi loại.')
   pay(g,buyPrice(g,i)*value);v.back+=value
   return 'Đã nhập '+value+' '+goods[i][1]

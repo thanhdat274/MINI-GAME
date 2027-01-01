@@ -432,3 +432,29 @@ Chơi đơn hoặc hợp tác 2–4 người. WASD di chuyển, E nâng/thả, Q
 
 ### Điều phối đường sắt 3D (/dieu-phoi-duong-sat)
 Chơi đơn hoặc hợp tác 2–4 người. Đóng mở hai tín hiệu trước cầu, chuyển ba ghi để đưa tàu về đúng ga A–D. Sai ga hoặc va chạm mất tim. Có 13 ca tính giờ (mưa, tuyết, sương mù, tàu dễ vỡ, tàu tốc hành) và chế độ vô tận.
+
+### Nhà hàng hạnh phúc — /nha-hang-hanh-phuc
+Quản lý quán 2.5D theo thời gian thực. Lưu qua cookie và bảng bistros. Thăm bạn qua ?quan=123456. Khách chỉ được phụ việc bàn. Doanh thu vắng mặt tối đa 8 giờ cộng khoảng 99 giây mô phỏng chi tiết.
+
+### Nông trại vui vẻ — mở rộng sản xuất và giao thương
+Giữ nguyên đường dẫn /nong-trai-vui-ve và mã hàng cũ. Xây máy kéo, máy gặt, các xưởng, xe tải và cảng. Chuồng có ong, cá và vườn cây. Chợ cho rao một sản phẩm mỗi trại, giá 1 xu đến 5 lần giá gốc. Hợp tác xã dùng mã trại của người lập. Mỗi trại góp tối đa 6 món, tổng 10 món mở thưởng trong ngày theo giờ Việt Nam.
+
+### Chuyển hàng từ trại
+Tại Kho, chọn số lượng và gửi tới Nhà hàng hạnh phúc hoặc Quản lý siêu thị theo cookie hiện tại. Giao dịch trừ kho trại và cộng kho đích trong cùng lần ghi nguyên tử. Bếp dùng một sản phẩm cho mỗi suất đặc biệt, trừ len. Siêu thị nhận đủ 22 loại, tối đa 100 món mỗi loại trong kho dự trữ. Tiền bán sau phí vào ví chung.
+
+### Ví chung
+Nông trại, nhà hàng, siêu thị, vận chuyển, nhà máy, thị trấn và cảng biển cùng chủ theo cookie dùng tổng số dư của bảy trò. Mỗi trò góp vốn ban đầu đúng một lần khi tạo. Trong dữ liệu, từng trò lưu vốn và các khoản thu chi riêng, có thể âm khi dùng tiền từ trò khác. Tổng không được âm. Khách và thiết bị khôi phục chỉ dùng được phần khả dụng của trò đang hỗ trợ. Xóa cookie không khôi phục được ví bằng mã trại.
+
+### Vận chuyển hàng hóa — /van-chuyen-hang-hoa
+Chở thuê đến cảng hoặc chọn hàng từ trại chính của trình duyệt để giao đến bếp, siêu thị, nhà máy, thị trấn hoặc kho cảng. Kho cảng cũng gửi hàng đi được. Chọn tuyến bằng chạm hoặc phím mũi tên. Hàng được giữ trên xe đến lúc giao hoặc trả về trại. Tiền cước và chi phí nâng cấp gara dùng ví chung. Xe đầu tiên miễn phí, không cộng vốn mới.
+
+### Quản lý nhà máy chế biến — /quan-ly-nha-may-che-bien
+Nhà máy là trò thứ năm dùng ví chung theo cookie. Nhà máy mới có 2 cà rốt và không cộng thêm vốn. Nhập nguyên liệu từ trại chính trực tiếp hoặc bằng xe tải, chọn công thức, xếp mẻ và nâng cấp từng máy. Hàng chờ tiếp tục chế biến khi rời trang. Mở Thành phẩm để chở sang bếp, siêu thị hoặc thị trấn. Hủy chuyến trả hàng về kho gửi.
+
+### Quản lý cảng biển — /quan-ly-cang-bien
+Trò thứ bảy dùng ví chung, bảng `ports`, API `/port/*`. Cảng mới có 4 cà rốt và không cộng thêm vốn. Mỗi tàu sinh từ một mã số: boong luôn có ít nhất một cách xếp kín. Xếp thùng trên trình duyệt, lúc xuất bến gửi cả cách xếp một lần để máy chủ kiểm tra chồng thùng, hàng trong kho và tính tiền. Phí bến và tiền mua hàng chở về trừ thẳng vào tiền chuyến, nên ví rỗng vẫn chơi được. Tiền chỉ vào ví khi bấm nhận tàu đã về, tối đa 6 tàu trên biển.
+Kho cảng nhập trực tiếp từ trại, nhà máy hoặc bằng xe tải, rồi chuyển tới siêu thị, nhà hàng, thị trấn, nhà máy. Dân số thị trấn quyết định có 2 đến 5 tàu chào hàng. Nhiệm vụ chuỗi đếm số liệu thật của cả bảy trò từ lúc nhận. Kiểm tra: `node --test frontend/src/games/port/rules.test.mjs backend/games/port/port.test.js` và `e2e/port.e2e.cjs`.
+
+### Thị trấn hạnh phúc — /thi-tran-hanh-phuc
+Tạo thị trấn lần đầu góp 180 xu vào ví. Chạm biển hiệu để mở một trong sáu trò. Thị trấn cũ được tự thêm cảng vào ô trống sát đường. Nối công trình vào đường trung tâm, mở đất từ 7×7 đến 11×11. Mỗi phút cập nhật dân số, tiêu thụ, thuế và tiền thuê nhà, tối đa 8 giờ mỗi lần tính bù. Thu tiền trong mục Dân cư. Lễ hội mỗi 10 phút nhân đôi thuế. Dân số đã lưu làm tăng sức mua tại siêu thị và tần suất khách ghé quán.
+Mục Tiếp tế mở tuyến xe từ trại hoặc nhà máy, một món tương ứng sáu suất lương thực hoặc hàng chế biến. Mã sáu số trong mục Bạn bè chỉ cho xem thị trấn, không cấp quyền quản lý hay xem ví.

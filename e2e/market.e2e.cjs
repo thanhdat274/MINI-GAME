@@ -19,7 +19,7 @@ async function run(){
   await p.getByRole('button',{name:/Bắt đầu chơi/}).click()
   return p
  }))
- const [a,b]=pages,click=(p,name)=>p.getByRole('button',{name}).first().click()
+ const [a,b]=pages,click=(p,name)=>p.getByRole('button',{name}).or(p.getByRole('radio',{name})).first().click()
  await click(a,/Chơi chung/)
  const url=await a.getByLabel('Liên kết siêu thị').inputValue()
  await b.goto(url)

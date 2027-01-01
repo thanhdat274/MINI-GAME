@@ -1,0 +1,42 @@
+#root>main.tw-game{display:block;width:min(98%,1120px);margin:6px auto;overflow:hidden;color:var(--ink);background:var(--surface);border-radius:20px;box-shadow:0 6px 22px #15364a25;font-size:15px}
+.tw-head,.tw-row,.tw-tabs,.tw-zoom{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tw-head{background:#136364;color:#fffadc;padding:8px 14px}
+.tw-body{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(350px,1fr)}
+.tw-scene{display:flex;flex-direction:column;background:#78dce2;color:#104451}
+.tw-sky,.tw-foot{padding:10px 14px;background:#c9f7ef;font-size:14px}
+.tw-foot{text-align:center;background:#b1efee}
+.tw-map{flex:1;position:relative;overflow:hidden;touch-action:none;user-select:none;display:grid;align-items:center;background:radial-gradient(ellipse 12px 3px at 15px 10px,#ffffff52 60%,transparent 75%) 0 0/91px 62px,linear-gradient(#9eebf3,#54c7dc)}
+.tw-dark{background:linear-gradient(#273665,#20739b)}
+.tw-map>svg{display:block;width:100%;cursor:grab}
+.tw-building,.tw-tile{cursor:pointer}
+.tw-building:hover,.tw-map [role=button]:focus,.tw-tile:hover{filter:brightness(1.12)}
+.tw-zoom{position:absolute;left:8px;bottom:7px}
+.tw-game button:not(.business-wallet):is(.tw-panel *,.tw-zoom *),.tw-panel a,.tw-code{border:1px solid var(--divider);border-radius:12px;padding:6px;min-height:44px;color:var(--ink);font:inherit;font-weight:700;background:var(--surface-soft);cursor:pointer;line-height:1.3}
+.tw-zoom button{min-width:44px;box-shadow:0 2px 4px #14445930}
+.tw-panel{padding:14px;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.tw-panel fieldset{display:grid;margin:0;padding:0;border:none;min-width:0;gap:14px}
+.tw-tabs button,.tw-row button{flex:1}
+.tw-panel .tw-tabs button{padding-inline:2px!important}
+.tw-panel>.tw-tabs button:first-child{flex:1.2}
+.tw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.tw-grid button{min-height:74px!important}
+.tw-panel small{display:block;font-size:13px;font-weight:500;line-height:1.5}
+.tw-game .tw-panel button:is([aria-pressed=true],.primary),.tw-panel a{background:#127269;color:white;border-color:#127269}
+.tw-game .tw-panel button.tw-note{background:#ffedb5;color:#644006;overflow-wrap:anywhere}
+.tw-panel button:hover{box-shadow:inset 0 0 0 2px #36b59b}
+.tw-panel button:disabled{opacity:.55}
+.tw-panel a{display:flex;align-items:center;text-decoration:none}
+.tw-code{width:50%;box-sizing:border-box;text-align:center}
+@media(max-width:850px){
+#root>main.tw-game{max-width:610px;font-size:14px}
+.tw-body{display:block}
+.tw-panel{padding:8px;font-size:13px}
+.tw-panel,.tw-panel fieldset{gap:7px}
+.tw-head,.tw-foot,.tw-sky{padding:6px 9px;font-size:12px}
+.tw-grid button{min-height:53px!important}
+.tw-grid,.tw-tabs{gap:4px}
+.tw-tabs button{padding:3px!important}
+.tw-zoom{gap:3px;left:3px;bottom:3px}
+}
+@media(prefers-reduced-motion:no-preference){.tw-rain{animation:tw-drop .6s linear infinite}}
+@keyframes tw-drop{to{transform:translate(-12px,30px)}}

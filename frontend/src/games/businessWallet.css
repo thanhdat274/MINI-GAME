@@ -1,0 +1,22 @@
+.tw-head button.business-wallet,.fc-top button.business-wallet,.ft-top button.business-wallet,.farmStats button.business-wallet,.mkGame header button.business-wallet,.bs-top button.business-wallet,.pt-top button.business-wallet{
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 5px;
+ min-height:44px;padding:4px 8px;font-weight:800;font-size:14px;background:#ffdf80;
+ color:#573315;box-shadow:0 2px #b26e24;border:0;border-radius:13px;line-height:1.2;cursor:pointer
+}
+.business-wallet span{color:inherit;font-size:12px}
+.business-balance{background:var(--surface);color:var(--ink);border:2px solid var(--border);border-radius:20px;width:min(90vw,380px);padding:20px;box-sizing:border-box}
+.business-balance::backdrop{background:#13182a88}
+.business-balance h2{margin:0;font-size:21px}
+.business-balance p{line-height:1.45;font-size:14px;color:var(--ink-muted)}
+.business-chain{display:grid;gap:5px;margin:10px 0 12px}
+.business-balance a,.business-here{display:block;color:var(--ink);background:var(--surface-soft);padding:10px 12px;border-radius:12px;border:1.5px solid var(--divider);text-decoration:none}
+.business-balance a:hover{border-color:var(--brand)}
+.business-here{background:var(--accent);color:var(--accent-ink);border-color:var(--border)}
+.business-chain b{display:block;font-size:14px}
+.business-chain small{display:block;font-size:12px;opacity:.85;color:inherit}
+.business-balance button{width:100%;min-height:44px}
+@media(max-width:550px){
+ .tw-head button.business-wallet,
+ .fc-top button.business-wallet,.ft-top button.business-wallet,.farmStats button.business-wallet,.mkGame header button.business-wallet,.bs-top button.business-wallet,.pt-top button.business-wallet{max-width:100px;padding:4px;font-size:12px}
+ .business-wallet span{width:100%;font-size:11px}
+}

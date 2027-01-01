@@ -2,7 +2,7 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const {DatabaseSync}=require('node:sqlite')
 const farm=require('./farm')
-const {fresh,play,level,need,land,stock,crops}=require('../../../frontend/src/games/farm/rules.mjs')
+const {fresh,play,level,need,land,stock,crops,grow,cropId,animalId}=require('../../../frontend/src/games/farm/rules.mjs')
 test('All crops, animals, upgrades, costs and land cap',()=>{
  const f=fresh('A')
  assert.throws(()=>play(f,'plant',0,5,0,true))
@@ -17,7 +17,7 @@ test('All crops, animals, upgrades, costs and land cap',()=>{
  assert.throws(()=>play(f,'expand',0,0,0,true))
  for(const [i,c] of crops.entries()){
   play(f,'plant',i,i,1,true)
-  assert.equal(f.plots[i].ready,1+c[3]*500)
+  assert.equal(f.plots[i].ready,1+grow(i,1,true))
   assert.throws(()=>play(f,'water',i,0,3,true))
   play(f,'harvest',i,0,1e8,true)
  }
@@ -30,7 +30,7 @@ test('All crops, animals, upgrades, costs and land cap',()=>{
   assert.throws(()=>play(f,'collect',i,0,0,true))
   play(f,'collect',i,0,a[3]*1000,true)
  }
- assert.ok(f.bag.every(n=>n===1))
+ assert.deepEqual(f.bag.map((n,i)=>n===1?i:-1).filter(i=>i>=0),[...crops.map((_,i)=>cropId(i)),...stock.map((_,i)=>animalId(i))].sort((a,b)=>a-b))
  const money=f.coins
  play(f,'sell',-1,0,0,true)
  assert.ok(f.coins>money)

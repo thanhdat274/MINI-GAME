@@ -991,7 +991,7 @@ export const guides = [
     goal:'Từ một tiệm tạp hóa, mở thêm quầy hàng và phát triển thành đại siêu thị.',
     steps:['Ở Quầy thu ngân, quét từng món, chọn các mệnh giá để trả tiền thừa rồi xác nhận.','Trong Hàng hóa, nhập hàng về kho rồi xếp lên kệ. Chọn giá bán cho từng mặt hàng.','Tuyển người xếp kệ và thu ngân, nâng cấp thiết bị, mua trang trí hoặc mở rộng cửa hàng.','Mỗi 8 hóa đơn kết thúc một ngày. Xem dòng tiền trong Sổ sách.'],
     figure:<strong>📦　→　🛒　→　🧾　→　🪙</strong>,caption:'Giá quá cao khiến khách không mua. Hàng trong giỏ giữ nguyên giá lúc khách chọn.',
-    tips:['Cứ 3 ngày đổi một mùa. Món hợp mùa được tìm nhiều và khách chịu giá cao hơn 20%.','Cứ 5 khách có một khách đặc biệt: Khách sộp thưởng thêm 20%, Khách mua sỉ mua nhiều món, Nhà phê bình thưởng 12 xu nếu bạn tự tay thanh toán trong 30 giây.','Thu ngân chỉ tự xử lý giỏ chưa quét. Khi bạn quét một món, hãy hoàn thành đơn.','Chia sẻ mã cho tối đa 3 người tin cậy cùng quản lý. Mọi người dùng chung ngân quỹ.'],
+    tips:['Lãi ròng của tiệm được ghi riêng, tiền bán sau phí vào ví chung với trại và nhà hàng. Từ Kho của Nông trại vui vẻ, gửi hàng sang siêu thị trên cùng trình duyệt. Trong Hàng hóa, xếp lên kệ và đặt giá. Có thể bán hàng từ trại trước khi mở khóa nhà cung cấp.','Cứ 3 ngày đổi một mùa. Món hợp mùa được tìm nhiều và khách chịu giá cao hơn 20%.','Cứ 5 khách có một khách đặc biệt: Khách sộp thưởng thêm 20%, Khách mua sỉ mua nhiều món, Nhà phê bình thưởng 12 xu nếu bạn tự tay thanh toán trong 30 giây.','Thu ngân chỉ tự xử lý giỏ chưa quét. Khi bạn quét một món, hãy hoàn thành đơn.','Chia sẻ mã cho tối đa 3 người tin cậy cùng quản lý. Mọi người dùng chung ngân quỹ.'],
     score:'Dòng tiền bằng doanh thu trừ chi mua hàng, đầu tư và phí nhân viên. Tiến trình tự lưu theo cookie trình duyệt.',
     play:[['quan-ly-sieu-thi','Chơi ngay']]
   },
@@ -1005,11 +1005,56 @@ export const guides = [
     play:[['sinh-ton-dao-hoang','Chơi ngay']]
   },
   {
+    id:'thi-tran-hanh-phuc',name:'Thị trấn hạnh phúc',cover:'town',people:'Một thị trưởng · Bạn bè ghé thăm',
+    goal:'Xây làng quê thành đô thị và chăm lo đời sống cư dân bằng sáu cơ sở kinh doanh của bạn.',
+    steps:['Trong Xây dựng, chọn công trình rồi chạm ô đất cạnh đường. Kéo bản đồ để xem xung quanh. Dùng nút + và − để thu phóng.','Chạm cơ sở kinh doanh khi không cầm công cụ để mở trò tương ứng. Có thể dời cả sáu cơ sở.','Mỗi phút cư dân tiêu thụ lương thực và hàng chế biến. Điều xe từ trại hoặc nhà máy đến thị trấn để bổ sung.','Vào Dân cư để chọn mức thuế và thu tiền thuê nhà cùng tiền thuế vào ví chung. Dùng mã thị trấn để thăm bạn.'],
+    figure:<strong>🌾　🏭　🚚　🏡</strong>,caption:'Mỗi món được giao bổ sung 6 suất dự trữ.',
+    tips:['Hạnh phúc từ 55% sẽ thu hút người mới nếu còn chỗ ở. Dưới 30% cư dân bắt đầu rời đi. Công viên, trường học, bệnh viện và việc làm giúp cư dân hài lòng.','Một ngày kéo dài 6 phút, lễ hội mỗi 10 phút nhân đôi thuế kỳ đó. Thu nhập lúc vắng mặt tính tối đa 8 giờ mỗi lần.'],
+    score:'Đạt 15, 40 và 90 cư dân để lên thị trấn, thành phố và đại đô thị. Dân số tăng giúp quán đông khách hơn và mỗi giỏ hàng mua được nhiều món hơn.',
+    play:[['thi-tran-hanh-phuc','Chơi ngay']]
+  },
+  {
+    id:'quan-ly-nha-may-che-bien',name:'Quản lý nhà máy chế biến',cover:'factory',people:'1 người',
+    goal:'Vận hành bốn dây chuyền, chế biến nông sản và điều xe giao thành phẩm.',
+    steps:['Nhập hàng từ trại chính trong mục Nguyên liệu hoặc chở bằng xe. Nhà máy mới tặng hai cà rốt để thử máy ép.','Chọn máy và công thức, kiểm tra nguyên liệu rồi xếp mẻ. Có thể hủy mẻ cuối đang chờ để lấy lại nguyên liệu.','Bấm Tăng tốc khi tiến độ trong vùng xanh để tiết kiệm 20% thời gian mẻ. Máy vẫn chạy khi bạn rời trang.','Tại Thành phẩm, chọn món và nơi nhận. Mở xe, vạch đường rồi giao vào bếp hoặc kho siêu thị.'],
+    figure:<strong>🌾 → 🥣 → 🍞 → 🚚</strong>,caption:'Bột, đường, bánh mì và phô mai có thể dùng tiếp cho công thức khác.',
+    tips:['Chỉ nâng cấp bằng tiền trong ví chung. Mẻ đã xếp giữ thời gian cũ.','Hàng đi đường được giữ trên xe. Nếu kho nhận đầy, bạn có thể trả hàng về đúng nơi gửi.'],
+    score:'Theo dõi số sản phẩm làm ra và giao thành công. Cước vận chuyển cùng doanh thu bán hàng vào ví chung.',
+    play:[['quan-ly-nha-may-che-bien','Chơi ngay']]
+  },
+  {
+    id:'quan-ly-cang-bien',name:'Quản lý cảng biển',cover:'port',people:'1 người',
+    goal:'Xếp container lên tàu thật kín và cân, xuất khẩu hàng của cả chuỗi rồi chở hàng mới về.',
+    steps:['Cho một tàu cập bến rồi chạm vào tàu để xếp hàng. Tàu neo có giờ, đi trễ bị trừ 25% tiền.','Chạm một thùng trên bờ rồi chạm ô trên boong, hoặc kéo thả. Chạm lại thùng đang chọn hay bấm R để xoay. Ô có nắp hầm không xếp được.','Thùng nào cũng có thể chở hàng thuê. Chọn hàng trong kho cảng để được giá cao hơn, nhất là món tàu đang thích. Mỗi ô của thùng chứa một món.','Xếp ít nhất nửa boong thì được xuất bến. Khi tàu về, chạm vào tàu để nhận tiền vào ví chung.'],
+    figure:<strong>🌾 🏭 → ⚓ → 🚢 → 🪙</strong>,caption:'Nông trại và nhà máy gửi hàng ra cảng, tàu chở đi và mang tiền về.',
+    tips:['Kín boong thêm 20%, tàu cân bằng thêm 15%. Gặp bão mà tàu nghiêng thì mất 20%.','Chở đủ đơn lớn để nhận thưởng. Có thể mua hàng giá rẻ chở về kho cảng, rồi chuyển cho siêu thị, nhà hàng, thị trấn hoặc nhà máy.','Thị trấn càng đông dân, càng nhiều tàu ghé. Đội tàu nhà không tốn phí bến.'],
+    score:'Nhiệm vụ chuỗi cần làm đủ bảy việc ở bảy trò, tính từ lúc nhận. Thưởng bắt đầu từ 180 xu và tăng dần.',
+    play:[['quan-ly-cang-bien','Chơi ngay']]
+  },
+  {
+    id:'van-chuyen-hang-hoa',name:'Vận chuyển hàng hóa',cover:'freight',people:'1 người',
+    goal:'Vạch đường xe tải, giao nông sản và kiếm xu cho ví chung.',
+    steps:['Chở nguyên liệu từ trại đến nhà máy, hoặc chở hàng từ trại hay nhà máy đến bếp, siêu thị và kho cảng. Kho cảng cũng gửi được hàng đi. Nếu chưa có hàng, nhận đơn thuê ra cảng.','Từ xe tải, chạm các nút kề nhau hoặc dùng phím mũi tên. Chạm lại một nút đã đi để lùi. Nút đỏ bị chặn, nút cam mất gấp đôi thời gian.','Chọn Xuất phát để lấy hàng. Đến nơi, bấm Giao hàng để nhập kho đích và thu cước.'],
+    figure:<strong>🌾　🚚　🍽️　🛒</strong>,caption:'Cước giao hàng được cộng thẳng vào ví chung.',
+    tips:['Mỗi sao trên đường thêm 8 xu. Đi nhanh được thêm tối đa 16 xu.','Gara cho nâng động cơ và thùng xe. Khi kho đích đầy, hãy xếp hàng lên kệ rồi thử lại hoặc trả hàng về kho gửi.','Xe vẫn chạy khi bạn rời trang. Chỉ trại chính của trình duyệt được kết nối.'],
+    score:'Tiền cước tính theo số món, sao và thời gian của tuyến đã chọn. Trả hàng sẽ không nhận cước.',
+    play:[['van-chuyen-hang-hoa','Chơi ngay']]
+  },
+  {
+    id:'nha-hang-hanh-phuc', name:'Nhà hàng hạnh phúc', cover:'bistro', people:'Một chủ quán · Bạn bè ghé giúp',
+    goal:'Biến quán ăn nhỏ thành chuỗi nhà hàng với thực đơn và cách bài trí của riêng bạn.',
+    steps:['Khách tự tìm chỗ. Chạm bong bóng trên bàn để nhận đơn, mang món, thu tiền hoặc dọn đĩa. Nhân viên sẽ tự làm khi bạn bận.','Trong Bài trí, chọn món đồ rồi chạm ô trống để đặt. Chạm bàn, bếp hoặc cửa để chuyển chỗ. Cửa phải ở một trong hai mép phía trước.','Tuyển người, đào tạo và nghiên cứu món mới để phục vụ tốt hơn. Chia sẻ mã quán để bạn bè đến phụ việc.'],
+    tips:['Tiền bán món và tiền boa vào ví chung với trại và siêu thị. Từ Kho của Nông trại vui vẻ, gửi nguyên liệu sang nhà hàng. Trong Món ăn, chọn Bếp nông trại và nấu một suất cho khách kế tiếp. Nếu khách bỏ đi, suất ăn sẽ dành cho khách sau.','Tim thể hiện thời gian khách còn chờ. Trang trí giúp khách kiên nhẫn và boa thêm.','Mỗi lần thu tiền được 10 kinh nghiệm. Đạt cấp 41 để mở chi nhánh.','Tiến độ gắn với cookie trình duyệt. Khi quay lại, quán tự cộng doanh thu vắng mặt tối đa 8 giờ và mô phỏng khoảng 99 giây gần nhất.'],
+    figure:<strong>🍜　→　💕　→　🪙</strong>,caption:'Chăm khách nhanh để nhận thêm tiền boa.',
+    score:'Cấp tối đa 50. Phục vụ càng nhiều, quán càng phát triển.',
+    play:[['nha-hang-hanh-phuc','Chơi ngay']]
+  },
+  {
     id:'nong-trai-vui-ve', name:'Nông trại vui vẻ', cover:'farm', people:'1–8 người',
-    goal:'Gieo hạt, nuôi thú, bán nông sản và mở rộng trang trại của bạn.',
+    goal:'Trồng trọt, nuôi thú, chế biến nông sản và cùng bạn bè lập hợp tác xã.',
     steps:['Chọn hạt giống rồi chạm ô đất trống để gieo. Cà rốt luôn miễn phí.','Chạm cây để tưới một lần, giảm nửa thời gian còn lại. Chạm lần nữa khi chín để thu hoạch.','Xây chuồng, mua vật nuôi rồi cho ăn để lấy trứng, sữa, len hoặc nấm truffle do heo tìm được.','Bán sản phẩm trong Kho để mở đất và xây công trình.'],
     figure:<strong>🌱　💧　🥕　🧺　🪙</strong>,caption:'Cây và vật nuôi vẫn phát triển khi bạn rời trang.',
-    tips:['Mục Đơn có ba vị khách mỗi ngày, trả cao hơn bán ở Kho.','Mùa đổi mỗi tuần, vài món bán thêm 30%. Mỗi ngày có thể gặp Phiên chợ, Mưa rào hoặc Ngày hội mùa.','Mời tối đa 7 người ghé trại bằng mã hoặc liên kết. Khách có thể tưới giúp.','Lưu mã khôi phục trong mục Bạn bè để mở lại trại ở máy khác hoặc sau khi xóa cookie. Không gửi mã này cho ai.'],
+    tips:['Trong Kho, chọn sản phẩm và số lượng rồi gửi miễn phí tới nhà hàng hoặc siêu thị của bạn trên trình duyệt này. Hàng rời trại ngay, tiền bán tự vào ví chung của ba trò.','Ghé Chuồng để nuôi ong, cá và trồng cây ăn quả lâu năm. Nắng ấm và đúng mùa mỗi yếu tố giúp cây lớn nhanh hơn 10%.','Trong Xây, mua máy kéo để gieo đồng loạt và máy gặt để có thêm kinh nghiệm. Mở Xưởng để xay lúa mì thành bột, nướng bánh rồi làm hamburger.','Vận tải có xe tải và tàu xuất khẩu. Giao đúng hàng và quay lại nhận tiền. Sân vườn cho phép đặt nhà, đường, hồ, hoa và hàng rào.','Chợ cho phép mỗi trại bán một món với giá tự chọn. Tạo hoặc nhập mã Hội để cùng góp 10 món mỗi ngày.','Mục Đơn có ba vị khách mỗi ngày, trả cao hơn bán ở Kho.','Mùa đổi mỗi tuần, vài món bán thêm 30%. Mỗi ngày có thể gặp Phiên chợ, Mưa rào hoặc Ngày hội mùa.','Mời tối đa 7 người ghé trại bằng mã hoặc liên kết. Khách có thể tưới giúp.','Lưu mã khôi phục trong mục Bạn bè để mở lại trại ở máy khác hoặc sau khi xóa cookie. Không gửi mã này cho ai.'],
     score:'Thu hoạch và thu sản phẩm để nhận kinh nghiệm. Cây lớn càng lâu càng cho nhiều điểm, cấp càng cao càng cần nhiều điểm hơn. Quà hằng ngày làm mới lúc 0 giờ Việt Nam.',
     play:[['nong-trai-vui-ve','Chơi ngay']]
   },

@@ -18,6 +18,11 @@ import LotoCover from './games/loto/Cover'
 import StickCover from './games/stick/Cover'
 import MarketCover from './games/market/Cover'
 import IslandCover from './games/island/Cover'
+import TownCover from './games/town/Cover'
+import FactoryCover from './games/factory/Cover'
+import PortCover from './games/port/Cover'
+import FreightCover from './games/freight/Cover'
+import BistroCover from './games/bistro/Cover'
 import FarmCover from './games/farm/Cover'
 import MotoCover from './games/moto/Cover'
 import DashCover from './games/dash/Cover'
@@ -597,7 +602,12 @@ export const catalog = [
   {id:'stick',group:'hanh-dong',path:'dau-truong-nguoi-que',name:'Đấu trường người que',detail:'1–8 người · Đấu máy, chung phím & Online',Cover:StickCover},
   {id:'market',group:'mo-phong',path:'quan-ly-sieu-thi',name:'Quản lý siêu thị',detail:'1–4 người · Nhập hàng & Thu ngân',Cover:MarketCover},
   {id:'island',group:'hanh-dong',path:'sinh-ton-dao-hoang',name:'Sinh tồn đảo hoang',detail:'1–10 người · Khám phá & Xây dựng',Cover:IslandCover},
-  {id:'farm',group:'mo-phong',path:'nong-trai-vui-ve',name:'Nông trại vui vẻ',detail:'1–8 người · Trồng trọt & Chăn nuôi',Cover:FarmCover},
+  {id:'town',group:'mo-phong',path:'thi-tran-hanh-phuc',name:'Thị trấn hạnh phúc',detail:'Xây đô thị · Quản lý & Thăm bạn',Cover:TownCover},
+  {id:'factory',group:'mo-phong',path:'quan-ly-nha-may-che-bien',name:'Quản lý nhà máy chế biến',detail:'1 người · Sản xuất & Phân phối',Cover:FactoryCover},
+  {id:'port',group:'mo-phong',path:'quan-ly-cang-bien',name:'Quản lý cảng biển',detail:'1 người · Xếp tàu & Xuất khẩu',Cover:PortCover},
+  {id:'freight',group:'mo-phong',path:'van-chuyen-hang-hoa',name:'Vận chuyển hàng hóa',detail:'1 người · Vạch tuyến & Giao hàng',Cover:FreightCover},
+  {id:'bistro',group:'mo-phong',path:'nha-hang-hanh-phuc',name:'Nhà hàng hạnh phúc',detail:'Quản lý · Trang trí & Thăm bạn',Cover:BistroCover},
+  {id:'farm',group:'mo-phong',path:'nong-trai-vui-ve',name:'Nông trại vui vẻ',detail:'1–8 người · Trồng trọt, chế biến & giao thương',Cover:FarmCover},
   {id:'moto',group:'hanh-dong',path:'dua-xe-dia-hinh',name:'Đua xe địa hình',detail:'1–12 người · 7 chế độ · Đấu máy & Online',Cover:MotoCover},
   {id:'dash',group:'hanh-dong',path:'vuot-chuong-ngai-vat-3d',name:'Vượt chướng ngại vật 3D',detail:'1–30 người · 7 đường đua · Đấu máy & Online',Cover:DashCover},
   {id:'penguin',group:'hanh-dong',path:'chim-canh-cut-day-nhau',name:'Chim cánh cụt đẩy nhau',detail:'1–16 người · Đấu máy & Online',Cover:PenguinCover},

@@ -1,0 +1,40 @@
+#root>main.ft-game{display:block;width:min(98%,1060px);margin:8px auto;border:2px solid #275747;border-radius:22px;background:var(--surface);color:var(--ink);overflow:hidden;box-shadow:0 4px #23473840;text-align:center;font-weight:650}
+.ft-top,.ft-tabs,.ft-select,.ft-quote,.ft-key{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ft-top{background:#184f46;color:white;padding:8px 14px}
+.ft-body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);align-items:center}
+.ft-board{width:100%;display:block;user-select:none;touch-action:manipulation}
+.ft-board [role=button]{cursor:pointer;outline-offset:-6px}
+.ft-board [aria-disabled=false]:hover circle:first-child{stroke:#ff7217}
+.ft-key{justify-content:space-around;padding:9px 4px;font-size:14px;background:#fff0c6;color:#704922}
+.ft-panel{padding:14px;min-width:0}
+.ft-panel fieldset{display:grid;gap:12px;border:0;margin:10px 0 0;padding:0;min-width:0}
+.ft-panel h2,.ft-panel p{margin:0;font-size:16px;line-height:1.4}
+.ft-panel h2{font-size:19px}
+.ft-panel button,.ft-panel select{min-width:0;font:inherit;border:1px solid var(--border);border-radius:12px;min-height:44px;padding:6px 10px}
+.ft-panel button:not(.primary),.ft-panel select{background:var(--surface-soft);color:var(--ink)}
+.ft-panel button:disabled{opacity:.56}
+.ft-panel .ft-tabs button{flex:1;font-size:14px;padding:4px}
+.ft-panel .ft-tabs button[aria-pressed=true]{background:#246953;color:white}
+.ft-panel select:first-child,.ft-select>.gs-wrap:first-child{flex:1}
+.ft-select>.gs-wrap:last-child{flex:0 0 96px}
+.ft-panel a{color:var(--ink);text-decoration:underline}
+.ft-panel small{display:block;color:inherit;font-size:13px}
+.ft-alert{padding:6px;background:#ffedbc;color:#7a4115;font-size:14px;border-radius:10px;margin-top:5px}
+.ft-panel progress{width:100%;accent-color:#179866}
+@media(max-width:820px) and (orientation:portrait){
+ #root>main.ft-game{max-width:540px;margin:2px auto}
+ .ft-body{display:block}
+ .ft-top,.ft-panel{padding:6px 9px}
+ .ft-panel fieldset{gap:6px;margin-top:6px}
+ .ft-key,.ft-panel p,.ft-panel a{font-size:13px}
+ .ft-panel h2{font-size:16px}
+ .ft-key{padding:4px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .ft-top{padding:2px 10px}
+ .ft-key{font-size:12px;padding:4px}
+ .ft-board{max-height:calc(100dvh - 110px)}
+ .ft-panel{padding:4px}
+ .ft-panel fieldset{gap:4px;margin-top:3px}
+ .ft-panel h2,.ft-panel p,.ft-panel button{font-size:13px}
+}

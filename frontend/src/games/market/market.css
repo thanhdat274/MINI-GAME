@@ -69,3 +69,5 @@
 .mkToday span,.mkToday b{color:inherit;letter-spacing:0}
 .mkGame .mkGuest{margin:0 0 6px;padding:4px 10px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:700}
 @media (orientation:landscape){.mkToday{display:flex;flex-wrap:wrap;gap:2px 18px;padding:5px 12px}}
+
+.mkGame a[href*="nong-trai"]{color:var(--ink);text-decoration:underline}
