@@ -14,9 +14,9 @@ import match from '../memory/audio/match.mp3'
 import miss from '../memory/audio/miss.mp3'
 import flip from '../memory/audio/flip.mp3'
 import win from '../memory/audio/win.mp3'
-import {weapons,skills,types,traits,create,input,choose,dash,advance,finalWave,maps,levels,place,wading,won,bosses,weeklyRules} from './rules.mjs'
+import {weapons,skills,types,traits,create,input,choose,dash,advance,finalWave,maps,levels,place,wading,won,bosses,weeklyRules,weekGame} from './rules.mjs'
 import {draw,suits} from './scene'
-import {weekOf,ruleOf} from '../../weekly.mjs'
+import {weekOf} from '../../weekly.mjs'
 import './zombie.css'
 
 const files={match,miss,flip,win}
@@ -24,8 +24,8 @@ const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],K
 export default function Zombie({player}){
  const key='zombie:best:'+player.type+':'+player.name
  const [invite]=useState(()=>startCode('zombie'))
- const [page,set]=useState(invite?'enter':'menu'),[mode,pickMode]=useState('solo'),[map,chart]=useState(0),[hard,tough]=useState(0),[endless,stretch]=useState(false)
- const rule={map,level:hard,endless}
+ const [page,set]=useState(invite?'enter':'menu'),[mode,pickMode]=useState('solo'),[map,chart]=useState(0),[hard,tough]=useState(0),[endless,stretch]=useState(false),[team,gather]=useState(false)
+ const rule={map,level:hard,endless,weekly:team}
  const [gun,pick]=useState(()=>{const n=Number(read(key+':gun'));return weapons[n]?n:0}),[group,category]=useState(weapons[gun][1])
  const [code,type]=useState(invite),[room,show]=useState(null),[busy,lock]=useState(false),[error,warn]=useState('')
  const sound=useGameSounds('zombie:sound',files)
@@ -34,7 +34,7 @@ export default function Zombie({player}){
  audio.current=sound
  const seat=room?.seat??0,online=!!room,g=state.current,p=g?.players[seat]
  // Chế độ 12 đợt tính mạng hạ, vô tận tính số đợt.
- const week=weekOf(),turn=ruleOf(weeklyRules,week),weekly=weeklyRules[turn],weekMap=week%maps.length,weekGun=week*7%weapons.length
+ const week=weekOf(),now=weekGame(week),weekly=weeklyRules[now.rule],weekNote=weekly[2]+'. '+maps[now.map].name+', súng '+weapons[now.gun][0]+'.',shared=room?!!room.rule?.weekly:team
  const record=mode==='weekly'?key+':tuan:'+week:key+(endless?':vo-tan':'')+(hard?':'+hard:'')
  const best=()=>Number(read(record))||0
  function menu(){
@@ -47,7 +47,7 @@ export default function Zombie({player}){
   if(page==='wait')request('join',i)
  }
  function start(){
-  state.current=mode==='weekly'?create([{name:player.nick,gun:weekGun}],{map:weekMap,rule:turn,week}):create([{name:player.nick,gun}],rule)
+  state.current=mode==='weekly'?create([{name:player.nick,gun:now.gun}],now):create([{name:player.nick,gun}],rule)
   set('play')
  }
  function end(game){
@@ -188,9 +188,11 @@ export default function Zombie({player}){
  if(page==='enter')return <Entering/>
  if(page==='menu')return <StartScreen path="sinh-ton-zombie" start={()=>{sound.prepare();warn('');if(mode==='online')set('online');else start()}}>
    <Choices title="Chế độ" value={mode} onChange={pickMode} columns={3} options={[['solo','Chơi đơn','Một mình'],['weekly','📅 Tuần này','Luật đổi mỗi tuần'],['online','Online','2–4 người']]}/>
-   {mode==='online'&&<small>Bản đồ, luật và độ khó dưới đây áp dụng khi bạn tạo phòng.</small>}
-   {mode!=='online'&&<p className="entry-note">{mode==='weekly'&&<>{weekly[0]} <b>{weekly[1]}</b> · {weekly[2]}. {maps[weekMap].name}, súng {weapons[weekGun][0]}. </>}Kỷ lục {best()+(mode==='solo'&&endless?' đợt':' mạng hạ')}</p>}
-   {mode!=='weekly'&&<><Choices title="Bản đồ" value={map} onChange={chart} columns={2} options={maps.map((m,i)=>[i,m.name,m.note])}/>
+   {mode==='online'&&<><small>Bản đồ, luật và độ khó dưới đây áp dụng khi bạn tạo phòng.</small>
+   <Choices title="Luật phòng" value={team} onChange={gather} options={[[false,'Tự chọn','Bản đồ, mục tiêu, độ khó'],[true,'📅 Tuần này','Cả đội cùng thử thách tuần']]}/>
+   {team&&<p className="entry-note">{weekly[0]} <b>{weekly[1]}</b> · {weekNote}</p>}</>}
+   {mode!=='online'&&<p className="entry-note">{mode==='weekly'&&<>{weekly[0]} <b>{weekly[1]}</b> · {weekNote} </>}Kỷ lục {best()+(mode==='solo'&&endless?' đợt':' mạng hạ')}</p>}
+   {mode!=='weekly'&&!(mode==='online'&&team)&&<><Choices title="Bản đồ" value={map} onChange={chart} columns={2} options={maps.map((m,i)=>[i,m.name,m.note])}/>
    <Choices title="Mục tiêu" value={endless} onChange={stretch} options={[[false,'12 đợt','Sống sót là thắng'],[true,'Vô tận','Trụ càng lâu càng tốt']]}/>
    <Choices title="Độ khó" value={hard} onChange={tough} options={levels.map(([name],i)=>[i,name])}/>
    {armory}</>}
@@ -202,14 +204,14 @@ export default function Zombie({player}){
    <SoundButton sound={sound}/>
    {live&&(online?exit:<button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button>)}
   </div>
-  {page==='online'&&<FindRoom code={code} type={type} busy={busy} request={request} back={menu}><b>{weapons[gun][0]}</b></FindRoom>}
+  {page==='online'&&<FindRoom code={code} type={type} busy={busy} request={request} back={menu}><b>{team?'📅 '+weekly[1]:weapons[gun][0]}</b></FindRoom>}
   {page==='wait'&&<>
    <h2>Phòng chờ</h2>
-   <Invite code={code} path="sinh-ton-zombie" people={room.users.map(v=>({name:v.name,tag:weapons[v.gun][0]}))} me={seat} size={4} busy={busy} change={seat===0?v=>request('configure',undefined,v):undefined}
-    rules={[['Bản đồ',room.rule?.map??0,maps.map((v,i)=>[i,v.name]),'map'],['Độ khó',room.rule?.level??0,levels.map((v,i)=>[i,v[0]]),'level'],['Số đợt',!!room.rule?.endless,[[false,finalWave+' đợt'],[true,'Vô tận']],'endless']]}
-    note="Đứng gần đồng đội bị hạ trong 2 giây để hồi sinh họ."/>
+   <Invite code={code} path="sinh-ton-zombie" people={room.users.map(v=>({name:v.name,tag:!shared&&weapons[v.gun][0]}))} me={seat} size={4} busy={busy} change={seat===0?v=>request('configure',undefined,v):undefined}
+    rules={[['Luật',shared,[[false,'Tự chọn'],[true,'📅 Tuần này']],'weekly'],...shared?[['Thử thách',weekly[0]+' '+weekly[1]]]:[['Bản đồ',room.rule?.map??0,maps.map((v,i)=>[i,v.name]),'map'],['Độ khó',room.rule?.level??0,levels.map((v,i)=>[i,v[0]]),'level'],['Số đợt',!!room.rule?.endless,[[false,finalWave+' đợt'],[true,'Vô tận']],'endless']]]}
+    note={(shared?weekNote+' ':'')+'Đứng gần đồng đội bị hạ trong 2 giây để hồi sinh họ.'}/>
    {seat===0?<button className="primary" disabled={busy||room.users.length<2} onClick={()=>request('start')}>Bắt đầu · {room.users.length}/4</button>:'Đang chờ chủ phòng…'}
-   {armory}
+   {!shared&&armory}
    {exit}
   </>}
   {live&&<>

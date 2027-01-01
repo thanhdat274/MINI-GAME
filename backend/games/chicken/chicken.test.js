@@ -112,3 +112,17 @@ test('thư chỉ tới đúng người', () => {
   assert.deepEqual(call('sync', 'An', seat(a)).mail, [{ kind: 'sig', src: b.me, data: 'chào' }])
   assert.deepEqual(call('sync', 'Bo', seat(b)).mail, [])
 })
+
+test('phòng thử thách tuần: tuần do máy chủ chốt, không vào bảng xếp hạng', () => {
+  const { weekOf } = require('../../../frontend/src/weekly.mjs')
+  const { t, call, scores } = setup(), a = call('create', 'An', { settings: { mode: 'weekly', week: 5 } }), b = call('join', 'Bo', { code: a.code })
+  assert.equal(a.settings.mode, 'weekly')
+  const s = call('start', 'An', seat(a))
+  assert.equal(s.settings.week, weekOf(t.now))
+  t.now += 600e3
+  const end = call('finish', 'An', { ...seat(a), match: s.match, score: 900, cleared: 2, kills: 5 })
+  assert.equal(end.status, 200)
+  assert.equal(end.last.scored, false)
+  assert.equal(scores().length, 0)
+  assert.equal(b.status, 200)
+})

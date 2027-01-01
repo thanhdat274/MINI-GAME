@@ -117,7 +117,7 @@ export const guides = [
       'Sân Ngẫu nhiên trộn hố từ cả 6 sân, mỗi vòng một khác và không tính kỷ lục.',
       'Kết thúc vòng golf, người có tổng số gậy thấp nhất sẽ chiến thắng.'
     ],
-    tips: ['Tự vẽ hố: đặt tường, cát, nước, băng, trụ nảy và cánh quay. Tự đánh vào lỗ một lần là có link đố bạn đánh ít gậy hơn.',
+    tips: ['Tự vẽ hố: đặt tường, cát, nước, băng, trụ nảy và cánh quay. Tự đánh vào lỗ một lần là có link đố bạn đánh ít gậy hơn, và chọn được hố đó khi chơi Cùng máy.',
       'Đánh nhẹ tay khi gần lỗ — bóng lăn quá nhanh sẽ trượt qua miệng lỗ.',
       'Hố có cổng dịch chuyển: nhắm vào cổng tím để bóng xuất hiện ở cổng cam bên kia tường. Có hai cặp cổng thì xem số trên cổng.'
     ],
@@ -415,7 +415,7 @@ export const guides = [
       'Tránh trứng gà thả xuống và đừng đâm vào gà hay thiên thạch. Mỗi lần trúng mất một mạng và giảm một nấc sức mạnh.',
       'Nhặt đùi gà rơi ra. Cứ 25 đùi gà được một tên lửa: nổ giữa màn hình, xóa hết trứng và làm đau cả đàn gà.',
       'Hộp quà cho loại súng khác. Trúng loại đang dùng hoặc hộp mũi tên vàng thì súng mạnh thêm một nấc.',
-      'Cứ năm đợt gặp một trùm. Chiến dịch có 25 đợt qua năm vùng, Vô tận thì khó dần cho đến khi hết mạng. Tuần này có một luật riêng, đổi mỗi tuần.',
+      'Cứ năm đợt gặp một trùm. Chiến dịch có 25 đợt qua năm vùng, Vô tận thì khó dần cho đến khi hết mạng. Tuần này có một luật riêng, đổi mỗi tuần, chơi một mình hoặc hai người.',
       'Hai người thì chung điểm. Ai hết mạng được cứu khi đồng đội qua đợt.',
       'Chơi online: tìm trận nhanh, hoặc tạo phòng rồi gửi link, mã 6 số. Chủ phòng nên giữ trang mở vì trận chạy trên máy chủ phòng.'
     ],
@@ -808,7 +808,7 @@ export const guides = [
         <rect width="46" height="62" rx="6" fill="#fffdf6" stroke={ink} strokeWidth="2"/><text x="6" y="20" fontSize="17" fontWeight="900">{rank}</text><text x="23" y="52" textAnchor="middle" fontSize="27">{suit + '\uFE0E'}</text></g>)}
     </svg>,
     caption: 'Sảnh 4 lá, các lá không cần cùng chất. Hai sảnh dài bằng nhau thì so lá lớn nhất.',
-    extras: [{ title: 'Phỏm (tá lả), đấu máy', items: [
+    extras: [{ title: 'Phỏm (tá lả)', items: [
       ['Phỏm', 'ba hoặc bốn lá cùng số, hoặc từ ba lá liên tiếp cùng chất. A nhỏ nhất, K lớn nhất và không nối với A.'],
       ['Chia bài', 'mỗi người 9 lá, người đi đầu 10 lá và đánh trước. Người thắng ván trước đi đầu ván sau.'],
       ['Lượt chơi', 'ăn lá người trước vừa đánh nếu ghép được phỏm, hoặc bốc một lá ở nọc, rồi đánh ra một lá. Lá đã ăn phải giữ trong phỏm.'],
@@ -1172,7 +1172,7 @@ export const guides = [
     goal:'Vượt ba đường đua trên mây và cán đích đầu tiên ở chung kết.',
     steps:['Chọn đấu máy hoặc chơi online. Phòng dưới 6 người được bổ sung máy.','Mỗi trận bốc ngẫu nhiên ba đường khác nhau trong bảy đường, cả phòng chạy cùng một đường.','Nhân vật tự chạy. Nhấn A/D hoặc ←/→ để đổi làn, Space hoặc ↑ để nhảy. Đang trên không, nhấn Shift hoặc ↓ để lao tới một lần. Điện thoại dùng các nút trên màn hình.','Nhảy qua búa xoay, tránh bóng lớn, giữ giữa cầu rung và tránh ô hồng sắp biến mất. Nếu ngã, bạn trở lại cờ gần nhất.','Hai vòng đầu giữ khoảng 55% người chạy nhanh nhất. Hết 48 giây, các suất còn lại xét theo quãng đường.'],
     figure:<strong>🏁　→　⚒️　→　🏆</strong>,caption:'Dấu vàng trên đầu chỉ nhân vật camera đang theo dõi.',
-    tips:['Tự vẽ đường: xếp chướng ngại vào 10 ô, tự chạy tới đích một lần là có link đố bạn vượt thời gian của mình.','Nhảy cách búa khoảng 4 mét.','Có thể xem tiếp khi bị loại.'],
+    tips:['Tự vẽ đường: xếp chướng ngại vào 10 ô, tự chạy tới đích một lần là có link đố bạn vượt thời gian của mình. Phòng online cũng chọn được đường này: chạy một vòng, ai về trước thì thắng.','Nhảy cách búa khoảng 4 mét.','Có thể xem tiếp khi bị loại.'],
     score:'Qua mỗi vòng nhận 1 sao, vô địch nhận thêm 3 sao. Sao mở khóa trang phục trên trình duyệt này. Online bỏ giữa trận tính thua, người ở lại cuối cùng được tính thắng.',
     play:[['vuot-chuong-ngai-vat-3d','Chơi ngay']]
   },
@@ -1217,7 +1217,7 @@ export const guides = [
     goal:'Giữ cổng thành còn ít nhất 1 máu sau 12 đợt quái, hoặc trụ lâu nhất ở chế độ Vô tận. Cứ 4 đợt có một boss.',
     steps:['Chọn ô dấu +, chọn loại tháp rồi bấm Xây. Vòng tròn là tầm bắn.','Bấm Đợt để bắt đầu. Tháp tự đánh. Chọn tháp để nâng tới cấp 3, rồi chọn một trong hai hướng tiến hóa, hoặc bán thu lại 70% vàng đã bỏ ra.','Khi quái đông, dùng Băng để đóng băng 3 giây hoặc Lửa để gây sát thương toàn bản đồ.','Chơi online bằng mã phòng, đủ hai người là bắt đầu, tối đa bốn người và vào thêm được giữa trận. Cả đội dùng chung vàng, kỹ năng và máu thành. Chơi đơn có thể tăng tốc gấp đôi và lưu ván.'],
     figure:<strong>🏹　💣　❄️　⚡　🔮</strong>,caption:'Cung bắn nhanh, Pháo nổ lan, Băng làm chậm, Sét đánh nhiều mục tiêu, Phép xuyên giáp.',
-    tips:['Ba boss luân phiên: Boss thường, Chúa sói gọi thêm sói, Rồng lửa làm một tháp ngừng bắn 2,5 giây.','📅 Tuần này: cả nước chơi chung bản đồ và một luật riêng, đổi vào mỗi tuần. Chơi một mình, kỷ lục tính riêng.','Mỗi tháp chọn được cách ngắm: quái đi đầu, máu nhiều, máu ít hoặc gần nhất.','Chọn góc cua để một tháp bắn được nhiều đoạn đường.','Dơi bay thẳng tới thành và Pháo không bắn trúng. Thầy thuốc hồi máu cho quái quanh mình. Slime chết sẽ tách làm hai.','Ngã ba sông và Đảo núi lửa có hai cổng quái, hãy chia tháp cho cả hai phía.','Boss lọt qua mất 6 máu, lính giáp và slime lớn mất 2, các quái khác mất 1.'],
+    tips:['Ba boss luân phiên: Boss thường, Chúa sói gọi thêm sói, Rồng lửa làm một tháp ngừng bắn 2,5 giây.','📅 Tuần này: cả nước chơi chung bản đồ và một luật riêng, đổi vào mỗi tuần. Chơi một mình hoặc mở phòng cho cả đội, kỷ lục tính riêng.','Mỗi tháp chọn được cách ngắm: quái đi đầu, máu nhiều, máu ít hoặc gần nhất.','Chọn góc cua để một tháp bắn được nhiều đoạn đường.','Dơi bay thẳng tới thành và Pháo không bắn trúng. Thầy thuốc hồi máu cho quái quanh mình. Slime chết sẽ tách làm hai.','Ngã ba sông và Đảo núi lửa có hai cổng quái, hãy chia tháp cho cả hai phía.','Boss lọt qua mất 6 máu, lính giáp và slime lớn mất 2, các quái khác mất 1.'],
     score:'Khởi đầu với 240 vàng và 20 máu. Hạ quái nhận 3–75 vàng, hoàn thành mỗi đợt nhận thêm 45 vàng. Kỷ lục từng bản đồ lưu trên máy.',
     play:[['thu-thanh','Chơi ngay']]
   },
@@ -1226,7 +1226,7 @@ export const guides = [
     goal:'Nhận khách, phục vụ, dọn phòng và dùng tiền kiếm được để mở rộng khách sạn.',
     steps:['Chạm một vị khách ở sảnh rồi chạm phòng đang sáng viền. Phòng phải đúng hạng khách cần hoặc cao hơn. Có thể chạm thẳng vào phòng trống để nhận khách phù hợp đến sớm nhất.','Khi phòng hiện yêu cầu như nước, khăn, bữa ăn hay sửa điện nước, chạm phòng để phục vụ trước khi hết giờ.','Khách ở xong thì chạm phòng để thu tiền rồi chạm lần nữa để dọn. Thu chậm quá 8 giây sẽ mất 15% tiền phòng.','Bấm Mở rộng để xây phòng, nâng hạng phòng, thuê nhân viên và mở Nhà hàng, Hồ bơi, Khu vườn.'],
     figure:<strong>🧳　→　🛏️　→　🪙　→　🧹</strong>,caption:'Mỗi vị khách đi qua bốn bước: nhận phòng, ở và gọi phục vụ, trả tiền, dọn phòng.',
-    tips:['Chơi một mình chọn được mùa: xuân tăng danh tiếng nhanh, hạ đông khách, thu và đông giá phòng cao hơn. Tự do thì 2 phút đổi một mùa.','Có 7 chế độ: Khởi nghiệp 10 màn, Đấu máy, Sinh tồn, Đấu đội 2v2, Săn khách VIP, Đoàn khách lớn và Tự do. Bốn chế độ Sinh tồn, Đấu đội, Săn khách VIP, Đoàn khách lớn chơi được online.','Cho khách ở phòng cao hơn hạng họ cần sẽ làm khách vui hơn.','Khách VIP cần phòng Hoàng gia. Riêng ở Săn khách VIP, khách trên phố chỉ cần phòng Cao cấp trong hai phút đầu.','Sự kiện đổi luật trong 14 giây: Lễ hội tăng giá phòng, Mưa lớn đông khách, Mất điện làm việc chậm, Thanh tra thay đổi danh tiếng gấp đôi.'],
+    tips:['Chơi một mình hay mở phòng đều chọn được mùa: xuân tăng danh tiếng nhanh, hạ đông khách, thu và đông giá phòng cao hơn. Tự do thì 2 phút đổi một mùa.','Có 7 chế độ: Khởi nghiệp 10 màn, Đấu máy, Sinh tồn, Đấu đội 2v2, Săn khách VIP, Đoàn khách lớn và Tự do. Bốn chế độ Sinh tồn, Đấu đội, Săn khách VIP, Đoàn khách lớn chơi được online.','Cho khách ở phòng cao hơn hạng họ cần sẽ làm khách vui hơn.','Khách VIP cần phòng Hoàng gia. Riêng ở Săn khách VIP, khách trên phố chỉ cần phòng Cao cấp trong hai phút đầu.','Sự kiện đổi luật trong 14 giây: Lễ hội tăng giá phòng, Mưa lớn đông khách, Mất điện làm việc chậm, Thanh tra thay đổi danh tiếng gấp đôi.'],
     score:'Danh tiếng quyết định số sao từ 1 đến 5, sao càng cao thì giá phòng càng cao và khách đến càng nhanh. Khách bỏ về hoặc yêu cầu bị bỏ lỡ đều tính là một lượt lỡ. Màn Khởi nghiệp được 3 huy chương sao khi không lỡ lượt nào, 2 khi lỡ tối đa 2 lượt.',
     play:[['quan-ly-khach-san','Chơi ngay']]
   },
@@ -1244,7 +1244,7 @@ export const guides = [
     goal:'Về đích đầu tiên sau 2–3 vòng. Giải vô địch gồm 4, 6 hoặc 8 chặng, mỗi chặng một đường đua.',
     steps:['Chọn xe, đường đua và độ khó. Online tạo phòng và gửi mã 6 số cho bạn bè.','Xe tự tăng ga. Dùng ← → hoặc A, D để lái và ↓ để phanh. Giữ Space khi vào cua để drift nạp Nitro.','Nhấn N hoặc Shift dùng 25 Nitro. Đi qua hộp vàng rồi nhấn E dùng vật phẩm. Điện thoại dùng nút trên màn hình.','Tên lửa bám xe phía trước, dầu làm trượt xe phía sau, khiên chặn đòn trong 5 giây và bình Nitro nạp đầy.'],
     figure:<strong>🏁 25 · 18 · 15 · 12 · 10 · 8 · 6 · 4</strong>,caption:'Điểm từng chặng cho các vị trí 1–8. Xe chưa về đích không có điểm. Nếu bằng điểm, thứ hạng chặng cuối quyết định.',
-    tips:['Tự vẽ đường: kéo qua các ô thành vòng kín, đặt dải tăng tốc hay chướng ngại. Tự chạy tới đích một lần là có link đố bạn vượt thời gian của mình.','Drift từ 0,75 giây rồi thả ra được tăng tốc ngắn, từ 1,6 giây được tăng tốc dài hơn. Nhấn Space trong nửa giây cuối trước khi xuất phát để vọt lên.','Dải xanh giúp tăng tốc, hố cát và bùn làm chậm xe, dung nham và đá lở trên đèo núi làm trượt bánh.','Ở sân bay đêm, luồng gió phản lực đẩy xe sang ngang. Bẻ lái ngược lại để không ra sát lề.','Sát mép đường xe sẽ chậm lại. Lái nhẹ trên tuyết vì bánh ít bám đường.','Tính giờ cho bạn chạy một mình với bóng của lần nhanh nhất.'],
+    tips:['Tự vẽ đường: kéo qua các ô thành vòng kín, đặt dải tăng tốc hay chướng ngại. Tự chạy tới đích một lần là có link đố bạn vượt thời gian của mình, và chọn được đường đó trong phòng online.','Drift từ 0,75 giây rồi thả ra được tăng tốc ngắn, từ 1,6 giây được tăng tốc dài hơn. Nhấn Space trong nửa giây cuối trước khi xuất phát để vọt lên.','Dải xanh giúp tăng tốc, hố cát và bùn làm chậm xe, dung nham và đá lở trên đèo núi làm trượt bánh.','Ở sân bay đêm, luồng gió phản lực đẩy xe sang ngang. Bẻ lái ngược lại để không ra sát lề.','Sát mép đường xe sẽ chậm lại. Lái nhẹ trên tuyết vì bánh ít bám đường.','Tính giờ cho bạn chạy một mình với bóng của lần nhanh nhất.'],
     score:'Về nhất được 3 sao, hạng 2–3 được 2 sao, các xe khác về đích được 1 sao. Mỗi chặng có giới hạn khoảng 2 phút và kết thúc muộn nhất 18 giây sau xe dẫn đầu. Sao và kết quả từng chặng lưu trên trình duyệt.',
     play:[['dua-xe-mini-3d','Chơi ngay']]
   },
@@ -1253,7 +1253,7 @@ export const guides = [
     goal:'Giữ ít nhất một thành viên sống sót qua 12 đợt zombie, hoặc trụ càng lâu càng tốt ở chế độ Vô tận.',
     steps:['Chọn bản đồ, mục tiêu, độ khó và một trong 24 vũ khí. Vũ khí tự nhắm mục tiêu gần nhất trong tầm.','Kéo trên sân hoặc dùng WASD và phím mũi tên để chạy. Chấm đỏ trên radar là zombie.','Khi lên cấp, chọn một trong ba kỹ năng. Từ cấp 6 có thể gặp Tiến hóa vũ khí. Online cả đội có 12 giây, hết giờ sẽ tự chọn mục đầu tiên.','Nhặt ✚ để hồi 35 máu, ✸ để quét sạch quanh mình, ⚡ để đánh nhanh trong 8 giây.','Phối hợp online bằng mã phòng. Đứng gần đồng đội bị hạ trong 2 giây để hồi sinh họ.'],
     figure:<strong>3 · 6 · 9 · 12</strong>,caption:'Các đợt có boss: con đầu bắn tỏa, con thứ hai lao tới, con thứ ba gọi thêm zombie.',
-    tips:['Cứ 3 đợt có một trong năm trùm. Trùm khiên thép đang giơ khiên thì gần như không mất máu, hãy chờ nó hạ khiên. Bóng ma mờ đi rồi hiện ra chỗ khác.','📅 Tuần này: bản đồ, súng và luật đổi mỗi tuần, chơi một mình, kỷ lục tính riêng.','Chơi một mình có thể nhấn Space để lướt, 3,2 giây một lần.','Cận chiến đánh trúng mọi zombie ở gần và chỉ chịu 55% sát thương. Đạn nổ và tia xuyên phù hợp khi bị bao vây.','Zombie xanh lá phun axit từ xa, zombie cam phát nổ khi chết gần bạn.','Nghĩa trang có zombie chui lên từ mộ. Nhà máy có thùng dầu nổ. Phòng thí nghiệm có vũng axit gây mất máu.','Bệnh viện có hai ô ✚ xanh, đứng trong đó để hồi máu. Nhà ga có tàu chạy qua, đường ray nháy đỏ 2 giây trước khi tàu tới. Tàu tông cả người lẫn zombie.','Qua mỗi đợt, thành viên còn trong trận được hồi 20 máu.'],
+    tips:['Cứ 3 đợt có một trong năm trùm. Trùm khiên thép đang giơ khiên thì gần như không mất máu, hãy chờ nó hạ khiên. Bóng ma mờ đi rồi hiện ra chỗ khác.','📅 Tuần này: bản đồ, súng và luật đổi mỗi tuần, chơi một mình hoặc mở phòng cho cả đội. Kỷ lục một mình tính riêng.','Chơi một mình có thể nhấn Space để lướt, 3,2 giây một lần.','Cận chiến đánh trúng mọi zombie ở gần và chỉ chịu 55% sát thương. Đạn nổ và tia xuyên phù hợp khi bị bao vây.','Zombie xanh lá phun axit từ xa, zombie cam phát nổ khi chết gần bạn.','Nghĩa trang có zombie chui lên từ mộ. Nhà máy có thùng dầu nổ. Phòng thí nghiệm có vũng axit gây mất máu.','Bệnh viện có hai ô ✚ xanh, đứng trong đó để hồi máu. Nhà ga có tàu chạy qua, đường ray nháy đỏ 2 giây trước khi tàu tới. Tàu tông cả người lẫn zombie.','Qua mỗi đợt, thành viên còn trong trận được hồi 20 máu.'],
     score:'Đội chia sẻ kinh nghiệm. Zombie thường cho 1 XP, zombie giáp cho 2 XP, boss cho 8 XP. Kỷ lục cá nhân tính số zombie tự hạ trong một trận trên máy này.',
     play:[['sinh-ton-zombie','Chơi ngay']]
   },
@@ -1408,8 +1408,10 @@ export const guides = [
       ['Áp-phê', 'kéo chấm đỏ sang trái hoặc phải để bi cái bật khỏi băng lệch về phía đó.']
     ] }],
     tips: [
-      'Trên điện thoại dọc bàn tự xoay đứng cho vừa màn hình; kéo trên bàn để ngắm, kéo thanh lực để bắn.',
-      'Dùng nút − / + để ngắm tinh và nút áp-phê (Giữa / Trô / Kéo) để điều bi cái.'
+      'Bàn 3D: kéo ngang để xoay hướng đánh, kéo dọc để nâng hoặc hạ góc nhìn, chạm vào một chỗ để ngắm thẳng vào đó.',
+      'Kéo cây cơ ở mép phải xuống rồi thả tay để bắn, kéo càng dài càng mạnh.',
+      'Nút Từ trên cho thấy cả bàn, dễ tính đường bi. Máy yếu thì chọn Bàn 2D ở màn hình bắt đầu.',
+      'Dùng nút − / + để ngắm tinh. Kéo chấm đỏ trên bi trắng để chọn điểm chạm: lên trên bi cái chạy theo, xuống dưới bi cái lùi lại.'
     ],
     score: 'Lỗi (rơi bi cái, không chạm bi nào, chạm sai nhóm bi hoặc không có bi chạm băng) sẽ trao quyền đặt bi cái tự do cho đối thủ. Rơi bi 8 sớm, phạm lỗi khi vào bi 8 hoặc vào sai lỗ đã chọn sẽ thua ngay.',
     play: [['bida-8-bong', 'Chơi ngay']]

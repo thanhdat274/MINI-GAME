@@ -145,7 +145,7 @@ export default function Hotel({player}){
   const id=++seq.current,acts=op==='sync'?outbox.current.splice(0,12):[]
   flying.current=true
   try{
-   const body={code:code||now?.code,mode:now?.mode??config.mode,level:now?.level??config.level,group:now?.group??config.group,match:now?.game?.match,acts,...data}
+   const body={code:code||now?.code,mode:now?.mode??config.mode,level:now?.level??config.level,group:now?.group??config.group,season:now?.season??config.season,match:now?.game?.match,acts,...data}
    const r=op==='quick'?await joinAny('hotel',body):await post('hotel/'+op,body)
    if(id!==seq.current)return
    if(r.left)return menu()
@@ -264,8 +264,8 @@ export default function Hotel({player}){
   <h2>Phòng {s.code}</h2>
   {error&&<p role="alert">{error}</p>}
   <Invite code={s.code} path={path} people={names.map((name,i)=>({name,tag:mode===3&&(i%2?'Đội đỏ':'Đội xanh')}))} host={host} me={me} size={4} busy={busy} change={host===me?v=>request('configure',v):undefined}
-   rules={[['Chế độ',mode,online.map(i=>[i,modes[i][0]]),'mode'],mode===5&&['Đoàn khách',s.group,groups.map((v,i)=>[i,v[0]]),'group'],['Độ khó',s.level,levels.map((v,i)=>[i,v]),'level']]}
-   note={modes[mode][2]+'.'+(mode===3||mode===4?' Máy lấp chỗ còn trống.':'')}/>
+   rules={[['Chế độ',mode,online.map(i=>[i,modes[i][0]]),'mode'],mode===5&&['Đoàn khách',s.group,groups.map((v,i)=>[i,v[0]]),'group'],['Mùa',s.season,[[-1,'Thường'],...seasons.map((v,i)=>[i,v[0]+' '+v[1]])],'season'],['Độ khó',s.level,levels.map((v,i)=>[i,v]),'level']]}
+   note={modes[mode][2]+'.'+(s.season<0?'':' '+seasons[s.season][1]+': '+seasons[s.season][2]+'.')+(mode===3||mode===4?' Máy lấp chỗ còn trống.':'')}/>
   {host===me?<button className="primary" disabled={busy||names.length<2} onClick={()=>request('start')}>{names.length<2?'Chờ thêm người chơi':'▶ Bắt đầu'}</button>:<p>Chờ chủ phòng bắt đầu.</p>}
   {leaveButton}
  </main>

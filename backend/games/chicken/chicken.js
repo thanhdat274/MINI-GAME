@@ -7,19 +7,23 @@ const FRESH = 10000 // Còn đang mở trang.
 const HOST_PLAY = 12000, HOST_LOBBY = 45000 // Chủ phòng im lặng quá mức này thì chuyển quyền.
 const GONE = 180000 // Đủ lâu để sang ứng dụng khác gửi link mời rồi quay lại.
 const MAIL = 20000, PACKET = 12000
-const { LEVELS, MODES, ALL_WAVES, minTime, outcomeOf, scoreCap } = require('../../../frontend/src/games/chicken/rules.mjs')
+const { LEVELS, MODES, ROOM_MODES, WEEKLY, ALL_WAVES, minTime, outcomeOf, scoreCap } = require('../../../frontend/src/games/chicken/rules.mjs')
 
-function clean(input, old) {
+const { ruleOf, weekOf } = require('../../../frontend/src/weekly.mjs')
+
+function clean(input, old, modes = MODES) {
   const s = input && typeof input === 'object' ? input : {}
   const pick = (value, list, fallback) => typeof value === 'string' && Object.hasOwn(list, value) ? value : fallback
-  return { mode: pick(s.mode, MODES, old.mode), level: pick(s.level, LEVELS, old.level) }
+  return { mode: pick(s.mode, modes, old.mode), level: pick(s.level, LEVELS, old.level) }
 }
 // Ván chạy trên trình duyệt nên máy chủ không xem lại được từng phát bắn. Ở đây chỉ loại kết quả không thể có:
 // qua đợt nhanh hơn mức tối thiểu, điểm vượt trần, chiến dịch quá số đợt.
-function checked({ score, cleared, kills }, { mode, level }, spent) {
+function checked({ score, cleared, kills }, { mode, level, week }, spent) {
+  const worth = mode === 'weekly' ? WEEKLY[ruleOf(WEEKLY, week)][3].worth || 1 : 1
+  if (mode === 'weekly') { mode = 'campaign'; level = 'medium' }
   const whole = n => Number.isSafeInteger(n) && n >= 0
   if (![score, cleared, kills].every(whole) || cleared > (mode === 'campaign' ? ALL_WAVES : 1000) || kills > (cleared + 1) * 200) return null
-  return spent >= minTime(cleared) * 1000 && score <= scoreCap(cleared, level) ? { score, cleared, kills } : null
+  return spent >= minTime(cleared) * 1000 && score <= scoreCap(cleared, level) * worth ? { score, cleared, kills } : null
 }
 
 module.exports = function chicken(db, clock = Date.now) {
@@ -90,7 +94,7 @@ module.exports = function chicken(db, clock = Date.now) {
       if (count.get().n >= 1000) return fail('Máy chủ đang đầy phòng.')
       do { code = String(randomInt(100000, 1000000)) } while (get.get(code, 0))
       room = { code, public: pub, phase: 'lobby', match: 0, host: null, slots: [], roster: null, last: null, version: 0,
-        settings: clean(body.settings, { mode: 'campaign', level: 'easy' }) }
+        settings: clean(body.settings, { mode: 'campaign', level: 'easy' }, ROOM_MODES) }
     } else {
       const row = typeof code === 'string' && get.get(code, now - HOUR)
       if (!row) return fail(action === 'join' ? 'Không tìm thấy phòng. Kiểm tra lại mã.' : 'Phòng đã đóng hoặc hết hạn.', 404)
@@ -126,13 +130,13 @@ module.exports = function chicken(db, clock = Date.now) {
       if (action === 'finish') {
         if (room.phase !== 'play' || body.match !== room.match) return [view(room, slot, on, now)]
         const result = checked(body, room.settings, now - room.started), here = room.slots.filter(p => room.roster.some(r => r.pid === p.pid))
-        const scored = Boolean(result?.cleared)
+        const scored = Boolean(result?.cleared) && room.settings.mode !== 'weekly' // Thử thách tuần không vào bảng xếp hạng.
         // Ai đã rời phòng giữa trận thì không được tính.
         if (scored) { const game = randomUUID(); for (const p of here) record(game, p, room.settings, Number(here.length > 1), result, now) }
         stop(room, result && { ...result, ...room.settings, scored })
       } else if (room.phase !== 'lobby') return fail('Trận đang diễn ra.')
       else if (action === 'settings') {
-        room.settings = clean(body.settings, room.settings)
+        room.settings = clean(body.settings, room.settings, ROOM_MODES)
         if (typeof body.public === 'boolean') room.public = body.public
       } else if (action === 'kick') {
         if (body.pid === slot.pid) return fail('Không thể tự mời mình ra.', 400)
@@ -140,6 +144,7 @@ module.exports = function chicken(db, clock = Date.now) {
       } else {
         const roster = room.slots.map(p => ({ pid: p.pid, name: p.name }))
         if (roster.length < SEATS) return fail('Cần đủ 2 người để bắt đầu.')
+        if (room.settings.mode === 'weekly') room.settings.week = weekOf(now)
         Object.assign(room, { phase: 'play', match: room.match + 1, roster, last: null, started: now })
       }
     } else if (!['create', 'join'].includes(action)) return fail('Yêu cầu không hợp lệ.', 400)

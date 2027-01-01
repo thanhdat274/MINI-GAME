@@ -7,6 +7,7 @@ import { PILOTS, createView } from './view.mjs'
 import { createSound } from './sound.mjs'
 
 export const levelOptions = Object.entries(LEVELS).map(([id, l]) => [id, l.name, `${l.lives} mạng · điểm ×${l.worth.toLocaleString('vi-VN')}`])
+export const weekOption = ['weekly', '📅 Tuần này', 'Luật đổi mỗi tuần']
 export const modeOptions = [['campaign', MODES.campaign, `${ALL_WAVES} đợt, ${BOSSES.length} trùm`], ['endless', MODES.endless, 'Càng lâu càng khó']]
 export const GUNS = { ion: '🔹', fan: '✳️', beam: '⚡' }
 const KEYS = {

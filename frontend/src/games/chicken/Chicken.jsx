@@ -5,7 +5,7 @@ import { read, save } from '../../storage'
 import SoundButton from '../../SoundButton'
 import StartScreen, { Choices } from '../../StartScreen'
 import { DT, LEVELS, MODES, PRICES, UPGRADES, WEEKLY, buy, cleanGear, createGame, isOver, step } from './rules.mjs'
-import { Banner, RocketButton, Facts, Hud, Stage, levelOptions, modeOptions, number, useControls, useFit, useSound, useTicking } from './parts'
+import { Banner, RocketButton, Facts, Hud, Stage, levelOptions, modeOptions, weekOption, number, useControls, useFit, useSound, useTicking } from './parts'
 import Online, { hasSeat, inviteCode } from './Room'
 import { ruleOf, weekOf } from '../../weekly.mjs'
 import './chicken.css'
@@ -36,7 +36,7 @@ export default function Chicken({ player }) {
   const bestKey = (s, side = who) => JSON.stringify(['ga-v2', player.type, player.name, side, ...(s.week !== undefined || s.mode === 'weekly' ? ['tuan', s.week ?? week] : [s.mode, s.level])])
   const week = weekOf(), rule = ruleOf(WEEKLY, week)
 
-  if (online) return <Online sound={button} setup={{ mode: mode === 'weekly' ? 'campaign' : mode, level }} back={() => { change({ who: 'online' }); setOnline(false); window.scrollTo(0, 0) }}/>
+  if (online) return <Online sound={button} setup={{ mode, level }} back={() => { change({ who: 'online' }); setOnline(false); window.scrollTo(0, 0) }}/>
   const fresh = (from = setup) => ({ id: Date.now(), who, s: createGame({ players: who === 'local' ? 2 : 1, ...(from.week !== undefined || from.mode === 'weekly' ? { level: 'medium', seed: week, rule, week } : { mode: from.mode, level: from.level, seed: Math.floor(Math.random() * 2 ** 31), gear: yard.gear }) }), run: null })
   if (match) return <Match key={match.id} match={match} sound={button} enabled={enabled} saveKey={saveKey} bestKey={bestKey(match.s)} bank={bank} legs={yard.legs}
     again={() => setMatch(fresh(match.s))} quit={() => { setResume(true); setMatch(null); window.scrollTo(0, 0) }}/>
@@ -53,10 +53,10 @@ export default function Chicken({ player }) {
       ['solo', '🚀 Một mình', 'Tính bảng xếp hạng'], ['local', '👥 Cùng máy', 'Hai người, chung sức'], ['online', '🌐 Chơi online', 'Hai người, hai máy']]}/>
     {going && <Choices title="Ván chơi" value={resume} onChange={setResume} options={[
       [true, 'Chơi tiếp', `${going.s.rule === undefined ? MODES[going.s.mode] + ' · ' + LEVELS[going.s.level].name : 'Tuần: ' + WEEKLY[going.s.rule][1]} · đợt ${going.s.wave + 1}`], [false, 'Ván mới', 'Bỏ ván cũ, giữ kỷ lục']]}/>}
-    {who !== 'online' && !(going && resume) && <>
-      <Choices title="Hành trình" value={mode} onChange={value => change({ mode: value })} columns={3} options={[...modeOptions, ['weekly', '📅 Tuần này', 'Luật đổi mỗi tuần']]}/>
+    {!(going && resume) && <>
+      <Choices title="Hành trình" value={mode} onChange={value => change({ mode: value })} columns={3} options={[...modeOptions, weekOption]}/>
       {mode === 'weekly' ? <p className="entry-note">{WEEKLY[rule][0]} <b>{WEEKLY[rule][1]}</b> · {WEEKLY[rule][2]}. Ai cũng dùng tàu gốc, độ khó Vừa.</p> : <Choices title="Độ khó" value={level} onChange={value => change({ level: value })} options={levelOptions}/>}
-      <p className="entry-note">🏆 {best ? `Kỷ lục: ${number(best.score)} điểm, qua ${best.cleared} đợt` : 'Chưa có kỷ lục'}</p>
+      {who === 'online' ? <p className="entry-note">Áp dụng khi bạn mở phòng, vào phòng vẫn đổi được.</p> : <p className="entry-note">🏆 {best ? `Kỷ lục: ${number(best.score)} điểm, qua ${best.cleared} đợt` : 'Chưa có kỷ lục'}</p>}
     </>}
     {who !== 'online' && <details className="ga-yard entry-choices">
       <summary>🔧 Xưởng tàu · 🍗 {number(yard.legs)}</summary>

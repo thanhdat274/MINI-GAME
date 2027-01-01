@@ -137,6 +137,9 @@ export default function Golf({ player }) {
     newMatch({ mode, map, level, holesCount, playerCount, playerName: player?.name || 'Bạn' })
   )
 
+  // Hố bạn đố hoặc hố tự vẽ đã đánh vào lỗ: chọn được làm sân khi chơi cùng máy.
+  const ready = gift || decode(read(draftKey + ':ma'))
+  const pick = next => { setMode(next); if (next !== 'local' && map === 'own') setMap('meadow') }
   const giftKey = JSON.stringify(['golf-ho', player?.type, player?.name, gift?.code])
   const stateRef = useRef(state)
   const mutedRef = useRef(muted)
@@ -202,11 +205,12 @@ export default function Golf({ player }) {
           const updated = advanceTurn({ ...cur, balls: nextBalls, time: cur.time + dtMs / 1000 })
           if (updated.status === 'match-done') {
             playGolfSound('win', mutedRef.current)
-            if (updated.mode === 'solo' && updated.map !== 'mix' && (updated.map !== 'own' || mode === 'gift' && updated.balls[0].inHole)) {
-              const key = updated.map === 'own' ? giftKey : bestKey(player, updated.holesCount, updated.map)
-              const prev = Number(read(key))
+            if (updated.mode === 'solo' && updated.map !== 'mix' && (updated.map !== 'own' || updated.balls[0].inHole)) {
+              if (mode === 'own') save(draftKey + ':ma', encode(draft, updated.players[0].total))
+              const key = mode === 'own' ? '' : updated.map === 'own' ? giftKey : bestKey(player, updated.holesCount, updated.map)
+              const prev = key && Number(read(key))
               const score = updated.players[0].total
-              if (!prev || score < prev) save(key, String(score))
+              if (key && (!prev || score < prev)) save(key, String(score))
             }
           }
           setState(updated)
@@ -289,8 +293,8 @@ export default function Golf({ player }) {
     setMaking(true)
   }
   function startMatch() {
-    const own = mode === 'own' ? toCourse(draft) : mode === 'gift' ? toCourse(gift.draft, gift.strokes) : null
-    setState(own ? newMatch({ mode: 'solo', course: own, playerName: player?.name || 'Bạn' }) : newMatch({ mode, map, level, holesCount, playerCount, playerName: player?.name || 'Bạn' }))
+    const own = mode === 'own' ? toCourse(draft) : mode === 'gift' ? toCourse(gift.draft, gift.strokes) : map === 'own' ? toCourse(ready.draft, ready.strokes) : null
+    setState(own ? newMatch({ mode: mode === 'local' ? 'local' : 'solo', course: own, playerCount, playerName: player?.name || 'Bạn' }) : newMatch({ mode, map, level, holesCount, playerCount, playerName: player?.name || 'Bạn' }))
     setBanner('')
     setPaused(false)
     setPlaying(true)
@@ -317,13 +321,13 @@ export default function Golf({ player }) {
     const best = mode === 'solo' && map !== 'mix' ? read(bestKey(player, holesCount, map)) : null
     return (
       <StartScreen path="golf-mini" start={mode === 'own' ? make : startMatch}>
-        <Choices title="Chế độ" columns={gift ? 3 : 2} options={gift ? [['gift', 'Hố bạn đố', gift.strokes + ' gậy là hòa'], ...MODE_OPTIONS] : MODE_OPTIONS} value={mode} onChange={setMode} />
+        <Choices title="Chế độ" columns={gift ? 3 : 2} options={gift ? [['gift', 'Hố bạn đố', gift.strokes + ' gậy là hòa'], ...MODE_OPTIONS] : MODE_OPTIONS} value={mode} onChange={pick} />
         {asked && !gift && <p className="entry-note" role="alert">Link hố golf bị hỏng hoặc thiếu. Hãy xin lại link.</p>}
         {mode === 'gift' && <p className="entry-note">Người vẽ đánh vào lỗ sau {gift.strokes} gậy. {read(giftKey) ? 'Kỷ lục của bạn: ' + read(giftKey) + ' gậy.' : 'Bạn đánh ít gậy hơn được không?'}</p>}
         {mode === 'own' && <><Choices title="Bắt đầu từ" value={from} onChange={setFrom} options={[...draft ? [['draft', 'Bản đang vẽ', 'Vẽ tiếp']] : [], ['sample', 'Hố mẫu', 'Sửa cho nhanh'], ['blank', 'Bảng trống', 'Tự vẽ hết']]} />
-          <p className="entry-note">Vẽ xong phải tự đánh vào lỗ một lần thì mới có link để gửi.</p></>}
-        {!own && <><Choices title="Sân chơi" options={MAP_OPTIONS} value={map} onChange={setMap} columns={3} />
-        <Choices title="Số hố" options={HOLES_OPTIONS} value={holesCount} onChange={setHolesCount} /></>}
+          <p className="entry-note">Vẽ xong phải tự đánh vào lỗ một lần thì mới có link để gửi và chọn được hố này khi chơi Cùng máy.</p></>}
+        {!own && <><Choices title="Sân chơi" options={mode === 'local' && ready ? [['own', gift ? '🎁 Hố bạn đố' : '✎ Hố tự vẽ', '1 hố'], ...MAP_OPTIONS] : MAP_OPTIONS} value={map} onChange={setMap} columns={3} />
+        {map !== 'own' && <Choices title="Số hố" options={HOLES_OPTIONS} value={holesCount} onChange={setHolesCount} />}</>}
         {mode === 'bot' && (
           <Choices title="Độ khó máy" options={LEVEL_OPTIONS} value={level} onChange={setLevel} />
         )}
@@ -337,13 +341,14 @@ export default function Golf({ player }) {
     )
   }
 
+  const alone = state.map === 'own' && state.mode === 'solo'
   const winner =
     state.status === 'match-done'
       ? [...state.players].sort((a, b) => a.total - b.total)[0]
       : null
 
   return (
-    <main className={'golf-wrap' + (state.map === 'own' ? ' golf-own' : '')}>
+    <main className={'golf-wrap' + (alone ? ' golf-own' : '')}>
       <div className="golf-hud">
         <div className="golf-hole-info">
           <strong>Hố {state.holeIndex + 1}/{state.holesCount}</strong>
@@ -442,12 +447,12 @@ export default function Golf({ player }) {
         {state.status === 'match-done' && (
           <div className="golf-overlay">
             <div className="golf-result-card golf-final-card">
-              <h2>{state.map === 'own' ? (!state.balls[0].inHole ? 'Chưa vào lỗ!' : mode === 'own' ? 'Vào lỗ rồi!' : state.players[0].total < gift.strokes ? 'Bạn thắng người vẽ!' : state.players[0].total === gift.strokes ? 'Hòa người vẽ!' : 'Vào lỗ rồi!') : state.mode === 'solo' ? 'Hoàn thành vòng golf!' : `${winner?.name} chiến thắng!`}</h2>
+              <h2>{alone ? (!state.balls[0].inHole ? 'Chưa vào lỗ!' : mode === 'own' ? 'Vào lỗ rồi!' : state.players[0].total < gift.strokes ? 'Bạn thắng người vẽ!' : state.players[0].total === gift.strokes ? 'Hòa người vẽ!' : 'Vào lỗ rồi!') : state.mode === 'solo' ? 'Hoàn thành vòng golf!' : `${winner?.name} chiến thắng!`}</h2>
               <p>
-                {state.map === 'own' ? mode === 'own' ? state.balls[0].inHole ? 'Mốc cho người chơi: ' + state.players[0].total + ' gậy' : 'Thử lại hoặc sửa hố cho dễ hơn.' : 'Bạn ' + state.players[0].total + ' gậy · Người vẽ ' + gift.strokes + ' gậy' : `Tổng ${state.holesCount} hố · Par ${totalPar}`}
+                {alone ? mode === 'own' ? state.balls[0].inHole ? 'Mốc cho người chơi: ' + state.players[0].total + ' gậy' : 'Thử lại hoặc sửa hố cho dễ hơn.' : 'Bạn ' + state.players[0].total + ' gậy · Người vẽ ' + gift.strokes + ' gậy' : `Tổng ${state.holesCount} hố · Par ${totalPar}`}
               </p>
-              {state.map !== 'own' && <Scorecard state={state} />}
-              {state.map === 'own' && mode === 'own' && state.balls[0].inHole && <Share send={() => shareLink('Golf mini', 'Đố bạn đánh vào lỗ trong ' + state.players[0].total + ' gậy!', location.origin + '/golf-mini?ho=' + encode(draft, state.players[0].total))} />}
+              {!alone && <Scorecard state={state} />}
+              {alone && mode === 'own' && state.balls[0].inHole && <Share send={() => shareLink('Golf mini', 'Đố bạn đánh vào lỗ trong ' + state.players[0].total + ' gậy!', location.origin + '/golf-mini?ho=' + encode(draft, state.players[0].total))} />}
               <div className="golf-final-actions">
                 <button type="button" className="primary" onClick={startMatch}>
                   ↻ Chơi lại
@@ -461,7 +466,7 @@ export default function Golf({ player }) {
         )}
       </div>
 
-      {state.status !== 'match-done' && state.map !== 'own' && <Scorecard state={state} />}
+      {state.status !== 'match-done' && !alone && <Scorecard state={state} />}
 
       <p className="golf-hint">
         Kéo ngược trên sân (Esc để hủy) hoặc dùng ←/→ ngắm, ↑/↓ chỉnh lực, Space đánh · P tạm dừng.

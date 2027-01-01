@@ -127,3 +127,17 @@ test('Bỏ trận, chủ phòng vắng và vào lại sau khi xong ván',()=>{
   assert.equal(call(3,'join').names.length,2)
  }finally{Date.now=saved;db.close()}
 })
+test('Phòng chạy đường tự vẽ: một vòng, chờ mọi người chơi về đích',()=>{
+ const {startOwn,setOwn,OWN}=require('../../../frontend/src/games/dash/rules.mjs'),{encode,sample,toCourse}=require('../../../frontend/src/games/dash/own.mjs')
+ const db=new DatabaseSync(':memory:'),api=require('./dash')(db),own=encode(sample(),20)
+ let code
+ const call=(id,op,d={},status=200)=>{let out;api(op,{name:'P'+id,code,...d},String(id),(r,s=200)=>{assert.equal(s,status,JSON.stringify(r));out=r});return out}
+ code=call(0,'create',{own:'hỏng'}).code;assert.equal(call(1,'join').course,'')
+ assert.equal(call(0,'configure',{own}).course,own)
+ call(1,'configure',{own:''},409)
+ const s=call(0,'start');assert.ok(s.own);assert.equal(s.course,own);assert.equal(s.match,1)
+ setOwn(toCourse(sample()))
+ const g=startOwn(3,0,[2],4);assert.equal(g.match,4)
+ g.runners[0].done=true;advance(g,4000);assert.equal(g.phase,'race')
+ g.runners[1].done=true;advance(g,4100);assert.equal(g.phase,'end');assert.equal(OWN>0,true);db.close()
+})

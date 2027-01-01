@@ -1,3 +1,4 @@
+import {weekOf,ruleOf} from '../../weekly.mjs'
 export const weapons=[
  // Tên, loại, sát thương, hồi chiêu, số đạn, hiệu ứng
  ['Súng lục','shot',19,.38,1,'crit'],
@@ -87,6 +88,8 @@ function wave(g){
  g.remaining=Math.round((6+g.wave*2)*Math.ceil((g.players.filter(p=>!p.left).length+1)/2)*(twist(g).count||1))
  g.boss=g.wave%(twist(g).every||3)===0
 }
+// Ván của một tuần: ai mở cũng cùng bản đồ, cùng luật, cùng súng.
+export const weekGame=(week=weekOf())=>({map:week%maps.length,gun:week*7%weapons.length,rule:ruleOf(weeklyRules,week),week})
 export function create(users,{map=0,level=0,endless=false,rule,week}={}){
  const life=weeklyRules[rule]?.[3].life||100
  const g={...(weeklyRules[rule]?{rule,week}:{}),map,hard:level,endless,loot:[],barrels:maps[map].barrels.map(()=>0),players:users.map(({name,gun},i)=>({name,gun,x:W/2+(i-(users.length-1)/2)*50,y:H/2,hp:life,max:life,dx:0,dy:0,cool:0,angle:0,kills:0,guard:0,rage:0,revive:0,dashCd:0,stats:skills.map(()=>0)})),

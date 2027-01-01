@@ -15,7 +15,7 @@ import match from '../memory/audio/match.mp3'
 import miss from '../memory/audio/miss.mp3'
 import win from '../memory/audio/win.mp3'
 import {tracks,cars,items,lapOf,lapsOf,advance,order,placing,cupTable,race,trial,track,OWN,setOwn,trackOf} from './rules.mjs'
-import {decode,encode,readDraft,sample,empty as blank,toMap} from './own.mjs'
+import {decode,encode,lay,readDraft,sample,empty as blank,toMap} from './own.mjs'
 import Maker from './Maker.jsx'
 import {Share} from '../../ui/Maker'
 import {shareLink} from '../../shareLink'
@@ -53,7 +53,7 @@ export default function Racing({player}){
  // Đường tự vẽ: bản vẽ dở lưu trên máy, chạy thử tới đích mới có link.
  const draftKey=key+':ve',[draft,draw]=useState(()=>readDraft(read(draftKey))),[from,begin]=useState(draft?'draft':'sample'),[duel,face]=useState(false)
  const edit=v=>{draw(v);save(draftKey,JSON.stringify(v))}
- const own=mode==='own'||mode==='gift',lane=own?OWN:id
+ const own=mode==='own'||mode==='gift',mine=gift?.code||read(draftKey+':ma')||'',lane=own?OWN:id
  const [simple,lite]=useState(false)
  const sound=useGameSounds('race:sound',files),audio=useRef(sound)
  audio.current=sound
@@ -61,7 +61,7 @@ export default function Racing({player}){
  const kind=useRef('solo'),paid=useRef(false),tape=useRef({list:[]})
  const g=state.current,online=!!room,seat=room?.seat??0,p=g?.drivers[seat]
  function menu(){
-  state.current=null;snap.current=null;show(null);warn('');type('');renew(false);set(kind.current==='test'?'make':'menu');kind.current='solo'
+  state.current=null;snap.current=null;show(null);warn('');type('');renew(false);select(v=>v===OWN?0:v);set(kind.current==='test'?'make':'menu');kind.current='solo'
   if(mode!=='online'&&cars[car][2]>stars)pick(0)
   holdSeat('race','')
   if(location.search)history.replaceState(null,'','/dua-xe-mini-3d')
@@ -93,6 +93,7 @@ export default function Racing({player}){
    const {old,list}=tape.current
    game.old=old?.time
    if(me.done&&(!old||me.done<old.time)){game.fresh=true;if(kind.current!=='test')save(ghostKey(game.id),JSON.stringify({time:me.done,list}))}
+   if(kind.current==='test'&&me.done)save(draftKey+':ma',encode(draft,me.done))
    audio.current.play(game.fresh?'win':'match');set('end');return
   }
   const earned=me.done?(place===0?3:place<3?2:1):0
@@ -109,10 +110,11 @@ export default function Racing({player}){
   if(busy)return
   lock(true);warn('')
   try{
-   const data={code,track:id,car:ride,...extra}
+   const data={code,track:id,car:ride,own:mine,...extra}
    const r=op==='quick'?await joinAny('race',data):await post('race/'+op,data)
    if(op==='leave'){menu();return}
    holdSeat('race',r.code)
+   if(r.own)lay(r.own)
    kind.current='online';show(r);type(r.code);select(r.track);paid.current=false
    history.replaceState(null,'','/dua-xe-mini-3d?phong='+r.code)
    state.current=r.game;remote.current=r.keys
@@ -131,6 +133,7 @@ export default function Racing({player}){
     const r=await post('race/sync',{code,...input})
     if(stop)return
     warn(v=>v.startsWith('Đang kết nối')?'':v)
+    if(r.own)lay(r.own)
     if(!r.game)show(r)
     else{
      remote.current=r.keys
@@ -225,13 +228,13 @@ export default function Racing({player}){
  if(page==='enter')return <Entering/>
  if(page==='make')return <Maker draft={draft} change={edit} leave={()=>{begin('draft');set('menu')}} test={()=>{sound.prepare();solo()}}/>
  if(page==='menu')return <StartScreen path="dua-xe-mini-3d" start={()=>{sound.prepare();warn('');if(mode==='online')set('online');else if(mode==='own')make();else if(mode==='trial'||mode==='gift'&&!duel)solo();else launch(mode==='cup',!resume)}}>
-   <Choices title="Chế độ" value={mode} onChange={v=>{choose(v);if(v!=='online'&&cars[car][2]>stars)pick(0)}} columns={gift?2:3} options={[...gift?[['gift','Đường bạn đố',clock(gift.time)+' là hòa']]:[],['solo','Đua đơn','với 7 máy'],['cup','Giải vô địch','4, 6 hoặc 8 chặng'],['trial','Tính giờ','Đua với bóng của bạn'],['own','Tự vẽ đường','Gửi link đố bạn'],['online','Online','2–8 người']]}/>
+   <Choices title="Chế độ" value={mode} onChange={v=>{choose(v);select(i=>i===OWN?0:i);if(v!=='online'&&cars[car][2]>stars)pick(0)}} columns={gift?2:3} options={[...gift?[['gift','Đường bạn đố',clock(gift.time)+' là hòa']]:[],['solo','Đua đơn','với 7 máy'],['cup','Giải vô địch','4, 6 hoặc 8 chặng'],['trial','Tính giờ','Đua với bóng của bạn'],['own','Tự vẽ đường','Gửi link đố bạn'],['online','Online','2–8 người']]}/>
    {asked&&!gift&&<p className="entry-note" role="alert">Link đường đua bị hỏng hoặc thiếu. Hãy xin lại link.</p>}
-   {mode==='own'&&<><Choices title="Bắt đầu từ" value={from} onChange={begin} options={[...draft?[['draft','Bản đang vẽ','Vẽ tiếp']]:[],['sample','Đường mẫu','Sửa cho nhanh'],['blank','Bảng trống','Tự vẽ hết']]}/><p className="entry-note">Vẽ xong phải tự chạy tới đích một lần thì mới có link để gửi.</p></>}
+   {mode==='own'&&<><Choices title="Bắt đầu từ" value={from} onChange={begin} options={[...draft?[['draft','Bản đang vẽ','Vẽ tiếp']]:[],['sample','Đường mẫu','Sửa cho nhanh'],['blank','Bảng trống','Tự vẽ hết']]}/><p className="entry-note">Vẽ xong phải tự chạy tới đích một lần thì mới có link để gửi và chọn được trong phòng online.</p></>}
    {mode==='gift'&&<><Choices title="Cách đua" value={duel} onChange={face} options={[[false,'Tính giờ','Vượt người vẽ'],[true,'Đua với máy','7 đối thủ']]}/><p className="entry-note">Người vẽ chạy hết {clock(gift.time)}. {record(OWN)?'Kỷ lục của bạn: '+clock(record(OWN).time)+'.':'Bạn nhanh hơn được không?'}</p></>}
    {mode==='cup'&&ongoing&&<Choices title="Giải đang dở" value={fresh} onChange={renew} options={[[false,'Đua tiếp','Chặng '+(cup.results.length+1)+'/'+rounds],[true,'Giải mới','Bỏ giải cũ']]}/>}
    {mode==='cup'&&!resume&&<Choices title="Độ dài giải" value={size} onChange={stretch} options={[[4,'4 chặng'],[6,'6 chặng'],[8,'8 chặng','Đủ mọi đường đua']]}/>}
-   {!['cup','own','gift'].includes(mode)&&<Choices title={mode==='online'?'Đường đua khi bạn mở phòng':'Đường đua'} columns={2} value={id} onChange={select} options={tracks.map(([name,note],i)=>[i,name,mode==='trial'&&record(i)?'★ '+clock(record(i).time):note])}/>}
+   {!['cup','own','gift'].includes(mode)&&<Choices title={mode==='online'?'Đường đua khi bạn mở phòng':'Đường đua'} columns={2} value={id} onChange={select} options={[...mode==='online'&&mine?[[OWN,gift?'🎁 Đường bạn đố':'✎ Đường tự vẽ','Cả phòng cùng chạy']]:[],...tracks].map((v,i)=>v[0]===OWN?v:[i-(mode==='online'&&mine?1:0),v[0],v[1]]).map(([i,name,note])=>[i,name,mode==='trial'&&record(i)?'★ '+clock(record(i).time):note])}/>}
    {(['solo','cup'].includes(mode)||mode==='gift'&&duel)&&!resume&&<Choices title="Độ khó" value={skill} onChange={difficulty} options={[[1,'Dễ'],[2,'Vừa'],[3,'Khó']]}/>}
    {!resume&&garage}
    {status}
@@ -242,11 +245,11 @@ export default function Racing({player}){
     <SoundButton sound={sound}/>
     {live&&(online?exit:<button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button>)}
    </div>
-   {page==='online'&&<FindRoom code={code} type={type} busy={busy} request={request} back={menu}><b>{cars[car][0]} · {tracks[id][0]}</b></FindRoom>}
+   {page==='online'&&<FindRoom code={code} type={type} busy={busy} request={request} back={menu}><b>{cars[car][0]} · {id===OWN?'Đường tự vẽ':tracks[id][0]}</b></FindRoom>}
    {page==='wait'&&<>
     <h2>Phòng chờ</h2>
     <Invite code={code} path="dua-xe-mini-3d" people={room.users.map(u=>({name:u.name,tag:cars[u.car][0]}))} me={seat} size={8} busy={busy} change={seat===0?v=>request('configure',undefined,v):undefined}
-     rules={[['Đường đua',room.track,tracks.map((v,i)=>[i,v[0]]),'track'],['Số vòng',lapsOf(room.track)+' vòng']]}/>
+     rules={[['Đường đua',room.track,[...tracks.map((v,i)=>[i,v[0]]),...room.own||mine?[[OWN,'✎ Đường tự vẽ']]:[]],'track'],['Số vòng',lapsOf(room.track)+' vòng']]}/>
     {seat===0?<button className="primary" disabled={busy||room.users.length<2} onClick={()=>request('start')}>Xuất phát</button>:'Đang chờ chủ phòng…'}
     {garage}
     {exit}

@@ -100,6 +100,7 @@ export default function Dash(){
  const [s,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false),[paused,setPaused]=useState(false)
  const [stars,reward]=useState(()=>progress().stars),[skin,wear]=useState(0)
  const [draft,draw]=useState(()=>readDraft(read('dash-ve'))),[from,begin]=useState(draft?'draft':'sample')
+ const sheet=gift?.code||read('dash-ve:ma')||'',[drawn,pickOwn]=useState(false)
  const edit=v=>{draw(v);save('dash-ve',JSON.stringify(v))}
  const giftKey='dash-duong:'+gift?.code,[best,keep]=useState(()=>Number(read(giftKey))||0)
  const game=useRef(null),offset=useRef(0),seq=useRef(0),pending=useRef(false),control=useRef({}),request=useRef(),pausedAt=useRef(0),pausedRef=useRef(false)
@@ -118,7 +119,7 @@ export default function Dash(){
   pausedRef.current=next;setPaused(next)
  }
  function menu(){
-  seq.current++;pausedAt.current=0;pausedRef.current=false;setPaused(false);go(game.current?.own&&mode==='own'?'make':'menu');game.current=null;set(null);wait(false);pending.current=false
+  seq.current++;pausedAt.current=0;pausedRef.current=false;setPaused(false);go(game.current?.own&&!game.current.code&&mode==='own'?'make':'menu');game.current=null;set(null);wait(false);pending.current=false
   holdSeat('dash','');room('');warn('')
   if(location.search)history.replaceState(null,'','/'+path)
  }
@@ -126,7 +127,8 @@ export default function Dash(){
   const key=[g.match,g.round,g.begin].join('-')
   const mine=g.runners?.find(b=>b.i===g.me)
   if(mine&&control.current.key!==key)control.current={key,lane:mine.lane,jump:mine.jump,dive:mine.dive||0}
-  if(g.own&&mode==='gift'&&g.phase==='end'&&mine?.time&&(!best||mine.time<best)){keep(mine.time);save(giftKey,String(mine.time))}
+  if(g.own&&!g.code&&mode==='own'&&g.phase==='end'&&mine?.time)save('dash-ve:ma',encode(draft,mine.time))
+  if(g.own&&!g.code&&mode==='gift'&&g.phase==='end'&&mine?.time&&(!best||mine.time<best)){keep(mine.time);save(giftKey,String(mine.time))}
   if(!g.own&&['break','end'].includes(g.phase)&&g.order.includes(g.me)){
    const data=progress()
    if(!data.keys.includes(key)){
@@ -152,16 +154,17 @@ export default function Dash(){
   }
   go('make')
  }
- async function send(op){
+ async function send(op,extra={}){
   if(pending.current)return
   if(op!=='sync'){pending.current=true;wait(true)}
   const id=++seq.current,g=game.current
   try{
-   const data={code,skin,match:g?.match,round:g?.round,lane:control.current.lane,jump:control.current.jump,dive:control.current.dive}
-   const r=op==='quick'?await joinAny('dash',{skin}):await post('dash/'+op,data)
+   const data={code,skin,match:g?.match,round:g?.round,lane:control.current.lane,jump:control.current.jump,dive:control.current.dive,own:drawn?sheet:'',...extra}
+   const r=op==='quick'?await joinAny('dash',{skin,own:data.own}):await post('dash/'+op,data)
    if(id!==seq.current)return
    if(r.left)return menu()
    if(!g){room(r.code);holdSeat('dash',r.code);history.replaceState(null,'','/'+path+'?phong='+r.code)}
+   if(r.course)setOwn(toCourse(decode(r.course).draft))
    offset.current=r.now-Date.now();update(r);warn('')
   }catch(e){
    if(id!==seq.current)return
@@ -209,9 +212,10 @@ export default function Dash(){
  if(!s)return <StartScreen path={path} start={()=>mode==='online'?go('online'):mode==='own'?make():solo()}>
  <Choices title="Chế độ" value={mode} onChange={choose} columns={gift?2:3} options={[...gift?[['gift','Đường bạn đố',gift.time.toFixed(1)+' giây là hòa']]:[],['solo','Đấu máy','3 vòng loại'],['own','Tự vẽ đường','Gửi link'],['online','Online','2–30 người']]}/>
  {asked&&!gift&&<p className="entry-note" role="alert">Link đường chạy bị hỏng hoặc thiếu. Hãy xin lại link.</p>}
- {mode==='own'&&<><Choices title="Bắt đầu từ" value={from} onChange={begin} options={[...draft?[['draft','Bản đang vẽ','Vẽ tiếp']]:[],['sample','Đường mẫu','Sửa cho nhanh'],['blank','Bảng trống','Tự vẽ hết']]}/><p className="entry-note">Vẽ xong phải tự chạy tới đích một lần thì mới có link để gửi.</p></>}
+ {mode==='own'&&<><Choices title="Bắt đầu từ" value={from} onChange={begin} options={[...draft?[['draft','Bản đang vẽ','Vẽ tiếp']]:[],['sample','Đường mẫu','Sửa cho nhanh'],['blank','Bảng trống','Tự vẽ hết']]}/><p className="entry-note">Vẽ xong phải tự chạy tới đích một lần thì mới có link để gửi và chọn được trong phòng online.</p></>}
  {mode==='gift'&&<p className="entry-note">Người vẽ chạy hết {gift.time.toFixed(2)} giây. {best?'Kỷ lục của bạn: '+best.toFixed(2)+' giây.':'Bạn nhanh hơn được không?'}</p>}
  {['solo','gift'].includes(mode)&&<Choices title="Số vận động viên" value={n} onChange={count} options={[6,12,20,30].map(x=>[x,String(x)])}/>}
+ {mode==='online'&&sheet&&<Choices title="Đường đua khi bạn mở phòng" value={drawn} onChange={pickOwn} options={[[false,'Ngẫu nhiên','3 vòng, loại dần'],[true,gift?'🎁 Đường bạn đố':'✎ Đường tự vẽ','Một vòng, ai về trước thắng']]}/>}
  <div className="dashCloset"><b>Trang phục · ⭐ {stars}</b>
  {skins.map(([label,color,cost],i)=><button key={i} style={{borderColor:color}} disabled={stars<cost} aria-pressed={skin===i} onClick={()=>wear(i)}>{skin===i?'✓ ':''}{label} {stars<cost?'🔒 '+cost+'⭐':''}</button>)}</div>
  </StartScreen>
@@ -226,7 +230,8 @@ export default function Dash(){
  {phase==='lobby'?<>
  <h2>Phòng {s.code}</h2>
  <Invite code={s.code} path={path} people={names} host={host} me={me} size={30}
-  rules={[['Số vòng','3 vòng, loại dần'],['Số người tối thiểu','6, máy bù chỗ trống'],['Đường đua','Ngẫu nhiên 3 trong '+courses.length+' đường'],['Mỗi vòng','48 giây']]}/>
+  busy={busy} change={host===me&&(s.course||sheet)?v=>send('configure',{own:v.own?s.course||sheet:''}):undefined}
+  rules={[['Đường đua',!!s.course,[[false,'Ngẫu nhiên'],[true,'✎ Đường tự vẽ']],'own'],['Số vòng',s.course?'1 vòng':'3 vòng, loại dần'],['Số người tối thiểu','6, máy bù chỗ trống'],['Mỗi vòng','48 giây']]}/>
  {host===me?<button className="primary" disabled={names.length<2||busy} onClick={()=>send('start')}>Bắt đầu đua</button>:<p>Đợi chủ phòng xuất phát…</p>}
  </>:<>
  <div className="dashHud"><b>{s.own?'':(round===2?'Chung kết':'Vòng '+(round+1))+' · '}{nameOf(courseOf(s))}</b><span>🏁 {order.length}/{s.limit}</span><span>⏱ {Math.ceil(48-s.time)}s</span>{!s.code&&phase!=='end'&&<button type="button" aria-label="Tạm dừng" onClick={()=>togglePause()}>{paused?'▶':'⏸'}</button>}<SoundButton sound={sound}/></div>
@@ -236,12 +241,12 @@ export default function Dash(){
  {paused&&phase!=='end'&&<div className="dashPause"><h2>Tạm dừng</h2><button type="button" className="primary" onClick={()=>togglePause(false)}>▶ Tiếp tục</button><button type="button" onClick={solo}>↻ Chơi lại (R)</button></div>}
  {phase==='race'&&!paused&&remain>0&&<strong>{remain}</strong>}
  {phase==='race'&&!paused&&!!mine?.stun&&<strong>Về cờ!</strong>}
- {phase==='race'&&!paused&&mine?.done&&<strong>Qua vòng!</strong>}
+ {phase==='race'&&!paused&&mine?.done&&<strong>{s.own?'Về đích!':'Qua vòng!'}</strong>}
  {phase==='break'&&<strong>{qualified?'Qua vòng! +1 ⭐':'Đã bị loại'}<small>Vòng tiếp theo sắp bắt đầu</small></strong>}
- {phase==='end'&&s.own&&<strong>{mine.time?mine.time.toFixed(2)+' giây':'Hết giờ!'}<small>{!mine.time?'Chưa tới đích':mode==='own'?'Mốc cho người chơi · hạng '+mine.done:mine.time<gift.time?'🏆 Bạn thắng người vẽ!':'Người vẽ: '+gift.time.toFixed(2)+' giây'}</small></strong>}
- {phase==='end'&&!s.own&&<strong>🏆 {s.winner===me?'Bạn chiến thắng!':names[s.winner]+' thắng!'}<small>Trang phục · {stars} ⭐</small></strong>}
+ {phase==='end'&&s.own&&!s.code&&<strong>{mine.time?mine.time.toFixed(2)+' giây':'Hết giờ!'}<small>{!mine.time?'Chưa tới đích':mode==='own'?'Mốc cho người chơi · hạng '+mine.done:mine.time<gift.time?'🏆 Bạn thắng người vẽ!':'Người vẽ: '+gift.time.toFixed(2)+' giây'}</small></strong>}
+ {phase==='end'&&(!s.own||s.code)&&<strong>🏆 {s.winner===me?'Bạn chiến thắng!':names[s.winner]+' thắng!'}<small>{s.own?mine.time?'Bạn chạy '+mine.time.toFixed(2)+' giây':'Bạn chưa tới đích':'Trang phục · '+stars+' ⭐'}</small></strong>}
  </div>
- {phase==='end'?<><div className="dashEnd">{s.own&&mode==='own'&&mine.time&&<Share send={()=>shareLink('Vượt chướng ngại vật 3D','Đố bạn chạy đường mình vẽ nhanh hơn '+mine.time.toFixed(2)+' giây!',location.origin+'/'+path+'?duong='+encode(draft,mine.time))}/>}{host===me?<button className="primary" onClick={()=>s.code?send('start'):solo()}>Chơi lại</button>:<p>Chờ chủ phòng mở ván mới</p>}</div>
+ {phase==='end'?<><div className="dashEnd">{s.own&&!s.code&&mode==='own'&&mine.time&&<Share send={()=>shareLink('Vượt chướng ngại vật 3D','Đố bạn chạy đường mình vẽ nhanh hơn '+mine.time.toFixed(2)+' giây!',location.origin+'/'+path+'?duong='+encode(draft,mine.time))}/>}{host===me?<button className="primary" onClick={()=>s.code?send('start'):solo()}>Chơi lại</button>:<p>Chờ chủ phòng mở ván mới</p>}</div>
  <p>{sorted.map((b,i)=>(i+1)+'. '+names[b.i]).join(' · ')}</p></>:mine?<>
  <div className="dashKeys">{[[-1,'←'],[1,'→'],[0,'Nhảy ↑'],['dive','Lao ⚡']].map(([dir,label])=><button key={dir} onClick={()=>action(dir)}>{label}</button>)}</div>
  <small className="keys-only">Tự chạy · A/D hoặc ←→ đổi làn · Space nhảy · Shift/S lao trên không{!s.code?' · P tạm dừng · R chơi lại':''}</small></>:<p>Bạn đã bị loại · Đang xem cuộc đua</p>}

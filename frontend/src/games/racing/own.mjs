@@ -1,6 +1,6 @@
 // Đường đua tự vẽ: bản vẽ trên lưới 8×7, kiểm tra và đóng gói vào link. Hàm thuần.
 // Bản vẽ: { theme, path: [ô theo thứ tự chạy], marks: { ô: loại vật } }. Ô cuối nằm cạnh ô đầu là đường khép kín.
-import { tracks } from './rules.mjs'
+import { setOwn, tracks } from './rules.mjs'
 
 export const COLS = 8, ROWS = 7, LEAST = 10, MOST_MARKS = 12
 const CELL = 44
@@ -64,6 +64,12 @@ export function decode(text) {
   for (const [c, kind] of found[3].match(/../g) || []) draft.marks[alphabet.indexOf(c)] = Number(kind)
   const time = parseInt(found[4], 36) / 100
   return valid(draft) && !problem(draft) && time > 10 && time < 900 ? { draft, time, code: text } : null
+}
+// Dựng đường từ mã trong link, dùng ở phòng online. Trả về mã, hoặc '' nếu hỏng.
+export function lay(text) {
+  const found = decode(text)
+  if (found) setOwn(toMap(found.draft), text)
+  return found ? text : ''
 }
 function valid({ theme, path, marks }) {
   return Number.isInteger(theme) && Boolean(tracks[theme]) && Array.isArray(path) && new Set(path).size === path.length

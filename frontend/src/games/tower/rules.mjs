@@ -1,3 +1,4 @@
+import {weekOf,ruleOf} from '../../weekly.mjs'
 export const maps=[
  {name:'Thung lũng xanh',ground:'#84c979',shade:'#539d65',road:'#ffe0a3',route:[[0,118],[175,118],[175,345],[360,345],[360,91],[590,91],[590,305],[800,305]],pads:[[76,215],[125,43],[255,165],[95,320],[256,415],[277,268],[436,214],[463,358],[468,39],[527,163],[665,161],[696,387]]},
  {name:'Sa mạc cổ',ground:'#e8aa60',shade:'#c57c48',road:'#ffe4a2',route:[[0,354],[129,354],[129,96],[315,96],[315,268],[497,268],[497,366],[677,366],[677,101],[800,101]],pads:[[50,238],[211,300],[203,163],[302,384],[383,75],[412,194],[553,113],[580,282],[586,420],[755,318],[754,202],[626,39]]},
@@ -42,6 +43,8 @@ export const weeklyRules=[
  ['👹','Trùm nối trùm','Cứ hai đợt lại có một trùm, máu trùm còn 60%',{every:2,boss:.6}],
  ['🚫','Cấm pháo và sét','Chỉ xây được Cung, Băng và Phép',{ban:[1,3]}]
 ]
+// Ván của một tuần: ai mở cũng cùng bản đồ và cùng luật.
+export const weekGame=(week=weekOf())=>({map:week%maps.length,rule:ruleOf(weeklyRules,week),week})
 export const twist=g=>weeklyRules[g?.rule]?.[3]||{}
 export const allowed=(g,kind)=>!twist(g).ban?.includes(kind)
 const crowd=(g,w)=>Math.round((7+w)*(twist(g).count||1))

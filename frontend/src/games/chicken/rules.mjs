@@ -5,7 +5,11 @@ export const LEVELS = {
   medium: { name: 'Vừa', lives: 4, eggs: 1, speed: 1, hp: 1, worth: 1.5 },
   hard: { name: 'Khó', lives: 3, eggs: 1.4, speed: 1.15, hp: 1.3, worth: 2 }
 }
+import { ruleOf } from '../../weekly.mjs'
+
 export const MODES = { campaign: 'Chiến dịch', endless: 'Vô tận' }
+// Phòng online còn chọn được thử thách tuần, chơi như chiến dịch độ khó Vừa.
+export const ROOM_MODES = { ...MODES, weekly: '📅 Tuần này' }
 export const WEAPONS = {
   ion: { name: 'Súng ion', every: .16 },    // Bắn thẳng, nhanh.
   fan: { name: 'Súng chùm', every: .22 },   // Tỏa rộng ra hai bên.
@@ -32,6 +36,8 @@ export const WEEKLY = [
   ['🥚', 'Bão trứng', 'Gà đẻ dày gấp đôi, có 7 mạng', { eggs: 2, lives: 7 }],
   ['🚀', 'Kho tên lửa', 'Gà trâu hơn rưỡi, mỗi đợt được thêm 2 tên lửa', { hp: 1.5, rockets: 2 }]
 ]
+// Thiết lập ván từ thiết lập phòng. week do máy chủ chốt lúc bắt đầu.
+export const gameOf = ({ mode, level, week }) => mode === 'weekly' ? { mode: 'campaign', level: 'medium', rule: ruleOf(WEEKLY, week), week, seed: week } : { mode, level }
 export const twist = s => WEEKLY[s.rule]?.[3] || {}
 export const WAVES = 5                                // Bốn đợt gà rồi tới trùm.
 export const ALL_WAVES = REGIONS.length * WAVES

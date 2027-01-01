@@ -14,15 +14,15 @@ import match from '../memory/audio/match.mp3'
 import miss from '../memory/audio/miss.mp3'
 import win from '../memory/audio/win.mp3'
 import Field from './Field'
-import {maps,types,enemies,branches,levels,targetModes,preview,won,waves,create,advance,act,price,damage,range,resale,isBoss,weeklyRules,allowed} from './rules.mjs'
-import {weekOf,ruleOf} from '../../weekly.mjs'
+import {maps,types,enemies,branches,levels,targetModes,preview,won,waves,create,advance,act,price,damage,range,resale,isBoss,weeklyRules,weekGame,allowed} from './rules.mjs'
+import {weekOf} from '../../weekly.mjs'
 import './tower.css'
 
 const files={flip,match,miss,win}
 export default function TowerGame({player}){
  const key='tower:v1:'+player.type+':'+player.name
  const [invite]=useState(()=>startCode('tower'))
- const [page,set]=useState(invite?'enter':'menu'),[mode,choose]=useState('solo'),[resume,keep]=useState(true),[map,zone]=useState(0),[hard,tough]=useState(0),[endless,stretch]=useState(false)
+ const [page,set]=useState(invite?'enter':'menu'),[mode,choose]=useState('solo'),[resume,keep]=useState(true),[map,zone]=useState(0),[hard,tough]=useState(0),[endless,stretch]=useState(false),[team,gather]=useState(false)
  const [index,select]=useState(null),[kind,pick]=useState(0),[fast,speed]=useState(false)
  const [code,type]=useState(invite),[room,show]=useState(null),[error,warn]=useState(''),[busy,lock]=useState(false)
  const sound=useGameSounds('tower:sound',files),audio=useRef(sound)
@@ -30,7 +30,7 @@ export default function TowerGame({player}){
  const state=useRef(),pending=useRef(false),version=useRef(0),snap=useRef(),last=useRef({hp:20,kills:0})
  const [,paint]=useState(0)
  const g=state.current,online=!!room,t=g?.towers[index],live=page==='play'
- const thisWeek=weekOf(),rule=ruleOf(weeklyRules,thisWeek),weekly=weeklyRules[rule],weekMap=thisWeek%maps.length
+ const thisWeek=weekOf(),now=weekGame(thisWeek),weekly=weeklyRules[now.rule],weekMap=now.map,free=mode==='solo'||mode==='online'&&!team
  // Thử thách tuần lưu riêng để không đè ván thường, sang tuần mới thì bỏ.
  const box=week=>key+(week===undefined?'':':tuan')
  const saved=()=>{try{const v=JSON.parse(read(box(mode==='weekly'?thisWeek:undefined)));return mode==='weekly'&&v?.week!==thisWeek?null:v}catch{return null}}
@@ -44,7 +44,7 @@ export default function TowerGame({player}){
  }
  function begin(resume,again){
   const week=again?again.week!==undefined:mode==='weekly'
-  const game=resume?saved():week?create(weekMap,{rule,week:thisWeek}):create(map,{hard,endless})
+  const game=resume?saved():week?create(weekMap,now):create(map,{hard,endless})
   state.current=game;last.current={hp:game.hp,kills:game.kills}
   if(game.week===undefined)zone(game.map);tough(game.hard||0);stretch(!!game.endless);select(null);speed(false);warn('');set('play')
  }
@@ -67,13 +67,13 @@ export default function TowerGame({player}){
   if(!poll){pending.current=true;lock(true);warn('')}
   const id=++version.current
   try{
-   const data={code,map,hard,endless,...cmd}
+   const data={code,map,hard,endless,weekly:team,...cmd}
    const r=op==='quick'?await joinAny('tower',data):await post('tower/'+op,data)
    if(version.current!==id)return
    if(op==='leave'){menu();return}
    if(!poll)holdSeat('tower',r.code)
    if(['join','create','quick'].includes(op))history.replaceState(null,'','/thu-thanh?phong='+r.code)
-   show(r);type(r.code);zone(r.game.map)
+   show(r);type(r.code);if(r.game.week===undefined)zone(r.game.map)
    if(poll)warn(old=>old.startsWith('Đang kết nối')?'':old)
    if(op==='act'){warn(r.notice);audio.current.play(r.notice?'miss':'flip')}
    state.current=r.game;snap.current=performance.now()
@@ -160,10 +160,11 @@ export default function TowerGame({player}){
  if(page==='enter')return <Entering/>
  if(page==='menu')return <StartScreen path="thu-thanh" start={()=>{sound.prepare();warn('');if(mode==='online')set('online');else begin(!!old&&resume)}}>
   <Choices title="Chế độ" value={mode} onChange={choose} columns={3} options={[['solo','Chơi đơn'],['weekly','📅 Tuần này'],['online','Online','2–4 người']]}/>
-  {mode==='weekly'&&<p className="entry-note">{weekly[0]} <b>{weekly[1]}</b> · {weekly[2]}. {maps[weekMap].name}, 12 đợt. Thành tích tuần: {Number(read(weekSlot(thisWeek)))||0}/12</p>}
+  {mode==='online'&&<Choices title="Luật khi bạn mở phòng" value={team} onChange={gather} options={[[false,'Tự chọn','Bản đồ, mục tiêu, độ khó'],[true,'📅 Tuần này','Cả đội cùng thử thách tuần']]}/>}
+  {(mode==='weekly'||mode==='online'&&team)&&<p className="entry-note">{weekly[0]} <b>{weekly[1]}</b> · {weekly[2]}. {maps[weekMap].name}, 12 đợt. Thành tích tuần: {Number(read(weekSlot(thisWeek)))||0}/12</p>}
   {mode!=='online'&&old&&<Choices title="Ván đang lưu" value={resume} onChange={keep} options={[[true,'Chơi tiếp',maps[old.map].name+' · Đợt '+old.wave+(old.endless?' · Vô tận':'')],[false,'Ván mới','Bỏ ván cũ']]}/>}
-  {(mode==='online'||mode==='solo'&&(!old||!resume))&&<Choices title={mode==='online'?'Bản đồ khi bạn mở phòng':'Bản đồ'} value={map} onChange={zone} columns={2} options={maps.map((m,i)=>[i,m.name,['Dễ','Vừa','Khó','Hai cổng vào','Hai đường riêng'][i]+' · '+record(i)+(endless?' đợt':'/12')])}/>}
-  {(mode==='online'||mode==='solo'&&(!old||!resume))&&<>
+  {free&&(mode==='online'||!old||!resume)&&<Choices title={mode==='online'?'Bản đồ khi bạn mở phòng':'Bản đồ'} value={map} onChange={zone} columns={2} options={maps.map((m,i)=>[i,m.name,['Dễ','Vừa','Khó','Hai cổng vào','Hai đường riêng'][i]+' · '+record(i)+(endless?' đợt':'/12')])}/>}
+  {free&&(mode==='online'||!old||!resume)&&<>
    <Choices title="Mục tiêu" value={endless} onChange={stretch} options={[[false,'12 đợt','Giữ thành là thắng'],[true,'Vô tận','Quái mạnh dần']]}/>
    <Choices title="Độ khó" value={hard} onChange={tough} options={levels.map(([name],i)=>[i,name])}/>
   </>}
@@ -176,12 +177,12 @@ export default function TowerGame({player}){
    {live&&(online?leave:<><button onClick={()=>speed(!fast)}>{fast?'2×':'1×'}</button><button aria-label="Tạm dừng" onClick={()=>set('pause')}>Ⅱ</button></>)}
   </div>
   {page==='online'&&<FindRoom code={code} type={type} busy={busy} request={request} back={menu}>
-    <b>{maps[map].name} · {endless?'Vô tận':'12 đợt'} · {levels[hard][0]}</b><small>2–4 người cùng xây tháp và dùng chung vàng, kỹ năng, máu thành. Đủ hai người là bắt đầu, người sau vào thêm được.</small>
+    <b>{team?'📅 '+weekly[1]+' · '+maps[weekMap].name+' · 12 đợt':maps[map].name+' · '+(endless?'Vô tận':'12 đợt')+' · '+levels[hard][0]}</b><small>2–4 người cùng xây tháp và dùng chung vàng, kỹ năng, máu thành. Đủ hai người là bắt đầu, người sau vào thêm được.</small>
   </FindRoom>}
   {page==='wait'&&<>
     <h2>Phòng chờ</h2><p>Có thêm một đồng đội là bắt đầu, người sau vẫn vào được.</p>
     <Invite code={code} path="thu-thanh" people={room.names} me={room.seat} size={4}
-     rules={[['Bản đồ',maps[room.game.map].name],['Mục tiêu',room.game.endless?'Vô tận':waves+' đợt'],['Độ khó',levels[room.game.hard||0][0]]]} note="Dùng chung vàng, kỹ năng và máu thành."/>
+     rules={[room.game.week!==undefined&&['📅 Tuần này',weeklyRules[room.game.rule][1]],['Bản đồ',maps[room.game.map].name],['Mục tiêu',room.game.endless?'Vô tận':waves+' đợt'],['Độ khó',levels[room.game.hard||0][0]]]} note={(room.game.week===undefined?'':weeklyRules[room.game.rule][2]+'. ')+'Dùng chung vàng, kỹ năng và máu thành.'}/>
     {leave}
   </>}
   {live&&<>

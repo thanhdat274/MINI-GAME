@@ -4,6 +4,7 @@ import { post } from '../../site'
 import { keyOf, seatOf } from '../../rooms'
 import Invite from '../ship/Invite'
 import Table from './Table'
+import Strip from './Strip.jsx'
 import { CaromInfo } from './Bida'
 import { isCarom, railsName } from './carom.mjs'
 import { playPoolSound } from './sound.mjs'
@@ -49,7 +50,7 @@ function NineInfo({ game, seat }) {
   )
 }
 
-export default function Room({ kind, rails, target, callPocket, onExit, onFinish }) {
+export default function Room({ view, onFail, kind, rails, target, callPocket, onExit, onFinish }) {
   const [room, setRoom] = useState(null)
   const [codeInput, setCodeInput] = useState(() => inviteCode() || '')
   const [error, setError] = useState('')
@@ -297,9 +298,9 @@ export default function Room({ kind, rails, target, callPocket, onExit, onFinish
     : { ...g, calledPocket }
 
   return (
-    <main className="bida-wrap">
+    <main className={view === '3d' && room.names.length === 2 ? 'bida3' : 'bida-wrap'}>
       <div className="bida-topbar">
-        <button type="button" className="mode-switch" onClick={handleLeave}>← Rời phòng ({room.code})</button>
+        <button type="button" className="mode-switch" onClick={handleLeave}>← Rời phòng</button>
         <span>{g.winner !== null || room.left !== null ? 'Ván đã kết thúc' : myTurn ? 'Lượt của bạn' : room.names.length < 2 ? 'Đang chờ đối thủ...' : 'Lượt đối thủ'}</span>
         <div className="bida-topbar-actions">
           <button type="button" aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'} onClick={() => setMuted(m => !m)}>
@@ -321,6 +322,7 @@ export default function Room({ kind, rails, target, callPocket, onExit, onFinish
               <strong>{room.names[1]}{room.seat === 1 ? ' (Bạn)' : ''}</strong>
               {isCarom(g) ? <CaromInfo game={g} seat={1} /> : isNine(g) ? <NineInfo game={g} seat={1} /> : <BallBadges balls={g.balls} group={g.groups[1]} />}
             </div>
+            {view === '3d' && <Strip game={g} />}
           </div>
 
           <div className={`bida-banner ${g.foul ? 'foul' : ''} ${g.winner !== null ? 'win' : ''}`}>
@@ -360,6 +362,8 @@ export default function Room({ kind, rails, target, callPocket, onExit, onFinish
           )}
 
           <Table
+            view={view}
+            onFail={onFail}
             state={displayState}
             aimAngle={aimAngle}
             setAimAngle={setAimAngle}

@@ -1,7 +1,8 @@
 const {randomInt}=require('node:crypto')
 const who=require('../../core/who')
 const {keep,ending,configure}=require('../../site/rooms')
-const {create,advance,input,choose,weapons,maps,levels,won}=require('../../../frontend/src/games/zombie/rules.mjs')
+const {create,advance,input,choose,weapons,maps,levels,won,weekGame}=require('../../../frontend/src/games/zombie/rules.mjs')
+const {weekOf}=require('../../../frontend/src/weekly.mjs')
 module.exports=db=>{
  const record=ending(db)
  db.exec('CREATE TABLE IF NOT EXISTS zombie_rooms(code TEXT PRIMARY KEY,data TEXT,rev INTEGER,touched INTEGER)')
@@ -20,7 +21,7 @@ module.exports=db=>{
   if(op==='create'){
    db.prepare('DELETE FROM zombie_rooms WHERE touched<?').run(cutoff)
    const r={users:[user],ids:[me.id],public:d.public===true,game:null,
-    rule:{map:maps[d.map]?+d.map:0,level:levels[d.level]?+d.level:0,endless:d.endless===true}}
+    rule:{map:maps[d.map]?+d.map:0,level:levels[d.level]?+d.level:0,endless:d.endless===true,weekly:d.weekly===true}}
    do{code=String(randomInt(100000,1000000))}while(!insert.run(code,JSON.stringify(r),now).changes)
    return reply(r,0)
   }
@@ -44,10 +45,11 @@ module.exports=db=>{
     }
    }else if(op==='configure'){
     if(i!==0||r.game)return fail('Chỉ chủ phòng đổi được trước khi bắt đầu.',403)
-    configure(r.rule||={map:0,level:0,endless:false},d,{map:maps.map((_,j)=>j),level:levels.map((_,j)=>j),endless:[true,false]})
+    configure(r.rule||={map:0,level:0,endless:false},d,{map:maps.map((_,j)=>j),level:levels.map((_,j)=>j),endless:[true,false],weekly:[true,false]})
    }else if(op==='start'){
     if(r.game||i!==0||r.ids.length<2)return fail('Chủ phòng cần ít nhất 2 người để bắt đầu.')
-    r.game=create(r.users,r.rule);r.at=now
+    const week=r.rule?.weekly&&weekGame(weekOf(now))
+    r.game=week?create(r.users.map(u=>({...u,gun:week.gun})),week):create(r.users,r.rule);r.at=now
    }else if(op==='join'&&!r.game)r.users[i]=user
    else if(!r.game){
     if(!keep(r,r.users,me.id,now))return reply(r,i)

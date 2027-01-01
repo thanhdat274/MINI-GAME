@@ -7,10 +7,10 @@ import { signed } from './Table'
 
 // Bàn Phỏm. Người xem luôn là ghế 0. act('eat'), act('draw') hoặc act(lá) để đánh.
 const places = ['Nhất', 'Nhì', 'Ba', 'Bét']
-export default function PhomTable({ game, people, title, round, sound, act, exit, children }) {
+export default function PhomTable({ game, people, title, round, sound, act, exit, busy, clock, alert, children }) {
   const [picked, setPicked] = useState(null), [tip, setTip] = useState('')
   const { turn, move, phase, stage, pile, last, laid } = game, over = phase === 'over'
-  const hand = game.hands[0], mine = !over && turn === 0, take = mine && stage === 'take', throwing = mine && stage === 'drop'
+  const hand = game.hands[0], mine = !over && turn === 0 && !busy, take = mine && stage === 'take', throwing = mine && stage === 'drop'
   const eatable = take && canEat(game, 0), final = throwing && lastTurn(game, 0)
   const name = seat => seat === 0 ? 'Bạn' : people[seat].name
 
@@ -52,8 +52,11 @@ export default function PhomTable({ game, people, title, round, sound, act, exit
 
   const news = !last ? name(game.first) + ' đánh trước.' : last.type === 'eat' ? name(last.seat) + (last.chot ? ' ăn chốt ' : ' ăn ') + nameOf(last.card) + ' của ' + (last.from ? name(last.from) : 'bạn') + '.'
     : last.type === 'draw' ? name(last.seat) + ' bốc bài.' : name(last.seat) + ' đánh ' + nameOf(last.card) + (last.type === 'lay' ? (laid[last.seat].melds.length ? ' rồi hạ bài.' : ' và bị móm.') : '.')
-  const say = tip || (take ? (eatable ? 'Ăn được ' + nameOf(pile) + '. Ăn hoặc bốc bài.' : 'Lượt bạn. Hãy bốc một lá.') : final ? 'Lượt cuối: chọn lá để đánh, phỏm sẽ tự hạ.' : throwing ? 'Chọn một lá để đánh.' : laid[0] && !over ? 'Bạn đã hạ bài, chờ các bạn khác.' : news)
+  const say = alert || tip || (take ? (eatable ? 'Ăn được ' + nameOf(pile) + '. Ăn hoặc bốc bài.' : 'Lượt bạn. Hãy bốc một lá.') : final ? 'Lượt cuối: chọn lá để đánh, phỏm sẽ tự hạ.' : throwing ? 'Chọn một lá để đánh.' : laid[0] && !over ? 'Bạn đã hạ bài, chờ các bạn khác.' : news)
   const status = seat => over ? '' : laid[seat] ? (laid[seat].melds.length ? laid[seat].points + ' điểm' : 'Móm') : turn === seat ? (seat ? 'Đang nghĩ…' : 'Lượt bạn') : ''
+  // Thanh giờ của lượt, chỉ có ở phòng online.
+  const timer = seat => clock && !over && turn === seat && <span className="tl-time" aria-hidden="true"><i key={game.round + ':' + move}
+    ref={el => { if (el && !el.style.animationDuration) { el.style.animationDuration = clock.limit + 'ms'; el.style.animationDelay = Math.min(0, clock.left - clock.limit) + 'ms' } }}/></span>
   const cardButton = card => <button key={card} className="tl-pick" aria-pressed={picked === card} data-eaten={game.eaten[0].includes(card) || undefined} data-held={(throwing && !allowed(card)) || undefined} onClick={() => pick(card)}><Card card={card}/></button>
 
   return <main className={'tl ph tl-n' + game.count}>
@@ -65,14 +68,14 @@ export default function PhomTable({ game, people, title, round, sound, act, exit
         <p>{news}</p>
       </div>
       <div className="ph-board">{people.map((_, i) => (i + 1) % game.count).map(seat => <div key={seat} className="ph-seat" data-turn={(!over && turn === seat) || undefined} data-me={seat === 0 || undefined}>
-        <div className="ph-name"><span aria-hidden="true">{seat ? people[seat].icon : '🙂'}</span><b title={name(seat)}>{name(seat)}</b><small>{signed(game.scores[seat] + (over ? 0 : game.gain[seat]))}</small><i>{status(seat) || (over ? '' : game.hands[seat].length + ' lá')}</i></div>
+        {timer(seat)}<div className="ph-name"><span aria-hidden="true">{seat ? people[seat].icon || '👤' : '🙂'}</span><b title={name(seat)}>{name(seat)}</b><small>{signed(game.scores[seat] + (over ? 0 : game.gain[seat]))}</small><i>{status(seat) || (over ? '' : game.hands[seat].length + ' lá')}</i></div>
         <div className="ph-line" aria-label={'Bài đã đánh của ' + name(seat)}>{game.thrown[seat].map(card => <Card key={card} card={card} small/>)}</div>
         <div className="ph-line">{laid[seat] ? laid[seat].melds.map(m => <span key={m[0]} className="ph-meld">{m.map(card => <Card key={card} card={card} small/>)}</span>)
           : game.eaten[seat].length > 0 && <span className="ph-meld" aria-label="Lá đã ăn">{game.eaten[seat].map(card => <Card key={card} card={card} small/>)}</span>}</div>
       </div>)}</div>
     </section>
     <section className="tl-mine" data-turn={mine || undefined} aria-label="Bài của bạn">
-      <div className="tl-tip"><p role="status">{say}</p><span>{laid[0] ? '' : 'Rác ' + sumOf(plan.rest) + ' điểm'}</span></div>
+      <div className="tl-tip"><p role="status" data-error={alert ? '' : undefined}>{say}</p><span>{laid[0] ? '' : 'Rác ' + sumOf(plan.rest) + ' điểm'}</span></div>
       <div className="tl-hand ph-hand" style={{ '--n': hand.length }}>
         {plan.melds.map(m => <span key={m[0]} className="ph-set" style={{ '--k': m.length }}>{m.map(cardButton)}</span>)}
         {plan.rest.length > 0 && <span className="ph-rest" style={{ '--k': plan.rest.length }}>{plan.rest.map(cardButton)}</span>}

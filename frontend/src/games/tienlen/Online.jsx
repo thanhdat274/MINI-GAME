@@ -5,7 +5,9 @@ import { askUser } from '../../ask'
 import { Entering, FindRoom } from '../../RoomLobby'
 import Invite from '../ship/Invite'
 import Table, { Result, signed } from './Table'
-import { LAWS, MODES, TIMES } from './rules.mjs'
+import PhomTable, { PhomResult } from './PhomTable'
+import { MODES, TIMES } from './rules.mjs'
+import { ROOM_LAWS } from './phom.mjs'
 
 const path = 'tien-len', levels = ['Dễ', 'Vừa', 'Khó']
 
@@ -72,9 +74,9 @@ export default function Online({ sound, back }) {
     <h2>Phòng {s.code}</h2>
     <Invite code={s.code} path={path} people={names.map((name, i) => ({ name, tag: s.points[i] !== 0 && signed(s.points[i]) + ' điểm' }))} host={host} me={me} size={s.size} busy={busy}
       change={boss ? v => send('configure', v) : undefined}
-      rules={[['Kiểu bài', law, Object.entries(LAWS), 'law'], ['Số người', s.size, [2, 3, 4].filter(n => n >= names.length).map(n => [n, n + ' người']), 'size'], nam && ['Tính điểm', s.mode, Object.entries(MODES), 'mode'],
+      rules={[['Kiểu bài', law, Object.entries(ROOM_LAWS), 'law'], ['Số người', s.size, [2, 3, 4].filter(n => n >= names.length).map(n => [n, n + ' người']), 'size'], nam && ['Tính điểm', s.mode, Object.entries(MODES), 'mode'],
         ['Mỗi lượt', s.time, TIMES.map(n => [n, n + ' giây']), 'time'], ['Máy lấp chỗ', s.level, levels.map((n, i) => [i, n]), 'level'],
-        nam && ['Chặt chồng', s.stack, true, 'stack'], law !== 'bac' && [nam ? 'Tới trắng' : 'Ăn trắng', s.instant, true, 'instant']]}
+        nam && ['Chặt chồng', s.stack, true, 'stack'], (nam || law === 'sam') && [nam ? 'Tới trắng' : 'Ăn trắng', s.instant, true, 'instant']]}
       note="Thiếu người thì máy ngồi vào chỗ trống."/>
     {boss ? <button className="primary" disabled={names.length < 2 || busy} onClick={() => send('start')}>{names.length < 2 ? 'Chờ thêm một người' : 'Chia bài'}</button>
       : <p className="tl-wait">Đợi chủ phòng chia bài.</p>}
@@ -82,13 +84,14 @@ export default function Online({ sound, back }) {
   </main>
 
   const people = names.map((name, i) => ({ name, icon: s.bots[i] && '🤖' }))
-  return <Table key={s.match} {...{ people, sound, exit, busy }} game={s.game} seen={s.thrown} title={(nam ? MODES[s.mode] : LAWS[law]) + ' · Phòng ' + s.code} round={'Ván ' + s.match}
-    alert={error} clock={{ limit: s.time * 1000, left: s.left }}
-    act={cards => send(cards === 'sam' ? 'sam' : cards ? 'play' : 'pass', { match: s.match, move: s.game.move, cards: Array.isArray(cards) ? cards : undefined })}>
-    <Result game={s.game} people={people}>
-      {boss ? <div className="tl-actions"><button disabled={busy} onClick={() => send('lobby')}>Về phòng chờ</button><button className="primary" disabled={busy} onClick={() => send('start')}>Ván tiếp</button></div>
-        : <p className="tl-wait">Chờ chủ phòng chia ván mới.</p>}
-      <div className="tl-quit">{exit}</div>
-    </Result>
+  const foot = <>{boss ? <div className="tl-actions"><button disabled={busy} onClick={() => send('lobby')}>Về phòng chờ</button><button className="primary" disabled={busy} onClick={() => send('start')}>Ván tiếp</button></div>
+    : <p className="tl-wait">Chờ chủ phòng chia ván mới.</p>}
+    <div className="tl-quit">{exit}</div></>
+  const turn = { match: s.match, move: s.game.move }, shared = { people, sound, exit, busy, game: s.game, round: 'Ván ' + s.match, alert: error, clock: { limit: s.time * 1000, left: s.left } }
+  if (s.game.kind === 'phom') return <PhomTable key={s.match} {...shared} title={'Phỏm · Phòng ' + s.code}
+    act={what => send(typeof what === 'number' ? 'play' : what, { ...turn, cards: typeof what === 'number' ? [what] : undefined })}><PhomResult game={s.game} people={people}>{foot}</PhomResult></PhomTable>
+  return <Table key={s.match} {...shared} seen={s.thrown} title={(nam ? MODES[s.mode] : ROOM_LAWS[law]) + ' · Phòng ' + s.code}
+    act={cards => send(cards === 'sam' ? 'sam' : cards ? 'play' : 'pass', { ...turn, cards: Array.isArray(cards) ? cards : undefined })}>
+    <Result game={s.game} people={people}>{foot}</Result>
   </Table>
 }

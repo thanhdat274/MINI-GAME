@@ -39,11 +39,14 @@ export const items=['Tên lửa','Vệt dầu','Khiên','Bình Nitro']
 export const points=[25,18,15,12,10,8,6,4]
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x))
 const paths=new Map()
-// Đường tự vẽ nằm ở số OWN, không có trong `tracks` nên phòng online không chọn được.
+// Đường tự vẽ nằm ở số OWN, không có trong `tracks`. Phòng online gửi kèm mã bản vẽ; cùng mã thì khỏi dựng lại.
 export const OWN=tracks.length
 export const themeOf=id=>id===OWN?maps[OWN].theme:id
 export const trackOf=id=>id===OWN?[maps[OWN].name,...tracks[themeOf(id)].slice(1)]:tracks[id]
-export function setOwn({name,theme,path,marks}){
+let laid=''
+export function setOwn({name,theme,path,marks},code=''){
+ if(code&&code===laid)return
+ laid=code
  maps[OWN]={name,theme,path,grip:maps[theme].grip,laps:1,spots:[]}
  paths.delete(OWN)
  const list=road(OWN),xs=path.map(p=>p[0]),zs=path.map(p=>p[1])

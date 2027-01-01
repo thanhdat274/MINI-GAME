@@ -1,6 +1,9 @@
 const {randomInt}=require('node:crypto')
-const {start,input,advance}=require('../../../frontend/src/games/dash/rules.mjs')
+const {start,startOwn,setOwn,input,advance}=require('../../../frontend/src/games/dash/rules.mjs')
 const {keep,ending,attend,away,regroup,outcome,settle}=require('../../site/rooms')
+const {decode,toCourse}=require('../../../frontend/src/games/dash/own.mjs')
+// Đường tự vẽ đi kèm phòng dưới dạng mã trong link.
+const codeOf=text=>decode(text)?.code||''
 module.exports=db=>{
  const record=ending(db)
  db.exec('CREATE TABLE IF NOT EXISTS dash_rooms(code TEXT PRIMARY KEY,data TEXT,touched INTEGER,rev INTEGER)')
@@ -15,11 +18,11 @@ module.exports=db=>{
   const skin=Number.isInteger(d.skin)&&d.skin>=0&&d.skin<6?d.skin:0
   const reply=(r,i)=>{
    const g=r.game
-   send({...g,phase:g?.phase||'lobby',names:r.names,me:i,code,now,host:r.host??0,
+   send({...g,phase:g?.phase||'lobby',names:r.names,me:i,code,now,host:r.host??0,course:r.own||'',
     skins:r.ids.map(id=>r.skins[id]||0)})
   }
   if(op==='create'){
-   const r={skins:{[id]:skin},ids:[id],names:[name],public:d.public===true}
+   const r={skins:{[id]:skin},ids:[id],names:[name],public:d.public===true,own:codeOf(d.own)}
    db.prepare('DELETE FROM dash_rooms WHERE touched<?').run(cut)
    do{code=String(randomInt(100000,1000000))}while(!insert.run(code,JSON.stringify(r),now).changes)
    return reply(r,0)
@@ -32,6 +35,7 @@ module.exports=db=>{
    // Khách đến lúc ván đã xong: đưa cả phòng về phòng chờ để chơi chung ván sau.
    if(i<0&&op==='join'&&r.game?.phase==='end')regroup(r,now)
    const g=r.game
+   if(r.own)setOwn(toCourse(decode(r.own).draft))
    if(i<0){
     if(op!=='join')return send({error:'Bạn chưa vào phòng.'},403)
     if(g||r.ids.length>=30)return send({error:'Phòng đã đầy hoặc đang chơi.'},409)
@@ -66,9 +70,11 @@ module.exports=db=>{
      while(r.ids.length<6){r.names.push('Máy '+(r.ids.length+1));r.ids.push('bot:'+r.ids.length)}
      const bots=r.ids.flatMap((x,j)=>x.startsWith('bot:')?[j]:[])
      for(const j of bots)r.skins[r.ids[j]]=j%6
-     r.game=start(r.ids.length,now,bots,(r.match||0)+1);r.quit=[]
+     r.game=(r.own?startOwn:start)(r.ids.length,now,bots,(r.match||0)+1);r.quit=[]
     }
     i=r.ids.indexOf(id);dirty=true
+   }else if(op==='configure'&&i===(r.host??0)&&!g){
+    r.own=codeOf(d.own);dirty=true
    }else if(op==='sync'&&g&&g.round===d.round&&g.match===d.match){
     const b=g.runners.find(b=>b.i===i)
     if(b&&(b.lane!==d.lane||b.jump!==d.jump||b.dive!==d.dive)&&input(g,i,d.lane,d.jump,d.dive))dirty=true

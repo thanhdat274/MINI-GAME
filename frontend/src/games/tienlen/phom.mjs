@@ -1,7 +1,9 @@
 // Luật Phỏm (tá lả), 2–4 người. Hàm thuần: nhận ván cũ, trả ván mới.
 // Lá bài dùng chung cách đánh số 0–51 với Tiến lên, nhưng ở đây A nhỏ nhất (1 điểm) và K lớn nhất (13 điểm).
-import { rankOf, shuffled, suitOf } from './rules.mjs'
+import { LAWS, rankOf, shuffled, suitOf } from './rules.mjs'
 
+// Kiểu bài chọn được trong phòng online.
+export const ROOM_LAWS = { ...LAWS, phom: 'Phỏm' }
 export const HAND = 9, TURNS = 4, MOM = 4, KNOCK = 5
 export const valueOf = card => (rankOf(card) + 2) % 13 + 1
 export const sortPhom = cards => [...cards].sort((a, b) => valueOf(a) - valueOf(b) || suitOf(a) - suitOf(b))
@@ -170,6 +172,20 @@ export const nextRound = (game, options) => deal(game.count, { ...options, score
 
 // Phần một ghế được nhìn thấy.
 export const viewOf = (game, seat = game.turn) => ({ ...game, seat, hand: game.hands[seat], hands: game.hands.map((h, i) => i === seat ? h : h.length), stock: game.stock.length })
+
+// Góc nhìn gửi cho một ghế ở phòng online: ghế đó thành số 0, bài người khác và nọc chỉ còn số lá.
+export function seatPhom(game, seat) {
+  const { count, result, last, phase } = game, at = i => i === null || i === undefined ? i : (i - seat + count) % count
+  const turned = list => list.map((_, i) => list[(i + seat) % count]), notes = list => list.map(n => ({ ...n, from: at(n.from), to: at(n.to) }))
+  return {
+    kind: 'phom', count, round: game.round, phase, move: game.move, stage: game.stage, pile: game.pile, turn: at(game.turn), first: at(game.first),
+    hands: turned(game.hands).map((hand, i) => i && phase === 'play' ? hand.map(() => null) : hand), stock: game.stock.map(() => null),
+    eaten: turned(game.eaten), thrown: turned(game.thrown), laid: turned(game.laid), turns: turned(game.turns), gain: turned(game.gain), scores: turned(game.scores),
+    notes: notes(game.notes), last: last && { ...last, seat: at(last.seat), ...(last.from !== undefined && { from: at(last.from) }) },
+    result: result && { ...result, order: result.order.map(at), winner: at(result.winner), gain: turned(result.gain), notes: notes(result.notes),
+      ...(result.mom && { mom: result.mom.map(at) }), ...(result.feeder !== undefined && { feeder: at(result.feeder) }) }
+  }
+}
 
 // ---- Máy chơi: chỉ dùng phần nhìn thấy ----
 // Bài càng gần thành phỏm càng đáng giữ: trừ bớt điểm cho hai lá có thể chờ lá thứ ba.

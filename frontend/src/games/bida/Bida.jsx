@@ -5,6 +5,7 @@ import { finishGame } from '../../results'
 import StartScreen, { Choices } from '../../StartScreen'
 import SoundButton from '../../SoundButton'
 import Table from './Table'
+import Strip, { VIEW_OPTIONS, saveView, tableView } from './Strip.jsx'
 import OnlineRoom, { hasSeat, inviteCode } from './Room'
 import {
   BALL_COLORS,
@@ -136,6 +137,7 @@ export default function Bida({ player }) {
   const [playing, setPlaying] = useState(false)
   const [online, setOnline] = useState(() => Boolean(inviteCode() || hasSeat()))
   const [muted, setMuted] = useState(false)
+  const [view, setView] = useState(tableView)
 
   const [state, setState] = useState(() => newMatch({ mode, level, callPocket, kind, rails, target }))
   const [aimAngle, setAimAngle] = useState(0)
@@ -176,13 +178,22 @@ export default function Bida({ player }) {
     let lastPocketCount = 0
     let lastFirstHit = null
     let lastRailHit = false
+    let start = null
+    let steps = 0
 
     playPoolSound('cue', mutedRef.current)
     setMoving(true)
     setState({ ...cur, balls: nextBalls, ballInHand: null })
 
-    const tick = () => {
-      stepPhysics(nextBalls, 1, events)
+    // 60 bước mỗi giây trên mọi màn hình, máy vẽ chậm thì chạy bù vài bước.
+    const tick = time => {
+      start ??= time - 1000 / 60
+      let due = Math.floor((time - start) / (1000 / 60) + 0.01) - steps
+      if (due > 6) { start += (due - 6) * 1000 / 60; due = 6 }
+      for (; due > 0 && (!steps || checkMoving(nextBalls)); due--) {
+        stepPhysics(nextBalls, 1, events)
+        steps++
+      }
 
       if (events.firstHit !== lastFirstHit && events.firstHit !== null) {
         lastFirstHit = events.firstHit
@@ -290,7 +301,7 @@ export default function Bida({ player }) {
   }
 
   if (online) {
-    return <OnlineRoom kind={kind} rails={rails} target={target} callPocket={callPocket} onExit={() => setOnline(false)} onFinish={recordResult} />
+    return <OnlineRoom view={view} onFail={() => setView('2d')} kind={kind} rails={rails} target={target} callPocket={callPocket} onExit={() => setOnline(false)} onFinish={recordResult} />
   }
 
   if (!playing) {
@@ -306,6 +317,7 @@ export default function Bida({ player }) {
         {mode !== 'practice' && kind === '8' && (
           <Choices title="Luật bi 8" options={CALL_OPTIONS} value={callPocket} onChange={setCallPocket} />
         )}
+        <Choices title="Bàn chơi" options={VIEW_OPTIONS} value={view} onChange={v => { saveView(v); setView(v) }} />
         {stats.played > 0 && (
           <div className="bida-stats-bar" aria-label="Thành tích Bida">
             <span>Đã chơi: <strong>{stats.played}</strong></span>
@@ -323,7 +335,7 @@ export default function Bida({ player }) {
   const needCallPocket = mode !== 'practice' && needsCall(state) && state.calledPocket === null
 
   return (
-    <main className="bida-wrap">
+    <main className={view === '3d' ? 'bida3' : 'bida-wrap'}>
       <div className="bida-topbar">
         <button type="button" className="mode-switch" onClick={changeMode}>⚙ Đổi chế độ</button>
         <div className="bida-topbar-actions">
@@ -343,6 +355,7 @@ export default function Bida({ player }) {
             {isCarom(state) ? <CaromInfo game={state} seat={1} /> : isNine(state) ? <NineInfo game={state} seat={1} /> : <BallBadges balls={state.balls} group={state.groups[1]} />}
           </div>
         )}
+        {view === '3d' && <Strip game={state} />}
       </div>
 
       <div className={`bida-banner ${state.foul ? 'foul' : ''} ${state.winner !== null ? 'win' : ''}`}>
@@ -375,6 +388,8 @@ export default function Bida({ player }) {
       )}
 
       <Table
+        view={view}
+        onFail={() => setView('2d')}
         state={state}
         aimAngle={aimAngle}
         setAimAngle={setAimAngle}
