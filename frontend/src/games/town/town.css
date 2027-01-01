@@ -84,7 +84,22 @@
 .tw-rank li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:6px;padding:5px 9px;border-radius:10px;background:var(--surface-soft)}
 .tw-rank b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tw-rank .tw-me{box-shadow:inset 0 0 0 2px #36b59b}
+@media(min-width:851px){.tw-crew-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.tw-game .tw-crew .tw-back{display:none}.tw-crew-list ul{grid-template-columns:1fr 1fr}}
+.tw-crew section{display:grid;gap:10px;align-content:start;min-width:0}
+.tw-game .tw-crew-list button{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px;align-items:center;text-align:left}
+.tw-crew-list i{font-style:normal;font-size:22px}
+.tw-crew-list :is(small,em){font-size:12px;font-style:normal;font-weight:500}
+.tw-crew label{font-weight:600}
+.tw-crew .tw-back{flex:none}
+.tw-crew ol li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:6px;padding:9px;border-radius:12px;background:var(--surface-soft);opacity:.75}
+.tw-crew ol .tw-have{opacity:1;box-shadow:inset 0 0 0 2px #36b59b}
+.tw-did{display:grid;gap:4px;padding:10px;border-radius:12px;background:var(--surface-soft)}
 @media(max-width:850px){
+.tw-panel>.tw-tabs button span{font-size:11px;letter-spacing:-.2px}
+.tw-crew:not(.tw-open) .tw-crew-one,.tw-crew.tw-open .tw-crew-list{display:none}
+.tw-crew-list ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tw-game .tw-crew-list button{grid-template-columns:24px minmax(0,1fr);min-height:64px}
+.tw-crew-list em{grid-column:2}
 #root>main.tw-game{max-width:610px;font-size:14px}
 .tw-body{display:block}
 .tw-panel{padding:8px;font-size:13px}
