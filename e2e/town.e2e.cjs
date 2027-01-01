@@ -56,6 +56,19 @@ async function run(){
  const a=await at();await p.waitForTimeout(900);assert.notEqual(a,await at())
  await shot('m-live')
  await tab('Dân cư');await shot('m-people')
+ // Nhiệm vụ: nhận thưởng lễ hội, mở hội, đặt quà, làm bước đầu của chuỗi và nhận hợp đồng.
+ await tab(/^Nhiệm vụ/);await p.locator('.tw-goals').first().waitFor();await shot('m-event')
+ const seven=[['farms','got',{0:99}],['factories','got',{18:99}],['freights','done',99],['bistros','served',99],['markets','customers',99],['ports','sent',99],['tailors','sewn',99]]
+ const before=Object.fromEntries(seven.map(([t])=>[t,0]))
+ for(const [t,k,v] of seven)edit(t,g=>{before[t]=g[k];g[k]=v})
+ edit('towns',g=>{g.food=g.goods=200;g.coins+=900})
+ await p.reload();await start();await p.locator('.tw-dot').waitFor();await tab(/^Nhiệm vụ/)
+ await btn(/^\+[0-9]+$/).click();await p.getByText(/^Nhận [0-9]+ xu: /).waitFor()
+ await btn('Mở hội').click();await p.getByText(/bắt đầu! Nhận/).waitFor();await shot('m-party')
+ await tab('Chuỗi nhiệm vụ');await shot('m-story');await btn(/^\+[0-9]+$/).click();await p.getByText(/Bước tiếp theo/).waitFor()
+ await tab('Hợp đồng');await btn('Nhận').click();await p.getByText(/Đã nhận hợp đồng/).waitFor();await shot('m-deal')
+ await tab('Xây');await btn(/Quà tặng/).click();await btn(/^Đất ô 82$/).tap();await p.getByText(/Đã xây/).waitFor();await btn(/Dừng xây/).click();await shot('m-gift')
+ for(const [t,k] of seven)edit(t,g=>{g[k]=before[t]})
  await tab('Nhân viên');await p.locator('.tw-crew-list').waitFor();await shot('m-crew')
  await btn(/^👩‍🌾/).click();await btn(/Thuê · 150/).click();await p.getByText(/Đã thuê nông dân/).waitFor();await btn(/Lên cấp 2 · 400/).click();await p.getByLabel('Gieo cây').selectOption('0')
  await p.getByText(/sẽ trồng cà rốt/).waitFor()
@@ -76,7 +89,7 @@ async function run(){
  await tab('Tài sản');await shot('m-assets')
  await tab('Xếp hạng');await p.getByLabel('Tên mục tiêu').fill('Mua tàu lớn');await p.getByLabel('Số xu cần có').fill('9000')
  await p.getByRole('button',{name:'Đặt',exact:true}).click();await p.getByText('🎯 Mua tàu lớn').waitFor();assert.notEqual((await api('town/sync')).g.name,'Mua tàu lớn');await shot('m-rank')
- await tab('Bạn bè')
+ await tab('Dân cư');await btn(/Bạn bè và mã/).click()
  const code=(await p.locator('.tw-panel b').first().innerText()).match(/[0-9]{6}/)[0]
 
  await p.setViewportSize({width:1250,height:820})
@@ -88,6 +101,7 @@ async function run(){
  edit('towns',g=>{for(const k of Object.keys(g))delete g[k];Object.assign(g,keep,{rev:keep.rev+9})})
  await p.goto(root+'?tab=kho');await start();await btn(/^Cà rốt, /).waitFor();await shot('d-stock')
  await btn(/^Cà rốt, /).click();await shot('d-item')
+ await p.goto(root+'?tab=nhiem-vu');await start();await p.locator('.tw-deals').waitFor();await shot('d-quest');await p.emulateMedia({colorScheme:'dark'});await shot('d-dark-quest');await p.emulateMedia({colorScheme:'light'})
  await p.goto(root+'?tab=nhan-vien');await start();await p.locator('.tw-crew-one').waitFor();await shot('d-crew');await p.emulateMedia({colorScheme:'dark'});await shot('d-dark-crew');await p.emulateMedia({colorScheme:'light'})
  await tab('Tài chính');await p.locator('.tw-chart g[tabindex]').last().hover();await p.locator('.tw-tip').waitFor();await shot('d-money')
  await p.emulateMedia({colorScheme:'dark'});await shot('d-dark-money');await tab('Kho');await shot('d-dark-stock')

@@ -44,6 +44,8 @@ export const need=n=>40*(n-1)**2
 export const level=f=>1+Math.floor(Math.sqrt(f.xp/40))
 export const land=f=>[60,180,450,1000,2000][f.plots.length/4-1]
 export const feed=(f,i)=>Math.ceil(stock[i][4]/(f.built[1]?2:1))
+// Đếm số món đã thu theo mã hàng để tính nhiệm vụ của cả chuỗi.
+const count=(f,id,n=1)=>{f.got??={};f.got[id]=(f.got[id]||0)+n}
 export const day=now=>Math.floor((now+7*3600000)/86400000)
 // Mùa đổi mỗi tuần, sự kiện đổi mỗi ngày, tính từ ngày Việt Nam nên ai cũng như nhau.
 // Mỗi mùa có vài món bán được thêm 30%.
@@ -99,7 +101,7 @@ export function play(f,op,i,seed,now,owner){
  case 'harvest':{
   const p=plot&&f.plots[i]
   check(p&&p.ready<=now,'Cây chưa chín.')
-  f.bag[cropId(p.seed)]++;f.plots[i]=null
+  f.bag[cropId(p.seed)]++;count(f,cropId(p.seed));f.plots[i]=null
   f.xp+=crops[p.seed][6]*(happening(now)===3?2:1)
   return '+1 '+crops[p.seed][1]+' vào kho'
  }
@@ -121,7 +123,7 @@ export function play(f,op,i,seed,now,owner){
   return 'Đã cho ăn!'
  case 'collect':
   check(animal&&f.pens[i]?.ready>0&&f.pens[i].ready<=now)
-  f.bag[animalId(i)]++;f.xp+=stock[i][8];f.pens[i].ready=0
+  f.bag[animalId(i)]++;count(f,animalId(i));f.xp+=stock[i][8];f.pens[i].ready=0
   return '+1 '+stock[i][6]+' vào kho'
  case 'sell':{
   check(i===-1||Number.isInteger(i)&&products[i])
@@ -198,7 +200,7 @@ function extra(f,op,i,seed,now,pay){
   check(fruit[i]&&f.trees[i]<=now)
   const [id,cost,time]=fruit[i],owned=f.trees[i]>0
   if(!owned)pay(cost)
-  else {f.bag[id]+=2;f.xp+=5}
+  else {f.bag[id]+=2;count(f,id,2);f.xp+=5}
   f.trees[i]=now+time*1000
   return owned?'Thu 2 '+products[id][1]+' · cây tiếp tục ra quả':'Đã trồng cây '+products[id][1]
  }

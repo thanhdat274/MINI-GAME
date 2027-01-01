@@ -8,6 +8,14 @@ export const businesses={
  port:['Cảng biển','quan-ly-cang-bien','⚓',6],
  tailor:['Xưởng may','xuong-may-hanh-phuc','🧵',5]
 }
+// Công trình thưởng: mỗi loại một cái, đặt miễn phí, không mua được.
+export const gifts={
+ blossom:['Cổng hoa anh đào',0,'🌸','Quà Hội hoa xuân · Đẹp phố +5'],
+ parasol:['Góc biển mùa hè',0,'⛱️','Quà Lễ hội mùa hè · Đẹp phố +5'],
+ moonlamp:['Đèn trăng rằm',0,'🏮','Quà Hội trăng rằm · Đẹp phố +5'],
+ snowman:['Người tuyết',0,'⛄','Quà Lễ hội mùa đông · Đẹp phố +5'],
+ goldgate:['Cổng vàng',0,'👑','Quà sáu chương nhiệm vụ · Đẹp phố +5']
+}
 export const buildings={
  road:['Đường',5,'🛣️','Mở lối xây dựng'],
  house:['Nhà dân',40,'🏡','Thêm 6 chỗ ở, nâng được lên biệt thự'],
@@ -19,9 +27,10 @@ export const buildings={
  fountain:['Đài phun nước',60,'⛲','Đẹp phố +4'],
  statue:['Tượng đài',45,'🗽','Đẹp phố +3'],
  lamp:['Đèn đường',20,'💡','Đẹp phố +2, sáng đèn ban đêm'],
- bench:['Ghế đá',15,'🪑','Đẹp phố +1']
+ bench:['Ghế đá',15,'🪑','Đẹp phố +1'],
+ ...gifts
 }
-export const beauty={fountain:4,statue:3,lamp:2,bench:1}
+export const beauty={fountain:4,statue:3,lamp:2,bench:1,...Object.fromEntries(Object.keys(gifts).map(k=>[k,5]))}
 // Mỗi cấp nhà: tên, số chỗ ở, tiền nâng lên cấp kế tiếp.
 export const homes={
  house:[['Nhà cấp 4',6,60],['Nhà phố',10,140],['Biệt thự',16,0]],
@@ -70,6 +79,8 @@ export function addShop(g,kind){
 }
 export const climate=t=>['Nắng','Mây','Mưa','Nắng','Mây','Nắng'][Math.floor(t/2)%6]
 export const festival=t=>t%10===9
+// Lễ hội định kỳ hoặc lễ hội mùa do thị trưởng tổ chức.
+export const festive=g=>festival(g.tick)||g.tick<(g.party||0)
 export const night=t=>t%6>=4
 export const zone=pop=>pop>=90?3:pop>=40?2:pop>=15?1:0
 export const demand=pop=>Math.min(3,Math.floor((pop||0)/15)+Number(pop>0))
@@ -90,7 +101,7 @@ export function stats(g){
  charm=Math.min(10,charm)
  const happy=Math.max(0,Math.min(100,45+services.reduce((s,n)=>s+Math.round(10*Math.min(1,n/Math.max(1,g.pop))),0)
   +order+charm+(g.food>=food?10:-18)+(g.goods>=goods?8:-8)-(g.rate-1)*10
-  -Math.round(25*Math.max(0,g.pop-jobs)/Math.max(1,g.pop))+(festival(g.tick)?15:0)-(climate(g.tick)==='Mưa'?5:0)))
+  -Math.round(25*Math.max(0,g.pop-jobs)/Math.max(1,g.pop))+(festive(g)?15:0)-(climate(g.tick)==='Mưa'?5:0)))
  return {cap,jobs,food,goods,happy,services,luxury,order,charm,rent:Math.ceil(g.pop/6)+luxury}
 }
 // Tổng tiền đã bỏ ra cho công trình đang đứng trên đất.
@@ -105,9 +116,9 @@ export function advance(g,now){
  g.tick+=diff-steps
  for(let k=0;k<steps;k++){
   const {cap,jobs,food,goods,happy,rent}=stats(g)
-  g.tax+=Math.ceil(Math.min(jobs,g.pop)*g.rate/4)*(festival(g.tick)?2:1)
+  g.tax+=Math.ceil(Math.min(jobs,g.pop)*g.rate/4)*(festive(g)?2:1)
   g.rent+=rent
-  if(festival(g.tick))g.events++
+  if(festive(g))g.events++
   if(happy>=55)g.pop=Math.min(cap,g.pop+(happy>=80?3:1))
   else if(happy<30)g.pop=Math.max(2,g.pop-1)
   g.food=Math.max(0,g.food-food)
@@ -198,6 +209,7 @@ export function act(g,{op,p,kind,from,rate,title,amount,on}){
    if(lv[from]){lv[p]=lv[from];delete lv[from]}
   }else{
    check(op==='build'&&typeof kind==='string'&&Object.hasOwn(buildings,kind),'Chọn công trình.')
+   check(!gifts[kind]||g.gifts?.includes(kind)&&!Object.values(land).includes(kind),'Chưa có hoặc đã đặt món quà này.')
    cost=buildings[kind][1];land[p]=kind
   }
  }

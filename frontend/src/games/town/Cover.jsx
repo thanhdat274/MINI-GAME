@@ -1,14 +1,18 @@
 import React from 'react'
 import {businesses,beauty} from './rules.mjs'
 
-export function Tree({x=0,y=0,s=1,pink=false}){
+// Màu lá theo mùa: xuân nhiều hoa, hạ xanh, thu vàng cam, đông phủ tuyết.
+const leaves=[['#3f9a63','#79c25b','#bfe65c','#dcf58d'],['#27815c','#58ad53','#9fd749','#b4e563'],['#b8622c','#e58b35','#ffc04d','#ffe08a'],['#5c8f8a','#a9cfd0','#f4fbff','#ffffff']]
+const petals=['#d46d82','#ff96ae','#ffc4c8','#ffd6c7']
+export function Tree({x=0,y=0,s=1,pink=false,tone=1}){
+ const c=pink&&tone<2?petals:leaves[tone]
  return <g transform={'translate('+x+' '+y+') scale('+s+')'}>
  <ellipse rx="20" ry="7" cx="4" fill="#2b694b44"/>
  <path d="M0 0V-24" stroke="#905834" strokeWidth="6" strokeLinecap="round"/>
- <circle cy="-25" r="18" fill={pink?'#d46d82':'#27815c'}/>
- <circle cx="-4" cy="-33" r="15" fill={pink?'#ff96ae':'#58ad53'}/>
- <circle cx="-9" cy="-37" r="9" fill={pink?'#ffc4c8':'#9fd749'}/>
- <path d="M4 -20l3 -4m-6 -10l4 -4" stroke={pink?'#ffd6c7':'#b4e563'} strokeWidth="3.5" strokeLinecap="round"/>
+ <circle cy="-25" r="18" fill={c[0]}/>
+ <circle cx="-4" cy="-33" r="15" fill={c[1]}/>
+ <circle cx="-9" cy="-37" r="9" fill={c[2]}/>
+ <path d="M4 -20l3 -4m-6 -10l4 -4" stroke={c[3]} strokeWidth="3.5" strokeLinecap="round"/>
  </g>
 }
 const palette={
@@ -34,6 +38,39 @@ function Decor({type,night}){
  <path d="M-7 -15Q-8 -36 0 -37Q8 -36 7 -15Q0 -11 -7 -15Z" fill="#f0c04f"/>
  <path d="M6 -33L15 -50" stroke="#f0c04f" strokeWidth="5" strokeLinecap="round"/><path d="M-5 -32L-9 -21" stroke="#d9a232" strokeWidth="4.5" strokeLinecap="round"/>
  <circle cy="-43" r="7" fill="#ffd56a"/><path d="M15 -66l2.6 6 6.4 .6 -4.8 4.3 1.4 6.3 -5.6 -3.3 -5.6 3.3 1.4 -6.3 -4.8 -4.3 6.4 -.6Z" fill="#fff0a0"/>
+ </g>
+ if(type==='blossom')return <g stroke="#7d4b4b" strokeWidth="1.5" strokeLinecap="round">
+ {ground}
+ <path d="M-20 4V-36M20 4V-36" stroke="#d8483f" strokeWidth="6"/><path d="M-28 -36H28M-23 -27H23" stroke="#e85a4f" strokeWidth="6"/>
+ {[[-26,-42],[-14,-45],[-2,-44],[10,-46],[24,-42],[-24,-30],[25,-31]].map(([a,b],k)=><circle key={k} cx={a} cy={b} r={k%2?7:8.5} fill={k%2?'#ffc4d3':'#ff97b4'} stroke="none"/>)}
+ <circle cy="-27" r="4" fill="#ffd34f"/>
+ </g>
+ if(type==='parasol')return <g stroke="#6b5a45" strokeWidth="1.5" strokeLinejoin="round">
+ <ellipse cy="4" rx="28" ry="13" fill="#ffe3a0" stroke="#dcb869"/>
+ <path d="M0 2V-44" stroke="#f7f2e6" strokeWidth="4"/>
+ <path d="M-27 -26Q-20 -50 0 -50T27 -26Q20 -31 13 -26Q7 -31 0 -26Q-7 -31 -13 -26Q-20 -31 -27 -26Z" fill="#ff6b5e"/><path d="M-13 -26Q-11 -44 0 -50Q11 -44 13 -26Q7 -31 0 -26Q-7 -31 -13 -26Z" fill="#fff6df"/>
+ <path d="M6 5L20 -2L25 1L11 9Z" fill="#45b9d6"/><circle cx="-14" cy="3" r="6" fill="#ffd34f"/><path d="M-20 3h12M-14 -3v12" strokeWidth="1"/>
+ </g>
+ if(type==='moonlamp')return <g stroke="#7b4a2b" strokeWidth="1.5" strokeLinecap="round">
+ {ground}
+ {night&&<circle cy="-34" r="34" fill="#ffd65a55" stroke="none"/>}
+ <path d="M0 3V-16" stroke="#8a5a36" strokeWidth="5"/><circle cy="-34" r="18" fill={night?'#fff0a0':'#ffd862'}/>
+ <path d="M-5 -24Q-12 -30 -7 -38L-5 -45L-2 -39H3L6 -45L7 -37Q12 -29 5 -24Z" fill="#fffdf6"/><path d="M-3 -33v1M3 -33v1" strokeWidth="2.5"/>
+ {[-20,20].map(a=><g key={a}><path d={'M'+a+' 2V-10'} strokeWidth="2"/><ellipse cx={a} cy="-14" rx="6" ry="7" fill="#f2543d"/></g>)}
+ </g>
+ if(type==='snowman')return <g stroke="#7f95a8" strokeWidth="1.5" strokeLinecap="round">
+ <ellipse cy="4" rx="27" ry="12" fill="#eef8ff"/>
+ <circle cy="-8" r="15" fill="#fff"/><circle cy="-30" r="11" fill="#fff"/>
+ <path d="M-14 -12L-25 -22M14 -12L25 -20" stroke="#7e5537" strokeWidth="3"/>
+ <path d="M-10 -22Q0 -16 10 -22V-18Q0 -12 -10 -18Z" fill="#e5383b" stroke="#ae2430"/><path d="M5 -17l5 11h-7Z" fill="#e5383b" stroke="#ae2430"/>
+ <path d="M-4 -33v1M4 -33v1" stroke="#2f2b35" strokeWidth="3"/><path d="M0 -29L10 -27L0 -26Z" fill="#ff9838" stroke="none"/>
+ <path d="M-12 -38H12M-8 -38V-51H8V-38Z" fill="#3d4763" stroke="#2c3349" strokeWidth="3"/>
+ </g>
+ if(type==='goldgate')return <g stroke="#a8731c" strokeWidth="1.5" strokeLinejoin="round">
+ {ground}
+ <path d="M-25 5V-38H-13V9Z" fill="#ffd45a"/><path d="M13 9V-38H25V5Z" fill="#eeb233"/>
+ <path d="M-29 -38H29V-49H-29Z" fill="#ffe07a"/><path d="M-13 -38Q0 -24 13 -38Z" fill="#e0a02a"/>
+ <path d="M-13 -49L-15 -64L-6 -57L0 -68L6 -57L15 -64L13 -49Z" fill="#ffc93c"/><circle cy="-54" r="3" fill="#e5383b"/>
  </g>
  if(type==='bench')return <g stroke="#6d4a30" strokeWidth="1.5" strokeLinejoin="round">
  <Tree x={-20} y={-5} s={.75}/>

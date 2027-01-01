@@ -1,5 +1,6 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react'
-import {businesses,buildings,beauty,around,night,climate,festival,tile,spot,area,zones,home,drive} from './rules.mjs'
+import {businesses,buildings,beauty,around,night,climate,festive,tile,spot,area,zones,home,drive} from './rules.mjs'
+import {season} from '../farm/rules.mjs'
 import {Tree,Building} from './Cover'
 
 const iso=(x,y)=>[(x-y)*52,(x+y)*26]
@@ -53,12 +54,20 @@ function Truck({color,back}){
  </g>
 }
 const shirts=['#ff7a60','#ffcb48','#54c7cb','#9d8df1','#6fbf5d']
-function Person({k}){
+// Mũ và khăn theo lễ hội mùa.
+const hats=[
+ <g key="0" stroke="none">{[[-6,-20],[-2,-23],[3,-23],[7,-20]].map(([x,y],k)=><circle key={k} cx={x} cy={y} r="3" fill={k%2?'#ffd34f':'#ff86ab'}/>)}</g>,
+ <g key="1" fill="#f3cf73"><ellipse cy="-19" rx="12" ry="3.6"/><path d="M-6 -19Q-5 -28 0 -28T6 -19Z"/></g>,
+ <g key="2" fill="#e5383b"><path d="M-6 -9Q0 -5 6 -9V-5Q0 -2 -6 -5Z"/><path d="M3 -5l4 7h-5Z"/></g>,
+ <g key="3"><path d="M-8 -17Q-8 -28 0 -28T8 -17Z" fill="#3f9fd0"/><path d="M-8 -18H8" stroke="#fff" strokeWidth="4"/><circle cy="-29" r="3.4" fill="#fff"/></g>
+]
+function Person({k,hat}){
  return <g stroke="#5a4231" strokeWidth="1.2">
  <path d="M-2 -4v6M2 -4v6" strokeWidth="2.5"/>
  <rect x="-5" y="-11" width="10" height="10" rx="4" fill={shirts[k%5]}/>
  <circle cy="-14" r="7" fill="#ffcb9a"/><path d="M-7 -14Q-8 -25 3 -21Q8 -20 7 -13L1 -17Z" fill={k%3?'#6b4333':'#2f2b35'}/>
  <path d="M-2 -14v1M3 -14v1" strokeWidth="2"/>
+ {hats[hat]}
  </g>
 }
 const hulls=[['#ff8a5c','#c95a3b'],['#3f9fd0','#2a6c97'],['#5661b8','#383f86']]
@@ -81,14 +90,14 @@ function Signal(){
  </g>
 }
 // Cảnh quanh thị trấn: sông và cầu phía trên, bến cảng bên trái. Không bấm được.
-function Country({n}){
+function Country({n,tone}){
  const a=-.5,b=n-.5
  return <g pointerEvents="none">
  <path d={shape([[a,-3.4],[b+.6,-3.4],[b+.6,-1.5],[a,-1.5]])} fill="#8fc95a" stroke="#6fa845" strokeWidth="2"/>
  <path d={shape([[a,-1.5],[b+.6,-1.5],[b+.6,-.5],[a,-.5]])} fill="#49bfe2"/>
  <path d={shape([[a,-1.5],[b+.6,-1.5],[b+.6,-1.42],[a,-1.42]])} fill="#f3e0a4"/>
  {Array.from({length:n},(_,k)=>k!==3&&<path key={k} className="tw-wave" transform={at(iso(k,-1+(k%2)*.25))} d="M-16 -4q8 -5 16 0t16 0" fill="none" stroke="#dff8ff" strokeWidth="2.5" strokeLinecap="round"/>)}
- {Array.from({length:n},(_,k)=>k!==3&&<Tree key={k} x={iso(k+.2,-2)[0]} y={iso(k+.2,-2)[1]} s={.7+k%3*.12} pink={k%4===2}/>)}
+ {Array.from({length:n},(_,k)=>k!==3&&<Tree key={k} x={iso(k+.2,-2)[0]} y={iso(k+.2,-2)[1]} s={.7+k%3*.12} pink={k%4===2} tone={tone}/>)}
  <path d={shape([[2.69,-3.4],[3.31,-3.4],[3.31,-.5],[2.69,-.5]])} fill={ROAD}/>
  <path d={'M'+iso(2.62,-1.6).join(' ')+'L'+iso(2.62,-.45).join(' ')+'M'+iso(3.38,-1.6).join(' ')+'L'+iso(3.38,-.45).join(' ')} stroke="#a86a42" strokeWidth="5" transform="translate(0 -11)"/>
  {[2.62,3.38].flatMap(x=>[-1.6,-1.2,-.8,-.45].map(y=><path key={x+'.'+y} d={'M'+iso(x,y).join(' ')+'v-13'} stroke="#7e4b2d" strokeWidth="4" strokeLinecap="round"/>))}
@@ -149,7 +158,7 @@ export default function TownMap({g,tool,choose,chain,now,code}){
  const start={x:0,y:0,z:Math.max(1,g.n/10)}
  const [view,change]=useState(start),drag=useRef(null),pressed=useRef(choose),movers=useRef(null),labels=useRef(null)
  pressed.current=choose
- const w=g.n*52,h=w+168,dark=night(g.tick),rain=climate(g.tick)==='Mưa',fest=festival(g.tick)
+ const w=g.n*52,h=w+168,dark=night(g.tick),rain=climate(g.tick)==='Mưa',fest=festive(g),tone=season(now)
  const frame=useRef(null),[wide,fit]=useState(700)
  // Chữ trên bản đồ giữ cỡ đọc được khi bản đồ bị thu nhỏ trên điện thoại.
  const big=Math.max(1,Math.min(2.4,.9*(2*w+50)/wide/view.z)),brief=big>1.3
@@ -228,9 +237,9 @@ export default function TownMap({g,tool,choose,chain,now,code}){
  const blocks=useMemo(()=>tiles.map(p=>{
   const b=g.land[p],[x,y]=spot(p)
   if(b==='road')return around(p,g.n).filter(q=>g.land[q]==='road').length>2?<g key={p} transform={shift(p)}><Signal/></g>:null
-  if(!b)return !tool&&hash(x+1,y+2)%7<2?<g key={p} transform={shift(p)} pointerEvents="none"><Tree s={.65+(x+y)%5*.1} pink={(x*3+y)%4===0}/></g>:null
+  if(!b)return !tool&&hash(x+1,y+2)%7<2?<g key={p} transform={shift(p)} pointerEvents="none"><Tree s={.65+(x+y)%5*.1} pink={(x*3+y)%4===0} tone={tone}/></g>:null
   return <g key={p} transform={shift(p)} data-p={p} className="tw-building" pointerEvents={building?'none':'auto'}><Building type={b} night={dark} lv={g.lv?.[p]||0}/></g>
- }),[tiles,g.rev,code,tool,dark])
+ }),[tiles,g.rev,code,tool,dark,tone])
  function zoom(step){
   change(v=>({...v,z:Math.min(4,Math.max(.85,v.z+step))}))
  }
@@ -261,7 +270,7 @@ export default function TownMap({g,tool,choose,chain,now,code}){
  return <div ref={frame} className={'tw-map'+(dark?' tw-dark':'')}>
  <svg viewBox={[-w-25,-138,2*w+50,h].join(' ')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={()=>drag.current=null} onKeyDown={key} aria-label="Bản đồ thị trấn">
  <g transform={'translate('+view.x+' '+(center+view.y)+') scale('+view.z+') translate(0 '+(-center)+')'}>
- <Country n={g.n}/>
+ <Country n={g.n} tone={tone}/>
  <path d={'M'+(-w)+' '+(w/2-26)+'l'+w+' '+w/2+' '+w+' '+(-w/2)+'v17l-'+w+' '+w/2+' '+(-w)+' '+(-w/2)+'Z'} fill="#9f663f" stroke="#714832" strokeWidth="2"/>
  <Pier n={g.n}/>
  {ground}
@@ -269,7 +278,7 @@ export default function TownMap({g,tool,choose,chain,now,code}){
  {trucks.map(v=><g key={'t'+v.id}><g>{[false,true].map(back=><g key={back}><Truck back={back} color={v.id==='job'?['#ffbe44','#d4812f']:['#ff7a5e','#c34a35']}/></g>)}</g></g>)}
  {ships.map(v=><g key={'s'+v.id}><g><Ship cls={v.cls}/></g></g>)}
  {!reduced&&life.traffic.map((_,k)=><g key={'c'+k}><g>{[false,true].map(back=><g key={back}><Car back={back} color={cars[k%4]}/></g>)}</g></g>)}
- {!reduced&&life.people.map((_,k)=><g key={'p'+k}><g><Person k={k}/></g><text textAnchor="middle" y="-25" fontSize="11"/></g>)}
+ {!reduced&&life.people.map((_,k)=><g key={'p'+k}><g><Person k={k} hat={g.hat}/></g><text textAnchor="middle" y="-25" fontSize="11"/></g>)}
  </g>
  {blocks}
  {fest&&<g pointerEvents="none">{tiles.filter(p=>p%4===0).map(p=><g transform={shift(p)} key={p}><path d="M0 -20v-60" stroke="#88594a" strokeWidth="2"/><ellipse cy="-83" rx="10" ry="14" fill={p%8?'#fa6b57':'#ffd446'}/></g>)}</g>}
@@ -287,6 +296,7 @@ export default function TownMap({g,tool,choose,chain,now,code}){
  {[-1,1].map(side=><path key={side} transform={'translate('+side*w*.64+' -60)'} d="M-50 0q-10-22 20-22q14-40 50-10q27-5 30 15q23 0 17 17Z"/>)}
  </g>}
  {dark&&<rect x={-3*w} y={-2*h} width={w*6} height={h*5} fill="#24206344" pointerEvents="none"/>}
+ {!rain&&(tone===0||tone===3)&&<g className="tw-fall" pointerEvents="none">{Array.from({length:26},(_,k)=><ellipse key={k} cx={k*167%(2*w)-w} cy={k*97%h-138} rx={tone?3:4} ry={tone?3:2.4} fill={tone?'#fff':'#ff9dbb'} opacity=".85"/>)}</g>}
  {rain&&<g className="tw-rain" stroke="#f5ffff" strokeWidth="2" pointerEvents="none">{Array.from({length:65},(_,k)=><path key={k} d={'M'+(k*139%(2*w)-w)+' '+(k*83%h-138)+'l-6 15'}/>)}</g>}
  </svg>
  <div className="tw-zoom">

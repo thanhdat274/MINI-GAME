@@ -33,6 +33,8 @@ export function advance(g,now){
    const job=queue.shift(),r=formulas[job.recipe]
    g.bag[r.out]+=r.yield||1
    g.made+=r.yield||1
+   // Đếm theo mã hàng để tính nhiệm vụ của cả chuỗi.
+   g.got??={};g.got[r.out]=(g.got[r.out]||0)+(r.yield||1)
    changed=true
   }
  }

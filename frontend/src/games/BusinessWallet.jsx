@@ -27,6 +27,7 @@ export default function BusinessWallet({amount,game,limited=false}){
      ?<div key={id} className="business-here"><b>{title} · Đang mở</b><small>{note}</small></div>
      :<a key={id} href={'/'+url}><b>{title} ↗</b><small>{note}</small></a>)}
    </div>}
+   {!limited&&game!=='town'&&<p><a href="/thi-tran-hanh-phuc?tab=nhiem-vu">🎯 Xem lễ hội và nhiệm vụ của cả chuỗi</a></p>}
    <button className="primary" onClick={()=>dialog.current.close()}>Đóng</button>
   </dialog>,document.body)}
  </>

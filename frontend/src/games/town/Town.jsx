@@ -11,17 +11,18 @@ import BusinessWallet from '../BusinessWallet'
 import flip from '../memory/audio/flip.mp3'
 import match from '../memory/audio/match.mp3'
 import win from '../memory/audio/win.mp3'
-import {businesses,buildings,stats,zone,zones,home,homes,titles,expansion,climate,festival,night,minute} from './rules.mjs'
+import {businesses,buildings,gifts,stats,zone,zones,home,homes,titles,expansion,climate,festive,night,minute} from './rules.mjs'
 import TownMap from './Map'
 import Stock from './Stock'
 import Finance from './Finance'
 import Team from './Team'
+import Tasks from './Tasks'
 import './town.css'
 const path='thi-tran-hanh-phuc'
-const tabs=['Xây','Dân cư','Kho','Tài chính','Bạn bè','Nhân viên']
+const tabs=['Xây','Dân cư','Kho','Tài chính','Bạn bè','Nhân viên','Nhiệm vụ']
 // Thứ tự hiện trên thanh chọn. Số là mã mục, giữ nguyên để liên kết cũ vẫn đúng.
-const menuOrder=[0,1,5,2,3,4]
-const opened=()=>({kho:2,'tai-chinh':3,'nhan-vien':5})[new URLSearchParams(location.search).get('tab')]||0
+const menuOrder=[0,1,6,5,2,3]
+const opened=()=>({kho:2,'tai-chinh':3,'nhan-vien':5,'nhiem-vu':6})[new URLSearchParams(location.search).get('tab')]||0
 const invite=()=>new URLSearchParams(location.search).get('pho')?.match(/^\d{6}$/)?.[0]||''
 function Code({value,type}){
  return <input className="tw-code" inputMode="numeric" maxLength={6} aria-label="Mã thị trấn" placeholder="Mã 6 số" value={value} onChange={e=>type(e.target.value.replace(/\D/g,''))}/>
@@ -29,6 +30,7 @@ function Code({value,type}){
 export default function Town(){
  const [s,set]=useState(null),[visit,mode]=useState(false),[code,type]=useState(''),[entering,enter]=useState(()=>!!invite())
  const [tab,show]=useState(opened),[tool,pick]=useState(''),[from,move]=useState(null),[picked,hold]=useState(null),[msg,tell]=useState(''),[error,warn]=useState(''),[busy,lock]=useState(false),[now,time]=useState(0)
+ const [tasks,note]=useState(null),book=useRef(null)
  const current=useRef(null),pending=useRef(false),seq=useRef(0),offset=useRef(0)
  const sound=useGameSounds('town:sound',{flip,match,win})
  function change(t){show(t);pick('');move(null);hold(null);tell('');warn('')}
@@ -51,6 +53,20 @@ export default function Town(){
    if(id===seq.current)warn(errorText(e))
   }finally{if(id===seq.current){lock(false);pending.current=false;enter(false)}}
  }
+ // Sổ nhiệm vụ có số phiên bản riêng. Nhận thưởng xong thì đọc lại thị trấn để ví và kho khớp nhau.
+ async function quest(op='sync',data={}){
+  const act=op!=='sync'
+  if(act){
+   if(pending.current)return
+   pending.current=true;lock(true);tell('');warn('');seq.current++
+  }
+  try{
+   const r=await post('quests/'+op,{rev:book.current?.rev,...data})
+   book.current=r;note(r)
+   if(act){pending.current=false;lock(false);await request('sync',{},true)}
+   if(r.message){tell(r.message);sound.play(/xu/.test(r.message)?'win':'match')}
+  }catch(e){if(act){warn(errorText(e));pending.current=false;lock(false);quest()}}
+ }
  // Chuyển hoặc bán hàng bằng thao tác của trò giữ món đó, rồi đọc lại kho chung.
  async function ship([op,data],done){
   if(pending.current)return false
@@ -65,11 +81,12 @@ export default function Town(){
  useEffect(()=>{
   const link=invite()
   if(link)request('sync',{code:link})
-  let last=0
+  let last=0,read=0
   function update(){
    if(document.hidden||!current.current)return
    const t=Date.now()+offset.current
    time(t)
+   if(current.current.owner&&!pending.current&&t-read>=20000){read=t;quest()}
    if(t-last>=6000||t-current.current.g.at>=minute&&t-last>=1000){
     last=t;request('sync',{},true)
    }
@@ -112,7 +129,7 @@ export default function Town(){
   else{change(0);tell('Chọn công trình rồi chạm ô đất sát đường.')}
  }
  const suggestion=g.food<m.food||g.goods<m.goods?'Cần giao thêm hàng. Xem mục Kho.':g.pop>=m.cap?'Đã hết chỗ ở. Hãy xây hoặc nâng cấp nhà.':m.jobs<g.pop?'Cần thêm việc làm.':m.happy<55?'Hãy hạ thuế hoặc tăng dịch vụ.':'Đang thu hút thêm cư dân.'
- const busySites=Object.keys(chain?.alerts||{}).length,wide=owner&&(tab===2||tab===3||tab===5)
+ const busySites=Object.keys(chain?.alerts||{}).length,wide=owner&&(tab===2||tab===3||tab>=5)
  const house=picked!==null&&home(g,picked),next=house&&homes[g.land[picked]][(g.lv[picked]||0)+1]
  const place=tool&&buildings[tool]&&zones.find(v=>v[2].includes(tool))
  return <main className="tw-game">
@@ -123,17 +140,17 @@ export default function Town(){
  {!wide&&<div className="tw-scene">
  <div className="tw-row tw-sky"><b>{titles[zone(g.pop)]} · {g.name}</b><span>{night(g.tick)?'🌙':'☀️'} {climate(g.tick)} · {left}s</span></div>
  <TownMap g={g} tool={tool==='move'&&from===null?'':tool} choose={choose} chain={chain} now={now} code={s.code}/>
- <div className="tw-foot">{festival(g.tick)?'🎉 Lễ hội đèn lồng · Thuế ×2 · Hạnh phúc +15':tool?tool==='move'?from===null?'Chọn công trình cần dời':'Chạm ô trống mới':tool==='remove'?'Chọn công trình cần dỡ':buildings[tool][0]+' · '+buildings[tool][3]+(place?' · Hợp '+place[0].toLowerCase():''):owner?busySites?'🔔 '+busySites+' cơ sở cần bạn · Chạm vào để mở':'Chạm cơ sở để mở game · Kéo để xem':'Bạn đang thăm thị trấn'}</div>
+ <div className="tw-foot">{festive(g)?'🎉 Đang có lễ hội · Thuế ×2 · Hạnh phúc +15':tool?tool==='move'?from===null?'Chọn công trình cần dời':'Chạm ô trống mới':tool==='remove'?'Chọn công trình cần dỡ':buildings[tool][0]+' · '+buildings[tool][3]+(place?' · Hợp '+place[0].toLowerCase():''):owner?busySites?'🔔 '+busySites+' cơ sở cần bạn · Chạm vào để mở':'Chạm cơ sở để mở game · Kéo để xem':'Bạn đang thăm thị trấn'}</div>
  </div>}
  <div className="tw-panel">
- <SegmentedControl className="tw-tabs" size="sm" fullWidth ariaLabel="Mục quản lý thị trấn" value={tab} onChange={change} options={menuOrder.flatMap(k=>(owner||k===1||k===4)?[[k,tabs[k]]]:[])}/>
+ <SegmentedControl className="tw-tabs" size="sm" fullWidth ariaLabel="Mục quản lý thị trấn" value={tab} onChange={change} options={(owner?menuOrder:[1,4]).map(k=>[k,k===6&&tasks?.waiting?<>{tabs[k]}<em className="tw-dot" aria-label={tasks.waiting+' việc chờ'}>{tasks.waiting}</em></>:tabs[k]])}/>
  {(error||msg)&&<button className="tw-note" role="status" onClick={()=>{warn('');tell('')}}>{error||msg} ×</button>}
  <fieldset disabled={busy}>
  {house&&<div className="tw-card"><b>{house[0]} · {house[1]} chỗ ở</b>
  <span>{next?'Lên '+next[0].toLowerCase()+': '+next[1]+' chỗ ở, thêm 1 xu thuê mỗi phút':'Đã là cấp cao nhất.'}</span>
  <div className="tw-row">{next&&<button className="primary" disabled={g.coins<house[2]} onClick={()=>request('improve',{p:picked})}>⬆ Nâng cấp · {house[2]} xu</button>}<button onClick={()=>hold(null)}>Đóng</button></div></div>}
  {owner&&tab===0&&<>
- <div className="tw-grid">{Object.entries(buildings).map(([k,[name,cost,icon]])=><button key={k} aria-pressed={tool===k} title={buildings[k][3]} onClick={()=>select(k)}>{icon} {name}<small>{cost} xu</small></button>)}
+ <div className="tw-grid">{Object.entries(buildings).filter(([k])=>!gifts[k]||g.gifts?.includes(k)&&!Object.values(g.land).includes(k)).map(([k,[name,cost,icon]])=><button key={k} aria-pressed={tool===k} title={buildings[k][3]} onClick={()=>select(k)}>{icon} {name}<small>{cost?cost+' xu':'Quà tặng'}</small></button>)}
  <button aria-pressed={tool==='move'} onClick={()=>select('move')}>↔ Dời nhà</button></div>
  <div className="tw-row tw-tools"><button aria-pressed={tool==='remove'} onClick={()=>select('remove')}>⛏ Dỡ bỏ</button><button onClick={()=>select('')}>Dừng xây</button>
  <button disabled={!expansion(g.n)} onClick={()=>request('expand')}>{expansion(g.n)?'Mở đất '+(g.n+2)+'×'+(g.n+2)+' · '+expansion(g.n)+' xu':'Đất tối đa'}</button></div>
@@ -147,11 +164,13 @@ export default function Town(){
  <div className="tw-tabs">{['Thấp','Vừa','Cao'].map((v,i)=><button key={v} aria-pressed={g.rate===i+1} onClick={()=>request('rate',{rate:i+1})}>Thuế {v.toLowerCase()}</button>)}</div>
  <small>Tiền thuế {g.tax} xu · Tiền thuê nhà {g.rent} xu</small>
  <button className="primary" disabled={!g.tax&&!g.rent} onClick={()=>request('collect')}>Thu {g.tax+g.rent} xu vào ví</button>
+ <button onClick={()=>change(4)}>👥 Bạn bè và mã thị trấn</button>
  </>}
  </>}
  {owner&&tab===2&&<Stock g={g} m={m} chain={chain} ship={ship}/>}
  {owner&&tab===3&&<Finance g={g} chain={chain} request={request}/>}
  {owner&&tab===5&&<Team refresh={()=>request('sync',{},true)} play={sound.play}/>}
+ {owner&&tab===6&&<Tasks s={tasks} ask={quest} now={now}/>}
  {tab===4&&<>
  <b>Mã thị trấn · {s.code}</b>
  <button onClick={async()=>{try{await navigator.clipboard.writeText(link);tell('Đã sao chép liên kết mời.')}catch{tell(link)}}}>Sao chép liên kết mời</button>
