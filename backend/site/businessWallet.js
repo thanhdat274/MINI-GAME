@@ -11,11 +11,12 @@ const sources={
  ports:['$.coins','coins',''],
  tailors:['$.coins','coins',''],
  recycles:['$.coins','coins',''],
- energies:['$.coins','coins','']
+ energies:['$.coins','coins',''],
+ builders:['$.coins','coins','']
 }
 // Sổ thu chi: cơ sở dữ liệu tự cộng dồn theo giờ mỗi khi phần đóng góp của một trò đổi,
 // nên mọi nơi ghi tiền đều được tính mà không tốn thêm câu lệnh. Giữ 62 ngày gần nhất.
-const keys={farms:'farm',markets:'market',bistros:'bistro',freights:'freight',factories:'factory',towns:'town',ports:'port',tailors:'tailor',recycles:'recycle',energies:'energy'}
+const keys={farms:'farm',markets:'market',bistros:'bistro',freights:'freight',factories:'factory',towns:'town',ports:'port',tailors:'tailor',recycles:'recycle',energies:'energy',builders:'build'}
 const ledger='CREATE TABLE IF NOT EXISTS business_ledger(owner TEXT,hour INTEGER,game TEXT,income INTEGER,expense INTEGER,PRIMARY KEY(owner,hour,game));'
  +Object.entries(sources).map(([name,[path]])=>{
   const change=`(json_extract(NEW.data,'${path}')-json_extract(OLD.data,'${path}'))`,hour="CAST(strftime('%s','now') AS INTEGER)/3600"
@@ -59,7 +60,7 @@ module.exports=function businessWallet(db,table){
   }
   return {save,encode}
  }
- const residents=['markets','bistros','ports','tailors','recycles','energies'].includes(table)?`,COALESCE((SELECT json_extract(t.data,'$.pop') FROM towns t WHERE t.owner=${table}.owner),0) AS residents`:''
+ const residents=['markets','bistros','ports','tailors','recycles','energies','builders'].includes(table)?`,COALESCE((SELECT json_extract(t.data,'$.pop') FROM towns t WHERE t.owner=${table}.owner),0) AS residents`:''
  return {columns:'*,('+other+') AS other'+residents,open}
 }
 module.exports.sources=sources

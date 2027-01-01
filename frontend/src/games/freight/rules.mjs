@@ -38,7 +38,7 @@ function check(ok,msg){if(!ok)throw Error(msg)}
 export function quote(g,path,count){
  const {slow,stars,region,express}=layout(g.done)
  const step=2000-300*g.engine
- const green=g.green>0,power=g.power>0,times=path.map(i=>step*(i===slow?2:1)*(green?.7:1)*(power?.8:1))
+ const green=g.green>0,power=g.power>0,times=path.map(i=>step*(i===slow?2:1)*(green?.7:1)*(power?.8:1)*(1-.04*(g.wing||0)))
  times[0]=0
  const duration=times.reduce((a,b)=>a+b,0)
  const starVal=region===1?12:8

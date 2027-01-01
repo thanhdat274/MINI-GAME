@@ -137,7 +137,7 @@ export function judge(job,moves){
 export const fee=(g,job,{got,good,stars},fast)=>Math.round((sources[job.source][4]+good+got[hazard]*2+job.lv*2)*[0,.5,.8,1][stars]*(fast?1.25:1)*(1+.08*g.up.scale)*(1+.02*g.garden.length))
 
 // ----- Máy và bán hàng -----
-export const seconds=(g,k)=>Math.round(recipes[k][1]*.8**g.up.motor)
+export const seconds=(g,k)=>Math.round(recipes[k][1]*.8**g.up.motor*(1-.04*(g.wing||0)))
 export const most=(g,k)=>Math.min(...recipes[k][0].map(([b,n])=>Math.floor(g.raw[b]/n)))
 export const trend=now=>dice(slot(now)*37+11)(greens.length)
 export const shopPrice=(k,now)=>Math.round(greens[k][2]*(trend(now)===k?1.4:1))

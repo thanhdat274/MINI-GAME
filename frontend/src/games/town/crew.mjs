@@ -11,6 +11,7 @@ export const crew={
  tailor:['Thợ cả','🧵',['Cất đồ máy may xong, chạy mẻ mới','Mua vải khi sắp hết','Bán bớt đồ khi có trên 5 món']],
  recycle:['Tổ trưởng xanh','🧑‍🔧',['Cất hàng đã tái chế, chạy mẻ mới','Phân loại một chuyến rác mỗi ca, đúng khoảng 8/10','Giao đơn đặt hàng, bán bớt khi có trên 8 món']],
  energy:['Kỹ sư điện','👷',['Lau trạm phát bám bụi, mua nhiên liệu cho lò','Nối điện một khu mỗi ca, đạt 2 sao','Giao hợp đồng điện, bán bớt khi pin gần đầy']],
+ build:['Chỉ huy công trường','👷',['Bàn giao nhà xây xong, mua thêm vật liệu sắp hết','Khởi công đơn cỡ nhỏ và dựng khối, đạt 2 sao','Nhận gói thầu khi kho đủ vật liệu']],
  town:['Thư ký','🧑‍💻',['Thu tiền thuế và tiền thuê nhà','Chỉnh mức thuế theo hạnh phúc','Nâng cấp nhà khi hết chỗ ở']]
 }
 export const prices=[150,400,900]

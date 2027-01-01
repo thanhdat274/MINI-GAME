@@ -166,7 +166,7 @@ export function score(g,looks,now){
  if(looks.length===3&&new Set(looks.map(k=>Math.floor(k/8))).size===3)sum+=12
  return sum
 }
-export const seconds=(g,i)=>Math.round((30+clothes[i][5]*6)*.8**g.up.motor)
+export const seconds=(g,i)=>Math.round((30+clothes[i][5]*6)*.8**g.up.motor*(1-.04*(g.wing||0)))
 
 // ----- Thao tác -----
 const whole=(n,max)=>Number.isInteger(n)&&n>0&&n<=max

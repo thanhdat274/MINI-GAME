@@ -8,11 +8,12 @@ import * as port from '../port/rules.mjs'
 import * as tailor from '../tailor/rules.mjs'
 import * as recycle from '../recycle/rules.mjs'
 import * as energy from '../energy/rules.mjs'
+import * as build from '../build/rules.mjs'
 import * as town from './rules.mjs'
 import {specials} from '../farm/supply.mjs'
 import {crew,pace,prices,keeps,shift,maxAway,working} from './crew.mjs'
 
-const purse={farm:'coins',factory:'coins',freight:'coins',bistro:'cash',market:'money',port:'coins',tailor:'coins',recycle:'coins',energy:'coins',town:'coins'}
+const purse={farm:'coins',factory:'coins',freight:'coins',bistro:'cash',market:'money',port:'coins',tailor:'coins',recycle:'coins',energy:'coins',build:'coins',town:'coins'}
 const order=Object.keys(crew)
 const ids=n=>Array.from({length:n},(_,i)=>i)
 const least=(list,by)=>list.reduce((a,b)=>a===undefined||by(b)<by(a)?b:a,undefined)
@@ -233,6 +234,31 @@ const duties={
   ],[
    ()=>{const o=g.orders.slice(0,energy.orderCount(s.town.pop)).find(o=>energy.charge(g)>=o.need);if(o){act({op:'order',order:o.seed});return 'Giao hợp đồng điện'}},
    ()=>{const extra=energy.charge(g)-Math.round(energy.room(g)*.7);if(extra>0){act({op:'sell',count:extra});return 'Bán điện'}}
+  ]]
+ },
+ build:({s,t,seed,cash})=>{
+  const g=s.build,counts=build.tally(s,t),at=k=>g.sites.find(v=>build.phase(v,t)===k),act=d=>build.act(g,d,{now:t,seed:seed(),pop:s.town.pop,counts})
+  const free=()=>g.sites.length<build.yards(g)
+  return [[
+   ()=>{const v=at('done');if(v){act({op:'hand',id:v.id});return 'Bàn giao công trình'}},
+   // Mỗi loại giữ ít nhất 8 phần, mua từng lô 6 phần.
+   ()=>{const k=g.bag.findIndex((n,k)=>n<8&&build.cost(g,k,6,t)<=cash());if(k>=0){act({op:'buy',k,count:6});return 'Mua vật liệu'}}
+  ],[
+   ()=>{
+    const v=!g.open&&at('plan')
+    if(!v)return
+    const p=build.plan(v.draft),cells=[...p.best]
+    // Thêm vài khối khuất phía sau nên chỉ đạt 2 sao, còn ít chỗ thì được 3 sao.
+    for(let i=0;i<cells.length&&build.starsOf(p,cells.reduce((a,n)=>a+n,0))===3;i++)if(!cells[i]&&!p.trees.includes(i))cells[i]=1
+    act({op:'draw',id:v.id});act({op:'plan',cells})
+    return 'Dựng khối'
+   },
+   ()=>{
+    const source=free()&&Object.keys(build.sources).find(k=>k!=='home'&&build.pending(g,counts,k)&&build.enough(g,build.need(k,0)))
+    if(source){act({op:'start',source,size:0});return 'Khởi công'}
+   }
+  ],[
+   ()=>{const o=free()&&g.orders.slice(0,build.tenderCount(s.town.pop)).find(o=>build.enough(g,build.tenderNeed(o)));if(o){act({op:'order',order:o.seed});return 'Nhận gói thầu'}}
   ]]
  },
  town:({s:{town:g}})=>{

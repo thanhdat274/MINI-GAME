@@ -69,7 +69,7 @@ function Fields({f,owner,now,send,batch}){
  {owner&&<>
  <div className="farmSeeds">{crops.map(([icon,label,cost,,,lvl],i)=><button key={i} disabled={level(f)<lvl} aria-pressed={i===current} onClick={()=>choose(i)}>
  <kbd>{i+1}</kbd><span>{icon}</span>{label}<small>{level(f)<lvl?'🔒 Cấp '+lvl:cost?cost+' xu':'Miễn phí'}</small></button>)}</div>
- <p>{weather(now)} · {name} · {duration(grow(current,now,f.built[0]||happening(now)===2)*(f.green>0?.65:1)*(f.power>0?.8:1)/1000)} · Bán {price(f,cropId(current),now)} xu{f.green>0&&' · 🌱 Còn '+f.green+' lần bón phân'}{f.power>0&&' · ⚡ Còn '+f.power+' lần sưởi đèn'}</p></>}
+ <p>{weather(now)} · {name} · {duration(grow(current,now,f.built[0]||happening(now)===2)*(f.green>0?.65:1)*(f.power>0?.8:1)*(1-.04*(f.wing||0))/1000)} · Bán {price(f,cropId(current),now)} xu{f.green>0&&' · 🌱 Còn '+f.green+' lần bón phân'}{f.power>0&&' · ⚡ Còn '+f.power+' lần sưởi đèn'}{f.wing>0&&' · 🏗️ Nhà kính tầng '+f.wing}</p></>}
  <p className="fv-hint">{owner?<>Chạm đất để gieo<span className="keys-only"> (phím 1–8 chọn hạt)</span>, chạm 💧 để tưới. Cây chín có viền vàng.</>:'Chạm ô có 💧 để tưới giúp chủ trại.'}</p>
  </div>
  </div>

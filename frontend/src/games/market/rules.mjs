@@ -73,7 +73,7 @@ function customer(g,now){
 }
 function settle(g,now,auto){
  const {kind,arrived}=g.bill,tip=kind===1?Math.ceil(total(g.bill)*.2):kind===3&&!auto&&now-arrived<=30000?12:0
- const green=g.green>0?4:0,power=g.power>0?3:0,value=total(g.bill)+tip+green+power,fee=Math.min(g.money+value,Number(!!g.on.stocker)+(auto?2:0))
+ const green=g.green>0?4:0,power=g.power>0?3:0,value=total(g.bill)+tip+green+power+(g.wing||0),fee=Math.min(g.money+value,Number(!!g.on.stocker)+(auto?2:0))
  g.money+=value-fee;g.revenue+=value;g.fees+=fee;g.sales++;g.customers++
  if(green)g.green--
  if(power)g.power--
@@ -83,7 +83,7 @@ function settle(g,now,auto){
   g.history.length=Math.min(7,g.history.length)
   g.day++;g.sales=g.revenue=g.cost=g.fees=0
  }
- return 'Đã thu '+value+' xu'+(tip?' · '+guests[kind][1]+' thưởng '+tip+' xu':'')+(green?' · Hộp giấy tái chế +4 xu':'')+(power?' · Tủ mát chạy điện sạch +3 xu':'')+(fee?' · Phí nhân viên '+fee+' xu':'')
+ return 'Đã thu '+value+' xu'+(tip?' · '+guests[kind][1]+' thưởng '+tip+' xu':'')+(green?' · Hộp giấy tái chế +4 xu':'')+(power?' · Tủ mát chạy điện sạch +3 xu':'')+(g.wing?' · Gian hàng mới +'+g.wing+' xu':'')+(fee?' · Phí nhân viên '+fee+' xu':'')
 }
 export const delay=g=>g.owned.scanner?6000:12000
 export function tick(g,now){

@@ -24,6 +24,7 @@ import PortCover from './games/port/Cover'
 import TailorCover from './games/tailor/Cover'
 import RecycleCover from './games/recycle/Cover'
 import EnergyCover from './games/energy/Cover'
+import BuildCover from './games/build/Cover'
 import FreightCover from './games/freight/Cover'
 import BistroCover from './games/bistro/Cover'
 import FarmCover from './games/farm/Cover'
@@ -612,6 +613,7 @@ export const catalog = [
   {id:'tailor',group:'mo-phong',path:'xuong-may-hanh-phuc',name:'Xưởng may hạnh phúc',detail:'1 người · May đồ & Sàn diễn',Cover:TailorCover},
   {id:'recycle',group:'mo-phong',path:'nha-may-tai-che',name:'Nhà máy tái chế',detail:'1 người · Phân loại rác & Tái chế',Cover:RecycleCover},
   {id:'energy',group:'mo-phong',path:'de-che-nang-luong',name:'Đế chế năng lượng',detail:'1 người · Nối điện & Xây trạm phát',Cover:EnergyCover},
+  {id:'build',group:'mo-phong',path:'cong-ty-xay-dung',name:'Công ty xây dựng',detail:'1 người · Dựng khối & Xây nhà cho cả chuỗi',Cover:BuildCover},
   {id:'freight',group:'mo-phong',path:'van-chuyen-hang-hoa',name:'Vận chuyển hàng hóa',detail:'1 người · Vạch tuyến & Giao hàng',Cover:FreightCover},
   {id:'bistro',group:'mo-phong',path:'nha-hang-hanh-phuc',name:'Nhà hàng hạnh phúc',detail:'Quản lý · Trang trí & Thăm bạn',Cover:BistroCover},
   {id:'farm',group:'mo-phong',path:'nong-trai-vui-ve',name:'Nông trại vui vẻ',detail:'1–8 người · Trồng trọt, chế biến & giao thương',Cover:FarmCover},

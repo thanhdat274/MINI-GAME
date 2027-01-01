@@ -1,5 +1,5 @@
 const {sources,keys}=require('./businessWallet')
-// Đọc và ghi dữ liệu cả mười trò của một người trong một giao dịch. Chỉ ghi lại trò nào thật sự đổi.
+// Đọc và ghi dữ liệu cả mười một trò của một người trong một giao dịch. Chỉ ghi lại trò nào thật sự đổi.
 module.exports=db=>{
  require('./businessWallet')(db,'towns')
  const tables=Object.keys(sources)

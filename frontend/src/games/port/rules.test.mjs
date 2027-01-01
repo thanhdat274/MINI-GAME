@@ -80,7 +80,7 @@ test('Nâng cấp, dân số và nhiệm vụ chuỗi',()=>{
  assert.deepEqual(g.ships.map(s=>s.own),[true,false])
  assert.throws(()=>act(g,{op:'dock',i:4},at))
  assert.deepEqual([0,8,15,90].map(offerCount),[2,3,4,5])
- const counts={farm:50,factory:5,freight:5,bistro:5,market:5,town:5,tailor:5,recycle:5,energy:5}
+ const counts={farm:50,factory:5,freight:5,bistro:5,market:5,town:5,tailor:5,recycle:5,energy:5,build:5}
  act(g,{op:'quest'},{...at,counts})
  assert.throws(()=>act(g,{op:'quest'},{...at,counts}))
  const done=Object.fromEntries(Object.entries(counts).map(([k,v])=>[k,v+20]))

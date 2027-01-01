@@ -1028,7 +1028,7 @@ export const guides = [
     steps:['Cho một tàu cập bến rồi chạm vào tàu để xếp hàng. Tàu neo có giờ, đi trễ bị trừ 25% tiền.','Chạm một thùng trên bờ rồi chạm ô trên boong, hoặc kéo thả. Chạm lại thùng đang chọn hay bấm R để xoay. Ô có nắp hầm không xếp được.','Thùng nào cũng có thể chở hàng thuê. Chọn hàng trong kho cảng để được giá cao hơn, nhất là món tàu đang thích. Mỗi ô của thùng chứa một món.','Xếp ít nhất nửa boong thì được xuất bến. Khi tàu về, chạm vào tàu để nhận tiền vào ví chung.'],
     figure:<strong>🌾 🏭 → ⚓ → 🚢 → 🪙</strong>,caption:'Nông trại và nhà máy gửi hàng ra cảng, tàu chở đi và mang tiền về.',
     tips:['Kín boong thêm 20%, tàu cân bằng thêm 15%. Gặp bão mà tàu nghiêng thì mất 20%.','Chở đủ đơn lớn để nhận thưởng. Có thể mua hàng giá rẻ chở về kho cảng, rồi chuyển cho siêu thị, nhà hàng, thị trấn hoặc nhà máy.','Thị trấn càng đông dân, càng nhiều tàu ghé. Đội tàu nhà không tốn phí bến.'],
-    score:'Nhiệm vụ chuỗi cần làm đủ mười việc ở mười trò, tính từ lúc nhận. Thưởng bắt đầu từ 180 xu và tăng dần.',
+    score:'Nhiệm vụ chuỗi cần làm đủ mười một việc ở mười một trò, tính từ lúc nhận. Thưởng bắt đầu từ 180 xu và tăng dần.',
     play:[['quan-ly-cang-bien','Chơi ngay']]
   },
   {
@@ -1057,6 +1057,15 @@ export const guides = [
     tips:['Thời tiết và giá điện đổi mỗi 10 phút. Mỗi giờ có 20 phút ban đêm, giá cao hơn 1 xu nhưng pin mặt trời nghỉ.','Trạm bám bụi sau 2 giờ và chỉ còn một nửa sức. Hãy lau để trạm chạy lại như mới.','Lò khí sinh học cần nhiên liệu. Ủ từ rác hữu cơ của Nhà máy tái chế, nông sản dư hoặc mua bằng xu trong mục Chuỗi.','Cấp điện trong mục Chuỗi để cây lớn nhanh, máy và xe chạy nhanh, khách trả thêm, dân vui hơn.','Từ cấp 3 có vũng nước. Nhanh tay kịp giờ được thêm 25% tiền công.','Dùng đốm sáng để trang trí Phố đèn. Mỗi món đèn tăng 2% tiền công.'],
     score:'Xoay ít lần được nhiều sao. 3 sao nhận đủ tiền công, 2 sao nhận 80%, 1 sao nhận 60%. Mỗi sao thêm 3 số điện vào pin.',
     play:[['de-che-nang-luong','Chơi ngay']]
+  },
+  {
+    id:'cong-ty-xay-dung',name:'Công ty xây dựng',cover:'build',people:'1 người',
+    goal:'Dựng nhà đúng bản vẽ với ít khối nhất, rồi xây thêm tầng cho cả chuỗi kinh doanh.',
+    steps:['Trong Nhận việc, chọn nơi cần xây và cỡ công trình. Khu phố lúc nào cũng có việc và không tốn vật liệu.','Đợi thợ làm móng xong thì chạm lô đất để mở bản vẽ.','Chạm ô để thêm khối, chọn Bớt để gỡ khối. Số ở mép dưới là độ cao nhìn từ trước của từng cột, số ở mép phải là độ cao nhìn từ bên của từng hàng.','Mọi số đều có dấu ✓ thì bấm Dựng nhà. Thợ sơn và lợp mái xong, chạm lần nữa để bàn giao và nhận tiền.','Trong Vật liệu, mua lúc đang rẻ. Trong Chuỗi, dùng vật liệu xây thêm tầng cho các trò khác.'],
+    figure:<strong>🧱 → 📐 → 🏗️ → 🏠 → 🪙</strong>,caption:'Xây xong nhà, tiền vào ví chung.',
+    tips:['Một khối cao đặt ở chỗ giao nhau lo được cả hàng lẫn cột, nhờ vậy tốn ít khối hơn.','Ô có cây không xây được. Từ cấp 2 mới có cây.','Máy tính: chuột phải để bớt khối. Hình khối bên cạnh có bóng xanh lá ở chỗ đã đúng, đỏ ở chỗ cao quá.','Để sau thì các khối đã xếp vẫn còn. Nhanh tay kịp giờ được thêm 25% tiền.','Hàng tái chế của Nhà máy tái chế đổi được thành gạch, thép và kính.','Mỗi loại nhà mới trong Khu mẫu tăng 1% tiền công.'],
+    score:'Ít khối nhất được 3 sao và đủ tiền công, 2 sao nhận 80%, 1 sao nhận 60%. Tiền vật liệu luôn được trả lại kèm thêm 10%.',
+    play:[['cong-ty-xay-dung','Chơi ngay']]
   },
   {
     id:'van-chuyen-hang-hoa',name:'Vận chuyển hàng hóa',cover:'freight',people:'1 người',
