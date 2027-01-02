@@ -85,7 +85,7 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 | Ma sói | Đúng, nhiều vai và bản Một đêm | Kịch bản đặt sẵn theo số người; tổng kết ai bỏ phiếu đúng |
 | Giải ô chữ | Đúng | Ô chữ mỗi ngày; 8 chủ đề mới; cột bí mật kiểu Olympia |
 | Rung chuông vàng | Đã sửa câu hỏi cũ, gồm 34 tỉnh thành | Lên 300 câu; cứu trợ thí sinh; online cả lớp |
-| Chiếc nón kỳ diệu | Khác: người không thắng vẫn giữ điểm vòng | Vòng đặc biệt cuối; ô "Chia đôi", "Thêm lượt"; online |
+| Chiếc nón kỳ diệu | Chỉ người giải được ô chữ giữ điểm vòng | Vòng đặc biệt cuối; online |
 | Mật danh | Đúng, chặn gợi ý trùng thẻ, đội đi trước bốc ngẫu nhiên | Gói thẻ hình; online mỗi người một máy |
 | Thần giao cách cảm | Hợp lý | Câu tự đặt; chế độ cặp đôi |
 | Tam sao thất bản | Đúng | Ở điện thoại ngang còn lật 2 trang; thêm chế độ chỉ vẽ |

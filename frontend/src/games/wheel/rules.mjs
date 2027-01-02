@@ -118,9 +118,10 @@ function nextTurnIndex(state) {
   return (state.turn + 1) % state.players.length
 }
 
+// Chỉ người giải được ô chữ giữ điểm vòng, những người khác mất điểm vòng đó.
 function bankScores(players, winnerId, bonus) {
   return players.map(p => {
-    const roundTotal = p.roundScore + (p.id === winnerId ? bonus : 0)
+    const roundTotal = p.id === winnerId ? p.roundScore + bonus : 0
     return {
       ...p,
       roundScore: roundTotal,

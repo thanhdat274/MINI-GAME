@@ -166,7 +166,9 @@ test('guessLetter awards k * wheelValue, handles x2, extraTurn, and round comple
   assert.equal(s.phase, 'roundEnd')
   assert.equal(s.roundWinner, 1)
   assert.equal(s.players[1].totalScore, 1000 + COMPLETE_BONUS)
-  assert.equal(s.players[0].totalScore, 2300)
+  // Người không giải được ô chữ mất 2300 điểm vòng này.
+  assert.equal(s.players[0].totalScore, 0)
+  assert.equal(s.players[0].roundScore, 0)
 })
 
 test('solvePuzzle awards round bonus, accepts toneless input, and nextRound advances cleanly', () => {

@@ -305,6 +305,7 @@ export default function Wheel({ player }) {
         )}
         <p className="entry-note">
           Quay nón, đoán chữ cái A–Z không dấu để mở toàn bộ chữ tiếng Việt tương ứng (kể cả Ă, Â, Đ, Ê, Ô, Ơ, Ư).
+          {mode !== 'solo' && <> Chỉ người giải được ô chữ giữ điểm vòng đó.</>}
           {best > 0 && <> Kỷ lục cá nhân: <b>{best.toLocaleString('vi-VN')} điểm</b>.</>}
         </p>
       </StartScreen>
@@ -395,7 +396,10 @@ export default function Wheel({ player }) {
                 : `🏆 ${winners[0].name} chiến thắng!`
               : `🎉 Kết thúc vòng ${game.round}!`}
           </h2>
-          <p>{game.lastEvent?.text}</p>
+          <p>
+            {game.lastEvent?.text}
+            {game.players.length > 1 && ' Người khác mất điểm vòng này.'}
+          </p>
           <div className="wh-summary-answer">{game.puzzle.answer}</div>
           <div className="wh-summary-list">
             {game.players.map(p => (
