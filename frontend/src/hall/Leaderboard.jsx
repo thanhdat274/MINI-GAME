@@ -43,6 +43,7 @@ const games = {
   blind: {name:'Bịt mắt chỉ đường 3D',cover:'blind',path:'bit-mat-chi-duong-3d'},
   dodge: {name:'Đại chiến bóng né 3D',cover:'dodge',path:'dai-chien-bong-ne-3d'},
   volley: {name:'Bóng chuyền bãi biển 3D',cover:'volley',path:'bong-chuyen-bai-bien-3d'},
+  submarine: {name:'Tàu ngầm gặp nạn 3D',cover:'submarine',path:'tau-ngam-gap-nan-3d'},
   moving: {name:'Chuyển nhà siêu quậy 3D',cover:'moving',path:'chuyen-nha'},
   bridge: {name:'Kỹ sư xây cầu 3D',cover:'bridge',path:'xay-cau'},
   timber: { name:'Rút gỗ 3D', cover:'timber', path:'rut-go' },

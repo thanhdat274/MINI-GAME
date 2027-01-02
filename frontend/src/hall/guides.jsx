@@ -1582,6 +1582,15 @@ export const guides = [
     play:[['bong-chuyen-bai-bien-3d','Chơi ngay']]
   },
   {
+    id:'tau-ngam-gap-nan-3d', name:'Tàu ngầm gặp nạn 3D', cover:'submarine', people:'1–8 người',
+    goal:'Đưa tàu tới trạm cứu hộ trước khi hết giờ, hết oxy hoặc nước ngập kín khoang.',
+    steps:['Chọn trạm bằng nút trên màn hình hoặc phím 1–8. Nhân vật có vòng trắng sẽ đi đến trạm và tự làm việc.','Ưu tiên các trạm đỏ. Vá vỏ tàu để chặn nước tràn, chạy bơm hút nước, duy trì điện và oxy.','Khi sonar báo vật cản, chọn hướng an toàn bằng ↑ hoặc ↓. Nhân vật sẽ tới bánh lái. Nếu không kịp, tàu bị va đập.'],
+    figure:<strong>⚙️　🚢　🛟</strong>,caption:'Chia nhau sửa tàu và canh hướng đi.',
+    tips:['Máy hỗ trợ sửa chữa, bơm nước và tạo oxy. Người chơi quyết định hướng lái.','Trạm tăng tốc giúp rút ngắn hành trình. Sonar hỏng sẽ che hướng an toàn cho đến khi được sửa.'],
+    score:'Cập bến được một sao. Thêm một sao khi tránh mọi va chạm và một sao khi còn ít nhất 20 giây.',
+    play:[['tau-ngam-gap-nan-3d','Chơi ngay']]
+  },
+  {
     id:'chuyen-nha', name:'Chuyển nhà siêu quậy 3D', cover:'moving', people:'1–4 người',
     goal:'Đưa tất cả đồ đạc qua vạch sọc vàng vào thùng xe trước khi hết giờ.',
     steps:['Dùng WASD, phím mũi tên hoặc cần điều khiển để đi. Đứng sát món đồ có vòng sáng rồi nhấn E hoặc Nâng.','Giữ Q hoặc R để xoay khi đang khiêng. Đi cùng hướng với bạn để khiêng nhanh hơn. Nhấn E để thả, Space để ném theo hướng nhìn.','Đưa đồ vào đuôi xe bên phải. Xe tự xếp hàng. Ở chung cư, đợi sàn nâng hạ xuống.'],

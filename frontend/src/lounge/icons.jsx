@@ -73,6 +73,7 @@ const art = {
   blind: ['#84edce',<g {...line}><circle cx='23' cy='23' r='18' fill='#fff'/><path d='M31 10L27 27 14 36 19 19Z' fill='#ff785a'/></g>],
   dodge: ['#ffbc79',<g {...line}><circle cx='28' cy='22' r='14' fill='#ff6348'/><path d='M5 13h7M2 21h9M6 30h6M21 13q11 4 9 19'/></g>],
   volley: ['#8bdcf6',<g {...line}><circle cx='23' cy='23' r='18' fill='#ffdf68'/><path d='M19 6Q14 17 23 23Q32 16 40 19M23 23Q20 35 11 36'/></g>],
+  submarine: ['#64c7ef',<g {...line}><rect x='5' y='16' width='37' height='20' rx='10' fill='#ffbe38'/><path d='M23 16V8h8M12 26h5m5 0h5m5 0h5'/></g>],
   moving: ['#197c78',<g {...line}><path d="M4 13h24v21H4zm24 6h9l7 8v7H28z" fill="#ffbc34"/><circle cx="13" cy="35" r="4"/><circle cx="36" cy="35" r="4"/></g>],
   bridge: ['#116477', <path {...line} d="M5 32h38M6 32L16 12l9 20 8-20 10 20M16 12h17"/>],
   timber: ['#11796e', <g {...line} fill="#ffcf85"><path d="M8 10h32v8H8zM12 20h24v8H12zM8 30h32v8H8z"/></g>],

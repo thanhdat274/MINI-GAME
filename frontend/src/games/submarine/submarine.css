@@ -1,0 +1,41 @@
+main.us3-game{display:block;width:min(1160px,96vw);margin:4px auto;text-align:center;color:var(--ink);font-size:clamp(13px,1.55vw,16px)}
+.us3-head,.us3-team,.us3-controls{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.us3-head{margin-bottom:5px;font-weight:700}
+.us3-head strong{background:#24334d;color:white;padding:6px 11px;border-radius:12px;min-width:64px;font-variant-numeric:tabular-nums}
+.us3-team{margin:4px auto 7px;gap:7px}
+.us3-team span{border-left:7px solid;padding-left:5px;max-width:24%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.us3-scene{position:relative;width:100%;height:clamp(224px,calc(100dvh - 392px),680px);max-height:64vw;overflow:hidden;border-radius:18px;background:#aedcd4}
+.us3-scene canvas{display:block;width:100%;height:100%;touch-action:none}
+.us3-end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:#10243ebf;color:white;font-size:18px}
+.us3-end strong{color:#ffcf43;font-size:36px;letter-spacing:.15em}
+.us3-game button{font:inherit;font-weight:700;min-height:44px;padding:6px 12px}
+.us3-head button{padding:4px;min-width:40px}
+.us3-end button{width:auto;margin:4px}
+
+.us3-readings,.us3-message,.us3-alert{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.us3-readings{font-size:14px;margin:6px auto}
+.us3-bad{color:#ec5156}
+.us3-game .us3-scene{height:clamp(205px,calc(100dvh - 435px),535px);max-height:46vw;background:#123451}
+.us3-console{border:none;padding:0;min-width:0;margin:6px auto;width:min(100%,780px)}
+.us3-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:7px auto}
+.us3-grid button{display:grid;justify-items:center;gap:3px;padding:8px 2px}
+.us3-grid small{font-weight:500}
+.us3-grid .us3-fault{background:#a62c40;color:white}
+.us3-console button[aria-pressed=true]{outline:3px solid #16cbb2;outline-offset:1px}
+.us3-alert,.us3-message{min-height:45px;font-weight:bold}
+.us3-alert{background:#183750;color:white;border-radius:12px;gap:9px;padding:5px}
+.us3-alert button{min-height:34px;background:#fff;color:#132f49}
+@media(max-width:620px) and (orientation:portrait){
+ .us3-game .us3-scene{max-height:125vw;height:clamp(220px,calc(100dvh - 408px),430px)}
+ .us3-grid{gap:6px}.us3-grid button{font-size:12px;min-height:48px}
+ .us3-grid small{font-size:10px}.us3-team{font-size:11px}.us3-readings{font-size:12px}
+ .us3-alert{gap:6px}.us3-alert button{padding:4px 7px}.us3-head{gap:7px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ main.us3-game{display:grid;grid-template-columns:52% 47%;gap:4px}
+ .us3-head,.us3-readings,.us3-team{grid-column:1/-1;margin:0}
+ .us3-game .us3-scene{height:52vh}.us3-console{font-size:11px;margin:0}
+ .us3-grid button{font-size:11px;padding:2px}.us3-alert button{padding:3px}
+}
+
+.us3-console{padding:0 5px}.us3-grid .us3-fault small{color:white}.us3-game .us3-scene{max-height:45vw}@media(max-width:620px) and (orientation:portrait){.us3-game .us3-scene{max-height:75vw}}

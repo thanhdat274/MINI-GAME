@@ -513,6 +513,10 @@ Mã sáu số trong mục Bạn bè chỉ cho xem thị trấn, không cấp quy
 - Thi đua tuần: tự ghi danh. Điểm gồm hạnh phúc, dân số, cấp nhà, trang trí, quà lễ hội và tiền trong ví (tối đa 200 điểm), cộng 5 điểm mỗi tim, tối đa 10 tim. Từ ba người ghi danh, ba hạng đầu nhận 500, 300, 200 xu, còn lại 50 xu, gửi khi mở mục Chợ tuần sau. Tuần đổi lúc 0 giờ thứ Năm giờ Việt Nam.
 - Không gửi mã người chơi ra ngoài, chỉ gửi tên và mã thị trấn. Kiểm tra: `node --test frontend/src/games/town/trade.test.mjs backend/site/trade.test.js`.
 
+### Tàu ngầm gặp nạn 3D · /tau-ngam-gap-nan-3d
+
+Phối hợp 2–8 người online hoặc chơi cùng hai bot. Chạm nút trạm hay nhấn 1–8 để sửa chữa, giữ oxy, bơm nước hoặc tăng tốc. Khi sonar báo vật cản, chọn nổi hoặc lặn trước khi đồng hồ về 0. Máy phụ trách các trạm kỹ thuật, người chơi quyết định hướng. Bốn vùng biển với hành trình giới hạn 120 giây.
+
 ### Đại chiến bóng né 3D · /dai-chien-bong-ne-3d
 
 Chơi cùng bot hoặc online 2–12 người, từ 1 đấu 1 đến 6 đấu 6, trên ba sân. Máy bù ghế trống. WASD, phím mũi tên hoặc cần cảm ứng để chạy, Space để ném, Q để lướt né, E để bắt bóng. Bắt được bóng thì loại người ném và cứu một đồng đội. Mỗi hiệp 40 giây, thắng hai hiệp trước là thắng trận, tối đa ba hiệp.
