@@ -10,6 +10,8 @@ import {
   generateOrder,
   checkOrder,
   scoreServedBowl,
+  isRushHour,
+  patienceDecayRate,
 } from './rules.mjs'
 
 test('generateOrder tạo đơn hợp lệ và giảm kiên nhẫn dần theo số tô đã phục vụ', () => {
@@ -48,4 +50,26 @@ test('scoreServedBowl tính thưởng tốc độ và combo hợp lý', () => {
   assert.equal(scoreServedBowl(1, 0), 80)
   assert.equal(scoreServedBowl(0.5, 2), 85)
   assert.equal(scoreServedBowl(0, 10), 100)
+})
+
+
+test('Khách Đặc Biệt gọi tô full topping và nhận tip ×3', () => {
+  const vipOrder = generateOrder(3, () => 0.05)
+  assert.equal(vipOrder.vip, true)
+  assert.equal(vipOrder.herbs, 'du')
+  assert.notEqual(vipOrder.side, 'khong')
+
+  // Tip = 30 * 3 = 90, base = 50, combo = 0 => 140
+  assert.equal(scoreServedBowl(1, 0, { vip: true }), 140)
+})
+
+test('Giờ cao điểm kích hoạt đúng lúc, tụt kiên nhẫn nhanh hơn và nhân 1.5 điểm', () => {
+  assert.equal(isRushHour('shift90', 31, 0), false)
+  assert.equal(isRushHour('shift90', 30, 0), true)
+  assert.equal(isRushHour('endless', 90, 5), false)
+  assert.equal(isRushHour('endless', 90, 6), true)
+  assert.ok(patienceDecayRate(true) > patienceDecayRate(false))
+
+  // Base 50 + tip 30 = 80 -> ×1.5 = 120
+  assert.equal(scoreServedBowl(1, 0, { rushHour: true }), 120)
 })

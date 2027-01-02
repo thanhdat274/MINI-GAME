@@ -46,13 +46,15 @@ export function isBowlComplete(bowl) {
  */
 export function generateOrder(servedCount = 0, rng = Math.random) {
   const pick = arr => arr[Math.floor(rng() * arr.length)]
+  const vip = servedCount > 0 && rng() < 0.2
   const meat = pick(MEATS).id
   // 80% nước dùng khớp loại thịt, 20% khách gọi đổi vị
   const broth = rng() < 0.8
     ? (meat === 'ga-ta' ? 'ga' : 'bo')
     : pick(BROTHS).id
-  const herbs = pick(HERBS).id
-  const side = pick(SIDES).id
+  // Khách VIP luôn gọi tô đặc biệt đủ hành ngò + có món kèm
+  const herbs = vip ? 'du' : pick(HERBS).id
+  const side = vip ? (rng() < 0.5 ? 'quay' : 'trung') : pick(SIDES).id
   const customer = pick(CUSTOMERS)
 
   // Độ kiên nhẫn giảm nhẹ theo số tô đã phục vụ (từ 18s xuống tối thiểu 10s)
@@ -60,12 +62,22 @@ export function generateOrder(servedCount = 0, rng = Math.random) {
 
   return {
     customer,
+    vip,
     meat,
     broth,
     herbs,
     side,
     patienceSec,
   }
+}
+
+export function isRushHour(mode, timeLeft, served) {
+  if (mode === 'shift90') return timeLeft <= 30
+  return served >= 6 && served % 6 < 2
+}
+
+export function patienceDecayRate(rushHour) {
+  return rushHour ? 1.45 : 1
 }
 
 /**
@@ -85,13 +97,15 @@ export function checkOrder(order, bowl) {
 
 /**
  * Tính tiền/điểm nhận được khi giao đúng tô phở.
- * Có thưởng tốc độ theo % kiên nhẫn còn lại và thưởng chuỗi combo.
+ * Có thưởng tốc độ theo % kiên nhẫn còn lại (×3 nếu khách VIP), thưởng chuỗi combo,
+ * và ×1.5 tổng điểm trong Giờ cao điểm.
  */
-export function scoreServedBowl(patienceRatio, combo) {
+export function scoreServedBowl(patienceRatio, combo, { vip = false, rushHour = false } = {}) {
   const base = 50
-  const speedBonus = Math.round(Math.max(0, Math.min(1, patienceRatio)) * 30)
+  const tip = Math.round(Math.max(0, Math.min(1, patienceRatio)) * 30) * (vip ? 3 : 1)
   const comboBonus = Math.min(50, combo * 10)
-  return base + speedBonus + comboBonus
+  const total = base + tip + comboBonus
+  return rushHour ? Math.round(total * 1.5) : total
 }
 
 export function labelOf(list, id) {

@@ -16,6 +16,8 @@ import {
   generateOrder,
   checkOrder,
   scoreServedBowl,
+  isRushHour,
+  patienceDecayRate,
   labelOf,
 } from './rules.mjs'
 import './phoshop.css'
@@ -145,8 +147,11 @@ export default function PhoShop({ player }) {
         })
       }
 
+      const rushNow = isRushHour(mode, timeLeft, served)
+      const decay = 0.1 * patienceDecayRate(rushNow)
+
       setPatience(prev => {
-        const next = +(prev - 0.1).toFixed(1)
+        const next = +(prev - decay).toFixed(2)
         if (next <= 0) {
           sound.play('miss')
           setCombo(0)
@@ -167,19 +172,24 @@ export default function PhoShop({ player }) {
       })
     }, 100)
     return () => clearInterval(timer)
-  }, [phase, mode, order.customer, score, served, finishGame, sound])
+  }, [phase, mode, timeLeft, order.customer, score, served, finishGame, sound])
 
   const handleServe = () => {
     if (!isBowlComplete(bowl)) return
     const res = checkOrder(order, bowl)
     if (res.ok) {
-      const gained = scoreServedBowl(patience / order.patienceSec, combo)
+      const rushNow = isRushHour(mode, timeLeft, served)
+      const gained = scoreServedBowl(patience / order.patienceSec, combo, {
+        vip: order.vip,
+        rushHour: rushNow,
+      })
       const nextScore = score + gained
       const nextServed = served + 1
       setScore(nextScore)
       setServed(nextServed)
       setCombo(c => c + 1)
-      setFeedback({ ok: true, text: `Tuyệt ngon! +${gained} điểm` })
+      const extra = order.vip ? ' (👑 Tip ×3!)' : rushNow ? ' (🔥 ×1.5!)' : ''
+      setFeedback({ ok: true, text: `Tuyệt ngon! +${gained} điểm${extra}` })
       sound.play('match')
       nextCustomer(nextServed)
     } else {
@@ -221,6 +231,7 @@ export default function PhoShop({ player }) {
   }
 
   const modeObj = MODES.find(m => m.id === mode) || MODES[0]
+  const rushHour = isRushHour(mode, timeLeft, served)
   const patiencePct = Math.max(0, Math.min(100, (patience / order.patienceSec) * 100))
   const patienceColor = patiencePct > 50 ? '#16a34a' : patiencePct > 25 ? '#f59e0b' : '#dc2626'
 
@@ -255,6 +266,12 @@ export default function PhoShop({ player }) {
             <small>Kỷ lục</small>
             <strong>{Math.max(bestScore, score)}</strong>
           </div>
+          {rushHour && (
+            <div className="ps-stat">
+              <small>🔥 Cao điểm</small>
+              <strong>×1.5</strong>
+            </div>
+          )}
         </div>
         <SoundButton sound={sound} />
       </div>
@@ -263,7 +280,9 @@ export default function PhoShop({ player }) {
         <>
           <div className="ps-order">
             <div className="ps-order-head">
-              <span>🍜 Đơn của {order.customer}</span>
+              <span>
+                {order.vip ? `👑 Khách Đặc Biệt · ${order.customer} (Tip ×3)` : `🍜 Đơn của ${order.customer}`}
+              </span>
               <span>{Math.ceil(patience)}s</span>
             </div>
             <div className="ps-order-tags">
