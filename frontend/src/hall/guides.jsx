@@ -1655,6 +1655,15 @@ export const guides = [
     play:[['than-giao-cach-cam','Chơi ngay']]
   },
   {
+    id:'tam-sao-that-ban',name:'Tam sao thất bản',cover:'relay',people:'1–12 người',
+    goal:'Viết một câu, vẽ lại lời của người khác và đoán xem tranh tiếp theo kể chuyện gì.',
+    steps:['Mỗi người bắt đầu một cuốn sổ bằng câu tự nghĩ hoặc đề gợi ý. Mọi người chơi cùng lúc.','Sổ chuyển sang ghế kế tiếp sau mỗi lượt. Bạn chỉ thấy trang ngay trước đó. Gặp chữ thì vẽ, gặp tranh thì đoán bằng lời.','Hết giờ, trò chơi dùng bản nháp đã lưu. Nếu để trống, máy làm thay.','Cuối ván, mở từng sổ để xem câu chuyện biến đổi. Chọn một trang yêu thích của người khác để bình chọn.'],
+    figure:<strong>✍️　→　🖍️　→　💬</strong>,caption:'Mỗi sổ có 3, 5 hoặc 7 trang. Nếu ít người, sổ có thể quay lại với bạn.',
+    tips:['Đề có con vật, đồ vật và hành động thường dễ vẽ.','Dùng Ctrl+Z để hoàn tác. Bấm Phát lại để xem tranh hình thành theo từng nét.'],
+    score:'Mỗi người có một phiếu. Người nhận nhiều phiếu nhất thắng. Nếu cùng dẫn đầu thì hòa.',
+    play:[['tam-sao-that-ban','Chơi ngay']]
+  },
+  {
     id:'canh-sat-bat-cuop', name:'Cảnh sát bắt cướp', cover:'chase', people:'1–20 người',
     goal:'Cảnh sát bắt cả đội cướp hoặc giữ thành phố 120 giây. Cướp gom đủ túi tiền và đưa đủ người qua cổng thoát.',
     steps:['Chọn đội và thành phố khi đấu máy. Online chia đội xen kẽ theo thứ tự vào phòng, chủ phòng chọn đội đầu tiên.','Di chuyển bằng WASD, phím mũi tên hoặc cần điều khiển cảm ứng. Nhấn Shift hoặc Tăng tốc để bứt phá.','Cảnh sát áp sát để bắt. Cướp chạm túi vàng để thu tiền chung. Khi đủ túi, chạy tới một trong hai cổng xanh ở phía bắc.','Chạm đồng đội đang bị bắt để cứu. Sau 15 giây, người bị bắt tự do nếu đội còn người chạy. Trận 2 người, tên cướp có hai mạng. Từ 11 người, giam 30 giây và sau 5 giây mới cứu được.'],

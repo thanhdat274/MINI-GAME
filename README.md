@@ -541,6 +541,10 @@ Sáu địa điểm, mỗi nhiệm vụ 120 giây. Chơi cùng hai bot hoặc l�
 
 Chơi với bot hoặc lập phòng online 2–12 người. Chọn 3, 5 hoặc 10 câu từ 36 câu hỏi. Trong 20 giây mỗi người chọn kín một đáp án. Mỗi người cùng đáp án đem lại một điểm, bỏ lượt không tính. Với hai người, cùng thắng nếu trùng ít nhất nửa số câu. Xem lại các câu và tỷ lệ hợp ý khi kết thúc.
 
+### Tam sao thất bản · /tam-sao-that-ban
+
+Viết câu, truyền tranh rồi đoán luân phiên 3, 5 hoặc 7 lượt. Chơi cùng bot hoặc phòng 2–12 người, máy bù tối thiểu 3 ghế. Cuối ván xem từng cuốn sổ, phát lại nét vẽ và bình chọn trang yêu thích.
+
 ### Các trò chơi trên một thiết bị
 
 Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.test.mjs` và giao diện trong `frontend/src/games/<thư mục>/`. Kiểm thử luật bằng `node --test frontend/src/games/<thư mục>/rules.test.mjs`, chơi thử tất cả bằng `node e2e/solo15.e2e.cjs` (Playwright, Chrome, cần trang đang chạy).
