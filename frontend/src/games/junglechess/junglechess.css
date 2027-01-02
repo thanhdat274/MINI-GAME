@@ -361,3 +361,6 @@
     transition: none;
   }
 }
+
+/* Điện thoại: thu bàn cờ cho vừa chiều cao. */
+@media (max-width:599px){.jc-board-wrap{max-width:calc((100dvh - 402px) * 0.778);min-width:260px;margin-inline:auto}}
