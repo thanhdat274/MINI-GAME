@@ -14,6 +14,14 @@ export const MODE_LABELS = {
   rush: 'Giờ cao điểm',
 }
 
+export const CHARACTERS = [
+  ['duck', '🐥 Vịt Vàng', 'Chú vịt vàng cổ điển'],
+  ['frog', '🐸 Ếch Xanh', 'Chú ếch xanh nhanh nhẹn'],
+  ['rooster', '🐓 Gà Trống', 'Chú gà trống oai vệ'],
+]
+
+export const RAIL_WARN_TIME = 1.5
+
 const CAR_COLORS = ['#ef4444', '#3b82f6', '#f59e0b', '#a855f7', '#10b981', '#ec4899']
 
 export function createLane(rowIndex, mode = 'classic', rng = Math.random) {
@@ -31,15 +39,34 @@ export function createLane(rowIndex, mode = 'classic', rng = Math.random) {
   const diff = Math.min(1, rowIndex / 45)
   const roll = rng()
   let type = 'grass'
-  if (rush) {
-    if (roll < 0.56) type = 'road'
-    else if (roll < 0.84) type = 'river'
+  if (rowIndex >= 3 && roll < (rush ? 0.13 : 0.1)) {
+    type = 'rail'
+  } else if (rush) {
+    if (roll < 0.6) type = 'road'
+    else if (roll < 0.86) type = 'river'
   } else {
-    if (roll < 0.44) type = 'road'
-    else if (roll < 0.72) type = 'river'
+    if (roll < 0.48) type = 'road'
+    else if (roll < 0.74) type = 'river'
   }
 
   const dir = rng() < 0.5 ? 1 : -1
+
+  if (type === 'rail') {
+    const coin = rng() < 0.25 ? Math.floor(rng() * COLS) : null
+    const railInterval = (rush ? 3.2 : 4.4) + rng() * 2.5
+    return {
+      row: rowIndex,
+      type: 'rail',
+      trees: [],
+      items: [],
+      dir,
+      speed: rush ? 22 : 18,
+      coin,
+      railState: 'idle',
+      railTimer: 1.8 + rng() * 3.0,
+      railInterval,
+    }
+  }
 
   if (type === 'grass') {
     const trees = []
@@ -205,6 +232,35 @@ export function stepGame(state, dt) {
     const lane = state.lanes[r]
     if (lane.type === 'grass') {
       lanes[r] = lane
+    } else if (lane.type === 'rail') {
+      let railState = lane.railState || 'idle'
+      let railTimer = lane.railTimer ?? 3
+      let items = lane.items || []
+      if (railState === 'idle') {
+        railTimer -= clampedDt
+        if (railTimer <= 0) {
+          railState = 'warning'
+          railTimer = RAIL_WARN_TIME
+        }
+      } else if (railState === 'warning') {
+        railTimer -= clampedDt
+        if (railTimer <= 0) {
+          railState = 'passing'
+          const trainLen = 6.5
+          items = [{ x: lane.dir > 0 ? -trainLen - 1 : COLS + 1, len: trainLen, kind: 'train' }]
+        }
+      } else if (railState === 'passing') {
+        items = items.map(item => ({ ...item, x: item.x + lane.dir * lane.speed * clampedDt }))
+        const done = items.every(
+          item => (lane.dir > 0 && item.x > COLS + 1.5) || (lane.dir < 0 && item.x + item.len < -1.5)
+        )
+        if (done) {
+          railState = 'idle'
+          railTimer = lane.railInterval || 4.5
+          items = []
+        }
+      }
+      lanes[r] = { ...lane, railState, railTimer, items }
     } else {
       const items = lane.items.map(item => {
         let nx = item.x + lane.dir * lane.speed * clampedDt
@@ -232,6 +288,16 @@ export function stepGame(state, dt) {
         if (pRight > car.x + 0.08 && pLeft < car.x + car.len - 0.08) {
           status = 'over'
           reason = 'car'
+          break
+        }
+      }
+    } else if (currentLane.type === 'rail') {
+      const pLeft = px + 0.18
+      const pRight = px + 0.82
+      for (const train of currentLane.items) {
+        if (pRight > train.x + 0.05 && pLeft < train.x + train.len - 0.05) {
+          status = 'over'
+          reason = 'train'
           break
         }
       }

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { COLS, createGame, movePlayer, stepGame } from './rules.mjs'
+import { COLS, RAIL_WARN_TIME, createGame, movePlayer, stepGame } from './rules.mjs'
 
 function makeRng(seed = 42) {
   let s = seed
@@ -93,4 +93,38 @@ test('stepGame carries player on river log and drowns when off log', () => {
   const drowned = stepGame(waterState, 0.02)
   assert.equal(drowned.status, 'over')
   assert.equal(drowned.reason, 'water')
+})
+
+
+test('rail lane warns for 1.5s then spawns fast train that collides with player', () => {
+  let g = createGame('classic', makeRng(6))
+  g.lanes[1] = {
+    row: 1,
+    type: 'rail',
+    trees: [],
+    items: [],
+    dir: 1,
+    speed: 20,
+    coin: null,
+    railState: 'idle',
+    railTimer: 0.02,
+    railInterval: 4,
+  }
+  // Idle -> warning
+  let s = stepGame(g, 0.03)
+  assert.equal(s.lanes[1].railState, 'warning')
+  assert.equal(s.lanes[1].railTimer, RAIL_WARN_TIME)
+
+  // Warning -> passing
+  s.lanes[1] = { ...s.lanes[1], railTimer: 0.02 }
+  s = stepGame(s, 0.03)
+  assert.equal(s.lanes[1].railState, 'passing')
+  assert.equal(s.lanes[1].items.length, 1)
+
+  // Train collision
+  s = movePlayer(s, 'up', makeRng(6)).state
+  s.lanes[1] = { ...s.lanes[1], items: [{ x: 3.5, len: 6.5, kind: 'train' }] }
+  const hit = stepGame(s, 0.02)
+  assert.equal(hit.status, 'over')
+  assert.equal(hit.reason, 'train')
 })

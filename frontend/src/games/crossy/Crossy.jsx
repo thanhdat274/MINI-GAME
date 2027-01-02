@@ -13,6 +13,7 @@ import {
   HEIGHT,
   MODES,
   MODE_LABELS,
+  CHARACTERS,
   createGame,
   movePlayer,
   stepGame,
@@ -25,7 +26,121 @@ function bestKey(player, mode) {
   return `crossy:best:${player?.type || 'guest'}:${player?.name || 'guest'}:${mode}`
 }
 
-function drawScene(ctx, state) {
+function drawCharacter(ctx, character) {
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.22)'
+  ctx.beginPath()
+  ctx.ellipse(0, 13, 12, 5, 0, 0, Math.PI * 2)
+  ctx.fill()
+
+  if (character === 'frog') {
+    // Frog body
+    ctx.fillStyle = '#22c55e'
+    ctx.strokeStyle = '#14532d'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.ellipse(0, 2, 13, 11, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    // Belly
+    ctx.fillStyle = '#bbf7d0'
+    ctx.beginPath()
+    ctx.ellipse(0, 5, 7, 5, 0, 0, Math.PI * 2)
+    ctx.fill()
+    // Big frog eyes
+    ctx.fillStyle = '#4ade80'
+    ctx.beginPath()
+    ctx.arc(-6, -8, 5, 0, Math.PI * 2)
+    ctx.arc(6, -8, 5, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = '#ffffff'
+    ctx.beginPath()
+    ctx.arc(-6, -8, 3, 0, Math.PI * 2)
+    ctx.arc(6, -8, 3, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#0f172a'
+    ctx.beginPath()
+    ctx.arc(-6, -8.5, 1.6, 0, Math.PI * 2)
+    ctx.arc(6, -8.5, 1.6, 0, Math.PI * 2)
+    ctx.fill()
+    // Smile
+    ctx.strokeStyle = '#14532d'
+    ctx.lineWidth = 1.6
+    ctx.beginPath()
+    ctx.arc(0, -1, 5, 0.2, Math.PI - 0.2)
+    ctx.stroke()
+    return
+  }
+
+  if (character === 'rooster') {
+    // Rooster body
+    ctx.fillStyle = '#f8fafc'
+    ctx.strokeStyle = '#475569'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.ellipse(0, 2, 13, 11, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    // Red comb
+    ctx.fillStyle = '#ef4444'
+    ctx.beginPath()
+    ctx.arc(-4, -14, 3.5, 0, Math.PI * 2)
+    ctx.arc(0, -16, 4, 0, Math.PI * 2)
+    ctx.arc(4, -14, 3.5, 0, Math.PI * 2)
+    ctx.fill()
+    // Head
+    ctx.fillStyle = '#ffffff'
+    ctx.beginPath()
+    ctx.arc(0, -6, 9, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    // Eyes
+    ctx.fillStyle = '#0f172a'
+    ctx.beginPath()
+    ctx.arc(-3.5, -8, 1.8, 0, Math.PI * 2)
+    ctx.arc(3.5, -8, 1.8, 0, Math.PI * 2)
+    ctx.fill()
+    // Beak & wattle
+    ctx.fillStyle = '#f59e0b'
+    ctx.beginPath()
+    ctx.moveTo(-4, -4)
+    ctx.lineTo(4, -4)
+    ctx.lineTo(0, 0)
+    ctx.closePath()
+    ctx.fill()
+    ctx.fillStyle = '#dc2626'
+    ctx.beginPath()
+    ctx.arc(0, 2, 2.5, 0, Math.PI * 2)
+    ctx.fill()
+    return
+  }
+
+  // Default: Duck
+  ctx.fillStyle = '#fde047'
+  ctx.strokeStyle = '#854d0e'
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.ellipse(0, 2, 13, 11, 0, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = '#fef08a'
+  ctx.beginPath()
+  ctx.arc(0, -6, 9, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = '#0f172a'
+  ctx.beginPath()
+  ctx.arc(-3.5, -8, 1.8, 0, Math.PI * 2)
+  ctx.arc(3.5, -8, 1.8, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#f97316'
+  ctx.beginPath()
+  ctx.ellipse(0, -3.5, 4.5, 2.5, 0, 0, Math.PI * 2)
+  ctx.fill()
+}
+
+function drawScene(ctx, state, character = 'duck') {
   ctx.clearRect(0, 0, WIDTH, HEIGHT)
 
   const cam = state.cameraRow
@@ -88,6 +203,50 @@ function drawScene(ctx, state) {
         const wx = lane.dir > 0 ? cx + cw - 14 : cx + 5
         ctx.fillRect(wx, cy + 4, 9, ch - 8)
       }
+    } else if (lane.type === 'rail') {
+      ctx.fillStyle = '#57534e'
+      ctx.fillRect(0, y, WIDTH, CELL + 1)
+      // Wooden sleepers
+      ctx.fillStyle = '#78350f'
+      for (let sx = 6; sx < WIDTH; sx += 18) {
+        ctx.fillRect(sx, y + 6, 7, CELL - 12)
+      }
+      // Steel rails
+      ctx.fillStyle = '#cbd5e1'
+      ctx.fillRect(0, y + 11, WIDTH, 4)
+      ctx.fillRect(0, y + CELL - 15, WIDTH, 4)
+      // Warning signal light
+      const warning = lane.railState === 'warning' || lane.railState === 'passing'
+      const blink = warning && Math.floor(state.time * 10) % 2 === 0
+      const sigX = lane.dir > 0 ? 14 : WIDTH - 14
+      ctx.fillStyle = '#1e293b'
+      ctx.fillRect(sigX - 6, y + 5, 12, 16)
+      ctx.fillStyle = blink ? '#ef4444' : warning ? '#7f1d1d' : '#334155'
+      ctx.beginPath()
+      ctx.arc(sigX, y + 13, 4.5, 0, Math.PI * 2)
+      ctx.fill()
+
+      // Train
+      for (const train of lane.items) {
+        const tx = train.x * CELL
+        const tw = train.len * CELL
+        const ty = y + 4
+        const th = CELL - 8
+        ctx.fillStyle = '#dc2626'
+        ctx.beginPath()
+        ctx.roundRect(tx, ty, tw, th, 8)
+        ctx.fill()
+        ctx.strokeStyle = '#7f1d1d'
+        ctx.lineWidth = 2
+        ctx.stroke()
+        // Stripe & windows
+        ctx.fillStyle = '#fef08a'
+        ctx.fillRect(tx + 8, ty + th - 8, tw - 16, 3)
+        ctx.fillStyle = '#bae6fd'
+        for (let wx = tx + 14; wx < tx + tw - 24; wx += 26) {
+          ctx.fillRect(wx, ty + 6, 16, 10)
+        }
+      }
     } else if (lane.type === 'river') {
       ctx.fillStyle = '#0284c7'
       ctx.fillRect(0, y, WIDTH, CELL + 1)
@@ -135,47 +294,19 @@ function drawScene(ctx, state) {
     }
   }
 
-  // Draw duck
+  // Draw character
   const px = state.player.x * CELL + CELL / 2
   const py = rowToY(state.player.row) + CELL / 2 - Math.sin(state.player.hop * Math.PI) * 10
   ctx.save()
   ctx.translate(px, py)
-  // Shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.22)'
-  ctx.beginPath()
-  ctx.ellipse(0, 13, 12, 5, 0, 0, Math.PI * 2)
-  ctx.fill()
-  // Body
-  ctx.fillStyle = '#fde047'
-  ctx.strokeStyle = '#854d0e'
-  ctx.lineWidth = 2
-  ctx.beginPath()
-  ctx.ellipse(0, 2, 13, 11, 0, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.stroke()
-  // Head
-  ctx.fillStyle = '#fef08a'
-  ctx.beginPath()
-  ctx.arc(0, -6, 9, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.stroke()
-  // Eyes
-  ctx.fillStyle = '#0f172a'
-  ctx.beginPath()
-  ctx.arc(-3.5, -8, 1.8, 0, Math.PI * 2)
-  ctx.arc(3.5, -8, 1.8, 0, Math.PI * 2)
-  ctx.fill()
-  // Beak
-  ctx.fillStyle = '#f97316'
-  ctx.beginPath()
-  ctx.ellipse(0, -3.5, 4.5, 2.5, 0, 0, Math.PI * 2)
-  ctx.fill()
+  drawCharacter(ctx, character)
   ctx.restore()
 }
 
 export default function Crossy({ player }) {
   const [started, setStarted] = useState(false)
   const [mode, setMode] = useState('classic')
+  const [character, setCharacter] = useState('duck')
   const [hud, setHud] = useState({ score: 0, coins: 0, status: 'playing', reason: '' })
   const [best, setBest] = useState(() => Number(read(bestKey(player, 'classic')) || 0))
   const sound = useSounds('crossy')
@@ -243,14 +374,14 @@ export default function Crossy({ player }) {
       const canvas = canvasRef.current
       if (canvas) {
         const ctx = canvas.getContext('2d')
-        if (ctx) drawScene(ctx, next)
+        if (ctx) drawScene(ctx, next, character)
       }
       rafId = requestAnimationFrame(loop)
     }
 
     rafId = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(rafId)
-  }, [started, player, sound])
+  }, [started, player, sound, character])
 
   useEffect(() => {
     if (!started) return
@@ -313,16 +444,19 @@ export default function Crossy({ player }) {
         }}
       >
         <Choices title="Chế độ chơi" options={MODES} value={mode} onChange={setMode} />
+        <Choices title="Nhân vật" options={CHARACTERS} value={character} onChange={setCharacter} />
       </StartScreen>
     )
   }
 
   const reasonText =
     hud.reason === 'car'
-      ? 'Chú vịt bị xe đụng mất rồi!'
-      : hud.reason === 'water'
-        ? 'Chú vịt rơi xuống sông rồi!'
-        : 'Chú vịt trôi ra khỏi bờ rồi!'
+      ? 'Bị xe đụng mất rồi!'
+      : hud.reason === 'train'
+        ? 'Bị tàu hỏa tông mất rồi!'
+        : hud.reason === 'water'
+          ? 'Rơi xuống sông mất rồi!'
+          : 'Trôi ra khỏi bờ mất rồi!'
 
   return (
     <main className="cx-page">
