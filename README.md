@@ -535,3 +535,4 @@ Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.te
 | `/ban-bi-sat` | `pinball` | Bắn bi sắt 2 bàn, có đường dốc và Multiball |
 | `/giai-o-chu` | `crossword` | Ô chữ tiếng Việt 8 chủ đề, tự lưu ô chữ dở |
 | `/bau-cua-tom-ca` | `baucua` | Bầu cua với 3 bot: đặt cược hoặc làm cái, chỉ dùng xu ảo |
+| `/dua-thuyen-rong` | `dragonboat` | Gõ trống theo nhịp, đổi làn né xoáy nước, đua 1000 m |

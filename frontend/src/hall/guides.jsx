@@ -316,6 +316,19 @@ export const guides = [
     play: [['bau-cua-tom-ca', 'Chơi ngay']]
   },
   {
+    id: 'dua-thuyen-rong', name: 'Đua thuyền rồng', cover: 'dragonboat', people: '1–2 người',
+    goal: 'Gõ trống đúng nhịp và lái thuyền khéo léo để về đích 1000m đầu tiên.',
+    steps: [
+      'Chọn Đua với 3 thuyền máy hoặc 2 người chung máy đối đầu.',
+      'Bấm nút Trống (hoặc phím Space / S / K) đúng lúc vòng nhịp chạm tâm để tăng tốc và giữ chuỗi combo.',
+      'Chuyển giữa 3 làn sông (A/D, mũi tên trái/phải hoặc nút chạm) để né xoáy nước và đi qua cửa hoa sen tăng tốc.',
+      'Thuyền chạm mốc 1000m trước sẽ giành chiến thắng.'
+    ],
+    tips: ['Giữ nhịp gõ Chuẩn liên tiếp sẽ tăng tốc mạnh hơn bấm loạn nhịp.', 'Tránh xoáy nước vì chúng làm tụt tốc và ngắt combo.'],
+    score: 'Kỷ lục ghi lại thời gian hoàn thành đường đua 1000m nhanh nhất của bạn.',
+    play: [['dua-thuyen-rong', 'Chơi ngay']]
+  },
+  {
     id: 'golf-mini',
     name: 'Golf mini',
     cover: 'golf',
