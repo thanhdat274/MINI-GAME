@@ -234,3 +234,5 @@
     transition: none;
   }
 }
+
+@media (min-width:600px){.sol-wrap{padding-bottom:0}}
