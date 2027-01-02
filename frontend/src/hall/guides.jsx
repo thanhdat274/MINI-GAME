@@ -2679,4 +2679,16 @@ export const guides = [
     score: 'Lưu kỷ lục độ cao tầng tháp và chuỗi Perfect dài nhất.',
     play: [['xep-thap', 'Chơi ngay']]
   },
+  {
+    id: 'xep-hinh-tangram', name: 'Xếp hình Tangram', cover: 'tangram', people: '1 người',
+    goal: 'Sắp xếp đủ 7 mảnh hình học Tangram sao cho ghép khít hoàn toàn vào hình bóng mẫu.',
+    steps: [
+      'Kéo thả từng mảnh vào vị trí trên hình bóng (tự động hút lưới 0.5 đơn vị).',
+      'Bấm nút Xoay 45° để xoay mảnh đang chọn, hoặc bấm Lật cho hình bình hành.',
+      'Dùng nút Gợi ý để đặt giúp 1 mảnh khi bị kẹt.'
+    ],
+    tips: ['Đặt 2 tam giác lớn nhất trước vì chúng chiếm gần một nửa diện tích hình mẫu.'],
+    score: 'Lưu tiến độ số hình đã hoàn thành trong 10 hình bóng mẫu.',
+    play: [['xep-hinh-tangram', 'Chơi ngay']]
+  },
 ]
