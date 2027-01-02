@@ -14,6 +14,9 @@ test('Shared room, seats, rejoin, movement, substitution, timeout and replay',()
  for(let i=1;i<6;i++)assert.equal(call(i,'join').me,i)
  assert.equal(call(6,'join').me,-1)
  call(1,'start',{},409)
+ assert.equal(call(0,'configure',{goal:15}).goal,15)
+ assert.equal(call(0,'configure',{goal:9}).goal,15)
+ assert.equal(call(0,'configure',{goal:7}).goal,7)
  const {match}=call(0,'start').game
  call(6,'move',{match,x:1},403)
  const move=(i,data)=>call(i,'move',{match,...data}).game
@@ -29,13 +32,14 @@ test('Shared room, seats, rejoin, movement, substitution, timeout and replay',()
  call(0,'leave')
  assert.ok(call(1,'sync').game.people[0].bot)
  assert.equal(call(1,'sync').host,1)
- for(let j=0;j<6;j++){
+ for(let j=0;j<40&&call(1,'sync').game.phase==='play';j++){
   now+=35000
   for(let i=1;i<6;i++)call(i,'sync')
  }
  const end=call(1,'sync').game
  assert.equal(end.phase,'end')
- assert.ok([-1,0,1].includes(end.winner))
+ assert.ok(end.scores[end.winner]>=7)
+ assert.ok(end.scores[end.winner]-end.scores[1-end.winner]>=2)
  assert.equal(call(1,'start').game.match,2)
  db.close()
 })

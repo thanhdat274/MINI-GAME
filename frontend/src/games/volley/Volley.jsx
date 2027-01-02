@@ -8,7 +8,7 @@ import {FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
 import {askUser} from '../../ask'
 
-import {stages,start,advance,control,colors} from './rules.mjs'
+import {stages,goals,start,advance,control,colors} from './rules.mjs'
 import {mount} from './scene'
 import SoundButton from '../../SoundButton'
 import useGameSounds from '../../useGameSounds'
@@ -20,13 +20,14 @@ const sounds={flip,win,miss}
 
 const path='bong-chuyen-bai-bien-3d'
 const sizes=[2,4,6].map(n=>[n,n/2+' đấu '+n/2])
+const lengths=goals.map((n,i)=>[n,n+' điểm',['Nhanh','Vừa','Như thi đấu'][i]])
 export default function Volley({player}){
  const [mode,choose]=useState(0),[id,select]=useState(1),[code,type]=useState(()=>startCode('volley'))
  const [screen,show]=useState(code?'online':'menu'),[room,set]=useState(null)
  const [error,warn]=useState(''),[busy,wait]=useState(false)
  const input=useRef({keys:new Set(),actions:[],x:0,z:0}),[round,replay]=useState(0)
  const seq=useRef(0),request=useRef()
- const [size,count]=useState(2)
+ const [size,count]=useState(2),[goal,aim]=useState(7)
  function menu(){
   seq.current++;show('menu');set(null);type('');warn('');wait(false)
   holdSeat('volley','');history.replaceState(null,'','/'+path)
@@ -36,7 +37,7 @@ export default function Volley({player}){
   const token=++seq.current
   if(!['sync','move'].includes(op))wait(true)
   try{
-   const data={mode:id,size,code,...patch}
+   const data={mode:id,size,goal,code,...patch}
    const r=op==='quick'?await joinAny('volley',data):await post('volley/'+op,data)
    if(seq.current!==token)return
    if(r.left)return menu()
@@ -70,7 +71,8 @@ export default function Volley({player}){
   <GameSelect label="Bãi biển" value={id} onChange={select} options={stages.map((name,i)=>[i+1,name])}/>
 
   <Choices title="Quân số · Máy bù chỗ" options={sizes} value={size} onChange={count}/>
-  <p>Chạm 7 điểm trước để thắng. Đến vòng trên cát để tự đỡ bóng. Online 2–6 người.</p>
+  <Choices title="Trận đấu tới" options={lengths} value={goal} onChange={aim}/>
+  <p>Phải hơn đối thủ 2 điểm mới thắng. Đến vòng trên cát để tự đỡ bóng. Online 2–6 người.</p>
  </StartScreen>
  const alert=error&&<p role="alert">{error}</p>
  if(screen==='online'&&!room)return <main className="vb3-game"><h2>Bóng chuyền bãi biển 3D</h2><FindRoom {...{code,type,busy}} request={send} back={menu}>{alert}</FindRoom></main>
@@ -81,13 +83,13 @@ export default function Volley({player}){
   else menu()
  }
  if(room&&!g)return <main className="vb3-game"><h2>Phòng {code}</h2>{alert}
-  <Invite code={code} path={path} people={names} host={host} me={me} size={6} busy={busy} change={host===me?v=>send('configure',v):undefined} rules={[['Bãi biển',room.mode,stages.map((v,i)=>[i+1,v]),'mode'],['Quân số',room.size,sizes,'size']]} note="Ghế lẻ vào đội xanh, ghế chẵn vào đội cam. Máy bù chỗ trống. Đội tự mở rộng khi có thêm bạn."/>
+  <Invite code={code} path={path} people={names} host={host} me={me} size={6} busy={busy} change={host===me?v=>send('configure',v):undefined} rules={[['Bãi biển',room.mode,stages.map((v,i)=>[i+1,v]),'mode'],['Quân số',room.size,sizes,'size'],['Trận tới',room.goal,lengths.map(l=>l.slice(0,2)),'goal']]} note="Ghế lẻ vào đội xanh, ghế chẵn vào đội cam. Máy bù chỗ trống. Đội tự mở rộng khi có thêm bạn."/>
 
   {me===host?<button className="primary" disabled={busy||names.length<2} onClick={()=>send('start')}>Bắt đầu trận</button>:<p>Chờ chủ phòng bắt đầu</p>}
   <ModeButton onClick={leave}>Rời phòng</ModeButton></main>
  return <main className="vb3-game">{alert}
  <Game key={g?code+'-'+g.match:id+'-'+round} id={g?.id??id} server={g} me={me??0} input={input}
- names={names||[player.name]} size={size}  host={host===me} code={code} busy={busy}
+ names={names||[player.name]} size={size} goal={goal} host={host===me} code={code} busy={busy}
  again={()=>g?send('start'):replay(round+1)} leave={leave}/>
  </main>
 }
@@ -99,7 +101,7 @@ function command(input){
  z:z+on('KeyS','ArrowDown')-on('KeyW','ArrowUp'),action:actions.shift()}
  return input.portrait?{...cmd,x:-cmd.z,z:cmd.x}:cmd
 }
-function Game({id,server,me,input,names,size,host,code,busy,again,leave}){
+function Game({id,server,me,input,names,size,goal,host,code,busy,again,leave}){
  const canvas=useRef(),snapshot=useRef(server),paused=useRef(false)
  const sound=useGameSounds('volley:sound',sounds),audio=useRef(sound)
  audio.current=sound;snapshot.current=server
@@ -114,7 +116,7 @@ function Game({id,server,me,input,names,size,host,code,busy,again,leave}){
  function pauseGame(){reset();paused.current=!paused.current;toggle(paused.current)}
  useEffect(()=>{
   reset()
-  const game=server?structuredClone(server):start(id,1,0,1,size)
+  const game=server?structuredClone(server):start(id,1,0,1,size,undefined,goal)
 
   const stage=mount(canvas.current,game,me)
   const keys=['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyE','Space']
@@ -139,7 +141,7 @@ function Game({id,server,me,input,names,size,host,code,busy,again,leave}){
      seen=snapshot.current
      Object.assign(game,structuredClone(seen))
     }
-    if(game.phase==='play')advance(game,Math.min(game.time+elapsed,seen.time+145,game.until-1))
+    if(game.phase==='play')advance(game,Math.min(game.time+elapsed,seen.time+145))
    }else if(!paused.current){
     control(game,0,{...command(pad),match:game.match},game.time)
     advance(game,game.time+elapsed)
@@ -155,7 +157,7 @@ function Game({id,server,me,input,names,size,host,code,busy,again,leave}){
    count=game.hits;damage=game.scores[1-me%2]
    stage.draw(game)
    const seconds=t=>Math.max(0,Math.ceil((t-game.time)/1000))
-   const h={end,winner:game.winner,seconds:seconds(game.until),scores:game.scores,n:game.people.length,
+   const h={end,winner:game.winner,goal:game.goal,scores:game.scores,n:game.people.length,
     server:game.server,serve:seconds(game.serve),ready:game.time>=game.ready,note:game.note,passing:p?.pass>game.time,rally:game.rally}
    const key=JSON.stringify(h)
    if(key!==lastHud){lastHud=key;update(h)}
@@ -178,14 +180,14 @@ function Game({id,server,me,input,names,size,host,code,busy,again,leave}){
  }
  function release(){pad.x=pad.z=0;stick.current.style.transform=''}
 
- const {end,winner,seconds,scores=[0,0],serve,ready,passing,n,rally}=hud
+ const {end,winner,goal:target,scores=[0,0],serve,ready,passing,n,rally}=hud
  const roster=[...names]
  while(roster.length<n)roster.push('Máy '+(roster.length+1))
  const serving=me===hud.server
  const status=serve?(serving?'Bạn':roster[hud.server])+' giao bóng · '+serve+'s':passing?'Đang chờ chuyền':(hud.note||'Đến vòng đón bóng')+' · '+(rally||0)+' lượt chạm'
  return <>
  <div className="vb3-head"><b>{stages[id-1]}</b>
- <strong className="vb-score">{scores.join(' : ')}</strong><strong>{seconds??'…'} s</strong>
+ <strong className="vb-score">{scores.join(' : ')}</strong><strong title="Phải hơn 2 điểm mới thắng">🏁 {target??goal}</strong>
  {!server&&!end&&<button onClick={pauseGame} aria-label={pause?'Tiếp tục':'Tạm dừng'}>{pause?'▶':'Ⅱ'}</button>}
  <SoundButton sound={sound}/></div>
  <div className="vb3-team">{server&&<b>#{code}</b>}{roster.map((n,i)=><span key={i} title={n} style={{borderColor:colors[i]}}>{i===me?'Bạn':n}</span>)}</div>

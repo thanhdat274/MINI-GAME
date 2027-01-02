@@ -551,7 +551,7 @@ Chơi cùng bot hoặc online 2–12 người, từ 1 đấu 1 đến 6 đấu 6
 
 ### Bóng chuyền bãi biển 3D · /bong-chuyen-bai-bien-3d
 
-Chơi cùng máy hoặc online 2–6 người. Chọn 1 đấu 1, 2 đấu 2 hoặc 3 đấu 3. Máy bù ghế trống. Dùng WASD, phím mũi tên hoặc cần cảm ứng để đón bóng. Space để giao, nhảy đập hoặc chắn bóng. E để chuyền. Đạt 7 điểm trước hoặc dẫn sau 3 phút để thắng.
+Chơi cùng máy hoặc online 2–6 người. Chọn 1 đấu 1, 2 đấu 2 hoặc 3 đấu 3. Máy bù ghế trống. Dùng WASD, phím mũi tên hoặc cần cảm ứng để đón bóng. Space để giao, nhảy đập hoặc chắn bóng. E để chuyền. Chọn trận tới 7, 15 hoặc 21 điểm, phải hơn 2 điểm mới thắng, không tính giờ.
 
 ### Bịt mắt chỉ đường 3D · /bit-mat-chi-duong-3d
 

@@ -1,6 +1,9 @@
 export const stages=['Biển ngọc','Hoàng hôn','Đêm hội']
 export const colors=['#1682ff','#ff6128','#215ce7','#ff8832','#00b7ff','#ee4432']
 export const size=n=>[2,4,6].includes(n)?n:2
+// Điểm để thắng trận. Phải hơn ít nhất 2 điểm, nên 20–20 đánh tiếp tới 22–20, 23–21…
+export const goals=[7,15,21]
+export const goalOf=n=>goals.includes(n)?n:7
 const sign=i=>i%2?1:-1
 const clamp=(x,max)=>Math.max(-max,Math.min(max,x))
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
@@ -23,16 +26,16 @@ function reset(g,team){
  g.ball={x:p.x,y:1.65,z:p.z,vx:0,vy:0,vz:0}
  g.serve=g.time+3200;g.ready=g.time+650;g.touches=0;g.last=-1;g.rally=0;g.target=null
 }
-export function start(id,n,now,match=1,count=2,seed=Math.random()*6.28){
+export function start(id,n,now,match=1,count=2,seed=Math.random()*6.28,goal=7){
  const total=Math.max(size(count),Math.ceil(n/2)*2)
  const people=Array.from({length:total},(_,i)=>({bot:i>=n,last:now}))
- const g={id,seed,match,people,time:now,until:now+180000,phase:'play',winner:-1,scores:[0,0],hits:0,note:''}
+ const g={id,seed,match,people,time:now,goal:goalOf(goal),phase:'play',winner:-1,scores:[0,0],hits:0,note:''}
  reset(g,0)
  return g
 }
 function point(g,team,note){
  g.scores[team]++;g.note=note;g.pointAt=g.time
- if(g.scores[team]>=7){g.winner=team;g.phase='end'}
+ if(g.scores[team]>=goalOf(g.goal)&&g.scores[team]-g.scores[1-team]>=2){g.winner=team;g.phase='end'}
  else reset(g,team)
 }
 // Solve the vertical launch speed from the requested flight time and landing height.
@@ -120,10 +123,7 @@ function step(g,dt){
 }
 export function advance(g,now){
  while(g.phase==='play'&&g.time<now){
-  const ms=Math.min(25,now-g.time,g.until-g.time)
+  const ms=Math.min(25,now-g.time)
   g.time+=ms;step(g,ms/1000)
-  if(g.time>=g.until&&g.phase==='play'){
-   g.phase='end';g.winner=g.scores[0]===g.scores[1]?-1:Number(g.scores[1]>g.scores[0])
-  }
  }
 }

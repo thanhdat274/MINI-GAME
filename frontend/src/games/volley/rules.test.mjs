@@ -4,11 +4,11 @@ import {start,advance,control} from './rules.mjs'
 test('Bots play all three team sizes and beaches to a result',()=>{
  for(const n of [2,4,6])for(const id of [1,2,3]){
   const g=start(id,0,0,1,n,id)
-  advance(g,180000)
+  advance(g,1200000)
   assert.equal(g.phase,'end')
   assert.ok(g.hits>7)
-  assert.equal(Math.max(...g.scores),7)
-  assert.equal(g.scores[g.winner],7)
+  assert.ok(g.scores[g.winner]>=7)
+  assert.ok(g.scores[g.winner]-g.scores[1-g.winner]>=2)
  }
 })
 test('Serve permission, stale input and rotating service',()=>{
@@ -65,4 +65,19 @@ test('Uneven lobby fills and net error ends match',()=>{
  advance(g,825)
  assert.equal(g.winner,1)
  assert.equal(g.phase,'end')
+})
+test('Matches to 15 and 21 need a two-point lead and have no clock',()=>{
+ for(const goal of [15,21]){
+  const g=start(1,0,0,1,2,1,goal)
+  advance(g,3600000)
+  assert.equal(g.phase,'end')
+  assert.ok(g.scores[g.winner]>=goal)
+  assert.ok(g.scores[g.winner]-g.scores[1-g.winner]>=2)
+ }
+ const g=start(1,2,0,1,2,0,15)
+ const score=()=>{Object.assign(g,{serve:0,last:0,target:{x:5,z:0,team:1}});Object.assign(g.ball,{x:5,y:.25,vy:-2,vx:0,vz:0});advance(g,g.time+20)}
+ g.scores=[14,14]
+ score();assert.deepEqual(g.scores,[15,14]);assert.equal(g.phase,'play')
+ score();assert.deepEqual(g.scores,[16,14]);assert.equal(g.winner,0)
+ assert.equal(start(1,1,0,1,2,0,99).goal,7)
 })

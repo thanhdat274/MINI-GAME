@@ -1577,11 +1577,11 @@ export const guides = [
   },
   {
     id:'bong-chuyen-bai-bien-3d', name:'Bóng chuyền bãi biển 3D', cover:'volley', people:'1–6 người',
-    goal:'Đưa bóng chạm cát bên sân đối thủ. Đội nào đạt 7 điểm trước sẽ thắng.',
-    steps:['Ghế lẻ vào đội xanh, ghế chẵn vào đội cam. Máy bù đủ hai đội. Bạn có vòng trắng dưới chân.','Di chuyển bằng cần cảm ứng, WASD hoặc phím mũi tên đến vòng dự báo bóng rơi. Đứng gần bóng để tự đỡ.','Nhấn Space để giao bóng hoặc nhảy đập. Nhảy sát lưới để chắn bóng. Nhấn E trước khi đỡ để chuyền cho đồng đội.'],
+    goal:'Đưa bóng chạm cát bên sân đối thủ. Đội nào đạt đủ điểm trước và hơn ít nhất 2 điểm sẽ thắng.',
+    steps:['Chọn trận tới 7, 15 hoặc 21 điểm. Ghế lẻ vào đội xanh, ghế chẵn vào đội cam. Máy bù đủ hai đội. Bạn có vòng trắng dưới chân.','Di chuyển bằng cần cảm ứng, WASD hoặc phím mũi tên đến vòng dự báo bóng rơi. Đứng gần bóng để tự đỡ.','Nhấn Space để giao bóng hoặc nhảy đập. Nhảy sát lưới để chắn bóng. Nhấn E trước khi đỡ để chuyền cho đồng đội.'],
     figure:<strong>🏝️　🏐　🌊</strong>,caption:'Di chuyển ngang sân khi chạm bóng để điều hướng cú đánh.',
     tips:['Mỗi đội được chạm tối đa ba lần. Khi đánh đơn, hãy nhảy đúng lúc bóng hạ xuống.','Sau vài giây hệ thống sẽ tự giao bóng. Bóng không qua lưới hoặc rơi ngoài sân sẽ mất điểm.'],
-    score:'Mỗi pha thắng được một điểm và quyền giao bóng. Sau 3 phút, đội dẫn điểm thắng. Bằng điểm thì hòa.',
+    score:'Mỗi pha thắng được một điểm và quyền giao bóng. Trận không tính giờ. Khi 6–6, 14–14 hoặc 20–20, hai đội đánh tiếp tới khi một đội hơn 2 điểm.',
     play:[['bong-chuyen-bai-bien-3d','Chơi ngay']]
   },
   {

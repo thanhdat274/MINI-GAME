@@ -1,5 +1,5 @@
 const {randomInt}=require('node:crypto')
-const {stages,start,advance,control,size}=require('../../../frontend/src/games/volley/rules.mjs')
+const {stages,goals,goalOf,start,advance,control,size}=require('../../../frontend/src/games/volley/rules.mjs')
 const {keep,attend,away,regroup,ending,settle,configure}=require('../../site/rooms')
 module.exports=(db,clock=Date.now)=>{
  const record=ending(db)
@@ -11,9 +11,9 @@ module.exports=(db,clock=Date.now)=>{
   if(!id)return send({},403)
   let code=String(d.code)
   const now=clock(),cut=now-3600000,name=String(d.nick||d.name||'Khách').slice(0,24)
-  const reply=r=>send({phase:r.game?.phase||"lobby",code,now,names:r.names,me:r.ids.indexOf(id),host:r.host??0,game:r.game,mode:r.mode,size:r.size})
+  const reply=r=>send({phase:r.game?.phase||"lobby",code,now,names:r.names,me:r.ids.indexOf(id),host:r.host??0,game:r.game,mode:r.mode,size:r.size,goal:goalOf(r.goal)})
   if(op==='create'){
-   const r={size:size(d.size),ids:[id],names:[name],public:d.public===true,mode:Number.isInteger(d.mode)&&d.mode>=1&&d.mode<=stages.length?d.mode:1}
+   const r={size:size(d.size),goal:goalOf(d.goal),ids:[id],names:[name],public:d.public===true,mode:Number.isInteger(d.mode)&&d.mode>=1&&d.mode<=stages.length?d.mode:1}
    keep(r,r.names,id,now)
    db.prepare('DELETE FROM volley_rooms WHERE touched<?').run(cut)
    do{code=String(randomInt(100000,1000000))}while(!add.run(code,JSON.stringify(r),now).changes)
@@ -54,10 +54,10 @@ module.exports=(db,clock=Date.now)=>{
     }
     dirty=true
    }else if(op==='configure'&&!g&&i===(r.host??0)){
-    dirty=configure(r,d,{size:[2,4,6],mode:Array.from({length:stages.length},(_,i)=>i+1)})||dirty
+    dirty=configure(r,d,{size:[2,4,6],goal:goals,mode:Array.from({length:stages.length},(_,i)=>i+1)})||dirty
    }else if(op==='start'&&i===(r.host??0)&&(!g||ended)&&r.ids.length>=2){
     if(ended)regroup(r,now)
-    if(r.ids.length>=2)r.game=start(r.mode,r.ids.length,now,(r.match||0)+1,r.size)
+    if(r.ids.length>=2)r.game=start(r.mode,r.ids.length,now,(r.match||0)+1,r.size,undefined,r.goal)
     dirty=true
    }else if(!['sync','join','watch','move'].includes(op))return send({error:'Cần chủ phòng và ít nhất hai người.'},409)
    if(!dirty)return reply(r)

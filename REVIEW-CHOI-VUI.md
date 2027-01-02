@@ -100,7 +100,7 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 | Golf mini | Đúng | Tự vẽ sân; sân Hội An, Hạ Long |
 | Cầu lông | Đúng, cách biệt 2 | Trọng tài thổi giao cầu lỗi; giải đấu nhỏ |
 | Bóng bàn | Ván 11 cách biệt 2. Ván 7 thì không, bóng nảy thành bên | Ghi rõ kiểu vui; thêm bàn chuẩn không có thành, giao bóng chạm hai sân |
-| Bóng chuyền bãi biển | Đúng 3 chạm. Chỉ tới 7 điểm, ngoài đời 21 cách biệt 2 | Trận dài 15 hoặc 21; gió; sân đêm |
+| Bóng chuyền bãi biển | Đúng 3 chạm, trận tới 7, 15 hoặc 21 điểm, hơn 2 điểm mới thắng | Gió; sân đêm |
 | Bóng né | Đúng, bắt bóng cứu đồng đội | Sân có vật cản; bóng đặc biệt; chế độ vua né |
 | Bóng rổ | Đơn giản hóa | Ném phạt, ném 3 điểm theo vạch; rổ di chuyển |
 | Bóng đá đầu to | Kiểu vui | Đấu 2–2; kỹ năng riêng từng cầu thủ |
