@@ -342,6 +342,19 @@ export const guides = [
     play: [['co-ganh', 'Chơi ngay']]
   },
   {
+    id: 'rung-chuong-vang', name: 'Rung chuông vàng', cover: 'quiz', people: '1 người + 19 thí sinh',
+    goal: 'Trả lời chính xác các câu hỏi kiến thức để trụ lại cuối cùng và rung chuông vàng.',
+    steps: [
+      'Chọn chế độ Đấu trường 20 thí sinh (loại trực tiếp trong 15 giây mỗi câu) hoặc Leo mốc 15 câu (có 3 quyền trợ giúp 50:50, Hỏi khán giả, Đổi câu).',
+      'Chọn chủ đề Tổng hợp hoặc một trong 5 chủ đề riêng: Việt Nam, Khoa học, Địa lý, Văn hóa, Tư duy.',
+      'Chọn đáp án A, B, C hoặc D (hoặc bấm phím 1–4) trước khi hết giờ.',
+      'Đọc phần giải thích ngắn sau mỗi câu để tích lũy thêm kiến thức.'
+    ],
+    tips: ['Trong Đấu trường, giữ quyền Cứu trợ cho các câu khó ở chặng cuối.', 'Ở chế độ Leo mốc, vượt qua câu 5 và câu 10 sẽ chốt được mốc điểm an toàn.'],
+    score: 'Lưu điểm cao nhất và số lần rung chuông vàng thành công của bạn.',
+    play: [['rung-chuong-vang', 'Chơi ngay']]
+  },
+  {
     id: 'golf-mini',
     name: 'Golf mini',
     cover: 'golf',
