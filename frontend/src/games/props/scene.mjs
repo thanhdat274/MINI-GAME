@@ -1,9 +1,11 @@
 import * as T from 'three'
-import {baker} from '../../three-kit.mjs'
+import {baker,sizer} from '../../three-kit.mjs'
+import {lightMode} from '../../quality'
 import {hide} from './rules.mjs'
 
 export function createView(canvas){
- const renderer=new T.WebGLRenderer({canvas,antialias:true})
+ const renderer=new T.WebGLRenderer({canvas,antialias:!lightMode()})
+ const sharp=sizer(renderer,canvas,1.6)
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-6,6,5,-5,.1,80)
  const sun=new T.DirectionalLight(0xffefd8,2.1)
  sun.position.set(-5,10,4)
@@ -83,12 +85,13 @@ export function createView(canvas){
   m.rotation.x=-Math.PI/2
  }
  function paint(g){
+  sharp(performance.now())
   if(!ready)build(g.map)
   const width=canvas.clientWidth,height=canvas.clientHeight
   if(!width||!height)return
   if(width!==w||height!==h){
    w=width;h=height
-   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(w,h,false)
+   renderer.setSize(w,h,false)
    const pad=matchMedia('(pointer:coarse), (hover:none)').matches&&h>330?90:0
    const scale=Math.min(w/12.1,(h-pad)/9.1)
    cam.left=-w/scale/2;cam.right=-cam.left
