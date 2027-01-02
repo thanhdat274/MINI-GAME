@@ -55,6 +55,7 @@ export const GAMES = {
   dodge: {name:'Đại chiến bóng né 3D',icon:'☄️',path:'dai-chien-bong-ne-3d'},
   volley: {name:'Bóng chuyền bãi biển 3D',icon:'🏐',path:'bong-chuyen-bai-bien-3d'},
   submarine: {name:'Tàu ngầm gặp nạn 3D',icon:'🚢',path:'tau-ngam-gap-nan-3d'},
+  rescue: {name:'Biệt đội cứu hỏa 3D',icon:'🚒',path:'biet-doi-cuu-hoa-3d'},
   moving: {name:'Chuyển nhà siêu quậy 3D',icon:'🚚',path:'chuyen-nha'},
   bridge: {name:'Kỹ sư xây cầu 3D',icon:'🌉',path:'xay-cau'},
   timber: { name:'Rút gỗ 3D', icon:'🪵', path:'rut-go' },
@@ -103,7 +104,7 @@ export const GAME_GROUPS = {
   puzzle: ['stars','mines','link','sudoku','memory','orchard','color','sokoban','escape','watersort','rushhour','mahjong','flowfree'],
   board: ['caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves','tienlen','covay','xidach','dicewars','deckrogue'],
   folk: ['tug','loto','marbles','mandarin','danhchuyen','dacau','nemlon'],
-  action: ['claw','auction','park','climb','pirates','pets','badminton','siege','rail','robot','blind','dodge','volley','submarine','moving','bridge','timber','festival','chase','stick','moto','dash','ink','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks','basketball','breakout','pinball'],
+  action: ['claw','auction','park','climb','pirates','pets','badminton','siege','rail','robot','blind','dodge','volley','submarine','rescue','moving','bridge','timber','festival','chase','stick','moto','dash','ink','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks','basketball','breakout','pinball'],
   word: ['guess','rebus','chain','crossword']
 }
 export const GAME_IDS = Object.keys(GAMES).filter(id=>id!=='daily')
@@ -245,6 +246,7 @@ export const GAME_TITLES = [
   { game: 'dodge', wins: 5, icon: '☄️', name: 'Cao thủ bóng né' },
   { game: 'volley', wins: 5, icon: '🏐', name: 'Vua lưới biển' },
   { game: 'submarine', wins: 5, icon: '🚢', name: 'Thuyền trưởng biển sâu' },
+  { game: 'rescue', wins: 5, icon: '🚒', name: 'Đội trưởng cứu hỏa' },
   { game: 'moving', wins: 5, icon: '🚚', name: 'Vua dọn nhà' },
   { game: 'bridge', wins: 5, icon: '🌉', name: 'Kỹ sư trưởng' },
   { game: 'timber', wins: 5, icon: '🪵', name: 'Bàn tay vàng rút gỗ' },

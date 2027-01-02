@@ -1591,6 +1591,15 @@ export const guides = [
     play:[['tau-ngam-gap-nan-3d','Chơi ngay']]
   },
   {
+    id:'biet-doi-cuu-hoa-3d', name:'Biệt đội cứu hỏa 3D', cover:'rescue', people:'1–8 người',
+    goal:'Dập hết lửa và đưa mọi người về trạm chữ thập xanh trước khi hết giờ.',
+    steps:['Đi bằng WASD, phím mũi tên hoặc cần cảm ứng. Bạn có vòng sáng dưới chân.','Giữ Space hoặc Phun nước để dập đám cháy gần nhất trong tầm nhìn. Về trạm để nạp nước.','Đứng cạnh người có dấu chấm than, nhấn E hoặc Cứu người rồi đưa họ về trạm. Nhấn E lần nữa để đặt xuống.'],
+    figure:<strong>🔥　🚒　🏥</strong>,caption:'Chia nhau cứu người và khống chế lửa.',
+    tips:['Lửa lan sang ô bên cạnh. Đứng trong lửa quá lâu sẽ bị đưa về trạm.','Khi cõng người bạn đi chậm và không thể phun nước. Máy hỗ trợ khi đội dưới ba người.'],
+    score:'Hoàn thành được một sao. Thêm một sao nếu không ai quá nhiệt và một sao nếu còn ít nhất một phần ba thời gian.',
+    play:[['biet-doi-cuu-hoa-3d','Chơi ngay']]
+  },
+  {
     id:'chuyen-nha', name:'Chuyển nhà siêu quậy 3D', cover:'moving', people:'1–4 người',
     goal:'Đưa tất cả đồ đạc qua vạch sọc vàng vào thùng xe trước khi hết giờ.',
     steps:['Dùng WASD, phím mũi tên hoặc cần điều khiển để đi. Đứng sát món đồ có vòng sáng rồi nhấn E hoặc Nâng.','Giữ Q hoặc R để xoay khi đang khiêng. Đi cùng hướng với bạn để khiêng nhanh hơn. Nhấn E để thả, Space để ném theo hướng nhìn.','Đưa đồ vào đuôi xe bên phải. Xe tự xếp hàng. Ở chung cư, đợi sàn nâng hạ xuống.'],
