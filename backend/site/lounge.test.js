@@ -148,3 +148,19 @@ test('Một phòng hoặc một bảng hỏng không làm sập sảnh', () => {
   assert.deepEqual([out.online, out.waiting.map(r => r.code)], [1, [code]])
   assert.equal(out.places.home, undefined)
 })
+
+test('Nhiều trò: không câu nào gộp quá nhiều SELECT như Turso từ chối', () => {
+  const db = new DatabaseSync(':memory:'), { call, meet } = setup(db)
+  const source = require('node:fs').readFileSync(__dirname + '/lounge.js', 'utf8')
+  for (const [, game] of source.matchAll(/^  (\w+): \{ /gm))
+    db.exec(`CREATE TABLE IF NOT EXISTS ${game}_rooms (code TEXT PRIMARY KEY, state TEXT, data TEXT, updated INTEGER, touched INTEGER, rev INTEGER)`)
+  const prepare = db.prepare.bind(db)
+  db.prepare = sql => { assert.ok(sql.split(' UNION ALL ').length <= 25, 'gộp quá lớn'); return prepare(sql) }
+  delete require.cache[require.resolve('./lounge')]
+  const lounge = require('./lounge')(db)
+  meet('An')
+  const { code } = call('caro', 'quick', 'An')
+  const ask = (action, body) => { let out; lounge(action, { type: 'guest', name: 'Bo', ...body }, null, data => { out = data }, 'cookie-Bo'); return out }
+  assert.deepEqual(ask('rooms').waiting.map(r => r.code), [code])
+  assert.equal(ask('code', { code }).game, 'caro')
+})

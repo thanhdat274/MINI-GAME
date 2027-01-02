@@ -186,43 +186,42 @@ module.exports = function lounge(db, clock = Date.now) {
   const part = ({ game, fresh, table, field, time }) =>
     `SELECT * FROM (SELECT '${game}',code,${field} AS state,${time} AS updated FROM ${table} WHERE ${time}>?1-${Math.max(...fresh)} ORDER BY updated DESC LIMIT 100)`
   const liveFor = selected => db.prepare([...head, ...selected.map(part)].join(' UNION ALL '))
-  const byGame=new Map()
-  const broken=new Set()
-  let live
-  // Một bảng phòng hỏng (thiếu cột, dữ liệu lạ) không được làm sập cả sảnh:
-  // câu gộp lỗi thì thử từng trò, bỏ trò hỏng rồi gộp lại.
-  function ask(match, ...args) {
-    const selected = () => lists.filter(r => !broken.has(r.game) && (!match || r.game === match.game))
-    const key = match?.game || ''
-    try {
-      const query = match ? byGame.get(key) || liveFor(selected()) : live || liveFor(selected())
-      if (match) byGame.set(key, query)
-      else live = query
-      return query.all(...args)
-    } catch (error) {
-      if (error.offline) throw error
-      let found = 0
-      for (const list of selected()) try { liveFor([list]).all(...args) } catch (bad) {
-        if (bad.offline) throw bad
-        found++
-        broken.add(list.game)
-        console.error('Sảnh bỏ qua trò ' + list.game + ': ' + bad.message)
-      }
-      if (!found) console.error('Sảnh không gộp được câu truy vấn: ' + error.message)
-      live = undefined
-      byGame.clear()
-      // Không trò nào hỏng riêng lẻ thì câu gộp quá lớn với máy chủ dữ liệu: hỏi theo từng nhóm.
-      const rest = selected(), size = found ? rest.length || 1 : 20
-      const rows = []
-      for (let i = 0; i === 0 || i < rest.length; i += size) {
-        const batch = liveFor(rest.slice(i, i + size)).all(...args)
-        rows.push(...(i ? batch.filter(r => !['online', 'place', 'rp'].includes(r.game)) : batch))
-      }
-      return rows
-    }
+  // Turso từ chối câu gộp quá nhiều SELECT ("too many terms in compound SELECT"), nên luôn hỏi theo từng cụm.
+  const CHUNK = 20
+  const chunks = list => Array.from({ length: Math.ceil(list.length / CHUNK) || 1 }, (_, i) => list.slice(i * CHUNK, (i + 1) * CHUNK))
+  const prepared = new Map()
+  const broken = new Set()
+  // Chỉ cụm đầu mang theo phần người online và RP.
+  function query(list, first) {
+    const key = first + ':' + list.map(r => r.game)
+    if (!prepared.has(key)) prepared.set(key, db.prepare([...(first ? head : []), ...list.map(part)].join(' UNION ALL ')))
+    return prepared.get(key)
   }
-  const place = db.prepare([...lists.map(({ game, table, time }) => `SELECT '${game}' AS game FROM ${table} WHERE code=?1 AND ${time}>?2-${HOUR}`),
-    ...(tables.has('parties') ? [`SELECT 'party' AS game FROM parties WHERE code=?1 AND updated>?2-${6 * HOUR}`] : [])].join(' UNION ALL '))
+  // Một bảng phòng hỏng (thiếu cột, dữ liệu lạ) không được làm sập cả sảnh: cụm lỗi thì thử từng trò rồi bỏ trò hỏng.
+  function ask(match, ...args) {
+    const selected = lists.filter(r => !broken.has(r.game) && (!match || r.game === match.game))
+    return chunks(selected).flatMap((list, i) => {
+      const params = i ? args.slice(0, 1) : args // Cụm sau chỉ có ?1.
+      try { return query(list, !i).all(...params) } catch (error) {
+        if (error.offline) throw error
+        const good = list.filter(one => {
+          try { query([one], true).all(...args); return true } catch (bad) {
+            if (bad.offline) throw bad
+            broken.add(one.game)
+            console.error('Sảnh bỏ qua trò ' + one.game + ': ' + bad.message)
+            return false
+          }
+        })
+        if (good.length === list.length) throw error
+        return good.length || !i ? query(good, !i).all(...params) : []
+      }
+    })
+  }
+  // Tìm phòng theo mã cũng phải chia cụm.
+  const where = [...lists.map(({ game, table, time }) => `SELECT '${game}' AS game FROM ${table} WHERE code=?1 AND ${time}>?2-${HOUR}`),
+    ...(tables.has('parties') ? [`SELECT 'party' AS game FROM parties WHERE code=?1 AND updated>?2-${6 * HOUR}`] : [])]
+  const places = chunks(where).map(part => db.prepare(part.join(' UNION ALL ')))
+  const place = { all: (...args) => places.flatMap(q => q.all(...args)) }
   const known = `(SELECT CASE WHEN sender=?1 THEN target ELSE sender END FROM friends WHERE sender=?1 OR target=?1)`
   const met = db.prepare(`SELECT p.*,count(DISTINCT a.src||a.game) AS games FROM plays a JOIN plays b ON a.src=b.src AND a.game=b.game AND b.player<>a.player
     JOIN people p ON p.player=b.player WHERE a.player=?1 AND a.online AND b.online AND b.player NOT IN ${known}
