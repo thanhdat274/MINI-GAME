@@ -2149,4 +2149,16 @@ export const guides = [
     score: 'Lưu kỷ lục điểm cao nhất cho chế độ Cổ điển và Siêu tốc.',
     play: [['do-bong-vong-tron', 'Chơi ngay']]
   },
+  {
+    id: 'co-hum', name: 'Cờ hùm', cover: 'cohum', people: '1–2 người',
+    goal: 'Phe Hổ cố gắng ăn đủ 5 con Dê; phe Dê cố gắng vây kín khiến cả 4 con Hổ không còn nước đi.',
+    steps: [
+      'Bàn cờ 5×5 gồm 4 con Hổ ở 4 góc và 20 con Dê.',
+      'Giai đoạn đầu, phe Dê lần lượt đặt từng con lên ô trống; sau khi đặt hết 20 con mới được di chuyển.',
+      'Phe Hổ đi 1 bước theo đường kẻ hoặc nhảy qua đầu 1 con Dê sang ô trống phía sau để ăn Dê.'
+    ],
+    tips: ['Chơi Dê: luôn đặt Dê theo cặp bảo vệ nhau sát mép bàn để Hổ không nhảy qua được.', 'Chơi Hổ: tách Dê ra sớm và giữ trung tâm để có nhiều hướng nhảy.'],
+    score: 'Lưu số trận thắng theo từng phe Hổ/Dê và độ khó.',
+    play: [['co-hum', 'Chơi ngay']]
+  },
 ]

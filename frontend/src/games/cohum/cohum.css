@@ -1,0 +1,94 @@
+.ch-wrap {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 8px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ch-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 8px 12px;
+}
+
+.ch-stats {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ch-stat {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.ch-stat small {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.ch-stat strong {
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.ch-status {
+  background: var(--surface-soft);
+  border-radius: 12px;
+  padding: 8px 12px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 0.94rem;
+}
+
+.ch-board-box {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 10px;
+  box-shadow: 0 4px 0 var(--shadow);
+}
+
+.ch-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.ch-node {
+  cursor: pointer;
+}
+
+.ch-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ch-actions button {
+  min-height: 44px;
+  padding: 0 18px;
+}
+
+@media (max-width: 420px) {
+  .ch-wrap {
+    padding: 6px 8px 12px;
+  }
+  .ch-board-box {
+    padding: 6px;
+  }
+}
+
+/* Bàn chơi co theo chiều cao để ván không phải cuộn trên máy tính. */
+@media (min-width:600px){.ch-board-box{max-width:max(300px,calc((100dvh - 262px) * 1));width:100%;margin-inline:auto}}
