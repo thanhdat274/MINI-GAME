@@ -2935,5 +2935,13 @@ export const guides = [
     tips: ['Nghỉ ở ngay dưới đoạn vàng, đầy sức rồi leo một mạch qua.'],
     score: 'Lưu thời gian lên đỉnh nhanh nhất theo từng mức.',
     play: [['leo-cot-mo', 'Chơi ngay']]
+  },
+  {
+    id: 'bit-mat-bat-de', name: 'Bịt Mắt Bắt Dê', cover: 'goatcatch', people: '1 người',
+    goal: 'Bắt được dê trong sân tối trước khi hết số bước.',
+    steps: ['Bạn đi từng ô bằng nút mũi tên hoặc phím mũi tên.', 'Tiếng dê cho biết gần hay xa và ở hướng nào.', 'Dê hay chạy ra xa: hãy dồn nó vào góc sân.'],
+    tips: ['Ép dê sát mép sân thì nó hết đường chạy.'],
+    score: 'Lưu số bước còn dư nhiều nhất theo từng mức.',
+    play: [['bit-mat-bat-de', 'Chơi ngay']]
   }
 ]

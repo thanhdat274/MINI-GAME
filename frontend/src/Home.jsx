@@ -174,6 +174,7 @@ import BanhMiShopCover from './games/banhmishop/Cover'
 import ColorLabCover from './games/colorlab/Cover'
 import SaccoRaceCover from './games/saccorace/Cover'
 import GreasePoleCover from './games/greasepole/Cover'
+import GoatCatchCover from './games/goatcatch/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -711,6 +712,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'goatcatch',group:'dan-gian',path:'bit-mat-bat-de',name:'Bịt Mắt Bắt Dê',detail:'1 người · Nghe tiếng kêu mà dồn dê',Cover:GoatCatchCover},
   {id:'greasepole',group:'dan-gian',path:'leo-cot-mo',name:'Leo Cột Mỡ',detail:'1 người · Giữ sức, vượt đoạn trơn',Cover:GreasePoleCover},
   {id:'saccorace',group:'dan-gian',path:'nhay-bao-bo',name:'Nhảy Bao Bố',detail:'1–2 người · Đúng nhịp thì nhảy xa',Cover:SaccoRaceCover},
   {id:'hexapuzzle',group:'giai-do',path:'ghep-khoi-luc-giac',name:'Ghép Khối Lục Giác',detail:'1 người · Bàn tổ ong 61 ô · Xóa hàng theo 3 trục',Cover:HexaPuzzleCover},
