@@ -2522,4 +2522,16 @@ export const guides = [
     score: 'Lưu kỷ lục điểm cao nhất cho chế độ Cổ điển và Vô tận.',
     play: [['nem-vong', 'Chơi ngay']]
   },
+  {
+    id: 've-mot-net', name: 'Vẽ một nét', cover: 'onelinedraw', people: '1 người',
+    goal: 'Vẽ đúng một nét liền đi qua toàn bộ các cạnh của hình mà không đi lặp lại bất kỳ cạnh nào.',
+    steps: [
+      'Bấm chọn một đỉnh xuất phát rồi bấm (hoặc kéo) sang đỉnh kề để nối cạnh.',
+      'Mỗi cạnh chỉ được đi qua đúng 1 lần.',
+      'Nối kín toàn bộ các cạnh trên màn hình để qua màn.'
+    ],
+    tips: ['Nếu hình có đúng 2 đỉnh bậc lẻ (số cạnh nối vào là số lẻ), bạn bắt buộc phải xuất phát từ một trong hai đỉnh đó.'],
+    score: 'Lưu tiến độ số màn đã giải qua 18 màn từ Dễ đến Khó.',
+    play: [['ve-mot-net', 'Chơi ngay']]
+  },
 ]
