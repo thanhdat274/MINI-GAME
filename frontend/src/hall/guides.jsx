@@ -2065,4 +2065,16 @@ export const guides = [
     score: 'Lưu kỷ lục điểm cao nhất theo từng chế độ Cổ điển và Khó.',
     play: [['xep-khoi-go', 'Chơi ngay']]
   },
+  {
+    id: 'lan-khoi-go', name: 'Lăn khối gỗ vào lỗ', cover: 'bloxorz', people: '1 người',
+    goal: 'Lăn khối hộp chữ nhật 1×1×2 trên nền gạch sao cho khối dựng đứng rơi lọt vào lỗ đích.',
+    steps: [
+      'Dùng phím mũi tên / WASD hoặc nút điều hướng để lăn khối sang 4 phía.',
+      'Khối chỉ thắng khi dựng đứng trên đúng 1 ô lỗ đích.',
+      'Tránh dựng đứng lên ô gạch cam yếu (sẽ gãy) và tận dụng ô công tắc để mở cầu.'
+    ],
+    tips: ['Tính ngược từ ô đích: trước khi rơi vào lỗ, khối phải nằm ngang ở 2 ô liền kề lỗ đích.'],
+    score: 'Lưu kỷ lục số bước ít nhất qua 12 màn từ Dễ đến Khó.',
+    play: [['lan-khoi-go', 'Chơi ngay']]
+  },
 ]
