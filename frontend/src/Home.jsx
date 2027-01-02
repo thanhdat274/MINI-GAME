@@ -667,7 +667,7 @@ export const catalog = [
   {id:'lion',group:'dan-gian',path:'mua-lan-ngay-tet',name:'Múa lân ngày Tết',detail:'1–6 người · Mai hoa thung · Đấu máy & Online',Cover:LionCover},
   {id:'haunt',group:'hanh-dong',path:'truong-hoc-ma-am-3d',name:'Trường học ma ám 3D',detail:'1–6 người · Sinh tồn phối hợp · Đấu máy & Online',Cover:HauntCover},
   {id:'spot',group:'giai-do',path:'tim-diem-khac-biet',name:'Tìm điểm khác biệt',detail:'1–8 người · 3 vòng tranh · Đấu máy & Online',Cover:SpotCover},
-  {id:'beat',group:'hanh-dong',path:'dai-chien-am-nhac',name:'Đại chiến âm nhạc',detail:'1–8 người · 4 làn nhịp · Đấu máy & Online',Cover:BeatCover},
+  {id:'beat',group:'hanh-dong',path:'dai-chien-am-nhac',name:'Đại chiến âm nhạc',detail:'1–8 người · 5 bài nhạc · Đấu máy & Online',Cover:BeatCover},
   {id:'props',group:'hanh-dong',path:'tron-tim-hoa-vat-3d',name:'Trốn tìm hóa vật 3D',detail:'1–12 người · Hóa đồ vật · Đấu máy & Online',Cover:PropsCover},
   {id:'claw',group:'mo-phong',path:'gap-thu-bong-3d',name:'Gắp thú bông 3D',detail:'1–8 người · 3D · Sưu tầm',Cover:ClawCover},
   {id:'auction',group:'mo-phong',path:'dau-gia-kho-hang-bi-an',name:'Đấu giá kho hàng bí ẩn',detail:'1–12 người · Đấu giá & Online',Cover:AuctionCover},

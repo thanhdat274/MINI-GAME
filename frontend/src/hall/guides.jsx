@@ -1718,9 +1718,9 @@ export const guides = [
   {
     id:'dai-chien-am-nhac', name:'Đại chiến âm nhạc',cover:'beat',people:'1–8 người',
     goal:'Chạm đúng nhịp để vượt đối thủ trong 48 giây.',
-    steps:['Chọn độ khó và số người. Online dùng mã mời, máy bù chỗ còn trống.','Nhấn D F J K hoặc chạm vào làn khi nốt đến vạch sáng.','Bấm trượt hoặc bỏ nốt sẽ mất chuỗi combo.'],
+    steps:['Chọn một trong 5 bài nhạc, độ khó và số người. Online thì chủ phòng chọn bài, dùng mã mời, máy bù chỗ còn trống.','Nhấn D F J K hoặc chạm vào làn khi nốt đến vạch sáng.','Bấm trượt hoặc bỏ nốt sẽ mất chuỗi combo.'],
     figure:<strong>D　F　J　K</strong>,caption:'Bốn phím từ trái sang phải.',
-    tips:['Dùng tai nghe có dây để giảm độ trễ.'],score:'Perfect 100, Great 70, Good 40. Cộng thêm tối đa 20 điểm theo combo. Điểm cao nhất thắng.',
+    tips:['Bài càng nhiều BPM thì nốt càng dày. Mới chơi nên bắt đầu với Đêm rằm phố Hội.','Dùng tai nghe có dây để giảm độ trễ.'],score:'Perfect 100, Great 70, Good 40. Cộng thêm tối đa 20 điểm theo combo. Điểm cao nhất thắng.',
     play:[['dai-chien-am-nhac','Chơi ngay']]
   },
   {

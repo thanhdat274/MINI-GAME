@@ -32,7 +32,9 @@ async function run(){
  await a.screenshot({path:require('path').join(require('os').tmpdir(),'beat-check.png')})
  console.log('solo',await a.locator('.bt-me').innerText())
  await a.reload()
+ const pick=async name=>{const o=a.getByRole('button',{name}),next=a.getByLabel('Lựa chọn tiếp');for(let k=0;k<4&&!await o.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth});k++)await next.click();await o.click()}
  await click(a,/Online/)
+ await pick(/Đường đua đêm/)
  await click(a,/Bắt đầu chơi/)
  await click(a,/Tạo phòng riêng/)
  const code=(await a.locator('.bt-game h2').first().innerText()).match(/[0-9]{6}/)[0]
@@ -41,6 +43,7 @@ async function run(){
  await click(a,/Bắt đầu trận/)
  await b.locator('.bt-field').waitFor()
  await b.waitForTimeout(2850)
+ await b.getByText(/Đường đua đêm/).first().waitFor()
  assert.ok((await b.locator('.bt-track').boundingBox()).width>500)
  await b.evaluate(()=>new Promise(resolve=>{
  const go=()=>{

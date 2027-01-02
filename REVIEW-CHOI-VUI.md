@@ -7,7 +7,7 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 ## Nên làm trước
 
 1. ✅ Đã xong. **Chỉnh luật cho giống ngoài đời**: thế "mở" của Cờ gánh, đội đi trước ngẫu nhiên của Mật danh, lá Cướp và Chặn của Mèo nổ, trận 15 hoặc 21 điểm của Bóng chuyền, về đủ hạng ở Đua thuyền rồng. Mỗi việc đều nhỏ.
-2. **Thêm nội dung cho trò đang mỏng**: Âm nhạc mới có 1 bài. ✅ Đã xong: Thám tử 8 vụ, Rung chuông vàng 300 câu, Bắn bóng màu 30 màn.
+2. **Thêm nội dung cho trò đang mỏng**: ✅ Đã xong: Đại chiến âm nhạc 5 bài, Thám tử 8 vụ, Rung chuông vàng 300 câu, Bắn bóng màu 30 màn.
 3. **Phòng online cho trò đông người**: Mật danh, Mèo nổ, Bầu cua, Rung chuông vàng.
 4. **Thử thách mỗi ngày** cho Giải tranh số, Ô chữ, Rót nước, dùng lại cách làm của Dò mìn.
 
@@ -121,7 +121,7 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 | Cứu hỏa | Hợp lý | Xe thang; gió lan lửa; cháy rừng |
 | Ma ám | Hợp lý | Hai loại ma; nhiệm vụ phụ; bản đồ bệnh viện |
 | Hóa vật | Đúng kiểu prop hunt | Đồ giả để lừa; bản đồ lớp học, siêu thị |
-| Âm nhạc | Một bản nhạc 48 giây là ít | Thêm 4–5 bài, nốt giữ, chỉnh tốc độ nốt |
+| Âm nhạc | Đã có 5 bài | Thêm nốt giữ, chỉnh tốc độ nốt |
 | Cảnh sát bắt cướp | Hợp lý | Xe máy; ngõ hẻm Hà Nội |
 | Hải tặc | Hợp lý | Nâng cấp tàu giữ qua ván; bão |
 | Leo núi | Hợp lý | Thời tiết; điểm neo nghỉ |

@@ -519,7 +519,7 @@ Mã sáu số trong mục Bạn bè chỉ cho xem thị trấn, không cấp quy
 
 ### Đại chiến âm nhạc · /dai-chien-am-nhac
 
-Nhấn D F J K hoặc chạm bốn làn theo nhạc. Đấu máy hoặc online 2–8 người, máy bù chỗ. Ba độ khó dùng cùng bản nhạc 48 giây.
+Nhấn D F J K hoặc chạm bốn làn theo nhạc. Đấu máy hoặc online 2–8 người, máy bù chỗ. Có 5 bài tự soạn, mỗi bài 48 giây và ba độ khó. Bốn bài mới nằm ở `frontend/src/games/beat/songs.mjs`, trình duyệt tổng hợp tiếng bằng `synth.mjs` nên không cần tệp âm thanh; nốt chơi lấy thẳng từ giai điệu.
 
 ### Tìm điểm khác biệt · /tim-diem-khac-biet
 

@@ -1,9 +1,12 @@
-export const maps=['Neon • 120 BPM'],levels=['Dễ','Vừa','Khó'],keys=['D','F','J','K']
+import {songs,chartFor} from './songs.mjs'
+export const maps=songs.map(s=>s.name),levels=['Dễ','Vừa','Khó'],keys=['D','F','J','K']
 export const valid=(n,max)=>Number.isInteger(n)&&n>=0&&n<max
 export const side=(g,i)=>i
 export const snapshot=g=>g||{}
 const pattern=[0,1,3,2,1,0,2,3,1,2,0,3,2,1,3,0]
-export const charts=levels.map((_,mode)=>Array.from({length:183},(_,i)=>i).filter(i=>i%2===0||mode===2||mode===1&&i%8===7).map((i,j)=>({t:1500+250*i,lane:pattern[(j+Math.floor(j/16)*4)%16]})))
+const neon=levels.map((_,mode)=>Array.from({length:183},(_,i)=>i).filter(i=>i%2===0||mode===2||mode===1&&i%8===7).map((i,j)=>({t:1500+250*i,lane:pattern[(j+Math.floor(j/16)*4)%16]})))
+// charts[bài][độ khó]
+export const charts=songs.map((song,map)=>map?levels.map((_,mode)=>chartFor(song,mode)):neon)
 export function start(n,mode,map,bots,now,match=1){
  return {mode,map,bots,match,phase:'play',begin:now+4000,players:Array.from({length:n},()=>({score:0,combo:0,best:0,perfect:0,miss:0,index:0}))}
 }
@@ -31,14 +34,14 @@ export function input(g,i,hits,now){
  for(const h of hits){
   if(!valid(h?.lane,4)||!Number.isFinite(h.t)||h.t<0||h.t<elapsed-1800||h.t>elapsed+180||h.t<=(p.last??-1))continue
   p.last=h.t
-  tap(p,charts[g.mode],h.lane,h.t);dirty=true
+  tap(p,charts[g.map][g.mode],h.lane,h.t);dirty=true
  }
  return dirty
 }
 export function advance(g,now){
  if(g.phase!=='play')return false
  if(g.paused)return false
- const t=now-g.begin,chart=charts[g.mode]
+ const t=now-g.begin,chart=charts[g.map][g.mode]
  let dirty=false
  g.players.forEach((p,i)=>{
   const bot=g.bots.includes(i)
