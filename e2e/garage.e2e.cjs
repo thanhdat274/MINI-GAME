@@ -34,7 +34,7 @@ async function run(){
  const peg=k=>btn(new RegExp('^Trục '+(k+1)+'[,:]'))
  const put=async v=>{await btn(new RegExp('^Bánh '+names[v.s]+',')).click();await peg(v.peg).click()}
  const fill=async list=>{for(const v of list)await put(v)}
- const fits=async name=>assert.ok(await p.locator('.gx-plan>.gx-desk').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight+1),'Hộp máy tràn màn hình: '+name)
+ const fits=async name=>{await p.waitForTimeout(500);assert.ok(await p.locator('.gx-plan>.gx-desk').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight+1),'Hộp máy tràn màn hình: '+name)}
  await p.goto(root+'/gara-o-to');await shot('m-start');await enter()
  await btn('Khoang trống 1').waitFor();await shot('m-home')
  await tab('Nhận xe');await shot('m-jobs');await btn('Nhận xe sửa nhẹ').click();await text('Xe máy nhà đã vào khoang. Mở nắp máy thôi!')

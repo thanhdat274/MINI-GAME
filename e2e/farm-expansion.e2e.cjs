@@ -18,7 +18,7 @@ async function run(){
   await p.goto(root)
   return p
  }))
- const [a,b]=pages,click=(p,name)=>p.getByRole('button',{name}).first().click()
+ const [a,b]=pages,click=(p,name)=>p.getByRole('radio',{name}).or(p.getByRole('button',{name})).first().click()
  for(const [i,p] of pages.entries()){
   await click(p,/Bắt đầu chơi/)
   await p.getByLabel('Gieo ô 1',{exact:true}).waitFor()

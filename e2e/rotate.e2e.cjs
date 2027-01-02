@@ -10,17 +10,16 @@ async function run(){
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
   try{
     const base='http://127.0.0.1:'+server.address().port
-    const p=await browser.newPage({viewport:{width:360,height:740},isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion:'reduce'})
+    const open=()=>browser.newPage({viewport:{width:360,height:740},isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion:'reduce'})
+    const errors=[],p=await open()
     p.setDefaultTimeout(6500)
-    const errors=[]
-    p.on('pageerror',e=>errors.push([p.url(),e.message]))
     await p.goto(base)
     await p.locator('.gameCard a').first().waitFor()
     const paths=[...new Set(await p.locator('.gameCard a').evaluateAll(a=>a.map(x=>x.pathname)))]
     assert.ok(paths.length>=22)
     paths.push('/ca-ngua-2d','/co-vua-2d','/noi-tu-viet','/ca-ngua-3d','/co-vua-3d')
     const sizes=[[320,568],[568,320],[812,375],[390,844]]
-    async function check(path,i,phase){
+    async function check(p,path,i,phase){
       for(const [width,height] of sizes){
         await p.setViewportSize({width,height})
         await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
@@ -42,18 +41,27 @@ async function run(){
         }
       }
     }
-    for(const [i,path] of paths.entries()){
+    // Ba trang chạy song song, mỗi trang lấy dần từng trò.
+    const queue=[...paths.entries()]
+    await p.close()
+    await Promise.all([0,1,2].map(async()=>{
+     const p=await open()
+     p.setDefaultTimeout(15000)
+     p.on('pageerror',e=>errors.push([p.url(),e.message]))
+     while(queue.length){
+      const [i,path]=queue.shift()
       await p.goto(base+path)
       const start=p.locator('.game-entry .entry-info > button.primary')
       await start.waitFor()
-      await check(path,i,'setup')
+      await check(p,path,i,'setup')
       await start.tap()
       await p.locator('.game-entry').waitFor({state:'detached'})
       await p.locator('main').first().waitFor()
       if(path==='/co-ty-phu')await p.locator('.tc-canvas canvas,.tc-map').first().waitFor({timeout:20000})
       if(['/ca-ngua-3d','/co-vua-3d'].includes(path))await p.locator('.ludo-board-3d canvas,.chess-scene canvas').first().waitFor({timeout:15000})
-      await check(path,i,'play')
-    }
+      await check(p,path,i,'play')
+     }
+    }))
     console.log(paths.length,'routes checked')
     assert.deepEqual(errors,[])
   }finally{await browser.close();server.close()}

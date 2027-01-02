@@ -19,7 +19,7 @@ async function run(){
   await p.getByRole('button',{name:/Bắt đầu chơi/}).click()
   return p
  }))
- const [a,b]=pages,click=(p,name)=>p.getByRole('button',{name}).first().click()
+ const [a,b]=pages,click=(p,name)=>p.getByRole('radio',{name}).or(p.getByRole('button',{name})).first().click()
  const map=a.locator('.isMap')
  await map.waitFor()
  await a.screenshot({path:require('path').join(require('os').tmpdir(),'island-check.png')})

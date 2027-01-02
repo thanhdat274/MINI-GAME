@@ -13,7 +13,7 @@ async function run(){
  const p=await browser.newPage({viewport:{width:375,height:790},hasTouch:true})
  p.on('pageerror',e=>errors.push(e.message))
  p.setDefaultTimeout(12000)
- const btn=name=>p.getByRole('button',{name}).first()
+ const btn=name=>p.getByRole('radio',{name}).or(p.getByRole('button',{name})).first()
  const start=()=>btn(/Bắt đầu chơi/).click()
  await p.goto(root)
  await start()

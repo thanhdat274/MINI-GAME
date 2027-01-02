@@ -18,7 +18,7 @@ async function run(){
   await p.goto(root)
   return p
  }))
- const [a,b]=pages,click=(p,name)=>p.getByRole('button',{name}).first().click()
+ const [a,b]=pages,click=(p,name)=>p.getByRole('radio',{name}).or(p.getByRole('button',{name})).first().click()
  assert.equal(await a.locator('.farmLand').count(),0)
  await click(a,/Bắt đầu chơi/)
  await a.getByLabel('Gieo ô 1',{exact:true}).tap()
@@ -28,7 +28,7 @@ async function run(){
  await b.goto(url)
  await click(b,/Tưới ô 1/)
  await b.getByLabel('Đang lớn ô 1').waitFor()
- assert.equal(await b.locator('.farmTabs button').count(),3)
+ assert.equal(await b.locator('.farmTabs [role=radio]').count(),3)
  assert.ok((await b.locator('.farmGame').boundingBox()).width>700)
  await a.reload()
  await click(a,/Bắt đầu chơi/)
