@@ -21,7 +21,7 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 | Kéo co | Đúng | Sân bùn, sân tuyết đổi độ trượt; ghi lại ai cứu đội ở nhịp cuối |
 | Lô tô | Đúng | Kinh 4 góc, kinh cả vé; thêm bài rao lô tô |
 | Đánh chuyền | Đúng thứ tự bàn 1–10 | Thêm bàn chuyền tay, chống, quét; 2 người thay lượt khi hỏng |
-| Đá cầu | Đơn giản hóa | Thi 2–2; động tác tạt, móc; điểm 21 như thi đấu |
+| Đá cầu | Trận 11 hoặc 21 điểm, hơn 2 điểm mới thắng | Thi 2–2; động tác tạt, móc |
 | Ném lon | Đúng kiểu sân trường | Sân đình, bãi biển có gió; lon nặng, lon thưởng |
 | Bầu cua tôm cá | Đúng, trúng mấy mặt ăn bấy nhiêu | Cược cặp hai con; phòng online một người làm cái |
 | Đua thuyền rồng | Đúng, về đủ hạng 1–4 | Sông Hương, Ngã Ba Sông có dòng chảy khác nhau; online |

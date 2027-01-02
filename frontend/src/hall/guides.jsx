@@ -122,7 +122,7 @@ export const guides = [
       'Chọn chế độ Tâng cầu nghệ thuật hoặc Đá cầu đối kháng 1v1 (đấu máy hoặc 2 người cùng máy).',
       'Di chuyển trái/phải để đón điểm rơi của quả cầu.',
       'Chọn cú Đá mu (cân bằng), Đỡ gối (dễ kiểm soát), Đánh đầu (phải đứng ngay dưới cầu) hoặc Móc cầu (khi cầu ở tầm cao). Đánh đầu và Móc cầu được gấp đôi điểm.',
-      'Trong chế độ Tâng cầu, đá cầu xuyên qua vòng vàng trên không để nhận thưởng lớn; trong 1v1, ai chạm 11 điểm trước thắng.'
+      'Trong chế độ Tâng cầu, đá cầu xuyên qua vòng vàng trên không để nhận thưởng lớn; trong 1v1, chọn trận 11 hoặc 21 điểm, phải hơn 2 điểm mới thắng (giằng co thì dừng ở 15 hoặc 25 điểm).'
     ],
     tips: ['Quả cầu chịu lực cản không khí mạnh nên rơi khá nhanh ở đoạn cuối — đón sớm hơn bóng bay thường.', 'Chú ý mũi tên hướng gió khi tâng cầu chuỗi dài.'],
     score: 'Lưu kỷ lục chuỗi tâng cầu dài nhất và số trận thắng 1v1.',

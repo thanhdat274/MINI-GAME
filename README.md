@@ -580,7 +580,7 @@ Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.te
 | Đường dẫn | Thư mục | Nội dung |
 | --- | --- | --- |
 | `/danh-chuyen` | `danhchuyen` | Đánh chuyền: tung bóng, nhặt que theo bàn, một mình |
-| `/da-cau` | `dacau` | Đá cầu: tâng bằng chân, gối, đầu hoặc đấu qua lưới |
+| `/da-cau` | `dacau` | Đá cầu: tâng bằng chân, gối, đầu hoặc đấu qua lưới 11, 21 điểm |
 | `/nem-lon` | `nemlon` | Ném lon: tháp nhiều tầng, tính điểm theo lượt cho 1–2 người |
 | `/co-vay` | `covay` | Cờ vây 9×9 và 13×13: luật Ko, kiểm quân chết rồi tự tính đất |
 | `/xi-dach` | `xidach` | Xì dách với 3 bot: làm con hoặc làm cái, chỉ dùng xu ảo |

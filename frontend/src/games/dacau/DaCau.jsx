@@ -13,7 +13,7 @@ import {
   NET_X,
   NET_TOP_Y,
   NET_H,
-  WIN_SCORE,
+  WIN_SCORES,
   DIFFICULTIES,
   comboMultiplier,
   freshMatch,
@@ -433,6 +433,7 @@ function drawScene(ctx, state, fx, reducedMotion) {
 export default function DaCau({ player }) {
   const [mode, setMode] = useState(() => (read('dacau:mode') === 'duel' ? 'duel' : 'juggle'))
   const [opponent, setOpponent] = useState(() => (read('dacau:opponent') === 'local' ? 'local' : 'bot'))
+  const [winScore, setWinScore] = useState(() => (Number(read('dacau:points')) === 21 ? 21 : 11))
   const [difficulty, setDifficulty] = useState(() => (DIFFICULTIES[read('dacau:level')] ? read('dacau:level') : 'vua'))
   const [playing, setPlaying] = useState(false)
   const [paused, setPaused] = useState(false)
@@ -508,6 +509,7 @@ export default function DaCau({ player }) {
     save('dacau:mode', mode)
     save('dacau:opponent', opponent)
     save('dacau:level', difficulty)
+    save('dacau:points', String(winScore))
     fxRef.current = { particles: [], popups: [] }
     keysRef.current.clear()
     touchMoveRef.current = [0, 0]
@@ -596,7 +598,7 @@ export default function DaCau({ player }) {
       mode,
       opponent,
       difficulty,
-      winScore: WIN_SCORE,
+      winScore,
       seed: Math.floor(Math.random() * 1e9),
     })
     stateRef.current = initial
@@ -843,7 +845,7 @@ export default function DaCau({ player }) {
           columns={2}
           options={[
             ['juggle', '🪶 Tâng cầu nghệ thuật', 'Giữ cầu, săn vòng vàng & combo'],
-            ['duel', '⚡ Đá cầu đối kháng', '1v1 qua lưới, chạm 11 điểm'],
+            ['duel', '⚡ Đá cầu đối kháng', '1v1 qua lưới, trận 11 hoặc 21 điểm'],
           ]}
         />
         {mode === 'duel' && (
@@ -856,6 +858,15 @@ export default function DaCau({ player }) {
               ['bot', '🤖 Đấu máy', 'Thử sức cùng AI'],
               ['local', '👥 2 người chung máy', 'Hai bên cùng thi đấu'],
             ]}
+          />
+        )}
+        {mode === 'duel' && (
+          <Choices
+            title="Điểm thắng"
+            value={winScore}
+            onChange={setWinScore}
+            columns={2}
+            options={WIN_SCORES.map(n => [n, `${n} điểm`, n === 21 ? 'Như thi đấu, hơn 2 điểm' : 'Đánh nhanh, hơn 2 điểm'])}
           />
         )}
         {mode === 'duel' && opponent === 'bot' && (
@@ -964,7 +975,7 @@ export default function DaCau({ player }) {
             <strong>{hud.scores[0]}</strong>
           </div>
           <div className="dac-stat dac-stat-mid">
-            <small>Chạm {WIN_SCORE} · Lượt qua lại</small>
+            <small>Trận {winScore} · Lượt qua lại</small>
             <strong>{hud.rally}</strong>
           </div>
           <div className="dac-stat dac-stat-p1">

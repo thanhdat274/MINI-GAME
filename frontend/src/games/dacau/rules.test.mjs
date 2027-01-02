@@ -7,6 +7,7 @@ import {
   NET_TOP_Y,
   SHUTTLE_R,
   WIN_SCORE,
+  duelWinner,
   comboMultiplier,
   freshMatch,
   playerBounds,
@@ -234,6 +235,16 @@ test('duel mode: point scoring and winning at 11 points', () => {
   assert.equal(state.done, true)
   assert.equal(state.phase, 'over')
   assert.equal(state.winner, 1)
+})
+
+test('đối kháng: phải hơn 2 điểm, giằng co tối đa thêm 4 điểm', () => {
+  assert.equal(duelWinner([11, 9], 11), 0)
+  assert.equal(duelWinner([11, 10], 11), null)
+  assert.equal(duelWinner([14, 15], 11), 1)
+  assert.equal(duelWinner([20, 19], 21), null)
+  assert.equal(duelWinner([21, 20], 21), null)
+  assert.equal(duelWinner([22, 24], 21), 1)
+  assert.equal(duelWinner([25, 24], 21), 0)
 })
 
 test('duel mode: AI stays strictly within right-side court bounds across difficulties', () => {

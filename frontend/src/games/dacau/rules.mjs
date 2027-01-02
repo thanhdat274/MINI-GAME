@@ -23,6 +23,14 @@ export const DRAG_LIN = 0.52
 export const MAX_FALL_SPEED = 480
 
 export const WIN_SCORE = 11
+export const WIN_SCORES = [11, 21]
+
+// Phải hơn 2 điểm mới thắng; giằng co quá mốc 4 điểm thì ai tới trước là thắng (21 thì dừng ở 25).
+export function duelWinner([a, b], winScore) {
+  const top = Math.max(a, b)
+  if (top < winScore || (Math.abs(a - b) < 2 && top < winScore + 4)) return null
+  return a > b ? 0 : 1
+}
 export const SERVE_PAUSE = 1.05
 
 export const KICK_TYPES = {
@@ -680,7 +688,7 @@ export function stepMatch(state, rawDt, input = {}) {
       next.server = scorer
       next.events.push({ type: 'point', scorer, x: s.x, y: GROUND_Y, scores: [...next.scores] })
 
-      if (next.scores[scorer] >= next.winScore) {
+      if (duelWinner(next.scores, next.winScore) !== null) {
         next.phase = 'over'
         next.done = true
         next.winner = scorer
