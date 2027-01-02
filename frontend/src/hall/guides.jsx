@@ -2727,4 +2727,16 @@ export const guides = [
     score: 'Lưu kỷ lục điểm và hạng (S, A, B, C, D) riêng cho 3 bài Hội Làng, Múa Lân, Trống Trận.',
     play: [['trong-hoi-lang', 'Chơi ngay']]
   },
+  {
+    id: 'go-phim', name: 'Phòng thủ gõ phím', cover: 'typing', people: '1 người',
+    goal: 'Gõ chính xác các từ trên thiên thạch đang rơi để bắn hạ chúng trước khi chạm thành phố.',
+    steps: [
+      'Gõ chữ cái đầu tiên của một thiên thạch để khóa mục tiêu.',
+      'Gõ tiếp các chữ cái còn lại để bắn laser phá hủy hoàn toàn thiên thạch đó.',
+      'Vượt qua các đợt tấn công và tiêu diệt thiên thạch Boss nhiều từ.'
+    ],
+    tips: ['Ưu tiên bắn những thiên thạch đang rơi thấp nhất trước.', 'Chọn chế độ Tiếng Việt không dấu nếu muốn tập trung vào tốc độ gõ thuần túy.'],
+    score: 'Theo dõi tốc độ gõ (WPM), độ chính xác % và lưu kỷ lục điểm cao nhất.',
+    play: [['go-phim', 'Chơi ngay']]
+  },
 ]

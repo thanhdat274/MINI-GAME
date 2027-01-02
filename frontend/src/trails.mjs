@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ typing:[5,'Bắn hạ năm thiên thạch','Bắn hạ 25 thiên thạch','Bắn hạ 60 thiên thạch'],
  tiles:[3,'Đi được 5 lượt','Chặn hết đường đi của đối thủ','Thắng máy trong 20 bước đầu'],
  stack:[4,'Xếp được 5 tầng','Xếp được 15 tầng','Xếp được 30 tầng'],
  solitaire:[15,'Đưa một lá Át lên ô nền','Đưa 20 lá lên ô nền','Thắng một ván rút 3 lá'],
