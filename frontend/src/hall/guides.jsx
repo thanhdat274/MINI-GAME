@@ -2594,4 +2594,16 @@ export const guides = [
     score: 'Lưu số trận thắng khi đấu máy ở mức Dễ và Khó.',
     play: [['co-quarto', 'Chơi ngay']]
   },
+  {
+    id: 'co-rao-chan', name: 'Cờ Rào Chắn', cover: 'quoridor', people: '1–2 người',
+    goal: 'Đưa quân của mình sang chạm hàng đối diện trước đối thủ.',
+    steps: [
+      'Mỗi lượt, chọn 1 trong 2 hành động: đi quân 1 ô (có thể nhảy qua mặt đối thủ nếu đứng kề) HOẶC đặt 1 thanh tường dài 2 ô.',
+      'Không được đặt tường bít kín hoàn toàn đường về đích của bất kỳ bên nào.',
+      'Hỗ trợ bàn 7×7 (6 tường/người) và 9×9 (10 tường/người).'
+    ],
+    tips: ['Đừng tiêu hết tường quá sớm — hãy giữ lại vài thanh tường để xoay chuyển tình thế ở đoạn nước rút.'],
+    score: 'Lưu số trận thắng theo cỡ bàn và độ khó.',
+    play: [['co-rao-chan', 'Chơi ngay']]
+  },
 ]

@@ -145,6 +145,7 @@ import PhoShopCover from './games/phoshop/Cover'
 import PipeConnectCover from './games/pipeconnect/Cover'
 import PotteryCover from './games/pottery/Cover'
 import QuartoCover from './games/quarto/Cover'
+import QuoridorCover from './games/quoridor/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -682,6 +683,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'quoridor',group:'co',path:'co-rao-chan',name:'Cờ Rào Chắn',detail:'1–2 người · Đi quân & Đặt tường chắn · 7×7 & 9×9',Cover:QuoridorCover},
   {id:'quarto',group:'co',path:'co-quarto',name:'Cờ Quarto',detail:'1–2 người · 4 thuộc tính · Chọn quân cho đối thủ đặt',Cover:QuartoCover},
   {id:'pottery',group:'mo-phong',path:'xuong-gom-bat-trang',name:'Xưởng Gốm Bát Tràng',detail:'1 người · Nặn dáng bình 5 tầng, chọn men & hoa văn',Cover:PotteryCover},
   {id:'pipeconnect',group:'giai-do',path:'noi-ong-nuoc',name:'Nối ống nước',detail:'1 người · Bàn 5×5 đến 7×7 · Xoay ống dẫn nước',Cover:PipeConnectCover},

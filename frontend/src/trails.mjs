@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ quoridor:[10,'Đặt một bức tường chắn đường','Thắng một ván','Thắng máy mức Khó trên bàn 9×9'],
  pipeconnect:[8,'Nối xong một bàn 5×5','Nối xong một bàn 6×6','Nối xong một bàn 7×7'],
  paperio:[5,'Khép được một vòng đất','Chiếm 10% bản đồ','Chiếm 30% bản đồ'],
  onelinedraw:[8,'Vẽ xong một màn','Vẽ xong sáu màn','Vẽ xong cả 18 màn'],
