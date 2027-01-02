@@ -2209,4 +2209,16 @@ export const guides = [
     score: 'Tổng điểm qua 3 hiệp, lưu số trận thắng khi đấu máy.',
     play: [['day-da-tren-bang', 'Chơi ngay']]
   },
+  {
+    id: 'cat-day-hung-keo', name: 'Cắt dây hứng kẹo', cover: 'cutrope', people: '1 người',
+    goal: 'Cắt dây đúng thời điểm để viên kẹo ăn đủ 3 ngôi sao và rơi vào miệng chú ếch xanh.',
+    steps: [
+      'Vuốt ngang qua sợi dây hoặc bấm trực tiếp vào dây để cắt.',
+      'Bấm vào bóng bay để làm vỡ khi kẹo đã bay lên đúng vị trí.',
+      'Tận dụng đệm bật ở các màn sau để đổi hướng kẹo ăn hết 3 sao.'
+    ],
+    tips: ['Canh lúc kẹo đang đu tới điểm cao nhất để cắt dây tạo đà bay xa hơn.'],
+    score: 'Lưu số sao đạt được (tối đa 3 sao) cho từng màn trong 12 màn chơi.',
+    play: [['cat-day-hung-keo', 'Chơi ngay']]
+  },
 ]

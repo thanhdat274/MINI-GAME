@@ -113,6 +113,7 @@ import Connect4Cover from './games/connect4/Cover'
 import CrossyCover from './games/crossy/Cover'
 import CuopCoCover from './games/cuopco/Cover'
 import CurlingCover from './games/curling/Cover'
+import CutRopeCover from './games/cutrope/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -650,6 +651,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'cutrope',group:'giai-do',path:'cat-day-hung-keo',name:'Cắt dây hứng kẹo',detail:'1 người · 12 màn vật lý · Ăn 3 sao cho ếch',Cover:CutRopeCover},
   {id:'curling',group:'hanh-dong',path:'day-da-tren-bang',name:'Đẩy đá trên băng',detail:'1–2 người · Vật lý mặt băng · Đấu máy & Cùng máy',Cover:CurlingCover},
   {id:'cuopco',group:'dan-gian',path:'cuop-co',name:'Cướp cờ sân đình',detail:'1 người · Nghe hiệu lệnh cướp cờ · 5 & 7 hiệp',Cover:CuopCoCover},
   {id:'crossy',group:'hanh-dong',path:'vuot-duong-dong-duc',name:'Vượt Đường Đông Đúc',detail:'1 người · Băng đường xe cộ & Nhảy khúc gỗ trôi trên sông',Cover:CrossyCover},
