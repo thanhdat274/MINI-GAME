@@ -37,7 +37,7 @@
 
 .nv-pill.accent {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
 }
 
 .nv-actions {
