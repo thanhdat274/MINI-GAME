@@ -1,4 +1,7 @@
-// Ngân hàng 90 câu hỏi trắc nghiệm "Rung chuông vàng" (5 chủ đề × 3 mức độ × 6 câu).
+import { MORE } from './more.mjs'
+
+// Ngân hàng 300 câu hỏi trắc nghiệm "Rung chuông vàng" (5 chủ đề × 3 mức độ × 20 câu).
+// 90 câu đầu viết ở đây, 210 câu còn lại ở more.mjs.
 // Mỗi câu có: id, topic, level (1=Dễ, 2=Vừa, 3=Khó), q, options [A,B,C,D], answer (0..3), explain.
 
 export const TOPICS = [
@@ -861,4 +864,5 @@ export const QUESTIONS = [
     answer: 1,
     explain: 'Chia 9 xu thành 3 nhóm 3-3-3: lần 1 cân 2 nhóm để tìm ra nhóm 3 xu chứa xu giả; lần 2 cân 2 xu trong nhóm đó để tìm đúng xu giả.',
   },
+  ...MORE,
 ]

@@ -706,6 +706,42 @@
   }
 }
 
+/* Điện thoại dọc: trả lời xong thì cất phần hết tác dụng, nhường chỗ cho lời giải thích. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .qz-arena-box {
+    padding: 7px 8px;
+    margin-bottom: 8px;
+  }
+
+  .qz-grid {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .qz-seat {
+    padding: 2px 0;
+    min-height: 0;
+  }
+
+  .qz-seat small {
+    display: none;
+  }
+
+  .qz:has(.qz-reveal) :is(.qz-ladder, .qz-lifelines, .qz-poll) {
+    display: none;
+  }
+
+  .qz-reveal {
+    padding: 10px 12px;
+    gap: 7px;
+  }
+
+  .qz-explain {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .qz-bell-hero.is-won,
   .qz-seat.is-just-out {

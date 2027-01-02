@@ -7,7 +7,7 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 ## Nên làm trước
 
 1. ✅ Đã xong. **Chỉnh luật cho giống ngoài đời**: thế "mở" của Cờ gánh, đội đi trước ngẫu nhiên của Mật danh, lá Cướp và Chặn của Mèo nổ, trận 15 hoặc 21 điểm của Bóng chuyền, về đủ hạng ở Đua thuyền rồng. Mỗi việc đều nhỏ.
-2. **Thêm nội dung cho trò đang mỏng**: Âm nhạc mới có 1 bài, Rung chuông vàng 90 câu, Bắn bóng 10 màn, Thám tử 3 vụ.
+2. **Thêm nội dung cho trò đang mỏng**: Âm nhạc mới có 1 bài, Thám tử 3 vụ. ✅ Đã xong: Rung chuông vàng 300 câu, Bắn bóng màu 30 màn.
 3. **Phòng online cho trò đông người**: Mật danh, Mèo nổ, Bầu cua, Rung chuông vàng.
 4. **Thử thách mỗi ngày** cho Giải tranh số, Ô chữ, Rót nước, dùng lại cách làm của Dò mìn.
 
@@ -84,7 +84,7 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 | Ai là gián điệp | Đúng, có vai mũ trắng | Gói từ theo vùng miền; đồng hồ nói |
 | Ma sói | Đúng, nhiều vai và bản Một đêm | Kịch bản đặt sẵn theo số người; tổng kết ai bỏ phiếu đúng |
 | Giải ô chữ | Đúng | Ô chữ mỗi ngày; 8 chủ đề mới; cột bí mật kiểu Olympia |
-| Rung chuông vàng | Đã sửa câu hỏi cũ, gồm 34 tỉnh thành | Lên 300 câu; cứu trợ thí sinh; online cả lớp |
+| Rung chuông vàng | Đã sửa câu hỏi cũ, gồm 34 tỉnh thành | Đã có 300 câu; cứu trợ thí sinh; online cả lớp |
 | Chiếc nón kỳ diệu | Chỉ người giải được ô chữ giữ điểm vòng | Vòng đặc biệt cuối; online |
 | Mật danh | Đúng, chặn gợi ý trùng thẻ, đội đi trước bốc ngẫu nhiên | Gói thẻ hình; online mỗi người một máy |
 | Thần giao cách cảm | Hợp lý | Câu tự đặt; chế độ cặp đôi |

@@ -597,7 +597,7 @@ Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.te
 | `/bau-cua-tom-ca` | `baucua` | Bầu cua với 3 bot: đặt cược hoặc làm cái, chỉ dùng xu ảo |
 | `/dua-thuyen-rong` | `dragonboat` | Gõ trống theo nhịp, đổi làn né xoáy nước, đua 1000 m, mọi thuyền đều về đích và xếp đủ hạng |
 | `/co-ganh` | `coganh` | Cờ gánh 5×5: gánh và vây để đổi màu quân, bật tắt được luật thế mở (bị mở là phải vào gánh) |
-| `/rung-chuong-vang` | `quiz` | Rung chuông vàng: 90 câu, 5 chủ đề, 19 thí sinh máy |
+| `/rung-chuong-vang` | `quiz` | Rung chuông vàng: 300 câu, 5 chủ đề, 19 thí sinh máy |
 | `/chiec-non-ky-dieu` | `wheel` | Quay nón, đoán chữ, giải ô chữ tiếng Việt cho 1–3 người; chỉ người giải được giữ điểm vòng |
 | `/mat-danh` | `codenames` | Mật danh: hai đội, bốc ngẫu nhiên đội đi trước (9 thẻ, đội sau 8), đội trưởng gợi ý, điệp viên mở thẻ |
 | `/meo-no` | `meowboom` | Mèo nổ 3–5 người với bot: rút bài, gỡ mèo; bị xin bài thì tự chọn lá đưa; ai cũng Chặn được và chặn lại được lá Chặn |

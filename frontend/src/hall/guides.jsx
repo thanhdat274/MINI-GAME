@@ -349,7 +349,7 @@ export const guides = [
     goal: 'Trả lời chính xác các câu hỏi kiến thức để trụ lại cuối cùng và rung chuông vàng.',
     steps: [
       'Chọn chế độ Đấu trường 20 thí sinh (loại trực tiếp trong 15 giây mỗi câu) hoặc Leo mốc 15 câu (có 3 quyền trợ giúp 50:50, Hỏi khán giả, Đổi câu).',
-      'Chọn chủ đề Tổng hợp hoặc một trong 5 chủ đề riêng: Việt Nam, Khoa học, Địa lý, Văn hóa, Tư duy.',
+      'Chọn chủ đề Tổng hợp hoặc một trong 5 chủ đề riêng: Việt Nam, Khoa học, Địa lý, Văn hóa, Tư duy. Có 300 câu, mỗi chủ đề 60 câu.',
       'Chọn đáp án A, B, C hoặc D (hoặc bấm phím 1–4) trước khi hết giờ.',
       'Đọc phần giải thích ngắn sau mỗi câu để tích lũy thêm kiến thức.'
     ],

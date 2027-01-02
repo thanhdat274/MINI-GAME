@@ -652,7 +652,7 @@ export const catalog = [
   {id:'baucua',group:'dan-gian',path:'bau-cua-tom-ca',name:'Bầu cua tôm cá 3D',detail:'1 người + 3 bot · Lắc bát 3D · Làm cái',Cover:BauCuaCover},
   {id:'dragonboat',group:'dan-gian',path:'dua-thuyen-rong',name:'Đua thuyền rồng',detail:'1–2 người · Nhịp trống · Vượt xoáy nước',Cover:DragonBoatCover},
   {id:'coganh',group:'dan-gian',path:'co-ganh',name:'Cờ gánh',detail:'1–2 người · Dân gian 5×5 · Đấu máy & Cùng máy',Cover:CoGanhCover},
-  {id:'quiz',group:'chu',path:'rung-chuong-vang',name:'Rung chuông vàng',detail:'1 người + 19 thí sinh · 90 câu hỏi · 5 chủ đề',Cover:QuizCover},
+  {id:'quiz',group:'chu',path:'rung-chuong-vang',name:'Rung chuông vàng',detail:'1 người + 19 thí sinh · 300 câu hỏi · 5 chủ đề',Cover:QuizCover},
   {id:'wheel',group:'chu',path:'chiec-non-ky-dieu',name:'Chiếc nón kỳ diệu',detail:'1–3 người · Quay nón · Giải ô chữ tiếng Việt',Cover:WheelCover},
   {id:'codenames',group:'chu',path:'mat-danh',name:'Mật danh',detail:'1–4 người · 2 đội Đỏ/Xanh · Điệp viên & Đội trưởng',Cover:CodenamesCover},
   {id:'meowboom',group:'co',path:'meo-no',name:'Mèo nổ',detail:'3–5 người · Rút bài sinh tồn · Đấu bot',Cover:MeowBoomCover},

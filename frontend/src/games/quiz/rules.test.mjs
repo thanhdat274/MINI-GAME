@@ -21,8 +21,9 @@ function makeRng(seed = 42) {
   }
 }
 
-test('ngân hàng câu hỏi hợp lệ, đủ >= 80 câu và không trùng ID', () => {
-  assert.ok(QUESTIONS.length >= 80, `Cần ít nhất 80 câu, hiện có ${QUESTIONS.length}`)
+test('ngân hàng câu hỏi hợp lệ, đủ 300 câu và không trùng ID', () => {
+  assert.equal(QUESTIONS.length, 300)
+  assert.equal(new Set(QUESTIONS.map(q => q.q.toLowerCase())).size, 300, 'Có câu hỏi trùng')
   const validTopics = new Set(TOPICS.filter(t => t.id !== 'all').map(t => t.id))
   const seenIds = new Set()
   const byTopic = {}
@@ -49,11 +50,15 @@ test('ngân hàng câu hỏi hợp lệ, đủ >= 80 câu và không trùng ID',
     assert.equal(typeof item.explain, 'string')
     assert.ok(item.explain.trim().length > 5, `Giải thích trống ở ${item.id}`)
 
+    // Câu dài quá sẽ làm tràn màn hình điện thoại nhỏ.
+    assert.ok(item.q.length <= 160 && item.explain.length <= 145 && cleanOpts.every(o => o.length <= 34), `Câu quá dài: ${item.id}`)
+
     byTopic[item.topic] = (byTopic[item.topic] || 0) + 1
   }
 
   for (const topicId of validTopics) {
-    assert.ok(byTopic[topicId] >= 16, `Chủ đề ${topicId} cần ít nhất 16 câu, hiện có ${byTopic[topicId]}`)
+    assert.equal(byTopic[topicId], 60)
+    for (const level of [1, 2, 3]) assert.equal(QUESTIONS.filter(q => q.topic === topicId && q.level === level).length, 20, `${topicId} mức ${level}`)
   }
 })
 
