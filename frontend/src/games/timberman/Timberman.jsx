@@ -464,25 +464,25 @@ export default function Timberman({ player }) {
     return (
       <StartScreen
         path={PATH}
-        onStart={() => {
+        start={() => {
           resetGame(mode)
           setStarted(true)
         }}
       >
         <Choices
-          label="Chế độ"
+          title="Chế độ"
           value={mode}
           onChange={setMode}
           options={[
-            { value: 'classic', label: 'Cổ điển' },
-            { value: 'turbo', label: 'Siêu tốc' },
+            ['classic', 'Cổ điển'],
+            ['turbo', 'Siêu tốc'],
           ]}
         />
         <Choices
-          label="Nhân vật"
+          title="Nhân vật"
           value={character}
           onChange={setCharacter}
-          options={Object.values(CHARACTERS).map(c => ({ value: c.id, label: c.label }))}
+          options={Object.values(CHARACTERS).map(c => [c.id, c.label])}
         />
       </StartScreen>
     )
