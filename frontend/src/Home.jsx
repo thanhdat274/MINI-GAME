@@ -28,6 +28,7 @@ import PingPongCover from './games/pingpong/Cover'
 import RelayCover from './games/relay/Cover'
 import DetectiveCover from './games/detective/Cover'
 import DefuseCover from './games/defuse/Cover'
+import LionCover from './games/lion/Cover'
 import ClawCover from './games/claw/Cover'
 import AuctionCover from './games/auction/Cover'
 import ParkCover from './games/park/Cover'
@@ -659,6 +660,7 @@ export const catalog = [
   {id:'relay',group:'chu',path:'tam-sao-that-ban',name:'Tam sao thất bản',detail:'1–12 người · Vẽ và truyền câu · Cùng bot & Online',Cover:RelayCover},
   {id:'detective',group:'giai-do',path:'tham-tu-pha-an-3d',name:'Thám tử phá án 3D',detail:'1–6 người · Điều tra · Cùng bot & Online',Cover:DetectiveCover},
   {id:'defuse',group:'giai-do',path:'biet-doi-go-bom',name:'Biệt đội gỡ bom',detail:'1–6 người · Giải đố phối hợp · Đấu máy & Online',Cover:DefuseCover},
+  {id:'lion',group:'dan-gian',path:'mua-lan-ngay-tet',name:'Múa lân ngày Tết',detail:'1–6 người · Mai hoa thung · Đấu máy & Online',Cover:LionCover},
   {id:'claw',group:'mo-phong',path:'gap-thu-bong-3d',name:'Gắp thú bông 3D',detail:'1–8 người · 3D · Sưu tầm',Cover:ClawCover},
   {id:'auction',group:'mo-phong',path:'dau-gia-kho-hang-bi-an',name:'Đấu giá kho hàng bí ẩn',detail:'1–12 người · Đấu giá & Online',Cover:AuctionCover},
   {id:'park',group:'mo-phong',path:'quan-ly-cong-vien-giai-tri',name:'Quản lý công viên giải trí',detail:'1–4 người · Xây dựng & Online',Cover:ParkCover},
