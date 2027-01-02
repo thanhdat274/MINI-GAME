@@ -28,6 +28,7 @@ export const COLORS = {
 export const DIFFICULTIES = {
   de: { id: 'de', label: 'Dễ', note: '5 màu · trần hạ chậm', colorCount: 5, dropEvery: 6, startRows: 5 },
   vua: { id: 'vua', label: 'Vừa', note: '6 màu · chuẩn', colorCount: 6, dropEvery: 5, startRows: 5 },
+  master: {id:'master',label:'Cao thủ',note:'Trần hạ sau 3 lượt',colorCount:6,dropEvery:3,startRows:6},
   kho: { id: 'kho', label: 'Khó', note: '6 màu · trần hạ nhanh', colorCount: 6, dropEvery: 4, startRows: 6 }
 }
 

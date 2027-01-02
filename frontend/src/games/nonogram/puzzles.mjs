@@ -1,4 +1,4 @@
-// 24 tranh pixel thủ công (5×5, 8×8, 10×10) + trình tạo bàn ngẫu nhiên cho Giải tranh số.
+// 30 tranh pixel thủ công (5×5, 8×8, 10×10) + trình tạo bàn ngẫu nhiên cho Giải tranh số.
 
 import { computeClues } from './rules.mjs'
 
@@ -414,6 +414,12 @@ export const PUZZLES = [
       '..##..##..',
     ]),
   },
+  {id:'5-bolt',size:5,name:'Tia chớp',emoji:'⚡',color:'#ed930e',grid:parseGrid(["..###",".###.","#####","..##.","..#.."])},
+  {id:'5-gem',size:5,name:'Viên ngọc',emoji:'💎',color:'#1984c9',grid:parseGrid([".###.","#####","#####",".###.","..#.."])},
+  {id:'8-mushroom',size:8,name:'Nấm rừng',emoji:'🍄',color:'#bf303d',grid:parseGrid(["..####..",".######.","##.##.##","########","########","...##...","..####..","..####.."])},
+  {id:'8-anchor',size:8,name:'Mỏ neo',emoji:'⚓',color:'#345baf',grid:parseGrid(["...##...","..####..","...##...",".######.","...##...","#..##..#","########","..####.."])},
+  {id:'10-castle',size:10,name:'Lâu đài',emoji:'🏰',color:'#7947ce',grid:parseGrid(["#.#....#.#","###.##.###","##########","##########","#.######.#","#.######.#","##########","####..####","###....###","###....###"])},
+  {id:'10-robot',size:10,name:'Rô bốt',emoji:'🤖',color:'#067e70',grid:parseGrid(["....##....","....##....",".########.","##########","##..##..##","##..##..##","##########","###....###",".########.","..######.."])},
 ]
 
 export function puzzlesBySize(size) {

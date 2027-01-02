@@ -268,7 +268,7 @@ export const guides = [
     id: 'pha-gach', name: 'Phá gạch', cover: 'breakout', people: '1 người',
     goal: 'Điều khiển thanh đỡ hứng bóng phá sạch toàn bộ gạch trên bàn và thu thập vật phẩm tăng sức mạnh.',
     steps: [
-      'Chọn chế độ 10 màn vượt ải hoặc Vô tận cùng độ khó.',
+      'Chọn chế độ 15 màn vượt ải hoặc Vô tận cùng độ khó.',
       'Chạm/kéo trên sân hoặc dùng phím mũi tên / A–D để di chuyển thanh đỡ; bấm Space hoặc chạm để phóng bóng.',
       'Gạch bạc cần 2 chạm, gạch vàng cần 3 chạm; hứng các viên vật phẩm rơi xuống để nhận Nhân 3 bóng, Bóng lửa xuyên gạch, Thanh đỡ dài, Súng laser hoặc +1 mạng.',
       'Đừng để mất hết bóng xuống đáy màn hình.'
@@ -459,15 +459,15 @@ export const guides = [
     id: 'golf-mini',
     name: 'Golf mini',
     cover: 'golf',
-    people: '1–4 người · 6 sân, 54 hố · Đấu máy & Cùng máy',
-    goal: 'Chọn một trong 6 sân rồi đưa bóng vào lỗ với ít gậy nhất qua 3 hoặc 9 hố đầy chướng ngại vật.',
+    people: '1–4 người · 8 sân, 72 hố · Đấu máy & Cùng máy',
+    goal: 'Chọn một trong 8 sân rồi đưa bóng vào lỗ với ít gậy nhất qua 3 hoặc 9 hố đầy chướng ngại vật.',
     steps: [
       'Kéo ngược trên sân để ngắm hướng và chỉnh lực đánh (vòng lực đổi màu xanh, vàng, đỏ).',
       'Thả tay để đánh bóng. Tận dụng tường gỗ và cột đàn hồi để đánh bật qua chướng ngại vật.',
       'Tránh bẫy cát (làm bóng chậm lại), hồ nước, dung nham và hố đen (bị phạt +1 gậy và quay lại chỗ cũ).',
       'Một số hố có dốc gió, mặt băng trơn, thanh cản di chuyển, cánh quay và cổng dịch chuyển.',
       'Ô mũi tên vàng tăng tốc bóng. Vùng tím hoặc xoáy nước hút bóng vào tâm, vùng hồng đẩy bóng ra.',
-      'Sân Ngẫu nhiên trộn hố từ cả 6 sân, mỗi vòng một khác và không tính kỷ lục.',
+      'Sân Ngẫu nhiên trộn hố từ cả 8 sân, mỗi vòng một khác và không tính kỷ lục.',
       'Kết thúc vòng golf, người có tổng số gậy thấp nhất sẽ chiến thắng.'
     ],
     tips: ['Tự vẽ hố: đặt tường, cát, nước, băng, trụ nảy và cánh quay. Tự đánh vào lỗ một lần là có link đố bạn đánh ít gậy hơn, và chọn được hố đó khi chơi Cùng máy.',

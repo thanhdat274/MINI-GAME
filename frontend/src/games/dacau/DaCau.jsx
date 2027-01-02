@@ -878,6 +878,7 @@ export default function DaCau({ player }) {
               ['de', 'Dễ'],
               ['vua', 'Vừa'],
               ['kho', 'Khó'],
+              ['master', 'Cao thủ', 'Phản xạ nhanh']
             ]}
           />
         )}

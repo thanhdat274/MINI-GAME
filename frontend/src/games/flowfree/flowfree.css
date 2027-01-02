@@ -364,3 +364,5 @@ main.ff-shell {
 @media (orientation: landscape) and (max-height: 540px) {
   main.ff-shell { align-items: start; }
 }
+.ff-board{background:radial-gradient(ellipse at 50% 0,#202849,#0c1127 78%)}
+.ff-board[data-won="true"]{background:radial-gradient(ellipse at 50% 0,#12474e,#0b1830 78%)}

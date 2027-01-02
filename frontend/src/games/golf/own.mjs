@@ -68,7 +68,7 @@ export function toCourse(draft, par = 3) {
 export const encode = ({ theme, cells }, strokes) => theme + strokes.toString(36) + cells.replace(/(.)\1*/g, run => 'abcdefghi'[names.indexOf(run[0])] + (run.length > 1 ? run.length : ''))
 const valid = ({ theme, cells }) => Boolean(MAPS[theme]) && typeof cells === 'string' && cells.length === COLS * ROWS && [...cells].every(c => names.includes(c)) && count(cells, 't') < 2 && count(cells, 'h') < 2
 export function decode(text) {
-  const found = typeof text === 'string' && text.length < 400 && text.match(/^([0-5])([1-9a])((?:[a-i]\d{0,3})+)$/)
+  const found = typeof text === 'string' && text.length < 400 && text.match(/^([0-7])([1-9a])((?:[a-i]\d{0,3})+)$/)
   if (!found) return null
   let cells = ''
   for (const [, kind, n] of found[3].matchAll(/([a-i])(\d*)/g)) {

@@ -57,6 +57,7 @@ export const DIFFICULTIES = {
     predictBounce: true,
     smashChance: 0.2,
   },
+  master: {id:'master',name:'Cao thủ',note:'Ép góc và đập bóng',speedFactor:1.035,reaction:0.035,error:5,corner:0.72,predictBounce:true,smashChance:0.5},
   kho: {
     id: 'kho',
     name: 'Khó',

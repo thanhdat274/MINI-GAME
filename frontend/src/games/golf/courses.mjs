@@ -303,13 +303,80 @@ const space = [
   })
 ]
 
+const hoian = [
+  hole('Ngõ vàng',2,[100,240],[690,240],{
+    walls:[rect(285,24,32,155),rect(493,301,32,155)],sand:[disc(410,140,44)]
+  }),
+  hole('Hoa đăng',3,[100,370],[700,100],{
+    water:[disc(300,220,68),disc(500,260,68)],bumpers:[bumper(420,108)]
+  }),
+  hole('Qua cầu Chùa',3,[100,120],[690,355],{
+    water:[rect(324,24,152,160),rect(324,296,152,160)],walls:[rect(316,168,168,16),rect(316,296,168,16)]
+  }),
+  hole('Mái ngói',3,[113,260],[694,260],{
+    segments:lines([225,315],[395,130],[565,315]),sand:[rect(298,345,210,44)]
+  }),
+  hole('Đèn lụa',4,[100,240],[710,240],{
+    bumpers:[bumper(270,160,32),bumper(270,320,32),bumper(530,160,32),bumper(530,320,32)],
+    spinners:[spinner(400,240,85,1.1,3)]
+  }),
+  hole('Chợ sớm',4,[92,360],[703,116],{
+    walls:[rect(220,140,48,316),rect(520,24,48,300)],sand:[disc(394,228,62)]
+  }),
+  hole('Sông Hoài',4,[110,385],[682,100],{
+    water:[rect(200,24,86,308),rect(493,158,86,298)],movers:[mover(350,208,80,20,0,93,1.6)]
+  }),
+  hole('Thuyền giấy',4,[100,92],[695,380],{
+    segments:lines([170,137],[300,313],[510,313],[635,137]),bumpers:[bumper(405,190,36)],
+    sand:[rect(235,363,143,56)]
+  }),
+  hole('Đêm rằm',5,[90,240],[710,240],{
+    water:[disc(400,240,104)],spinners:[spinner(245,240,78,1.2),spinner(555,240,78,-1.2)],
+    walls:[rect(350,24,100,36),rect(350,420,100,36)]
+  })
+]
+const halong = [
+  hole('Cửa vịnh',3,[108,240],[692,240],{
+    water:[disc(340,123,80),disc(470,355,80)],bumpers:[bumper(545,164,30)]
+  }),
+  hole('Hòn đôi',3,[103,320],[692,140],{
+    walls:[rect(286,108,62,180),rect(452,192,62,180)],water:[disc(150,112,61),disc(640,380,54)]
+  }),
+  hole('Đảo ngọc',3,[100,220],[660,238],{
+    water:[rect(450,24,80,158),rect(450,288,80,168)],movers:[mover(313,190,27,96,0,105,1.4)]
+  }),
+  hole('Hang Luồn',4,[98,394],[688,91],{
+    walls:[rect(201,123,375,28),rect(201,151,28,192)],portals:[portal(112,112,620,360)]
+  }),
+  hole('Bãi cát trắng',4,[112,88],[686,390],{
+    sand:[rect(200,120,180,164),rect(463,221,165,115)],bumpers:[bumper(416,150),bumper(412,332)]
+  }),
+  hole('Cánh buồm nâu',4,[107,375],[695,375],{
+    segments:lines([270,375],[397,82],[526,375]),water:[rect(315,338,159,118)]
+  }),
+  hole('Dòng triều',4,[91,178],[702,314],{
+    slopes:[slope(200,64,135,198,0,85),slope(457,225,140,184,0,-85)],
+    water:[disc(304,381,64),disc(505,95,60)]
+  }),
+  hole('Hang Sửng Sốt',5,[92,240],[708,240],{
+    walls:[rect(200,24,31,318),rect(565,140,31,316)],spinners:[spinner(400,240,108,1.35,3)],
+    sand:[disc(315,98,48),disc(487,384,48)]
+  }),
+  hole('Ngàn đảo',5,[105,367],[695,102],{
+    water:[disc(255,314,72),disc(550,152,72),disc(404,236,54)],
+    bumpers:[bumper(250,128,35),bumper(550,346,35)],movers:[mover(384,345,36,56,84,0,1.45)]
+  })
+]
+
 export const MAPS = [
   { id: 'meadow', icon: '🌳', name: 'Đồng cỏ', note: 'Dễ', splash: 'Rơi nước!', holes: meadow },
   { id: 'desert', icon: '🌵', name: 'Sa mạc', note: 'Dễ', splash: 'Rơi nước!', holes: desert },
   { id: 'snow', icon: '❄️', name: 'Băng tuyết', note: 'Vừa', splash: 'Rơi hồ băng!', holes: snow },
   { id: 'sea', icon: '🏝️', name: 'Biển đảo', note: 'Vừa', splash: 'Rơi xuống biển!', holes: sea },
   { id: 'volcano', icon: '🌋', name: 'Núi lửa', note: 'Khó', splash: 'Rơi dung nham!', holes: volcano },
-  { id: 'space', icon: '🚀', name: 'Vũ trụ', note: 'Khó', splash: 'Bị hố đen nuốt!', holes: space }
+  { id: 'space', icon: '🚀', name: 'Vũ trụ', note: 'Khó', splash: 'Bị hố đen nuốt!', holes: space },
+  { id:'hoian', icon:'🏮', name:'Hội An', note:'Vừa', splash:'Rơi xuống sông Hoài!', holes:hoian },
+  { id:'halong', icon:'⛵', name:'Hạ Long', note:'Khó', splash:'Rơi xuống vịnh!', holes:halong }
 ]
 
 for (const map of MAPS) {

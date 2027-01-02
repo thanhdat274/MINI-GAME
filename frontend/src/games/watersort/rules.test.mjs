@@ -171,7 +171,7 @@ test('isSolved and isTubeComplete detect solved and unsolved states accurately',
   assert.equal(isSolved(afterWin.tubes), true)
 })
 
-test('generated levels are deterministic, valid, and provably solvable across 45 levels and all difficulties', () => {
+test('generated levels are deterministic, valid, and provably solvable across 72 levels and all difficulties', () => {
   assert.ok(COLORS.length >= 9)
   assert.ok(DIFFICULTIES.length * LEVELS_PER_DIFFICULTY >= 30)
 

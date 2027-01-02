@@ -92,6 +92,7 @@ export const DIFFICULTIES = {
     overheadChance: 0.32,
     kneeChance: 0.34,
   },
+  master: {id:'master',name:'Cao thủ',speedFactor:1.08,reactionDelay:0.025,aimError:5,overheadChance:0.64,kneeChance:0.24},
   kho: {
     id: 'kho',
     name: 'Khó',

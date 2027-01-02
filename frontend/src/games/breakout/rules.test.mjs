@@ -18,8 +18,8 @@ import {
   stepGame
 } from './rules.mjs'
 
-test('all 10 handcrafted levels exist with valid patterns and all 4 brick types', () => {
-  assert.equal(LEVELS.length, 10)
+test('all 15 handcrafted levels exist with valid patterns and all 4 brick types', () => {
+  assert.equal(LEVELS.length, 15)
   const expectedNames = [
     'Cầu vồng',
     'Kim tự tháp',
@@ -30,12 +30,12 @@ test('all 10 handcrafted levels exist with valid patterns and all 4 brick types'
     'Mê cung',
     'Đồng hồ cát',
     'Pháo đài',
-    'Boss Cuối'
+    'Vệ binh','Sóng ngầm','Đôi cánh','Đài thiên văn','Thành phố đêm','Lõi mặt trời'
   ]
   assert.deepEqual(LEVELS.map(l => l.name), expectedNames)
 
   const seenTypes = new Set()
-  for (let i = 1; i <= 10; i++) {
+  for (let i = 1; i <= LEVELS.length; i++) {
     const { bricks } = buildLevelBricks(i)
     assert.ok(bricks.length > 0, `Level ${i} should have bricks`)
     assert.ok(countBreakable(bricks) > 0, `Level ${i} should have breakable bricks`)
@@ -338,10 +338,9 @@ test('level clear transition ignores steel bricks and advances levels', () => {
   assert.equal(lv2.status, 'playing')
   assert.ok(countBreakable(lv2.bricks) > 0)
 
-  // Endless mode loops past level 10 with higher ball speed
-  const endless10 = freshGame({ mode: 'endless', difficulty: 'vua', level: 10 })
-  const endless11 = nextLevel(endless10)
-  assert.equal(endless11.level, 11)
-  assert.equal(endless11.levelName, 'Cầu vồng')
-  assert.ok(endless11.ballSpeed > endless10.ballSpeed)
+  const last = freshGame({ mode: 'endless', difficulty: 'vua', level: LEVELS.length })
+  const loop = nextLevel(last)
+  assert.equal(loop.level, LEVELS.length + 1)
+  assert.equal(loop.levelName, 'Cầu vồng')
+  assert.ok(loop.ballSpeed > last.ballSpeed)
 })

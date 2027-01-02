@@ -36,7 +36,8 @@ const MODES = [
 const DIFF_LIST = [
   ['de', 'Dễ', '5 màu'],
   ['vua', 'Vừa', '6 màu'],
-  ['kho', 'Khó', 'Trần hạ nhanh']
+  ['kho', 'Khó', 'Trần hạ nhanh'],
+  ['master', 'Cao thủ', 'Trần hạ sau 3 lượt']
 ]
 
 // Màn chia thành từng chặng 10 màn để bảng chọn vừa màn hình.

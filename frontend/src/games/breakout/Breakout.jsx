@@ -22,14 +22,15 @@ import {
 import './breakout.css'
 
 const MODES = [
-  ['stages', '🏆 10 Màn', 'Vượt 10 màn xếp gạch thủ công'],
+  ['stages', '🏆 15 Màn', 'Vượt 15 màn xếp gạch thủ công'],
   ['endless', '♾️ Vô tận', 'Lặp màn tăng tốc ghi kỷ lục']
 ]
 
 const DIFF_LIST = [
   ['de', 'Dễ', 'Thanh rộng · Chậm'],
   ['vua', 'Vừa', 'Tốc độ chuẩn'],
-  ['kho', 'Khó', 'Nhanh · Thanh ngắn']
+  ['kho', 'Khó', 'Nhanh · Thanh ngắn'],
+  ['master', 'Cao thủ', 'Hai mạng · Bóng siêu tốc']
 ]
 
 const KEY_PADDLE_SPEED = 460
@@ -442,12 +443,24 @@ export default function Breakout({ player }) {
 
     // Deep neon arcade backdrop
     const bg = ctx.createLinearGradient(0, 0, 0, BOARD_H)
-    bg.addColorStop(0, '#0d0f26')
-    bg.addColorStop(0.65, '#17153d')
-    bg.addColorStop(1, '#221a52')
+    const chapter=Math.floor((st.level-1)/5)%3
+    bg.addColorStop(0, ['#0d0f26','#031b28','#210e26'][chapter])
+    bg.addColorStop(0.65, ['#17153d','#082f43','#421b35'][chapter])
+    bg.addColorStop(1, ['#221a52','#064d56','#662839'][chapter])
     ctx.fillStyle = bg
     ctx.fillRect(0, 0, BOARD_W, BOARD_H)
 
+    // Silhouette behind the playfield, with a distinct skyline for each chapter.
+    ctx.fillStyle='rgba(4,8,28,.32)'
+    ctx.beginPath()
+    ctx.moveTo(0,BOARD_H)
+    for(let x=0;x<=BOARD_W;x+=20){
+      const y=BOARD_H-72-36*Math.cos(x*.043+chapter)-20*Math.sin(x*.12)
+      ctx.lineTo(x,y)
+      if(chapter===2)ctx.lineTo(x+20,y)
+    }
+    ctx.lineTo(BOARD_W,BOARD_H)
+    ctx.fill()
     // Subtle arcade grid lines
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)'
     ctx.lineWidth = 1
@@ -468,7 +481,11 @@ export default function Breakout({ player }) {
     for (const br of st.bricks) {
       const pal = BRICK_COLORS[br.code] || BRICK_COLORS.C
       ctx.save()
-      ctx.fillStyle = pal.fill
+      const face=ctx.createLinearGradient(0,br.y,0,br.y+br.h)
+      face.addColorStop(0,pal.glow)
+      face.addColorStop(.48,pal.fill)
+      face.addColorStop(1,pal.border)
+      ctx.fillStyle = face
       ctx.strokeStyle = pal.border
       ctx.lineWidth = 1.6
       ctx.beginPath()
@@ -865,7 +882,7 @@ export default function Breakout({ player }) {
               <h2>{hud.status === 'won' ? '🏆 Phá đảo!' : '💥 Hết mạng!'}</h2>
               <p>
                 {hud.status === 'won'
-                  ? 'Bạn đã chinh phục trọn vẹn cả 10 màn Phá gạch!'
+                  ? 'Bạn đã chinh phục trọn vẹn cả 15 màn Phá gạch!'
                   : `Bạn dừng chân tại màn ${hud.level}: ${hud.levelName}.`}
               </p>
               <div className="brk-card-stats">

@@ -502,3 +502,10 @@
   .ws-daily .ws-tube{height:calc((100dvh - 86px)/2)}
   .ws-daily .ws-tools{margin:0}
 }
+.ws-layer{background:
+ linear-gradient(90deg,#0001 0%,#fff4 14%,transparent 34%,transparent 70%,#0002 100%),
+ linear-gradient(180deg,var(--ws-light),var(--ws-color) 24%,var(--ws-dark))}
+@media(prefers-reduced-motion:no-preference){
+ .ws-tube.is-complete .ws-badge{animation:ws-bloom .32s ease-out}
+ @keyframes ws-bloom{from{opacity:.2;scale:.6}65%{scale:1.14}to{opacity:1;scale:1}}
+}

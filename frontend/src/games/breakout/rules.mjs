@@ -44,6 +44,10 @@ export const DIFFICULTIES = {
     dropChance: 0.22,
     endlessStep: 0.08
   },
+  master: {
+    id: 'master', label: 'Cao thủ', note: 'Hai mạng · Bóng siêu tốc',
+    ballSpeed: 495, paddleW: 61, lives: 2, dropChance: 0.15, endlessStep: 0.11
+  },
   kho: {
     id: 'kho',
     label: 'Khó',
@@ -208,7 +212,7 @@ export const LEVELS = [
   },
   {
     id: 10,
-    name: 'Boss Cuối',
+    name: 'Vệ binh',
     rows: [
       '.DDDDDDDD.',
       'DSSSSSSSSD',
@@ -219,7 +223,22 @@ export const LEVELS = [
       '..X.PP.X..',
       'CC..RR..CC'
     ]
-  }
+  },
+  {id:11,name:'Sóng ngầm',rows:[
+    'CC..SS..CC','BCCSDDSCCB','PBCCSSCCBP','.PBCCCCBP.','..PBBBBP..','X..PPPP..X','SS..XX..SS','.DD....DD.'
+  ]},
+  {id:12,name:'Đôi cánh',rows:[
+    'R...SS...R','OR..DD..RO','YOR.SS.ROY','SYOR..ROYS','DSYO..OYSD','X.SYOOYS.X','..X.SS.X..','.SP....PS.'
+  ]},
+  {id:13,name:'Đài thiên văn',rows:[
+    '...SDDS...','..SPPPPS..','.SPXCCXPS.','SPBCDDCBPS','SPBCDDCBPS','.SPXCCXPS.','..SPPPPS..','...SDDS...','SS......SS'
+  ]},
+  {id:14,name:'Thành phố đêm',rows:[
+    '....DD....','.SS.DD.SS.','.DS.PP.SD.','BDSPCCPSDB','BDSXCCXSDB','SSSGGGGSSS','YSY.SS.YSY','XSX.DD.XSX','R.R....R.R'
+  ]},
+  {id:15,name:'Lõi mặt trời',rows:[
+    'Y...RR...Y','.SSOOOOSS.','..YDDDDY..','.SDXYYXDS.','RODYYYYDOR','RODYYYYDOR','.SDXYYXDS.','..YDDDDY..','.SSOOOOSS.','Y...RR...Y'
+  ]}
 ]
 
 function clamp(v, lo, hi) {

@@ -11,13 +11,13 @@ import {
   countProgress,
 } from './rules.mjs'
 
-test('24 handcrafted puzzles have valid dimensions, metadata, and non-empty grids', () => {
-  assert.ok(PUZZLES.length >= 24, `expected at least 24 puzzles, got ${PUZZLES.length}`)
+test('30 handcrafted puzzles have valid dimensions, metadata, and non-empty grids', () => {
+  assert.ok(PUZZLES.length >= 30, `expected at least 30 puzzles, got ${PUZZLES.length}`)
   const ids = new Set()
 
   for (const size of SIZES) {
     const list = puzzlesBySize(size)
-    assert.equal(list.length, 8, `expected 8 puzzles for size ${size}x${size}`)
+    assert.equal(list.length, 10, `expected 10 puzzles for size ${size}x${size}`)
   }
 
   for (const p of PUZZLES) {

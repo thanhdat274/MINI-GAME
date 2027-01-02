@@ -1,0 +1,36 @@
+/* Màu nền nhạt theo thể loại. Không chồng lớp lên bàn chơi hoặc canvas. */
+body[data-play-group]{--stage-hue:#7182ee;--stage-glow:#46b6d6}
+body[data-play-group="dan-gian"]{--stage-hue:#e65a43;--stage-glow:#ffbb38}
+body[data-play-group="hanh-dong"]{--stage-hue:#fb8738;--stage-glow:#a284e6}
+body[data-play-group="mo-phong"]{--stage-hue:#e4a32a;--stage-glow:#34b780}
+body[data-play-group="chu"]{--stage-hue:#ce488b;--stage-glow:#9a77ee}
+body[data-play-group="giai-do"]{--stage-hue:#0ca891;--stage-glow:#69a9ec}
+body[data-play-group]{
+ background-image:radial-gradient(ellipse 80% 55% at 0 0,color-mix(in srgb,var(--stage-hue) 13%,transparent),transparent),
+ radial-gradient(ellipse 60% 75% at 100% 100%,color-mix(in srgb,var(--stage-glow) 13%,transparent),transparent);
+ background-repeat:no-repeat;background-size:100% 100dvh
+}
+body[data-play-group] .game-caption{color:color-mix(in srgb,var(--ink) 78%,var(--stage-hue))}
+#root#root .game-entry .entry-cover{
+ overflow:hidden;isolation:isolate;position:relative;
+ box-shadow:0 4px 0 var(--shadow),0 12px 24px color-mix(in srgb,var(--stage-hue) 15%,transparent)
+}
+#root#root .entry-cover:after{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ box-shadow:inset 0 1px 0 #fff8,inset 0 -12px 22px #07162c20;
+ background:linear-gradient(125deg,#fff2,transparent 38%)
+}
+#root#root .game-entry .entry-info>button.primary{
+ background-image:linear-gradient(180deg,#ffffff21,transparent 56%,#16063713);
+ box-shadow:0 3px var(--border),inset 0 2px #fff4
+}
+#root#root .entry-options .entry-choices button[aria-pressed=true]{
+ box-shadow:inset 0 0 0 1px var(--tint-strong),inset 0 -3px color-mix(in srgb,var(--tint-strong) 16%,transparent)
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.cv-light) .game-entry .entry-cover svg{animation:stage-arrive .38s ease-out}
+ @keyframes stage-arrive{from{transform:scale(1.035);opacity:.78}to{transform:scale(1);opacity:1}}
+}
+@media(forced-colors:active){
+ #root#root .entry-options button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}
+}

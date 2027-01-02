@@ -14,13 +14,14 @@ import BackToLibrary from './BackToLibrary'
 import { ModeSlot } from './ModeButton'
 const Memory = React.lazy(()=>import('./games/memory/Memory'))
 const Caro = React.lazy(()=>import('./games/caro/Caro'))
-import Home, { categories, padImage } from './Home'
+import Home, { catalog, categories, padImage } from './Home'
 import Sidebar, { DesktopSidebar } from './Sidebar'
 // Bài hướng dẫn nặng nên chỉ tải khi vào game hoặc trang Hướng dẫn.
 const Guide = React.lazy(()=>import('./hall/Guide'))
 const HowToPlay = React.lazy(()=>import('./hall/HowToPlay'))
 const Leaderboard = React.lazy(()=>import('./hall/Leaderboard'))
 import './styles.css'
+import './scenery.css'
 import './hall/hall.css'
 const Friends = React.lazy(()=>import('./site/Friends'))
 const Events = React.lazy(()=>import('./site/Events'))
@@ -231,6 +232,13 @@ function App() {
   const [, section, page] = route.split('?')[0].split('/')
   const [Page, pageTitle] = pages.get(section) || []
   const [Game, title] = games.get(route.split('?')[0]) || [null,pageTitle || (section === 'the-loai' && categories.find(c => c.id === page)?.name) || 'Kho game']
+  useEffect(()=>{
+    if(!Game)return
+    const slug=section.replace(/-(2d|3d)$/,'')
+    const game=catalog.find(item=>item.path===section||item.path===slug||item.path.split('?')[0]===section)
+    document.body.dataset.playGroup=game?.group||'chu'
+    return ()=>{delete document.body.dataset.playGroup}
+  },[section,Game])
   useGameViewport(Game)
   useFit(Game || section === 'thu-thach' && page)
   useEffect(() => {

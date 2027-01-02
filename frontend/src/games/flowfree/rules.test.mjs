@@ -13,11 +13,11 @@ import {
   useHint,
 } from './rules.mjs'
 
-test('puzzle bank has 18 puzzles (6 per size: 5x5, 6x6, 7x7)', () => {
-  assert.equal(PUZZLES.length, 18)
-  assert.equal(puzzlesBySize(5).length, 6)
-  assert.equal(puzzlesBySize(6).length, 6)
-  assert.equal(puzzlesBySize(7).length, 6)
+test('puzzle bank has 30 puzzles (10 per size: 5x5, 6x6, 7x7)', () => {
+  assert.equal(PUZZLES.length, 30)
+  assert.equal(puzzlesBySize(5).length, 10)
+  assert.equal(puzzlesBySize(6).length, 10)
+  assert.equal(puzzlesBySize(7).length, 10)
 })
 
 test('every puzzle solution is orthogonally contiguous, 100% coverage, zero overlaps', () => {

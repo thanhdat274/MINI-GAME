@@ -30,6 +30,7 @@ export const DIFFICULTIES = {
     catchStart: 0.66,
     catchEnd: 0.96
   },
+  master: {label:'Cao thủ',baseAir:1.38,perStick:0.25,catchStart:0.76,catchEnd:0.94},
   kho: {
     label: 'Khó',
     baseAir: 1.5,

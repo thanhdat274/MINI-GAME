@@ -28,7 +28,8 @@ const MODES = [
 const DIFF_OPTIONS = [
   ['de', 'Dễ', 'Banh chậm, dễ bắt'],
   ['vua', 'Vừa', 'Nhịp chuyền chuẩn'],
-  ['kho', 'Khó', 'Banh nhanh, khung hẹp']
+  ['kho', 'Khó', 'Banh nhanh, khung hẹp'],
+  ['master', 'Cao thủ', 'Bắt bóng sát giờ']
 ]
 
 const MISS_LABELS = {

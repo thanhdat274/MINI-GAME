@@ -18,7 +18,7 @@ export const DIFFICULTIES = [
   { id: 'kho', name: 'Khó', note: '9 màu', colors: 9, empty: 2 },
 ]
 
-export const LEVELS_PER_DIFFICULTY = 15
+export const LEVELS_PER_DIFFICULTY = 24
 
 export function getDifficulty(id) {
   return DIFFICULTIES.find(d => d.id === id) || DIFFICULTIES[0]
