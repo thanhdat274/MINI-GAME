@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ paperio:[5,'Khép được một vòng đất','Chiếm 10% bản đồ','Chiếm 30% bản đồ'],
  onelinedraw:[8,'Vẽ xong một màn','Vẽ xong sáu màn','Vẽ xong cả 18 màn'],
  morris:[10,'Tạo một hàng ba quân','Ăn ba quân đối thủ','Thắng máy mức Khó'],
  match3:[5,'Tạo một chuỗi bốn viên','Đạt 1.000 điểm','Đạt 3.000 điểm'],

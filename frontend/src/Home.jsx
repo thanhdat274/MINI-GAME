@@ -140,6 +140,7 @@ import Match3Cover from './games/match3/Cover'
 import MorrisCover from './games/morris/Cover'
 import NemVongCover from './games/nemvong/Cover'
 import OneLineDrawCover from './games/onelinedraw/Cover'
+import PaperIoCover from './games/paperio/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -677,6 +678,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'paperio',group:'hanh-dong',path:'chiem-dat',name:'Chiếm đất tốc độ',detail:'1 người + 5–6 bot · Vẽ vòng chiếm đất & Cắt đuôi',Cover:PaperIoCover},
   {id:'onelinedraw',group:'giai-do',path:'ve-mot-net',name:'Vẽ một nét',detail:'1 người · 18 màn nối cạnh không nhấc bút · Gợi ý & Hoàn tác',Cover:OneLineDrawCover},
   {id:'nemvong',group:'dan-gian',path:'nem-vong',name:'Ném vòng hội chợ',detail:'1 người · 3 cự ly cổ chai & Chai vàng · Cổ điển & Vô tận',Cover:NemVongCover},
   {id:'morris',group:'co',path:'co-coi-xay',name:'Cờ Cối Xay',detail:'1–2 người · 3 vòng vuông · Tạo hàng 3 ăn quân',Cover:MorrisCover},

@@ -2534,4 +2534,16 @@ export const guides = [
     score: 'Lưu tiến độ số màn đã giải qua 18 màn từ Dễ đến Khó.',
     play: [['ve-mot-net', 'Chơi ngay']]
   },
+  {
+    id: 'chiem-dat', name: 'Chiếm đất tốc độ', cover: 'paperio', people: '1 người',
+    goal: 'Mở rộng lãnh thổ bằng cách vẽ đường vòng khép kín và hạ gục đối thủ bằng cách cắt đuôi của họ.',
+    steps: [
+      'Dùng phím mũi tên / WASD, vuốt màn hình hoặc nút điều hướng để rẽ.',
+      'Rời khỏi vùng màu của mình để vẽ đường đuôi rồi quay lại vùng nhà để chiếm toàn bộ phần khép kín.',
+      'Cắt ngang đường đuôi của bot để loại họ; không để ai cắt đuôi mình và không tự đâm vào đuôi của mình.'
+    ],
+    tips: ['Ăn từng mảng vừa phải gần nhà sẽ an toàn hơn là đi vòng quá xa.', 'Canh lúc bot đi xa lãnh thổ để cắt đuôi bất ngờ.'],
+    score: 'Lưu kỷ lục phần trăm diện tích chiếm được cao nhất.',
+    play: [['chiem-dat', 'Chơi ngay']]
+  },
 ]
