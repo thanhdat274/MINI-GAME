@@ -103,6 +103,7 @@ import BallzCover from './games/ballz/Cover'
 import BlockBlastCover from './games/blockblast/Cover'
 import BloxorzCover from './games/bloxorz/Cover'
 import BobaShopCover from './games/bobashop/Cover'
+import CakeStudioCover from './games/cakestudio/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -640,6 +641,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'cakestudio',group:'mo-phong',path:'tiem-banh-kem',name:'Tiệm bánh kem trang trí',detail:'1 người · Lắp 4 lớp bánh theo mẫu khách đặt',Cover:CakeStudioCover},
   {id:'bobashop',group:'mo-phong',path:'quan-tra-sua',name:'Quán trà sữa pha chế',detail:'1 người · Tự pha cốt trà, đường đá & topping đúng đơn',Cover:BobaShopCover},
   {id:'bloxorz',group:'giai-do',path:'lan-khoi-go',name:'Lăn khối gỗ vào lỗ',detail:'1 người · 12 màn lăn khối 1×1×2 · Công tắc & Gạch yếu',Cover:BloxorzCover},
   {id:'blockblast',group:'giai-do',path:'xep-khoi-go',name:'Xếp khối gỗ',detail:'1 người · Bàn 8×8 · Ghép khối xóa hàng cột',Cover:BlockBlastCover},

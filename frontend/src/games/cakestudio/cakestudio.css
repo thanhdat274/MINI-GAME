@@ -1,0 +1,258 @@
+.cs-page {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 8px 12px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cs-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.25));
+  border-radius: 14px;
+  padding: 8px 12px;
+}
+
+.cs-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+
+.cs-stat {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.cs-stat span {
+  font-size: 11px;
+  color: var(--muted, #64748b);
+  text-transform: uppercase;
+}
+
+.cs-stat strong {
+  font-size: 17px;
+  color: var(--ink);
+}
+
+.cs-workspace {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.cs-panel {
+  background: var(--surface);
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.25));
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cs-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cs-panel-head h2 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.cs-patience {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+}
+
+.cs-patience-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.12s linear;
+}
+
+.cs-cake-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: rgba(244, 114, 182, 0.08);
+  min-height: 162px;
+}
+
+.cs-cake-svg {
+  width: 176px;
+  height: 146px;
+}
+
+.cs-recipe-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+.cs-tag {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  color: var(--ink);
+}
+
+.cs-vip-panel {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+}
+
+.cs-tag-vip {
+  background: rgba(245, 158, 11, 0.22);
+  color: #b45309;
+  font-weight: 700;
+}
+
+.cs-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.cs-gallery-item {
+  border-radius: 10px;
+  background: rgba(244, 114, 182, 0.08);
+  padding: 4px;
+  display: flex;
+  justify-content: center;
+}
+
+.cs-gallery-item .cs-cake-svg {
+  width: 72px;
+  height: 66px;
+}
+
+.cs-feedback {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+
+.cs-feedback.ok {
+  background: rgba(34, 197, 94, 0.16);
+  color: #15803d;
+}
+
+.cs-feedback.bad {
+  background: rgba(239, 68, 68, 0.16);
+  color: #dc2626;
+}
+
+.cs-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cs-group-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted, #64748b);
+}
+
+.cs-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.cs-opt {
+  min-height: 42px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border, rgba(128, 128, 128, 0.3));
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+}
+
+.cs-opt[aria-pressed='true'] {
+  border-color: var(--accent, #ec4899);
+  background: rgba(236, 72, 153, 0.14);
+}
+
+.cs-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.cs-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.cs-btn-row button {
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.cs-over {
+  background: var(--surface);
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.25));
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.cs-over h2 { margin: 0; font-size: 22px; }
+.cs-over p { margin: 0; color: var(--muted, #64748b); }
+
+@media (max-width: 640px) {
+  .cs-workspace {
+    grid-template-columns: 1fr;
+  }
+  .cs-page {
+    padding: 6px 8px 14px;
+  }
+  .cs-cake-box {
+    min-height: 132px;
+  }
+  .cs-cake-svg {
+    width: 150px;
+    height: 124px;
+  }
+}

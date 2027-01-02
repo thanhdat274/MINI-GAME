@@ -2089,4 +2089,16 @@ export const guides = [
     score: 'Lưu kỷ lục doanh thu cho chế độ Ca làm 90 giây và Vô tận (3 tim).',
     play: [['quan-tra-sua', 'Chơi ngay']]
   },
+  {
+    id: 'tiem-banh-kem', name: 'Tiệm bánh kem trang trí', cover: 'cakestudio', people: '1 người',
+    goal: 'Lắp ráp đủ 4 lớp bánh kem đúng hệt mẫu khách đặt trước khi thanh kiên nhẫn hết.',
+    steps: [
+      'Quan sát mẫu bánh khách yêu cầu gồm: Cốt bánh, Lớp kem phủ, Trang trí viền và Phụ kiện đỉnh.',
+      'Bấm chọn lần lượt từng lớp nguyên liệu rồi bấm Giao bánh.',
+      'Giao đúng 100% nhận điểm thưởng và tăng combo.'
+    ],
+    tips: ['Chọn theo đúng thứ tự từ dưới lên trên (Cốt → Kem → Viền → Đỉnh) để không bỏ sót lớp nào.'],
+    score: 'Lưu kỷ lục doanh thu cho chế độ Ca làm 90 giây và Vô tận (3 tim).',
+    play: [['tiem-banh-kem', 'Chơi ngay']]
+  },
 ]
