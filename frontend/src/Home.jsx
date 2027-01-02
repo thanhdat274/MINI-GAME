@@ -12,6 +12,7 @@ import FlowFreeCover from './games/flowfree/Cover'
 import BasketballCover from './games/basketball/Cover'
 import BreakoutCover from './games/breakout/Cover'
 import PinballCover from './games/pinball/Cover'
+import TilesCover from './games/tiles/Cover'
 import CrosswordCover from './games/crossword/Cover'
 import BauCuaCover from './games/baucua/Cover'
 import DragonBoatCover from './games/dragonboat/Cover'
@@ -97,69 +98,68 @@ import BowlingCover from './games/bowling/Cover'
 import SpyCover from './games/spy/Cover'
 import TienLenCover from './games/tienlen/Cover'
 import ReversiCover from './games/reversi/Cover'
-import AsteroidsCover from './games/asteroids/Cover'
-import AtaxxCover from './games/ataxx/Cover'
-import BallzCover from './games/ballz/Cover'
+import Match3Cover from './games/match3/Cover'
 import BlockBlastCover from './games/blockblast/Cover'
-import BloxorzCover from './games/bloxorz/Cover'
-import BobaShopCover from './games/bobashop/Cover'
-import CakeStudioCover from './games/cakestudio/Cover'
-import CaKheoCover from './games/cakheo/Cover'
-import CheckersCover from './games/checkers/Cover'
-import ChineseCheckersCover from './games/chinesecheckers/Cover'
-import CircPongCover from './games/circpong/Cover'
-import CoHumCover from './games/cohum/Cover'
+import LaserMazeCover from './games/lasermaze/Cover'
+import SolitaireCover from './games/solitaire/Cover'
 import Connect4Cover from './games/connect4/Cover'
-import CrossyCover from './games/crossy/Cover'
-import CuopCoCover from './games/cuopco/Cover'
-import CurlingCover from './games/curling/Cover'
-import CutRopeCover from './games/cutrope/Cover'
-import DanhKhangCover from './games/danhkhang/Cover'
+import ChineseCheckersCover from './games/chinesecheckers/Cover'
+import PaperIoCover from './games/paperio/Cover'
+import KnifeHitCover from './games/knifehit/Cover'
+import RunnerCover from './games/runner/Cover'
+import StackCover from './games/stack/Cover'
 import DapNieuCover from './games/dapnieu/Cover'
-import DartsCover from './games/darts/Cover'
-import DoodleJumpCover from './games/doodlejump/Cover'
-import DotsBoxesCover from './games/dotsboxes/Cover'
-import FlappyCover from './games/flappy/Cover'
-import FloodItCover from './games/floodit/Cover'
-import FlowerShopCover from './games/flowershop/Cover'
-import FogMazeCover from './games/fogmaze/Cover'
-import GobbletCover from './games/gobblet/Cover'
-import HanoiCover from './games/hanoi/Cover'
-import HashiCover from './games/hashi/Cover'
+import CoHumCover from './games/cohum/Cover'
+import WordSearchCover from './games/wordsearch/Cover'
+import TypingCover from './games/typing/Cover'
+import PipeConnectCover from './games/pipeconnect/Cover'
+import CutRopeCover from './games/cutrope/Cover'
+import SlidingCover from './games/sliding/Cover'
+import CheckersCover from './games/checkers/Cover'
 import HexCover from './games/hex/Cover'
+import AtaxxCover from './games/ataxx/Cover'
+import DoodleJumpCover from './games/doodlejump/Cover'
+import CurlingCover from './games/curling/Cover'
+import WhackAMoleCover from './games/whackamole/Cover'
 import HopscotchCover from './games/hopscotch/Cover'
 import JumpRopeCover from './games/jumprope/Cover'
-import JungleChessCover from './games/junglechess/Cover'
-import KenKenCover from './games/kenken/Cover'
-import KiteCover from './games/kite/Cover'
-import KnifeHitCover from './games/knifehit/Cover'
-import LaserMazeCover from './games/lasermaze/Cover'
-import LightsOutCover from './games/lightsout/Cover'
-import MastermindCover from './games/mastermind/Cover'
-import Match3Cover from './games/match3/Cover'
-import MorrisCover from './games/morris/Cover'
-import NemVongCover from './games/nemvong/Cover'
+import BobaShopCover from './games/bobashop/Cover'
 import OneLineDrawCover from './games/onelinedraw/Cover'
-import PaperIoCover from './games/paperio/Cover'
-import PhoShopCover from './games/phoshop/Cover'
-import PipeConnectCover from './games/pipeconnect/Cover'
-import PotteryCover from './games/pottery/Cover'
-import QuartoCover from './games/quarto/Cover'
+import HanoiCover from './games/hanoi/Cover'
+import LightsOutCover from './games/lightsout/Cover'
+import JungleChessCover from './games/junglechess/Cover'
 import QuoridorCover from './games/quoridor/Cover'
-import RunnerCover from './games/runner/Cover'
-import SantoriniCover from './games/santorini/Cover'
-import SkiCover from './games/ski/Cover'
-import SlidingCover from './games/sliding/Cover'
-import SolitaireCover from './games/solitaire/Cover'
-import StackCover from './games/stack/Cover'
-import TangramCover from './games/tangram/Cover'
-import TilesCover from './games/tiles/Cover'
+import MorrisCover from './games/morris/Cover'
+import FlappyCover from './games/flappy/Cover'
+import BallzCover from './games/ballz/Cover'
 import TimbermanCover from './games/timberman/Cover'
-import TrongHoiCover from './games/tronghoi/Cover'
-import TypingCover from './games/typing/Cover'
-import WhackAMoleCover from './games/whackamole/Cover'
-import WordSearchCover from './games/wordsearch/Cover'
+import KiteCover from './games/kite/Cover'
+import CuopCoCover from './games/cuopco/Cover'
+import CakeStudioCover from './games/cakestudio/Cover'
+import BloxorzCover from './games/bloxorz/Cover'
+import KenKenCover from './games/kenken/Cover'
+import FloodItCover from './games/floodit/Cover'
+import DotsBoxesCover from './games/dotsboxes/Cover'
+import QuartoCover from './games/quarto/Cover'
+import TangramCover from './games/tangram/Cover'
 import ZumaCover from './games/zuma/Cover'
+import DartsCover from './games/darts/Cover'
+import SkiCover from './games/ski/Cover'
+import DanhKhangCover from './games/danhkhang/Cover'
+import NemVongCover from './games/nemvong/Cover'
+import FlowerShopCover from './games/flowershop/Cover'
+import MastermindCover from './games/mastermind/Cover'
+import HashiCover from './games/hashi/Cover'
+import FogMazeCover from './games/fogmaze/Cover'
+import SantoriniCover from './games/santorini/Cover'
+import GobbletCover from './games/gobblet/Cover'
+import CircPongCover from './games/circpong/Cover'
+import CrossyCover from './games/crossy/Cover'
+import AsteroidsCover from './games/asteroids/Cover'
+import CaKheoCover from './games/cakheo/Cover'
+import TrongHoiCover from './games/tronghoi/Cover'
+import PhoShopCover from './games/phoshop/Cover'
+import PotteryCover from './games/pottery/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -697,69 +697,68 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
-  {id:'zuma',group:'hanh-dong',path:'ban-bi-xoan-oc',name:'Bắn bi xoắn ốc',detail:'1 người · Chuỗi bi xoắn ốc · Ghép 3 nổ dây chuyền',Cover:ZumaCover},
-  {id:'wordsearch',group:'chu',path:'tim-tu-an',name:'Tìm từ ẩn',detail:'1 người · 6 chủ đề tiếng Việt · Kéo 8 hướng',Cover:WordSearchCover},
-  {id:'whackamole',group:'hanh-dong',path:'dap-chuot-chui',name:'Đập chuột chũi',detail:'1 người · 60 giây & Sinh tồn · Chuột vàng & Né bom',Cover:WhackAMoleCover},
-  {id:'typing',group:'chu',path:'go-phim',name:'Phòng thủ gõ phím',detail:'1 người · Gõ từ bắn thiên thạch · Việt & Anh',Cover:TypingCover},
-  {id:'tronghoi',group:'dan-gian',path:'trong-hoi-lang',name:'Trống Hội Làng',detail:'1 người · Nhịp điệu 3 làn trống · 3 bài lễ hội truyền thống',Cover:TrongHoiCover},
-  {id:'timberman',group:'hanh-dong',path:'chat-cay-toc-do',name:'Chặt cây tốc độ',detail:'1 người · Chặt trái phải né cành · Cổ điển & Siêu tốc',Cover:TimbermanCover},
-  {id:'tiles',group:'co',path:'san-tan-bang',name:'Sàn tan băng',detail:'Đấu máy · 2 người cùng máy · Chiến thuật',Cover:TilesCover},
-  {id:'tangram',group:'giai-do',path:'xep-hinh-tangram',name:'Xếp hình Tangram',detail:'1 người · 7 mảnh ghép cổ điển · 10 hình bóng mẫu',Cover:TangramCover},
-  {id:'stack',group:'hanh-dong',path:'xep-thap',name:'Xếp tháp canh nhịp',detail:'1 người · Canh nhịp xếp chồng khối Isometric',Cover:StackCover},
-  {id:'solitaire',group:'co',path:'xep-bai-solitaire',name:'Xếp bài Solitaire',detail:'1 người · Klondike rút 1 & 3 lá · Hoàn tác & Gợi ý',Cover:SolitaireCover},
-  {id:'sliding',group:'giai-do',path:'xep-tranh-truot',name:'Xếp tranh trượt 15 ô',detail:'1 người · 3×3, 4×4, 5×5 · Số & Tranh màu',Cover:SlidingCover},
-  {id:'ski',group:'hanh-dong',path:'truot-tuyet',name:'Trượt tuyết né cây',detail:'1 người · Lách cây thông & Xuyên cổng cờ tính điểm',Cover:SkiCover},
-  {id:'santorini',group:'co',path:'co-xay-thap',name:'Cờ Xây Tháp',detail:'1–2 người · Bàn 5×5 · Xây tháp leo tầng 3 thắng ngay',Cover:SantoriniCover},
-  {id:'runner',group:'hanh-dong',path:'chay-vo-tan',name:'Chạy vô tận',detail:'1 người · Nhảy trượt né chướng ngại · Ngày & Đêm',Cover:RunnerCover},
-  {id:'quoridor',group:'co',path:'co-rao-chan',name:'Cờ Rào Chắn',detail:'1–2 người · Đi quân & Đặt tường chắn · 7×7 & 9×9',Cover:QuoridorCover},
-  {id:'quarto',group:'co',path:'co-quarto',name:'Cờ Quarto',detail:'1–2 người · 4 thuộc tính · Chọn quân cho đối thủ đặt',Cover:QuartoCover},
-  {id:'pottery',group:'mo-phong',path:'xuong-gom-bat-trang',name:'Xưởng Gốm Bát Tràng',detail:'1 người · Nặn dáng bình 5 tầng, chọn men & hoa văn',Cover:PotteryCover},
-  {id:'pipeconnect',group:'giai-do',path:'noi-ong-nuoc',name:'Nối ống nước',detail:'1 người · Bàn 5×5 đến 7×7 · Xoay ống dẫn nước',Cover:PipeConnectCover},
-  {id:'phoshop',group:'mo-phong',path:'quan-pho-gia-truyen',name:'Quán Phở Gia Truyền',detail:'1 người · Tự trụng phở, chọn thịt & chan nước dùng đúng đơn',Cover:PhoShopCover},
-  {id:'paperio',group:'hanh-dong',path:'chiem-dat',name:'Chiếm đất tốc độ',detail:'1 người + 5–6 bot · Vẽ vòng chiếm đất & Cắt đuôi',Cover:PaperIoCover},
-  {id:'onelinedraw',group:'giai-do',path:'ve-mot-net',name:'Vẽ một nét',detail:'1 người · 18 màn nối cạnh không nhấc bút · Gợi ý & Hoàn tác',Cover:OneLineDrawCover},
-  {id:'nemvong',group:'dan-gian',path:'nem-vong',name:'Ném vòng hội chợ',detail:'1 người · 3 cự ly cổ chai & Chai vàng · Cổ điển & Vô tận',Cover:NemVongCover},
-  {id:'morris',group:'co',path:'co-coi-xay',name:'Cờ Cối Xay',detail:'1–2 người · 3 vòng vuông · Tạo hàng 3 ăn quân',Cover:MorrisCover},
-  {id:'match3',group:'giai-do',path:'xep-kim-cuong',name:'Xếp kim cương',detail:'1 người · Cổ điển, Vô tận & Phá băng · Siêu combo',Cover:Match3Cover},
   {id:'mastermind',group:'giai-do',path:'giai-ma-mau-sac',name:'Giải mã Màu sắc',detail:'1 người · Đoán mã 4–5 màu trong 10 lượt · Suy luận logic',Cover:MastermindCover},
-  {id:'lightsout',group:'giai-do',path:'co-den-tat',name:'Cờ Đèn Tắt',detail:'1 người · Bàn 4×4 đến 6×6 · Tắt toàn bộ đèn',Cover:LightsOutCover},
-  {id:'lasermaze',group:'giai-do',path:'phan-xa-laser',name:'Phản xạ Laser',detail:'1 người · 15 màn giải đố quang học · Xoay gương',Cover:LaserMazeCover},
-  {id:'knifehit',group:'hanh-dong',path:'nem-dao',name:'Ném dao trúng đích',detail:'1 người · Vượt màn · Khúc gỗ xoay & Đấu Boss',Cover:KnifeHitCover},
-  {id:'kite',group:'dan-gian',path:'tha-dieu',name:'Thả diều cánh đồng',detail:'1 người · Kéo thả dây lách gió · Ăn mây vàng',Cover:KiteCover},
-  {id:'kenken',group:'giai-do',path:'toan-hoc-kenken',name:'Toán học KenKen',detail:'1 người · Bàn 4×4 đến 6×6 · Giải cụm phép tính',Cover:KenKenCover},
-  {id:'junglechess',group:'co',path:'co-thu',name:'Cờ Thú',detail:'1–2 người · Đấu Thú Kỳ 8 cấp · Nhảy sông & Bẫy',Cover:JungleChessCover},
-  {id:'jumprope',group:'dan-gian',path:'nhay-day',name:'Nhảy dây tập thể',detail:'1 người · Canh nhịp dây quay · Gọi thêm bạn nhảy cùng',Cover:JumpRopeCover},
-  {id:'hopscotch',group:'dan-gian',path:'nhay-lo-co',name:'Nhảy lò cò',detail:'1 người · 10 bàn tuổi thơ · Ném sành & Nhảy nhịp',Cover:HopscotchCover},
-  {id:'hex',group:'co',path:'co-luc-giac',name:'Cờ Lục Giác',detail:'1–2 người · Nối 2 cạnh đối diện · Bàn 7×7 & 9×9',Cover:HexCover},
   {id:'hashi',group:'giai-do',path:'cau-noi-dao',name:'Cầu Nối Đảo',detail:'1 người · 12 màn nối cầu không cắt nhau · Giải đố Nhật Bản',Cover:HashiCover},
-  {id:'hanoi',group:'giai-do',path:'thap-ha-noi',name:'Tháp Hà Nội',detail:'1 người · 3 đến 8 đĩa · Xem máy giải tự động',Cover:HanoiCover},
-  {id:'gobblet',group:'co',path:'co-chup-non',name:'Cờ Chụp Nón',detail:'1–2 người · 3 cỡ quân chụp đè nhau · Đấu máy & Cùng máy',Cover:GobbletCover},
   {id:'fogmaze',group:'giai-do',path:'me-cung-den-pin',name:'Mê cung Đèn pin',detail:'1 người · Soi đèn tìm chìa khóa thoát hiểm · 11×11 đến 19×19',Cover:FogMazeCover},
-  {id:'flowershop',group:'mo-phong',path:'tiem-hoa-tuoi',name:'Tiệm hoa tươi',detail:'1 người · Phối giấy gói, hoa & nơ theo đơn khách đặt',Cover:FlowerShopCover},
-  {id:'floodit',group:'giai-do',path:'do-mau-loang',name:'Đổ màu loang',detail:'1 người · Bàn 10×10 đến 14×14 · Phủ kín màu giới hạn lượt',Cover:FloodItCover},
-  {id:'flappy',group:'hanh-dong',path:'vo-canh-vuot-ong',name:'Vỗ cánh vượt ống',detail:'1 người · 1 chạm né ống · 4 hạng huy chương',Cover:FlappyCover},
-  {id:'dotsboxes',group:'co',path:'noi-diem-dong-o',name:'Nối điểm đóng ô',detail:'1–2 người · Bàn 4×4 & 5×5 · Đấu máy & Cùng máy',Cover:DotsBoxesCover},
-  {id:'doodlejump',group:'hanh-dong',path:'nhay-len-may',name:'Nhảy lên mây',detail:'1 người · Lò xo, tên lửa & Bậc di chuyển · Vô tận',Cover:DoodleJumpCover},
-  {id:'darts',group:'hanh-dong',path:'nem-phi-tieu',name:'Ném phi tiêu',detail:'1–2 người · 301 & 501 · Canh tâm 2 nhịp',Cover:DartsCover},
-  {id:'dapnieu',group:'dan-gian',path:'dap-nieu',name:'Bịt mắt đập niêu',detail:'1 người · Dân gian sân đình · Lễ hội & Vô tận',Cover:DapNieuCover},
-  {id:'danhkhang',group:'dan-gian',path:'danh-khang',name:'Đánh khăng tuổi thơ',detail:'1 người · 2 nhịp hất & đánh bay · 5 lượt & Đấu máy',Cover:DanhKhangCover},
-  {id:'cutrope',group:'giai-do',path:'cat-day-hung-keo',name:'Cắt dây hứng kẹo',detail:'1 người · 12 màn vật lý · Ăn 3 sao cho ếch',Cover:CutRopeCover},
-  {id:'curling',group:'hanh-dong',path:'day-da-tren-bang',name:'Đẩy đá trên băng',detail:'1–2 người · Vật lý mặt băng · Đấu máy & Cùng máy',Cover:CurlingCover},
-  {id:'cuopco',group:'dan-gian',path:'cuop-co',name:'Cướp cờ sân đình',detail:'1 người · Nghe hiệu lệnh cướp cờ · 5 & 7 hiệp',Cover:CuopCoCover},
-  {id:'crossy',group:'hanh-dong',path:'vuot-duong-dong-duc',name:'Vượt Đường Đông Đúc',detail:'1 người · Băng đường xe cộ & Nhảy khúc gỗ trôi trên sông',Cover:CrossyCover},
-  {id:'connect4',group:'co',path:'tha-xu-4-hang',name:'Thả xu 4 hàng',detail:'1–2 người · Bàn 7×6 · Đấu máy & Cùng máy',Cover:Connect4Cover},
-  {id:'cohum',group:'dan-gian',path:'co-hum',name:'Cờ hùm',detail:'1–2 người · 4 Hổ đấu 20 Dê · Đấu máy & Cùng máy',Cover:CoHumCover},
+  {id:'santorini',group:'co',path:'co-xay-thap',name:'Cờ Xây Tháp',detail:'1–2 người · Bàn 5×5 · Xây tháp leo tầng 3 thắng ngay',Cover:SantoriniCover},
+  {id:'gobblet',group:'co',path:'co-chup-non',name:'Cờ Chụp Nón',detail:'1–2 người · 3 cỡ quân chụp đè nhau · Đấu máy & Cùng máy',Cover:GobbletCover},
   {id:'circpong',group:'hanh-dong',path:'do-bong-vong-tron',name:'Đỡ Bóng Vòng Tròn',detail:'1 người · Thanh đỡ xoay 360° · Ăn sao thưởng tăng tốc',Cover:CircPongCover},
-  {id:'chinesecheckers',group:'co',path:'co-nhay-ngoi-sao',name:'Cờ nhảy ngôi sao',detail:'1–3 người · Bàn sao 6 cánh · Đấu máy & Cùng máy',Cover:ChineseCheckersCover},
-  {id:'checkers',group:'co',path:'co-dam',name:'Cờ Đam',detail:'1–2 người · Ăn liên hoàn & Phong Vua · Đấu máy & Cùng máy',Cover:CheckersCover},
-  {id:'cakheo',group:'dan-gian',path:'dua-ca-kheo',name:'Đua Cà Kheo',detail:'1 người · Giữ thăng bằng bước nhịp trái–phải · 100m & 1v1',Cover:CaKheoCover},
-  {id:'cakestudio',group:'mo-phong',path:'tiem-banh-kem',name:'Tiệm bánh kem trang trí',detail:'1 người · Lắp 4 lớp bánh theo mẫu khách đặt',Cover:CakeStudioCover},
-  {id:'bobashop',group:'mo-phong',path:'quan-tra-sua',name:'Quán trà sữa pha chế',detail:'1 người · Tự pha cốt trà, đường đá & topping đúng đơn',Cover:BobaShopCover},
-  {id:'bloxorz',group:'giai-do',path:'lan-khoi-go',name:'Lăn khối gỗ vào lỗ',detail:'1 người · 12 màn lăn khối 1×1×2 · Công tắc & Gạch yếu',Cover:BloxorzCover},
-  {id:'blockblast',group:'giai-do',path:'xep-khoi-go',name:'Xếp khối gỗ',detail:'1 người · Bàn 8×8 · Ghép khối xóa hàng cột',Cover:BlockBlastCover},
-  {id:'ballz',group:'hanh-dong',path:'ban-chuoi-bong',name:'Bắn chuỗi bóng phá gạch',detail:'1 người · Kéo ngắm nảy liên hoàn · Tăng bóng vô hạn',Cover:BallzCover},
-  {id:'ataxx',group:'co',path:'co-lay-nhiem',name:'Cờ Lây Nhiễm',detail:'1–2 người · Nhân bản & Lây màu · Đấu máy & Cùng máy',Cover:AtaxxCover},
+  {id:'crossy',group:'hanh-dong',path:'vuot-duong-dong-duc',name:'Vượt Đường Đông Đúc',detail:'1 người · Băng đường xe cộ & Nhảy khúc gỗ trôi trên sông',Cover:CrossyCover},
   {id:'asteroids',group:'hanh-dong',path:'ban-thien-thach',name:'Bắn Thiên Thạch',detail:'1 người · Phi thuyền xoay 360° · Bắn vỡ thiên thạch vũ trụ',Cover:AsteroidsCover},
+  {id:'cakheo',group:'dan-gian',path:'dua-ca-kheo',name:'Đua Cà Kheo',detail:'1 người · Giữ thăng bằng bước nhịp trái–phải · 100m & 1v1',Cover:CaKheoCover},
+  {id:'tronghoi',group:'dan-gian',path:'trong-hoi-lang',name:'Trống Hội Làng',detail:'1 người · Nhịp điệu 3 làn trống · 3 bài lễ hội truyền thống',Cover:TrongHoiCover},
+  {id:'phoshop',group:'mo-phong',path:'quan-pho-gia-truyen',name:'Quán Phở Gia Truyền',detail:'1 người · Tự trụng phở, chọn thịt & chan nước dùng đúng đơn',Cover:PhoShopCover},
+  {id:'pottery',group:'mo-phong',path:'xuong-gom-bat-trang',name:'Xưởng Gốm Bát Tràng',detail:'1 người · Nặn dáng bình 5 tầng, chọn men & hoa văn',Cover:PotteryCover},
+  {id:'bloxorz',group:'giai-do',path:'lan-khoi-go',name:'Lăn khối gỗ vào lỗ',detail:'1 người · 12 màn lăn khối 1×1×2 · Công tắc & Gạch yếu',Cover:BloxorzCover},
+  {id:'kenken',group:'giai-do',path:'toan-hoc-kenken',name:'Toán học KenKen',detail:'1 người · Bàn 4×4 đến 6×6 · Giải cụm phép tính',Cover:KenKenCover},
+  {id:'floodit',group:'giai-do',path:'do-mau-loang',name:'Đổ màu loang',detail:'1 người · Bàn 10×10 đến 14×14 · Phủ kín màu giới hạn lượt',Cover:FloodItCover},
+  {id:'tangram',group:'giai-do',path:'xep-hinh-tangram',name:'Xếp hình Tangram',detail:'1 người · 7 mảnh ghép cổ điển · 10 hình bóng mẫu',Cover:TangramCover},
+  {id:'dotsboxes',group:'co',path:'noi-diem-dong-o',name:'Nối điểm đóng ô',detail:'1–2 người · Bàn 4×4 & 5×5 · Đấu máy & Cùng máy',Cover:DotsBoxesCover},
+  {id:'quarto',group:'co',path:'co-quarto',name:'Cờ Quarto',detail:'1–2 người · 4 thuộc tính · Chọn quân cho đối thủ đặt',Cover:QuartoCover},
+  {id:'zuma',group:'hanh-dong',path:'ban-bi-xoan-oc',name:'Bắn bi xoắn ốc',detail:'1 người · Chuỗi bi xoắn ốc · Ghép 3 nổ dây chuyền',Cover:ZumaCover},
+  {id:'darts',group:'hanh-dong',path:'nem-phi-tieu',name:'Ném phi tiêu',detail:'1–2 người · 301 & 501 · Canh tâm 2 nhịp',Cover:DartsCover},
+  {id:'ski',group:'hanh-dong',path:'truot-tuyet',name:'Trượt tuyết né cây',detail:'1 người · Lách cây thông & Xuyên cổng cờ tính điểm',Cover:SkiCover},
+  {id:'danhkhang',group:'dan-gian',path:'danh-khang',name:'Đánh khăng tuổi thơ',detail:'1 người · 2 nhịp hất & đánh bay · 5 lượt & Đấu máy',Cover:DanhKhangCover},
+  {id:'nemvong',group:'dan-gian',path:'nem-vong',name:'Ném vòng hội chợ',detail:'1 người · 3 cự ly cổ chai & Chai vàng · Cổ điển & Vô tận',Cover:NemVongCover},
+  {id:'flowershop',group:'mo-phong',path:'tiem-hoa-tuoi',name:'Tiệm hoa tươi',detail:'1 người · Phối giấy gói, hoa & nơ theo đơn khách đặt',Cover:FlowerShopCover},
+  {id:'onelinedraw',group:'giai-do',path:'ve-mot-net',name:'Vẽ một nét',detail:'1 người · 18 màn nối cạnh không nhấc bút · Gợi ý & Hoàn tác',Cover:OneLineDrawCover},
+  {id:'hanoi',group:'giai-do',path:'thap-ha-noi',name:'Tháp Hà Nội',detail:'1 người · 3 đến 8 đĩa · Xem máy giải tự động',Cover:HanoiCover},
+  {id:'lightsout',group:'giai-do',path:'co-den-tat',name:'Cờ Đèn Tắt',detail:'1 người · Bàn 4×4 đến 6×6 · Tắt toàn bộ đèn',Cover:LightsOutCover},
+  {id:'junglechess',group:'co',path:'co-thu',name:'Cờ Thú',detail:'1–2 người · Đấu Thú Kỳ 8 cấp · Nhảy sông & Bẫy',Cover:JungleChessCover},
+  {id:'quoridor',group:'co',path:'co-rao-chan',name:'Cờ Rào Chắn',detail:'1–2 người · Đi quân & Đặt tường chắn · 7×7 & 9×9',Cover:QuoridorCover},
+  {id:'morris',group:'co',path:'co-coi-xay',name:'Cờ Cối Xay',detail:'1–2 người · 3 vòng vuông · Tạo hàng 3 ăn quân',Cover:MorrisCover},
+  {id:'flappy',group:'hanh-dong',path:'vo-canh-vuot-ong',name:'Vỗ cánh vượt ống',detail:'1 người · 1 chạm né ống · 4 hạng huy chương',Cover:FlappyCover},
+  {id:'ballz',group:'hanh-dong',path:'ban-chuoi-bong',name:'Bắn chuỗi bóng phá gạch',detail:'1 người · Kéo ngắm nảy liên hoàn · Tăng bóng vô hạn',Cover:BallzCover},
+  {id:'timberman',group:'hanh-dong',path:'chat-cay-toc-do',name:'Chặt cây tốc độ',detail:'1 người · Chặt trái phải né cành · Cổ điển & Siêu tốc',Cover:TimbermanCover},
+  {id:'kite',group:'dan-gian',path:'tha-dieu',name:'Thả diều cánh đồng',detail:'1 người · Kéo thả dây lách gió · Ăn mây vàng',Cover:KiteCover},
+  {id:'cuopco',group:'dan-gian',path:'cuop-co',name:'Cướp cờ sân đình',detail:'1 người · Nghe hiệu lệnh cướp cờ · 5 & 7 hiệp',Cover:CuopCoCover},
+  {id:'cakestudio',group:'mo-phong',path:'tiem-banh-kem',name:'Tiệm bánh kem trang trí',detail:'1 người · Lắp 4 lớp bánh theo mẫu khách đặt',Cover:CakeStudioCover},
+  {id:'pipeconnect',group:'giai-do',path:'noi-ong-nuoc',name:'Nối ống nước',detail:'1 người · Bàn 5×5 đến 7×7 · Xoay ống dẫn nước',Cover:PipeConnectCover},
+  {id:'cutrope',group:'giai-do',path:'cat-day-hung-keo',name:'Cắt dây hứng kẹo',detail:'1 người · 12 màn vật lý · Ăn 3 sao cho ếch',Cover:CutRopeCover},
+  {id:'sliding',group:'giai-do',path:'xep-tranh-truot',name:'Xếp tranh trượt 15 ô',detail:'1 người · 3×3, 4×4, 5×5 · Số & Tranh màu',Cover:SlidingCover},
+  {id:'checkers',group:'co',path:'co-dam',name:'Cờ Đam',detail:'1–2 người · Ăn liên hoàn & Phong Vua · Đấu máy & Cùng máy',Cover:CheckersCover},
+  {id:'hex',group:'co',path:'co-luc-giac',name:'Cờ Lục Giác',detail:'1–2 người · Nối 2 cạnh đối diện · Bàn 7×7 & 9×9',Cover:HexCover},
+  {id:'ataxx',group:'co',path:'co-lay-nhiem',name:'Cờ Lây Nhiễm',detail:'1–2 người · Nhân bản & Lây màu · Đấu máy & Cùng máy',Cover:AtaxxCover},
+  {id:'doodlejump',group:'hanh-dong',path:'nhay-len-may',name:'Nhảy lên mây',detail:'1 người · Lò xo, tên lửa & Bậc di chuyển · Vô tận',Cover:DoodleJumpCover},
+  {id:'curling',group:'hanh-dong',path:'day-da-tren-bang',name:'Đẩy đá trên băng',detail:'1–2 người · Vật lý mặt băng · Đấu máy & Cùng máy',Cover:CurlingCover},
+  {id:'whackamole',group:'hanh-dong',path:'dap-chuot-chui',name:'Đập chuột chũi',detail:'1 người · 60 giây & Sinh tồn · Chuột vàng & Né bom',Cover:WhackAMoleCover},
+  {id:'hopscotch',group:'dan-gian',path:'nhay-lo-co',name:'Nhảy lò cò',detail:'1 người · 10 bàn tuổi thơ · Ném sành & Nhảy nhịp',Cover:HopscotchCover},
+  {id:'jumprope',group:'dan-gian',path:'nhay-day',name:'Nhảy dây tập thể',detail:'1 người · Canh nhịp dây quay · Gọi thêm bạn nhảy cùng',Cover:JumpRopeCover},
+  {id:'bobashop',group:'mo-phong',path:'quan-tra-sua',name:'Quán trà sữa pha chế',detail:'1 người · Tự pha cốt trà, đường đá & topping đúng đơn',Cover:BobaShopCover},
+  {id:'match3',group:'giai-do',path:'xep-kim-cuong',name:'Xếp kim cương',detail:'1 người · Cổ điển, Vô tận & Phá băng · Siêu combo',Cover:Match3Cover},
+  {id:'blockblast',group:'giai-do',path:'xep-khoi-go',name:'Xếp khối gỗ',detail:'1 người · Bàn 8×8 · Ghép khối xóa hàng cột',Cover:BlockBlastCover},
+  {id:'lasermaze',group:'giai-do',path:'phan-xa-laser',name:'Phản xạ Laser',detail:'1 người · 15 màn giải đố quang học · Xoay gương',Cover:LaserMazeCover},
+  {id:'solitaire',group:'co',path:'xep-bai-solitaire',name:'Xếp bài Solitaire',detail:'1 người · Klondike rút 1 & 3 lá · Hoàn tác & Gợi ý',Cover:SolitaireCover},
+  {id:'connect4',group:'co',path:'tha-xu-4-hang',name:'Thả xu 4 hàng',detail:'1–2 người · Bàn 7×6 · Đấu máy & Cùng máy',Cover:Connect4Cover},
+  {id:'chinesecheckers',group:'co',path:'co-nhay-ngoi-sao',name:'Cờ nhảy ngôi sao',detail:'1–3 người · Bàn sao 6 cánh · Đấu máy & Cùng máy',Cover:ChineseCheckersCover},
+  {id:'paperio',group:'hanh-dong',path:'chiem-dat',name:'Chiếm đất tốc độ',detail:'1 người + 5–6 bot · Vẽ vòng chiếm đất & Cắt đuôi',Cover:PaperIoCover},
+  {id:'knifehit',group:'hanh-dong',path:'nem-dao',name:'Ném dao trúng đích',detail:'1 người · Vượt màn · Khúc gỗ xoay & Đấu Boss',Cover:KnifeHitCover},
+  {id:'runner',group:'hanh-dong',path:'chay-vo-tan',name:'Chạy vô tận',detail:'1 người · Nhảy trượt né chướng ngại · Ngày & Đêm',Cover:RunnerCover},
+  {id:'stack',group:'hanh-dong',path:'xep-thap',name:'Xếp tháp canh nhịp',detail:'1 người · Canh nhịp xếp chồng khối Isometric',Cover:StackCover},
+  {id:'dapnieu',group:'dan-gian',path:'dap-nieu',name:'Bịt mắt đập niêu',detail:'1 người · Dân gian sân đình · Lễ hội & Vô tận',Cover:DapNieuCover},
+  {id:'cohum',group:'dan-gian',path:'co-hum',name:'Cờ hùm',detail:'1–2 người · 4 Hổ đấu 20 Dê · Đấu máy & Cùng máy',Cover:CoHumCover},
+  {id:'wordsearch',group:'chu',path:'tim-tu-an',name:'Tìm từ ẩn',detail:'1 người · 6 chủ đề tiếng Việt · Kéo 8 hướng',Cover:WordSearchCover},
+  {id:'typing',group:'chu',path:'go-phim',name:'Phòng thủ gõ phím',detail:'1 người · Gõ từ bắn thiên thạch · Việt & Anh',Cover:TypingCover},
   {id:'danhchuyen',group:'dan-gian',path:'danh-chuyen',name:'Đánh chuyền',detail:'1 người · 10 bàn tuổi thơ · Nhặt que bắt banh',Cover:DanhChuyenCover},
   {id:'dacau',group:'dan-gian',path:'da-cau',name:'Đá cầu',detail:'1–2 người · Tâng cầu nghệ thuật & Đối kháng 1v1',Cover:DaCauCover},
   {id:'nemlon',group:'dan-gian',path:'nem-lon',name:'Ném lon tuổi thơ',detail:'1–2 người · 12 màn, Tính điểm theo lượt & Vô tận',Cover:NemLonCover},
@@ -773,6 +772,7 @@ export const catalog = [
   {id:'basketball',group:'hanh-dong',path:'bong-ro',name:'Bóng rổ ném rổ',detail:'1 người · 60 giây, Sinh tồn & Đấu máy 1v1',Cover:BasketballCover},
   {id:'breakout',group:'hanh-dong',path:'pha-gach',name:'Phá gạch',detail:'1 người · 15 màn & Vô tận · 5 vật phẩm',Cover:BreakoutCover},
   {id:'pinball',group:'hanh-dong',path:'ban-bi-sat',name:'Bắn bi sắt',detail:'1 người · 2 bàn Neon & Vũ trụ · Đa bóng',Cover:PinballCover},
+  {id:'tiles',group:'co',path:'san-tan-bang',name:'Sàn tan băng',detail:'Đấu máy · 2 người cùng máy · Chiến thuật',Cover:TilesCover},
   {id:'crossword',group:'chu',path:'giai-o-chu',name:'Giải ô chữ',detail:'1 người · 8 chủ đề tiếng Việt · Hàng ngang & dọc',Cover:CrosswordCover},
   {id:'baucua',group:'dan-gian',path:'bau-cua-tom-ca',name:'Bầu cua tôm cá 3D',detail:'1–6 người · Online · Lắc bát 3D · Đoán mặt',Cover:BauCuaCover},
   {id:'dragonboat',group:'dan-gian',path:'dua-thuyen-rong',name:'Đua thuyền rồng',detail:'1–2 người · Nhịp trống · Vượt xoáy nước',Cover:DragonBoatCover},
