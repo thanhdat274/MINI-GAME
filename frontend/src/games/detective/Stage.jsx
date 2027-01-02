@@ -4,10 +4,12 @@ import SoundButton from '../../SoundButton'
 import SegmentedControl from '../../ui/SegmentedControl'
 import {askUser} from '../../ask'
 import {room} from './scene.mjs'
-import {maps,sites,tools,needed,descriptions,profile,people,majority,places,distance,walkable} from './rules.mjs'
+import {maps,tools,profile,people,majority,places,distance,walkable} from './rules.mjs'
+import {cases} from './cases.mjs'
 import './detective.css'
 
 function Scene({g,dispatch,focus}){
+ const {sites}=cases[g.map]
  const canvas=useRef(),marks=useRef([]),tags=useRef([]),data=useRef(),view=useRef()
  const [failed,fail]=useState(false)
  data.current={g,dispatch}
@@ -55,6 +57,7 @@ function Timer({g,offset}){
  return <strong className="dt-timer">⏱ {Math.floor(t/60)}:{String(t%60).padStart(2,'0')}</strong>
 }
 export default function Stage({g,offset,command,sound,pause,busy,exit,replay}){
+ const {sites,needed,descriptions,hint}=cases[g.map]
  const [tab,open]=useState(0),[focus,select]=useState(null),[notice,tell]=useState(''),[excluded,exclude]=useState([])
  const p=g.players[g.me],end=g.phase==='end',count=g.found.filter(Boolean).length
  const found=g.found[focus],arrived=focus!==null&&p.target===focus&&distance(p.id,places[focus])===1
@@ -103,7 +106,7 @@ export default function Stage({g,offset,command,sound,pause,busy,exit,replay}){
  </>}
  </aside>
  </div>
- {tab===1&&<>{list}<p className="dt-help">Ai có mặt lúc {g.time}? Chỉ người này khai thật. Đối chiếu huy hiệu với màu áo và cỡ giày.</p></>}
+ {tab===1&&<>{list}<p className="dt-help">Ai có mặt lúc {g.time}? Chỉ người này khai thật. Đối chiếu huy hiệu với màu áo và cỡ giày.{hint&&' '+hint}</p></>}
  {tab===2&&<>
  <div className="dt-help">{count<6?'Thu thập đủ 6 manh mối để bỏ phiếu.':('Cần '+majority(g)+' phiếu để kết luận. Có thể đổi phiếu trước khi đủ đa số.')} Gạch tên chỉ có hiệu lực trên máy bạn.</div>
  <section className="dt-files">{g.suspects.map((code,i)=><article key={i} className={excluded.includes(i)?'dt-crossed':''}>

@@ -1,10 +1,32 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {start,advance,input,snapshot,route,places,needed,walkable,distance,profile,sites,majority} from './rules.mjs'
+import {start,advance,input,snapshot,route,places,walkable,distance,profile,majority,maps} from './rules.mjs'
+import {cases} from './cases.mjs'
+const {needed}=cases[0]
+// Suy luận như người chơi: câu phủ định loại đặc điểm, câu khẳng định giữ đặc điểm.
+function solve(g){
+ const {sites}=cases[g.map],low=s=>s.toLowerCase()
+ const [fabric,shoe,camera,...talk]=g.words
+ const absent=/Chỉ (.+?) có mặt/.exec(camera)?sites.slice(3,5).find(n=>!camera.includes(n)):sites.slice(3,5).find(n=>camera.includes('· '+n))
+ const truth=low(talk[absent===sites[3]?1:0])
+ const fits=(text,trait)=>low(text).includes(low(trait))!==/[Kk]ẻ trộm không|cỡ thật: không/.test(text)
+ return g.suspects.filter(n=>{const [c,s,b]=profile(n);return fits(fabric,c)&&fits(shoe,s)&&truth.includes(low(b))})
+}
+test('Eight cases: every one is complete and has exactly one culprit to deduce',()=>{
+ assert.equal(maps.length,8);assert.equal(new Set(maps).size,8)
+ for(const c of cases){
+  assert.equal(c.sites.length,6);assert.equal(c.needed.length,6);assert.equal(c.descriptions.length,6)
+  assert.ok(c.sites.every(s=>s.length<=12));assert.deepEqual(c.needed.slice(3,5),[2,2])
+ }
+ for(let map=0;map<8;map++)for(let i=0;i<120;i++){
+  const g=start(2,i%3,map,[],0)
+  assert.deepEqual(solve(g),[g.suspects[g.culprit]],maps[map]+': '+g.words.join(' | '))
+ }
+})
 test('Each case has exactly one solution from the evidence, with one true testimony',()=>{
  for(let map=0;map<3;map++)for(let i=0;i<80;i++){
   const g=start(2,i%3,map,[],0)
-  const witness=g.words[2].includes(sites[3])?3:4
+  const witness=g.words[2].includes(cases[0].sites[3])?3:4
   const clues=[g.words[0],g.words[1],g.words[witness]].join(' ').toLowerCase()
   const candidates=g.suspects.filter(n=>profile(n).every(word=>clues.includes(word.toLowerCase())))
   assert.deepEqual(candidates,[g.suspects[g.culprit]])

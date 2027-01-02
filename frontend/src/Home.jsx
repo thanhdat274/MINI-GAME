@@ -662,7 +662,7 @@ export const catalog = [
   {id:'pingpong',group:'hanh-dong',path:'bong-ban',name:'Bóng bàn',detail:'1–2 người · Bóng bàn & Air Hockey · Đấu máy & Cùng máy',Cover:PingPongCover},
   {id:'mind',group:'chu',path:'than-giao-cach-cam',name:'Thần giao cách cảm',detail:'1–12 người · Đo độ hợp ý · Cùng bot & Online',Cover:MindCover},
   {id:'relay',group:'chu',path:'tam-sao-that-ban',name:'Tam sao thất bản',detail:'1–12 người · Vẽ và truyền câu · Cùng bot & Online',Cover:RelayCover},
-  {id:'detective',group:'giai-do',path:'tham-tu-pha-an-3d',name:'Thám tử phá án 3D',detail:'1–6 người · Điều tra · Cùng bot & Online',Cover:DetectiveCover},
+  {id:'detective',group:'giai-do',path:'tham-tu-pha-an-3d',name:'Thám tử phá án 3D',detail:'1–6 người · 8 vụ án · Cùng bot & Online',Cover:DetectiveCover},
   {id:'defuse',group:'giai-do',path:'biet-doi-go-bom',name:'Biệt đội gỡ bom',detail:'1–6 người · Giải đố phối hợp · Đấu máy & Online',Cover:DefuseCover},
   {id:'lion',group:'dan-gian',path:'mua-lan-ngay-tet',name:'Múa lân ngày Tết',detail:'1–6 người · Mai hoa thung · Đấu máy & Online',Cover:LionCover},
   {id:'haunt',group:'hanh-dong',path:'truong-hoc-ma-am-3d',name:'Trường học ma ám 3D',detail:'1–6 người · Sinh tồn phối hợp · Đấu máy & Online',Cover:HauntCover},

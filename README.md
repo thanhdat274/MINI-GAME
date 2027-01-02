@@ -539,7 +539,7 @@ Giải đố phối hợp với bot hoặc phòng 2–6 người. Người thao 
 
 ### Thám tử phá án 3D · /tham-tu-pha-an-3d
 
-Điều tra ba vụ trộm cùng bot hoặc trong phòng 2–6 người. Chạm các điểm đánh số, chọn dụng cụ, đối chiếu camera với lời khai. Tìm đủ sáu manh mối và bỏ phiếu theo đa số người thật.
+Điều tra tám vụ trộm (hồ sơ ở `frontend/src/games/detective/cases.mjs`) cùng bot hoặc trong phòng 2–6 người. Chạm các điểm đánh số, chọn dụng cụ, đối chiếu camera với lời khai. Năm vụ sau có vật chứng giả hoặc nhật ký chỉ ghi người vắng mặt. Tìm đủ sáu manh mối và bỏ phiếu theo đa số người thật.
 
 ### Tàu ngầm gặp nạn 3D · /tau-ngam-gap-nan-3d
 

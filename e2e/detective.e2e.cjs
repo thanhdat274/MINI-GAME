@@ -29,7 +29,7 @@ async function run(){
 
 
  const shot=(p,n)=>p.screenshot({path:require('path').join(require('os').tmpdir(),'detective-'+n+'.png')})
- const {needed}=await import('../frontend/src/games/detective/rules.mjs')
+ const {cases:[{needed}]}=await import('../frontend/src/games/detective/cases.mjs')
  const investigate=async(p,k)=>{
   await p.locator('.dt-pin').nth(k).click()
   await p.locator('.dt-kit button').nth(needed[k]).click()

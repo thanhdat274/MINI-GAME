@@ -1,14 +1,7 @@
-export const maps=['Biệt thự nửa đêm','Bảo tàng ngọc','Khách sạn 404']
+import {cases} from './cases.mjs'
+export const maps=cases.map(c=>c.name)
 export const levels=['Tập sự · 5 phút','Chuyên nghiệp · 3 phút','Cao thủ · 2 phút']
-export const stories=[
- ['Bản thảo cuối cùng biến mất khỏi thư phòng','23:40','Một nhà sưu tầm bí mật trả giá cao cho bản thảo.'],
- ['Viên ngọc Lam Hải biến mất sau buổi triển lãm','20:15','Một bức thư đòi lại viên ngọc cho gia tộc.'],
- ['Chiếc cúp vàng biến mất trước lễ trao giải','19:30','Có người muốn ngăn lễ trao giải diễn ra.']
-]
 export const tools=['Kính lúp','Máy ảnh','Hỏi chuyện','Đèn UV']
-export const sites=['Mảnh vải','Dấu chân','Camera','Cô Mai','Chú Sơn','Lá thư']
-export const descriptions=['Một sợi chỉ vướng trên khóa. Cần phóng to.','Vết giày mờ, chỉ hiện dưới tia cực tím.','Lưu lại khung hình từ màn hình an ninh.','Nhân chứng đứng cạnh cửa sổ.','Nhân chứng đứng cạnh lối ra.','Mực ẩn trên giấy phản ứng với tia cực tím.']
-export const needed=[0,3,1,2,2,3]
 export const places=[13,17,22,73,82,77],width=12
 export const col=id=>id%width,row=id=>Math.floor(id/width)
 export const blocked=[...places,39,44,51,56]
@@ -45,12 +38,11 @@ export function start(n,mode,map,bots,now,match=1,random=Math.random){
   const k=Math.floor(random()*(j+1));[suspects[k],suspects[j]]=[suspects[j],suspects[k]]
  }
  const culprit=Math.floor(random()*8),honest=random()<.5?3:4
- const code=suspects[culprit],[coat,shoe,badge]=profile(code)
- const [story,time,motive]=stories[map]
+ const code=suspects[culprit],[coat,shoe,badge]=profile(code),[coat2,shoe2,badge2]=profile(code^7)
+ const {story,time,motive,sites,...scene}=cases[map]
  const reason=[motive,'Tờ giấy ghi số nợ lớn và kế hoạch bán món đồ.','Bức thư ghi lời đe dọa lấy món đồ để trả thù.'][Math.floor(random()*3)]
- const words=[coat+' để lại sợi vải trên ổ khóa.',shoe+' trùng với dấu đế mới nhất.',
-  time+' · Chỉ '+sites[honest]+' có mặt khi món đồ biến mất. Người còn lại đến sau.',
-  ...[3,4].map(k=>'“Tôi thấy kẻ trộm đeo '+(k===honest?badge:profile(code^4)[2]).toLowerCase()+'. Tôi ở đây từ đầu.”'),reason]
+ const words=[scene.fabric(coat,coat2),scene.shoe(shoe,shoe2),scene.camera(time,sites[honest],sites[7-honest]),
+  ...[3,4].map(k=>'“Tôi thấy kẻ trộm đeo '+(k===honest?badge:badge2).toLowerCase()+'. Tôi ở đây từ đầu.”'),reason]
  const players=Array.from({length:n},(_,i)=>({id:[89,90,88,91,87,92][i],path:[],target:null,vote:null}))
  return {phase:'play',mode,map,match,begin:now,at:now,deadline:now+[300,180,120][mode]*1000,players,bots,
   suspects,culprit,honest,story,time,words,found:Array(6).fill(null),botAt:now+4500}
@@ -89,7 +81,7 @@ export function input(g,i,a,now){
  if(a.type==='visit'){
   p.path=route(p.id,places[a.k]);p.target=a.k;return true
  }
- if(a.type==='inspect'&&a.tool===needed[a.k]&&p.target===a.k&&!g.found[a.k]&&distance(p.id,places[a.k])===1){
+ if(a.type==='inspect'&&a.tool===cases[g.map].needed[a.k]&&p.target===a.k&&!g.found[a.k]&&distance(p.id,places[a.k])===1){
   discover(g,i,a.k);return true
  }
  return false
