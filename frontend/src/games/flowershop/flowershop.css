@@ -219,3 +219,9 @@
     flex: 1;
   }
 }
+
+/* Máy tính: thu lại cho vừa chiều cao màn hình, không phải cuộn. */
+@media (min-width:760px) and (max-height:820px){.fs-station{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fs-wrap{gap:6px}.fs-preview{height:104px;min-height:0}.fs-footer{padding-block:8px}}
+
+/* Điện thoại: gom gọn để cả ván nằm trong một màn hình. */
+@media (max-width:599px){.fs-wrap{gap:5px;padding-block:4px}.fs-hud{padding:4px 8px}.fs-board{grid-template-columns:1fr 1fr;gap:5px}.fs-card{padding:6px;gap:4px}.fs-card-head{font-size:.75rem}.fs-preview{flex-direction:column;gap:2px}.fs-bouquet-svg{width:50px;height:56px}.fs-spec-list{font-size:.72rem;gap:1px}.fs-station{padding:6px;gap:4px}.fs-group{gap:2px}.fs-group-title{font-size:.72rem}.fs-btn-row{flex-wrap:nowrap;overflow-x:auto;gap:4px}.fs-choice{flex:none;min-height:38px;padding:4px 8px;font-size:.76rem}.fs-footer{padding:6px 8px;gap:4px;font-size:.8rem}}
