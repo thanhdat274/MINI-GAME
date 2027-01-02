@@ -68,6 +68,7 @@ export const GAMES = {
   defuse: { name:'Biệt đội gỡ bom', icon:'⏱️', path:'biet-doi-go-bom' },
   lion: { name:'Múa lân ngày Tết', icon:'🧧', path:'mua-lan-ngay-tet' },
   haunt: { name:'Trường học ma ám 3D', icon:'👻', path:'truong-hoc-ma-am-3d' },
+  spot: { name:'Tìm điểm khác biệt', icon:'🔍', path:'tim-diem-khac-biet' },
   chase: { name:'Cảnh sát bắt cướp', icon:'🚓', path:'canh-sat-bat-cuop' },
   stick: { name:'Đấu trường người que', icon:'🥊', path:'dau-truong-nguoi-que' },
   moto: { name:'Đua xe địa hình', icon:'🏍️', path:'dua-xe-dia-hinh' },
@@ -107,7 +108,7 @@ export const roomLink = (game, code) => `/${GAMES[game].path}?${game === 'chain'
 
 // Dùng chung để màn hình gợi ý và máy chủ tính cùng một tập trò.
 export const GAME_GROUPS = {
-  puzzle: ['detective','defuse','stars','mines','link','sudoku','memory','orchard','color','sokoban','escape','watersort','rushhour','mahjong','flowfree'],
+  puzzle: ['detective','defuse','spot','stars','mines','link','sudoku','memory','orchard','color','sokoban','escape','watersort','rushhour','mahjong','flowfree'],
   board: ['caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves','tienlen','covay','xidach','dicewars','deckrogue'],
   folk: ['lion','tug','loto','marbles','mandarin','danhchuyen','dacau','nemlon'],
   action: ['haunt','claw','auction','park','climb','pirates','pets','badminton','siege','rail','robot','blind','dodge','volley','submarine','rescue','moving','bridge','timber','festival','chase','stick','moto','dash','ink','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks','basketball','breakout','pinball'],
@@ -264,6 +265,7 @@ export const GAME_TITLES = [
   { game: 'defuse', wins: 5, icon: '⏱️', name: 'Chuyên gia đếm ngược' },
   { game: 'lion', wins: 5, icon: '🧧', name: 'Nghệ nhân múa lân' },
   { game: 'haunt', wins: 5, icon: '👻', name: 'Thợ săn ma' },
+  { game: 'spot', wins: 5, icon: '🔍', name: 'Đôi mắt tinh tường' },
   { game: 'chase', wins: 5, icon: '🚓', name: 'Trùm phố đêm' },
   { game: 'stick', wins: 5, icon: '🥊', name: 'Võ sĩ người que' },
   { game: 'moto', wins: 5, icon: '🏍️', name: 'Tay đua địa hình' },

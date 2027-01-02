@@ -1700,6 +1700,15 @@ export const guides = [
     play:[['truong-hoc-ma-am-3d','Chơi ngay']]
   },
   {
+    id:'tim-diem-khac-biet',name:'Tìm điểm khác biệt',cover:'spot',people:'1–8 người',
+    goal:'So sánh hai bức tranh và tìm nhiều điểm khác biệt nhất sau ba vòng.',
+    steps:['Chọn độ khó và số người. Online có thể tạo phòng riêng hoặc nhập mã bạn gửi.','Chạm vào chi tiết khác nhau trên một trong hai tranh. Người tìm ra trước nhận một điểm.','Chạm sai phải chờ 2 giây. Khi hết giờ, vòng nét đứt chỉ các điểm còn sót.'],
+    figure:<strong>🌳 🏠 🌻　🔍　🌳 🏠 🌷</strong>,caption:'Tìm cả thay đổi màu sắc, hình dáng và vật bị thiếu.',
+    tips:['So sánh lần lượt từ trên xuống dưới. Vòng tròn cùng màu với người tìm thấy.'],
+    score:'Cộng dồn điểm của ba vòng. Các người chơi có điểm cao nhất bằng nhau cùng đứng đầu.',
+    play:[['tim-diem-khac-biet','Chơi ngay']]
+  },
+  {
     id:'canh-sat-bat-cuop', name:'Cảnh sát bắt cướp', cover:'chase', people:'1–20 người',
     goal:'Cảnh sát bắt cả đội cướp hoặc giữ thành phố 120 giây. Cướp gom đủ túi tiền và đưa đủ người qua cổng thoát.',
     steps:['Chọn đội và thành phố khi đấu máy. Online chia đội xen kẽ theo thứ tự vào phòng, chủ phòng chọn đội đầu tiên.','Di chuyển bằng WASD, phím mũi tên hoặc cần điều khiển cảm ứng. Nhấn Shift hoặc Tăng tốc để bứt phá.','Cảnh sát áp sát để bắt. Cướp chạm túi vàng để thu tiền chung. Khi đủ túi, chạy tới một trong hai cổng xanh ở phía bắc.','Chạm đồng đội đang bị bắt để cứu. Sau 15 giây, người bị bắt tự do nếu đội còn người chạy. Trận 2 người, tên cướp có hai mạng. Từ 11 người, giam 30 giây và sau 5 giây mới cứu được.'],

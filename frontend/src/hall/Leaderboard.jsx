@@ -57,6 +57,7 @@ const games = {
   defuse: { name:'Biệt đội gỡ bom', cover:'defuse', path:'biet-doi-go-bom' },
   lion: { name:'Múa lân ngày Tết', cover:'lion', path:'mua-lan-ngay-tet' },
   haunt: { name:'Trường học ma ám 3D', cover:'haunt', path:'truong-hoc-ma-am-3d' },
+  spot: { name:'Tìm điểm khác biệt', cover:'spot', path:'tim-diem-khac-biet' },
   chase: { name:'Cảnh sát bắt cướp', cover:'chase', path:'canh-sat-bat-cuop' },
   stick: { name:'Đấu trường người que', cover:'stick', path:'dau-truong-nguoi-que' },
   moto: { name:'Đua xe địa hình', cover:'moto', path:'dua-xe-dia-hinh' },
