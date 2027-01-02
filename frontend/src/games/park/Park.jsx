@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import { later } from '../../later'
 import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
@@ -51,6 +52,7 @@ export default function Park(){
    }
    set(r)
    if(op!=='sync')warn(r.rejected?'Công viên đã thay đổi. Kiểm tra ô đất và ngân sách rồi thử lại.':'')
+   else warn(old=>old===errorText({})?'':old)
   }catch(e){
    if(seq.current!==id)return
    if([403,404].includes(e.status)){menu();lobby(true)}
@@ -62,9 +64,9 @@ export default function Park(){
  useEffect(()=>{
   if(!s?.code)return
   let stop=false,t
-  async function poll(){await request.current('sync');if(!stop)t=setTimeout(poll,750)}
-  t=setTimeout(poll,800)
-  return ()=>{stop=true;clearTimeout(t)}
+  async function poll(){await request.current('sync');if(!stop)t=later(poll,750)}
+  t=later(poll,800)
+  return ()=>{stop=true;t?.()}
  },[s?.code])
  const game=s?s.game:page?solo:null
  useEffect(()=>{
