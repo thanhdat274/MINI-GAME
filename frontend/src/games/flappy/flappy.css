@@ -138,7 +138,7 @@
 
 .fl-flap-btn:active {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--accent-ink);
 }
 
 /* Máy tính: thu lại cho vừa chiều cao màn hình, không phải cuộn. */
