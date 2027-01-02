@@ -109,6 +109,7 @@ import CheckersCover from './games/checkers/Cover'
 import ChineseCheckersCover from './games/chinesecheckers/Cover'
 import CircPongCover from './games/circpong/Cover'
 import CoHumCover from './games/cohum/Cover'
+import Connect4Cover from './games/connect4/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -646,6 +647,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'connect4',group:'co',path:'tha-xu-4-hang',name:'Thả xu 4 hàng',detail:'1–2 người · Bàn 7×6 · Đấu máy & Cùng máy',Cover:Connect4Cover},
   {id:'cohum',group:'dan-gian',path:'co-hum',name:'Cờ hùm',detail:'1–2 người · 4 Hổ đấu 20 Dê · Đấu máy & Cùng máy',Cover:CoHumCover},
   {id:'circpong',group:'hanh-dong',path:'do-bong-vong-tron',name:'Đỡ Bóng Vòng Tròn',detail:'1 người · Thanh đỡ xoay 360° · Ăn sao thưởng tăng tốc',Cover:CircPongCover},
   {id:'chinesecheckers',group:'co',path:'co-nhay-ngoi-sao',name:'Cờ nhảy ngôi sao',detail:'1–3 người · Bàn sao 6 cánh · Đấu máy & Cùng máy',Cover:ChineseCheckersCover},

@@ -2161,4 +2161,16 @@ export const guides = [
     score: 'Lưu số trận thắng theo từng phe Hổ/Dê và độ khó.',
     play: [['co-hum', 'Chơi ngay']]
   },
+  {
+    id: 'tha-xu-4-hang', name: 'Thả xu 4 hàng', cover: 'connect4', people: '1–2 người',
+    goal: 'Thả xu vào bàn 7×6 để tạo thành một hàng 4 xu cùng màu theo chiều ngang, dọc hoặc chéo trước đối thủ.',
+    steps: [
+      'Hai bên luân phiên chọn một cột còn trống để thả xu rơi xuống đáy.',
+      'Bên nào nối đủ 4 xu liên tiếp cùng màu trước sẽ thắng ngay.',
+      'Nếu bàn đầy 42 ô mà chưa ai nối đủ 4 thì ván hòa.'
+    ],
+    tips: ['Kiểm soát cột giữa giúp mở ra nhiều đường chéo và ngang nhất.', 'Luôn chặn sớm các hàng 3 mở hai đầu của đối thủ.'],
+    score: 'Lưu số trận thắng khi đấu máy theo từng mức độ Dễ, Thường, Khó.',
+    play: [['tha-xu-4-hang', 'Chơi ngay']]
+  },
 ]

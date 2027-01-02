@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ connect4:[5,'Tạo hàng ba quân','Thắng một ván','Thắng máy mức Khó'],
  cohum:[12,'Ăn một con dê hoặc vây một con hổ','Thắng một ván','Thắng máy mức Khó'],
  chinesecheckers:[15,'Nhảy liên tiếp hai quân','Đưa năm quân vào đích','Thắng máy mức Khó'],
  checkers:[12,'Ăn một quân','Phong một quân Vua','Thắng máy mức Khó'],
