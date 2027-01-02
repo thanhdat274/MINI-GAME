@@ -151,7 +151,7 @@
 
 .ckh-feet button:active {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
 }
 
 .ckh-hint {
