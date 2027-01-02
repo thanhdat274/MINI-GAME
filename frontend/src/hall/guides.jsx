@@ -2101,4 +2101,16 @@ export const guides = [
     score: 'Lưu kỷ lục doanh thu cho chế độ Ca làm 90 giây và Vô tận (3 tim).',
     play: [['tiem-banh-kem', 'Chơi ngay']]
   },
+  {
+    id: 'dua-ca-kheo', name: 'Đua Cà Kheo', cover: 'cakheo', people: '1 người',
+    goal: 'Bấm nhịp luân phiên Trái – Phải giữ thăng bằng để bước cà kheo cán đích 100m nhanh nhất.',
+    steps: [
+      'Bấm luân phiên phím Trái (←/A) và Phải (→/D) hoặc 2 nút Trái/Phải để bước đều.',
+      'Bấm trùng chân hoặc quá gấp sẽ làm thanh thăng bằng nghiêng mạnh và ngã xuống mất thời gian đứng dậy.',
+      'Thi đua 100m tính thời gian kỷ lục hoặc đấu 1v1 với máy.'
+    ],
+    tips: ['Giữ nhịp đều tay thay vì bấm loạn sẽ giúp chạy nhanh và ổn định hơn nhiều.'],
+    score: 'Lưu kỷ lục thời gian cán đích nhanh nhất và số trận thắng 1v1.',
+    play: [['dua-ca-kheo', 'Chơi ngay']]
+  },
 ]
