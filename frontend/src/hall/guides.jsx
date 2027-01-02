@@ -2425,4 +2425,16 @@ export const guides = [
     score: 'Lưu kỷ lục thời gian hoàn thành nhanh nhất theo từng cỡ bàn.',
     play: [['toan-hoc-kenken', 'Chơi ngay']]
   },
+  {
+    id: 'tha-dieu', name: 'Thả diều cánh đồng', cover: 'kite', people: '1 người',
+    goal: 'Điều khiển cánh diều bay thật xa, ăn mây vàng và sao gió, tránh chim trời và mây sét.',
+    steps: [
+      'Nhấn giữ chuột, phím Space/↑ hoặc chạm màn hình để kéo dây cho diều bay lên.',
+      'Thả tay ra để diều hạ độ cao theo gió.',
+      'Chú ý hướng và cường độ gió thay đổi liên tục trên màn hình.'
+    ],
+    tips: ['Nhấp giữ nhịp ngắn giúp diều giữ độ cao ổn định giữa màn hình để dễ né chướng ngại.'],
+    score: 'Lưu kỷ lục điểm cao nhất cho chế độ Thư giãn và Gió lớn.',
+    play: [['tha-dieu', 'Chơi ngay']]
+  },
 ]
