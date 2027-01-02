@@ -231,3 +231,5 @@
     transition: none;
   }
 }
+
+.hs-cell span{color:inherit}
