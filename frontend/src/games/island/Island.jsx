@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import { later } from '../../later'
 import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import {post,errorText} from '../../site'
@@ -121,7 +122,7 @@ export default function Island(){
   function poll(){
    const r=state.current
    if(r&&!document.hidden)send('sync')
-   timer=setTimeout(poll,r?.people[r.me].target?240:650)
+   timer=later(poll,r?.people[r.me].target?240:650)
   }
   poll()
   function press(e){
@@ -155,7 +156,7 @@ export default function Island(){
   }
   window.addEventListener('keydown',press)
   return ()=>{
-   clearTimeout(timer);ticket.current++;busy.current=false
+   timer?.();ticket.current++;busy.current=false
    window.removeEventListener('keydown',press)
    const r=state.current
    if(r)post('island/leave',{code:r.code},{keepalive:true}).catch(()=>{})
