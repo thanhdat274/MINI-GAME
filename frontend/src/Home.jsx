@@ -170,6 +170,7 @@ import HexaPuzzleCover from './games/hexapuzzle/Cover'
 import IceSlideCover from './games/iceslide/Cover'
 import PenaltyCover from './games/penalty/Cover'
 import PentagoCover from './games/pentago/Cover'
+import SlitherlinkCover from './games/slitherlink/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -707,6 +708,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'slitherlink',group:'giai-do',path:'vong-khep-kin',name:'Vòng Khép Kín',detail:'1 người · 12 màn Slitherlink · Vẽ 1 vòng quanh ô số',Cover:SlitherlinkCover},
   {id:'pentago',group:'co',path:'co-xoay-ban',name:'Cờ Xoay Bàn',detail:'1–2 người · Đặt bi & Xoay góc 3×3 · Nối 5 thẳng hàng',Cover:PentagoCover},
   {id:'penalty',group:'hanh-dong',path:'da-phat-den',name:'Đá Phạt Đền 11m',detail:'1–2 người · Sút phạt & Bắt bóng luân lưu · Đấu máy & Cùng máy',Cover:PenaltyCover},
   {id:'iceslide',group:'giai-do',path:'me-cung-bang-truot',name:'Mê Cung Băng Trượt',detail:'1 người · 15 màn trượt băng tìm cửa thoát · Hoàn tác',Cover:IceSlideCover},

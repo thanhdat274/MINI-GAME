@@ -2894,5 +2894,17 @@ export const guides = [
     tips: ['Đặt bi vào ô trung tâm của góc 3×3 vì ô đó không bị đổi vị trí khi góc xoay.'],
     score: 'Lưu số trận thắng khi đấu máy ở mức Dễ và Khó.',
     play: [['co-xoay-ban', 'Chơi ngay']]
+  },
+  {
+    id: 'vong-khep-kin', name: 'Vòng Khép Kín', cover: 'slitherlink', people: '1 người',
+    goal: 'Vẽ đúng một vòng nét liền khép kín duy nhất sao cho số cạnh xung quanh mỗi ô số đúng bằng con số bên trong.',
+    steps: [
+      'Bấm vào cạnh giữa 2 chấm để vẽ hoặc xóa nét liền.',
+      'Bấm chuột phải (hoặc dùng nút ✕) để đánh dấu loại trừ cạnh chắc chắn không đi qua.',
+      'Thắng khi mọi ô số đều đúng số cạnh và toàn bộ nét vẽ tạo thành 1 vòng khép kín không rẽ nhánh.'
+    ],
+    tips: ['Đánh dấu loại trừ (✕) cả 4 cạnh quanh ô số 0 trước, rồi xử lý các ô số 3 ở góc bàn.'],
+    score: 'Lưu tiến độ hoàn thành 12 màn từ 4×4 đến 6×6.',
+    play: [['vong-khep-kin', 'Chơi ngay']]
   }
 ]

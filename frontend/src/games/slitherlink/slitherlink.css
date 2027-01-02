@@ -1,0 +1,147 @@
+.slk-wrap {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 8px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+}
+
+.slk-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.slk-tools {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.slk-tools button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.slk-board-box {
+  width: 100%;
+  max-width: 380px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.slk-svg {
+  width: 100%;
+  height: auto;
+  max-height: 370px;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.slk-hit {
+  stroke: transparent;
+  stroke-width: 18;
+  cursor: pointer;
+}
+
+.slk-edge-off {
+  stroke: color-mix(in srgb, var(--ink) 14%, transparent);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+  pointer-events: none;
+}
+
+.slk-edge-on {
+  stroke: var(--brand);
+  stroke-width: 5;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.slk-x {
+  fill: #ef4444;
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.slk-dot {
+  fill: var(--ink);
+  pointer-events: none;
+}
+
+.slk-clue {
+  font-size: 18px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--ink);
+  pointer-events: none;
+}
+
+.slk-clue-ok {
+  fill: #10b981;
+}
+
+.slk-clue-over {
+  fill: #ef4444;
+}
+
+.slk-puzzles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+
+.slk-puzzles button {
+  min-height: 44px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.slk-puzzles button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+}
+
+.slk-won {
+  width: 100%;
+  background: color-mix(in srgb, #10b981 16%, var(--surface));
+  border: 1px solid #10b981;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.slk-won-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.slk-tip {
+  font-size: 0.85rem;
+  opacity: 0.78;
+  text-align: center;
+}
