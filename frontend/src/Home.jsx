@@ -161,6 +161,7 @@ import TrongHoiCover from './games/tronghoi/Cover'
 import PhoShopCover from './games/phoshop/Cover'
 import PotteryCover from './games/pottery/Cover'
 import AbaloneCover from './games/abalone/Cover'
+import BanhMiShopCover from './games/banhmishop/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -698,6 +699,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'banhmishop',group:'mo-phong',path:'quan-banh-mi',name:'Quán Bánh Mì Sài Gòn',detail:'1 người · Phết pate, xếp nhân & đồ chua theo đơn khách',Cover:BanhMiShopCover},
   {id:'abalone',group:'co',path:'co-day-bi',name:'Cờ Đẩy Bi Lục Giác',detail:'1–2 người · Bàn 37 ô · Đẩy rơi 4 bi đối thủ thắng',Cover:AbaloneCover},
   {id:'mastermind',group:'giai-do',path:'giai-ma-mau-sac',name:'Giải mã Màu sắc',detail:'1 người · Đoán mã 4–5 màu trong 10 lượt · Suy luận logic',Cover:MastermindCover},
   {id:'hashi',group:'giai-do',path:'cau-noi-dao',name:'Cầu Nối Đảo',detail:'1 người · 12 màn nối cầu không cắt nhau · Giải đố Nhật Bản',Cover:HashiCover},

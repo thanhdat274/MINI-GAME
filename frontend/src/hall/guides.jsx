@@ -2786,5 +2786,17 @@ export const guides = [
     tips: ['Giữ nhóm bi tập trung ở khu vực trung tâm để tránh bị đối thủ ép sát mép bàn.'],
     score: 'Lưu số trận thắng khi đấu máy ở mức Dễ và Khó.',
     play: [['co-day-bi', 'Chơi ngay']]
+  },
+  {
+    id: 'quan-banh-mi', name: 'Quán Bánh Mì Sài Gòn', cover: 'banhmishop', people: '1 người',
+    goal: 'Làm ổ bánh mì đúng hệt yêu cầu của khách (sốt, nhân chính, rau dưa, ớt) trước khi hết kiên nhẫn.',
+    steps: [
+      'Xem đơn hàng của khách ở góc trên.',
+      'Chọn lần lượt Sốt, Nhân chính, Rau dưa và Ớt để xếp vào ổ bánh mì rồi bấm Giao bánh.',
+      'Giao đúng 100% nhận điểm thưởng và tăng chuỗi combo.'
+    ],
+    tips: ['Nhớ kiểm tra kỹ mục "Không ngò" và "Không cay" để không làm sai ý khách.'],
+    score: 'Lưu kỷ lục doanh thu cho chế độ Ca sáng 90 giây và Vô tận (3 tim).',
+    play: [['quan-banh-mi', 'Chơi ngay']]
   }
 ]
