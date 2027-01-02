@@ -278,7 +278,7 @@ export const GAME_TITLES = [
   { game:'quiz', wins:5, icon:'🔔', name:'Chuông vàng' },
   { game:'meowboom', wins:5, icon:'🐱', name:'Chín mạng' },
   { game:'codenames', wins:5, icon:'🕵️', name:'Giải mã' },
-  { game: 'baucua', wins: 5, icon: '🦀', name: 'Trùm bàn bầu cua' },
+  { game: 'baucua', wins: 5, icon: '🦀', name: 'Vua đoán bầu cua' },
   { game: 'beat', wins: 5, icon: '🎧', name: 'Bậc thầy nhịp điệu' },
   { game: 'props', wins: 5, icon: '🌵', name: 'Bậc thầy ngụy trang' },
   { game: 'chase', wins: 5, icon: '🚓', name: 'Trùm phố đêm' },

@@ -98,7 +98,7 @@ export function PhomResult({ game, people, title, total, children }) {
   const list = total ? [...order].sort((a, b) => game.scores[b] - game.scores[a]) : order
   return <div className="tl-over"><section ref={box} aria-label="Kết quả ván">
     <h2>{title || (knock ? name(winner) + ' ù!' : name(winner) + ' về nhất' + (winner ? '' : '!'))}</h2>
-    {knock && <p>{feeder === null ? 'Mỗi người trả 5 điểm.' : name(feeder) + ' cho ăn ba lá nên đền thay cả bàn.'}</p>}
+    {knock && <p>{feeder === null ? 'Mỗi người còn lại bị trừ 5 điểm.' : name(feeder) + ' cho ăn ba lá nên bị trừ điểm thay cả bàn.'}</p>}
     <ol>{list.map(seat => {
       const own = game.laid[seat], rest = own ? own.rest : game.hands[seat]
       return <li key={seat} data-me={seat === 0 || undefined}>

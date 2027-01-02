@@ -1,45 +1,21 @@
 // Bầu cua nhiều người, luật thuần dùng chung cho máy chủ và giao diện.
-import { MASCOT_IDS, TABLES, countDice, emptyBets, evaluateBets, rollDice, totalBet } from './rules.mjs'
+import { MASCOT_IDS, PICKS, ROUNDS, botPicks, countDice, emptyPicks, rollDice, scorePicks, totalPicks } from './rules.mjs'
 
 export const SEATS = 6
-export const BET_TIME = 25000, SHOW_TIME = 7500, SHAKE_TIME = 1500
-export const OPTIONS = { banker: ['house', 'turn'], table: ['thuong', 'vip'], rounds: [6, 10, 15], size: [4, 2, 3, 5, 6] }
-export const BANKERS = [['house', 'Nhà cái máy'], ['turn', 'Xoay vòng làm cái']]
+export const PICK_TIME = 25000, SHOW_TIME = 7500, SHAKE_TIME = 1500
+export const OPTIONS = { rounds: ROUNDS, size: [4, 2, 3, 5, 6] }
 const LOG = 12
 
-const pick = (list, rng) => list[Math.min(list.length - 1, Math.floor(rng() * list.length))]
-export const scoreOf = p => p.coins - p.debt
-// Tiền đặt chỉ trừ lúc mở bát, nên số còn đặt được là vốn trừ phần đang nằm trên bàn.
-export const spare = p => p.coins - totalBet(p.bets)
-
-function botBets(coins, chips, rng) {
-  const bets = emptyBets()
-  for (let n = 1 + Math.floor(rng() * 3); n > 0; n--) {
-    const can = chips.filter(chip => chip <= coins)
-    if (!can.length) break
-    const chip = pick(can, rng)
-    bets[pick(MASCOT_IDS, rng)] += chip
-    coins -= chip
-  }
-  return bets
-}
-
-// Hết xu thì được ứng lì xì để chơi tiếp, phần ứng bị trừ lại khi xếp hạng.
 function deal(g, now, rng) {
-  const { chips, startingCoins } = TABLES[g.table]
-  g.phase = 'bet'; g.until = now + BET_TIME
-  g.bank = g.banker === 'turn' ? (g.round - 1) % g.players.length : -1
+  g.phase = 'pick'; g.until = now + PICK_TIME
   g.players.forEach((p, i) => {
-    while (p.coins < chips[0]) { p.coins += startingCoins; p.debt += startingCoins }
     const bot = g.bots.includes(i)
-    Object.assign(p, { net: 0, done: bot, bets: bot && i !== g.bank ? botBets(p.coins, chips, rng) : emptyBets() })
+    Object.assign(p, { net: 0, done: bot, picks: bot ? botPicks(rng) : emptyPicks() })
   })
 }
 
-export function start(count, { banker, table, rounds }, bots, now, rng = Math.random) {
-  const { startingCoins } = TABLES[table]
-  const g = { banker, table, rounds, bots, round: 1, dice: null, log: [],
-    players: Array.from({ length: count }, () => ({ coins: startingCoins, debt: 0 })) }
+export function start(count, { rounds }, bots, now, rng = Math.random) {
+  const g = { rounds, bots, round: 1, dice: null, log: [], players: Array.from({ length: count }, () => ({ score: 0 })) }
   deal(g, now, rng)
   return g
 }
@@ -47,20 +23,16 @@ export function start(count, { banker, table, rounds }, bots, now, rng = Math.ra
 function open(g, now, rng) {
   g.dice = rollDice(rng)
   const counts = countDice(g.dice)
-  let paid = 0
-  g.players.forEach((p, i) => {
-    if (i === g.bank) return
-    p.net = evaluateBets(p.bets, counts).net
-    p.coins += p.net
-    paid += p.net
-  })
-  if (g.bank >= 0) { g.players[g.bank].net = -paid; g.players[g.bank].coins -= paid }
+  for (const p of g.players) {
+    p.net = scorePicks(p.picks, counts)
+    p.score += p.net
+  }
   g.log = [g.dice, ...g.log].slice(0, LOG)
   g.phase = 'show'; g.until = now + SHOW_TIME
 }
 
 export function tick(g, now, rng = Math.random) {
-  if (g.phase === 'bet') {
+  if (g.phase === 'pick') {
     if (now < g.until && !g.players.every((p, i) => p.done || g.bots.includes(i))) return false
     open(g, now, rng)
     return true
@@ -71,26 +43,26 @@ export function tick(g, now, rng = Math.random) {
   return true
 }
 
-// Mỗi lần gửi là toàn bộ tiền đặt của ghế đó, nên gửi lại hay gửi trùng cũng không sai.
-export function play(g, i, { bets, done }) {
+// Mỗi lần gửi là toàn bộ lượt đoán của ghế đó, nên gửi lại hay gửi trùng cũng không sai.
+export function play(g, i, { picks, done }) {
   const p = g.players[i]
-  if (g.phase !== 'bet' || p.done) return false
-  if (i !== g.bank && bets) {
-    const unit = g.table === 'vip' ? 50 : 5, next = emptyBets()
+  if (g.phase !== 'pick' || p.done) return false
+  if (picks) {
+    const next = emptyPicks()
     for (const id of MASCOT_IDS) {
-      const value = bets[id] ?? 0
-      if (!Number.isInteger(value) || value < 0 || value % unit) return false
+      const value = picks[id] ?? 0
+      if (!Number.isInteger(value) || value < 0) return false
       next[id] = value
     }
-    if (totalBet(next) > p.coins) return false
-    p.bets = next
+    if (totalPicks(next) > PICKS) return false
+    p.picks = next
   }
   p.done = done === true
   return true
 }
 
 export function winners(g) {
-  const best = Math.max(...g.players.map(scoreOf))
-  const list = g.players.flatMap((p, i) => scoreOf(p) === best ? [i] : [])
+  const best = Math.max(...g.players.map(p => p.score))
+  const list = g.players.flatMap((p, i) => p.score === best ? [i] : [])
   return list.length === g.players.length ? [] : list
 }

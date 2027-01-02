@@ -307,16 +307,16 @@ export const guides = [
     play: [['giai-o-chu', 'Chơi ngay']]
   },
   {
-    id: 'bau-cua-tom-ca', name: 'Bầu cua tôm cá 3D', cover: 'baucua', people: '1 người + 3 bot',
-    goal: 'Đoán đúng các linh vật sẽ hiện ra trên 3 viên xúc xắc sau khi mở bát để gom thật nhiều xu.',
+    id: 'bau-cua-tom-ca', name: 'Bầu cua tôm cá 3D', cover: 'baucua', people: '1–6 người',
+    goal: 'Đoán đúng các linh vật sẽ hiện ra trên 3 viên xúc xắc để ghi nhiều điểm nhất.',
     steps: [
-      'Chọn chế độ Đặt cược (chơi cùng 3 bot) hoặc Làm cái (3 bot đặt cược, bạn xóc bát và trả thưởng), rồi chọn mức bàn Thường hoặc VIP.',
-      'Chọn mệnh giá phỉnh và chạm vào các ô Bầu, Cua, Tôm, Cá, Gà, Nai để đặt cược.',
-      'Bấm Xóc bát, chờ bát rung xong rồi bấm Mở bát (hoặc chạm vào bát) để xem kết quả 3 viên xúc xắc.',
-      'Linh vật xuất hiện bao nhiêu mặt thì thắng bấy nhiêu lần tiền cược và giữ nguyên tiền gốc.'
+      'Chọn Đấu máy (đua điểm với 3 bạn máy) hoặc Online 2–6 người, rồi chọn chơi 6, 10 hoặc 15 ván.',
+      'Mỗi ván bạn có 3 lượt đoán. Chạm vào Bầu, Cua, Tôm, Cá, Gà, Nai; được dồn nhiều lượt vào một linh vật.',
+      'Đấu máy: bấm Xóc bát rồi Mở bát. Online: bấm Chốt lượt đoán, đủ người chốt hoặc hết 25 giây thì bát tự mở.',
+      'Mỗi lượt đoán được 1 điểm cho mỗi viên xúc xắc ra đúng linh vật đó. Đoán sai không bị trừ điểm.'
     ],
-    tips: ['Nếu hết xu, bấm Nhận lì xì để tiếp tục chơi.', 'Bật tùy chọn Tự mở bát nếu muốn ván diễn ra nhanh hơn.'],
-    score: 'Kỷ lục lưu số xu cao nhất bạn từng đạt được ở mỗi mức bàn.',
+    tips: ['Dồn 3 lượt vào một con thì được nhiều điểm khi trúng, chia ra ba con thì dễ có điểm hơn.', 'Ở chế độ Đấu máy, bật Tự mở bát nếu muốn ván diễn ra nhanh hơn.'],
+    score: 'Hết số ván, ai nhiều điểm nhất thì thắng. Kỷ lục trên máy là điểm cao nhất ở mỗi số ván.',
     play: [['bau-cua-tom-ca', 'Chơi ngay']]
   },
   {
@@ -1166,9 +1166,9 @@ export const guides = [
       ['Chia bài', 'mỗi người 9 lá, người đi đầu 10 lá và đánh trước. Người thắng ván trước đi đầu ván sau.'],
       ['Lượt chơi', 'ăn lá người trước vừa đánh nếu ghép được phỏm, hoặc bốc một lá ở nọc, rồi đánh ra một lá. Lá đã ăn phải giữ trong phỏm.'],
       ['Hạ bài', 'mỗi người đánh bốn lần. Lần thứ tư thì phỏm tự hạ, lá lẻ nối được vào phỏm người khác đã hạ cũng tự gửi.'],
-      ['Xếp hạng', 'ai còn ít điểm lá lẻ nhất thì nhất, bằng nhau thì người hạ trước xếp trên. A là 1, J Q K là 11, 12, 13. Về nhì, ba, bét trả 1, 2, 3 điểm. Không có phỏm nào là móm, trả 4.'],
-      ['Ăn bài', 'cho ăn lá thứ nhất, hai, ba thì trả ngay 1, 2, 3 điểm. Cho ăn ở lượt cuối (ăn chốt) trả 4.'],
-      ['Ù', 'mọi lá đều nằm trong phỏm thì thắng ngay, mỗi người trả 5. Ai cho người ù ăn ba lá thì đền thay cả bàn.']
+      ['Xếp hạng', 'ai còn ít điểm lá lẻ nhất thì nhất, bằng nhau thì người hạ trước xếp trên. A là 1, J Q K là 11, 12, 13. Về nhì, ba, bét bị trừ 1, 2, 3 điểm. Không có phỏm nào là móm, bị trừ 4.'],
+      ['Ăn bài', 'cho ăn lá thứ nhất, hai, ba thì bị trừ ngay 1, 2, 3 điểm. Cho ăn ở lượt cuối (ăn chốt) bị trừ 4.'],
+      ['Ù', 'mọi lá đều nằm trong phỏm thì thắng ngay, mỗi người còn lại bị trừ 5 điểm. Ai cho người ù ăn ba lá thì bị trừ thay cả bàn.']
     ] }, { title: 'Tiến lên miền Bắc', items: [
       ['Cùng chất, cùng màu', 'đôi phải cùng đỏ hoặc cùng đen, sảnh phải cùng một chất. Lá lẻ và sảnh chặn đúng chất, đôi chặn đúng màu. Ba lá thì chất nào cũng được.'],
       ['Heo', 'chặn được mọi lá lẻ, đôi heo chặn được mọi đôi. Tứ quý chặt được một heo hoặc đôi heo. Không có đôi thông.'],
@@ -1176,25 +1176,25 @@ export const guides = [
       ['Tính điểm', 'luôn đánh tới khi còn một người, tính nhất nhì ba bét. Không có tới trắng.']
     ] }, { title: 'Sâm lốc', items: [
       ['Bài', 'mỗi người 10 lá, không so chất. Sảnh có thêm A-2-3 (nhỏ nhất) và 2-3-4, lớn nhất là sảnh tới A. Không có đôi thông.'],
-      ['Báo sâm', 'trước khi đánh, từng người được hỏi. Người báo đánh trước: về mà không ai chặn được thì mỗi người trả 20 điểm, bị chặn một lần thì trả 20 điểm thay cả bàn cho người chặn.'],
+      ['Báo sâm', 'trước khi đánh, từng người được hỏi. Người báo đánh trước: về mà không ai chặn được thì mỗi người còn lại bị trừ 20 điểm, bị chặn một lần thì người báo bị trừ 20 điểm thay cả bàn, cộng cho người chặn.'],
       ['Còn một lá', 'người ngồi kế chỉ còn một lá thì bạn đánh lá lẻ phải là lá lớn nhất.'],
-      ['Tính điểm', 'có người hết bài là dừng, mỗi lá còn lại trả 1 điểm. Chưa đánh lá nào là cóng, trả 15. Heo bị chặt hoặc bị thối 5 điểm, tứ quý 10. Về bằng heo là thua, trả mỗi người 10.'],
-      ['Ăn trắng (bật tắt được)', 'sảnh 10 lá, tứ quý heo, 10 lá cùng màu, ba bộ ba lá hoặc năm đôi thì thắng ngay, mỗi người trả 20.'],
+      ['Tính điểm', 'có người hết bài là dừng, mỗi lá còn lại bị trừ 1 điểm. Chưa đánh lá nào là cóng, bị trừ 15. Heo bị chặt hoặc bị thối 5 điểm, tứ quý 10. Về bằng heo là thua, bị trừ 10 điểm cho mỗi người còn lại.'],
+      ['Ăn trắng (bật tắt được)', 'sảnh 10 lá, tứ quý heo, 10 lá cùng màu, ba bộ ba lá hoặc năm đôi thì thắng ngay, mỗi người còn lại bị trừ 20 điểm.'],
       ['Lưu ý', 'mỗi nơi chơi Sâm một khác, trang này dùng đúng các luật ghi ở đây.']
     ] }, { title: 'Chặt ở miền Nam', items: [
       ['Ba đôi thông', 'chặt được một heo và ba đôi thông nhỏ hơn.'],
       ['Tứ quý', 'chặt được một heo, đôi heo, ba đôi thông và tứ quý nhỏ hơn.'],
       ['Bốn đôi thông', 'chặt được một heo, đôi heo, ba đôi thông, tứ quý và bốn đôi thông nhỏ hơn. Đã bỏ lượt vẫn được chặt.'],
-      ['Chặt chồng', 'bật luật này thì người bị chặt sau cùng trả điểm cho cả chuỗi. Tắt thì ai bị chặt nấy trả.']
+      ['Chặt chồng', 'bật luật này thì người bị chặt sau cùng bị trừ điểm cho cả chuỗi. Tắt thì ai bị chặt nấy bị trừ.']
     ] }, { title: 'Tới trắng ở miền Nam (bật tắt được)', items: [
-      ['Thắng ngay khi chia bài', 'sảnh rồng từ 3 tới A, tứ quý heo, năm đôi thông hoặc sáu đôi. Mỗi người còn lại trả 4 điểm, hoặc 26 điểm khi đếm lá.']
+      ['Thắng ngay khi chia bài', 'sảnh rồng từ 3 tới A, tứ quý heo, năm đôi thông hoặc sáu đôi. Mỗi người còn lại bị trừ 4 điểm, hoặc 26 điểm khi đếm lá.']
     ] }, { title: 'Phòng online', items: [
       ['Hết giờ', 'chủ phòng chọn 15, 30 hoặc 60 giây mỗi lượt. Quá giờ thì tự bỏ lượt, hoặc tự đánh lá nhỏ nhất nếu đang ra bài.'],
       ['Chỗ trống', 'máy ngồi vào khi thiếu người. Điểm cộng dồn qua các ván trong phòng.'],
       ['Bỏ ván', 'rời phòng giữa ván thì tính là thua, máy đánh nốt bài của bạn.']
     ] }],
     tips: ['Đánh sớm các lá nhỏ lẻ, giữ heo để giành lại quyền ra bài.', 'Có người còn 1 lá thì đừng ra lá lẻ nhỏ.', 'Đừng giữ heo tới cuối: về chót mà còn heo là bị thối.'],
-    score: 'Miền Nam và miền Bắc, nhất nhì ba bét: bốn người +2, +1, −1, −2; ba người +2, 0, −2; hai người +2, −2. Đếm lá: thua trả mỗi lá 1 điểm, chưa đánh lá nào là cóng, trả 26. Bị chặt hoặc thối: heo đen 1, heo đỏ 2, ba đôi thông 3, tứ quý 4, bốn đôi thông 5; Đếm lá thì nhân ba. Người về chót trả điểm thối cho người ngay trên, Đếm lá thì trả cho người nhất. Bảng xếp hạng tính người về nhất là thắng, còn lại là thua.',
+    score: 'Miền Nam và miền Bắc, nhất nhì ba bét: bốn người +2, +1, −1, −2; ba người +2, 0, −2; hai người +2, −2. Đếm lá: thua bị trừ 1 điểm mỗi lá, chưa đánh lá nào là cóng, bị trừ 26. Bị chặt hoặc thối: heo đen 1, heo đỏ 2, ba đôi thông 3, tứ quý 4, bốn đôi thông 5; Đếm lá thì nhân ba. Người về chót bị trừ điểm thối, cộng cho người ngay trên, Đếm lá thì cộng cho người nhất. Bảng xếp hạng tính người về nhất là thắng, còn lại là thua.',
     play: [['tien-len', 'Chơi ngay']]
   },
   {

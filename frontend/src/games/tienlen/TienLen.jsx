@@ -120,7 +120,7 @@ export default function TienLen({ player }) {
         <Choices title="Độ khó" value={setup.level} onChange={v => set('level', v)} options={levels.map((name, i) => [i, name, law === 'phom' ? ['Hay bỏ lỡ', 'Biết chờ phỏm', 'Tránh cho bạn ăn'] : ['Hay xé bài', 'Biết giữ bài', 'Nhớ lá đã ra'][i]])}/>
         {nam && <Choices title="Cách tính điểm" value={setup.mode} onChange={v => set('mode', v)} options={[['rank', MODES.rank, 'Đánh tới khi còn một người'], ['count', MODES.count, 'Có người hết bài là dừng']]}/>}
         <Choices title="Số ván" value={setup.length} onChange={v => set('length', v)} options={[[1, '1 ván'], [5, '5 ván'], [10, '10 ván'], [0, 'Tự do']]}/>
-        {nam && <Choices title="Chặt chồng" value={setup.stack} onChange={v => set('stack', v)} options={[[true, 'Có', 'Người bị chặt cuối trả hết'], [false, 'Không', 'Ai bị chặt nấy trả']]}/>}
+        {nam && <Choices title="Chặt chồng" value={setup.stack} onChange={v => set('stack', v)} options={[[true, 'Có', 'Người bị chặt cuối bị trừ hết'], [false, 'Không', 'Ai bị chặt nấy bị trừ']]}/>}
         {(nam || law === 'sam') && <Choices title={nam ? 'Tới trắng' : 'Ăn trắng'} value={setup.instant} onChange={v => set('instant', v)} options={[[true, 'Có', 'Bài đặc biệt thắng ngay'], [false, 'Không', 'Luôn đánh hết ván']]}/>}
         <p className="entry-note">🏆 {nam ? MODES[setup.mode] : names[law]} · {levels[setup.level]}: {stats.games ? 'về nhất ' + stats.wins + '/' + stats.games + ' ván' : 'chưa chơi ván nào'}</p>
       </>}

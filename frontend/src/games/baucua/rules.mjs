@@ -1,4 +1,4 @@
-// Luật chơi Bầu cua tôm cá 3D (thuần JS, không phụ thuộc React/DOM).
+// Luật chơi Bầu cua tôm cá 3D: đoán mặt xúc xắc, cộng điểm. Thuần JS, không phụ thuộc React/DOM.
 
 export const MASCOTS = [
   { id: 'bau', name: 'Bầu', emoji: '🍐', color: '#22a06b' },
@@ -13,27 +13,9 @@ export const MASCOT_IDS = MASCOTS.map(m => m.id)
 
 export const MASCOT_MAP = Object.fromEntries(MASCOTS.map(m => [m.id, m]))
 
-export const MODES = {
-  solo: { id: 'solo', name: 'Đặt cược', note: 'Cược cùng 3 bot' },
-  banker: { id: 'banker', name: 'Làm cái', note: 'Xóc & trả thưởng 3 bot' },
-}
-
-export const TABLES = {
-  thuong: {
-    id: 'thuong',
-    name: 'Bàn Thường',
-    note: 'Vốn 500 · Cược 10–100',
-    startingCoins: 500,
-    chips: [10, 25, 50, 100],
-  },
-  vip: {
-    id: 'vip',
-    name: 'Bàn VIP',
-    note: 'Vốn 2000 · Cược 50–500',
-    startingCoins: 2000,
-    chips: [50, 100, 250, 500],
-  },
-}
+// Mỗi ván mỗi người được đoán từng này lần, có thể dồn nhiều lần vào một linh vật.
+export const PICKS = 3
+export const ROUNDS = [6, 10, 15]
 
 const BOT_PROFILES = [
   { id: 'bot-1', name: 'Cô Ba', color: '#e63e64' },
@@ -41,260 +23,104 @@ const BOT_PROFILES = [
   { id: 'bot-3', name: 'Anh Hai', color: '#16a34a' },
 ]
 
-export function emptyBets() {
+export function emptyPicks() {
   return { bau: 0, cua: 0, tom: 0, ca: 0, ga: 0, nai: 0 }
 }
 
-export function totalBet(bets) {
+export function totalPicks(picks) {
   let sum = 0
-  for (const id of MASCOT_IDS) sum += bets?.[id] || 0
+  for (const id of MASCOT_IDS) sum += picks?.[id] || 0
   return sum
 }
 
 export function countDice(dice) {
-  const counts = emptyBets()
+  const counts = emptyPicks()
   for (const id of dice) {
     if (id in counts) counts[id]++
   }
   return counts
 }
 
+const pickId = rng => MASCOT_IDS[Math.min(MASCOT_IDS.length - 1, Math.max(0, Math.floor(rng() * MASCOT_IDS.length)))]
+
 export function rollDice(rng = Math.random) {
-  return [0, 1, 2].map(() => {
-    const raw = rng()
-    const idx = Math.min(MASCOT_IDS.length - 1, Math.max(0, Math.floor(raw * MASCOT_IDS.length)))
-    return MASCOT_IDS[idx]
-  })
+  return [0, 1, 2].map(() => pickId(rng))
 }
 
-export function freshGame({ mode = 'solo', table = 'thuong', rng = Math.random } = {}) {
-  const safeMode = mode in MODES ? mode : 'solo'
-  const safeTable = table in TABLES ? table : 'thuong'
-  const cfg = TABLES[safeTable]
+export function botPicks(rng = Math.random) {
+  const picks = emptyPicks()
+  for (let n = 0; n < PICKS; n++) picks[pickId(rng)]++
+  return picks
+}
 
-  const base = {
-    mode: safeMode,
-    table: safeTable,
-    startingCoins: cfg.startingCoins,
-    chips: [...cfg.chips],
-    selectedChip: cfg.chips[0],
-    coins: cfg.startingCoins,
-    bestCoins: cfg.startingCoins,
+// Mỗi lần đoán được 1 điểm cho mỗi mặt xúc xắc trùng. Đoán sai không bị trừ.
+export function scorePicks(picks, counts) {
+  let points = 0
+  for (const id of MASCOT_IDS) points += (picks[id] || 0) * (counts[id] || 0)
+  return points
+}
+
+export function freshGame({ rounds = ROUNDS[0] } = {}) {
+  return {
+    rounds: ROUNDS.includes(rounds) ? rounds : ROUNDS[0],
     round: 1,
-    phase: 'betting', // 'betting' | 'settled'
-    bets: emptyBets(),
-    bots: BOT_PROFILES.map(profile => ({
-      ...profile,
-      coins: cfg.startingCoins,
-      bets: emptyBets(),
-      lastNet: 0,
-    })),
+    phase: 'picking', // 'picking' | 'settled'
+    picks: emptyPicks(),
+    score: 0,
+    net: 0,
+    bots: BOT_PROFILES.map(profile => ({ ...profile, score: 0, net: 0, picks: emptyPicks() })),
     dice: ['bau', 'cua', 'tom'],
-    lastResult: null,
-    streak: 0,
-    bestStreak: 0,
     history: [],
-    refills: 0,
-  }
-
-  return safeMode === 'banker' ? botPlaceBets(base, rng) : base
-}
-
-export function placeBet(state, mascotId, amount) {
-  if (!state || state.mode !== 'solo' || state.phase !== 'betting') return state
-  if (!(mascotId in MASCOT_MAP)) return state
-  const value = Math.floor(Number(amount))
-  if (!Number.isFinite(value) || value <= 0 || value > state.coins) return state
-
-  return {
-    ...state,
-    coins: state.coins - value,
-    bets: {
-      ...state.bets,
-      [mascotId]: (state.bets[mascotId] || 0) + value,
-    },
   }
 }
 
-export function clearBets(state) {
-  if (!state || state.mode !== 'solo' || state.phase !== 'betting') return state
-  const refund = totalBet(state.bets)
-  if (refund === 0) return state
-  return {
-    ...state,
-    coins: state.coins + refund,
-    bets: emptyBets(),
-  }
+export function addPick(state, mascotId) {
+  if (state?.phase !== 'picking' || !(mascotId in MASCOT_MAP) || totalPicks(state.picks) >= PICKS) return state
+  return { ...state, picks: { ...state.picks, [mascotId]: state.picks[mascotId] + 1 } }
 }
 
-export function botPlaceBets(state, rng = Math.random) {
-  if (!state || state.phase !== 'betting') return state
-  const minChip = state.chips[0]
-
-  const bots = state.bots.map(bot => {
-    // Nếu bot đã đặt cược trong ván này rồi thì giữ nguyên.
-    if (totalBet(bot.bets) > 0) return bot
-
-    let coins = bot.coins < minChip ? state.startingCoins : bot.coins
-    const bets = emptyBets()
-    const picks = 1 + Math.floor(rng() * 3) // 1 đến 3 lượt đặt
-
-    for (let i = 0; i < picks; i++) {
-      const affordable = state.chips.filter(c => c <= coins)
-      if (!affordable.length) break
-      const chipIdx = Math.min(affordable.length - 1, Math.floor(rng() * affordable.length))
-      const chip = affordable[chipIdx]
-      const mascotIdx = Math.min(MASCOT_IDS.length - 1, Math.floor(rng() * MASCOT_IDS.length))
-      const mascotId = MASCOT_IDS[mascotIdx]
-      coins -= chip
-      bets[mascotId] += chip
-    }
-
-    return { ...bot, coins, bets, lastNet: 0 }
-  })
-
-  return { ...state, bots }
+export function clearPicks(state) {
+  if (state?.phase !== 'picking' || totalPicks(state.picks) === 0) return state
+  return { ...state, picks: emptyPicks() }
 }
 
-export function evaluateBets(bets, counts) {
-  let stake = 0
-  let returned = 0
-  let net = 0
-
-  for (const id of MASCOT_IDS) {
-    const bet = bets[id] || 0
-    if (bet <= 0) continue
-    stake += bet
-    const k = counts[id] || 0
-    if (k > 0) {
-      returned += bet * (k + 1)
-      net += bet * k
-    } else {
-      net -= bet
-    }
-  }
-
-  return { stake, returned, net }
+// Bạn máy đoán ngay trước khi xóc, để bàn hiện được lựa chọn của họ.
+export function botGuess(state, rng = Math.random) {
+  if (state?.phase !== 'picking') return state
+  return { ...state, bots: state.bots.map(bot => ({ ...bot, net: 0, picks: botPicks(rng) })) }
 }
 
 export function settleRound(state, dice) {
-  if (!state || state.phase !== 'betting') return state
-  if (!Array.isArray(dice) || dice.length !== 3 || dice.some(id => !(id in MASCOT_MAP))) {
-    return state
-  }
+  if (state?.phase !== 'picking') return state
+  if (!Array.isArray(dice) || dice.length !== 3 || dice.some(id => !(id in MASCOT_MAP))) return state
 
   const counts = countDice(dice)
-
-  let totalBotStake = 0
-  let totalBotNet = 0
-  const botResults = []
-  const bots = state.bots.map(bot => {
-    const res = evaluateBets(bot.bets, counts)
-    totalBotStake += res.stake
-    totalBotNet += res.net
-    const nextCoins = bot.coins + res.returned
-    botResults.push({
-      id: bot.id,
-      name: bot.name,
-      stake: res.stake,
-      returned: res.returned,
-      net: res.net,
-    })
-    return {
-      ...bot,
-      coins: nextCoins,
-      lastNet: res.net,
-    }
-  })
-
-  let playerStake = 0
-  let playerReturn = 0
-  let playerNet = 0
-  let nextCoins = state.coins
-  let bankerNet = 0
-
-  if (state.mode === 'solo') {
-    const res = evaluateBets(state.bets, counts)
-    playerStake = res.stake
-    playerReturn = res.returned
-    playerNet = res.net
-    nextCoins = state.coins + playerReturn
-  } else {
-    // Làm cái: thu tiền cửa thua, trả thưởng cửa thắng -> đối dấu tổng lãi/lỗ của bot.
-    bankerNet = -totalBotNet
-    playerNet = bankerNet
-    playerStake = totalBotStake
-    nextCoins = Math.max(0, state.coins + bankerNet)
+  const add = p => {
+    const net = scorePicks(p.picks, counts)
+    return { ...p, net, score: p.score + net }
   }
-
-  let streak = state.streak
-  if (playerNet > 0) streak = state.streak > 0 ? state.streak + 1 : 1
-  else if (playerNet < 0) streak = state.streak < 0 ? state.streak - 1 : -1
-  else if (playerStake > 0) streak = 0
-
-  const bestStreak = Math.max(state.bestStreak, streak)
-  const bestCoins = Math.max(state.bestCoins, nextCoins)
-  const history = [
-    { round: state.round, dice: [...dice], net: playerNet },
-    ...state.history,
-  ].slice(0, 20)
-
+  const me = add(state)
   return {
-    ...state,
+    ...me,
     phase: 'settled',
-    coins: nextCoins,
-    bestCoins,
-    bots,
+    bots: state.bots.map(add),
     dice: [...dice],
-    streak,
-    bestStreak,
-    history,
-    lastResult: {
-      dice: [...dice],
-      counts,
-      playerStake,
-      playerReturn,
-      playerNet,
-      bankerNet,
-      totalBotStake,
-      botResults,
-    },
+    history: [{ round: state.round, dice: [...dice], net: me.net }, ...state.history].slice(0, 20),
   }
 }
 
-export function nextRound(state, rng = Math.random) {
-  if (!state) return state
-  const minChip = state.chips[0]
-  const reset = {
+export function isOver(state) {
+  return state?.phase === 'settled' && state.round >= state.rounds
+}
+
+export function nextRound(state) {
+  if (state?.phase !== 'settled' || isOver(state)) return state
+  return {
     ...state,
     round: state.round + 1,
-    phase: 'betting',
-    bets: emptyBets(),
-    lastResult: null,
-    bots: state.bots.map(bot => ({
-      ...bot,
-      coins: bot.coins < minChip ? state.startingCoins : bot.coins,
-      bets: emptyBets(),
-      lastNet: 0,
-    })),
-  }
-
-  return reset.mode === 'banker' ? botPlaceBets(reset, rng) : reset
-}
-
-export function isBankrupt(state) {
-  if (!state) return false
-  if (state.mode === 'banker') return state.coins === 0
-  return state.coins < state.chips[0] && totalBet(state.bets) === 0
-}
-
-export function refillCoins(state) {
-  if (!state || !isBankrupt(state)) return state
-  const nextCoins = state.coins + state.startingCoins
-  return {
-    ...state,
-    coins: nextCoins,
-    bestCoins: Math.max(state.bestCoins, nextCoins),
-    refills: state.refills + 1,
+    phase: 'picking',
+    picks: emptyPicks(),
+    net: 0,
+    bots: state.bots.map(bot => ({ ...bot, net: 0, picks: emptyPicks() })),
   }
 }

@@ -15,7 +15,7 @@ const routes = {
  breakout:[6,'Phá hàng gạch đầu','Qua một màn không mất mạng','Qua màn 11 trở lên ở mức Khó hoặc Cao thủ'],
  pinball:[4,'Đạt 2.000 điểm','Đạt 10.000 điểm','Đạt 20.000 điểm với một bi'],
  crossword:[8,'Điền đúng một hàng','Giải một nửa ô chữ','Giải cả bảng không mở chữ gợi ý'],
- baucua:[5,'Đoán trúng một linh vật','Có lãi sau ba lượt','Kết thúc năm lượt với số dư cao hơn lúc đầu'],
+ baucua:[5,'Đoán trúng một linh vật','Ghi được 5 điểm trong một trận','Về nhất một trận'],
  dragonboat:[5,'Chèo đúng năm nhịp','Về đích trong hai hạng đầu','Về nhất ở mức Khó'],
  coganh:[10,'Gánh được một đôi quân','Đổi màu bốn quân trong một ván','Thắng mà không để đối thủ gánh'],
  quiz:[6,'Trả lời đúng ba câu','Đúng năm câu liên tiếp','Qua 15 câu không dùng trợ giúp'],

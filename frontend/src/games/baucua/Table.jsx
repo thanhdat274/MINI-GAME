@@ -1,8 +1,5 @@
 import React from 'react'
-import { MASCOT_MAP } from './rules.mjs'
-
-export const formatCoins = n => Number(n || 0).toLocaleString('vi-VN')
-export const formatDelta = n => n > 0 ? `+${formatCoins(n)}` : n < 0 ? `-${formatCoins(Math.abs(n))}` : '0'
+import { MASCOT_MAP, PICKS } from './rules.mjs'
 
 // Đĩa và bát úp. bowl: 'open' | 'shaking' | 'covered'. open: hàm mở bát, chỉ dùng khi bát đang úp.
 export function Plate({ dice, bowl, settled, round, open }) {
@@ -41,24 +38,24 @@ export function Plate({ dice, bowl, settled, round, open }) {
   )
 }
 
-// Một ô linh vật. others: [{ id, name, color, amount }] là tiền đặt của người khác.
-export function Tile({ mascot, bet, hits, others, disabled, onClick }) {
+// Một ô linh vật. others: [{ id, name, color, count }] là lượt đoán của người khác.
+export function Tile({ mascot, mine, hits, others, disabled, onClick }) {
   return (
     <button
       type="button"
-      className={`bc-tile${bet > 0 ? ' bc-tile-active' : ''}${hits > 0 ? ' bc-tile-win' : ''}`}
+      className={`bc-tile${mine > 0 ? ' bc-tile-active' : ''}${hits > 0 ? ' bc-tile-win' : ''}`}
       disabled={disabled}
       onClick={onClick}
-      aria-label={`${mascot.name}${bet > 0 ? `, đang đặt ${bet} xu` : ''}`}
+      aria-label={`${mascot.name}${mine > 0 ? `, đã đoán ${mine} lượt` : ''}`}
     >
       {hits > 0 && <span className="bc-tile-mult">×{hits}</span>}
       <span className="bc-tile-emoji" aria-hidden="true">{mascot.emoji}</span>
       <span className="bc-tile-name">{mascot.name}</span>
-      {bet > 0 && <span className="bc-tile-bet">🪙 {formatCoins(bet)}</span>}
+      {mine > 0 && <span className="bc-tile-pick">✓ {mine}</span>}
       <div className="bc-tile-bots" aria-hidden="true">
         {others.map(o => (
-          <span key={o.id} className="bc-bot-chip" style={{ backgroundColor: o.color }} title={`${o.name}: ${o.amount} xu`}>
-            {o.amount}
+          <span key={o.id} className="bc-bot-mark" style={{ backgroundColor: o.color }} title={`${o.name}: ${o.count} lượt`}>
+            {o.count}
           </span>
         ))}
       </div>
@@ -66,17 +63,11 @@ export function Tile({ mascot, bet, hits, others, disabled, onClick }) {
   )
 }
 
-export function Chips({ chips, value, change, disabled, children }) {
+export function PickBar({ left, children }) {
   return (
-    <div className="bc-chips-bar">
-      <div className="bc-chips" role="group" aria-label="Chọn mức cược">
-        {chips.map(chip => (
-          <button key={chip} type="button" className="bc-chip" aria-pressed={value === chip} disabled={disabled(chip)} onClick={() => change(chip)}>
-            {chip}
-          </button>
-        ))}
-      </div>
-      <div className="bc-bet-tools">{children}</div>
+    <div className="bc-picks-bar">
+      <span className="bc-picks-left">Còn {left}/{PICKS} lượt đoán</span>
+      <div className="bc-pick-tools">{children}</div>
     </div>
   )
 }

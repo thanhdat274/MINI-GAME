@@ -54,14 +54,9 @@
   white-space: nowrap;
 }
 
-.bc-pill-coins {
+.bc-pill-score {
   background: var(--accent);
   color: var(--accent-ink);
-}
-
-.bc-pill-streak {
-  background: var(--mint);
-  color: var(--ink);
 }
 
 .bc-hud-right {
@@ -380,19 +375,14 @@
   font-weight: 800;
 }
 
-.bc-btn-refill {
-  min-height: 46px;
-  padding: 10px 18px;
-  background: #ffda50;
-  color: #201d35;
-  border: 2.5px solid #201d35;
-  border-radius: 14px;
-  font-size: 15px;
-  font-weight: 900;
+/* Thanh lượt đoán */
+.bc-picks-left {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
 }
 
-/* Thanh chọn phỉnh cược */
-.bc-chips-bar {
+.bc-picks-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -405,47 +395,13 @@
   box-shadow: 0 4px var(--shadow);
 }
 
-.bc-chips {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.bc-chip {
-  min-width: 50px;
-  min-height: 44px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  border: 2.5px dashed var(--border);
-  background: var(--surface-subtle);
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 900;
-  box-shadow: 0 3px var(--shadow);
-  transition: transform 0.12s ease, background-color 0.12s ease;
-}
-
-.bc-chip[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-style: solid;
-  border-color: var(--brand);
-  transform: translateY(-2px);
-}
-
-.bc-chip:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.bc-bet-tools {
+.bc-pick-tools {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-/* Bàn cược 6 linh vật */
+/* Bàn 6 linh vật */
 .bc-board {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -509,7 +465,7 @@
   font-weight: 900;
 }
 
-.bc-tile-bet {
+.bc-tile-pick {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -530,7 +486,7 @@
   min-height: 18px;
 }
 
-.bc-bot-chip {
+.bc-bot-mark {
   font-size: 10.5px;
   font-weight: 800;
   padding: 1px 5px;
@@ -588,11 +544,6 @@
 
 .bc-net-pos {
   color: var(--success);
-  font-weight: 900;
-}
-
-.bc-net-neg {
-  color: var(--error);
   font-weight: 900;
 }
 
@@ -696,12 +647,6 @@
     font-size: 13px;
   }
 
-  .bc-chip {
-    min-width: 44px;
-    padding: 6px 8px;
-    font-size: 13px;
-  }
-
   .bc-bot-card {
     padding: 6px 7px;
   }
@@ -718,8 +663,7 @@
 @media (prefers-reduced-motion: reduce) {
   .bc-bowl,
   .bc-die,
-  .bc-tile,
-  .bc-chip {
+  .bc-tile {
     transition: none;
     animation: none !important;
   }
@@ -742,10 +686,6 @@ main.bc-page {
   white-space: nowrap;
 }
 
-.bc-chip {
-  flex: none;
-}
-
 @media (orientation: landscape), (min-width: 741px) {
   main.bc-page {
     display: grid;
@@ -756,7 +696,7 @@ main.bc-page {
   }
   .bc-arena { grid-area: 1 / 1 / 5 / 2; justify-content: space-evenly; }
   .bc-hud { grid-area: 1 / 2; }
-  .bc-chips-bar { grid-area: 2 / 2; }
+  .bc-picks-bar { grid-area: 2 / 2; }
   .bc-board { grid-area: 3 / 2; grid-template-rows: repeat(2, minmax(0, 1fr)); max-height: 380px; }
   .bc-bots { grid-area: 4 / 2; }
   .bc-history { grid-area: 5 / 1 / 6 / 3; flex-direction: row; align-items: center; padding-block: 6px; }
@@ -781,10 +721,9 @@ main.bc-page {
   .bc-banner { min-height: 30px; padding: 3px 10px; font-size: 13px; line-height: 1.25; }
   .bc-auto-toggle { min-height: 32px; }
   .bc-btn-main { min-height: 42px; padding-block: 6px; }
-  .bc-chips-bar { flex-wrap: nowrap; padding: 5px 7px; gap: 4px; }
-  .bc-chips { flex-wrap: nowrap; gap: 4px; }
-  .bc-chip { min-width: 42px; min-height: 42px; padding: 4px; font-size: 12.5px; }
-  .bc-bet-tools { gap: 4px; }
+  .bc-picks-bar { flex-wrap: nowrap; padding: 5px 7px; gap: 4px; }
+  .bc-picks-left { font-size: 12.5px; white-space: nowrap; }
+  .bc-pick-tools { gap: 4px; }
   .bc-btn-sub { min-height: 42px; padding: 4px 8px; font-size: 12.5px; }
   .bc-tile { min-height: 78px; padding: 5px 4px 4px; gap: 1px; justify-content: center; }
   .bc-tile-emoji { font-size: 27px; }
@@ -795,9 +734,9 @@ main.bc-page {
 
 @media (orientation: landscape) and (max-height: 540px) {
   main.bc-page { width: calc(100% - 64px); max-width: none; margin: 0 6px 0 auto; gap: 5px 8px; padding-block: 4px; }
-  .bc-hud, .bc-chips-bar { padding: 2px 8px; box-shadow: none; }
+  .bc-hud, .bc-picks-bar { padding: 2px 8px; box-shadow: none; }
   .bc-hud .sound-toggle { width: 36px; height: 36px; }
-  .bc-chip, .bc-btn-sub { min-height: 36px; padding: 3px 8px; }
+  .bc-btn-sub { min-height: 36px; padding: 3px 8px; }
   .bc-arena { padding: 6px; gap: 4px; }
   .bc-stage { flex: 0 1 140px; min-height: 0; }
   .bc-tile { padding: 2px; justify-content: center; gap: 0; }

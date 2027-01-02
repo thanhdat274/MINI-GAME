@@ -57,10 +57,7 @@ export default function Cover() {
       <circle cx="23" cy="14" r="1.4" fill="#201d35" stroke="none"/>
     </g>
 
-    {/* Đồng xu vàng trang trí */}
-    <g stroke="#201d35" strokeWidth="3">
-      <circle cx="44" cy="120" r="13" fill="#ffda50"/>
-      <rect x="40" y="116" width="8" height="8" rx="1" fill="#c92a2a" strokeWidth="2"/>
-    </g>
+    {/* Ngôi sao điểm */}
+    <path d="M44 105 L48 115 L59 116 L51 123 L54 134 L44 128 L34 134 L37 123 L29 116 L40 115 Z" fill="#ffda50" stroke="#201d35" strokeWidth="3" strokeLinejoin="round"/>
   </svg>
 }

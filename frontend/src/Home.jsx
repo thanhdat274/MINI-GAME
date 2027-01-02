@@ -650,7 +650,7 @@ export const catalog = [
   {id:'breakout',group:'hanh-dong',path:'pha-gach',name:'Phá gạch',detail:'1 người · 15 màn & Vô tận · 5 vật phẩm',Cover:BreakoutCover},
   {id:'pinball',group:'hanh-dong',path:'ban-bi-sat',name:'Bắn bi sắt',detail:'1 người · 2 bàn Neon & Vũ trụ · Đa bóng',Cover:PinballCover},
   {id:'crossword',group:'chu',path:'giai-o-chu',name:'Giải ô chữ',detail:'1 người · 8 chủ đề tiếng Việt · Hàng ngang & dọc',Cover:CrosswordCover},
-  {id:'baucua',group:'dan-gian',path:'bau-cua-tom-ca',name:'Bầu cua tôm cá 3D',detail:'1–6 người · Online · Lắc bát 3D · Làm cái',Cover:BauCuaCover},
+  {id:'baucua',group:'dan-gian',path:'bau-cua-tom-ca',name:'Bầu cua tôm cá 3D',detail:'1–6 người · Online · Lắc bát 3D · Đoán mặt',Cover:BauCuaCover},
   {id:'dragonboat',group:'dan-gian',path:'dua-thuyen-rong',name:'Đua thuyền rồng',detail:'1–2 người · Nhịp trống · Vượt xoáy nước',Cover:DragonBoatCover},
   {id:'coganh',group:'dan-gian',path:'co-ganh',name:'Cờ gánh',detail:'1–2 người · Dân gian 5×5 · Đấu máy & Cùng máy',Cover:CoGanhCover},
   {id:'quiz',group:'chu',path:'rung-chuong-vang',name:'Rung chuông vàng',detail:'1–20 người · Online · 300 câu hỏi · 5 chủ đề',Cover:QuizCover},

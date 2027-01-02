@@ -82,7 +82,7 @@ export default function Table({ game, seen, people, title, round, sound, act, ex
   const news = asking ? seatName(turn) + ' đang nghĩ có báo sâm không.' : last?.type === 'sam' ? seatName(last.seat) + ' báo sâm và đánh trước.' : !last ? (game.need !== null && turn === 0 ? 'Bạn giữ lá nhỏ nhất nên đánh trước.' : seatName(turn) + ' đánh trước.')
     : last.type === 'pass' ? seatName(last.seat) + ' bỏ lượt.'
     : seatName(last.seat) + (last.type === 'chop' ? ' chặt ' + (last.victim === 0 ? 'bạn' : seatName(last.victim)) + ' bằng ' : ' đánh ') + lower(comboName(last.combo)) + '.'
-  const tip = error || alert || (askMe ? 'Báo sâm? Về mà không ai chặn được thì mỗi người trả 20 điểm, bị chặn thì bạn đền cả bàn.' : myTurn && caller !== null && caller !== 0 && !blocked ? 'Phải chặn ' + seatName(caller) + ' ngay!' : game.out.includes(0) ? 'Bạn đã hết bài, chờ các bạn khác đánh nốt.' : !myTurn ? news
+  const tip = error || alert || (askMe ? 'Báo sâm? Về mà không ai chặn được thì mỗi người còn lại bị trừ 20 điểm, bị chặn thì bạn bị trừ điểm thay cả bàn.' : myTurn && caller !== null && caller !== 0 && !blocked ? 'Phải chặn ' + seatName(caller) + ' ngay!' : game.out.includes(0) ? 'Bạn đã hết bài, chờ các bạn khác đánh nốt.' : !myTurn ? news
     : blocked ? 'Không có bài chặn được.' : !top ? (last ? 'Bạn được ra bài mới.' : news) : 'Tới lượt bạn. Chặn ' + lower(comboName(top.combo)) + '.')
   const timer = seat => clock && !over && turn === seat && <span className="tl-time" aria-hidden="true"><i key={game.round + ':' + move}
     ref={el => { if (el && !el.style.animationDuration) { el.style.animationDuration = clock.limit + 'ms'; el.style.animationDelay = Math.min(0, clock.left - clock.limit) + 'ms' } }}/></span>
@@ -137,7 +137,7 @@ export function Result({ game, people, title, total, children }) {
   useEffect(() => { box.current.querySelector('.primary')?.focus({ preventScroll: true }) }, [])
   const by = list => game.hands.map((_, i) => i).sort((a, b) => list[b] - list[a])
   return <div className="tl-over"><section ref={box} aria-label="Kết quả ván">
-    <h2>{title || (instant ? seatName(winner) + ' ' + white + '!' : sam ? seatName(sam.seat) + (sam.win ? ' báo sâm thành công!' : ' báo sâm hụt, phải đền') : winner === 0 ? 'Bạn về nhất!' : seatName(winner) + ' về nhất')}</h2>
+    <h2>{title || (instant ? seatName(winner) + ' ' + white + '!' : sam ? seatName(sam.seat) + (sam.win ? ' báo sâm thành công!' : ' báo sâm hụt, bị trừ điểm') : winner === 0 ? 'Bạn về nhất!' : seatName(winner) + ' về nhất')}</h2>
     {instant && <p>{instantName(instant)}</p>}
     <ol>{(total ? by(game.scores) : instant ? by(gain) : order).map(seat =>
       <li key={seat} data-me={seat === 0 || undefined}>
@@ -145,7 +145,7 @@ export function Result({ game, people, title, total, children }) {
         <span className="tl-rest">{(instant && seat !== winner ? [] : game.hands[seat]).map(card => <Card key={card} card={card} small/>)}</span>
         <em data-up={gain[seat] > 0 || undefined}>{signed(gain[seat])}</em><strong>{signed(game.scores[seat])}</strong>
       </li>)}</ol>
-    {notes.length > 0 && <p className="tl-notes">{notes.map((n, i) => <span key={i}>{n.why === 'chop' ? seatName(n.to) + ' chặt ' + seatName(n.from) : seatName(n.from) + ' thối bài, trả ' + seatName(n.to)}: {n.amount} điểm</span>)}</p>}
+    {notes.length > 0 && <p className="tl-notes">{notes.map((n, i) => <span key={i}>{n.why === 'chop' ? seatName(n.to) + ' chặt ' + seatName(n.from) : seatName(n.from) + ' thối bài, bị trừ điểm cho ' + seatName(n.to)}: {n.amount} điểm</span>)}</p>}
     {children}
   </section></div>
 }

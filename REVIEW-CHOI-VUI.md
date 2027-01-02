@@ -23,7 +23,7 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 | Đánh chuyền | Đúng thứ tự bàn 1–10 | Thêm bàn chuyền tay, chống, quét; 2 người thay lượt khi hỏng |
 | Đá cầu | Trận 11 hoặc 21 điểm, hơn 2 điểm mới thắng | Thi 2–2; động tác tạt, móc |
 | Ném lon | Đúng kiểu sân trường | Sân đình, bãi biển có gió; lon nặng, lon thưởng |
-| Bầu cua tôm cá | Đúng, trúng mấy mặt ăn bấy nhiêu | Cược cặp hai con; phòng online một người làm cái |
+| Bầu cua tôm cá | Đoán mặt tính điểm, không đặt cược | Đoán cặp hai con được thưởng thêm điểm |
 | Đua thuyền rồng | Đúng, về đủ hạng 1–4 | Sông Hương, Ngã Ba Sông có dòng chảy khác nhau; online |
 | Múa lân | Hợp lý | Bài hái lộc, lân gặp Ông Địa; thêm nhịp trống; cọc cao thấp theo màn |
 
