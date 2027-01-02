@@ -1,6 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {start,advance,control} from './rules.mjs'
+test('Lệnh né vẫn đúng vật cản khi hai máy cập nhật lệch nhịp',()=>{
+ const server=start(1,2,0,1,3),client=structuredClone(server)
+ for(const time of [10000,28650]){
+  advance(server,time-11)
+  advance(client,time-29)
+  advance(server,time+36)
+  advance(client,time+7)
+  assert.equal(client.hazard.at,server.hazard.at)
+  const cmd={match:1,action:'turn',event:client.hazard.at,dir:client.hazard.safe}
+  for(const g of [server,client])control(g,1,cmd)
+  advance(server,time+10013)
+  advance(client,time+10024)
+  assert.equal(server.hits,0)
+ }
+})
 test('Solo crew repair, drain and steer to safety',()=>{
  const g=start(1,1,0,1,3)
  while(g.phase==='play'){

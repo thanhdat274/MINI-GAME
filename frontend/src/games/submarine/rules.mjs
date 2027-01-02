@@ -46,7 +46,8 @@ function step(g,dt){
   g.nextFault=t+(11000-g.id*1350)*3/Math.max(3,g.people.length)
  }
  if(!g.hazard&&t>=g.nextHazard){
-  g.hazard={at:t+10000,safe:roll(g)<.5?-1:1,dir:0}
+  // Dùng lịch chung làm mã vật cản, không phụ thuộc thời điểm vẽ khung hình.
+  g.hazard={at:g.nextHazard+10000,safe:roll(g)<.5?-1:1,dir:0}
  }
  assign(g)
  const staff=Array(8).fill(0)
@@ -76,7 +77,7 @@ function step(g,dt){
    g.hits++;g.water+=22;g.air-=12;f[4]=100;f[0]=75
    notice(g,'Va chạm! Vá tàu và bơm nước')
   }
-  g.hazard=null;g.nextHazard=t+9700-g.id*1050
+  g.nextHazard=g.hazard.at+9700-g.id*1050;g.hazard=null
   for(const p of g.people)p.turn=0
  }
  const power=f[1]?.4:1

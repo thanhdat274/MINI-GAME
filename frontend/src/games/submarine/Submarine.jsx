@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import {useLiveRoom} from '../../useLiveRoom'
 import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import GameSelect from '../../ui/GameSelect.jsx'
@@ -44,26 +45,16 @@ export default function Submarine({player}){
     history.replaceState(null,'','/'+path+'?phong='+r.code)
    }
    set(r);warn('')
+   return true
   }catch(e){
    if(token!==seq.current)return
    if([403,404].includes(e.status)){menu();show('online')}
    warn(errorText(e))
+   if(!e.status||e.status>=500||e.status===429)return false
   }finally{if(token===seq.current)wait(false)}
  }
  request.current=send
- useEffect(()=>{if(code)send('join');return ()=>{seq.current++}},[])
- useEffect(()=>{
-  if(!room)return
-  let stop=false,t
-  async function poll(){
-   const live=room.game?.phase==='play'
-   if(live&&room.me>=0)await request.current('move',{...input.current.actions.shift(),match:room.game.match})
-   else await request.current('sync')
-   if(!stop)t=setTimeout(poll,live?75:850)
-  }
-  t=setTimeout(poll,50)
-  return ()=>{stop=true;clearTimeout(t)}
- },[room?.code,room?.game?.phase,room?.game?.match])
+ useLiveRoom(room,code,request,seq,input)
  if(screen==='menu')return <StartScreen path={path} start={()=>show(mode===2?'online':'solo')}>
   <Choices title="Chế độ" value={mode} onChange={choose} options={[[0,'Cùng bot'],[2,'Online']]}/>
   <GameSelect label="Vùng biển" value={id} onChange={select} options={stages.map((name,i)=>[i+1,(i+1)+' · '+name+' '+(mode===0?'★'.repeat(+read(key+(i+1))||0):'')])}/>
@@ -96,7 +87,10 @@ function Game({id,server,me,input,names,bestKey,host,code,busy,again,next,leave}
  const pad=input.current
  function act(cmd){if(!paused.current&&me>=0&&pad.actions.length<3)pad.actions.push(cmd)}
  function station(k){act({action:'station',k})}
- function turn(dir){act({action:'turn',dir,event:local.current?.hazard?.at})}
+ function turn(dir){
+  const hazard=(snapshot.current||local.current)?.hazard
+  if(hazard)act({action:'turn',dir,event:hazard.at})
+ }
  function reset(){pad.actions.length=0}
  function pauseGame(){reset();paused.current=!paused.current;toggle(paused.current)}
  useEffect(()=>{
@@ -105,6 +99,8 @@ function Game({id,server,me,input,names,bestKey,host,code,busy,again,next,leave}
 
   local.current=game
   const stage=mount(canvas.current,game,me)
+  pad.reset=reset
+  document.addEventListener('visibilitychange',reset)
   function down(e){
    if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]')||game.phase==='end')return
    if(/^[1-8]$/.test(e.key))station(Number(e.key)-1)
@@ -116,6 +112,7 @@ function Game({id,server,me,input,names,bestKey,host,code,busy,again,next,leave}
   let frame,prev=performance.now(),seen=server,lastHud='',count=0,damage=0
   function loop(now){
    const elapsed=Math.min(90,Math.max(0,now-prev));prev=now
+   if(paused.current&&!stage.size.dirty()){frame=requestAnimationFrame(loop);return}
 
    if(server){
     if(seen!==snapshot.current){
@@ -129,7 +126,7 @@ function Game({id,server,me,input,names,bestKey,host,code,busy,again,next,leave}
    }
 
 
-   const p=game.people[me],alarm=game.hazard
+   const p=game.people[me],alarm=server?seen.hazard:game.hazard
    const end=server?seen.phase==='end':game.phase==='end'
    if(end)audio.current.play(game.stars?'win':'miss')
    else if(game.hits>damage)audio.current.play('miss')
@@ -149,6 +146,8 @@ function Game({id,server,me,input,names,bestKey,host,code,busy,again,next,leave}
   frame=requestAnimationFrame(loop)
   return ()=>{
    cancelAnimationFrame(frame);stage.dispose();reset()
+   document.removeEventListener('visibilitychange',reset)
+   delete pad.reset
    window.removeEventListener('keydown',down)
   }
  },[])
