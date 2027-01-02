@@ -157,6 +157,7 @@ import TilesCover from './games/tiles/Cover'
 import TimbermanCover from './games/timberman/Cover'
 import TrongHoiCover from './games/tronghoi/Cover'
 import TypingCover from './games/typing/Cover'
+import WhackAMoleCover from './games/whackamole/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -694,6 +695,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'whackamole',group:'hanh-dong',path:'dap-chuot-chui',name:'Đập chuột chũi',detail:'1 người · 60 giây & Sinh tồn · Chuột vàng & Né bom',Cover:WhackAMoleCover},
   {id:'typing',group:'chu',path:'go-phim',name:'Phòng thủ gõ phím',detail:'1 người · Gõ từ bắn thiên thạch · Việt & Anh',Cover:TypingCover},
   {id:'tronghoi',group:'dan-gian',path:'trong-hoi-lang',name:'Trống Hội Làng',detail:'1 người · Nhịp điệu 3 làn trống · 3 bài lễ hội truyền thống',Cover:TrongHoiCover},
   {id:'timberman',group:'hanh-dong',path:'chat-cay-toc-do',name:'Chặt cây tốc độ',detail:'1 người · Chặt trái phải né cành · Cổ điển & Siêu tốc',Cover:TimbermanCover},

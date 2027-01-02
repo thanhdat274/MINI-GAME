@@ -2739,4 +2739,16 @@ export const guides = [
     score: 'Theo dõi tốc độ gõ (WPM), độ chính xác % và lưu kỷ lục điểm cao nhất.',
     play: [['go-phim', 'Chơi ngay']]
   },
+  {
+    id: 'dap-chuot-chui', name: 'Đập chuột chũi', cover: 'whackamole', people: '1 người',
+    goal: 'Phản xạ nhanh đập trúng thật nhiều chuột chũi, săn chuột vàng x2 và tránh đập nhầm bom.',
+    steps: [
+      'Bấm hoặc chạm nhanh vào hang khi chuột chũi trồi lên.',
+      'Chuột thường +10 điểm, chuột vàng đội vương miện +30 điểm, đập trúng bom sẽ bị trừ điểm hoặc mất mạng.',
+      'Đập trúng liên tiếp để tăng combo thưởng.'
+    ],
+    tips: ['Tốc độ chuột sẽ tăng dần — nhìn kỹ màu vàng/đen trước khi đập để không chạm bom.'],
+    score: 'Lưu kỷ lục điểm cao nhất cho chế độ 60 giây và Sinh tồn (3 mạng).',
+    play: [['dap-chuot-chui', 'Chơi ngay']]
+  },
 ]
