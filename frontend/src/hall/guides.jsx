@@ -2015,5 +2015,17 @@ export const guides = [
     ],
     score: 'Lỗi (rơi bi cái, không chạm bi nào, chạm sai nhóm bi hoặc không có bi chạm băng) sẽ trao quyền đặt bi cái tự do cho đối thủ. Rơi bi 8 sớm, phạm lỗi khi vào bi 8 hoặc vào sai lỗ đã chọn sẽ thua ngay.',
     play: [['bida-8-bong', 'Chơi ngay']]
-  }
+  },
+  {
+    id: 'ban-thien-thach', name: 'Bắn Thiên Thạch', cover: 'asteroids', people: '1 người',
+    goal: 'Điều khiển phi thuyền xoay 360° bắn vỡ toàn bộ thiên thạch vũ trụ mà không để va chạm.',
+    steps: [
+      'Dùng Trái/Phải (A/D) để xoay hướng, Lên (W) để bật động cơ đẩy, và Space để bắn đạn (có nút cảm ứng trên mobile).',
+      'Thiên thạch lớn khi trúng đạn sẽ tách thành 2 thiên thạch vừa rồi 2 thiên thạch nhỏ.',
+      'Phi thuyền và đạn có thể bay xuyên qua mép màn hình sang phía đối diện.'
+    ],
+    tips: ['Đừng giữ nút đẩy liên tục — đẩy từng nhịp ngắn để dễ kiểm soát quán tính trong không gian.'],
+    score: 'Lưu kỷ lục điểm cao nhất cho chế độ Cổ điển và Vô tận.',
+    play: [['ban-thien-thach', 'Chơi ngay']]
+  },
 ]
