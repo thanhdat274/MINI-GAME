@@ -172,6 +172,7 @@ import DanhCuCover from './games/danhcu/Cover'
 import GanhNuocCover from './games/ganhnuoc/Cover'
 import BanhMiShopCover from './games/banhmishop/Cover'
 import ColorLabCover from './games/colorlab/Cover'
+import SaccoRaceCover from './games/saccorace/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -709,6 +710,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'saccorace',group:'dan-gian',path:'nhay-bao-bo',name:'Nhảy Bao Bố',detail:'1–2 người · Đúng nhịp thì nhảy xa',Cover:SaccoRaceCover},
   {id:'hexapuzzle',group:'giai-do',path:'ghep-khoi-luc-giac',name:'Ghép Khối Lục Giác',detail:'1 người · Bàn tổ ong 61 ô · Xóa hàng theo 3 trục',Cover:HexaPuzzleCover},
   {id:'iceslide',group:'giai-do',path:'me-cung-bang-truot',name:'Mê Cung Băng Trượt',detail:'1 người · 15 màn trượt băng tìm cửa thoát · Hoàn tác',Cover:IceSlideCover},
   {id:'slitherlink',group:'giai-do',path:'vong-khep-kin',name:'Vòng Khép Kín',detail:'1 người · 12 màn Slitherlink · Vẽ 1 vòng quanh ô số',Cover:SlitherlinkCover},

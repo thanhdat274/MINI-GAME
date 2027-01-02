@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ saccorace:[5,'Về đích một lần','Thắng máy mức Khó','Về đích dưới 20 giây'],
  abalone:[12,'Đẩy rơi một viên bi','Thắng một ván','Thắng máy mức Khó'],
  banhmishop:[5,'Giao đúng một ổ','Giao đúng năm ổ liên tiếp','Hết ca không làm sai'],
  colorlab:[6,'Pha đúng trên 90%','Qua năm màu liên tiếp','Pha đúng trên 98%'],

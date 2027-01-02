@@ -2919,5 +2919,13 @@ export const guides = [
     tips: ['Pha đúng tông màu chính trước bằng Đỏ/Vàng/Xanh, sau đó mới thêm Trắng hoặc Đen để chỉnh độ sáng tối.'],
     score: 'Lưu kỷ lục điểm cho chế độ 10 câu (Cổ điển) và Vô tận.',
     play: [['phong-pha-mau', 'Chơi ngay']]
+  },
+  {
+    id: 'nhay-bao-bo', name: 'Nhảy Bao Bố', cover: 'saccorace', people: '1–2 người',
+    goal: 'Nhảy trong bao bố về đích 30 mét trước đối thủ.',
+    steps: ['Vạch đen chạy qua lại trên thanh nhịp.', 'Bấm Nhảy (Space) khi vạch nằm trong vùng xanh để tiến lên, đúng giữa thì nhảy xa nhất.', 'Bấm lệch sẽ ngã và mất hơn một giây. Chế độ 2 người: người 2 dùng Enter hoặc nút riêng.'],
+    tips: ['Đừng bấm dồn: chờ vạch vào giữa vùng xanh đi xa hơn nhiều.'],
+    score: 'Lưu thời gian về đích nhanh nhất khi thắng máy.',
+    play: [['nhay-bao-bo', 'Chơi ngay']]
   }
 ]
