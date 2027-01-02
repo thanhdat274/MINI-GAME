@@ -2040,4 +2040,16 @@ export const guides = [
     score: 'Lưu số trận thắng theo bản đồ Trống hoặc Có tường chắn.',
     play: [['co-lay-nhiem', 'Chơi ngay']]
   },
+  {
+    id: 'ban-chuoi-bong', name: 'Bắn chuỗi bóng phá gạch', cover: 'ballz', people: '1 người',
+    goal: 'Ngắm góc bắn chuẩn để chuỗi bóng nảy liên hoàn phá sạch các khối gạch trước khi chúng chạm đáy.',
+    steps: [
+      'Kéo chuột hoặc ngón tay để ngắm đường bắn rồi thả để phóng toàn bộ chuỗi bóng.',
+      'Ăn các vòng tròn +1 để tăng thêm số bóng cho lượt sau.',
+      'Có thể bấm nút Tua nhanh 2x khi bóng đang nảy lâu.'
+    ],
+    tips: ['Bắn góc chéo sát tường để bóng luồn lên phía trên hàng gạch và nảy qua lại liên tục.'],
+    score: 'Lưu kỷ lục số vòng sống sót cao nhất theo chế độ Cổ điển và Khó.',
+    play: [['ban-chuoi-bong', 'Chơi ngay']]
+  },
 ]
