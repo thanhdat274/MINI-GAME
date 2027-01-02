@@ -36,6 +36,7 @@ import BadmintonCover from './games/badminton/Cover'
 import SiegeCover from './games/siege/Cover'
 import RailCover from './games/rail/Cover'
 import RobotCover from './games/robot/Cover'
+import BlindCover from './games/blind/Cover'
 import MovingCover from './games/moving/Cover'
 import BridgeCover from './games/bridge/Cover'
 import TimberCover from './games/timber/Cover'
@@ -656,6 +657,7 @@ export const catalog = [
   {id:'siege',group:'co',path:'may-ban-da',name:'Máy bắn đá công thành',detail:'1–8 người · 13 chiến trường · Online',Cover:SiegeCover},
   {id:'rail',group:'mo-phong',path:'dieu-phoi-duong-sat',name:'Điều phối đường sắt 3D',detail:'1–4 người · Phối hợp · Online',Cover:RailCover},
   {id:'robot',group:'hanh-dong',path:'dau-truong-robot-3d',name:'Đấu trường robot 3D',detail:'1–8 người · 3 đấu trường · Online',Cover:RobotCover},
+  {id:'blind',group:'hanh-dong',path:'bit-mat-chi-duong-3d',name:'Bịt mắt chỉ đường 3D',detail:'1–8 người · Phối hợp theo cặp · Online',Cover:BlindCover},
   {id:'moving',group:'hanh-dong',path:'chuyen-nha',name:'Chuyển nhà siêu quậy 3D',detail:'1–4 người · 15 địa điểm · Online',Cover:MovingCover},
   {id:'bridge',group:'mo-phong',path:'xay-cau',name:'Kỹ sư xây cầu 3D',detail:'1–4 người · 50 màn · Online',Cover:BridgeCover},
   {id:'timber',group:'hanh-dong',path:'rut-go',name:'Rút gỗ 3D',detail:'1–12 người · 7 chế độ · Online',Cover:TimberCover},

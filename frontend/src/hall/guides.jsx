@@ -1555,6 +1555,15 @@ export const guides = [
     play:[['dau-truong-robot-3d','Chơi ngay']]
   },
   {
+    id:'bit-mat-chi-duong-3d', name:'Bịt mắt chỉ đường 3D', cover:'blind', people:'1–8 người',
+    goal:'Phối hợp theo cặp để nhặt đủ ngọc rồi đến cổng cờ trước khi hết giờ.',
+    steps:['Hai ghế liền nhau thành một đội. Người dẫn nhìn toàn bản đồ, người bịt mắt chỉ thấy sát chân.','Dùng WASD, phím mũi tên hoặc nút cảm ứng. Người dẫn gửi tối đa 5 hướng, người bịt mắt làm theo từ trái sang phải.','Mỗi lần di chuyển tiêu thụ một chỉ dẫn. Người dẫn có thể xóa chuỗi và gửi lại. Tránh gai đỏ vì chúng làm bạn đứng yên 2 giây.'],
+    figure:<strong>🧭　→　💎　→　🏁</strong>,caption:'Hướng trên luôn là phía trên màn hình của cả hai người.',
+    tips:['Nhìn vị trí đồng đội và các mũi tên đã gửi trước khi thêm hướng mới.','Máy có thể dẫn đường hoặc làm theo lệnh. Chơi lại sẽ đảo vai.'],
+    score:'Một đội chơi đua với thời gian. Nếu có nhiều đội, đội về đích đầu tiên thắng. Hết giờ mà chưa có đội nào về đích thì tất cả cùng thua.',
+    play:[['bit-mat-chi-duong-3d','Chơi ngay']]
+  },
+  {
     id:'chuyen-nha', name:'Chuyển nhà siêu quậy 3D', cover:'moving', people:'1–4 người',
     goal:'Đưa tất cả đồ đạc qua vạch sọc vàng vào thùng xe trước khi hết giờ.',
     steps:['Dùng WASD, phím mũi tên hoặc cần điều khiển để đi. Đứng sát món đồ có vòng sáng rồi nhấn E hoặc Nâng.','Giữ Q hoặc R để xoay khi đang khiêng. Đi cùng hướng với bạn để khiêng nhanh hơn. Nhấn E để thả, Space để ném theo hướng nhìn.','Đưa đồ vào đuôi xe bên phải. Xe tự xếp hàng. Ở chung cư, đợi sàn nâng hạ xuống.'],

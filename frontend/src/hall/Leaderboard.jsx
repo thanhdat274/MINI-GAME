@@ -40,6 +40,7 @@ const games = {
   siege: {name:'Máy bắn đá công thành',cover:'siege',path:'may-ban-da'},
   rail: {name:'Điều phối đường sắt 3D',cover:'rail',path:'dieu-phoi-duong-sat'},
   robot: {name:'Đấu trường robot 3D',cover:'robot',path:'dau-truong-robot-3d'},
+  blind: {name:'Bịt mắt chỉ đường 3D',cover:'blind',path:'bit-mat-chi-duong-3d'},
   moving: {name:'Chuyển nhà siêu quậy 3D',cover:'moving',path:'chuyen-nha'},
   bridge: {name:'Kỹ sư xây cầu 3D',cover:'bridge',path:'xay-cau'},
   timber: { name:'Rút gỗ 3D', cover:'timber', path:'rut-go' },

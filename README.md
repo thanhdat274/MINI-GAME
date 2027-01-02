@@ -513,6 +513,10 @@ Mã sáu số trong mục Bạn bè chỉ cho xem thị trấn, không cấp quy
 - Thi đua tuần: tự ghi danh. Điểm gồm hạnh phúc, dân số, cấp nhà, trang trí, quà lễ hội và tiền trong ví (tối đa 200 điểm), cộng 5 điểm mỗi tim, tối đa 10 tim. Từ ba người ghi danh, ba hạng đầu nhận 500, 300, 200 xu, còn lại 50 xu, gửi khi mở mục Chợ tuần sau. Tuần đổi lúc 0 giờ thứ Năm giờ Việt Nam.
 - Không gửi mã người chơi ra ngoài, chỉ gửi tên và mã thị trấn. Kiểm tra: `node --test frontend/src/games/town/trade.test.mjs backend/site/trade.test.js`.
 
+### Bịt mắt chỉ đường 3D · /bit-mat-chi-duong-3d
+
+Một người dẫn và một người bịt mắt mỗi đội. Chơi với bot hoặc lập phòng 2–8 người, tối đa 4 đội. Dùng WASD, mũi tên hoặc nút trên màn hình để gửi chỉ dẫn hay đi từng ô. Thu đủ ngọc và tới cờ trong 120 giây. Chơi lại đổi vai và tạo mê cung mới.
+
 ### Đấu trường robot 3D · /dau-truong-robot-3d
 
 Chơi cùng bot hoặc online 2–8 người. Tùy chọn ba khung robot, ba loại súng và ba đấu trường. WASD hoặc phím mũi tên để đi, giữ Space bắn tự ngắm và nhấn E bật khiên. Có cần và nút cảm ứng. Hạ 5 đối thủ hoặc dẫn đầu khi hết 90 giây để thắng.
