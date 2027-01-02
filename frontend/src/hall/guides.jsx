@@ -2473,4 +2473,16 @@ export const guides = [
     score: 'Lưu kỷ lục số bước ít nhất cho từng cỡ bàn.',
     play: [['co-den-tat', 'Chơi ngay']]
   },
+  {
+    id: 'giai-ma-mau-sac', name: 'Giải mã Màu sắc', cover: 'mastermind', people: '1 người',
+    goal: 'Tìm ra đúng dãy 4 hoặc 5 viên bi màu bí mật trong tối đa 10 lượt đoán.',
+    steps: [
+      'Chọn màu để điền vào từng ô của lượt hiện tại rồi bấm Kiểm tra.',
+      'Chốt Đen báo số bi đúng cả màu lẫn vị trí; chốt Trắng báo số bi đúng màu nhưng sai vị trí.',
+      'Dựa vào gợi ý qua từng lượt để suy luận ra dãy màu chính xác.'
+    ],
+    tips: ['Bắt đầu bằng 2 cặp màu khác nhau (ví dụ AABB) để loại trừ nhanh các màu không xuất hiện.'],
+    score: 'Lưu kỷ lục số lượt đoán ít nhất theo 3 mức Dễ, Thường, Khó.',
+    play: [['giai-ma-mau-sac', 'Chơi ngay']]
+  },
 ]
