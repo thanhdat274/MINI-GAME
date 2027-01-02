@@ -513,6 +513,10 @@ Mã sáu số trong mục Bạn bè chỉ cho xem thị trấn, không cấp quy
 - Thi đua tuần: tự ghi danh. Điểm gồm hạnh phúc, dân số, cấp nhà, trang trí, quà lễ hội và tiền trong ví (tối đa 200 điểm), cộng 5 điểm mỗi tim, tối đa 10 tim. Từ ba người ghi danh, ba hạng đầu nhận 500, 300, 200 xu, còn lại 50 xu, gửi khi mở mục Chợ tuần sau. Tuần đổi lúc 0 giờ thứ Năm giờ Việt Nam.
 - Không gửi mã người chơi ra ngoài, chỉ gửi tên và mã thị trấn. Kiểm tra: `node --test frontend/src/games/town/trade.test.mjs backend/site/trade.test.js`.
 
+### Trường học ma ám 3D · /truong-hoc-ma-am-3d
+
+Phối hợp cùng bot hoặc online 2–6 người. W/S tiến lùi, A/D quay, F bật tắt đèn, E ẩn trong tủ tím. Thu bùa, cứu người bằng cách đến gần và đưa một người thật tới cổng xanh.
+
 ### Múa lân ngày Tết · /mua-lan-ngay-tet
 
 Phối hợp đầu và đuôi lân với bot hoặc phòng 2–6 người, ghép cặp theo thứ tự vào phòng. A/← cúi, Space bật cao, D/→ vươn. Một đội cần vượt ít nhất nửa số cọc. Nhiều đội thi điểm.

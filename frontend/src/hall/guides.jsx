@@ -1691,6 +1691,15 @@ export const guides = [
     play:[['mua-lan-ngay-tet','Chơi ngay']]
   },
   {
+    id:'truong-hoc-ma-am-3d',name:'Trường học ma ám 3D',cover:'haunt',people:'1–6 người',
+    goal:'Cùng đồng đội tìm đủ bùa vàng rồi đưa một người chơi thật tới cổng xanh trước khi hết giờ.',
+    steps:['W/S tiến lùi, A/D quay 90 độ. Dùng các mũi tên hoặc nút cảm ứng tương ứng. Bước lên ô vàng để lấy bùa.','F bật hoặc tắt đèn. Tắt để sạc và giảm khả năng bị phát hiện. Di chuyển liên tục sẽ gây tiếng động.','Đến ô tủ màu tím, nhấn E để ẩn hoặc ra ngoài. Bước tới chỗ đồng đội bị bắt hoặc đứng ngay cạnh để cứu.','Khi tìm đủ bùa, đưa một người thật tới cổng. Đội thua nếu tất cả bị bắt hoặc hết giờ.'],
+    figure:<strong>🔦　👻　🗝️　🚪</strong>,caption:'Bản đồ luôn hướng bắc. Mũi tên trắng chỉ hướng bạn nhìn, chấm đỏ báo ma ở gần.',
+    tips:['Máy có thể thu thập bùa và cứu người. Đội phải tự đưa người thật tới cổng.','Rẽ vào phòng rồi tắt đèn để cắt đuôi.'],
+    score:'Cả đội cùng thắng hoặc thua. Mỗi người có thống kê bùa và lượt cứu.',
+    play:[['truong-hoc-ma-am-3d','Chơi ngay']]
+  },
+  {
     id:'canh-sat-bat-cuop', name:'Cảnh sát bắt cướp', cover:'chase', people:'1–20 người',
     goal:'Cảnh sát bắt cả đội cướp hoặc giữ thành phố 120 giây. Cướp gom đủ túi tiền và đưa đủ người qua cổng thoát.',
     steps:['Chọn đội và thành phố khi đấu máy. Online chia đội xen kẽ theo thứ tự vào phòng, chủ phòng chọn đội đầu tiên.','Di chuyển bằng WASD, phím mũi tên hoặc cần điều khiển cảm ứng. Nhấn Shift hoặc Tăng tốc để bứt phá.','Cảnh sát áp sát để bắt. Cướp chạm túi vàng để thu tiền chung. Khi đủ túi, chạy tới một trong hai cổng xanh ở phía bắc.','Chạm đồng đội đang bị bắt để cứu. Sau 15 giây, người bị bắt tự do nếu đội còn người chạy. Trận 2 người, tên cướp có hai mạng. Từ 11 người, giam 30 giây và sau 5 giây mới cứu được.'],

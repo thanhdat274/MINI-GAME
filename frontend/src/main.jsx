@@ -100,6 +100,7 @@ const games = new Map([
   ['/tham-tu-pha-an-3d',[React.lazy(()=>import('./games/detective/Detective')),'Thám tử phá án 3D']],
   ['/biet-doi-go-bom',[React.lazy(()=>import('./games/defuse/Defuse')),'Biệt đội gỡ bom']],
   ['/mua-lan-ngay-tet',[React.lazy(()=>import('./games/lion/Lion')),'Múa lân ngày Tết']],
+  ['/truong-hoc-ma-am-3d',[React.lazy(()=>import('./games/haunt/Haunt')),'Trường học ma ám 3D']],
   ['/canh-sat-bat-cuop',[React.lazy(()=>import('./games/chase/Chase')),'Cảnh sát bắt cướp']],
   ['/lo-to',[React.lazy(()=>import('./games/loto/Loto')),'Lô tô']],
   ['/dau-truong-nguoi-que',[React.lazy(()=>import('./games/stick/Stick')),'Đấu trường người que']],
@@ -173,7 +174,7 @@ const games = new Map([
 // Bắn tàu có thanh đầu trang riêng nên tự đặt nút Cách chơi.
 const guideOf = route => {
   const [path, query = ''] = route.split('?')
-  if(path==='/dai-chien-bong-ne-3d'||path==='/tau-ngam-gap-nan-3d'||path==='/bong-chuyen-bai-bien-3d'||path==='/bit-mat-chi-duong-3d'||path==='/dau-truong-robot-3d'||path==='/biet-doi-cuu-hoa-3d'||path==='/tham-tu-pha-an-3d'||path==='/dai-chien-son-mau-3d'||path==='/gap-thu-bong-3d'||path==='/dua-xe-mini-3d'||path==='/vuot-chuong-ngai-vat-3d')return path.slice(1)
+  if(path==='/dai-chien-bong-ne-3d'||path==='/tau-ngam-gap-nan-3d'||path==='/bong-chuyen-bai-bien-3d'||path==='/bit-mat-chi-duong-3d'||path==='/dau-truong-robot-3d'||path==='/biet-doi-cuu-hoa-3d'||path==='/tham-tu-pha-an-3d'||path==='/truong-hoc-ma-am-3d'||path==='/dai-chien-son-mau-3d'||path==='/gap-thu-bong-3d'||path==='/dua-xe-mini-3d'||path==='/vuot-chuong-ngai-vat-3d')return path.slice(1)
   const clean = path.slice(1).replace(/-(2d|3d)$/, '')
   if (clean === 'noi-tu') return new URLSearchParams(query).get('lang') === 'vi' ? 'noi-tu-viet' : 'noi-tu-anh'
   return clean

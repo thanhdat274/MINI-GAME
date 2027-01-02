@@ -86,6 +86,7 @@ const art = {
   detective: ['#ffc878', <g {...line}><circle cx="20" cy="20" r="14" fill="#ace9e8"/><path d="M30 30 43 43" strokeWidth="6"/></g>],
   defuse: ['#85dfd5', <g {...line}><circle cx="24" cy="26" r="16" fill="#24344d"/><path d="M24 26V15m0 11 8 4" stroke="#ffce62" strokeWidth="4"/><path d="M19 5h10"/></g>],
   lion: ['#ffcd58', <g {...line}><rect x="10" y="5" width="28" height="38" rx="5" fill="#e83031"/><circle cx="24" cy="23" r="8" fill="#ffd461"/></g>],
+  haunt: ['#9981df', <g {...line}><path fill="white" d="M8 40V21a16 16 0 1 1 32 0v19l-8-6-8 6-8-6z"/><path d="M18 19v5m12-5v5"/></g>],
   chase: ['#94e4fc', <g {...line}><path fill="white" d="M6 23l8-11h20l8 11v12H6z"/><path fill="#376ac8" d="M7 23h34v8H7z"/><path stroke="#fa4052" strokeWidth="5" d="M20 9h8"/></g>],
   stick: ['#ffb971', <g {...line}><circle cx="22" cy="10" r="5" fill="#232042"/><path d="M9 25l12-7 9 5 9-9M21 18l3 11 12 3 3 9M24 29l-11 11" fill="none" strokeWidth="4"/></g>],
   moto: ['#ffb765', <g {...line}><circle cx="12" cy="33" r="7" fill="#fff"/><circle cx="37" cy="33" r="7" fill="#fff"/><path d="M6 22l13 1 6 6 6-8 6 12M31 21l-3-7h6" fill="none" strokeWidth="4"/><circle cx="21" cy="9" r="5" fill="#f04b3a"/><path d="M20 15l-4 8" strokeWidth="4"/></g>],
