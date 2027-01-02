@@ -181,7 +181,7 @@
 .pt-opt[aria-pressed="true"] {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
 }
 
 .pt-feedback {
@@ -248,3 +248,4 @@
 
 /* Điện thoại: gom gọn để cả ván nằm trong một màn hình. */
 @media (max-width:599px){.pt-wrap{gap:5px;padding-block:4px}.pt-bar{padding:4px 8px}.pt-order-banner{padding:5px 8px;font-size:.8rem}.pt-studio{gap:5px}.pt-wheel-card{flex-direction:row;padding:5px;justify-content:center}.pt-svg{max-width:96px}.pt-controls{gap:4px}.pt-panel{padding:5px 8px;gap:3px}.pt-panel-title{font-size:.72rem}.pt-layer-row{grid-template-columns:70px 30px 1fr 30px}.pt-step-btn{width:30px;height:28px}.pt-opts{flex-wrap:nowrap;overflow-x:auto;gap:4px}.pt-opt{flex:1 0 auto;min-height:36px;padding:4px 8px;font-size:.76rem}}
+@media (max-width:599px){.pt-wrap{padding-block:2px}}
