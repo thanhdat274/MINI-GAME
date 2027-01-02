@@ -624,3 +624,18 @@
   #root#root#root .parkShop button svg{height:19px}
 }
 .parkLots button{color:#1f5c27}
+
+/* Bộ nút chung trong ván: cùng viền, góc bo, bóng và màu khi đang chọn.
+   Độ ưu tiên đặt giữa: thắng kiểu nền riêng của từng game (.x-btn) nhưng vẫn thua
+   các trạng thái riêng (.x-btn.done, [aria-pressed]). Không đụng ô bàn cờ, ô màu, nút trên sân tối.
+   Thêm game mới: đặt class nút vào danh sách này thay vì tự vẽ nút. */
+button:is(.ab-btn,.bb-btn,.bb-icon-btn,.bk-btn,.brk-action-btn,.brk-icon-btn,.bx-btn,.bz-speed-btn,.c4-pop-btn,.cn-btn,.cp-btn,.cr-btn,.cr-lvl,.cw-action-btn,.db-btn,.dn-btn,.dr-btn,.dw-icon-btn,.dw-speed-btn,.ff-btn,.fi-btn,.fs-choice,.gb-btn,.gb-tray-btn,.ha-level-btn,.hn-btn,.hs-action-btn,.kk-btn,.lm-btn,.lm-lvl-btn,.lo-btn,.m3-btn,.old-btn,.old-lvl,.pb-btn,.pc-btn,.ps-btn-clear,.ps-opt,.pt-btn,.pt-opt,.pt-step-btn,.qt-tray-btn,.rh-ctrl-btn,.rh-icon-btn,.rh-level-btn,.sl-btn,.sn-btn,.th-btn,.tm-btn,.wh-btn,.ws-hint-btn,.zm-swap-btn){
+  border:2px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);
+  box-shadow:0 3px var(--shadow);font-weight:700
+}
+button:is(.ab-btn,.bb-btn,.brk-action-btn,.bz-speed-btn,.cr-lvl,.dw-speed-btn,.fi-btn,.fs-choice,.ha-level-btn,.lm-lvl-btn,.old-lvl,.ps-opt,.pt-opt,.rh-level-btn):is([aria-pressed=true],[data-active=true],[data-active=""],.active,.is-active,.selected,.is-selected){
+  background:var(--accent);color:var(--accent-ink)
+}
+button.primary:is(.ab-btn,.bb-btn,.bk-btn,.bx-btn,.cn-btn,.cp-btn,.cr-btn,.db-btn,.dn-btn,.dr-btn,.ff-btn,.fi-btn,.hn-btn,.hs-action-btn,.kk-btn,.lm-btn,.lo-btn,.m3-btn,.old-btn,.pb-btn,.pc-btn,.pt-btn,.sl-btn,.sn-btn,.th-btn,.wh-btn){
+  background:var(--accent);color:var(--accent-ink)
+}
