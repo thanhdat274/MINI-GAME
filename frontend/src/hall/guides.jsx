@@ -355,6 +355,19 @@ export const guides = [
     play: [['rung-chuong-vang', 'Chơi ngay']]
   },
   {
+    id: 'chiec-non-ky-dieu', name: 'Chiếc nón kỳ diệu', cover: 'wheel', people: '1–3 người',
+    goal: 'Quay chiếc nón để tích lũy điểm thưởng và giải đúng ô chữ bí mật tiếng Việt.',
+    steps: [
+      'Chọn chế độ Đấu máy, Một mình hoặc 2 người cùng máy.',
+      'Bấm Quay nón để nhận mốc điểm (100–1000), Nhân đôi, Thêm lượt hoặc cẩn thận các ô Mất lượt, Chia đôi, Mất điểm.',
+      'Chọn một chữ cái A–Z (không cần dấu — hệ thống tự mở toàn bộ chữ có dấu tương ứng). Đúng k chữ được cộng k lần điểm quay.',
+      'Khi đã đoán ra đáp án, bấm Giải ô chữ để chốt điểm thưởng vòng chơi.'
+    ],
+    tips: ['Các chữ cái N, G, H, T, A, O xuất hiện rất nhiều trong cụm từ tiếng Việt.', 'Hãy xem gợi ý chủ đề phía trên ô chữ trước khi đoán.'],
+    score: 'Trải qua 3 vòng chơi, người có tổng điểm cao nhất sẽ chiến thắng.',
+    play: [['chiec-non-ky-dieu', 'Chơi ngay']]
+  },
+  {
     id: 'golf-mini',
     name: 'Golf mini',
     cover: 'golf',

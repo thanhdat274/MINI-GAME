@@ -1,0 +1,508 @@
+.wh-game{
+  max-width:860px;
+  margin:0 auto;
+  padding:4px 10px 28px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  color:var(--ink);
+  box-sizing:border-box;
+}
+.wh-game *{box-sizing:border-box}
+
+.wh-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.wh-head-title{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.wh-head h1{
+  margin:0;
+  font-size:clamp(1.1rem,4vw,1.45rem);
+  line-height:1.2;
+}
+.wh-round-pill{
+  display:inline-flex;
+  align-items:center;
+  padding:3px 10px;
+  border-radius:999px;
+  background:var(--surface-soft);
+  border:2px solid var(--border);
+  font-size:.82rem;
+  font-weight:800;
+  white-space:nowrap;
+}
+
+/* Bảng điểm người chơi */
+.wh-scores{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  gap:8px;
+}
+.wh-player{
+  background:var(--surface);
+  border:2px solid var(--border);
+  border-radius:14px;
+  padding:8px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  box-shadow:0 2px 0 var(--shadow);
+  transition:transform .18s ease,border-color .18s ease,background .18s ease;
+}
+.wh-player.active{
+  border-color:var(--brand);
+  background:var(--surface-subtle);
+  box-shadow:0 0 0 2px var(--brand),0 3px 0 var(--shadow);
+}
+.wh-player-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  font-weight:800;
+  font-size:.9rem;
+}
+.wh-player-nums{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+}
+.wh-player-round{
+  font-size:1.15rem;
+  font-weight:900;
+  color:var(--brand);
+}
+.wh-player-total{
+  font-size:.78rem;
+  color:var(--ink-muted);
+  font-weight:700;
+}
+.wh-extra-badge{
+  font-size:.72rem;
+  font-weight:800;
+  padding:1px 6px;
+  border-radius:999px;
+  background:var(--accent);
+  color:var(--accent-ink);
+}
+
+/* Bảng ô chữ */
+.wh-board-card{
+  background:var(--surface);
+  border:2.5px solid var(--border);
+  border-radius:18px;
+  padding:12px 10px 14px;
+  box-shadow:0 4px 0 var(--shadow);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  align-items:center;
+}
+.wh-meta{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.wh-category{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 12px;
+  border-radius:999px;
+  background:var(--brand);
+  color:var(--on-brand);
+  font-size:.82rem;
+  font-weight:800;
+}
+.wh-hint-btn{
+  min-height:36px;
+  padding:4px 12px;
+  border-radius:999px;
+  border:2px solid var(--border);
+  background:var(--surface-soft);
+  color:var(--ink);
+  font-weight:700;
+  font-size:.82rem;
+  cursor:pointer;
+}
+.wh-hint-text{
+  margin:0;
+  padding:7px 12px;
+  border-radius:12px;
+  background:var(--surface-subtle);
+  border:1.5px dashed var(--border);
+  color:var(--ink-muted);
+  font-size:.88rem;
+  line-height:1.35;
+  text-align:center;
+  width:100%;
+}
+
+.wh-words{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:10px 14px;
+  width:100%;
+  padding:4px 0;
+}
+.wh-word{
+  display:inline-flex;
+  gap:4px;
+  flex-wrap:nowrap;
+}
+.wh-tile{
+  width:clamp(26px,7.2vw,38px);
+  height:clamp(34px,9vw,46px);
+  border-radius:8px;
+  border:2px solid var(--border);
+  background:var(--surface-soft);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:clamp(1rem,4.2vw,1.35rem);
+  font-weight:900;
+  color:transparent;
+  user-select:none;
+  box-shadow:inset 0 -3px 0 var(--divider);
+  transition:transform .24s ease,background .24s ease,color .24s ease;
+}
+.wh-tile.open{
+  background:var(--accent);
+  color:var(--accent-ink);
+  box-shadow:0 2px 0 var(--shadow);
+  animation:wh-pop .28s ease;
+}
+@keyframes wh-pop{
+  0%{transform:scale(.82)}
+  60%{transform:scale(1.08)}
+  100%{transform:scale(1)}
+}
+
+/* Sân khấu chính: Nón + Bàn phím */
+.wh-stage{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:14px;
+  align-items:start;
+}
+@media(min-width:720px){
+  .wh-stage{
+    grid-template-columns:minmax(270px,320px) 1fr;
+    gap:18px;
+  }
+}
+
+.wh-wheel-col{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+}
+.wh-wheel-wrap{
+  position:relative;
+  width:min(290px,84vw);
+  aspect-ratio:1;
+  display:grid;
+  place-items:center;
+}
+.wh-pointer{
+  position:absolute;
+  top:-6px;
+  left:50%;
+  transform:translateX(-50%);
+  width:0;
+  height:0;
+  border-left:13px solid transparent;
+  border-right:13px solid transparent;
+  border-top:24px solid var(--accent);
+  filter:drop-shadow(0 2px 0 var(--shadow));
+  z-index:3;
+  pointer-events:none;
+}
+.wh-wheel-svg{
+  width:100%;
+  height:100%;
+  display:block;
+  border-radius:50%;
+  filter:drop-shadow(0 5px 0 var(--shadow));
+  transition:transform 2.9s cubic-bezier(.15,.82,.2,1);
+  will-change:transform;
+}
+.wh-hub{
+  position:absolute;
+  width:64px;
+  height:64px;
+  border-radius:50%;
+  border:3px solid var(--border);
+  background:var(--surface);
+  color:var(--ink);
+  font-weight:900;
+  font-size:.82rem;
+  letter-spacing:.03em;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  z-index:2;
+  box-shadow:0 3px 0 var(--shadow);
+  transition:transform .12s ease,background .15s ease;
+}
+.wh-hub:hover:not(:disabled){background:var(--accent);color:var(--accent-ink)}
+.wh-hub:active:not(:disabled){transform:scale(.94)}
+.wh-hub:disabled{opacity:.7;cursor:default}
+
+.wh-banner{
+  width:100%;
+  min-height:46px;
+  padding:8px 12px;
+  border-radius:14px;
+  border:2px solid var(--border);
+  background:var(--surface);
+  font-size:.9rem;
+  font-weight:700;
+  text-align:center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  line-height:1.35;
+}
+.wh-banner.good{border-color:var(--success);background:var(--mint)}
+.wh-banner.bad{border-color:var(--error)}
+.wh-banner.special{border-color:var(--brand);background:var(--surface-soft)}
+
+/* Điều khiển & Bàn phím chữ cái */
+.wh-controls{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.wh-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.wh-btn{
+  min-height:46px;
+  padding:8px 14px;
+  border-radius:14px;
+  border:2px solid var(--border);
+  background:var(--surface);
+  color:var(--ink);
+  font-weight:800;
+  font-size:.95rem;
+  cursor:pointer;
+  box-shadow:0 3px 0 var(--shadow);
+  transition:transform .1s ease,background .15s ease;
+}
+.wh-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--shadow)}
+.wh-btn:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+.wh-btn-primary{
+  background:var(--brand);
+  color:var(--on-brand);
+  border-color:var(--border);
+}
+.wh-btn-accent{
+  background:var(--accent);
+  color:var(--accent-ink);
+}
+
+.wh-solve-form{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:10px;
+  border-radius:14px;
+  border:2px solid var(--brand);
+  background:var(--surface-subtle);
+}
+.wh-solve-input{
+  flex:1 1 180px;
+  min-height:44px;
+  padding:8px 12px;
+  border-radius:10px;
+  border:2px solid var(--border);
+  background:var(--surface);
+  color:var(--ink);
+  font-size:1rem;
+  font-weight:700;
+}
+.wh-solve-btns{
+  display:flex;
+  gap:6px;
+}
+
+.wh-keys{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:6px;
+}
+@media(min-width:520px){
+  .wh-keys{grid-template-columns:repeat(9,1fr)}
+}
+.wh-key{
+  min-height:44px;
+  min-width:0;
+  padding:0;
+  border-radius:10px;
+  border:2px solid var(--border);
+  background:var(--surface);
+  color:var(--ink);
+  font-weight:900;
+  font-size:1rem;
+  cursor:pointer;
+  box-shadow:0 2px 0 var(--shadow);
+  transition:transform .08s ease,background .15s ease,opacity .15s ease;
+}
+.wh-key:hover:not(:disabled){background:var(--surface-soft)}
+.wh-key:active:not(:disabled){transform:translateY(1px)}
+.wh-key:disabled{cursor:default;box-shadow:none}
+.wh-key.ready{
+  border-color:var(--brand);
+}
+.wh-key.idle{
+  opacity:.55;
+}
+.wh-key.hit{
+  background:var(--mint);
+  border-color:var(--success);
+  color:var(--ink);
+  opacity:.9;
+}
+.wh-key.miss{
+  background:var(--surface-subtle);
+  color:var(--ink-soft);
+  border-color:var(--divider);
+  opacity:.42;
+  text-decoration:line-through;
+}
+
+/* Tổng kết vòng / Kết thúc ván */
+.wh-summary{
+  background:var(--surface);
+  border:2.5px solid var(--border);
+  border-radius:18px;
+  padding:16px;
+  box-shadow:0 4px 0 var(--shadow);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  text-align:center;
+}
+.wh-summary h2{margin:0;font-size:1.25rem}
+.wh-summary-answer{
+  font-size:1.2rem;
+  font-weight:900;
+  letter-spacing:.04em;
+  padding:6px 14px;
+  border-radius:12px;
+  background:var(--accent);
+  color:var(--accent-ink);
+  border:2px solid var(--border);
+}
+.wh-summary-list{
+  width:100%;
+  max-width:360px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.wh-summary-row{
+  display:flex;
+  justify-content:space-between;
+  padding:7px 12px;
+  border-radius:10px;
+  background:var(--surface-subtle);
+  border:1.5px solid var(--divider);
+  font-weight:700;
+}
+.wh-summary-row.win{
+  border-color:var(--brand);
+  background:var(--surface-soft);
+}
+.wh-summary-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin-top:4px;
+}
+
+@media(prefers-reduced-motion:reduce){
+  .wh-wheel-svg{transition-duration:.01s !important}
+  .wh-tile.open{animation:none}
+}
+
+/* Vừa một màn hình: nón nằm trái, điểm, ô chữ và bàn phím nằm phải. */
+main.wh-game{
+  display:grid;align-items:start;justify-items:stretch;justify-content:stretch;
+  width:min(100%,1120px);max-width:none;height:var(--play-h);min-height:0;margin:0 auto;padding:2px 12px 8px;gap:12px 22px;
+  grid-template:"head head" auto "wheel scores" auto "wheel board" auto "wheel controls" minmax(0,1fr) / minmax(0,.85fr) minmax(0,1fr)
+}
+.wh-head{grid-area:head}
+.wh-scores{grid-area:scores}
+.wh-board-card{grid-area:board}
+.wh-stage{display:contents}
+.wh-wheel-col{grid-area:wheel;align-self:center}
+.wh-controls{grid-area:controls}
+.wh-wheel-wrap{width:min(100%,640px,100dvh - 250px)}
+.wh-key{background:linear-gradient(180deg,var(--surface),var(--surface-subtle))}
+main.wh-game:has(.wh-summary){grid-template:"head" auto "scores" auto "board" auto "end" minmax(0,1fr) / minmax(0,1fr);width:min(100%,760px)}
+.wh-summary{grid-area:end}
+@media(max-width:740px) and (orientation:portrait){
+  main.wh-game{
+    padding:0 9px 6px;gap:7px 9px;align-content:start;
+    grid-template:"head head" auto "scores scores" auto "board board" auto "wheel banner" auto "wheel actions" auto "keys keys" auto / minmax(0,1.15fr) minmax(0,1fr)
+  }
+  main.wh-game:has(.wh-summary){width:100%;align-content:start;grid-template-rows:auto auto auto auto}
+  .wh-head{border:0;padding:0;margin:0}
+  .wh-head h1{font-size:17px}
+  .wh-head .sound-toggle{min-height:38px;padding-block:4px}
+  .wh-scores{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
+  .wh-player{padding:3px 8px;gap:0}
+  .wh-player-nums{flex-wrap:wrap;gap:0 8px}
+  .wh-board-card{padding:6px 6px 8px;gap:5px;border-radius:14px}
+  .wh-words{gap:6px 10px;padding:0}
+  .wh-word{gap:3px}
+  .wh-tile{width:clamp(20px,6.2vw,30px);height:clamp(27px,8vw,36px);border-radius:6px;font-size:16px}
+  .wh-hint-text{padding:4px 8px;font-size:13px}
+  .wh-wheel-col,.wh-controls{display:contents}
+  .wh-wheel-wrap{grid-area:wheel;width:min(100%,100dvh - 470px,240px);justify-self:center;align-self:center}
+  .wh-hub{width:46px;height:46px;font-size:11px}
+  .wh-banner{grid-area:banner;align-self:stretch;min-height:44px;padding:5px 8px;font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+  .wh-actions{grid-area:actions;grid-template-columns:1fr;gap:7px}
+  .wh-btn{min-height:44px;padding:6px 10px;font-size:14px}
+  .wh-keys{grid-area:keys;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+  .wh-key{min-height:42px;font-size:15px}
+  .wh-solve-form{grid-area:keys;align-self:start}
+  .wh-solve-form ~ .wh-keys{visibility:hidden}
+  .wh-summary{padding:10px;gap:7px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  main.wh-game{width:calc(100% - 64px);margin:0 6px 0 auto;padding:4px 0;gap:5px 10px;grid-template:"wheel scores" auto "wheel board" auto "wheel controls" minmax(0,1fr) / minmax(0,.7fr) minmax(0,1fr)}
+  .wh-head{display:none}
+  .wh-player{padding:1px 8px;flex-direction:row;justify-content:space-between;align-items:center}
+  .wh-player-total{display:none}
+  .wh-board-card{padding:4px 6px;gap:3px;box-shadow:none}
+  .wh-words{gap:3px 8px;padding:0}
+  .wh-tile{width:20px;height:26px;font-size:14px;border-radius:5px}
+  .wh-wheel-wrap{width:min(100%,100dvh - 76px)}
+  .wh-banner{min-height:0;padding:3px 6px;font-size:12px}
+  .wh-actions{gap:5px}
+  .wh-controls{gap:4px}
+  .wh-btn{min-height:36px;padding:2px 8px;font-size:13px}
+  .wh-keys{grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
+  .wh-key{min-height:36px;font-size:13px;border-radius:7px}
+  .wh-summary{padding:6px;gap:4px}
+}
