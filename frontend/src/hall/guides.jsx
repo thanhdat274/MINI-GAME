@@ -2173,4 +2173,16 @@ export const guides = [
     score: 'Lưu số trận thắng khi đấu máy theo từng mức độ Dễ, Thường, Khó.',
     play: [['tha-xu-4-hang', 'Chơi ngay']]
   },
+  {
+    id: 'vuot-duong-dong-duc', name: 'Vượt Đường Đông Đúc', cover: 'crossy', people: '1 người',
+    goal: 'Điều khiển chú vịt nhảy tiến lên xa nhất có thể qua đường xe cộ và dòng sông khúc gỗ trôi.',
+    steps: [
+      'Dùng phím mũi tên / WASD, vuốt màn hình hoặc D-pad để nhảy từng ô.',
+      'Tránh va vào xe cộ trên đường và chỉ nhảy lên các khúc gỗ khi băng qua sông.',
+      'Ăn đồng xu vàng dọc đường để cộng thêm điểm thưởng.'
+    ],
+    tips: ['Quan sát trước hướng trôi của 2 làn sông liên tiếp để không bị kẹt ở mép màn hình.'],
+    score: 'Lưu kỷ lục quãng đường xa nhất cho chế độ Cổ điển và Giờ cao điểm.',
+    play: [['vuot-duong-dong-duc', 'Chơi ngay']]
+  },
 ]

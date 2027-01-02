@@ -51,6 +51,7 @@ const Sudoku = React.lazy(()=>import('./games/sudoku/Sudoku'))
 const Stars = React.lazy(()=>import('./games/stars/Stars'))
 const Snake = React.lazy(()=>import('./games/snake/Snake'))
 const games = new Map([
+  ['/vuot-duong-dong-duc',[React.lazy(()=>import('./games/crossy/Crossy')),'Vượt Đường Đông Đúc']],
   ['/tha-xu-4-hang',[React.lazy(()=>import('./games/connect4/Connect4')),'Thả xu 4 hàng']],
   ['/co-hum',[React.lazy(()=>import('./games/cohum/CoHum')),'Cờ hùm']],
   ['/do-bong-vong-tron',[React.lazy(()=>import('./games/circpong/CircPong')),'Đỡ Bóng Vòng Tròn']],
