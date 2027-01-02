@@ -2197,4 +2197,16 @@ export const guides = [
     score: 'Thi đấu 5 hiệp hoặc 7 hiệp, lưu số trận thắng theo mức Dễ và Khó.',
     play: [['cuop-co', 'Chơi ngay']]
   },
+  {
+    id: 'day-da-tren-bang', name: 'Đẩy đá trên băng', cover: 'curling', people: '1–2 người',
+    goal: 'Đẩy các viên đá trượt vào gần tâm bia nhất và hất văng đá đối thủ để ghi điểm sau 3 hiệp.',
+    steps: [
+      'Kéo-thả trực tiếp trên sân (hoặc chỉnh góc và thanh lực) để đẩy viên đá trượt trên băng.',
+      'Mỗi hiệp mỗi bên có 4 viên đá đánh luân phiên.',
+      'Hết hiệp, bên có viên gần tâm nhất sẽ được cộng 1 điểm cho mỗi viên nằm gần tâm hơn viên gần nhất của đối thủ.'
+    ],
+    tips: ['Dùng viên đầu tiên để chắn phía trước tâm bia (guard), hoặc đẩy mạnh hất văng đá đối thủ.'],
+    score: 'Tổng điểm qua 3 hiệp, lưu số trận thắng khi đấu máy.',
+    play: [['day-da-tren-bang', 'Chơi ngay']]
+  },
 ]

@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ curling:[10,'Đưa một viên đá vào vòng tròn','Ghi hai điểm trong một hiệp','Thắng máy cả trận'],
  cuopco:[5,'Cướp được cờ một lần','Thắng ba hiệp','Thắng cả trận không phạm luật'],
  connect4:[5,'Tạo hàng ba quân','Thắng một ván','Thắng máy mức Khó'],
  cohum:[12,'Ăn một con dê hoặc vây một con hổ','Thắng một ván','Thắng máy mức Khó'],

@@ -112,6 +112,7 @@ import CoHumCover from './games/cohum/Cover'
 import Connect4Cover from './games/connect4/Cover'
 import CrossyCover from './games/crossy/Cover'
 import CuopCoCover from './games/cuopco/Cover'
+import CurlingCover from './games/curling/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -649,6 +650,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'curling',group:'hanh-dong',path:'day-da-tren-bang',name:'Đẩy đá trên băng',detail:'1–2 người · Vật lý mặt băng · Đấu máy & Cùng máy',Cover:CurlingCover},
   {id:'cuopco',group:'dan-gian',path:'cuop-co',name:'Cướp cờ sân đình',detail:'1 người · Nghe hiệu lệnh cướp cờ · 5 & 7 hiệp',Cover:CuopCoCover},
   {id:'crossy',group:'hanh-dong',path:'vuot-duong-dong-duc',name:'Vượt Đường Đông Đúc',detail:'1 người · Băng đường xe cộ & Nhảy khúc gỗ trôi trên sông',Cover:CrossyCover},
   {id:'connect4',group:'co',path:'tha-xu-4-hang',name:'Thả xu 4 hàng',detail:'1–2 người · Bàn 7×6 · Đấu máy & Cùng máy',Cover:Connect4Cover},
