@@ -6,7 +6,7 @@ delete process.env.VERCEL
 delete process.env.ALERT_WEBHOOK
 async function run(){
   const {server}=await import('../serve.mjs')
-  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
+  const browser=await chromium.launch({...require('./browser-options.cjs')})
   try{
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
     const page=await browser.newPage({viewport:{width:1080,height:860},serviceWorkers:'block',reducedMotion:'reduce'})

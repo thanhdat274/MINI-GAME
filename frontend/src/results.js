@@ -1,5 +1,5 @@
-import { getPlayer, post } from './site'
-import { read, save } from './storage'
+import { getPlayer, post } from './site.js'
+import { read, save } from './storage.js'
 
 // Hoạt động cả khi chơi qua địa chỉ HTTP trong mạng LAN.
 export function gameId() {
@@ -11,7 +11,10 @@ const queueKey = () => {
   return JSON.stringify(['pending-results', p.type, p.name])
 }
 function pending(key) {
-  try { return JSON.parse(read(key)) || [] } catch { return [] }
+  try {
+    const rows = JSON.parse(read(key))
+    return Array.isArray(rows) ? rows.filter(row => row && typeof row.src === 'string' && row.game != null) : []
+  } catch { return [] }
 }
 const sending = new Set()
 let retry

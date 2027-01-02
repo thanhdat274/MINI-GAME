@@ -154,7 +154,7 @@ async function solo(p){
 async function main(){
   const {server}=await import('../serve.mjs')
   await new Promise(r=>server.listen(0,'127.0.0.1',r))
-  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true})
+  const browser=await chromium.launch({...require('./browser-options.cjs'),headless:true})
   async function page(i){
     const p=await browser.newPage({hasTouch:true,reducedMotion:i===9?'reduce':'no-preference',viewport:{width:375,height:812}})
     p.on('pageerror',e=>errors.push(e.message))

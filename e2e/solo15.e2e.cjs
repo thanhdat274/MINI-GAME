@@ -3,9 +3,9 @@
 const { chromium } = require('playwright')
 const path = require('path')
 const { pathToFileURL } = require('url')
-const base = process.env.BASE || 'http://localhost:3319'
+let base = process.env.BASE
 const shots = process.env.SHOTS
-const games = (process.env.ONLY || 'danh-chuyen,da-cau,nem-lon,co-vay,xi-dach,chiem-lanh-tho,hanh-trinh-the-bai,rot-nuoc-phan-mau,giai-cuu-ket-xe,mat-chuoc-xep-tang,noi-dong-mau,bong-ro,pha-gach,ban-bi-sat,giai-o-chu').split(',')
+const games = (process.env.ONLY || 'danh-chuyen,da-cau,nem-lon,co-vay,chiem-lanh-tho,hanh-trinh-the-bai,rot-nuoc-phan-mau,giai-cuu-ket-xe,mat-chuoc-xep-tang,noi-dong-mau,bong-ro,pha-gach,ban-bi-sat,giai-o-chu').split(',')
 const views = [
   { id: 'may-tinh-sang', width: 1280, height: 800, dark: false },
   { id: 'may-tinh-toi', width: 1280, height: 800, dark: true },
@@ -134,14 +134,28 @@ async function one(context, view, game, puzzles) {
 
 ;(async () => {
   const { PUZZLES } = await import(pathToFileURL(path.join(__dirname, '../frontend/src/games/crossword/puzzles.mjs')))
-  const browser = await chromium.launch({ channel: 'chrome' })
-  await Promise.all(views.map(async view => {
+  let server
+  if (!base) {
+    process.env.DB_PATH = ':memory:'
+    delete process.env.TURSO_DATABASE_URL
+    delete process.env.VERCEL
+    delete process.env.ALERT_WEBHOOK
+    server = (await import('../serve.mjs')).server
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+    base = 'http://127.0.0.1:' + server.address().port
+  }
+  const browser = await chromium.launch(require('./browser-options.cjs'))
+  for (const view of views) {
     const context = await browser.newContext({ viewport: { width: view.width, height: view.height }, hasTouch: !!view.hasTouch })
     await context.addInitScript(dark => localStorage.setItem('color-scheme', dark ? 'dark' : 'light'), view.dark)
-    const queue = [...games]
-    await Promise.all([1, 2].map(async () => { while (queue.length) await one(context, view, queue.shift(), PUZZLES) }))
-  }))
+    try {
+      for (const game of games) await one(context, view, game, PUZZLES)
+    } finally {
+      await context.close()
+    }
+  }
   await browser.close()
+  server?.close()
   console.log(problems.length ? problems.join('\n') : `Đạt: ${games.length} trò × ${views.length} kiểu màn hình`)
   process.exit(problems.length ? 1 : 0)
-})()
+})().catch(error => { console.error(error); process.exit(1) })

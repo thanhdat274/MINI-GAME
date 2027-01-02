@@ -82,7 +82,6 @@ const games = {
   dacau: { name: 'Đá cầu', cover: 'dacau', path: 'da-cau' },
   nemlon: { name: 'Ném lon tuổi thơ', cover: 'nemlon', path: 'nem-lon' },
   covay: { name: 'Cờ vây mini', cover: 'covay', path: 'co-vay' },
-  xidach: { name: 'Xì dách', cover: 'xidach', path: 'xi-dach' },
   dicewars: { name: 'Chiếm lãnh thổ', cover: 'dicewars', path: 'chiem-lanh-tho' },
   deckrogue: { name: 'Hành trình thẻ bài', cover: 'deckrogue', path: 'hanh-trinh-the-bai' },
   watersort: { name: 'Rót nước phân màu', cover: 'watersort', path: 'rot-nuoc-phan-mau' },

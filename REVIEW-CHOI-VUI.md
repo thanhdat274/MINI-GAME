@@ -40,7 +40,6 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 | Cờ tỷ phú | Đúng, luật nhà là tùy chọn | Bản đồ miền Tây, Tây Nguyên; chế độ 30 phút có đồng hồ |
 | UNO | Đúng theo tờ luật Mattel | Thẻ trống tự đặt luật; giải đấu 3 ván |
 | Tiến lên, Sâm, Phỏm | Đúng, có chặt chồng | Ba cây; bảng tính điểm cả buổi; luật đếm lá từng vùng |
-| Xì dách | Đúng, có xì bàng và ngũ linh | Tách bài, nhân đôi là luật Blackjack nên để riêng; online |
 | Mèo nổ | Giống bản gốc: bị xin bài tự chọn lá đưa, ai cũng Chặn được, Chặn lại được lá Chặn | Online |
 | Hành trình thẻ bài | Luật riêng | Thêm 2 lớp anh hùng, bản đồ rẽ nhánh, di vật |
 | Cờ tự động mini | Luật riêng | Trang bị cho quân; 2 tộc mới; đấu 8 người bằng đội hình đã lưu |

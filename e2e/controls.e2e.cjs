@@ -8,7 +8,7 @@ delete process.env.ALERT_WEBHOOK
   const {server}=await import('../serve.mjs')
   await new Promise(done=>server.listen(0,'127.0.0.1',done))
   const base='http://127.0.0.1:'+server.address().port
-  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
+  const browser=await chromium.launch({...require('./browser-options.cjs')})
   try{
     const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'})
     const errors=[]

@@ -93,7 +93,6 @@ export const GAMES = {
   dacau: { name: 'Đá cầu', icon: '🪶', path: 'da-cau' },
   nemlon: { name: 'Ném lon tuổi thơ', icon: '🥫', path: 'nem-lon' },
   covay: { name: 'Cờ vây mini', icon: '⚪', path: 'co-vay' },
-  xidach: { name: 'Xì dách', icon: '🂡', path: 'xi-dach' },
   dicewars: { name: 'Chiếm lãnh thổ', icon: '🎲', path: 'chiem-lanh-tho' },
   deckrogue: { name: 'Hành trình thẻ bài', icon: '🗡️', path: 'hanh-trinh-the-bai' },
   watersort: { name: 'Rót nước phân màu', icon: '🧪', path: 'rot-nuoc-phan-mau' },
@@ -115,7 +114,7 @@ export const roomLink = (game, code) => `/${GAMES[game].path}?${game === 'chain'
 // Dùng chung để màn hình gợi ý và máy chủ tính cùng một tập trò.
 export const GAME_GROUPS = {
   puzzle: ['detective','defuse','spot','stars','mines','link','sudoku','memory','orchard','color','sokoban','escape','watersort','rushhour','mahjong','flowfree'],
-  board: ['meowboom','caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves','tienlen','covay','xidach','dicewars','deckrogue'],
+  board: ['meowboom','caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves','tienlen','covay','dicewars','deckrogue'],
   folk: ['lion','tug','loto','marbles','mandarin','danhchuyen','dacau','nemlon','baucua'],
   action: ['haunt','claw','auction','park','climb','pirates','pets','badminton','siege','rail','robot','blind','dodge','volley','submarine','rescue','moving','bridge','timber','festival','beat','props','chase','stick','moto','dash','ink','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks','basketball','breakout','pinball'],
   word: ['quiz','codenames','mind','relay','guess','rebus','chain','crossword']
@@ -303,7 +302,6 @@ export const GAME_TITLES = [
   { game: 'dacau', wins: 5, icon: '🪶', name: 'Chân vàng đá cầu' },
   { game: 'nemlon', wins: 5, icon: '🥫', name: 'Dép thần bách phát' },
   { game: 'covay', wins: 5, icon: '⚪', name: 'Kỳ thủ cờ vây' },
-  { game: 'xidach', wins: 5, icon: '🂡', name: 'Thánh ngũ linh' },
   { game: 'dicewars', wins: 5, icon: '🎲', name: 'Bá chủ lãnh thổ' },
   { game: 'deckrogue', wins: 5, icon: '🗡️', name: 'Anh hùng thẻ bài' },
   { game: 'watersort', wins: 5, icon: '🧪', name: 'Nhà pha màu' },

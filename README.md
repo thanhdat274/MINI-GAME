@@ -21,6 +21,7 @@ Hộp Cài đặt có đồ họa, âm lượng, giảm chuyển động và run
 ## Kiểm thử cục bộ
 
 - `node load.local.cjs` dùng SQLite trong bộ nhớ, mở máy chủ riêng trên loopback, tạo 40 khách và 200 kết quả mẫu rồi đo 480 yêu cầu trên 6 API. Không dùng dữ liệu thật hoặc địa chỉ máy chủ bên ngoài.
+- `node e2e/run.cjs` chạy lần lượt mọi kịch bản e2e (cần Playwright), thêm tên để chạy vài cái, `JOBS=3` để chạy song song.
 - Sau khi build, chạy `node e2e/display.e2e.cjs` để kiểm tra chiều rộng màn hình mở trò và `node e2e/admin.e2e.cjs` để kiểm tra hộp Cài đặt, trang cá nhân và báo cáo bằng Playwright với Chrome.
 
 ## Backend
@@ -583,7 +584,6 @@ Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.te
 | `/da-cau` | `dacau` | Đá cầu: tâng bằng chân, gối, đầu hoặc đấu qua lưới 11, 21 điểm |
 | `/nem-lon` | `nemlon` | Ném lon: tháp nhiều tầng, tính điểm theo lượt cho 1–2 người |
 | `/co-vay` | `covay` | Cờ vây 9×9 và 13×13: luật Ko, kiểm quân chết rồi tự tính đất |
-| `/xi-dach` | `xidach` | Xì dách với 3 bot: làm con hoặc làm cái, chỉ dùng xu ảo |
 | `/chiem-lanh-tho` | `dicewars` | Tung xúc xắc chiếm đất, 3–5 phe, 3 mức máy |
 | `/hanh-trinh-the-bai` | `deckrogue` | Xây bộ bài leo 6 tầng tháp |
 | `/rot-nuoc-phan-mau` | `watersort` | Rót nước: 72 màn chia 3 độ khó, gợi ý, đi lại, ống phụ, bàn chung mỗi ngày |

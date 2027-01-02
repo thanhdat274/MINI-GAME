@@ -347,3 +347,11 @@ input[type="range"]:not(:disabled):hover::-moz-range-thumb{transform:scale(1.1);
 .layers{position:relative;display:block;overflow:hidden}
 .layers>svg{display:block;width:100%;height:100%}
 .layers>svg+svg{position:absolute;inset:0;will-change:transform}
+
+/* Nhấn giữ nút hoặc bàn chơi trên điện thoại không bôi đen chữ, không bật menu. */
+:where(main button, main canvas, main svg){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* Màn hình chạm: nút tạm dừng và âm thanh đủ to để bấm bằng ngón tay ở mọi game. */
+@media (pointer:coarse){
+  #root#root main :is(.sound-toggle,button[aria-label='Tạm dừng'],button[aria-label='Tiếp tục']){min-width:44px;min-height:44px}
+}

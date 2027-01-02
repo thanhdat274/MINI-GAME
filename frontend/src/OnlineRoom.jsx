@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { later } from './later'
 import { Entering, FindRoom } from './RoomLobby'
 import ModeButton from './ModeButton'
 import Invite from './games/ship/Invite'
@@ -60,10 +61,10 @@ export default function OnlineRoom({ game, path, seats, least = 2, rules, values
     let stop = false, timer
     const poll = async () => {
       if (!acting.current) await latest.current('sync')
-      if (!stop) timer = setTimeout(poll, g.phase === 'lobby' || g.phase === 'end' ? 1200 : 800)
+      if (!stop) timer = later(poll, g.phase === 'lobby' || g.phase === 'end' ? 1200 : 800)
     }
-    timer = setTimeout(poll, 600)
-    return () => { stop = true; clearTimeout(timer) }
+    timer = later(poll, 600)
+    return () => { stop = true; timer?.() }
   }, [g?.code, g?.phase, g?.match])
 
   if (entering) return <Entering/>

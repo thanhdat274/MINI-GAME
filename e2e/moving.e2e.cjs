@@ -14,6 +14,14 @@ async function run(){
   async function open(width,url=root){
    const p=await browser.newPage({viewport:{width,height:812},hasTouch:width===375,colorScheme:width===375?'dark':'light'})
    p.setDefaultTimeout(20000)
+   if(width===375)await p.addInitScript(()=>{
+    window.drawCalls=0
+    const proto=WebGL2RenderingContext.prototype
+    for(const name of ['drawArrays','drawElements','drawElementsInstanced','drawArraysInstanced']){
+     const draw=proto[name]
+     proto[name]=function(...args){window.drawCalls++;return draw.apply(this,args)}
+    }
+   })
    p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
    await p.goto(url)
    return p
@@ -30,6 +38,15 @@ async function run(){
   await a.mouse.up()
   await click(a,/Tạm dừng/)
   await a.locator('.mv3-end').waitFor()
+  await a.waitForTimeout(300)
+  const pausedDraws=await a.evaluate(()=>window.drawCalls)
+  assert.ok(pausedDraws>0)
+  await a.waitForTimeout(500)
+  assert.equal(await a.evaluate(()=>window.drawCalls),pausedDraws)
+  await a.setViewportSize({width:740,height:375})
+  await a.waitForFunction(n=>window.drawCalls>n,pausedDraws)
+  await a.setViewportSize({width:375,height:812})
+  console.log('Paused: 0 draw calls in 500 ms, redraw on resize OK')
   console.log('Solo delivery OK')
   await a.goto(root)
   await click(a,/Online/)
@@ -39,8 +56,22 @@ async function run(){
   const b=await open(1200,a.url())
   await click(a,/Bắt đầu trận/)
   await b.locator('.mv3-scene').waitFor()
+  let joins=0
+  await b.route('**/api/moving/join',route=>++joins===1?route.abort('failed'):route.continue())
   await b.reload()
   await b.locator('.mv3-scene').waitFor()
+  assert.ok(joins>=2)
+  console.log('Recovered failed join')
+  const moved=()=>b.waitForResponse(r=>r.url().endsWith('/api/moving/move')&&r.ok())
+  await moved()
+  await b.context().setOffline(true)
+  await b.getByText(/Mất mạng ·/).waitFor()
+  await b.waitForTimeout(500)
+  const resumed=moved()
+  await b.context().setOffline(false)
+  await resumed
+  await b.getByText(/Mất mạng ·/).waitFor({state:'hidden'})
+  assert.equal(new URL(b.url()).searchParams.get('phong'),new URL(a.url()).searchParams.get('phong'))
   await a.locator('.mv3-grab').tap()
   await a.getByText(/Đang khiêng/).waitFor()
   await b.keyboard.press('e')
