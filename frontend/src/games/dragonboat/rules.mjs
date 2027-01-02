@@ -219,7 +219,7 @@ function applyDrumToBoat(boat, beatCount, beatPhase) {
 export function hitDrum(state, boatIndex = 0) {
   if (state.status !== 'play') return state
   const target = state.boats[boatIndex]
-  if (!target) return state
+  if (!target || target.finishTime !== null) return state
 
   const updated = applyDrumToBoat(target, state.beatCount, state.beatPhase)
   const boats = state.boats.map((b, i) => (i === boatIndex ? updated : b))
@@ -229,7 +229,7 @@ export function hitDrum(state, boatIndex = 0) {
 export function steerLane(state, boatIndex = 0, delta = 0) {
   if (state.status !== 'play') return state
   const target = state.boats[boatIndex]
-  if (!target || !delta) return state
+  if (!target || target.finishTime !== null || !delta) return state
 
   const nextLane = Math.max(0, Math.min(state.lanes - 1, target.lane + Math.sign(delta)))
   if (nextLane === target.lane) return state
@@ -292,7 +292,18 @@ function updateBot(boat, state, dt) {
   return next
 }
 
+// Tính một bước đua. Khi mọi người chơi đã về đích thì cho các thuyền máy còn lại
+// chạy nốt ngay, để bảng kết quả có đủ hạng mà không phải ngồi chờ.
 export function stepRace(state, rawDt) {
+  let next = advanceRace(state, rawDt)
+  if (next === state || next.status !== 'play') return next
+  if (next.boats.some(b => !b.isBot && b.finishTime === null)) return next
+  const shown = next.time
+  while (next.status === 'play') next = advanceRace(next, 0.05)
+  return { ...next, time: shown }
+}
+
+function advanceRace(state, rawDt) {
   if (state.status !== 'play') return state
   const dt = Math.max(0, Math.min(0.1, Number(rawDt) || 0))
   if (dt === 0) return state
@@ -308,10 +319,8 @@ export function stepRace(state, rawDt) {
     beatPhase: nextBeatPhase,
   }
 
-  let winner = state.winner
-  let bestFinishDistance = -1
-
   const boats = state.boats.map(rawBoat => {
+    if (rawBoat.finishTime !== null) return coast(rawBoat, state.courseLength, dt)
     let b = rawBoat.isBot ? updateBot(rawBoat, nextStateMeta, dt) : { ...rawBoat }
 
     // Trượt mượt vị trí làn hiển thị
@@ -373,22 +382,35 @@ export function stepRace(state, rawDt) {
 
     // Kiểm tra về đích
     if (b.distance >= state.courseLength && b.finishTime === null) {
-      b.finishTime = nextTime
-      if (b.distance > bestFinishDistance) {
-        bestFinishDistance = b.distance
-        winner = b.id
-      }
+      // Lấy đúng lúc mũi thuyền chạm vạch, không làm tròn theo khung hình
+      b.finishTime = nextTime - (b.distance - state.courseLength) / effectiveSpeed
     }
 
     return b
   })
 
-  const status = winner !== null ? 'over' : 'play'
+  const finished = boats.filter(b => b.finishTime !== null).sort((a, b) => a.finishTime - b.finishTime)
+  const winner = finished.length ? finished[0].id : null
+  const status = finished.length === boats.length ? 'over' : 'play'
   return {
     ...nextStateMeta,
     boats,
     winner,
     status,
+  }
+}
+
+// Thuyền đã về đích trôi thêm một đoạn rồi dừng.
+function coast(boat, courseLength, dt) {
+  const speed = Math.max(0, boat.speed - 14 * dt)
+  return {
+    ...boat,
+    speed,
+    distance: Math.min(courseLength + 45, boat.distance + speed * dt),
+    strokePulse: Math.max(0, boat.strokePulse - dt * 2.6),
+    judgmentTimer: Math.max(0, boat.judgmentTimer - dt),
+    slowTimer: 0,
+    boostTimer: 0,
   }
 }
 

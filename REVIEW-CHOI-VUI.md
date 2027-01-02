@@ -6,7 +6,7 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 
 ## Nên làm trước
 
-1. **Chỉnh luật cho giống ngoài đời**: thế "mở" của Cờ gánh, đội đi trước ngẫu nhiên của Mật danh, lá Cướp và Chặn của Mèo nổ, trận 15 hoặc 21 điểm của Bóng chuyền, về đủ hạng ở Đua thuyền rồng. Mỗi việc đều nhỏ.
+1. ✅ Đã xong. **Chỉnh luật cho giống ngoài đời**: thế "mở" của Cờ gánh, đội đi trước ngẫu nhiên của Mật danh, lá Cướp và Chặn của Mèo nổ, trận 15 hoặc 21 điểm của Bóng chuyền, về đủ hạng ở Đua thuyền rồng. Mỗi việc đều nhỏ.
 2. **Thêm nội dung cho trò đang mỏng**: Âm nhạc mới có 1 bài, Rung chuông vàng 90 câu, Bắn bóng 10 màn, Thám tử 3 vụ.
 3. **Phòng online cho trò đông người**: Mật danh, Mèo nổ, Bầu cua, Rung chuông vàng.
 4. **Thử thách mỗi ngày** cho Giải tranh số, Ô chữ, Rót nước, dùng lại cách làm của Dò mìn.
@@ -24,7 +24,7 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 | Đá cầu | Đơn giản hóa | Thi 2–2; động tác tạt, móc; điểm 21 như thi đấu |
 | Ném lon | Đúng kiểu sân trường | Sân đình, bãi biển có gió; lon nặng, lon thưởng |
 | Bầu cua tôm cá | Đúng, trúng mấy mặt ăn bấy nhiêu | Cược cặp hai con; phòng online một người làm cái |
-| Đua thuyền rồng | Ván dừng khi thuyền đầu tiên về đích | Cho về đủ hạng 1–4; sông Hương, Ngã Ba Sông có dòng chảy khác nhau; online |
+| Đua thuyền rồng | Đúng, về đủ hạng 1–4 | Sông Hương, Ngã Ba Sông có dòng chảy khác nhau; online |
 | Múa lân | Hợp lý | Bài hái lộc, lân gặp Ông Địa; thêm nhịp trống; cọc cao thấp theo màn |
 
 ## Cờ và bài

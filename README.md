@@ -595,7 +595,7 @@ Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.te
 | `/ban-bi-sat` | `pinball` | Bắn bi sắt 2 bàn, có đường dốc và Multiball |
 | `/giai-o-chu` | `crossword` | Ô chữ tiếng Việt 8 chủ đề, tự lưu ô chữ dở |
 | `/bau-cua-tom-ca` | `baucua` | Bầu cua với 3 bot: đặt cược hoặc làm cái, chỉ dùng xu ảo |
-| `/dua-thuyen-rong` | `dragonboat` | Gõ trống theo nhịp, đổi làn né xoáy nước, đua 1000 m |
+| `/dua-thuyen-rong` | `dragonboat` | Gõ trống theo nhịp, đổi làn né xoáy nước, đua 1000 m, mọi thuyền đều về đích và xếp đủ hạng |
 | `/co-ganh` | `coganh` | Cờ gánh 5×5: gánh và vây để đổi màu quân, bật tắt được luật thế mở (bị mở là phải vào gánh) |
 | `/rung-chuong-vang` | `quiz` | Rung chuông vàng: 90 câu, 5 chủ đề, 19 thí sinh máy |
 | `/chiec-non-ky-dieu` | `wheel` | Quay nón, đoán chữ, giải ô chữ tiếng Việt cho 1–3 người |

@@ -118,7 +118,7 @@ test('lotus boost gate increases speed and sets boostTimer', () => {
   assert.ok(state.boats[0].speed > 28)
 })
 
-test('crossing 1000m finish line ends race and detects winner', () => {
+test('cuộc đua 2 người chỉ kết thúc khi cả hai về đích', () => {
   let state = freshRace('duo', 'vua', 12)
   state = {
     ...state,
@@ -131,11 +131,51 @@ test('crossing 1000m finish line ends race and detects winner', () => {
   }
 
   state = stepRace(state, 0.1)
+  assert.equal(state.status, 'play')
+  assert.equal(state.winner, 1)
+  const first = state.boats[1].finishTime
+  assert.equal(hitDrum(state, 1), state)
+  assert.equal(steerLane(state, 1, 1), state)
+
+  for (let i = 0; i < 200 && state.status === 'play'; i++) state = stepRace(state, 0.05)
   assert.equal(state.status, 'over')
   assert.equal(state.winner, 1)
+  assert.equal(state.boats[1].finishTime, first)
+  assert.ok(state.boats[0].finishTime > first)
   assert.ok(state.boats[1].finishTime > 0)
 
   const standings = getStandings(state)
   assert.equal(standings[0].id, 1)
   assert.equal(standings[1].id, 0)
+})
+
+test('đấu máy: bạn về đích là có ngay đủ hạng 1–4 với thời gian riêng', () => {
+  for (let seed = 1; seed <= 12; seed++) {
+    let state = freshRace('solo', ['de', 'vua', 'kho'][seed % 3], seed)
+    let steps = 0
+    while (state.status === 'play' && steps++ < 5000) {
+      // Một nửa số ván không gõ trống lần nào để bạn về sau các thuyền máy
+      if (seed % 2 && state.beatPhase < 0.05) state = hitDrum(state, 0)
+      state = stepRace(state, 0.05)
+    }
+    assert.equal(state.status, 'over')
+    const ranks = getStandings(state)
+    assert.equal(ranks.length, 4)
+    assert.equal(ranks[0].id, state.winner)
+    for (let i = 0; i < 4; i++) {
+      assert.ok(ranks[i].finishTime > 0)
+      if (i) assert.ok(ranks[i].finishTime >= ranks[i - 1].finishTime)
+    }
+    assert.ok(Math.abs(state.time - state.boats[0].finishTime) <= 0.05 + 1e-9)
+  }
+})
+
+test('thuyền máy về trước thì bạn vẫn đua tiếp', () => {
+  let state = freshRace('solo', 'kho', 3)
+  state = { ...state, features: [], boats: state.boats.map(b => (b.id === 2 ? { ...b, distance: COURSE_LENGTH - 1 } : b)) }
+  for (let i = 0; i < 20; i++) state = stepRace(state, 0.05)
+  assert.equal(state.status, 'play')
+  assert.equal(state.winner, 2)
+  assert.equal(getStandings(state)[0].id, 2)
+  assert.ok(hitDrum(state, 0) !== state)
 })

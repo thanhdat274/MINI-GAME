@@ -438,7 +438,7 @@ export default function DragonBoat({ player }) {
         const won = next.winner === 0
         finishGame('dragonboat', won ? 1 : -1)
         soundRef.current.play(won ? 'win' : 'miss')
-        if (won && next.boats[0].finishTime) {
+        if (next.boats[0].finishTime) {
           const prev = getBestTime(next.difficulty)
           if (!prev || next.boats[0].finishTime < prev) {
             save(bestKey(next.difficulty), String(next.boats[0].finishTime.toFixed(2)))
@@ -660,12 +660,14 @@ export default function DragonBoat({ player }) {
   }
 
   const standings = getStandings(race)
+  const myRank = standings.findIndex(b => b.id === 0) + 1
   const ringScale = 1 + (1 - race.beatPhase) * 0.38
   const diffLabel = getDifficulty(race.difficulty).name
 
   const renderDeck = (boatIndex, hints) => {
     const boat = race.boats[boatIndex]
     const feedback = boat.judgmentTimer > 0 && boat.lastJudgment ? JUDGMENT_LABELS[boat.lastJudgment] : ''
+    const done = boat.finishTime !== null
     const feedbackCls = boat.judgmentTimer > 0 && boat.lastJudgment ? `db-feedback-${boat.lastJudgment}` : ''
 
     return (
@@ -681,7 +683,7 @@ export default function DragonBoat({ player }) {
           <button
             type="button"
             className="db-btn"
-            disabled={!running}
+            disabled={!running || done}
             aria-label={`${boat.name} rẽ trái`}
             onPointerDown={e => {
               e.preventDefault()
@@ -697,7 +699,7 @@ export default function DragonBoat({ player }) {
           <button
             type="button"
             className={'db-btn db-btn-drum' + (boatIndex === 1 ? ' db-btn-drum-p2' : '')}
-            disabled={!running}
+            disabled={!running || done}
             aria-label={`${boat.name} gõ trống`}
             onPointerDown={e => {
               e.preventDefault()
@@ -721,7 +723,7 @@ export default function DragonBoat({ player }) {
           <button
             type="button"
             className="db-btn"
-            disabled={!running}
+            disabled={!running || done}
             aria-label={`${boat.name} rẽ phải`}
             onPointerDown={e => {
               e.preventDefault()
@@ -736,7 +738,7 @@ export default function DragonBoat({ player }) {
           </button>
         </div>
         <div className={'db-feedback ' + feedbackCls} aria-live="polite">
-          {feedback || 'Gõ trống đúng nhịp vòng vàng chạm nút'}
+          {done ? `🏁 Về đích ${formatTime(boat.finishTime)}${race.status === 'play' ? ', chờ thuyền còn lại' : ''}` : feedback || 'Gõ trống đúng nhịp vòng vàng chạm nút'}
         </div>
       </div>
     )
@@ -765,7 +767,7 @@ export default function DragonBoat({ player }) {
       <section className="db-progress" aria-label="Tiến độ cuộc đua">
         <div className="db-progress-top">
           <span>
-            🏁 Hạng #{standings.findIndex(b => b.id === 0) + 1}/{race.boats.length}
+            🏁 Hạng #{myRank}/{race.boats.length}
           </span>
           <span>⏱ {formatTime(race.time)}</span>
           <span>{Math.min(COURSE_LENGTH, Math.floor(race.boats[0].distance))}/{COURSE_LENGTH}m</span>
@@ -799,14 +801,14 @@ export default function DragonBoat({ player }) {
               {paused
                 ? 'Đang tạm dừng'
                 : race.mode === 'solo'
-                  ? race.winner === 0
+                  ? myRank === 1
                     ? '🏆 Bạn về nhất!'
-                    : `🏁 ${race.boats[race.winner]?.name} về nhất!`
+                    : `${['', '', '🥈', '🥉', '🏁'][myRank]} Bạn về thứ ${['', '', 'nhì', 'ba', 'tư'][myRank]}!`
                   : `🏆 ${race.boats[race.winner]?.name} chiến thắng!`}
             </h2>
             {!paused && (
               <>
-                <p>Thời gian: {formatTime(race.time)}</p>
+                <p>{race.mode === 'solo' ? 'Thời gian của bạn' : 'Thời gian về nhất'}: {formatTime((race.mode === 'solo' ? race.boats[0] : standings[0]).finishTime)}</p>
                 <ol className="db-standings">
                   {standings.map((b, idx) => (
                     <li key={b.id} className={!b.isBot ? 'db-me' : ''}>
@@ -814,9 +816,7 @@ export default function DragonBoat({ player }) {
                         #{idx + 1} {b.name}
                       </span>
                       <span>
-                        {b.finishTime
-                          ? formatTime(b.finishTime)
-                          : `${Math.min(COURSE_LENGTH, Math.floor(b.distance))}m`}
+                        {formatTime(b.finishTime)}
                       </span>
                     </li>
                   ))}

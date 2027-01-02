@@ -322,10 +322,10 @@ export const guides = [
       'Chọn Đua với 3 thuyền máy hoặc 2 người chung máy đối đầu.',
       'Bấm nút Trống (hoặc phím Space / S / K) đúng lúc vòng nhịp chạm tâm để tăng tốc và giữ chuỗi combo.',
       'Chuyển giữa 3 làn sông (A/D, mũi tên trái/phải hoặc nút chạm) để né xoáy nước và đi qua cửa hoa sen tăng tốc.',
-      'Thuyền chạm mốc 1000m trước sẽ giành chiến thắng.'
+      'Thuyền chạm mốc 1000m trước về nhất. Các thuyền còn lại vẫn đua tới đích để xếp đủ hạng.'
     ],
     tips: ['Giữ nhịp gõ Chuẩn liên tiếp sẽ tăng tốc mạnh hơn bấm loạn nhịp.', 'Tránh xoáy nước vì chúng làm tụt tốc và ngắt combo.'],
-    score: 'Kỷ lục ghi lại thời gian hoàn thành đường đua 1000m nhanh nhất của bạn.',
+    score: 'Kỷ lục ghi lại thời gian hoàn thành đường đua 1000m nhanh nhất của bạn, kể cả khi không về nhất.',
     play: [['dua-thuyen-rong', 'Chơi ngay']]
   },
   {
