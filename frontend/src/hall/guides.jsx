@@ -2798,5 +2798,17 @@ export const guides = [
     tips: ['Nhớ kiểm tra kỹ mục "Không ngò" và "Không cay" để không làm sai ý khách.'],
     score: 'Lưu kỷ lục doanh thu cho chế độ Ca sáng 90 giây và Vô tận (3 tim).',
     play: [['quan-banh-mi', 'Chơi ngay']]
+  },
+  {
+    id: 'phong-pha-mau', name: 'Phòng Pha Màu', cover: 'colorlab', people: '1 người',
+    goal: 'Nhỏ từng giọt màu cơ bản để pha ra sắc màu khớp từ 90% trở lên so với cốc mẫu.',
+    steps: [
+      'Quan sát màu mẫu ở cốc bên trái và bấm nhỏ từng giọt Đỏ, Vàng, Xanh dương, Trắng hoặc Đen vào cốc pha.',
+      'Hệ thống trộn màu trực quan theo hệ họa sĩ (Vàng + Xanh dương ra Xanh lá).',
+      'Khi độ khớp đạt ≥ 90%, bấm Nộp màu để ghi điểm (hoặc bấm Đổ đi để pha lại từ đầu).'
+    ],
+    tips: ['Pha đúng tông màu chính trước bằng Đỏ/Vàng/Xanh, sau đó mới thêm Trắng hoặc Đen để chỉnh độ sáng tối.'],
+    score: 'Lưu kỷ lục điểm cho chế độ 10 câu (Cổ điển) và Vô tận.',
+    play: [['phong-pha-mau', 'Chơi ngay']]
   }
 ]
