@@ -2305,4 +2305,16 @@ export const guides = [
     score: 'Lưu kỷ lục số lượt ít nhất cho cỡ bàn 10×10, 12×12 và 14×14.',
     play: [['do-mau-loang', 'Chơi ngay']]
   },
+  {
+    id: 'tiem-hoa-tuoi', name: 'Tiệm hoa tươi', cover: 'flowershop', people: '1 người',
+    goal: 'Gói bó hoa đúng hệt yêu cầu của khách (giấy gói, loài hoa, lá điểm, nơ) trước khi hết kiên nhẫn.',
+    steps: [
+      'Xem kỹ đơn hàng của khách ở góc trên.',
+      'Chọn lần lượt Giấy gói, Loài hoa chính, Lá điểm và Nơ ruy băng để lắp bó hoa.',
+      'Bấm Giao hoa để nhận điểm và thưởng combo.'
+    ],
+    tips: ['Chú ý yêu cầu "Không lá" ở một số đơn hàng để tránh chọn thừa lá điểm.'],
+    score: 'Lưu kỷ lục doanh thu cho chế độ Ca làm 90 giây và Vô tận (3 tim).',
+    play: [['tiem-hoa-tuoi', 'Chơi ngay']]
+  },
 ]

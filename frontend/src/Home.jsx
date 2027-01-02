@@ -121,6 +121,7 @@ import DoodleJumpCover from './games/doodlejump/Cover'
 import DotsBoxesCover from './games/dotsboxes/Cover'
 import FlappyCover from './games/flappy/Cover'
 import FloodItCover from './games/floodit/Cover'
+import FlowerShopCover from './games/flowershop/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -658,6 +659,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'flowershop',group:'mo-phong',path:'tiem-hoa-tuoi',name:'Tiệm hoa tươi',detail:'1 người · Phối giấy gói, hoa & nơ theo đơn khách đặt',Cover:FlowerShopCover},
   {id:'floodit',group:'giai-do',path:'do-mau-loang',name:'Đổ màu loang',detail:'1 người · Bàn 10×10 đến 14×14 · Phủ kín màu giới hạn lượt',Cover:FloodItCover},
   {id:'flappy',group:'hanh-dong',path:'vo-canh-vuot-ong',name:'Vỗ cánh vượt ống',detail:'1 người · 1 chạm né ống · 4 hạng huy chương',Cover:FlappyCover},
   {id:'dotsboxes',group:'co',path:'noi-diem-dong-o',name:'Nối điểm đóng ô',detail:'1–2 người · Bàn 4×4 & 5×5 · Đấu máy & Cùng máy',Cover:DotsBoxesCover},
