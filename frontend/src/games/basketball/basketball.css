@@ -234,3 +234,15 @@
     transition: none !important;
   }
 }
+
+/* Điện thoại ngang: bàn chơi một bên, thông số và nút một bên, không phải lật trang. */
+@media (orientation: landscape) and (max-height: 540px) {
+  main.bk-game {
+    display: grid; grid-template: "court bar" auto "court hud" auto "court hint" minmax(0, 1fr) / 1fr 1fr;
+    width: calc(100% - 64px); max-width: none; height: calc(100dvh - 10px); margin: 0 6px 0 auto; padding: 4px 0; gap: 10px 16px; align-items: start; justify-items: stretch;
+  }
+  .bk-court { grid-area: court; justify-self: end; height: calc(100dvh - 24px); max-height: none; max-width: none; width: auto; }
+  .bk-bar { grid-area: bar; }
+  .bk-hud { grid-area: hud; }
+  .bk-hint { grid-area: hint; }
+}

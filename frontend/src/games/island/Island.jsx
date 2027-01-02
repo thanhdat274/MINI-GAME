@@ -11,6 +11,7 @@ import miss from '../memory/audio/miss.mp3'
 import win from '../memory/audio/win.mp3'
 import {active,distance,items,land,names,near,night,recipes,weather} from './rules.mjs'
 import MapView from './MapView'
+import SegmentedControl from '../../ui/SegmentedControl'
 import './island.css'
 
 const soundFiles={flip,match,miss,win}
@@ -184,7 +185,7 @@ export default function Island(){
  <div className="isGoal">{g.rescued?'🎉 Đã gọi cứu hộ! Bạn có thể tiếp tục xây đảo.':'🗼 Tháp cứu hộ · 🪵 '+p.bag.wood+'/18 · 🪨 '+p.bag.stone+'/16 · 💎 '+p.bag.gem+'/6'}</div>
  </section>
  <section key={g.code}>
- <div className="isTabs">{tabs.map((v,i)=><button key={i} aria-pressed={i===tab} onClick={()=>select(i)}>{v}</button>)}</div>
+ <SegmentedControl className="isTabs" size="sm" fullWidth ariaLabel="Mục đảo hoang" value={tab} onChange={select} options={tabs.map((v,i)=>[i,v])}/>
  {tab===0?<Actions {...{g,p,send}}/>:tab===3?<Friends {...{g,join}}/>:<Workshop {...{p,send}} build={tab===2}/>}
  </section>
  </div>

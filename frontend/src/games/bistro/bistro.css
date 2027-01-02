@@ -19,7 +19,7 @@
 .bs-panel button,.bs-code{font:inherit;font-size:14px;color:light-dark(#76391e,#f7e5cf);background:light-dark(#fff0ca,#382922);border:1.5px solid light-dark(#df9b5c,#7d513a);border-radius:12px;padding:6px;min-height:44px;box-shadow:0 2px light-dark(#e4ab69,#140e0c);overflow-wrap:anywhere;margin:0}
 .bs-panel button:not(:disabled):hover{background:light-dark(#ffe3a2,#4a362d)}
 .bs-panel button:disabled{opacity:.67;box-shadow:none}
-.bs-panel button[aria-pressed=true],.bs-panel button.bs-note{background:#267b69;color:white;border-color:#185b55;box-shadow:0 2px #185b55}
+.bs-panel button[aria-pressed=true],.bs-panel button[aria-checked=true],.bs-panel button.bs-note{background:#267b69;color:white;border-color:#185b55;box-shadow:0 2px #185b55}
 .bs-panel .mode-switch{background:none;border:none;box-shadow:none}
 .bs-code{width:138px;max-width:90%;text-align:center;background:light-dark(#fff,#1d1614)}
 .bs-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -52,9 +52,10 @@
 #root > main.bs-game{display:block}
 .bs-game .bs-top small{color:#fff4d6}
 .bs-game .bs-panel :is(small,span){color:light-dark(#75462e,#e6ccb0)}
-.bs-game .bs-panel button[aria-pressed=true],.bs-game .bs-panel .bs-note{background:#267b69;color:white}
+.bs-game .bs-panel button[aria-pressed=true],.bs-game .bs-panel button[aria-checked=true],.bs-game .bs-panel .bs-note{background:#267b69;color:white}
 @media(min-width:841px){
  .bs-body{grid-template-columns:minmax(0,1fr) minmax(355px,38%)}
  .bs-top{justify-content:space-around}
 }
 .bs-panel .bs-ingredients{width:100%}.bs-panel a{color:light-dark(#23614f,#7ce0c3);text-decoration:underline}
+.bs-game .bs-panel button:is([aria-pressed=true],[aria-checked=true]) :is(small,span){color:inherit}

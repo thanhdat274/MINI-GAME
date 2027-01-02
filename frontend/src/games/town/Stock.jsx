@@ -4,6 +4,7 @@ import {askUser} from '../../ask'
 import {stores,targets,canMove,canSell,canTruck,moveCall,sellCall,truckLink,waysOut} from './logistics.mjs'
 import {businesses} from './rules.mjs'
 import Views from './Views'
+import GameSelect from '../../ui/GameSelect'
 
 const size=6
 const verbs={market:'Giao siêu thị',bistro:'Giao nhà hàng',town:'Giao thị trấn',factory:'Chuyển nhà máy',tailor:'Chuyển xưởng may',port:'Xuất khẩu qua cảng'}
@@ -36,7 +37,7 @@ export default function Stock({g,m,chain,ship}){
   </>:<><small>{from==='raw'?'Nguyên liệu này chỉ dùng để chế biến.':from==='market'?'Hàng ở siêu thị được bán cho khách tại quầy.':'Hàng ở đây được dùng tại chỗ.'}</small>
   <a href={'/'+businesses[from==='raw'?'factory':from][1]}>Mở {stores[from][0].toLowerCase()} ↗</a></>}
  </div>:<div className="tw-item">
-  <div className="tw-row"><select aria-label="Lọc theo nơi cất" value={where} onChange={e=>{filter(e.target.value);turn(0)}}><option value="">Mọi kho</option>{Object.entries(stores).map(([k,[name,icon]])=><option key={k} value={k}>{icon} {name}</option>)}</select>
+  <div className="tw-row"><GameSelect ariaLabel="Lọc theo nơi cất" value={where} options={[['','Mọi kho'],...Object.entries(stores).map(([k,[name,icon]])=>[k,icon+' '+name])]} onChange={v=>{filter(v);turn(0)}}/>
   <span>Trị giá <b>{chain.value.toLocaleString('vi')} xu</b></span></div>
   <ul className="tw-list">{list.slice(at*size,at*size+size).map(v=><li key={v.id}><button onClick={()=>view(v)} aria-label={v.name+', '+v.total+' món'}><b>{v.icon} {v.name}</b><span>{Object.entries(v.at).map(([k,n])=><i key={k} title={stores[k][0]}>{stores[k][1]} {n}</i>)}</span><strong>{v.total}</strong></button></li>)}</ul>
   {!list.length&&<p>Kho này đang trống. Thu hoạch ở nông trại để có hàng đầu tiên.</p>}

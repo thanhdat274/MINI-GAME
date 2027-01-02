@@ -5,6 +5,7 @@ import {read,save} from '../../storage'
 import {wares} from '../tailor/clothes.mjs'
 import {minPop,maxPosts,maxCount,giftCap,askCap,lowest,highest,payout,notes,coopNames,coopCost,coopSize,shipsPerWeek,heartsPerWeek,weekEnds,prize} from './trade.mjs'
 import Views from './Views'
+import GameSelect from '../../ui/GameSelect'
 
 const xu=n=>n.toLocaleString('vi')
 const left=ms=>{const h=Math.max(0,Math.ceil(ms/3600000));return h>=48?Math.floor(h/24)+' ngày':h+' giờ'}
@@ -24,7 +25,7 @@ function Count({n,max,set,unit='món',step=1,min=1}){
  return <div className="tw-row tw-count"><button aria-label={'Bớt '+unit} disabled={n<=min} onClick={()=>set(clamp(n-step,min,max))}>−</button><b aria-live="polite">{xu(n)} {unit}</b><button aria-label={'Thêm '+unit} disabled={n>=max} onClick={()=>set(clamp(n+step,min,max))}>+</button></div>
 }
 function Pick({value,set,list,name}){
- return <select aria-label={name} value={value} onChange={e=>set(Number(e.target.value))}>{list.map(([i,text])=><option key={i} value={i}>{text}</option>)}</select>
+ return <GameSelect ariaLabel={name} value={value} options={list} onChange={v=>set(Number(v))}/>
 }
 const friendKey='town:friends'
 const known=()=>{try{const v=JSON.parse(read(friendKey));return Array.isArray(v)?v:[]}catch{return []}}
@@ -79,7 +80,7 @@ export default function Bazaar({refresh,play,now,share,visit}){
   if(ok){meet(next);save(friendKey,JSON.stringify(next))}
   wrap(v=>({...v,to:code}));type('')
  }
- const choosePal=(value,set,any)=><select aria-label="Chọn người nhận" value={value} onChange={e=>set(e.target.value)}><option value="">{any||'Chọn người nhận'}</option>{pals.map(v=><option key={v.code} value={v.code}>{v.name}</option>)}</select>
+ const choosePal=(value,set,any)=><GameSelect ariaLabel="Chọn người nhận" value={value} options={[['',any||'Chọn người nhận'],...pals.map(v=>[v.code,v.name])]} onChange={set}/>
  const tip=small&&<p className="tw-warn">Thị trấn cần {minPop} cư dân để buôn bán. Hiện có {s.pop}. Bạn vẫn nhận được quà và vào hợp tác xã.</p>
  const deal=t&&<div className="tw-card"><div className="tw-row"><b>{wares[t.item][0]} {wares[t.item][1]}</b><span>{t.name}</span></div>
  {t.mine?<><span>Còn {t.left} món{t.price?', giá '+xu(t.price)+' xu':''}. Hết hạn sau {left(t.until-now)}.</span><div className="tw-row"><button onClick={()=>send('cancel',{id:t.id}).then(ok=>ok&&hold(null))}>Gỡ tin</button><button onClick={()=>hold(null)}>Đóng</button></div></>

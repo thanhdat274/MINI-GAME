@@ -3,7 +3,7 @@ const { weekStart } = require('../../frontend/src/games/ship/progress.mjs')
 const plays = require('./plays')
 
 // Bảng xếp hạng chung. Chỉ đọc kết quả các trò đã lưu, nên phải tạo sau các mô-đun trò chơi.
-const boards = ['chess','xiangqi','caro','reversi','mandarin','marbles','archery','bowling','ludo','ship','chain-en','chain-vi','snake','rebus','tug','chicken','typhu','claw','auction','park','escape','climb','pirates','pets','badminton','siege','rail','moving','bridge','timber','festival','loto','tienlen','chase','stick','moto','dash','ink','penguin','color','wolves','fishing','tower','hotel','kitchen','race','zombie','football','orchard','ocean','blocks','danhchuyen','dacau','nemlon','covay','xidach','dicewars','deckrogue','watersort','rushhour','mahjong','flowfree','basketball','breakout','pinball','crossword']
+const boards = ['chess','xiangqi','caro','reversi','mandarin','marbles','bida','archery','bowling','ludo','ship','chain-en','chain-vi','snake','rebus','tug','chicken','typhu','claw','auction','park','escape','climb','pirates','pets','badminton','siege','rail','moving','bridge','timber','festival','loto','tienlen','chase','stick','moto','dash','ink','penguin','color','wolves','fishing','tower','hotel','kitchen','race','zombie','football','orchard','ocean','blocks','danhchuyen','dacau','nemlon','covay','xidach','dicewars','deckrogue','watersort','rushhour','mahjong','flowfree','basketball','breakout','pinball','crossword']
 const pointBoards = [...boards, 'memory', 'guess', 'sudoku', 'mines', 'stars', 'link', 'sokoban']
 const sizes = [4,6,8,10,12,15,18]
 const TOP = 10, RECORD_TOP = 5
@@ -42,7 +42,7 @@ module.exports = function createHall(db,clock=Date.now) {
       UNION ALL SELECT 'reversi', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM reversi_scores WHERE mode<>'local'` : ''}${hasXiangqi ? `
       UNION ALL SELECT 'xiangqi', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM xiangqi_scores` : ''}${hasChicken ? `
       UNION ALL SELECT 'chicken', game, player, name, finished, outcome, max(0,outcome*2+1), outcome=1, 1, ${xp('outcome')} FROM chicken_scores` : ''}${hasResults ? `
-      UNION ALL SELECT src, game, player, name, finished, res, max(0,res*2+1), res=1, 1, ${xp('res')} FROM game_results WHERE src IN ('mines','stars','link','sokoban','typhu','claw','auction','park','escape','climb','pirates','pets','badminton','siege','rail','moving','bridge','timber','festival','loto','tienlen','chase','stick','moto','dash','ink','penguin','color','wolves','fishing','tower','hotel','kitchen','race','zombie','football','orchard','ocean','blocks','danhchuyen','dacau','nemlon','covay','xidach','dicewars','deckrogue','watersort','rushhour','mahjong','flowfree','basketball','breakout','pinball','crossword')` : ''}
+      UNION ALL SELECT src, game, player, name, finished, res, max(0,res*2+1), res=1, 1, ${xp('res')} FROM game_results WHERE src IN ('mines','stars','link','sokoban','bida','typhu','claw','auction','park','escape','climb','pirates','pets','badminton','siege','rail','moving','bridge','timber','festival','loto','tienlen','chase','stick','moto','dash','ink','penguin','color','wolves','fishing','tower','hotel','kitchen','race','zombie','football','orchard','ocean','blocks','danhchuyen','dacau','nemlon','covay','xidach','dicewars','deckrogue','watersort','rushhour','mahjong','flowfree','basketball','breakout','pinball','crossword')` : ''}
   `)
   const guest = "player NOT LIKE 'user:%' AS guest"
 

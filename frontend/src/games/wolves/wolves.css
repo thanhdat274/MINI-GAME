@@ -67,7 +67,7 @@ main.wolfGame{display:block;max-width:none}
   border-color:#fff1b0;
 }
 .wolfGame .moon{width:100%;margin:8px 0}
-.wolfGame :is(input,select){background:#faf6ff;color:#272143}
+.wolfGame :is(input,select){background:#262140;color:#f4f2ff;border-color:#6e639e}
 .wolfGame input{width:100%}
 .wolfGame label,.wolfGame summary{display:block;margin:10px 0;cursor:pointer}
 .wolfGame summary{color:#ffdb94;text-decoration:underline}

@@ -569,7 +569,7 @@
 
 .rh-btn-primary {
   background: var(--brand);
-  color: #ffffff;
+  color: var(--on-brand);
 }
 
 .rh-btn-secondary {
@@ -618,7 +618,7 @@
 
 .rh-level-btn[aria-pressed='true'] {
   background: var(--brand);
-  color: #ffffff;
+  color: var(--on-brand);
 }
 
 .rh-level-btn small {
@@ -656,4 +656,24 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Điện thoại ngang: bàn chơi một bên, thông số và nút một bên, không phải lật trang. */
+@media (orientation: landscape) and (max-height: 540px) {
+  main.rh-game {
+    display: grid; grid-template: "stage head" auto "stage stats" auto "stage ctrl" auto / auto minmax(0, 1fr);
+    width: calc(100% - 64px); max-width: none; height: calc(100dvh - 10px); margin: 0 6px 0 auto; padding: 4px 0; gap: 8px 12px; align-content: start; align-items: start; justify-content: stretch;
+  }
+  .rh-stage { grid-area: 1 / 1 / 9 / 2; width: auto; }
+  .rh-lot-frame { width: calc(100dvh - 26px); max-width: none; }
+  .rh-game > :not(.rh-stage) { grid-column: 2; }
+  .rh-controls button { padding-inline: 4px; font-size: 12.5px; white-space: nowrap; }
+}
+
+@media (min-width: 741px) and (min-height: 541px) {
+  #root > main.rh-game { width: min(100%, 600px); max-width: 600px; }
+  .rh-lot-frame { max-width: min(430px, 100dvh - 370px); }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .rh-controls .rh-ctrl-btn { min-width: 0; padding-inline: 3px; font-size: 12px; white-space: normal; line-height: 1.15; }
 }

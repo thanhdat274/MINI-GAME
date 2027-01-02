@@ -30,3 +30,5 @@
  .ink-tools button{font-size:11px;width:43px;padding:0}
  .ink-game small{display:none}
 }
+main.ink-game{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;margin:0 auto}
+main.ink-game .ink-board{margin:0 auto}

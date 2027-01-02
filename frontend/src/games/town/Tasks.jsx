@@ -4,6 +4,7 @@ import {askUser} from '../../ask'
 import {businesses,gifts} from './rules.mjs'
 import {works,events,chapters,buyers} from './tales.mjs'
 import Views from './Views'
+import GameSelect from '../../ui/GameSelect'
 const xu=n=>n.toLocaleString('vi')
 const icon=k=>businesses[k]?.[2]||'🏡'
 const left=ms=>{const h=Math.max(0,Math.ceil(ms/3600000));return h>=48?Math.floor(h/24)+' ngày':h+' giờ'}
@@ -26,7 +27,7 @@ export default function Tasks({s,ask,now}){
  <span>{s.gifts.includes(prize)?'Bạn đã có quà mùa này nên được gấp đôi xu.':'Quà: '+gifts[prize][2]+' '+gifts[prize][0].toLowerCase()+' và '+events[e.season][4].toLowerCase()+' cho cư dân.'} Tốn {p.cost} suất lương thực (có {p.food}) và {p.cost} suất hàng chế biến (có {p.goods}).</span>
  <button className="primary" disabled={!p.ready||!fed} onClick={()=>ask('party')}>{!p.ready?'Xong 13 việc để mở hội':fed?'Mở hội':'Cần thêm suất ăn, hàng hóa'}</button></>}
  </div>
- {owned.length>0&&<label className="tw-row"><span>Trang phục cư dân</span><select value={s.hat} onChange={v=>ask('wear',{value:Number(v.target.value)})}><option value={-1}>Ngày thường</option>{owned.map(k=><option key={k} value={k}>{events[k][0]} {events[k][4]}</option>)}</select></label>}
+ {owned.length>0&&<div className="tw-row"><span>Trang phục cư dân</span><GameSelect ariaLabel="Trang phục cư dân" value={s.hat} options={[[-1,'Ngày thường'],...owned.map(k=>[k,events[k][0]+' '+events[k][4]])]} onChange={v=>ask('wear',{value:Number(v)})}/></div>}
  </div>
  <div className="tw-item">
  <div className="tw-row"><b>{ch[0]} Chương {story.n%chapters.length+1}: {ch[1]}</b><span>{story.n>=chapters.length?'Vòng '+(Math.floor(story.n/chapters.length)+1):''}</span></div>

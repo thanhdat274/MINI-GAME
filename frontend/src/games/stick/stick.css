@@ -3,7 +3,7 @@
 .stickGame h2{letter-spacing:0;font-size:21px;margin:10px 0}
 .stickGame .entry-choices{max-width:550px;margin:12px auto}
 .stickHud,.stickPad{display:flex;justify-content:space-between;gap:6px;margin:8px 0;font-size:clamp(12px,3vw,16px)}
-.stickPad button{flex:1;font-size:clamp(13px,2.6vw,19px);font-weight:850;background:var(--brand);color:#fff;min-height:54px;border:2px solid var(--border);border-radius:13px;box-shadow:0 4px var(--shadow);touch-action:none;user-select:none;padding:3px}
+.stickPad button{flex:1;font-size:clamp(13px,2.6vw,19px);font-weight:850;background:var(--brand);color:var(--on-brand);min-height:54px;border:2px solid var(--border);border-radius:13px;box-shadow:0 4px var(--shadow);touch-action:none;user-select:none;padding:3px}
 .stickPad button:nth-child(4){background:#db364d;color:#fff}
 .stickPad button:last-child{background:var(--accent);color:var(--accent-ink);flex:1.4}
 .stickPad button:active{transform:translateY(3px)}

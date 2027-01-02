@@ -287,7 +287,7 @@
   padding: 10px 14px;
   font-size: 14.5px;
   background: var(--brand);
-  color: #ffffff;
+  color: var(--on-brand);
   border-color: var(--border);
 }
 
@@ -344,7 +344,7 @@
 
 .dw-primary-btn {
   background: var(--brand);
-  color: #ffffff;
+  color: var(--on-brand);
 }
 
 @keyframes dw-pop {
@@ -400,4 +400,27 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Điện thoại ngang: bàn chơi một bên, thông số và nút một bên, không phải lật trang. */
+@media (orientation: landscape) and (max-height: 540px) {
+  main.dw-wrap {
+    display: grid; grid-template: "stage hud" auto "stage factions" auto "stage banner" auto "stage controls" minmax(0, 1fr) / auto minmax(0, 1fr);
+    width: calc(100% - 64px); max-width: none; height: calc(100dvh - 10px); margin: 0 6px 0 auto; padding: 4px 0; gap: 7px 10px; align-items: start; justify-content: stretch;
+  }
+  .dw-stage { grid-area: stage; }
+  .dw-svg { width: auto; height: calc(100dvh - 40px); max-height: none; max-width: 56vw; }
+  .dw-hud { grid-area: hud; }
+  .dw-factions { grid-area: factions; }
+  .dw-banner { grid-area: banner; }
+  .dw-controls, .dw-result { grid-area: controls; }
+}
+
+/* Trải hết bề ngang: luật chung của main canh giữa nên thanh thông số bị co lại. */
+main.dw-wrap {
+  align-items: stretch;
+  justify-content: flex-start;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  main.dw-wrap { align-items: start; }
 }

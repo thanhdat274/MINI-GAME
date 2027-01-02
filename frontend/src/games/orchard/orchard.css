@@ -16,7 +16,7 @@ main.orchardActive{width:min(96%,max(300px,calc((100dvh - 348px)*.70588 + 30px))
 .orchardBox>svg{width:100%;display:block;touch-action:none;user-select:none;cursor:crosshair;-webkit-touch-callout:none}
 .orchardBox text{text-anchor:middle;fill:#61249d;font:bold 17px system-ui;stroke:white;stroke-width:4;paint-order:stroke}
 .orchardOverlay{position:absolute;inset:0;display:grid;place-items:center;background:#39243b99}
-.orchardOverlay>div{background:#fff7d9;border-radius:20px;border:3px solid #39243b;width:85%;padding:16px;color:#39243b}
+.orchardOverlay>div{background:var(--surface);border-radius:20px;border:3px solid var(--border);width:85%;padding:16px;color:var(--ink)}
 .orchardOverlay h2{margin:0 0 8px;color:inherit}
 .orchardOverlay button{margin-top:14px}
 @media(max-height:560px) and (orientation:landscape){

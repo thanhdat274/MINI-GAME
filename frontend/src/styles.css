@@ -12,6 +12,7 @@
   --shadow:#201d35;
   --brand:#7444eb;
   --brand-deep:#6636cd;
+  --on-brand:#ffffff;
   --accent:#ffda50;
   --accent-ink:#201d35;
   --lilac:#c9baff;
@@ -43,6 +44,7 @@
     --shadow:#090812;
     --brand:#9d7bff;
     --brand-deep:#b59bff;
+    --on-brand:#171225;
     --accent:#f5c83c;
     --lilac:#4c3d82;
     --mint:#1d4d3e;
@@ -68,6 +70,7 @@
     --shadow:light-dark(#201d35,#090812);
     --brand:light-dark(#7444eb,#9d7bff);
     --brand-deep:light-dark(#6636cd,#b59bff);
+    --on-brand:light-dark(#ffffff,#171225);
     --accent:light-dark(#ffda50,#f5c83c);
     --lilac:light-dark(#c9baff,#4c3d82);
     --mint:light-dark(#d8f7ea,#1d4d3e);
@@ -93,6 +96,7 @@
   --shadow:#090812;
   --brand:#9d7bff;
   --brand-deep:#b59bff;
+  --on-brand:#171225;
   --accent:#f5c83c;
   --lilac:#4c3d82;
   --mint:#1d4d3e;
@@ -117,6 +121,7 @@
   --shadow:#201d35;
   --brand:#7444eb;
   --brand-deep:#6636cd;
+  --on-brand:#ffffff;
   --accent:#ffda50;
   --lilac:#c9baff;
   --mint:#d8f7ea;
@@ -200,7 +205,7 @@ p,.row{margin:10px 0}
 #account .account-meta{min-width:0;flex:1}
 #account .account-meta p{margin:0 0 2px;font-size:12.5px;color:var(--ink-muted);line-height:1.2}
 #account .account-meta b{display:block;font-size:17px;color:var(--ink);overflow-wrap:anywhere;line-height:1.25}
-#account .account-profile{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:2px solid var(--border);border-radius:14px;background:var(--brand);color:#fff;text-align:center;font-weight:700;font-size:14.5px;box-shadow:0 3px var(--shadow);transition:transform .12s,filter .12s}
+#account .account-profile{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:2px solid var(--border);border-radius:14px;background:var(--brand);color:var(--on-brand);text-align:center;font-weight:700;font-size:14.5px;box-shadow:0 3px var(--shadow);transition:transform .12s,filter .12s}
 #account .account-profile i{font-style:normal;transition:transform .15s}
 #account .account-profile:hover{filter:brightness(1.06);transform:translateY(-1px)}
 #account .account-profile:hover i{transform:translateX(3px)}

@@ -180,7 +180,7 @@
 
 .brk-action-btn.brk-primary {
   background: var(--brand);
-  color: #ffffff;
+  color: var(--on-brand);
 }
 
 .brk-action-btn:hover:not(:disabled) {
@@ -281,7 +281,7 @@
 
 .brk-btn-primary {
   background: var(--brand);
-  color: #ffffff;
+  color: var(--on-brand);
 }
 
 .brk-btn-secondary {
@@ -315,7 +315,7 @@
 
 .brk-stage-btn[aria-pressed='true'] {
   background: var(--brand);
-  color: #ffffff;
+  color: var(--on-brand);
 }
 
 .brk-stage-btn small {

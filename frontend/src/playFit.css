@@ -766,3 +766,8 @@
 @media (orientation:landscape) and (min-height:541px) and (max-height:820px){
   #root#root .chain .word-feed{min-height:100px;max-height:max(100px,min(46dvh,100dvh - 500px))}
 }
+
+/* Màn hình lớn: các bàn nhỏ được phóng theo để không lọt thỏm giữa trang. */
+@media (min-width:1400px) and (min-height:900px){
+  #root > main:is(.ng-shell,.cw-shell,.ff-shell,.dw-wrap,.rh-game,.cn-page){zoom:1.3}
+}

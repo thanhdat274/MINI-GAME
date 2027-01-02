@@ -253,7 +253,7 @@
 
 .ff-btn-next {
   background: var(--brand);
-  color: #ffffff;
+  color: var(--on-brand);
 }
 
 .ff-tip {
@@ -338,4 +338,29 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Điện thoại ngang: bàn chơi một bên, thông số và nút một bên, không phải lật trang. */
+@media (orientation: landscape) and (max-height: 540px) {
+  main.ff-shell {
+    display: grid; grid-template: "board top" auto "board hud" auto "board ctrl" auto "board tip" minmax(0, 1fr) / auto minmax(0, 1fr);
+    width: calc(100% - 64px); max-width: none; height: calc(100dvh - 10px); margin: 0 6px 0 auto; padding: 4px 0; gap: 8px 12px; align-items: start; justify-content: stretch;
+  }
+  .ff-topbar { grid-area: top; }
+  .ff-hud { grid-area: hud; }
+  .ff-panel { display: contents; }
+  .ff-board-wrap { grid-area: board; width: auto; }
+  .ff-board { width: calc(100dvh - 22px); }
+  .ff-controls { grid-area: ctrl; }
+  .ff-tip { grid-area: tip; }
+  .ff-banner { grid-area: ctrl / ctrl / tip / tip; padding: 8px; gap: 5px; }
+}
+
+/* Trải hết bề ngang: luật chung của main canh giữa nên thanh thông số bị co lại. */
+main.ff-shell {
+  align-items: stretch;
+  justify-content: flex-start;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  main.ff-shell { align-items: start; }
 }

@@ -42,7 +42,7 @@
 .climbActions button:active{transform:translateY(3px)}
 .climbSecond .climbPad{top:50px;bottom:auto}
 .climbSecond .climbPad button{background:#92c6ff;box-shadow:0 4px #215bb1}
-.climbSecond .climbPad:after{content:'P2';position:absolute;right:8px;top:-25px;color:#173256;font-weight:900}
+.climbSecond .climbPad:after{content:'P2';position:absolute;right:8px;top:-25px;color:var(--ink);font-weight:900}
 .climbGame .climbHud b{color:var(--ink)}
 .climbGame p{font-size:14px;margin:6px}
 @media(max-width:500px){.climbPad{left:6px;right:6px}.climbStick{width:74px;height:74px}.climbActions button{padding:7px}.climbTeams{grid-template-columns:1fr}.climbSecond .climbPad{top:42px}}

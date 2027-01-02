@@ -1117,7 +1117,7 @@ export const guides = [
       ['Xuất phát', 'mỗi người 2 ngựa, một con đứng sẵn ở ô xuất phát. Ra quân bằng 1, 5 hoặc 6.'],
       ['Thắng', 'ngựa đầu tiên về chuồng là thắng. Hết 25 lượt mỗi người thì ai đi xa nhất thắng.']
     ] }, { title: 'Ô đặc biệt (khi bật trong cài đặt)', items: [
-      ['⚡ Ô tia chớp', 'dừng đúng ô này thì được tung thêm, vẫn tính vào giới hạn hai lượt thưởng liền nhau.'],
+      ['⚡ Ô tia chớp', 'dừng đúng ô này thì được tung thêm một lượt.'],
       ['🛡️ Ô khiên', 'ngựa đứng ở đây không bị đá. Ngựa khác không dừng được ở ô khiên đang có ngựa.']
     ] }],
     tips: ['Ngựa đã đi xa mà bị đá thì mất nhiều nhất, nên ưu tiên đưa vào chuồng.', 'Đừng dừng ngay trước mũi ngựa đối thủ trong tầm 6 ô.'],

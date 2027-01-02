@@ -305,3 +305,20 @@
 .dac-btn-over span {
   color: inherit;
 }
+
+/* Điện thoại ngang: bàn chơi một bên, thông số và nút một bên, không phải lật trang. */
+@media (orientation: landscape) and (max-height: 540px) {
+  main.dac-game {
+    display: grid; grid-template: "top hud" auto "stage ctrl" minmax(0, 1fr) / minmax(0, 1.6fr) minmax(0, 1fr);
+    width: calc(100% - 64px); max-width: none; height: calc(100dvh - 10px); margin: 0 6px 0 auto; padding: 4px 0; gap: 5px 10px; align-items: start; justify-content: stretch;
+  }
+  .dac-topbar { grid-area: top; flex-wrap: nowrap; margin: 0; gap: 5px; }
+  .dac-topbar button { min-height: 40px; padding: 3px 8px; white-space: nowrap; font-size: 13px; }
+  .dac-hud { flex: 1; margin: 0; }
+  .dac-game > .dac-hud { grid-area: hud; gap: 4px; }
+  .dac-stat { padding: 2px 4px; }
+  .dac-stage { grid-area: stage; width: auto; max-width: 100%; height: calc(100dvh - 72px); }
+  .dac-controls { grid-area: ctrl; grid-template-columns: 1fr; margin: 0; gap: 5px; }
+  .dac-pad-group { padding: 4px 6px; }
+  .dac-help { display: none; }
+}

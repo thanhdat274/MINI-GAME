@@ -56,7 +56,7 @@
 .rv-board .latest .rv-piece{animation:rv-drop .22s ease-out}
 .rv-board .latest::after{content:"";position:absolute;width:16%;aspect-ratio:1;border-radius:50%;background:#ff5c7a;border:1.500px solid #201d35;pointer-events:none}
 .rv-board .will::before{content:"";position:absolute;inset:3px;border-radius:50%;box-shadow:0 0 0 3px #ffda50;pointer-events:none}
-.rv-toast,.rv-wrong{position:absolute;left:50%;z-index:2;width:max-content;max-width:88%;transform:translateX(-50%);padding:10px 16px;border:2px solid #201d35;border-radius:14px;background:#fffdf6;color:#201d35!important;font-weight:bold;text-align:center;pointer-events:none}
+.rv-toast,.rv-wrong{position:absolute;left:50%;z-index:2;width:max-content;max-width:88%;transform:translateX(-50%);padding:10px 16px;border:2px solid var(--border);border-radius:14px;background:var(--surface);color:var(--ink)!important;font-weight:bold;text-align:center;pointer-events:none}
 .rv-toast{top:42%;animation:rv-toast 2.6s ease-out .5s both}
 .rv-wrong{bottom:calc(var(--edge) + 8px);font-size:14px}
 @keyframes rv-drop{from{opacity:0;transform:scale(1.35)}}

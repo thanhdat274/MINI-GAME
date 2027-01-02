@@ -178,7 +178,9 @@ export function act(g,d,{now,seed,pop,counts}){
  }
  if(d.op==='buy'){
   check(Number.isInteger(d.k)&&mats[d.k]&&whole(d.count,room(g)),'Chọn vật liệu và số lượng.')
-  store(g,d.k,d.count);pay(cost(g,d.k,d.count,now))
+  const c=cost(g,d.k,d.count,now)
+  check(g.coins>=c,'Ví chung chưa đủ xu.')
+  store(g,d.k,d.count);pay(c)
   return 'Đã mua '+d.count+' '+mats[d.k][1].toLowerCase()+'.'
  }
  if(d.op==='start'){

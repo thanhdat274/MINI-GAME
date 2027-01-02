@@ -18,6 +18,7 @@ import {Village} from './Village'
 import {Orchard,Mill,Shipping,Community} from './Expansion'
 import {grow,weather,cropId} from './rules.mjs'
 import Cover from './Cover'
+import SegmentedControl from '../../ui/SegmentedControl'
 import './farm.css'
 
 const soundFiles={flip,match,miss,win}
@@ -226,7 +227,7 @@ export default function Farm(){
 
  <div className="farmStats"><b className="fv-title">Trại của {f.name}</b><b>{seasons[season(now)][0]} Cấp {lv} · {f.xp-need(lv)}/{need(lv+1)-need(lv)}</b>
  {owner?<><BusinessWallet game="farm" amount={f.coins} limited={s.linked}/>{day(now)>f.gift&&<button onClick={()=>{sound.play('win');load('daily')}}>🎁 +35</button>}</>:<button onClick={()=>visit('')}>Về trại tôi</button>}<SoundButton sound={sound}/></div>
- <div className="farmTabs fv-tabs">{tabs.map(([i,t])=>(owner||[0,1,4].includes(i))&&<button key={i} aria-pressed={tab===i} onClick={()=>{select(i);warn('');notice('');social.current=i===9||i===10;if(social.current)load()}}>{t}{i===2&&owner?' ('+f.bag.reduce((a,b)=>a+b,0)+')':i===5?' ('+orders(f,now).list.filter(o=>!o.done).length+')':''}</button>)}</div>
+ <SegmentedControl className="farmTabs fv-tabs" size="sm" fullWidth ariaLabel="Mục nông trại" value={tab} onChange={i=>{select(i);warn('');notice('');social.current=i===9||i===10;if(social.current)load()}} options={tabs.filter(([i])=>owner||[0,1,4].includes(i)).map(([i,t])=>[i,t+(i===2&&owner?' ('+f.bag.reduce((a,b)=>a+b,0)+')':i===5?' ('+orders(f,now).list.filter(o=>!o.done).length+')':'')])}/>
  {(error||message)&&<div className="farmToast" role="status">{error||message}</div>}
  <fieldset disabled={working} key={s.code+tab}>
  {tab===0&&<Fields {...props}/>}

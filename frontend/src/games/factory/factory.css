@@ -19,7 +19,7 @@
   gap: 8px;
   padding: 8px 14px;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
 }
 .fc-top b { font-size: 14px; }
 .fc-tabs {

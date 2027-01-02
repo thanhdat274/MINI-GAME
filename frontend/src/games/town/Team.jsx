@@ -3,6 +3,7 @@ import {post,errorText} from '../../site'
 import {businesses} from './rules.mjs'
 import {crops} from '../farm/rules.mjs'
 import {crew,prices,pace,keeps,shift} from './crew.mjs'
+import GameSelect from '../../ui/GameSelect'
 const xu=n=>n.toLocaleString('vi')
 const signed=n=>(n>0?'+':n<0?'−':'')+xu(Math.abs(n))
 const site=k=>businesses[k]||['Thị trấn','','🏡']
@@ -46,12 +47,12 @@ export default function Team({refresh,play}){
   const w=c.staff[k]
   return <li key={k}><button aria-pressed={me===k} onClick={()=>{pick(k);tell('')}}><i>{icon}</i><span><b>{name}</b><small>{site(k)[2]} {site(k)[0]}</small></span><em>{w?w.on?'Cấp '+w.lv:'Đang nghỉ':open.includes(k)?'Chưa thuê':'Chưa mở'}</em></button></li>
  })}</ul>
- <label className="tw-row"><span>Luôn chừa lại trong ví</span><select disabled={busy} value={c.keep} onChange={e=>request('keep',{value:Number(e.target.value)})}>{keeps.map(n=><option key={n} value={n}>{n?xu(n)+' xu':'Không chừa'}</option>)}</select></label>
+ <div className="tw-row"><span>Luôn chừa lại trong ví</span><GameSelect ariaLabel="Luôn chừa lại trong ví" disabled={busy} value={c.keep} options={keeps.map(n=>[n,n?xu(n)+' xu':'Không chừa'])} onChange={v=>request('keep',{value:Number(v)})}/></div>
  </section>
  <section className="tw-crew-one">
  <div className="tw-row"><b>{face} {job} · {site(me)[0]}</b><button className="tw-back" onClick={()=>pick('')}>← Danh sách</button></div>
  <ol>{skills.map((text,k)=><li key={k} className={v?.lv>k?'tw-have':''}><b>{v?.lv>k?'✓':'Cấp '+(k+1)}</b><span>{text}</span></li>)}</ol>
- {me==='farm'&&v?.lv>1&&<label className="tw-row"><span>Gieo cây</span><select disabled={busy} value={c.crop} onChange={e=>request('crop',{value:Number(e.target.value)})}><option value={-1}>Món đang ít nhất</option>{crops.map((p,i)=><option key={i} value={i}>{p[0]} {p[1]}</option>)}</select></label>}
+ {me==='farm'&&v?.lv>1&&<div className="tw-row"><span>Gieo cây</span><GameSelect ariaLabel="Gieo cây" disabled={busy} value={c.crop} options={[[-1,'Món đang ít nhất'],...crops.map((p,i)=>[i,p[0]+' '+p[1]])]} onChange={v=>request('crop',{value:Number(v)})}/></div>}
  {me==='tailor'&&!s.pattern&&<p className="tw-warn">Bạn cần tự may một mẫu đạt 3 sao để thợ cả chạy máy theo.</p>}
  {open.includes(me)?<div className="tw-row">
   {cost&&<button className="primary" disabled={busy||money<cost} onClick={()=>request('hire',{key:me})}>{v?'⬆ Lên cấp '+(v.lv+1):'Thuê'} · {cost} xu</button>}

@@ -584,7 +584,7 @@
 
 .xd-btn-primary {
   background: var(--brand);
-  color: #ffffff;
+  color: var(--on-brand);
 }
 
 .xd-btn-hit {
@@ -750,4 +750,37 @@
 .xd-outcome span,
 .xd-banner span {
   color: inherit;
+}
+
+/* Bàn bài rộng hết khung và vừa một màn hình. */
+main.xd-page {
+  align-items: stretch;
+  justify-content: flex-start;
+  max-width: 980px;
+}
+
+/* Điện thoại ngang: bàn chơi một bên, thông số và nút một bên, không phải lật trang. */
+@media (orientation: landscape) and (max-height: 540px) {
+  main.xd-page {
+    display: grid; grid-template: "table hud" auto "table panel" minmax(0, 1fr) / minmax(0, 1.5fr) minmax(0, 1fr);
+    width: calc(100% - 64px); max-width: none; height: calc(100dvh - 10px); margin: 0 6px 0 auto; padding: 4px 0; gap: 6px 10px; align-items: start;
+  }
+  .xd-hud { grid-area: hud; padding: 4px 8px; border-radius: 12px; gap: 4px; flex-wrap: nowrap; }
+  .xd-hud .sound-toggle { width: 38px; height: 38px; }
+  .xd-stats { gap: 4px; }
+  .xd-pill { padding: 2px 7px; font-size: 12px; }
+  .xd-table { grid-area: table; max-height: 100%; padding: 7px 9px 9px; gap: 6px; }
+  .xd-zone { padding: 4px 8px 6px; gap: 3px; }
+  .xd-bot-seat { padding: 4px 6px 6px; gap: 3px; }
+  .xd-bots-row { gap: 6px; }
+  .xd-cards { min-height: 62px; zoom: .84; }
+  .xd-cards-sm { min-height: 48px; }
+  .xd-table .xd-table-head { flex-wrap: nowrap; }
+  .xd-panel { grid-area: panel; padding: 8px; gap: 7px; max-height: 100%; }
+  .xd-bet-summary { font-size: 12.5px; gap: 2px 8px; }
+  .xd-tip { display: none; }
+}
+
+.xd-table .xd-bot-name {
+  color: #fffdf6;
 }

@@ -56,6 +56,12 @@ test('Mua vật liệu: giá dao động gần giá gốc, kho có hạn, mối 
  for(let k=0;k<5;k++)for(let n=0;n<50;n++)assert.ok(Math.abs(price(k,t+n*10*minute)-mats[k][2])<=2)
  const c=cost(g,0,10,t);act(g,{op:'buy',k:0,count:10},ctx());assert.equal(g.coins,1000-c);assert.equal(g.bag[0],20)
  for(const d of [{k:0,count:room(g)},{k:9,count:1},{k:0,count:-1},{k:0,count:1.5},{k:'length',count:1}])assert.throws(()=>act(g,{op:'buy',...d},ctx()))
+ const broke=fresh(1,t);broke.coins=0
+ assert.throws(()=>act(broke,{op:'buy',k:0,count:5},ctx()),/Ví chung chưa đủ xu/)
+ assert.equal(broke.bag[0],10)
+ const tight=fresh(1,t);tight.coins=1000
+ assert.throws(()=>act(tight,{op:'buy',k:0,count:room(tight)},ctx()))
+ assert.equal(tight.coins,1000);assert.equal(tight.bag[0],10)
  g.up.deal=3;assert.ok(cost(g,0,10,t)<c)
 })
 test('Làm ba sao luôn có lãi kể cả khi vật liệu đắt nhất, không có cách kiếm tiền vô hạn',()=>{

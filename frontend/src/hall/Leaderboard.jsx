@@ -16,6 +16,7 @@ const games = {
   reversi: { name: 'Cờ lật', cover: 'reversi', path: 'co-lat' },
   mandarin: { name: 'Ô ăn quan', cover: 'mandarin', path: 'o-an-quan' },
   marbles: { name: 'Bắn bi', cover: 'marbles', path: 'ban-bi' },
+  bida: { name: 'Bida 8 bóng', cover: 'bida', path: 'bida-8-bong' },
   bowling: { name: 'Bowling', cover: 'bowling', path: 'bowling' },
   archery: { name: 'Bắn cung', cover: 'archery', path: 'ban-cung' },
   ludo: { name: 'Cờ cá ngựa', cover: 'ludo', path: 'ca-ngua' },

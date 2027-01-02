@@ -32,11 +32,11 @@
 .esc-pieces,.esc-kit{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .esc-pieces span,.esc-kit span{padding:6px 10px;border-radius:10px;background:var(--surface-soft);font-weight:bold}
 .esc-notes{display:grid;gap:8px}
-.esc-note{padding:10px 12px;border-radius:4px 14px 4px 14px;background:#fff3cf;color:#2b2440}
+.esc-note{padding:10px 12px;border-radius:4px 14px 4px 14px;background:light-dark(#fff3cf,#3a301b);color:var(--ink)}
 .esc-note.used{opacity:.6}
 .esc-note h4{margin:0 0 4px;font-size:14px}
 .esc-note p{margin:2px 0;color:inherit;font-weight:bold}
-.esc-note small{color:#6a4b12}
+.esc-note small{color:light-dark(#6a4b12,#f5d08a)}
 .esc-note svg{display:block;width:130px;margin:6px auto}
 .esc-team{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .esc-team li{max-width:100%;padding:6px 10px;border-radius:10px;background:var(--surface-soft);overflow-wrap:anywhere}

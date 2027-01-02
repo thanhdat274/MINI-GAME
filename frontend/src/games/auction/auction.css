@@ -15,14 +15,14 @@ main.auctionGame{display:block;width:min(1040px,96%);box-sizing:border-box;margi
 .aucCrates button{background:#11283c99;color:#fff0be;opacity:1;border:2px dashed #e8c693;font-size:13px}
 .aucCrates button:disabled{border-color:#7a91a7;opacity:.85}
 .aucCrates .auctionBox{width:100%;max-width:114px}
-.aucItem{background:#fff9e7;animation:aucReveal .24s ease-out}
-.aucItem.tier1{background:#defadc;border-color:#78c88c}
-.aucItem.tier2{background:#d1efff;border-color:#4495e1}
-.aucItem.tier3{background:#f2ddff;border-color:#c874eb}
-.aucItem.tier4{background:#ffe595;border-color:#ff9e22;box-shadow:0 0 12px #ffe283}
+.aucItem{background:light-dark(#fff9e7,#282438);animation:aucReveal .24s ease-out}
+.aucItem.tier1{background:light-dark(#defadc,#1b3827);border-color:light-dark(#78c88c,#3d9e63)}
+.aucItem.tier2{background:light-dark(#d1efff,#1a3047);border-color:light-dark(#4495e1,#52a5f5)}
+.aucItem.tier3{background:light-dark(#f2ddff,#35214a);border-color:light-dark(#c874eb,#b96ee0)}
+.aucItem.tier4{background:light-dark(#ffe595,#4a3912);border-color:#ff9e22;box-shadow:0 0 12px light-dark(#ffe283,#ff9e2266)}
 .aucItem span{font-size:32px}
-.aucItem b,.aucItem small,.aucItem strong{color:#162743}
-.aucItem strong{color:#9a4424}
+.aucItem b,.aucItem small,.aucItem strong{color:var(--ink)}
+.aucItem strong{color:light-dark(#9a4424,#ffb978)}
 .aucBid,.aucLast,.aucLayout aside,.aucResult,.aucCurtain{border:2px solid var(--border);background:var(--surface);color:var(--ink);border-radius:16px;padding:13px;margin:10px auto}
 .aucLayout aside{margin:0;width:100%;box-sizing:border-box;min-width:0}
 .aucBid>b{display:block;font-size:19px;margin:0 auto 8px}

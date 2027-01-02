@@ -540,3 +540,48 @@
   cursor: pointer;
 }
 .cw-clues button[aria-current] { background: var(--surface-subtle); border-color: var(--accent); }
+
+/* Điện thoại ngang: bàn chơi một bên, thông số và nút một bên, không phải lật trang. */
+@media (orientation: landscape) and (max-height: 540px) {
+  main.cw-shell {
+    display: grid; grid-template: "board top" auto "board hud" auto "board clue" auto "board actions" auto "board keys" minmax(0, 1fr) / auto minmax(0, 1fr);
+    width: calc(100% - 64px); max-width: none; height: calc(100dvh - 10px); margin: 0 6px 0 auto; padding: 4px 0; gap: 4px 10px; align-items: start; justify-content: stretch;
+  }
+  .cw-topbar { grid-area: top; display: none; }
+  .cw-hud { grid-area: hud; padding: 3px 10px; }
+  .cw-panel { display: contents; }
+  .cw-clue-bar { grid-area: clue; padding: 3px 5px; grid-template-columns: 40px 1fr 40px; }
+  .cw-clue-nav { width: 40px; height: 40px; }
+  .cw-clue-text { font-size: 12.5px; line-height: 1.2; }
+  .cw-board-wrap { grid-area: board; width: auto; }
+  .cw-board { --cw-cell: calc((100dvh - 24px) / var(--cw-size)); }
+  .cw-feedback { display: none; }
+  .cw-actions { grid-area: actions; flex-wrap: nowrap; gap: 4px; }
+  .cw-action-btn { flex: 1; min-width: 0; min-height: 36px; padding: 3px 4px; font-size: 11.5px; gap: 2px; }
+  .cw-keyboard, .cw-clues { grid-area: keys; margin: 0; gap: 4px; }
+  .cw-key { height: 40px; min-width: 24px; }
+  .cw-win { grid-area: keys; padding: 8px; gap: 5px; }
+}
+
+/* Trải hết bề ngang: luật chung của main canh giữa nên thanh thông số bị co lại. */
+main.cw-shell {
+  align-items: stretch;
+  justify-content: flex-start;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  main.cw-shell { align-items: start; }
+}
+
+@media (max-width: 740px) and (orientation: portrait) {
+  main.cw-shell { gap: 6px; margin: 0 auto; padding: 0 6px 4px; }
+  .cw-shell .cw-topbar { flex-wrap: nowrap; }
+  .cw-panel { padding: 7px 6px 8px; gap: 7px; }
+  .cw-hud { padding: 4px 12px; }
+  .cw-clue-bar { grid-template-columns: 42px 1fr 42px; padding: 4px 5px; }
+  .cw-clue-nav { width: 42px; height: 42px; }
+  .cw-board { --cw-cell: clamp(24px, min((100vw - 38px) / var(--cw-size), (100dvh - 440px) / var(--cw-size)), 48px); }
+  .cw-feedback { min-height: 0; }
+  .cw-action-btn { flex: 1; min-height: 42px; padding: 4px; white-space: nowrap; }
+  .cw-actions { flex-wrap: nowrap; gap: 5px; }
+  .cw-key { height: 42px; }
+}

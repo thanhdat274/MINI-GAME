@@ -3,7 +3,7 @@
   grid-template:
     "head board" auto
     "top board" auto
-    "side board" 1fr / minmax(260px, 360px) minmax(0, min(560px, 100dvh - 140px));
+    "side board" 1fr / minmax(260px, 360px) minmax(0, min(780px, 100dvh - 140px));
   justify-content: center;
   align-items: start;
   gap: 14px clamp(18px, 3.2vw, 44px);
@@ -410,7 +410,7 @@
 }
 
 /* Tablet / bố cục dọc */
-@media (max-width: 880px) {
+@media (max-width: 880px) and (orientation: portrait) {
   .gv {
     grid-template:
       "head" auto
@@ -503,4 +503,93 @@ html:is(.cv-light, .cv-calm) .gv :is(.gv-stone, .gv-territory, .gv-ghost) {
 .gv-check {
   margin: 0;
   font-size: 14px;
+}
+
+/* Điện thoại dọc: cả ván nằm trong một màn hình, xong ván thì bàn cờ nhường chỗ cho bảng kết quả. */
+@media (max-width: 740px) and (orientation: portrait) {
+  main.gv {
+    width: 100%;
+    max-width: 560px;
+    height: var(--play-h);
+    align-content: start;
+    gap: 6px;
+    margin: 0 auto;
+    padding: 0 8px 4px;
+  }
+
+  .gv-head h1 {
+    font-size: 20px;
+  }
+
+  .gv .sound-toggle {
+    height: 40px;
+  }
+
+  .gv-top,
+  .gv-side {
+    gap: 6px;
+  }
+
+  .gv-board-wrap {
+    justify-self: center;
+    width: min(100%, 100dvh - 300px);
+  }
+
+  .gv:has(.gv-result) .gv-board-wrap {
+    width: min(100%, 100dvh - 490px);
+  }
+
+  .gv:has(.gv-result) :is(.gv-stats, .gv-actions) {
+    display: none;
+  }
+
+  .gv-tip {
+    display: none;
+  }
+
+  .gv-actions {
+    grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+    gap: 6px;
+  }
+
+  .gv-actions button {
+    min-height: 44px;
+    padding: 4px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .gv-stats {
+    padding: 5px;
+  }
+
+  .gv-stats strong {
+    font-size: 17px;
+    line-height: 1.15;
+  }
+
+  .gv-result {
+    padding: 9px;
+    gap: 6px;
+  }
+}
+
+/* Điện thoại ngang: bàn chơi một bên, thông số và nút một bên, không phải lật trang. */
+@media (orientation: landscape) and (max-height: 540px) {
+  main.gv {
+    display: grid;
+    grid-template: "board head" auto "board top" auto "board side" minmax(0, 1fr) / auto minmax(0, 1fr);
+    width: calc(100% - 64px); max-width: none; height: calc(100dvh - 10px); margin: 0 6px 0 auto;
+    gap: 5px 12px; padding: 4px 0; align-content: start;
+  }
+  .gv .gv-board-wrap { width: calc(100dvh - 20px); padding: 8px; align-self: start; }
+  .gv-head { display: none; }
+  .gv-top, .gv-side { gap: 6px; }
+  .gv-tip, .gv:has(.gv-result) .gv-stats { display: none; }
+  .gv-card { padding: 4px 8px; }
+  .gv-stats { padding: 4px; }
+  .gv-stats strong { font-size: 16px; line-height: 1.15; }
+  .gv-actions { gap: 6px; }
+  .gv-actions button { min-height: 42px; padding: 4px; font-size: 13px; }
+  .gv-result { padding: 8px; gap: 5px; }
 }

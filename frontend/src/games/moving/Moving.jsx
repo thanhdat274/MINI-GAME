@@ -126,6 +126,7 @@ function Game({id,server,me,input,names,bestKey,host,code,busy,again,next,leave}
   window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',reset)
   let frame,prev=performance.now(),seen=server,lastHud='',count=0,damage=0,hold=-1
   function loop(now){
+   if(!canvas.current)return
    const elapsed=Math.min(90,Math.max(0,now-prev));prev=now
    pad.portrait=canvas.current.clientHeight>canvas.current.clientWidth
    if(server){

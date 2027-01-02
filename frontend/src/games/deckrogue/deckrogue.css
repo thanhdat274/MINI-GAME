@@ -61,7 +61,7 @@
 .dr-floor-step[data-state="now"] {
   background: var(--brand);
   border-color: var(--border);
-  color: #fff;
+  color: var(--on-brand);
   transform: scale(1.06);
 }
 
@@ -398,7 +398,7 @@
 
 .dr-btn-primary {
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
 }
 
 .dr-btn-accent {
