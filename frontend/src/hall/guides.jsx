@@ -2703,4 +2703,16 @@ export const guides = [
     score: 'Mỗi lần di chuyển tính một bước chung cho cả hai người. Mỗi ván có một người thắng.',
     play: [['san-tan-bang', 'Chơi ngay']]
   },
+  {
+    id: 'chat-cay-toc-do', name: 'Chặt cây tốc độ', cover: 'timberman', people: '1 người',
+    goal: 'Chặt thân cây thật nhanh để giữ thanh thời gian không tụt hết, đồng thời né các cành cây rơi xuống.',
+    steps: [
+      'Bấm phím Trái/Phải (A/D) hoặc chạm nửa trái/phải màn hình để chặt và đổi bên.',
+      'Mỗi nhát chặt cộng 1 điểm và hồi một chút thanh thời gian.',
+      'Nếu đổi sang bên có cành cây hoặc để hết giờ thì ván kết thúc.'
+    ],
+    tips: ['Nhìn trước 2–3 khúc cây phía trên để chuẩn bị nhịp đổi bên thật mượt.'],
+    score: 'Lưu kỷ lục số nhát chặt cao nhất cho chế độ Cổ điển và Siêu tốc.',
+    play: [['chat-cay-toc-do', 'Chơi ngay']]
+  },
 ]

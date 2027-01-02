@@ -154,6 +154,7 @@ import SolitaireCover from './games/solitaire/Cover'
 import StackCover from './games/stack/Cover'
 import TangramCover from './games/tangram/Cover'
 import TilesCover from './games/tiles/Cover'
+import TimbermanCover from './games/timberman/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -691,6 +692,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'timberman',group:'hanh-dong',path:'chat-cay-toc-do',name:'Chặt cây tốc độ',detail:'1 người · Chặt trái phải né cành · Cổ điển & Siêu tốc',Cover:TimbermanCover},
   {id:'tiles',group:'co',path:'san-tan-bang',name:'Sàn tan băng',detail:'Đấu máy · 2 người cùng máy · Chiến thuật',Cover:TilesCover},
   {id:'tangram',group:'giai-do',path:'xep-hinh-tangram',name:'Xếp hình Tangram',detail:'1 người · 7 mảnh ghép cổ điển · 10 hình bóng mẫu',Cover:TangramCover},
   {id:'stack',group:'hanh-dong',path:'xep-thap',name:'Xếp tháp canh nhịp',detail:'1 người · Canh nhịp xếp chồng khối Isometric',Cover:StackCover},
