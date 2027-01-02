@@ -2510,4 +2510,16 @@ export const guides = [
     score: 'Lưu số trận thắng khi đấu máy ở mức Dễ và Khó.',
     play: [['co-coi-xay', 'Chơi ngay']]
   },
+  {
+    id: 'nem-vong', name: 'Ném vòng hội chợ', cover: 'nemvong', people: '1 người',
+    goal: 'Canh góc và lực ném vòng nhựa tròng trúng thật nhiều cổ chai thưởng ở 3 cự ly.',
+    steps: [
+      'Kéo thả trên sân (hoặc chỉnh thanh hướng và lực) để ném vòng bay theo quỹ đạo parabol.',
+      'Hàng gần +10đ, hàng giữa +25đ, hàng xa +50đ và chai Vàng đặc biệt +100đ.',
+      'Chế độ Cổ điển có 10 vòng; chế độ Vô tận sẽ cộng thêm vòng mỗi khi ném trúng.'
+    ],
+    tips: ['Ném vòng vào hàng giữa ổn định sẽ giúp giữ chuỗi trúng lâu trong chế độ Vô tận.'],
+    score: 'Lưu kỷ lục điểm cao nhất cho chế độ Cổ điển và Vô tận.',
+    play: [['nem-vong', 'Chơi ngay']]
+  },
 ]
