@@ -175,7 +175,7 @@
 .old-lvl[data-active] {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 16%, var(--surface));
-  color: var(--accent);
+  color: var(--brand);
 }
 
 .old-lvl[data-solved] {
