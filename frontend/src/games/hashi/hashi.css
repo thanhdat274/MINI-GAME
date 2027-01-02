@@ -1,0 +1,149 @@
+.ha-wrap{
+  max-width:540px;
+  margin:0 auto;
+  padding:8px 12px 18px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.ha-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.ha-stats{
+  display:flex;
+  gap:10px;
+  font-size:.9rem;
+  font-weight:600;
+  color:var(--ink-muted);
+}
+.ha-stats strong{
+  color:var(--ink);
+}
+.ha-actions{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.ha-board-box{
+  background:var(--surface);
+  border:2px solid var(--border);
+  border-radius:16px;
+  padding:10px;
+  display:flex;
+  justify-content:center;
+}
+.ha-svg{
+  width:100%;
+  max-width:440px;
+  height:auto;
+  display:block;
+  touch-action:manipulation;
+  user-select:none;
+}
+.ha-grid-dot{
+  fill:var(--divider);
+}
+.ha-bridge{
+  stroke:var(--brand);
+  stroke-width:4.5;
+  stroke-linecap:round;
+  cursor:pointer;
+}
+.ha-bridge-hit{
+  stroke:transparent;
+  stroke-width:18;
+  cursor:pointer;
+}
+.ha-island{
+  cursor:pointer;
+}
+.ha-island circle{
+  fill:var(--surface);
+  stroke:var(--border);
+  stroke-width:2.6;
+  transition:fill .12s ease,stroke .12s ease;
+}
+.ha-island.is-selected circle{
+  stroke:var(--brand);
+  stroke-width:4;
+  fill:var(--surface-soft);
+}
+.ha-island.is-done circle{
+  fill:var(--mint);
+  stroke:var(--success);
+}
+.ha-island.is-over circle{
+  fill:var(--surface-soft);
+  stroke:var(--error);
+}
+.ha-island text{
+  fill:var(--ink);
+  font-weight:800;
+  font-size:18px;
+  pointer-events:none;
+}
+.ha-island.is-over text{
+  fill:var(--error);
+}
+.ha-msg{
+  text-align:center;
+  font-size:.9rem;
+  font-weight:600;
+  min-height:1.3em;
+  color:var(--ink);
+}
+.ha-msg.is-error{
+  color:var(--error);
+}
+.ha-msg.is-win{
+  color:var(--success);
+}
+.ha-levels{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+}
+.ha-level-btn{
+  min-height:48px;
+  border-radius:12px;
+  border:2px solid var(--border);
+  background:var(--surface);
+  color:var(--ink);
+  font-weight:700;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  padding:4px;
+}
+.ha-level-btn small{
+  font-size:.72rem;
+  color:var(--ink-muted);
+}
+.ha-level-btn[aria-pressed="true"]{
+  border-color:var(--brand);
+  background:var(--surface-soft);
+}
+.ha-level-btn.is-cleared{
+  background:var(--mint);
+}
+.ha-btn-row{
+  display:flex;
+  gap:8px;
+}
+.ha-btn-row button{
+  flex:1;
+  min-height:44px;
+  font-weight:700;
+}
+@media (prefers-reduced-motion:reduce){
+  .ha-island circle{
+    transition:none;
+  }
+}

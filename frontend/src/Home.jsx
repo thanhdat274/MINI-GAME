@@ -125,6 +125,7 @@ import FlowerShopCover from './games/flowershop/Cover'
 import FogMazeCover from './games/fogmaze/Cover'
 import GobbletCover from './games/gobblet/Cover'
 import HanoiCover from './games/hanoi/Cover'
+import HashiCover from './games/hashi/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -662,6 +663,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'hashi',group:'giai-do',path:'cau-noi-dao',name:'Cầu Nối Đảo',detail:'1 người · 12 màn nối cầu không cắt nhau · Giải đố Nhật Bản',Cover:HashiCover},
   {id:'hanoi',group:'giai-do',path:'thap-ha-noi',name:'Tháp Hà Nội',detail:'1 người · 3 đến 8 đĩa · Xem máy giải tự động',Cover:HanoiCover},
   {id:'gobblet',group:'co',path:'co-chup-non',name:'Cờ Chụp Nón',detail:'1–2 người · 3 cỡ quân chụp đè nhau · Đấu máy & Cùng máy',Cover:GobbletCover},
   {id:'fogmaze',group:'giai-do',path:'me-cung-den-pin',name:'Mê cung Đèn pin',detail:'1 người · Soi đèn tìm chìa khóa thoát hiểm · 11×11 đến 19×19',Cover:FogMazeCover},

@@ -2353,4 +2353,16 @@ export const guides = [
     score: 'Lưu kỷ lục số bước ít nhất và thời gian nhanh nhất cho từng mức số đĩa.',
     play: [['thap-ha-noi', 'Chơi ngay']]
   },
+  {
+    id: 'cau-noi-dao', name: 'Cầu Nối Đảo', cover: 'hashi', people: '1 người',
+    goal: 'Nối các hòn đảo bằng 1 hoặc 2 cây cầu ngang/dọc sao cho mỗi đảo đủ số cầu ghi trên đó và tất cả đảo liên thông thành một mạng.',
+    steps: [
+      'Bấm chọn 1 hòn đảo rồi bấm hòn đảo thẳng hàng ngang hoặc dọc để xây 1 cầu.',
+      'Bấm lại lần nữa để nâng thành 2 cầu, bấm lần thứ 3 để xóa cầu.',
+      'Các cây cầu không được phép cắt nhau và không được đi xuyên qua đảo khác.'
+    ],
+    tips: ['Giải trước các đảo góc có số 4 (phải nối 2 cầu về cả 2 hướng) hoặc đảo số 1 chỉ có 1 hàng xóm.'],
+    score: 'Lưu tiến độ số màn đã hoàn thành qua 12 màn từ 5×5 đến 7×7.',
+    play: [['cau-noi-dao', 'Chơi ngay']]
+  },
 ]
