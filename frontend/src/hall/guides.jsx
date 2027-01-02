@@ -2906,5 +2906,17 @@ export const guides = [
     tips: ['Đánh dấu loại trừ (✕) cả 4 cạnh quanh ô số 0 trước, rồi xử lý các ô số 3 ở góc bàn.'],
     score: 'Lưu tiến độ hoàn thành 12 màn từ 4×4 đến 6×6.',
     play: [['vong-khep-kin', 'Chơi ngay']]
+  },
+  {
+    id: 'du-day-moc', name: 'Đu Dây Móc', cover: 'swinghook', people: '1 người',
+    goal: 'Bắn dây móc đu lắc qua các điểm treo trên không để ăn sao và bay tới vạch đích mà không rơi xuống vực.',
+    steps: [
+      'Nhấn giữ chuột, phím Space hoặc chạm màn hình để bắn dây móc vào điểm treo gần nhất phía trước.',
+      'Đợi nhân vật đu văng về phía trước rồi thả tay để bay vọt lên cao.',
+      'Chinh phục 10 màn thiết kế sẵn hoặc chế độ Vô tận.'
+    ],
+    tips: ['Thả tay khi dây đang nghiêng góc khoảng 45° về phía trước sẽ tạo đà bay xa nhất.'],
+    score: 'Lưu kỷ lục số màn vượt qua và quãng đường xa nhất.',
+    play: [['du-day-moc', 'Chơi ngay']]
   }
 ]

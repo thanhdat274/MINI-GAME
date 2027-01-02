@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ swinghook:[5,'Móc được năm điểm','Qua ba màn','Qua hết 10 màn'],
  slitherlink:[10,'Giải một màn','Giải sáu màn','Giải hết 12 màn'],
  pentago:[8,'Nối được bốn bi','Thắng một ván','Thắng máy mức Khó'],
  penalty:[5,'Ghi một bàn','Cản một cú sút','Thắng loạt luân lưu'],
