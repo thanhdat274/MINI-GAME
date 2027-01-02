@@ -123,6 +123,7 @@ import FlappyCover from './games/flappy/Cover'
 import FloodItCover from './games/floodit/Cover'
 import FlowerShopCover from './games/flowershop/Cover'
 import FogMazeCover from './games/fogmaze/Cover'
+import GobbletCover from './games/gobblet/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -660,6 +661,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'gobblet',group:'co',path:'co-chup-non',name:'Cờ Chụp Nón',detail:'1–2 người · 3 cỡ quân chụp đè nhau · Đấu máy & Cùng máy',Cover:GobbletCover},
   {id:'fogmaze',group:'giai-do',path:'me-cung-den-pin',name:'Mê cung Đèn pin',detail:'1 người · Soi đèn tìm chìa khóa thoát hiểm · 11×11 đến 19×19',Cover:FogMazeCover},
   {id:'flowershop',group:'mo-phong',path:'tiem-hoa-tuoi',name:'Tiệm hoa tươi',detail:'1 người · Phối giấy gói, hoa & nơ theo đơn khách đặt',Cover:FlowerShopCover},
   {id:'floodit',group:'giai-do',path:'do-mau-loang',name:'Đổ màu loang',detail:'1 người · Bàn 10×10 đến 14×14 · Phủ kín màu giới hạn lượt',Cover:FloodItCover},

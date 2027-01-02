@@ -2329,4 +2329,16 @@ export const guides = [
     score: 'Lưu kỷ lục thời gian nhanh nhất và số bước ít nhất theo cỡ bàn 11×11, 15×15, 19×19.',
     play: [['me-cung-den-pin', 'Chơi ngay']]
   },
+  {
+    id: 'co-chup-non', name: 'Cờ Chụp Nón', cover: 'gobblet', people: '1–2 người',
+    goal: 'Xếp 3 quân cùng màu thẳng hàng ngang, dọc hoặc chéo trên bàn 3×3.',
+    steps: [
+      'Mỗi bên có 6 quân gồm 3 kích cỡ: 2 Nhỏ, 2 Vừa, 2 Lớn.',
+      'Mỗi lượt, đặt 1 quân từ khay hoặc di chuyển 1 quân trên bàn sang ô trống hay chụp đè lên quân nhỏ hơn.',
+      'Cẩn thận: nếu nhấc quân lên làm lộ hàng 3 của đối thủ bên dưới thì đối thủ thắng ngay!'
+    ],
+    tips: ['Giữ lại ít nhất 1 quân Lớn để chụp đè phá thế thắng bất ngờ của đối thủ.'],
+    score: 'Lưu số trận thắng khi đấu máy ở mức Dễ và Khó.',
+    play: [['co-chup-non', 'Chơi ngay']]
+  },
 ]
