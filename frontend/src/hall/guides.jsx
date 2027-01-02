@@ -2498,4 +2498,16 @@ export const guides = [
     score: 'Lưu kỷ lục điểm cao nhất riêng cho chế độ Cổ điển (60 giây) và Vô tận.',
     play: [['xep-kim-cuong', 'Chơi ngay']]
   },
+  {
+    id: 'co-coi-xay', name: 'Cờ Cối Xay', cover: 'morris', people: '1–2 người',
+    goal: 'Ăn quân đối thủ cho đến khi họ chỉ còn 2 quân hoặc bị chặn hết nước đi.',
+    steps: [
+      'Giai đoạn 1: Hai bên luân phiên đặt 9 quân lên 24 giao điểm của 3 vòng vuông.',
+      'Giai đoạn 2: Trượt quân sang giao điểm trống liền kề (khi còn đúng 3 quân được nhảy tự do tới bất kỳ ô trống nào).',
+      'Mỗi khi xếp được 3 quân thẳng hàng (Mill), bạn được loại bỏ 1 quân của đối thủ.'
+    ],
+    tips: ['Tạo thế "cối xay đôi" (2 hàng 3 dùng chung 1 quân xoay qua lại) để ăn quân đối thủ liên tục mỗi lượt.'],
+    score: 'Lưu số trận thắng khi đấu máy ở mức Dễ và Khó.',
+    play: [['co-coi-xay', 'Chơi ngay']]
+  },
 ]

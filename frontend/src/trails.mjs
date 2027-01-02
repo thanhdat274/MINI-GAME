@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ morris:[10,'Tạo một hàng ba quân','Ăn ba quân đối thủ','Thắng máy mức Khó'],
  match3:[5,'Tạo một chuỗi bốn viên','Đạt 1.000 điểm','Đạt 3.000 điểm'],
  lightsout:[6,'Tắt hết đèn bàn 4×4','Tắt hết đèn bàn 5×5','Tắt hết đèn bàn 6×6'],
  lasermaze:[8,'Giải một màn','Giải năm màn','Giải hết 15 màn'],
