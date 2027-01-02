@@ -37,7 +37,7 @@
 }
 
 .zm-pill b {
-  color: var(--accent, var(--brand));
+  color: var(--brand);
 }
 
 .zm-ice {
