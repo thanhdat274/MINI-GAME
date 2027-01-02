@@ -157,19 +157,6 @@ export const guides = [
     play: [['co-vay', 'Chơi ngay']]
   },
   {
-    id: 'xi-dach', name: 'Xì dách', cover: 'xidach', people: '1 người + 3 bot',
-    goal: 'Rút bài sao cho tổng điểm tiến sát 21 nhất mà không vượt quá (Quắc) để thắng Nhà cái.',
-    steps: [
-      'Chọn chế độ Tay con (đấu Nhà cái máy cùng 2 bot) hoặc Làm Nhà cái (xét bài 3 tụ bot), rồi chọn bàn Thường hoặc VIP.',
-      'Đặt mức cược phỉnh và bấm Chia bài (mỗi bên nhận 2 lá ban đầu).',
-      'Bấm Rút bài để lấy thêm lá hoặc Dằn khi đã đủ tuổi (từ 16 đến 21 điểm). Quá 21 điểm là Quắc.',
-      'Thứ tự mạnh: Xì bàng (2 lá A, ăn ×2) > Xì dách (A + 10/J/Q/K, ăn ×2) > Ngũ linh (5 lá ≤ 21) > 21…16 > Quắc.'
-    ],
-    tips: ['Khi đang có 16–17 điểm hãy cân nhắc kỹ rủi ro Quắc trước khi rút thêm.', 'Ở chế độ Làm Nhà cái, bạn có thể xét riêng từng tụ đã đủ bài rồi mới rút tiếp.'],
-    score: 'Lưu kỷ lục số xu cao nhất; hết xu có thể bấm Nhận lì xì để chơi tiếp.',
-    play: [['xi-dach', 'Chơi ngay']]
-  },
-  {
     id: 'chiem-lanh-tho', name: 'Chiếm lãnh thổ', cover: 'dicewars', people: '1 người',
     goal: 'Tung xúc xắc tấn công các ô lục giác lân cận để thống nhất toàn bộ bản đồ.',
     steps: [

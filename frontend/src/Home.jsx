@@ -3,7 +3,6 @@ import DanhChuyenCover from './games/danhchuyen/Cover'
 import DaCauCover from './games/dacau/Cover'
 import NemLonCover from './games/nemlon/Cover'
 import CoVayCover from './games/covay/Cover'
-import XiDachCover from './games/xidach/Cover'
 import DiceWarsCover from './games/dicewars/Cover'
 import DeckRogueCover from './games/deckrogue/Cover'
 import WaterSortCover from './games/watersort/Cover'
@@ -639,7 +638,6 @@ export const catalog = [
   {id:'dacau',group:'dan-gian',path:'da-cau',name:'Đá cầu',detail:'1–2 người · Tâng cầu nghệ thuật & Đối kháng 1v1',Cover:DaCauCover},
   {id:'nemlon',group:'dan-gian',path:'nem-lon',name:'Ném lon tuổi thơ',detail:'1–2 người · 12 màn, Tính điểm theo lượt & Vô tận',Cover:NemLonCover},
   {id:'covay',group:'co',path:'co-vay',name:'Cờ vây mini',detail:'1–2 người · Bàn 9×9 & 13×13 · Đấu máy & Cùng máy',Cover:CoVayCover},
-  {id:'xidach',group:'co',path:'xi-dach',name:'Xì dách',detail:'1 người + 3 bot · Xì bàng, Ngũ linh · Làm cái',Cover:XiDachCover},
   {id:'dicewars',group:'co',path:'chiem-lanh-tho',name:'Chiếm lãnh thổ',detail:'1 người · Bản đồ lục giác · 3–5 phe tranh bá',Cover:DiceWarsCover},
   {id:'deckrogue',group:'co',path:'hanh-trinh-the-bai',name:'Hành trình thẻ bài',detail:'1 người · Xây bộ bài leo 6 tầng · Đấu Boss Rồng',Cover:DeckRogueCover},
   {id:'watersort',group:'giai-do',path:'rot-nuoc-phan-mau',name:'Rót nước phân màu',detail:'1 người · 72 màn phân màu · Dễ đến Khó',Cover:WaterSortCover},

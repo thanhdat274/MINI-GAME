@@ -4,7 +4,6 @@ const routes = {
  dacau:[3,'Tâng được 5 lần','Giữ cầu 15 lần liên tiếp','Đạt chuỗi 30 lần không rơi'],
  nemlon:[4,'Làm đổ một lon','Hạ cả chồng lon','Qua hai màn liền không ném trượt'],
  covay:[15,'Bắt một quân','Bắt một nhóm từ hai quân','Thắng cách biệt ít nhất 5 điểm'],
- xidach:[5,'Kết thúc một ván không quắc','Thắng một ván với 19 điểm trở lên','Thắng ba ván liên tiếp'],
  dicewars:[15,'Chiếm một vùng mới','Nối được năm vùng','Thống nhất bản đồ'],
  deckrogue:[25,'Thắng trận mở đầu','Qua ba trận liên tiếp','Đánh bại trùm cuối'],
  watersort:[6,'Phân xong 4 màu','Giải 7 màu không thêm ống','Giải 9 màu không hoàn tác hoặc thêm ống'],
