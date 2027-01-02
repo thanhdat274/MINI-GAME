@@ -118,6 +118,29 @@
   height:100%;
 }
 
+.bk-zones{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  width:100%;
+}
+
+.bk-zones .bk-btn{
+  min-height:44px;
+  margin:0;
+  padding:6px 8px;
+}
+
+.bk-zones .bk-btn[aria-pressed="true"]{
+  background:var(--accent);
+  color:var(--accent-ink,#fff);
+}
+
+.bk-real .bk-court{
+  max-height:calc(100dvh - 240px);
+  max-width:calc((100dvh - 240px) * 2 / 3);
+}
+
 .bk-hint{
   margin:0;
   font-size:13px;
@@ -238,11 +261,13 @@
 /* Điện thoại ngang: bàn chơi một bên, thông số và nút một bên, không phải lật trang. */
 @media (orientation: landscape) and (max-height: 540px) {
   main.bk-game {
-    display: grid; grid-template: "court bar" auto "court hud" auto "court hint" minmax(0, 1fr) / 1fr 1fr;
+    display: grid; grid-template: "court bar" auto "court hud" auto "court zones" auto "court hint" minmax(0, 1fr) / 1fr 1fr;
     width: calc(100% - 64px); max-width: none; height: calc(100dvh - 10px); margin: 0 6px 0 auto; padding: 4px 0; gap: 10px 16px; align-items: start; justify-items: stretch;
   }
   .bk-court { grid-area: court; justify-self: end; height: calc(100dvh - 24px); max-height: none; max-width: none; width: auto; }
   .bk-bar { grid-area: bar; }
   .bk-hud { grid-area: hud; }
+  .bk-zones { grid-area: zones; }
+  main.bk-real .bk-court { max-height: none; max-width: none; }
   .bk-hint { grid-area: hint; }
 }

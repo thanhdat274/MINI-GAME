@@ -24,7 +24,7 @@ export const MIN_VY = -1380
 export const MAX_VY = -320
 
 export const MODES = [
-  { id: 'arcade', name: '🏀 Arcade 60s', note: 'Rổ di chuyển, combo rực lửa' },
+  { id: 'arcade', name: '🏀 Arcade 60s', note: 'Ghi thật nhiều điểm' },
   { id: 'streak', name: '🔥 Sinh tồn', note: '3 mạng, giữ chuỗi bất tận' },
   { id: 'duel', name: '🤖 Đấu máy 1v1', note: '60 giây tranh điểm' },
 ]
@@ -34,6 +34,22 @@ export const DIFFICULTIES = [
   { id: 'vua', name: 'Vừa', interval: [2.5, 3.5], accuracy: 0.66, swishRate: 0.32 },
   { id: 'kho', name: 'Khó', interval: [1.9, 2.8], accuracy: 0.8, swishRate: 0.45 },
 ]
+
+// Luật thật: trong vạch 2 điểm, ngoài vạch 3 điểm, ném phạt 1 điểm, rổ đứng yên, không nhân điểm.
+// Luật vui: thưởng vào sạch, nhân điểm theo chuỗi, rổ di chuyển.
+export const SCORINGS = [
+  { id: 'that', name: '📏 Như thi đấu', note: '2–3 điểm theo vạch, có ném phạt' },
+  { id: 'vui', name: '🔥 Kiểu vui', note: 'Swish, rực lửa nhân điểm' },
+]
+
+// Vạch 3 điểm là nửa elip trên sàn; chỗ đứng ngoài vạch nằm xa rổ hơn.
+export const ARC = { x: 200, y: 380, rx: 192, ry: 165 }
+export const ZONES = {
+  2: { y: START_Y, from: 130, to: 270 },
+  3: { y: 568, from: 70, to: 330 },
+}
+export const FREE_THROW = { x: 200, y: 500 }
+const FOUL_RATE = 0.16
 
 const DIFF_MAP = Object.fromEntries(DIFFICULTIES.map(d => [d.id, d]))
 
@@ -85,7 +101,7 @@ function makeBot(difficulty, rng) {
 /**
  * Create a fresh basketball game state.
  */
-export function freshGame({ mode = 'arcade', difficulty = 'vua', rng = Math.random } = {}) {
+export function freshGame({ mode = 'arcade', difficulty = 'vua', scoring = 'vui', rng = Math.random } = {}) {
   const validMode = mode === 'streak' || mode === 'duel' ? mode : 'arcade'
   const validDiff = DIFF_MAP[difficulty] ? difficulty : 'vua'
   const timed = validMode === 'arcade' || validMode === 'duel'
@@ -93,6 +109,11 @@ export function freshGame({ mode = 'arcade', difficulty = 'vua', rng = Math.rand
   return {
     mode: validMode,
     difficulty: validDiff,
+    scoring: scoring === 'that' ? 'that' : 'vui',
+    zone: 2, // chỗ ném đang chọn trong luật thật: 2 hoặc 3 điểm
+    freeThrows: 0,
+    threes: 0,
+    ftMade: 0,
     score: 0,
     streak: 0,
     bestStreak: 0,
@@ -137,11 +158,28 @@ export function resetBall(state, x = START_X, y = START_Y) {
   }
 }
 
+// Chỗ đứng cho cú ném kế tiếp trong luật thật.
+function spotBall(zone, freeThrows, rng) {
+  if (freeThrows > 0) return makeBall(FREE_THROW.x, FREE_THROW.y)
+  const z = ZONES[zone]
+  return makeBall(z.from + rng() * (z.to - z.from), z.y)
+}
+
+// Người chơi bước vào trong hoặc lùi ra ngoài vạch 3 điểm.
+export function setZone(state, zone, rng = Math.random) {
+  if (state.scoring !== 'that' || state.over || state.freeThrows > 0) return state
+  if (state.ball.state !== 'ready' || !ZONES[zone] || state.zone === zone) return state
+  return { ...state, zone, ball: spotBall(zone, 0, rng) }
+}
+
 /**
  * Launch the ball with initial velocity (vx, vy).
  */
-export function shootBall(state, vx, vy) {
+export function shootBall(state, vx, vy, rng = () => 1) {
   if (state.over || state.ball.state !== 'ready') return state
+  const free = state.freeThrows > 0
+  // Luật thật: thỉnh thoảng bị phạm lỗi lúc ném, được đền bằng ném phạt.
+  const fouled = state.scoring === 'that' && !free && rng() < FOUL_RATE
   const cvx = clamp(Number(vx) || 0, -MAX_VX, MAX_VX)
   const cvy = clamp(Number(vy) || -880, MIN_VY, MAX_VY)
   return {
@@ -149,6 +187,8 @@ export function shootBall(state, vx, vy) {
     shots: state.shots + 1,
     ball: {
       ...state.ball,
+      free,
+      fouled,
       vx: cvx,
       vy: cvy,
       spin: clamp(cvx * 0.014, -7, 7),
@@ -288,13 +328,25 @@ function collideBackboard(ball, hoop, prevY, events) {
   return false
 }
 
-function stepBot(bot, difficulty, dt, rng, events) {
+function stepBot(bot, difficulty, dt, rng, events, real) {
   const cfg = DIFF_MAP[difficulty] || DIFF_MAP.vua
   const next = { ...bot, nextShotIn: bot.nextShotIn - dt }
   if (next.nextShotIn <= 0) {
     const [lo, hi] = cfg.interval
     next.nextShotIn = lo + rng() * (hi - lo)
-    if (rng() < cfg.accuracy) {
+    if (real) {
+      const three = rng() < 0.35
+      const made = rng() < cfg.accuracy * (three ? 0.72 : 1)
+      let pts = made ? (three ? 3 : 2) : 0
+      if (rng() < FOUL_RATE) {
+        const throws = made ? 1 : three ? 3 : 2
+        for (let i = 0; i < throws; i++) if (rng() < Math.min(0.92, cfg.accuracy + 0.12)) pts += 1
+      }
+      next.streak = made ? next.streak + 1 : 0
+      if (made) next.made += 1
+      next.score += pts
+      events.push(pts ? { type: 'bot-score', points: pts, swish: false, streak: next.streak } : { type: 'bot-miss' })
+    } else if (rng() < cfg.accuracy) {
       const swish = rng() < cfg.swishRate
       next.streak += 1
       next.made += 1
@@ -324,6 +376,10 @@ export function stepGame(state, dt, rng = Math.random) {
   const subDt = clampedDt / steps
 
   const events = []
+  const real = state.scoring === 'that'
+  let freeThrows = state.freeThrows
+  let threes = state.threes
+  let ftMade = state.ftMade
   let score = state.score
   let streak = state.streak
   let bestStreak = state.bestStreak
@@ -346,16 +402,18 @@ export function stepGame(state, dt, rng = Math.random) {
 
   for (let i = 0; i < steps; i++) {
     // 1. Timer
-    if (state.timeLimit > 0) {
+    // Ném phạt thì đồng hồ dừng.
+    const clockStopped = freeThrows > 0
+    if (state.timeLimit > 0 && !clockStopped) {
       timeLeft = Math.max(0, timeLeft - subDt)
     }
 
     // 2. Hoop oscillation
-    hoop = updateHoop(hoop, made, streak, subDt)
+    hoop = real ? updateHoop(hoop, 0, 0, subDt) : updateHoop(hoop, made, streak, subDt)
 
     // 3. Duel bot
-    if (bot && !over) {
-      bot = stepBot(bot, state.difficulty, subDt, rng, events)
+    if (bot && !over && !clockStopped && timeLeft > 0) {
+      bot = stepBot(bot, state.difficulty, subDt, rng, events, real)
     }
 
     // 4. Ball physics
@@ -406,17 +464,19 @@ export function stepGame(state, dt, rng = Math.random) {
           const isSwish = !ball.touchedRim && !ball.touchedBackboard
           const isBank = !ball.touchedRim && ball.touchedBackboard
 
-          streak += 1
+          if (!ball.free) streak += 1
           if (streak > bestStreak) bestStreak = streak
-          made += 1
+          if (ball.free) ftMade += 1
+          else made += 1
+          if (real && !ball.free && state.zone === 3) threes += 1
           if (isSwish) swishes += 1
           swishStreak = isSwish ? swishStreak + 1 : 0
           bestSwishStreak = Math.max(bestSwishStreak, swishStreak)
-          onFire = streak >= FIRE_STREAK
+          onFire = !real && streak >= FIRE_STREAK
 
           const swishMult = swishMultiplier(swishStreak)
-          const mult = comboMultiplier(streak) * swishMult
-          const points = (2 + (isSwish ? 2 : 0)) * mult
+          const mult = real ? 1 : comboMultiplier(streak) * swishMult
+          const points = real ? (ball.free ? 1 : state.zone) : (2 + (isSwish ? 2 : 0)) * mult
           score += points
 
           // Net drag & ripple
@@ -427,6 +487,7 @@ export function stepGame(state, dt, rng = Math.random) {
           events.push({
             type: isSwish ? 'swish' : 'score',
             points,
+            free: Boolean(ball.free),
             swish: isSwish,
             bank: isBank,
             streak,
@@ -445,7 +506,15 @@ export function stepGame(state, dt, rng = Math.random) {
       const outOfBounds = ball.y > COURT_H + BALL_R * 2 || ball.flightTime > 4.2
 
       if (scoredDone || outOfBounds) {
-        if (!ball.scored) {
+        const shooting = real && !ball.free
+        if (ball.free) {
+          freeThrows -= 1
+          if (!ball.scored) events.push({ type: 'miss', free: true, x: ball.x, y: Math.min(ball.y, COURT_H - 40) })
+        } else if (shooting && ball.fouled) {
+          // Vào rổ thì ném thêm 1 quả; trượt thì ném 2 hoặc 3 quả và không tính là trượt.
+          freeThrows = ball.scored ? 1 : state.zone
+          events.push({ type: 'foul', throws: freeThrows, scored: ball.scored })
+        } else if (!ball.scored) {
           misses += 1
           streak = 0
           swishStreak = 0
@@ -462,13 +531,15 @@ export function stepGame(state, dt, rng = Math.random) {
           }
         }
         if (!over) {
-          ball = makeBall(START_X, START_Y)
+          ball = real ? spotBall(state.zone, freeThrows, rng) : makeBall(START_X, START_Y)
         }
       }
     }
 
     // 5. Check timer end (allow an in-flight buzzer beater to finish? End immediately when timeLeft === 0 for clean deterministic timer end)
-    if (state.timeLimit > 0 && timeLeft <= 0 && !over) {
+    // Luật thật: bóng rời tay trước tiếng còi vẫn được tính, ném phạt được ném nốt.
+    const pending = real && (ball.state === 'flying' || freeThrows > 0)
+    if (state.timeLimit > 0 && timeLeft <= 0 && !over && !pending) {
       over = true
       endReason = 'time-up'
       if (state.mode === 'duel' && bot) {
@@ -481,6 +552,9 @@ export function stepGame(state, dt, rng = Math.random) {
 
   return {
     ...state,
+    freeThrows,
+    threes,
+    ftMade,
     score,
     streak,
     bestStreak,

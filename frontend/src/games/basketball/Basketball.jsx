@@ -7,6 +7,7 @@ import { finishGame } from '../../results'
 import { read, save } from '../../storage'
 import useSounds from '../memory/useSounds'
 import {
+  ARC,
   BALL_R,
   BB_BOT_OFFSET,
   BB_HALF_W,
@@ -21,10 +22,12 @@ import {
   MODES,
   RIM_HALF,
   RIM_R,
+  SCORINGS,
   comboMultiplier,
   swishMultiplier,
   freshGame,
   predictArc,
+  setZone,
   shootBall,
   stepGame,
 } from './rules.mjs'
@@ -162,6 +165,17 @@ function drawCourt(ctx, state, fx, drag) {
   ctx.ellipse(COURT_W / 2, 500, 110, 34, 0, 0, Math.PI * 2)
   ctx.stroke()
 
+  // Vạch 3 điểm: chỉ vẽ khi luật có tính
+  if (state.scoring === 'that') {
+    ctx.save()
+    ctx.strokeStyle = state.zone === 3 && !state.freeThrows ? '#ffda50' : '#fff8e4'
+    ctx.lineWidth = 4
+    ctx.beginPath()
+    ctx.ellipse(ARC.x, ARC.y, ARC.rx, ARC.ry, 0, 0, Math.PI)
+    ctx.stroke()
+    ctx.restore()
+  }
+
   // Hoop support pole
   const { hoop, ball } = state
   ctx.fillStyle = '#332b54'
@@ -213,7 +227,7 @@ function drawCourt(ctx, state, fx, drag) {
   const heightRatio = clamp((COURT_H - ball.y) / COURT_H, 0.15, 1)
   ctx.fillStyle = `rgba(32, 29, 53, ${0.32 * (1 - heightRatio * 0.55)})`
   ctx.beginPath()
-  ctx.ellipse(ball.x, 542, BALL_R * (1.1 - heightRatio * 0.4), 6.5, 0, 0, Math.PI * 2)
+  ctx.ellipse(ball.x, Math.max(542, ball.state === 'ready' ? ball.y + BALL_R + 3 : 0), BALL_R * (1.1 - heightRatio * 0.4), 6.5, 0, 0, Math.PI * 2)
   ctx.fill()
 
   // Dotted aim guide while dragging upward
@@ -326,6 +340,7 @@ function drawCourt(ctx, state, fx, drag) {
 export default function Basketball({ player }) {
   const [mode, setMode] = useState(() => (MODES.some(m => m.id === read('basketball:mode')) ? read('basketball:mode') : 'arcade'))
   const [difficulty, setDifficulty] = useState(() => (DIFFICULTIES.some(d => d.id === read('basketball:level')) ? read('basketball:level') : 'vua'))
+  const [scoring, setScoring] = useState(() => (read('basketball:scoring') === 'vui' ? 'vui' : 'that'))
   const [phase, setPhase] = useState('menu') // 'menu' | 'play' | 'pause' | 'end'
   const [dragging, setDragging] = useState(false)
   const [newRecord, setNewRecord] = useState(false)
@@ -358,9 +373,10 @@ export default function Basketball({ player }) {
   soundRef.current = sound
 
   const scoreKey = useCallback(
+    // Kiểu vui giữ khóa cũ, luật thật có kỷ lục riêng.
     (m = mode, d = difficulty) =>
-      JSON.stringify(['basketball-v1', player?.type || 'guest', player?.name || 'guest', m, m === 'duel' ? d : '']),
-    [player, mode, difficulty]
+      JSON.stringify(['basketball-v1', player?.type || 'guest', player?.name || 'guest', m, m === 'duel' ? d : '', ...(scoring === 'that' ? ['that'] : [])]),
+    [player, mode, difficulty, scoring]
   )
   const getBest = useCallback((m = mode, d = difficulty) => Number(read(scoreKey(m, d))) || 0, [scoreKey, mode, difficulty])
 
@@ -376,6 +392,10 @@ export default function Basketball({ player }) {
       swishes: g.swishes,
       swishStreak: g.swishStreak,
       bestSwishStreak: g.bestSwishStreak,
+      zone: g.zone,
+      freeThrows: g.freeThrows,
+      threes: g.threes,
+      ftMade: g.ftMade,
       made: g.made,
       shots: g.shots,
       winner: g.winner,
@@ -387,7 +407,8 @@ export default function Basketball({ player }) {
       soundRef.current.prepare()
       save('basketball:mode', nextMode)
       save('basketball:level', nextDiff)
-      const g = freshGame({ mode: nextMode, difficulty: nextDiff })
+      save('basketball:scoring', scoring)
+      const g = freshGame({ mode: nextMode, difficulty: nextDiff, scoring })
       stateRef.current = g
       fxRef.current = { particles: [], popups: [] }
       dragRef.current = { active: false, pointerId: null, startX: 0, startY: 0, dx: 0, dy: 0 }
@@ -397,7 +418,16 @@ export default function Basketball({ player }) {
       setPhase('play')
       window.scrollTo(0, 0)
     },
-    [mode, difficulty, syncHud]
+    [mode, difficulty, scoring, syncHud]
+  )
+
+  const stepTo = useCallback(
+    zone => {
+      if (phaseRef.current !== 'play' || dragRef.current.active) return
+      stateRef.current = setZone(stateRef.current, zone)
+      syncHud(stateRef.current)
+    },
+    [syncHud]
   )
 
   const handleLeave = useCallback(async () => {
@@ -428,6 +458,7 @@ export default function Basketball({ player }) {
         e.preventDefault()
         setPhase(p => (p === 'play' ? 'pause' : p === 'pause' ? 'play' : p))
       }
+      if (e.key === '2' || e.key === '3') stepTo(Number(e.key))
     }
     document.addEventListener('visibilitychange', onVis)
     window.addEventListener('keydown', onKey)
@@ -435,7 +466,7 @@ export default function Basketball({ player }) {
       document.removeEventListener('visibilitychange', onVis)
       window.removeEventListener('keydown', onKey)
     }
-  }, [phase])
+  }, [phase, stepTo])
 
   // Main 60fps canvas animation loop
   useEffect(() => {
@@ -491,7 +522,7 @@ export default function Basketball({ player }) {
         stateRef.current = next
 
         // Fire trail particles when streak >= 3 and ball is flying
-        if (next.onFire && next.ball.state === 'flying') {
+        if (next.scoring !== 'that' && next.onFire && next.ball.state === 'flying') {
           fxRef.current.particles.push({
             x: next.ball.x + (Math.random() - 0.5) * 16,
             y: next.ball.y + (Math.random() - 0.5) * 16,
@@ -509,8 +540,8 @@ export default function Basketball({ player }) {
         for (const ev of next.events) {
           if (ev.type === 'swish') {
             soundRef.current.play('match')
-            const name = ev.swishMultiplier > 1 ? `SWISH ×${ev.swishMultiplier}!` : 'SWISH!'
-            const tag = `${name} +${ev.points}${ev.onFire ? ' 🔥' : ''}`
+            const name = next.scoring !== 'that' && ev.swishMultiplier > 1 ? `SWISH ×${ev.swishMultiplier}!` : 'SWISH!'
+            const tag = `${name} +${ev.points}${next.scoring !== 'that' && ev.onFire ? ' 🔥' : ''}`
             pushPopup(tag, ev.x, ev.y - 28, '#ffe054', 26)
             burstParticles(ev.x, ev.y + 8, 16, ['#ffe054', '#ff7b24', '#ffffff'])
             hudDirty = true
@@ -525,6 +556,10 @@ export default function Basketball({ player }) {
           } else if (ev.type === 'miss') {
             soundRef.current.play('miss')
             pushPopup('TRƯỢT!', COURT_W / 2, COURT_H - 130, '#ff8aa8', 22)
+            hudDirty = true
+          } else if (ev.type === 'foul') {
+            soundRef.current.play('flip')
+            pushPopup(`BỊ PHẠM LỖI! Ném phạt ${ev.throws} quả`, COURT_W / 2, 330, '#9be7ff', 19)
             hudDirty = true
           } else if (ev.type === 'bot-score') {
             pushPopup(`🤖 +${ev.points}`, COURT_W - 68, 72, '#c9baff', 17)
@@ -547,7 +582,7 @@ export default function Basketball({ player }) {
                   ? next.made >= 5
                     ? 1
                     : -1
-                  : next.score >= 20
+                  : next.score >= (next.scoring === 'that' ? 14 : 20)
                     ? 1
                     : -1
             finishGame('basketball', res)
@@ -625,7 +660,7 @@ export default function Basketball({ player }) {
 
     if (phase === 'play' && stateRef.current.ball.state === 'ready' && dy < -MIN_SWIPE_UP) {
       const { vx, vy } = swipeToVelocity(dx, dy)
-      stateRef.current = shootBall(stateRef.current, vx, vy)
+      stateRef.current = shootBall(stateRef.current, vx, vy, Math.random)
       soundRef.current.play('flip')
       syncHud(stateRef.current)
     }
@@ -645,6 +680,13 @@ export default function Basketball({ player }) {
           columns={3}
           options={MODES.map(m => [m.id, m.name, m.note])}
         />
+        <Choices
+          title="Cách tính điểm"
+          value={scoring}
+          onChange={setScoring}
+          columns={2}
+          options={SCORINGS.map(s => [s.id, s.name, s.note])}
+        />
         {mode === 'duel' && (
           <Choices
             title="Độ khó máy"
@@ -654,7 +696,12 @@ export default function Basketball({ player }) {
           />
         )}
         <p className="entry-note">
-          🏆 Kỷ lục {mode === 'duel' ? `Đấu máy (${diffMeta.name})` : modeMeta.name}: <b>{bestScore}</b> điểm · Vuốt lên để ném, vào sạch không chạm vành được <b>SWISH +2</b>, nhiều cú sạch liên tiếp nhân ×2, ×3!
+          🏆 Kỷ lục {mode === 'duel' ? `Đấu máy (${diffMeta.name})` : modeMeta.name}: <b>{bestScore}</b> điểm ·{' '}
+          {scoring === 'that' ? (
+            <>Trong vạch <b>2 điểm</b>, ngoài vạch <b>3 điểm</b>, bị phạm lỗi thì được ném phạt <b>1 điểm</b> mỗi quả.</>
+          ) : (
+            <>Vuốt lên để ném, vào sạch không chạm vành được <b>SWISH +2</b>, nhiều cú sạch liên tiếp nhân ×2, ×3!</>
+          )}
         </p>
       </StartScreen>
     )
@@ -662,9 +709,11 @@ export default function Basketball({ player }) {
 
   const modeLabel = mode === 'duel' ? `Đấu máy · ${diffMeta.name}` : modeMeta.name.replace(/^[^\s]+\s/, '')
   const mult = comboMultiplier(hud.streak)
+  const real = scoring === 'that'
+  const fire = hud.onFire && !real
 
   return (
-    <main className="bk-game">
+    <main className={'bk-game' + (real ? ' bk-real' : '')}>
       <div className="bk-bar">
         <ModeButton onClick={handleLeave}>⚙ Đổi chế độ · {modeLabel}</ModeButton>
         <button type="button" className="bk-btn" onClick={() => setPhase(p => (p === 'play' ? 'pause' : 'play'))} disabled={phase === 'end'}>
@@ -682,9 +731,9 @@ export default function Basketball({ player }) {
           <b>{hud.score}</b>
         </div>
 
-        <div className={'bk-stat' + (hud.onFire ? ' bk-fire' : '')}>
-          <small>{hud.onFire ? `Rực lửa ×${mult}` : 'Chuỗi'}</small>
-          <b>{hud.onFire ? `🔥 ${hud.streak}` : hud.streak}</b>
+        <div className={'bk-stat' + (fire ? ' bk-fire' : '')}>
+          <small>{fire ? `Rực lửa ×${mult}` : 'Chuỗi'}</small>
+          <b>{fire ? `🔥 ${hud.streak}` : hud.streak}</b>
         </div>
 
         {mode === 'streak' ? (
@@ -758,7 +807,9 @@ export default function Basketball({ player }) {
               </div>
               {newRecord && <span className="bk-record">✨ Kỷ lục mới!</span>}
               <p className="bk-summary">
-                Vào rổ {hud.made}/{hud.shots} · Swish {hud.swishes} (liền {hud.bestSwishStreak || 0}) · Chuỗi cao nhất {hud.bestStreak}
+                {real
+                  ? `Vào rổ ${hud.made} · Ba điểm ${hud.threes || 0} · Ném phạt ${hud.ftMade || 0}`
+                  : `Vào rổ ${hud.made}/${hud.shots} · Swish ${hud.swishes} (liền ${hud.bestSwishStreak || 0})`} · Chuỗi cao nhất {hud.bestStreak}
                 <br />
                 🏆 Kỷ lục: {Math.max(bestScore, hud.score)} điểm
               </p>
@@ -775,8 +826,29 @@ export default function Basketball({ player }) {
         )}
       </div>
 
+      {real && (
+        <div className="bk-zones" role="group" aria-label="Chỗ đứng ném">
+          {[2, 3].map(z => (
+            <button
+              key={z}
+              type="button"
+              className="bk-btn"
+              aria-pressed={hud.zone === z}
+              disabled={phase !== 'play' || hud.freeThrows > 0}
+              onClick={() => stepTo(z)}
+            >
+              {z === 2 ? 'Trong vạch · 2 điểm' : 'Ngoài vạch · 3 điểm'}
+            </button>
+          ))}
+        </div>
+      )}
+
       <p className="bk-hint">
-        {hud.swishStreak > 0
+        {real
+          ? hud.freeThrows > 0
+            ? `🎯 Ném phạt: còn ${hud.freeThrows} quả, mỗi quả 1 điểm, đồng hồ dừng`
+            : 'Vuốt lên để ném · Phím 2 và 3 đổi chỗ đứng'
+          : hud.swishStreak > 0
           ? `✨ ${hud.swishStreak} SWISH liền! Cú sạch tiếp theo nhân ×${swishMultiplier(hud.swishStreak + 1)}`
           : hud.onFire
           ? `🔥 Bóng đang rực lửa (×${mult} điểm)! Giữ chuỗi nhé!`

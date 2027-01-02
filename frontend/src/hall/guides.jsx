@@ -249,16 +249,18 @@ export const guides = [
   },
   {
     id: 'bong-ro', name: 'Bóng rổ ném rổ', cover: 'basketball', people: '1 người',
-    goal: 'Vuốt ném bóng theo quỹ đạo parabol vào rổ thật chuẩn xác để ghi chuỗi Swish nhân điểm.',
+    goal: 'Vuốt ném bóng theo đường cong vào rổ để ghi thật nhiều điểm.',
     steps: [
       'Chọn chế độ 60 giây ghi điểm, Sinh tồn 3 mạng hoặc Đấu máy 1v1.',
       'Chạm vào quả bóng và vuốt lên về phía rổ (quan sát đường chấm dự đoán) rồi thả tay để ném.',
-      'Bóng lọt thẳng qua lưới không chạm vành sẽ tính là Swish (+2 điểm thưởng). Hai cú Swish liền nhân ×2, từ cú thứ ba nhân ×3.',
-      'Vào rổ 3 quả liên tiếp thì bóng Rực lửa ×2, từ 5 quả là ×3, nhân chung với chuỗi Swish. Ném trượt là mất chuỗi.',
-      'Khi chuỗi tăng cao, rổ sẽ bắt đầu di chuyển ngang và đổi độ cao để tăng thử thách.'
+      'Như thi đấu: đứng trong vạch ném được 2 điểm, lùi ra ngoài vạch được 3 điểm. Chọn chỗ đứng bằng hai nút dưới sân hoặc phím 2, 3.',
+      'Bị phạm lỗi lúc ném thì được ném phạt, mỗi quả 1 điểm và đồng hồ dừng: vào rổ được thêm 1 quả, trượt được 2 quả (ngoài vạch 3 quả).',
+      'Kiểu vui: bóng lọt thẳng qua lưới không chạm vành sẽ tính là Swish (+2 điểm thưởng). Hai cú Swish liền nhân ×2, từ cú thứ ba nhân ×3.',
+      'Kiểu vui: vào rổ 3 quả liên tiếp thì bóng Rực lửa ×2, từ 5 quả là ×3, nhân chung với chuỗi Swish. Ném trượt là mất chuỗi.',
+      'Kiểu vui: khi chuỗi tăng cao, rổ sẽ bắt đầu di chuyển ngang và đổi độ cao để tăng thử thách.'
     ],
     tips: ['Góc ném hơi cao sẽ giúp bóng rơi thẳng vào rổ và dễ ăn Swish hơn ném quá thấp.', 'Khi rổ di chuyển, hãy đón đầu hướng đi của rổ một nhịp.'],
-    score: 'Lưu điểm kỷ lục cao nhất cho từng chế độ chơi.',
+    score: 'Lưu kỷ lục riêng cho từng chế độ và từng cách tính điểm.',
     play: [['bong-ro', 'Chơi ngay']]
   },
   {
@@ -441,10 +443,10 @@ export const guides = [
     goal: 'Đánh bóng vượt qua phòng thủ đối phương để chạm mốc 7 hoặc 11 điểm và hơn 2 điểm.',
     steps: [
       'Chọn kiểu bàn Bóng bàn (vợt trượt ngang, có bóng xoáy và đập mạnh) hoặc Air Hockey (đĩa đẩy tự do trong nửa sân, đưa đĩa vào khung thành).',
+      'Bóng bàn có hai luật. Bàn chuẩn: bóng phải nảy trong bàn đối phương, rơi ra ngoài là mất điểm. Bàn có thành: bóng bật vào thành bên.',
       'Chọn Đấu máy hoặc 2 người cùng máy, cùng mốc điểm thắng (7 hoặc 11 điểm).',
       'Kéo trực tiếp trên sân (hỗ trợ cảm ứng đa điểm cho 2 người) hoặc dùng phím A/D và mũi tên trái/phải để điều khiển.',
       'Di chuyển vợt nhanh khi chạm bóng để tạo đường bóng xoáy khó đoán.'
-      'Bóng bàn có hai luật. Bàn chuẩn: bóng phải nảy trong bàn đối phương, rơi ra ngoài là mất điểm. Bàn có thành: bóng bật vào thành bên.',
     ],
     tips: ['Ở Bàn chuẩn, đỡ bóng bằng giữa vợt cho an toàn; đỡ bằng mép vợt thì bóng đi sát biên, khó đỡ nhưng dễ ra ngoài.', 'Ở bàn Bóng bàn, vẩy vợt ngang lúc tiếp xúc bóng sẽ bẻ cong quỹ đạo bóng.', 'Ở Air Hockey, giữ đĩa gần khung thành khi phòng thủ và đẩy thẳng nhanh để phản công.'],
     score: 'Bóng bàn: đạt mốc điểm và hơn 2 điểm mới thắng, mỗi người giao 2 quả liên tiếp, hòa sát nút thì đổi giao từng quả. Air Hockey: chạm mốc trước là thắng.',

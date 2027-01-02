@@ -590,7 +590,7 @@ Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.te
 | `/giai-cuu-ket-xe` | `rushhour` | Bãi xe 6×6, 20 màn, chấm sao theo số nước tối ưu |
 | `/mat-chuoc-xep-tang` | `mahjong` | Mạt chược xếp tầng, 3 thế bài; gợi ý và xáo bài cộng 15 giây |
 | `/noi-dong-mau` | `flowfree` | Nối màu phủ kín bàn 5×5, 6×6, 7×7 |
-| `/bong-ro` | `basketball` | Ném rổ 60 giây, sinh tồn, đấu máy; Swish liên tiếp nhân ×2, ×3 |
+| `/bong-ro` | `basketball` | Ném rổ 60 giây, sinh tồn, đấu máy; luật thật 2–3 điểm theo vạch và ném phạt, hoặc kiểu vui nhân điểm |
 | `/pha-gach` | `breakout` | Phá gạch 10 màn hoặc vô tận, 5 vật phẩm |
 | `/ban-bi-sat` | `pinball` | Bắn bi sắt 2 bàn, có đường dốc và Multiball |
 | `/giai-o-chu` | `crossword` | Ô chữ tiếng Việt 8 chủ đề, tự lưu ô chữ dở |

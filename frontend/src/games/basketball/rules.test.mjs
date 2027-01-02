@@ -4,6 +4,9 @@ import {
   BASE_HOOP_X,
   BASE_HOOP_Y,
   GRAVITY,
+  ARC,
+  ZONES,
+  setZone,
   START_X,
   START_Y,
   comboMultiplier,
@@ -189,4 +192,78 @@ test('arcade and duel timers end at 0 and determine duel winner', () => {
   assert.equal(resD.state.endReason, 'time-up')
   assert.ok(resD.state.bot.score > 0, 'bot should score during duel')
   assert.equal(resD.state.winner, 'player')
+})
+
+// Thả bóng thẳng vào rổ, giữ nguyên thông tin cú ném.
+function drop(g, extra = {}) {
+  return sim({ ...g, ball: { ...g.ball, x: g.hoop.x, y: g.hoop.y - 45, vx: 0, vy: 120, state: 'flying', wasAboveRim: true, canCollide: true, ...extra } }, 0.8)
+}
+
+test('luật thật: trong vạch 2 điểm, ngoài vạch 3 điểm, không nhân chuỗi, rổ đứng yên', () => {
+  let g = freshGame({ mode: 'streak', scoring: 'that' })
+  for (let i = 0; i < 4; i++) g = drop(g).state
+  assert.equal(g.score, 8)
+  g = setZone(g, 3)
+  assert.equal(g.zone, 3)
+  g = drop(g).state
+  assert.equal(g.score, 11)
+  assert.equal(g.threes, 1)
+  assert.equal(g.hoop.moving, false)
+  assert.equal(g.hoop.x, BASE_HOOP_X)
+})
+
+test('chỗ đứng luôn đúng phía của vạch 3 điểm', () => {
+  const inside = (x, y) => ((x - ARC.x) / ARC.rx) ** 2 + ((y - ARC.y) / ARC.ry) ** 2 < 1
+  for (const x of [ZONES[2].from, 200, ZONES[2].to]) assert.ok(inside(x, ZONES[2].y))
+  for (const x of [ZONES[3].from, 200, ZONES[3].to]) assert.ok(!inside(x, ZONES[3].y))
+})
+
+test('ném phạt: trượt khi bị phạm lỗi được 2 quả, mỗi quả 1 điểm, đồng hồ dừng', () => {
+  let g = freshGame({ mode: 'arcade', scoring: 'that' })
+  const res = sim(shootBall(g, 600, -500, () => 0), 4.5)
+  g = res.state
+  assert.ok(res.events.some(e => e.type === 'foul' && e.throws === 2))
+  assert.equal(g.misses, 0)
+  assert.equal(g.freeThrows, 2)
+  assert.equal(setZone(g, 3), g)
+  const clock = g.timeLeft
+  g = drop(g, { free: true }).state
+  assert.equal(g.score, 1)
+  assert.equal(g.freeThrows, 1)
+  g = sim(shootBall(g, 600, -500), 2, 1 / 60).state
+  assert.equal(g.freeThrows, 0)
+  assert.equal(g.score, 1)
+  assert.equal(g.misses, 0)
+  assert.ok(clock - g.timeLeft < 2)
+})
+
+test('ném phạt: vào rổ khi bị phạm lỗi được thêm 1 quả, ngoài vạch trượt được 3 quả', () => {
+  const g = freshGame({ mode: 'streak', scoring: 'that' })
+  const plus = drop(g, { fouled: true }).state
+  assert.equal(plus.score, 2)
+  assert.equal(plus.freeThrows, 1)
+  const three = sim(shootBall(setZone(g, 3), 600, -500, () => 0), 4.5).state
+  assert.equal(three.freeThrows, 3)
+  assert.equal(three.lives, 3)
+})
+
+test('luật thật: bóng rời tay trước còi vẫn được tính', () => {
+  const g = { ...freshGame({ mode: 'arcade', scoring: 'that' }), timeLeft: 0.05 }
+  const { state } = drop(g)
+  assert.equal(state.over, true)
+  assert.equal(state.score, 2)
+})
+
+test('luật thật: từ mọi chỗ đứng đều có cú ném vào rổ', () => {
+  for (const zone of [2, 3]) {
+    for (const r of [0, 0.5, 1]) {
+      const g = freshGame({ mode: 'streak', scoring: 'that' })
+      const start = setZone({ ...g, zone: zone === 2 ? 3 : 2 }, zone, () => r)
+      let ok = false
+      for (let vy = -900; vy >= -1150 && !ok; vy -= 10) {
+        for (let vx = -250; vx <= 250 && !ok; vx += 10) ok = sim(shootBall(start, vx, vy), 2).state.score === zone
+      }
+      assert.ok(ok, `vùng ${zone}, chỗ ${r}`)
+    }
+  }
 })

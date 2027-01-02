@@ -102,7 +102,7 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 | Bóng bàn | Cách biệt 2. Bàn chuẩn ra ngoài mất điểm, giao bóng nảy hai bên; bàn có thành là kiểu vui | Đánh đôi; trận nhiều ván |
 | Bóng chuyền bãi biển | Đúng 3 chạm, trận tới 7, 15 hoặc 21 điểm, hơn 2 điểm mới thắng | Gió; sân đêm |
 | Bóng né | Đúng, bắt bóng cứu đồng đội | Sân có vật cản; bóng đặc biệt; chế độ vua né |
-| Bóng rổ | Đơn giản hóa | Ném phạt, ném 3 điểm theo vạch; rổ di chuyển |
+| Bóng rổ | Ném 2–3 điểm theo vạch, có ném phạt; kiểu vui nhân điểm giữ riêng | Thi ném 3 điểm theo 5 vị trí |
 | Bóng đá đầu to | Kiểu vui | Đấu 2–2; kỹ năng riêng từng cầu thủ |
 | Đua xe mini | Hợp lý | Mưa, đêm; đua đội; bản ghi bóng ma của mình |
 | Đua xe địa hình | Hợp lý | Vẽ đường đua; thử thách nhào lộn |
