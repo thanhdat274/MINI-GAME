@@ -6,7 +6,7 @@ import { askUser } from '../../ask'
 import { read, save } from '../../storage'
 import useSounds from '../memory/useSounds'
 import {
-  ALL_CELLS, DIRS, P1, P2, TARGET_CAPTURES, keyOf, parseKey,
+  DIRS, P1, P2, VARIANTS, cellsFor, keyOf, parseKey,
   createState, isValidSelection, getValidDirections, applyMove, chooseAIMove,
 } from './rules.mjs'
 import './abalone.css'
@@ -14,6 +14,11 @@ import './abalone.css'
 const MODES = [
   ['ai', 'Đấu máy', 'Chơi với AI'],
   ['pvp', '2 người', 'Cùng máy'],
+]
+
+const BOARDS = [
+  ['mini', 'Mini', '37 ô · đẩy rơi 4'],
+  ['standard', 'Chuẩn', '61 ô · đẩy rơi 6'],
 ]
 
 const LEVELS = [
@@ -24,26 +29,34 @@ const LEVELS = [
 const DIR_LABELS = ['→', '↗', '↖', '←', '↙', '↘']
 const DIR_NAMES = ['Phải', 'Trên phải', 'Trên trái', 'Trái', 'Dưới trái', 'Dưới phải']
 
-const HEX_SIZE = 24
+const HEX_SIZE = { mini: 23, standard: 19 }
 const CX = 180
 const CY = 166
 
-function axialToPixel(q, r) {
-  const x = CX + HEX_SIZE * Math.sqrt(3) * (q + r / 2)
-  const y = CY + HEX_SIZE * 1.5 * r
+function axialToPixel(q, r, size) {
+  const x = CX + size * Math.sqrt(3) * (q + r / 2)
+  const y = CY + size * 1.5 * r
   return [x, y]
+}
+
+// Viền lục giác ôm đúng hình bàn: cạnh trên và dưới nằm ngang.
+function outline(radius, size) {
+  const w = Math.sqrt(3) * size * radius, h = 1.5 * size * radius, m = size * 1.05
+  return [[w + m, 0], [w / 2 + m * 0.6, h + m], [-w / 2 - m * 0.6, h + m], [-w - m, 0], [-w / 2 - m * 0.6, -h - m], [w / 2 + m * 0.6, -h - m]]
+    .map(([x, y]) => `${CX + x},${CY + y}`).join(' ')
 }
 
 export default function Abalone({ player }) {
   const [started, setStarted] = useState(false)
   const [mode, setMode] = useState('ai')
   const [level, setLevel] = useState('hard')
+  const [variant, setVariant] = useState('mini')
   const [state, setState] = useState(() => createState())
   const [selected, setSelected] = useState([])
   const sound = useSounds('abalone')
   const aiTimer = useRef(null)
 
-  const recordKey = `abalone:${player?.type || 'guest'}:${player?.name || 'guest'}:${mode}:${level}`
+  const recordKey = `abalone:${player?.type || 'guest'}:${player?.name || 'guest'}:${mode}:${level}${variant === 'mini' ? '' : ':' + variant}`
   const [wins, setWins] = useState(() => Number(read(recordKey)) || 0)
 
   useEffect(() => {
@@ -100,7 +113,7 @@ export default function Abalone({ player }) {
 
   function startGame() {
     clearTimeout(aiTimer.current)
-    setState(createState())
+    setState(createState(variant))
     setSelected([])
     setStarted(true)
   }
@@ -172,6 +185,7 @@ export default function Abalone({ player }) {
     return (
       <StartScreen path="co-day-bi" start={startGame}>
         <Choices title="Chế độ chơi" options={MODES} value={mode} onChange={setMode} />
+        <Choices title="Bàn cờ" options={BOARDS} value={variant} onChange={setVariant} />
         {mode === 'ai' && (
           <Choices title="Độ khó" options={LEVELS} value={level} onChange={setLevel} />
         )}
@@ -179,6 +193,8 @@ export default function Abalone({ player }) {
     )
   }
 
+  const { radius, target } = VARIANTS[variant]
+  const size = HEX_SIZE[variant]
   const modeLabel = mode === 'ai'
     ? `Đấu máy · ${level === 'easy' ? 'Dễ' : 'Khó'}`
     : '2 người cùng máy'
@@ -197,7 +213,7 @@ export default function Abalone({ player }) {
 
   return (
     <main className="ab-wrap">
-      <ModeButton onClick={changeMode}>⚙ Đổi chế độ · {modeLabel}</ModeButton>
+      <ModeButton onClick={changeMode}>⚙ Đổi chế độ · {modeLabel}{variant === 'standard' ? ' · Bàn chuẩn' : ''}</ModeButton>
 
       <div className="ab-hud">
         <div className="ab-status" aria-live="polite">
@@ -213,16 +229,16 @@ export default function Abalone({ player }) {
       <div className="ab-scores">
         <div className="ab-pill">
           <span>{p1Name}</span>
-          <span>Ăn: {state.captured[P1]}/{TARGET_CAPTURES}</span>
+          <span>Ăn: {state.captured[P1]}/{target}</span>
         </div>
         <div className="ab-pill">
           <span>{p2Name}</span>
-          <span>Ăn: {state.captured[P2]}/{TARGET_CAPTURES}</span>
+          <span>Ăn: {state.captured[P2]}/{target}</span>
         </div>
       </div>
 
       <div className="ab-board-box">
-        <svg viewBox="0 0 360 332" className="ab-svg" role="img" aria-label="Bàn cờ lục giác Abalone">
+        <svg viewBox="20 24 320 284" className="ab-svg" role="img" aria-label="Bàn cờ lục giác Abalone">
           <defs>
             <radialGradient id="ab-marble-1" cx="35%" cy="30%" r="70%">
               <stop offset="0%" stopColor="#ffffff" />
@@ -238,14 +254,14 @@ export default function Abalone({ player }) {
 
           {/* Khung lục giác nền */}
           <polygon
-            points="180,10 330,88 330,244 180,322 30,244 30,88"
+            points={outline(radius, size)}
             fill="var(--surface-soft)"
             stroke="var(--border)"
             strokeWidth="3"
           />
 
-          {ALL_CELLS.map(({ q, r, key }) => {
-            const [x, y] = axialToPixel(q, r)
+          {cellsFor(variant).map(({ q, r, key }) => {
+            const [x, y] = axialToPixel(q, r, size)
             const val = state.board[key]
             const isSel = selectedSet.has(key)
             const isTarget = targetDirMap.has(key)
@@ -263,7 +279,7 @@ export default function Abalone({ player }) {
                 <circle
                   cx={x}
                   cy={y}
-                  r={18}
+                  r={size * 0.77}
                   fill={isTarget ? 'var(--mint)' : 'var(--surface-subtle)'}
                   stroke={isSel ? 'var(--brand)' : isTarget ? 'var(--success)' : 'var(--divider)'}
                   strokeWidth={isSel ? 3 : isTarget ? 2.5 : 1.5}
@@ -272,7 +288,7 @@ export default function Abalone({ player }) {
                   <circle
                     cx={x}
                     cy={y}
-                    r={14.5}
+                    r={size * 0.62}
                     fill={val === P1 ? 'url(#ab-marble-1)' : 'url(#ab-marble-2)'}
                     stroke={isSel ? 'var(--accent)' : isLast ? 'var(--brand)' : (val === P1 ? '#64748b' : '#475569')}
                     strokeWidth={isSel ? 3 : 1.6}

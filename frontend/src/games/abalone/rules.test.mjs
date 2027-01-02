@@ -73,3 +73,32 @@ test('reaching 4 captures wins the game and AI picks winning push', () => {
   const next = applyMove(s, move.keys, move.dirIndex)
   assert.equal(next.winner, P2)
 })
+
+test('standard board has 61 cells, 14 marbles per side and needs 6 captures', () => {
+  const s = createState('standard')
+  assert.equal(Object.keys(s.board).length, 61)
+  for (const p of [P1, P2]) assert.equal(Object.values(s.board).filter(v => v === p).length, 14)
+  // Ô ngoài mép bàn mini vẫn nằm trong bàn chuẩn: đẩy tới đó chưa tính là rơi.
+  for (const key of Object.keys(s.board)) s.board[key] = EMPTY
+  s.board[keyOf(1, 0)] = P1
+  s.board[keyOf(2, 0)] = P1
+  s.board[keyOf(3, 0)] = P2
+  const inside = applyMove(s, [keyOf(1, 0), keyOf(2, 0)], 0)
+  assert.equal(inside.captured[P1], 0)
+  assert.equal(inside.board[keyOf(4, 0)], P2)
+  assert.equal(inside.variant, 'standard')
+
+  s.captured[P1] = 4
+  s.board[keyOf(3, 0)] = EMPTY
+  s.board[keyOf(3, 0)] = P1
+  s.board[keyOf(4, 0)] = P2
+  const fifth = applyMove(s, [keyOf(2, 0), keyOf(3, 0)], 0)
+  assert.equal(fifth.captured[P1], 5)
+  assert.equal(fifth.winner, null)
+})
+
+test('AI finds a legal move on the standard board', () => {
+  const s = createState('standard')
+  const move = chooseAIMove(s, 'hard', () => 0.5)
+  assert.notEqual(applyMove(s, move.keys, move.dirIndex), s)
+})

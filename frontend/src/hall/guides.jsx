@@ -2825,8 +2825,9 @@ export const guides = [
   },
   {
     id: 'co-day-bi', name: 'Cờ Đẩy Bi Lục Giác', cover: 'abalone', people: '1–2 người',
-    goal: 'Đẩy rơi 4 viên bi của đối thủ ra khỏi mép bàn lục giác trước.',
+    goal: 'Đẩy bi đối thủ rơi khỏi mép bàn lục giác trước: 4 viên ở bàn mini, 6 viên ở bàn chuẩn.',
     steps: [
+      'Chọn bàn trước ván: mini 37 ô, mỗi bên 9 bi; chuẩn 61 ô, mỗi bên 14 bi. Trắng đi trước.',
       'Bấm chọn từ 1 đến 3 viên bi thẳng hàng của mình rồi bấm ô đích để đẩy.',
       'Đẩy thẳng hàng có ưu thế quân số: 2 bi đẩy được 1 bi đối thủ, 3 bi đẩy được 1 hoặc 2 bi đối thủ.',
       'Cũng có thể đẩy ngang nhóm bi sang các ô trống song song.'

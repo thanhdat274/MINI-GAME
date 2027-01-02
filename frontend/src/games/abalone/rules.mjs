@@ -1,10 +1,15 @@
-// Luật chơi Cờ Đẩy Bi Lục Giác (Abalone mini) — thuần logic, không phụ thuộc DOM/React.
+// Luật chơi Cờ Đẩy Bi Lục Giác (Abalone: bàn mini 37 ô và bàn chuẩn 61 ô) — thuần logic, không phụ thuộc DOM/React.
 
 export const RADIUS = 3
 export const EMPTY = 0
 export const P1 = 1 // Trắng (phía dưới)
 export const P2 = 2 // Đen (phía trên)
-export const TARGET_CAPTURES = 4
+export const TARGET_CAPTURES = 4 // bàn mini
+
+export const VARIANTS = {
+  mini: { radius: 3, target: 4 },
+  standard: { radius: 4, target: 6 },
+}
 
 export const DIRS = [
   [1, 0],   // 0: Phải
@@ -22,38 +27,49 @@ export function parseKey(k) {
   return [q, r]
 }
 
-export function isOnBoard(q, r) {
-  return Math.abs(q) <= RADIUS && Math.abs(r) <= RADIUS && Math.abs(q + r) <= RADIUS
+export function isOnBoard(q, r, radius = RADIUS) {
+  return Math.abs(q) <= radius && Math.abs(r) <= radius && Math.abs(q + r) <= radius
 }
 
 export function hexDist(q, r) {
   return Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r))
 }
 
-// Danh sách 37 ô lục giác bán kính 3
-export const ALL_CELLS = (() => {
+function buildCells(radius) {
   const list = []
-  for (let r = -RADIUS; r <= RADIUS; r++) {
-    for (let q = -RADIUS; q <= RADIUS; q++) {
-      if (isOnBoard(q, r)) list.push({ q, r, key: keyOf(q, r) })
+  for (let r = -radius; r <= radius; r++) {
+    for (let q = -radius; q <= radius; q++) {
+      if (isOnBoard(q, r, radius)) list.push({ q, r, key: keyOf(q, r) })
     }
   }
   return list
-})()
+}
 
-export function createInitialBoard() {
+const CELLS = { mini: buildCells(3), standard: buildCells(4) }
+export const cellsFor = variant => CELLS[variant] || CELLS.mini
+// Danh sách 37 ô của bàn mini
+export const ALL_CELLS = CELLS.mini
+
+export function createInitialBoard(variant = 'mini') {
   const board = {}
-  for (const { q, r, key } of ALL_CELLS) {
-    if (r === -3 || r === -2) board[key] = P2
-    else if (r === 3 || r === 2) board[key] = P1
-    else board[key] = EMPTY
+  for (const { q, r, key } of cellsFor(variant)) {
+    let owner = EMPTY
+    if (variant === 'standard') {
+      // Thế khai cuộc chuẩn: hai hàng cuối đầy bi, hàng thứ ba có 3 bi ở giữa.
+      const middle = Math.abs(2 * q + r) <= 2
+      if (r <= -3 || (r === -2 && middle)) owner = P2
+      else if (r >= 3 || (r === 2 && middle)) owner = P1
+    } else if (r <= -2) owner = P2
+    else if (r >= 2) owner = P1
+    board[key] = owner
   }
   return board
 }
 
-export function createState() {
+export function createState(variant = 'mini') {
   return {
-    board: createInitialBoard(),
+    variant,
+    board: createInitialBoard(variant),
     turn: P1,
     captured: { [P1]: 0, [P2]: 0 },
     winner: null,
@@ -134,9 +150,9 @@ export function simulateMove(board, keys, dirIndex, player) {
     const lead = sorted[sorted.length - 1]
     const nq = lead.q + dq
     const nr = lead.r + dr
-    if (!isOnBoard(nq, nr)) return null
-
     const nextKey = keyOf(nq, nr)
+    if (!(nextKey in board)) return null
+
     const nextVal = board[nextKey]
 
     if (nextVal === player) return null
@@ -153,7 +169,7 @@ export function simulateMove(board, keys, dirIndex, player) {
     const oppChain = []
     let cq = nq
     let cr = nr
-    while (isOnBoard(cq, cr) && board[keyOf(cq, cr)] === opp) {
+    while (board[keyOf(cq, cr)] === opp) {
       oppChain.push({ q: cq, r: cr, k: keyOf(cq, cr) })
       cq += dq
       cr += dr
@@ -163,7 +179,7 @@ export function simulateMove(board, keys, dirIndex, player) {
     if (oppChain.length >= sorted.length) return null
 
     // Ô sau chuỗi quân đối thủ phải trống hoặc ra ngoài mép bàn
-    const pushedOut = !isOnBoard(cq, cr)
+    const pushedOut = !(keyOf(cq, cr) in board)
     if (!pushedOut && board[keyOf(cq, cr)] !== EMPTY) return null
 
     const nextBoard = { ...board }
@@ -185,7 +201,6 @@ export function simulateMove(board, keys, dirIndex, player) {
     const [q, r] = parseKey(k)
     const nq = q + dq
     const nr = r + dr
-    if (!isOnBoard(nq, nr)) return null
     const nk = keyOf(nq, nr)
     if (board[nk] !== EMPTY) return null
     movedKeys.push(nk)
@@ -213,8 +228,9 @@ export function applyMove(state, keys, dirIndex) {
   const captured = { ...state.captured }
   if (sim.pushedOut) captured[state.turn] += 1
 
-  const winner = captured[state.turn] >= TARGET_CAPTURES ? state.turn : null
+  const winner = captured[state.turn] >= VARIANTS[state.variant || 'mini'].target ? state.turn : null
   return {
+    variant: state.variant,
     board: sim.board,
     turn: winner !== null ? state.turn : (state.turn === P1 ? P2 : P1),
     captured,
@@ -226,7 +242,10 @@ export function applyMove(state, keys, dirIndex) {
 
 // Sinh tất cả nước đi hợp lệ của một người chơi
 export function getAllLegalMoves(board, player) {
-  const myCells = ALL_CELLS.filter(c => board[c.key] === player)
+  const myCells = Object.keys(board).filter(key => board[key] === player).map(key => {
+    const [q, r] = parseKey(key)
+    return { q, r, key }
+  })
   const selections = []
 
   // Chọn 1 viên
@@ -257,18 +276,19 @@ export function getAllLegalMoves(board, player) {
   return moves
 }
 
-function evaluateState(board, captured, me) {
+function evaluateState(board, captured, me, variant = 'mini') {
+  const { radius, target } = VARIANTS[variant]
   const opp = me === P1 ? P2 : P1
-  if (captured[me] >= TARGET_CAPTURES) return 100000
-  if (captured[opp] >= TARGET_CAPTURES) return -100000
+  if (captured[me] >= target) return 100000
+  if (captured[opp] >= target) return -100000
 
   let score = (captured[me] - captured[opp]) * 180
-  for (const { q, r, key } of ALL_CELLS) {
+  for (const { q, r, key } of cellsFor(variant)) {
     const v = board[key]
     if (v === EMPTY) continue
     const dist = hexDist(q, r)
     // Giữ tâm tốt hơn, đứng sát mép (dist = 3) nguy hiểm
-    const posVal = (RADIUS - dist) * 14 - (dist === RADIUS ? 10 : 0)
+    const posVal = (radius - dist) * 14 - (dist === radius ? 10 : 0)
     if (v === me) score += posVal
     else score -= posVal
   }
@@ -295,7 +315,7 @@ export function chooseAIMove(state, level = 'hard', rng = Math.random) {
   for (const m of moves) {
     const nextCap = { ...state.captured }
     if (m.sim.pushedOut) nextCap[me] += 1
-    let sc = evaluateState(m.sim.board, nextCap, me)
+    let sc = evaluateState(m.sim.board, nextCap, me, state.variant)
     // Ưu tiên đẩy quân đối thủ ra xa tâm
     if (m.sim.pushedOut) sc += 220
     if (sc > bestScore) {

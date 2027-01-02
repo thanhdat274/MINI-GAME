@@ -713,7 +713,7 @@ export const catalog = [
   {id:'iceslide',group:'giai-do',path:'me-cung-bang-truot',name:'Mê Cung Băng Trượt',detail:'1 người · 15 màn trượt băng tìm cửa thoát · Hoàn tác',Cover:IceSlideCover},
   {id:'slitherlink',group:'giai-do',path:'vong-khep-kin',name:'Vòng Khép Kín',detail:'1 người · 12 màn Slitherlink · Vẽ 1 vòng quanh ô số',Cover:SlitherlinkCover},
   {id:'pentago',group:'co',path:'co-xoay-ban',name:'Cờ Xoay Bàn',detail:'1–2 người · Đặt bi & Xoay góc 3×3 · Nối 5 thẳng hàng',Cover:PentagoCover},
-  {id:'abalone',group:'co',path:'co-day-bi',name:'Cờ Đẩy Bi Lục Giác',detail:'1–2 người · Bàn 37 ô · Đẩy rơi 4 bi đối thủ thắng',Cover:AbaloneCover},
+  {id:'abalone',group:'co',path:'co-day-bi',name:'Cờ Đẩy Bi Lục Giác',detail:'1–2 người · Bàn 37 hoặc 61 ô · Đẩy rơi bi đối thủ',Cover:AbaloneCover},
   {id:'penalty',group:'hanh-dong',path:'da-phat-den',name:'Đá Phạt Đền 11m',detail:'1–2 người · Sút phạt & Bắt bóng luân lưu · Đấu máy & Cùng máy',Cover:PenaltyCover},
   {id:'swinghook',group:'hanh-dong',path:'du-day-moc',name:'Đu Dây Móc',detail:'1 người · Con lắc vật lý bay qua móc treo · 10 màn & Vô tận',Cover:SwingHookCover},
   {id:'falldown',group:'hanh-dong',path:'roi-xuyen-khe',name:'Rơi Xuyên Khe',detail:'1 người · Lách bóng qua khe sàn trồi lên · Ăn sao tăng tốc',Cover:FallDownCover},
