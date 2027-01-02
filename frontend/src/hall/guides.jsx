@@ -394,6 +394,19 @@ export const guides = [
     play: [['meo-no', 'Chơi ngay']]
   },
   {
+    id: 'co-tu-dong', name: 'Cờ tự động mini', cover: 'autobattler', people: '1 người',
+    goal: 'Mua quân, ghép sao, kích hoạt tộc hệ và sắp xếp đội hình để chiến thắng qua các vòng giao tranh tự động.',
+    steps: [
+      'Chọn chế độ Chiến dịch 10 vòng hoặc Vô tận và độ khó.',
+      'Ở pha Chuẩn bị: mua quân trong cửa hàng, chạm để xếp quân lên 2 hàng dưới của bàn cờ 4×5 hoặc hàng dự bị.',
+      'Sở hữu 3 quân giống nhau 1★ sẽ tự động ghép thành 2★ (mạnh vượt trội), và 3 quân 2★ ghép thành 3★.',
+      'Kích hoạt mốc 2 hoặc 4 quân cùng tộc hệ (Hiệp sĩ, Cung thủ, Pháp sư, Sát thủ, Thú tộc, Hỏa tộc), rồi bấm Chiến đấu.'
+    ],
+    tips: ['Giữ mốc 10, 20, 30 vàng để nhận thêm tiền lãi mỗi vòng (+1 đến +3 vàng).', 'Đặt Hiệp sĩ / Thú tộc ở hàng trước chịu đòn, Cung thủ / Pháp sư ở hàng sau gây sát thương.'],
+    score: 'Chiến dịch thắng khi vượt qua vòng 10; chế độ Vô tận lưu kỷ lục số vòng trụ vững cao nhất.',
+    play: [['co-tu-dong', 'Chơi ngay']]
+  },
+  {
     id: 'golf-mini',
     name: 'Golf mini',
     cover: 'golf',
