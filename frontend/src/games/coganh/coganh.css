@@ -266,6 +266,14 @@
   pointer-events: none;
 }
 
+.cg-forced {
+  fill: none;
+  stroke: #16a34a;
+  stroke-width: 5;
+  stroke-dasharray: 9 6;
+  pointer-events: none;
+}
+
 .cg-last-to {
   fill: none;
   stroke: #ffda50;

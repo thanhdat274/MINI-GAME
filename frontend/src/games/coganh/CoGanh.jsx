@@ -16,6 +16,7 @@ import {
   createInitialState,
   countPieces,
   getValidDestinations,
+  getTurnMoves,
   applyMove,
   chooseBotMove,
 } from './rules.mjs'
@@ -30,6 +31,11 @@ const LEVELS = [
   ['de', 'Dễ', 'Chơi thư giãn'],
   ['vua', 'Vừa', 'Biết gánh quân'],
   ['kho', 'Khó', 'Tính sâu 3 nước'],
+]
+
+const OPEN_RULES = [
+  ['on', 'Có', 'Bị mở là phải vào gánh'],
+  ['off', 'Không', 'Được đi tự do'],
 ]
 
 const LEVEL_NAMES = { de: 'Dễ', vua: 'Vừa', kho: 'Khó' }
@@ -69,8 +75,9 @@ export default function CoGanh({ player }) {
     const saved = read('coganh:level')
     return saved && LEVEL_NAMES[saved] ? saved : 'vua'
   })
+  const [open, setOpen] = useState(() => (read('coganh:open') === 'off' ? 'off' : 'on'))
   const [started, setStarted] = useState(false)
-  const [history, setHistory] = useState(() => [createInitialState(RED)])
+  const [history, setHistory] = useState(() => [createInitialState(RED, open === 'on')])
   const [selected, setSelected] = useState(-1)
   const [stats, setStats] = useState(() => loadStats(player))
 
@@ -85,8 +92,15 @@ export default function CoGanh({ player }) {
   const validTargets = useMemo(() => {
     if (selected < 0 || state.done || isBotTurn) return new Set()
     if (state.board[selected] !== state.turn) return new Set()
+    if (state.forced.length > 0) return new Set(getTurnMoves(state).filter(move => move.from === selected).map(move => move.to))
     return new Set(getValidDestinations(state.board, selected))
   }, [selected, state, isBotTurn])
+
+  // Quân phải đi khi đối phương vừa mở (không tính lượt của máy)
+  const forcedFrom = useMemo(
+    () => new Set(state.done || isBotTurn ? [] : state.forced.map(move => move.from)),
+    [state, isBotTurn]
+  )
 
   useEffect(() => {
     setStats(loadStats(player))
@@ -165,7 +179,7 @@ export default function CoGanh({ player }) {
 
   function startNewGame() {
     reportedRef.current = false
-    setHistory([createInitialState(RED)])
+    setHistory([createInitialState(RED, open === 'on')])
     setSelected(-1)
   }
 
@@ -206,6 +220,7 @@ export default function CoGanh({ player }) {
     const piece = state.board[idx]
 
     if (piece === state.turn) {
+      if (forcedFrom.size > 0 && !forcedFrom.has(idx)) return
       setSelected(prev => (prev === idx ? -1 : idx))
       return
     }
@@ -246,6 +261,15 @@ export default function CoGanh({ player }) {
             }}
           />
         )}
+        <Choices
+          title="Luật thế mở"
+          options={OPEN_RULES}
+          value={open}
+          onChange={next => {
+            setOpen(next)
+            save('coganh:open', next)
+          }}
+        />
       </StartScreen>
     )
   }
@@ -265,6 +289,8 @@ export default function CoGanh({ player }) {
         : `${state.winner === RED ? redName : blueName} thắng!`
     : isBotTurn
       ? `${blueName} đang tính nước…`
+      : selected < 0 && forcedFrom.size > 0
+      ? `Thế mở! ${state.turn === RED ? redName : blueName} phải vào gánh`
       : selected >= 0
         ? 'Chọn giao điểm xanh lá để di chuyển'
         : `Lượt của ${state.turn === RED ? redName : blueName}`
@@ -355,7 +381,7 @@ export default function CoGanh({ player }) {
             const isLastFrom = state.lastMove?.from === idx
             const isLastTo = state.lastMove?.to === idx
             const isFlipped = flippedSet.has(idx)
-            const interactive = !state.done && !isBotTurn && (piece === state.turn || isValid)
+            const interactive = !state.done && !isBotTurn && (isValid || (piece === state.turn && (forcedFrom.size === 0 || forcedFrom.has(idx))))
             const label = `Hàng ${rowOf(idx) + 1} cột ${colOf(idx) + 1}, ${
               piece === RED ? 'quân Đỏ' : piece === BLUE ? 'quân Xanh' : isValid ? 'ô trống đi được' : 'ô trống'
             }`
@@ -400,6 +426,7 @@ export default function CoGanh({ player }) {
                       (isLastTo ? ' is-moved' : '')
                     }
                   >
+                    {forcedFrom.has(idx) && !isSelected && <circle className="cg-forced" cx={x} cy={y} r="34" />}
                     {isSelected && <circle className="cg-selected-ring" cx={x} cy={y} r="33" />}
                     {isLastTo && !isSelected && <circle className="cg-last-to" cx={x} cy={y} r="32" />}
                     <circle cx={x} cy={y + 4} r="27" fill="rgba(32, 29, 53, 0.34)" />
@@ -479,6 +506,7 @@ export default function CoGanh({ player }) {
           <strong>Luật nhanh:</strong> Di chuyển 1 quân theo đường nối sang giao điểm trống kề bên.
           Đi vào giữa 2 quân địch đối xứng trên cùng đường thẳng để <strong>Gánh</strong>;
           vây kín cụm quân địch hết đường đi để <strong>Vây</strong> và lật toàn bộ sang màu mình.
+          {state.open && <> Dời quân để lại khe cho đối phương gánh là <strong>Mở</strong>: đối phương bắt buộc phải vào gánh.</>}
         </p>
       </div>
     </main>

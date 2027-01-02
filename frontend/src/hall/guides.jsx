@@ -332,12 +332,13 @@ export const guides = [
     id: 'co-ganh', name: 'Cờ gánh', cover: 'coganh', people: '1–2 người',
     goal: 'Gánh và vây quân đối phương để đổi màu toàn bộ bàn cờ sang phe mình.',
     steps: [
-      'Chọn Đấu máy (Dễ, Vừa, Khó) hoặc 2 người cùng máy.',
+      'Chọn Đấu máy (Dễ, Vừa, Khó) hoặc 2 người cùng máy, có hoặc không chơi luật thế mở.',
       'Mỗi lượt, chọn một quân của mình và di chuyển theo đường kẻ tới một giao điểm trống liền kề.',
       'Gánh: khi quân bạn đi vào chính giữa hai quân đối phương nằm đối xứng trên cùng một đường thẳng (ngang, dọc hoặc chéo), cả hai quân đó lập tức đổi thành quân của bạn.',
-      'Vây (Chẹt): sau khi đi, nhóm quân đối phương bị khóa kín không còn nước đi hợp lệ nào cũng bị đổi phe.'
+      'Vây (Chẹt): sau khi đi, nhóm quân đối phương bị khóa kín không còn nước đi hợp lệ nào cũng bị đổi phe.',
+      'Thế mở: dời một quân ra mà không ăn quân, để lại khe cho đối phương vào gánh, thì đối phương bắt buộc phải vào gánh. Quân phải đi có viền xanh lá.'
     ],
-    tips: ['Các giao điểm có đường chéo (góc, tâm và trung điểm cạnh) rất mạnh để tạo thế Gánh kép.', 'Đừng ham ăn một quân mà mở khe cho đối thủ lao vào Gánh ngược lại.'],
+    tips: ['Các giao điểm có đường chéo (góc, tâm và trung điểm cạnh) rất mạnh để tạo thế Gánh kép.', 'Mở một khe để ép đối thủ vào gánh, rồi gánh hoặc vây lại được nhiều quân hơn.'],
     score: 'Ai thu phục toàn bộ quân đối phương (hoặc khiến đối phương hết nước đi) sẽ thắng.',
     play: [['co-ganh', 'Chơi ngay']]
   },

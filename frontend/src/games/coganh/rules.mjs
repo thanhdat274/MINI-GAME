@@ -64,10 +64,13 @@ export function createInitialBoard() {
   return board
 }
 
-export function createInitialState(firstTurn = RED) {
+// open: bật luật "thế mở" — vừa dời quân ra mà để đối phương vào đó gánh được thì đối phương bắt buộc phải gánh.
+export function createInitialState(firstTurn = RED, open = false) {
   return {
     board: createInitialBoard(),
     turn: firstTurn,
+    open,
+    forced: [],
     lastMove: null,
     quietMoves: 0,
     movesCount: 0,
@@ -127,6 +130,17 @@ export function findGanhCaptures(board, to, mover) {
   return captured
 }
 
+// Thế mở: các nước bắt buộc của `side` khi đối phương vừa dời quân khỏi `vacated`.
+export function findForcedMoves(board, vacated, side) {
+  if (findGanhCaptures(board, vacated, side).length === 0) return []
+  return NEIGHBORS[vacated].filter(from => board[from] === side).map(from => ({ from, to: vacated }))
+}
+
+// Các nước được đi ở lượt này, đã tính thế mở.
+export function getTurnMoves(state) {
+  return state.forced?.length ? state.forced : getLegalMoves(state.board, state.turn)
+}
+
 // Tìm các quân địch bị Chẹt / Vây (thành phần liên thông của địch không còn điểm trống kề nào).
 export function findVayCaptures(board, mover) {
   const enemy = other(mover)
@@ -168,6 +182,7 @@ export function applyMove(state, from, to) {
   const mover = state.turn
   if (state.board[from] !== mover || state.board[to] !== null) return null
   if (!NEIGHBORS[from].includes(to)) return null
+  if (state.forced?.length && !state.forced.some(move => move.from === from && move.to === to)) return null
 
   const board = state.board.slice()
   board[from] = null
@@ -198,9 +213,14 @@ export function applyMove(state, from, to) {
     winner = null
   }
 
+  // Nước đi có ăn quân thì không tính là mở.
+  const forced = state.open && !done && captured.length === 0 ? findForcedMoves(board, from, enemy) : []
+
   return {
     board,
     turn: enemy,
+    open: Boolean(state.open),
+    forced,
     lastMove: { from, to, mover, ganh, vay, captured },
     quietMoves,
     movesCount,
@@ -262,7 +282,7 @@ function alphaBeta(state, depth, alpha, beta, perspective, maximizing) {
     return evaluateState(state, perspective)
   }
 
-  const moves = getLegalMoves(state.board, state.turn)
+  const moves = getTurnMoves(state)
   if (moves.length === 0) {
     return evaluateState(state, perspective)
   }
@@ -292,8 +312,9 @@ function alphaBeta(state, depth, alpha, beta, perspective, maximizing) {
 
 export function chooseBotMove(state, level = 'vua', rng = Math.random) {
   if (state.done) return null
-  const moves = getLegalMoves(state.board, state.turn)
+  const moves = getTurnMoves(state)
   if (moves.length === 0) return null
+  if (moves.length === 1) return moves[0]
 
   const perspective = state.turn
 

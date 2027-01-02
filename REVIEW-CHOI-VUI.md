@@ -16,7 +16,7 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 | Trò | Luật | Đề xuất |
 |---|---|---|
 | Ô ăn quan | Đúng. Có luật quan non và bàn 3–4 người | Bài tập "một nước ăn nhiều nhất"; chế độ đồng hồ 10 giây mỗi nước |
-| Cờ gánh | Thiếu thế "mở" (bắt buộc gánh) mà nhiều nơi chơi | Thêm công tắc luật Mở; bàn 7×7; máy Khó tính sâu hơn 3 nước; phòng online |
+| Cờ gánh | Đúng, có luật thế "mở" bật tắt được | Bàn 7×7; máy Khó tính sâu hơn 3 nước; phòng online |
 | Bắn bi | Đúng. Có bộ 13 viên kiểu Ringer | Sân gạch, sân đất dốc; kiểu chơi "bắn lỗ" |
 | Kéo co | Đúng | Sân bùn, sân tuyết đổi độ trượt; ghi lại ai cứu đội ở nhịp cuối |
 | Lô tô | Đúng | Kinh 4 góc, kinh cả vé; thêm bài rao lô tô |

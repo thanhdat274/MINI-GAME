@@ -12,6 +12,7 @@ import {
   createInitialState,
   countPieces,
   getLegalMoves,
+  getTurnMoves,
   applyMove,
   chooseBotMove,
 } from './rules.mjs'
@@ -234,5 +235,46 @@ test('bot returns valid legal moves across all difficulty levels and spots winni
   for (const level of ['vua', 'kho']) {
     const move = chooseBotMove(winningForBlue, level)
     assert.deepEqual(move, { from: indexOf(1, 2), to: indexOf(2, 2) })
+  }
+})
+
+// Đỏ dời quân giữa (2,2) ra (3,2), để lại khe giữa hai quân Đỏ (2,1) và (2,3).
+const gap = [[2, 1, RED], [2, 2, RED], [2, 3, RED], [1, 2, BLUE], [0, 0, BLUE], [4, 4, RED]]
+
+test('thế mở: dời quân ra để lại khe gánh thì đối phương bắt buộc phải gánh', () => {
+  const next = applyMove(makeState(gap, RED, { open: true }), indexOf(2, 2), indexOf(3, 2))
+  assert.deepEqual(next.forced, [{ from: indexOf(1, 2), to: indexOf(2, 2) }])
+  assert.deepEqual(getTurnMoves(next), next.forced)
+  assert.equal(applyMove(next, indexOf(0, 0), indexOf(0, 1)), null)
+  for (const level of ['de', 'vua', 'kho']) assert.deepEqual(chooseBotMove(next, level), next.forced[0])
+
+  const after = applyMove(next, indexOf(1, 2), indexOf(2, 2))
+  assert.equal(after.lastMove.ganh.length, 2)
+  assert.deepEqual(after.forced, [])
+  assert.equal(after.open, true)
+})
+
+test('tắt thế mở thì được đi tự do', () => {
+  const next = applyMove(makeState(gap), indexOf(2, 2), indexOf(3, 2))
+  assert.deepEqual(next.forced, [])
+  assert.ok(applyMove(next, indexOf(0, 0), indexOf(0, 1)))
+})
+
+test('nước vừa ăn quân không phải thế mở', () => {
+  // Đỏ vào (3,2) gánh luôn (3,1) và (3,3).
+  const state = makeState([...gap, [3, 1, BLUE], [3, 3, BLUE]], RED, { open: true })
+  const next = applyMove(state, indexOf(2, 2), indexOf(3, 2))
+  assert.ok(next.lastMove.captured.length > 0)
+  assert.deepEqual(next.forced, [])
+})
+
+test('máy đấu máy với thế mở luôn có nước đi hợp lệ', () => {
+  for (let game = 0; game < 20; game++) {
+    let state = createInitialState(RED, true)
+    for (let i = 0; i < 300 && !state.done; i++) {
+      const move = chooseBotMove(state, i % 2 ? 'vua' : 'de')
+      state = applyMove(state, move.from, move.to)
+      assert.ok(state)
+    }
   }
 })
