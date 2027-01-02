@@ -345,7 +345,9 @@ export default function Codenames({ player }) {
               <span>{state.turn === RED ? '🔴' : '🔵'}</span>
               <span>
                 Lượt {TEAM_LABEL[state.turn]}
-                {state.phase === 'clue' ? ' — Ra gợi ý' : ' — Đoán thẻ'}
+                {state.log.length === 0
+                  ? ' — Đi trước, cần mở 9 thẻ'
+                  : state.phase === 'clue' ? ' — Ra gợi ý' : ' — Đoán thẻ'}
               </span>
             </div>
 

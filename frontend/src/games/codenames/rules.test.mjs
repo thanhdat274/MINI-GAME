@@ -40,7 +40,7 @@ test('word bank has at least 120 distinct Vietnamese words with valid tags', () 
 })
 
 test('freshBoard creates 25 unique cards with 9 Red, 8 Blue, 7 Neutral, 1 Black', () => {
-  const board = freshBoard(seededRng(101), 'guesser')
+  const board = freshBoard(seededRng(101), 'guesser', RED)
   assert.equal(board.cards.length, 25)
   assert.equal(board.turn, RED)
   assert.equal(board.phase, 'clue')
@@ -57,7 +57,7 @@ test('freshBoard creates 25 unique cards with 9 Red, 8 Blue, 7 Neutral, 1 Black'
 })
 
 test('giveClue validates input and enters guess phase', () => {
-  const board = freshBoard(seededRng(7), 'spymaster')
+  const board = freshBoard(seededRng(7), 'spymaster', RED)
 
   const empty = giveClue(board, '   ', 2)
   assert.equal(empty.phase, 'clue')
@@ -77,7 +77,7 @@ test('giveClue validates input and enters guess phase', () => {
 })
 
 test('picking black card causes instant loss for active team', () => {
-  let state = freshBoard(seededRng(12), 'guesser')
+  let state = freshBoard(seededRng(12), 'guesser', RED)
   state = giveClue(state, 'Thử nghiệm', 2)
   const blackIdx = state.cards.findIndex(c => c.role === BLACK)
 
@@ -89,7 +89,7 @@ test('picking black card causes instant loss for active team', () => {
 })
 
 test('picking neutral or enemy card switches turn immediately', () => {
-  const base = freshBoard(seededRng(33), 'pass')
+  const base = freshBoard(seededRng(33), 'pass', RED)
 
   // Neutral pick switches from RED to BLUE
   let s1 = giveClue(base, 'Gợi ý một', 2)
@@ -110,7 +110,7 @@ test('picking neutral or enemy card switches turn immediately', () => {
 })
 
 test('picking all own cards wins immediately', () => {
-  let state = freshBoard(seededRng(55), 'guesser')
+  let state = freshBoard(seededRng(55), 'guesser', RED)
   const redIndices = state.cards.filter(c => c.role === RED).map(c => c.id)
 
   state = giveClue(state, 'Tổng lực', 9)
@@ -127,7 +127,7 @@ test('picking all own cards wins immediately', () => {
 })
 
 test('endTurn switches active team and clears clue', () => {
-  let state = freshBoard(seededRng(88), 'pass')
+  let state = freshBoard(seededRng(88), 'pass', RED)
   state = giveClue(state, 'Đại dương', 2)
   assert.equal(state.turn, RED)
   assert.equal(state.phase, 'guess')
@@ -141,7 +141,7 @@ test('endTurn switches active team and clears clue', () => {
 test('botGiveClue and botPickCard produce valid moves and avoid assassin tags', () => {
   const rng = seededRng(2026)
   for (let round = 0; round < 10; round++) {
-    const board = freshBoard(rng, 'guesser')
+    const board = freshBoard(rng, 'guesser', RED)
     const clue = botGiveClue(board, rng)
 
     assert.ok(typeof clue.word === 'string' && clue.word.trim().length > 0)
@@ -180,4 +180,18 @@ test('gợi ý không được chứa chữ của thẻ chưa lật', () => {
   assert.equal(clueTouches('Nước', 'Nước mắm'), true)
   assert.equal(clueTouches('Ban đêm', 'Bàn'), false)
   assert.equal(clueTouches('Biển cả', 'Biên'), false)
+})
+
+test('đội đi trước được bốc ngẫu nhiên và có 9 thẻ, đội kia 8 thẻ', () => {
+  const rng = seededRng(5)
+  const seen = { [RED]: 0, [BLUE]: 0 }
+  for (let i = 0; i < 200; i++) {
+    const board = freshBoard(rng, 'guesser')
+    const counts = remainingCounts(board)
+    seen[board.first]++
+    assert.equal(board.turn, board.first)
+    assert.equal(counts[board.first], 9)
+    assert.equal(counts[board.first === RED ? BLUE : RED], 8)
+  }
+  assert.ok(seen[RED] > 60 && seen[BLUE] > 60)
 })

@@ -7,12 +7,11 @@ export const NEUTRAL = 'neutral'
 export const BLACK = 'black'
 
 export const GRID_SIZE = 25
-export const ROLE_COUNTS = {
-  [RED]: 9,
-  [BLUE]: 8,
-  [NEUTRAL]: 7,
-  [BLACK]: 1,
-}
+// Đội đi trước có 9 thẻ, đội đi sau có 8.
+export const FIRST_COUNT = 9
+export const SECOND_COUNT = 8
+export const NEUTRAL_COUNT = 7
+export const BLACK_COUNT = 1
 
 export const TEAM_LABEL = {
   [RED]: 'Đội Đỏ',
@@ -42,14 +41,15 @@ export function remainingCounts(state) {
   return counts
 }
 
-export function freshBoard(rng = Math.random, mode = 'guesser') {
+// first: đội đi trước, mặc định bốc ngẫu nhiên.
+export function freshBoard(rng = Math.random, mode = 'guesser', first = rng() < 0.5 ? RED : BLUE) {
   const chosenWords = shuffle(WORDS, rng).slice(0, GRID_SIZE)
   const roles = shuffle(
     [
-      ...Array(ROLE_COUNTS[RED]).fill(RED),
-      ...Array(ROLE_COUNTS[BLUE]).fill(BLUE),
-      ...Array(ROLE_COUNTS[NEUTRAL]).fill(NEUTRAL),
-      ...Array(ROLE_COUNTS[BLACK]).fill(BLACK),
+      ...Array(FIRST_COUNT).fill(first),
+      ...Array(SECOND_COUNT).fill(otherTeam(first)),
+      ...Array(NEUTRAL_COUNT).fill(NEUTRAL),
+      ...Array(BLACK_COUNT).fill(BLACK),
     ],
     rng
   )
@@ -66,7 +66,8 @@ export function freshBoard(rng = Math.random, mode = 'guesser') {
   return {
     mode,
     cards,
-    turn: RED, // Đội Đỏ luôn đi trước với 9 thẻ
+    first,
+    turn: first,
     phase: 'clue', // 'clue' | 'guess' | 'over'
     clue: null,
     log: [],

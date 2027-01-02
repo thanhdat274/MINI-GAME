@@ -599,7 +599,7 @@ Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.te
 | `/co-ganh` | `coganh` | Cờ gánh 5×5: gánh và vây để đổi màu quân, bật tắt được luật thế mở (bị mở là phải vào gánh) |
 | `/rung-chuong-vang` | `quiz` | Rung chuông vàng: 90 câu, 5 chủ đề, 19 thí sinh máy |
 | `/chiec-non-ky-dieu` | `wheel` | Quay nón, đoán chữ, giải ô chữ tiếng Việt cho 1–3 người |
-| `/mat-danh` | `codenames` | Mật danh: hai đội, đội trưởng gợi ý, điệp viên mở thẻ |
+| `/mat-danh` | `codenames` | Mật danh: hai đội, bốc ngẫu nhiên đội đi trước (9 thẻ, đội sau 8), đội trưởng gợi ý, điệp viên mở thẻ |
 | `/meo-no` | `meowboom` | Mèo nổ 3–5 người với bot: rút bài, gỡ mèo |
 | `/co-tu-dong` | `autobattler` | Mua quân, ghép sao, kích hoạt tộc hệ rồi tự giao tranh |
 | `/ban-bong-mau` | `bubbles` | Bắn bóng: Vô tận và 10 màn giải đố |

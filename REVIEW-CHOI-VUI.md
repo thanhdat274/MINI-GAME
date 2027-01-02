@@ -86,7 +86,7 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 | Giải ô chữ | Đúng | Ô chữ mỗi ngày; 8 chủ đề mới; cột bí mật kiểu Olympia |
 | Rung chuông vàng | Đã sửa câu hỏi cũ, gồm 34 tỉnh thành | Lên 300 câu; cứu trợ thí sinh; online cả lớp |
 | Chiếc nón kỳ diệu | Khác: người không thắng vẫn giữ điểm vòng | Vòng đặc biệt cuối; ô "Chia đôi", "Thêm lượt"; online |
-| Mật danh | Đã chặn gợi ý trùng thẻ. Đội Đỏ luôn đi trước, ngoài đời bốc ngẫu nhiên | Đội đi trước ngẫu nhiên; gói thẻ hình; online mỗi người một máy |
+| Mật danh | Đúng, chặn gợi ý trùng thẻ, đội đi trước bốc ngẫu nhiên | Gói thẻ hình; online mỗi người một máy |
 | Thần giao cách cảm | Hợp lý | Câu tự đặt; chế độ cặp đôi |
 | Tam sao thất bản | Đúng | Ở điện thoại ngang còn lật 2 trang; thêm chế độ chỉ vẽ |
 
