@@ -2461,4 +2461,16 @@ export const guides = [
     score: 'Lưu tiến độ số màn đã hoàn thành qua 15 màn từ Dễ đến Khó.',
     play: [['phan-xa-laser', 'Chơi ngay']]
   },
+  {
+    id: 'co-den-tat', name: 'Cờ Đèn Tắt', cover: 'lightsout', people: '1 người',
+    goal: 'Tắt toàn bộ các bóng đèn đang sáng trên bảng với ít lượt bấm nhất.',
+    steps: [
+      'Bấm vào một ô sẽ đảo trạng thái (sáng ↔ tắt) của chính ô đó và 4 ô kề trên, dưới, trái, phải.',
+      'Chọn cỡ bàn 4×4, 5×5 hoặc 6×6.',
+      'Khi toàn bộ bảng tối hoàn toàn là bạn chiến thắng.'
+    ],
+    tips: ['Dùng mẹo "đuổi đèn" từ hàng trên xuống dưới: bấm ô ngay dưới mỗi bóng đèn còn sáng ở hàng trên.'],
+    score: 'Lưu kỷ lục số bước ít nhất cho từng cỡ bàn.',
+    play: [['co-den-tat', 'Chơi ngay']]
+  },
 ]

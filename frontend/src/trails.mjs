@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ lightsout:[6,'Tắt hết đèn bàn 4×4','Tắt hết đèn bàn 5×5','Tắt hết đèn bàn 6×6'],
  lasermaze:[8,'Giải một màn','Giải năm màn','Giải hết 15 màn'],
  knifehit:[5,'Qua màn đầu','Hạ một Boss','Qua mười màn liên tiếp'],
  jumprope:[4,'Nhảy được 10 nhịp','Nhảy được 25 nhịp','Nhảy được 50 nhịp'],
