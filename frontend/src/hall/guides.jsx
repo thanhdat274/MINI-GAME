@@ -2776,78 +2776,6 @@ export const guides = [
     play: [['xuong-gom-bat-trang', 'Chơi ngay']]
   },
   {
-    id: 'co-day-bi', name: 'Cờ Đẩy Bi Lục Giác', cover: 'abalone', people: '1–2 người',
-    goal: 'Đẩy rơi 4 viên bi của đối thủ ra khỏi mép bàn lục giác trước.',
-    steps: [
-      'Bấm chọn từ 1 đến 3 viên bi thẳng hàng của mình rồi bấm ô đích để đẩy.',
-      'Đẩy thẳng hàng có ưu thế quân số: 2 bi đẩy được 1 bi đối thủ, 3 bi đẩy được 1 hoặc 2 bi đối thủ.',
-      'Cũng có thể đẩy ngang nhóm bi sang các ô trống song song.'
-    ],
-    tips: ['Giữ nhóm bi tập trung ở khu vực trung tâm để tránh bị đối thủ ép sát mép bàn.'],
-    score: 'Lưu số trận thắng khi đấu máy ở mức Dễ và Khó.',
-    play: [['co-day-bi', 'Chơi ngay']]
-  },
-  {
-    id: 'quan-banh-mi', name: 'Quán Bánh Mì Sài Gòn', cover: 'banhmishop', people: '1 người',
-    goal: 'Làm ổ bánh mì đúng hệt yêu cầu của khách (sốt, nhân chính, rau dưa, ớt) trước khi hết kiên nhẫn.',
-    steps: [
-      'Xem đơn hàng của khách ở góc trên.',
-      'Chọn lần lượt Sốt, Nhân chính, Rau dưa và Ớt để xếp vào ổ bánh mì rồi bấm Giao bánh.',
-      'Giao đúng 100% nhận điểm thưởng và tăng chuỗi combo.'
-    ],
-    tips: ['Nhớ kiểm tra kỹ mục "Không ngò" và "Không cay" để không làm sai ý khách.'],
-    score: 'Lưu kỷ lục doanh thu cho chế độ Ca sáng 90 giây và Vô tận (3 tim).',
-    play: [['quan-banh-mi', 'Chơi ngay']]
-  },
-  {
-    id: 'phong-pha-mau', name: 'Phòng Pha Màu', cover: 'colorlab', people: '1 người',
-    goal: 'Nhỏ từng giọt màu cơ bản để pha ra sắc màu khớp từ 90% trở lên so với cốc mẫu.',
-    steps: [
-      'Quan sát màu mẫu ở cốc bên trái và bấm nhỏ từng giọt Đỏ, Vàng, Xanh dương, Trắng hoặc Đen vào cốc pha.',
-      'Hệ thống trộn màu trực quan theo hệ họa sĩ (Vàng + Xanh dương ra Xanh lá).',
-      'Khi độ khớp đạt ≥ 90%, bấm Nộp màu để ghi điểm (hoặc bấm Đổ đi để pha lại từ đầu).'
-    ],
-    tips: ['Pha đúng tông màu chính trước bằng Đỏ/Vàng/Xanh, sau đó mới thêm Trắng hoặc Đen để chỉnh độ sáng tối.'],
-    score: 'Lưu kỷ lục điểm cho chế độ 10 câu (Cổ điển) và Vô tận.',
-    play: [['phong-pha-mau', 'Chơi ngay']]
-  },
-  {
-    id: 'danh-cu', name: 'Đánh Cù', cover: 'danhcu', people: '1 người',
-    goal: 'Phóng con quay gỗ vào sân đất, giữ thăng bằng và húc con quay đối thủ văng khỏi vòng tròn.',
-    steps: [
-      'Bước 1: Bấm canh thanh lực quấn dây để phóng cù với tốc độ quay (RPM) cao nhất.',
-      'Bước 2: Dùng phím mũi tên / WASD hoặc D-pad điều khiển con quay né mép vòng và húc văng đối thủ.',
-      'Thắng khi đối thủ văng khỏi vòng tròn hoặc dừng quay trước.'
-    ],
-    tips: ['Canh lực phóng vào đúng vùng xanh lá để có ưu thế RPM áp đảo ngay từ đầu.'],
-    score: 'Lưu số trận thắng 1v1 và chuỗi hạ gục cao nhất ở chế độ Sinh tồn.',
-    play: [['danh-cu', 'Chơi ngay']]
-  },
-  {
-    id: 'roi-xuyen-khe', name: 'Rơi Xuyên Khe', cover: 'falldown', people: '1 người',
-    goal: 'Lăn quả bóng rơi liên tục qua các khe hở giữa những thanh sàn trồi lên từ đáy mà không bị ép chạm trần.',
-    steps: [
-      'Dùng phím ←/→, A/D hoặc chạm nửa trái/phải màn hình (kèm 2 nút mobile) để lăn bóng.',
-      'Chui qua từng khe hở để ăn điểm và thu thập sao thưởng.',
-      'Tốc độ trồi lên sẽ nhanh dần — nếu bị sàn đẩy chạm trần là kết thúc.'
-    ],
-    tips: ['Nhìn trước vị trí khe hở của thanh sàn phía dưới để lăn đón đầu sớm.'],
-    score: 'Lưu kỷ lục điểm cao nhất cho chế độ Cổ điển và Tốc độ.',
-    play: [['roi-xuyen-khe', 'Chơi ngay']]
-  },
-  {
-    id: 'ganh-nuoc-cau-khi', name: 'Gánh Nước Qua Cầu Khỉ', cover: 'ganhnuoc', people: '1 người',
-    goal: 'Giữ thăng bằng đòn gánh 2 thùng nước bước qua cây cầu tre lắc lư để đổ đầy chum nước.',
-    steps: [
-      'Bấm phím Trái/Phải (A/D) hoặc 2 nút Trái/Phải để giữ kim thăng bằng nằm trong vùng xanh.',
-      'Bấm W / Space nếu muốn tăng tốc bước qua cầu nhanh hơn.',
-      'Nếu nghiêng quá giới hạn sẽ đổ nước xuống rạch.'
-    ],
-    tips: ['Chú ý chiều gió thổi trên cầu để bấm bù lực ngược chiều gió kịp thời.'],
-    score: 'Lưu kỷ lục số gánh nước và điểm cao nhất cho chế độ Cổ điển (5 gánh) & Vô tận.',
-    play: [['ganh-nuoc-cau-khi', 'Chơi ngay']]
-  },
-  {
     id: 'ghep-khoi-luc-giac', name: 'Ghép Khối Lục Giác', cover: 'hexapuzzle', people: '1 người',
     goal: 'Đặt các mảnh ghép tổ ong vào bàn lục giác 61 ô để lấp kín các hàng theo cả 3 trục và ghi điểm tối đa.',
     steps: [
@@ -2872,16 +2800,16 @@ export const guides = [
     play: [['me-cung-bang-truot', 'Chơi ngay']]
   },
   {
-    id: 'da-phat-den', name: 'Đá Phạt Đền 11m', cover: 'penalty', people: '1–2 người',
-    goal: 'Ghi nhiều bàn thắng hơn đối thủ sau 5 lượt sút luân lưu (và loạt Sudden Death nếu hòa).',
+    id: 'vong-khep-kin', name: 'Vòng Khép Kín', cover: 'slitherlink', people: '1 người',
+    goal: 'Vẽ đúng một vòng nét liền khép kín duy nhất sao cho số cạnh xung quanh mỗi ô số đúng bằng con số bên trong.',
     steps: [
-      'Khi sút phạt: chọn 1 trong 6 vùng khung thành rồi canh thanh lực dao động để dứt điểm chuẩn xác.',
-      'Khi làm thủ môn: đoán và chọn hướng đổ người để cản phá cú sút của đối thủ.',
-      'Hỗ trợ Đấu máy (Dễ/Khó) và 2 người cùng máy.'
+      'Bấm vào cạnh giữa 2 chấm để vẽ hoặc xóa nét liền.',
+      'Bấm chuột phải (hoặc dùng nút ✕) để đánh dấu loại trừ cạnh chắc chắn không đi qua.',
+      'Thắng khi mọi ô số đều đúng số cạnh và toàn bộ nét vẽ tạo thành 1 vòng khép kín không rẽ nhánh.'
     ],
-    tips: ['Sút vào 2 góc cao khó bị bắt hơn nhưng cần canh thanh lực chuẩn để không bay vọt xà.'],
-    score: 'Lưu số trận thắng loạt luân lưu theo độ khó.',
-    play: [['da-phat-den', 'Chơi ngay']]
+    tips: ['Đánh dấu loại trừ (✕) cả 4 cạnh quanh ô số 0 trước, rồi xử lý các ô số 3 ở góc bàn.'],
+    score: 'Lưu tiến độ hoàn thành 12 màn từ 4×4 đến 6×6.',
+    play: [['vong-khep-kin', 'Chơi ngay']]
   },
   {
     id: 'co-xoay-ban', name: 'Cờ Xoay Bàn', cover: 'pentago', people: '1–2 người',
@@ -2896,16 +2824,28 @@ export const guides = [
     play: [['co-xoay-ban', 'Chơi ngay']]
   },
   {
-    id: 'vong-khep-kin', name: 'Vòng Khép Kín', cover: 'slitherlink', people: '1 người',
-    goal: 'Vẽ đúng một vòng nét liền khép kín duy nhất sao cho số cạnh xung quanh mỗi ô số đúng bằng con số bên trong.',
+    id: 'co-day-bi', name: 'Cờ Đẩy Bi Lục Giác', cover: 'abalone', people: '1–2 người',
+    goal: 'Đẩy rơi 4 viên bi của đối thủ ra khỏi mép bàn lục giác trước.',
     steps: [
-      'Bấm vào cạnh giữa 2 chấm để vẽ hoặc xóa nét liền.',
-      'Bấm chuột phải (hoặc dùng nút ✕) để đánh dấu loại trừ cạnh chắc chắn không đi qua.',
-      'Thắng khi mọi ô số đều đúng số cạnh và toàn bộ nét vẽ tạo thành 1 vòng khép kín không rẽ nhánh.'
+      'Bấm chọn từ 1 đến 3 viên bi thẳng hàng của mình rồi bấm ô đích để đẩy.',
+      'Đẩy thẳng hàng có ưu thế quân số: 2 bi đẩy được 1 bi đối thủ, 3 bi đẩy được 1 hoặc 2 bi đối thủ.',
+      'Cũng có thể đẩy ngang nhóm bi sang các ô trống song song.'
     ],
-    tips: ['Đánh dấu loại trừ (✕) cả 4 cạnh quanh ô số 0 trước, rồi xử lý các ô số 3 ở góc bàn.'],
-    score: 'Lưu tiến độ hoàn thành 12 màn từ 4×4 đến 6×6.',
-    play: [['vong-khep-kin', 'Chơi ngay']]
+    tips: ['Giữ nhóm bi tập trung ở khu vực trung tâm để tránh bị đối thủ ép sát mép bàn.'],
+    score: 'Lưu số trận thắng khi đấu máy ở mức Dễ và Khó.',
+    play: [['co-day-bi', 'Chơi ngay']]
+  },
+  {
+    id: 'da-phat-den', name: 'Đá Phạt Đền 11m', cover: 'penalty', people: '1–2 người',
+    goal: 'Ghi nhiều bàn thắng hơn đối thủ sau 5 lượt sút luân lưu (và loạt Sudden Death nếu hòa).',
+    steps: [
+      'Khi sút phạt: chọn 1 trong 6 vùng khung thành rồi canh thanh lực dao động để dứt điểm chuẩn xác.',
+      'Khi làm thủ môn: đoán và chọn hướng đổ người để cản phá cú sút của đối thủ.',
+      'Hỗ trợ Đấu máy (Dễ/Khó) và 2 người cùng máy.'
+    ],
+    tips: ['Sút vào 2 góc cao khó bị bắt hơn nhưng cần canh thanh lực chuẩn để không bay vọt xà.'],
+    score: 'Lưu số trận thắng loạt luân lưu theo độ khó.',
+    play: [['da-phat-den', 'Chơi ngay']]
   },
   {
     id: 'du-day-moc', name: 'Đu Dây Móc', cover: 'swinghook', people: '1 người',
@@ -2918,5 +2858,65 @@ export const guides = [
     tips: ['Thả tay khi dây đang nghiêng góc khoảng 45° về phía trước sẽ tạo đà bay xa nhất.'],
     score: 'Lưu kỷ lục số màn vượt qua và quãng đường xa nhất.',
     play: [['du-day-moc', 'Chơi ngay']]
+  },
+  {
+    id: 'roi-xuyen-khe', name: 'Rơi Xuyên Khe', cover: 'falldown', people: '1 người',
+    goal: 'Lăn quả bóng rơi liên tục qua các khe hở giữa những thanh sàn trồi lên từ đáy mà không bị ép chạm trần.',
+    steps: [
+      'Dùng phím ←/→, A/D hoặc chạm nửa trái/phải màn hình (kèm 2 nút mobile) để lăn bóng.',
+      'Chui qua từng khe hở để ăn điểm và thu thập sao thưởng.',
+      'Tốc độ trồi lên sẽ nhanh dần — nếu bị sàn đẩy chạm trần là kết thúc.'
+    ],
+    tips: ['Nhìn trước vị trí khe hở của thanh sàn phía dưới để lăn đón đầu sớm.'],
+    score: 'Lưu kỷ lục điểm cao nhất cho chế độ Cổ điển và Tốc độ.',
+    play: [['roi-xuyen-khe', 'Chơi ngay']]
+  },
+  {
+    id: 'danh-cu', name: 'Đánh Cù', cover: 'danhcu', people: '1 người',
+    goal: 'Phóng con quay gỗ vào sân đất, giữ thăng bằng và húc con quay đối thủ văng khỏi vòng tròn.',
+    steps: [
+      'Bước 1: Bấm canh thanh lực quấn dây để phóng cù với tốc độ quay (RPM) cao nhất.',
+      'Bước 2: Dùng phím mũi tên / WASD hoặc D-pad điều khiển con quay né mép vòng và húc văng đối thủ.',
+      'Thắng khi đối thủ văng khỏi vòng tròn hoặc dừng quay trước.'
+    ],
+    tips: ['Canh lực phóng vào đúng vùng xanh lá để có ưu thế RPM áp đảo ngay từ đầu.'],
+    score: 'Lưu số trận thắng 1v1 và chuỗi hạ gục cao nhất ở chế độ Sinh tồn.',
+    play: [['danh-cu', 'Chơi ngay']]
+  },
+  {
+    id: 'ganh-nuoc-cau-khi', name: 'Gánh Nước Qua Cầu Khỉ', cover: 'ganhnuoc', people: '1 người',
+    goal: 'Giữ thăng bằng đòn gánh 2 thùng nước bước qua cây cầu tre lắc lư để đổ đầy chum nước.',
+    steps: [
+      'Bấm phím Trái/Phải (A/D) hoặc 2 nút Trái/Phải để giữ kim thăng bằng nằm trong vùng xanh.',
+      'Bấm W / Space nếu muốn tăng tốc bước qua cầu nhanh hơn.',
+      'Nếu nghiêng quá giới hạn sẽ đổ nước xuống rạch.'
+    ],
+    tips: ['Chú ý chiều gió thổi trên cầu để bấm bù lực ngược chiều gió kịp thời.'],
+    score: 'Lưu kỷ lục số gánh nước và điểm cao nhất cho chế độ Cổ điển (5 gánh) & Vô tận.',
+    play: [['ganh-nuoc-cau-khi', 'Chơi ngay']]
+  },
+  {
+    id: 'quan-banh-mi', name: 'Quán Bánh Mì Sài Gòn', cover: 'banhmishop', people: '1 người',
+    goal: 'Làm ổ bánh mì đúng hệt yêu cầu của khách (sốt, nhân chính, rau dưa, ớt) trước khi hết kiên nhẫn.',
+    steps: [
+      'Xem đơn hàng của khách ở góc trên.',
+      'Chọn lần lượt Sốt, Nhân chính, Rau dưa và Ớt để xếp vào ổ bánh mì rồi bấm Giao bánh.',
+      'Giao đúng 100% nhận điểm thưởng và tăng chuỗi combo.'
+    ],
+    tips: ['Nhớ kiểm tra kỹ mục "Không ngò" và "Không cay" để không làm sai ý khách.'],
+    score: 'Lưu kỷ lục doanh thu cho chế độ Ca sáng 90 giây và Vô tận (3 tim).',
+    play: [['quan-banh-mi', 'Chơi ngay']]
+  },
+  {
+    id: 'phong-pha-mau', name: 'Phòng Pha Màu', cover: 'colorlab', people: '1 người',
+    goal: 'Nhỏ từng giọt màu cơ bản để pha ra sắc màu khớp từ 90% trở lên so với cốc mẫu.',
+    steps: [
+      'Quan sát màu mẫu ở cốc bên trái và bấm nhỏ từng giọt Đỏ, Vàng, Xanh dương, Trắng hoặc Đen vào cốc pha.',
+      'Hệ thống trộn màu trực quan theo hệ họa sĩ (Vàng + Xanh dương ra Xanh lá).',
+      'Khi độ khớp đạt ≥ 90%, bấm Nộp màu để ghi điểm (hoặc bấm Đổ đi để pha lại từ đầu).'
+    ],
+    tips: ['Pha đúng tông màu chính trước bằng Đỏ/Vàng/Xanh, sau đó mới thêm Trắng hoặc Đen để chỉnh độ sáng tối.'],
+    score: 'Lưu kỷ lục điểm cho chế độ 10 câu (Cổ điển) và Vô tận.',
+    play: [['phong-pha-mau', 'Chơi ngay']]
   }
 ]

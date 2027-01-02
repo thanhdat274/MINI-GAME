@@ -160,18 +160,18 @@ import CaKheoCover from './games/cakheo/Cover'
 import TrongHoiCover from './games/tronghoi/Cover'
 import PhoShopCover from './games/phoshop/Cover'
 import PotteryCover from './games/pottery/Cover'
-import AbaloneCover from './games/abalone/Cover'
-import BanhMiShopCover from './games/banhmishop/Cover'
-import ColorLabCover from './games/colorlab/Cover'
-import DanhCuCover from './games/danhcu/Cover'
-import FallDownCover from './games/falldown/Cover'
-import GanhNuocCover from './games/ganhnuoc/Cover'
 import HexaPuzzleCover from './games/hexapuzzle/Cover'
 import IceSlideCover from './games/iceslide/Cover'
-import PenaltyCover from './games/penalty/Cover'
-import PentagoCover from './games/pentago/Cover'
 import SlitherlinkCover from './games/slitherlink/Cover'
+import PentagoCover from './games/pentago/Cover'
+import AbaloneCover from './games/abalone/Cover'
+import PenaltyCover from './games/penalty/Cover'
 import SwingHookCover from './games/swinghook/Cover'
+import FallDownCover from './games/falldown/Cover'
+import DanhCuCover from './games/danhcu/Cover'
+import GanhNuocCover from './games/ganhnuoc/Cover'
+import BanhMiShopCover from './games/banhmishop/Cover'
+import ColorLabCover from './games/colorlab/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -709,18 +709,18 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
-  {id:'swinghook',group:'hanh-dong',path:'du-day-moc',name:'Đu Dây Móc',detail:'1 người · Con lắc vật lý bay qua móc treo · 10 màn & Vô tận',Cover:SwingHookCover},
+  {id:'hexapuzzle',group:'giai-do',path:'ghep-khoi-luc-giac',name:'Ghép Khối Lục Giác',detail:'1 người · Bàn tổ ong 61 ô · Xóa hàng theo 3 trục',Cover:HexaPuzzleCover},
+  {id:'iceslide',group:'giai-do',path:'me-cung-bang-truot',name:'Mê Cung Băng Trượt',detail:'1 người · 15 màn trượt băng tìm cửa thoát · Hoàn tác',Cover:IceSlideCover},
   {id:'slitherlink',group:'giai-do',path:'vong-khep-kin',name:'Vòng Khép Kín',detail:'1 người · 12 màn Slitherlink · Vẽ 1 vòng quanh ô số',Cover:SlitherlinkCover},
   {id:'pentago',group:'co',path:'co-xoay-ban',name:'Cờ Xoay Bàn',detail:'1–2 người · Đặt bi & Xoay góc 3×3 · Nối 5 thẳng hàng',Cover:PentagoCover},
+  {id:'abalone',group:'co',path:'co-day-bi',name:'Cờ Đẩy Bi Lục Giác',detail:'1–2 người · Bàn 37 ô · Đẩy rơi 4 bi đối thủ thắng',Cover:AbaloneCover},
   {id:'penalty',group:'hanh-dong',path:'da-phat-den',name:'Đá Phạt Đền 11m',detail:'1–2 người · Sút phạt & Bắt bóng luân lưu · Đấu máy & Cùng máy',Cover:PenaltyCover},
-  {id:'iceslide',group:'giai-do',path:'me-cung-bang-truot',name:'Mê Cung Băng Trượt',detail:'1 người · 15 màn trượt băng tìm cửa thoát · Hoàn tác',Cover:IceSlideCover},
-  {id:'hexapuzzle',group:'giai-do',path:'ghep-khoi-luc-giac',name:'Ghép Khối Lục Giác',detail:'1 người · Bàn tổ ong 61 ô · Xóa hàng theo 3 trục',Cover:HexaPuzzleCover},
-  {id:'ganhnuoc',group:'dan-gian',path:'ganh-nuoc-cau-khi',name:'Gánh Nước Qua Cầu Khỉ',detail:'1 người · Giữ thăng bằng đòn gánh qua cầu tre miền Tây',Cover:GanhNuocCover},
+  {id:'swinghook',group:'hanh-dong',path:'du-day-moc',name:'Đu Dây Móc',detail:'1 người · Con lắc vật lý bay qua móc treo · 10 màn & Vô tận',Cover:SwingHookCover},
   {id:'falldown',group:'hanh-dong',path:'roi-xuyen-khe',name:'Rơi Xuyên Khe',detail:'1 người · Lách bóng qua khe sàn trồi lên · Ăn sao tăng tốc',Cover:FallDownCover},
   {id:'danhcu',group:'dan-gian',path:'danh-cu',name:'Đánh Cù',detail:'1 người · Phóng con quay gỗ húc văng đối thủ · 1v1 & Sinh tồn',Cover:DanhCuCover},
-  {id:'colorlab',group:'mo-phong',path:'phong-pha-mau',name:'Phòng Pha Màu',detail:'1 người · Nhỏ giọt màu cơ bản pha đúng sắc màu mục tiêu',Cover:ColorLabCover},
+  {id:'ganhnuoc',group:'dan-gian',path:'ganh-nuoc-cau-khi',name:'Gánh Nước Qua Cầu Khỉ',detail:'1 người · Giữ thăng bằng đòn gánh qua cầu tre miền Tây',Cover:GanhNuocCover},
   {id:'banhmishop',group:'mo-phong',path:'quan-banh-mi',name:'Quán Bánh Mì Sài Gòn',detail:'1 người · Phết pate, xếp nhân & đồ chua theo đơn khách',Cover:BanhMiShopCover},
-  {id:'abalone',group:'co',path:'co-day-bi',name:'Cờ Đẩy Bi Lục Giác',detail:'1–2 người · Bàn 37 ô · Đẩy rơi 4 bi đối thủ thắng',Cover:AbaloneCover},
+  {id:'colorlab',group:'mo-phong',path:'phong-pha-mau',name:'Phòng Pha Màu',detail:'1 người · Nhỏ giọt màu cơ bản pha đúng sắc màu mục tiêu',Cover:ColorLabCover},
   {id:'mastermind',group:'giai-do',path:'giai-ma-mau-sac',name:'Giải mã Màu sắc',detail:'1 người · Đoán mã 4–5 màu trong 10 lượt · Suy luận logic',Cover:MastermindCover},
   {id:'hashi',group:'giai-do',path:'cau-noi-dao',name:'Cầu Nối Đảo',detail:'1 người · 12 màn nối cầu không cắt nhau · Giải đố Nhật Bản',Cover:HashiCover},
   {id:'fogmaze',group:'giai-do',path:'me-cung-den-pin',name:'Mê cung Đèn pin',detail:'1 người · Soi đèn tìm chìa khóa thoát hiểm · 11×11 đến 19×19',Cover:FogMazeCover},
