@@ -118,6 +118,7 @@ import DanhKhangCover from './games/danhkhang/Cover'
 import DapNieuCover from './games/dapnieu/Cover'
 import DartsCover from './games/darts/Cover'
 import DoodleJumpCover from './games/doodlejump/Cover'
+import DotsBoxesCover from './games/dotsboxes/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -655,6 +656,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'dotsboxes',group:'co',path:'noi-diem-dong-o',name:'Nối điểm đóng ô',detail:'1–2 người · Bàn 4×4 & 5×5 · Đấu máy & Cùng máy',Cover:DotsBoxesCover},
   {id:'doodlejump',group:'hanh-dong',path:'nhay-len-may',name:'Nhảy lên mây',detail:'1 người · Lò xo, tên lửa & Bậc di chuyển · Vô tận',Cover:DoodleJumpCover},
   {id:'darts',group:'hanh-dong',path:'nem-phi-tieu',name:'Ném phi tiêu',detail:'1–2 người · 301 & 501 · Canh tâm 2 nhịp',Cover:DartsCover},
   {id:'dapnieu',group:'dan-gian',path:'dap-nieu',name:'Bịt mắt đập niêu',detail:'1 người · Dân gian sân đình · Lễ hội & Vô tận',Cover:DapNieuCover},

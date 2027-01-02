@@ -2269,4 +2269,16 @@ export const guides = [
     score: 'Lưu kỷ lục độ cao tối đa cho chế độ Cổ điển và Khó.',
     play: [['nhay-len-may', 'Chơi ngay']]
   },
+  {
+    id: 'noi-diem-dong-o', name: 'Nối điểm đóng ô', cover: 'dotsboxes', people: '1–2 người',
+    goal: 'Chiếm được nhiều ô vuông hơn đối thủ bằng cách vẽ nét thứ 4 khép kín từng ô.',
+    steps: [
+      'Hai bên luân phiên bấm vào cạnh trống giữa 2 chấm liền kề.',
+      'Ai vẽ cạnh thứ 4 khép kín 1 (hoặc 2) ô vuông sẽ chiếm ô đó và được đi tiếp thêm lượt.',
+      'Hết cạnh trên bàn, bên nào nhiều ô hơn sẽ thắng.'
+    ],
+    tips: ['Tránh vẽ cạnh thứ 3 cho bất kỳ ô nào khi vẫn còn nước an toàn, vì đối thủ sẽ ăn cả chuỗi ô.'],
+    score: 'Lưu số trận thắng theo cỡ bàn 4×4, 5×5 và độ khó.',
+    play: [['noi-diem-dong-o', 'Chơi ngay']]
+  },
 ]
