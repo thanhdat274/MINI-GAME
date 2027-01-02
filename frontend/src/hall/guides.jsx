@@ -2983,5 +2983,13 @@ export const guides = [
     tips: ['Bắt đầu từ ô số 4 và số 0.'],
     score: 'Lưu thời gian giải nhanh nhất theo từng mức.',
     play: [['thap-den', 'Chơi ngay']]
+  },
+  {
+    id: 'toa-nha-choc-troi', name: 'Tòa Nhà Chọc Trời', cover: 'skyscraper', people: '1 người',
+    goal: 'Điền độ cao các tòa nhà đúng với số tòa nhìn thấy từ mép bàn.',
+    steps: ['Mỗi hàng và cột có đủ các độ cao, không lặp.', 'Số ngoài mép là số tòa nhìn thấy khi đứng ở đó nhìn vào: tòa cao che tòa thấp phía sau.', 'Chạm ô rồi chọn số; ô xám là cho sẵn.'],
+    tips: ['Mép ghi 1 thì tòa sát đó là cao nhất.'],
+    score: 'Lưu thời gian giải nhanh nhất theo từng mức.',
+    play: [['toa-nha-choc-troi', 'Chơi ngay']]
   }
 ]
