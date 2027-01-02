@@ -2991,5 +2991,13 @@ export const guides = [
     tips: ['Mép ghi 1 thì tòa sát đó là cao nhất.'],
     score: 'Lưu thời gian giải nhanh nhất theo từng mức.',
     play: [['toa-nha-choc-troi', 'Chơi ngay']]
+  },
+  {
+    id: 'xep-mau-luc-giac', name: 'Xếp Màu Lục Giác', cover: 'hexsort', people: '1 người',
+    goal: 'Đạt mục tiêu điểm trước khi bàn 19 ô bị lấp đầy.',
+    steps: ['Chọn một trong ba chồng rồi đặt vào ô trống.', 'Lớp trên cùng giống màu ở hai ô kề nhau sẽ dồn về một ô.', 'Đủ 10 miếng cùng màu trên đỉnh thì nổ, mỗi miếng một điểm. Dùng hết ba chồng thì được ba chồng mới.'],
+    tips: ['Chừa ô giữa trống để gom nhiều hướng.'],
+    score: 'Lưu điểm cao nhất theo từng mức.',
+    play: [['xep-mau-luc-giac', 'Chơi ngay']]
   }
 ]
