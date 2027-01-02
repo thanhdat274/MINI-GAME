@@ -308,18 +308,18 @@ export default function Ballz({ player }) {
     return (
       <StartScreen
         path={PATH}
-        onStart={() => {
+        start={() => {
           resetGame(mode)
           setStarted(true)
         }}
       >
         <Choices
-          label="Chế độ"
+          title="Chế độ"
           value={mode}
           onChange={setMode}
           options={[
-            { value: 'classic', label: 'Cổ điển' },
-            { value: 'hard', label: 'Khó (Gạch dày hơn)' },
+            ['classic', 'Cổ điển'],
+            ['hard', 'Khó (Gạch dày hơn)'],
           ]}
         />
       </StartScreen>
