@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ bobashop:[5,'Giao đúng một ly','Giao đúng năm ly liên tiếp','Phục vụ hết khách không pha sai'],
  blockblast:[6,'Xóa một hàng hoặc cột','Xóa hai hàng cùng lúc','Đạt 1.000 điểm'],
  ataxx:[6,'Lây được ba quân trong một nước','Thắng một ván','Thắng máy mức Khó'],
  danhchuyen:[5,'Bắt trọn một lượt','Qua ba bàn liên tiếp','Hoàn thành bộ chuyền không làm rơi bóng'],

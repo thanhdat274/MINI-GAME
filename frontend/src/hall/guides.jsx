@@ -2077,4 +2077,16 @@ export const guides = [
     score: 'Lưu kỷ lục số bước ít nhất qua 12 màn từ Dễ đến Khó.',
     play: [['lan-khoi-go', 'Chơi ngay']]
   },
+  {
+    id: 'quan-tra-sua', name: 'Quán trà sữa pha chế', cover: 'bobashop', people: '1 người',
+    goal: 'Pha chế đúng công thức trà sữa khách gọi trước khi thanh kiên nhẫn hết để nhận thưởng tip và combo.',
+    steps: [
+      'Xem đơn hàng của khách: Cốt trà (Hồng trà, Lục trà, Matcha, Khoai môn), mức Đường/Đá và Topping.',
+      'Bấm chọn đúng từng nguyên liệu để rót vào ly, sau đó bấm Giao món.',
+      'Giao đúng 100% nhận điểm + tip combo; giao sai hoặc để khách chờ lâu sẽ mất chuỗi/mạng.'
+    ],
+    tips: ['Nhìn nhanh cốt trà và topping trước vì đó là phần dễ nhầm nhất khi khách đông.'],
+    score: 'Lưu kỷ lục doanh thu cho chế độ Ca làm 90 giây và Vô tận (3 tim).',
+    play: [['quan-tra-sua', 'Chơi ngay']]
+  },
 ]
