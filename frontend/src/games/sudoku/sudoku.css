@@ -617,3 +617,17 @@
 }
 .sudoku-numpad button.possible-digit{background:var(--accent);color:var(--accent-ink);border-style:solid}
 .sudoku-numpad .possible-digit .num-left{color:inherit}
+
+/* Đua 2 người: tiền tố sudoku-duel */
+.sudoku-duel-play { width: min(100%, 460px, 62vh); margin: auto; display: grid; gap: 8px; }
+.sudoku-duel-score { display: flex; justify-content: space-between; gap: 8px; margin: 0; }
+.sudoku-duel-board { display: grid; grid-template-columns: repeat(9, 1fr); aspect-ratio: 1; border: 2px solid var(--ink); }
+#root > main .sudoku-duel-board button { min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; border-right: 1px solid var(--divider); border-bottom: 1px solid var(--divider); border-radius: 0; background: var(--surface); color: var(--accent); font-size: 18px; font-weight: 700; box-shadow: none; }
+#root > main .sudoku-duel-board button:nth-child(9n+3), #root > main .sudoku-duel-board button:nth-child(9n+6) { border-right: 2px solid var(--ink); }
+#root > main .sudoku-duel-board button:nth-child(n+19):nth-child(-n+27), #root > main .sudoku-duel-board button:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid var(--ink); }
+#root > main .sudoku-duel-board button.given { color: var(--ink); }
+#root > main .sudoku-duel-board button.selected { background: #fde68a; color: #1f2937; }
+#root > main .sudoku-duel-board button.conflict { color: #dc2626; }
+.sudoku-duel-keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; align-items: center; text-align: center; }
+.sudoku-duel-keys > b, .sudoku-duel-keys > span, .sudoku-duel-keys > .primary { grid-column: 1 / -1; }
+#root > main .sudoku-duel-keys button { min-width: 0; min-height: 44px; }

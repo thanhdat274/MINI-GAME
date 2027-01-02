@@ -14,6 +14,8 @@ import miss from '../memory/audio/miss.mp3'
 import win from '../memory/audio/win.mp3'
 import { DIFFICULTIES, DIFFICULTY_MAP, ENGINES, KINDS, KIND_MAP, cluesOf } from './engine'
 import './sudoku.css'
+import Duel from './Duel'
+import { startCode } from '../../rooms'
 
 const SOUND_FILES = { flip, match, miss, win }
 const BEST_PREFIX = 'sudoku:best:'
@@ -180,6 +182,9 @@ export default function Sudoku({ player }) {
   const [isNewRecord, setIsNewRecord] = useState(false)
   const [bestTime, setBestTime] = useState(() => getBestTime(initialSaved?.kind || 'classic', initialSaved?.difficulty || 'medium'))
 
+  // Có link mời hoặc đang giữ ghế thì vào thẳng phòng đua.
+  const [duel, setDuel] = useState(() => startCode('sudoku') ? 'in' : '')
+  const [mode, setMode] = useState('solo')
   const playerName = player?.name || 'Bạn'
   const difficulty = game?.difficulty || selectedDiff
   const kind = game?.kind || selectedKind
@@ -515,17 +520,20 @@ export default function Sudoku({ player }) {
 
   const diffLabel = KIND_MAP[kind].label + ' · ' + (DIFFICULTY_MAP[difficulty]?.label || 'Trung bình')
 
+  if (duel === 'in') return <Duel difficulty={selectedDiff} back={() => setDuel('')}/>
   if (screen === 'loading') return <main role="status">Đang tạo đề Sudoku…</main>
   if (screen === 'lobby' || !game) {
     const best = getBestTime(selectedKind, selectedDiff)
     const start = async () => {
+      if (mode === 'duel') return setDuel('in')
       if (savedGame && !await askUser('Bỏ ván đang chơi dở để bắt đầu ván mới?')) return
       startNewGame(selectedDiff, selectedKind)
     }
-    return <StartScreen path="sudoku" start={start} label={savedGame ? '✦ Ván mới' : undefined}>
-      {savedGame && <button type="button" className="primary" onClick={resumeSavedGame}>
+    return <StartScreen path="sudoku" start={start} label={mode === 'duel' ? '🌐 Vào sảnh đua' : savedGame ? '✦ Ván mới' : undefined}>
+      <Choices title="Chế độ" options={[['solo', 'Một mình'], ['duel', 'Đua 2 người', 'Cùng một đề 9×9']]} value={mode} onChange={setMode}/>
+      {mode === 'solo' && savedGame && <button type="button" className="primary" onClick={resumeSavedGame}>
         ▶ Chơi tiếp · {KIND_MAP[savedGame.kind].label} {DIFFICULTY_MAP[savedGame.difficulty].label} · {formatTime(savedGame.seconds)}</button>}
-      <Choices title="Kiểu bàn" value={selectedKind} onChange={setSelectedKind} options={KINDS.map(k => [k.id, k.label, k.note])}/>
+      {mode === 'solo' && <Choices title="Kiểu bàn" value={selectedKind} onChange={setSelectedKind} options={KINDS.map(k => [k.id, k.label, k.note])}/>}
       <Choices title="Độ khó" value={selectedDiff} onChange={setSelectedDiff} columns={2}
         options={DIFFICULTIES.map(d => [d.id, d.label, cluesOf(selectedKind, d.id) + ' ô có sẵn'])}/>
       <p className="entry-note">🏆 {best ? 'Kỷ lục: ' + formatTime(best) : 'Chưa có kỷ lục ở mức này'}</p>

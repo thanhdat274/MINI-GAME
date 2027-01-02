@@ -1006,7 +1006,7 @@ export const guides = [
   {
     id: 'sudoku', name: 'Sudoku', cover: 'sudoku', people: '1 người',
     goal: 'Điền số từ 1 đến 9 sao cho mỗi hàng, mỗi cột và mỗi khối 3×3 đều có đủ chín số, không lặp.',
-    steps: [
+    steps: ['Đua 2 người: chủ phòng gửi link, cả hai nhận cùng một đề 9×9, ai điền đúng cả bàn trước thì thắng.',
       'Chọn độ khó rồi bấm Bắt đầu chơi. Các số cho sẵn được giữ cố định.',
       'Chạm một ô trống, đối chiếu hàng, cột và khối của ô đó rồi chọn số.',
       'Bật Ghi chú để đánh dấu các số có thể điền. Tắt Ghi chú trước khi nhập đáp án.',
@@ -2975,5 +2975,37 @@ export const guides = [
     tips: ['Phe vây nên chặn bốn góc trước khi tính chuyện bắt vua.'],
     score: 'Không lưu điểm.',
     play: [['co-vay-vua', 'Chơi ngay']]
+  },
+  {
+    id: 'thap-den', name: 'Thắp Đèn', cover: 'akari', people: '1 người',
+    goal: 'Đặt đèn sao cho mọi ô trắng đều sáng mà không đèn nào chiếu vào đèn khác.',
+    steps: ['Đèn chiếu thẳng theo hàng và cột cho tới khi gặp ô tường.', 'Ô tường có số cho biết đúng bấy nhiêu đèn nằm sát bốn cạnh của nó.', 'Chạm một ô để đặt đèn, chạm lần nữa đánh dấu ×, chạm tiếp thì xóa.'],
+    tips: ['Bắt đầu từ ô số 4 và số 0.'],
+    score: 'Lưu thời gian giải nhanh nhất theo từng mức.',
+    play: [['thap-den', 'Chơi ngay']]
+  },
+  {
+    id: 'toa-nha-choc-troi', name: 'Tòa Nhà Chọc Trời', cover: 'skyscraper', people: '1 người',
+    goal: 'Điền độ cao các tòa nhà đúng với số tòa nhìn thấy từ mép bàn.',
+    steps: ['Mỗi hàng và cột có đủ các độ cao, không lặp.', 'Số ngoài mép là số tòa nhìn thấy khi đứng ở đó nhìn vào: tòa cao che tòa thấp phía sau.', 'Chạm ô rồi chọn số; ô xám là cho sẵn.'],
+    tips: ['Mép ghi 1 thì tòa sát đó là cao nhất.'],
+    score: 'Lưu thời gian giải nhanh nhất theo từng mức.',
+    play: [['toa-nha-choc-troi', 'Chơi ngay']]
+  },
+  {
+    id: 'xep-mau-luc-giac', name: 'Xếp Màu Lục Giác', cover: 'hexsort', people: '1 người',
+    goal: 'Đạt mục tiêu điểm trước khi bàn 19 ô bị lấp đầy.',
+    steps: ['Chọn một trong ba chồng rồi đặt vào ô trống.', 'Lớp trên cùng giống màu ở hai ô kề nhau sẽ dồn về một ô.', 'Đủ 10 miếng cùng màu trên đỉnh thì nổ, mỗi miếng một điểm. Dùng hết ba chồng thì được ba chồng mới.'],
+    tips: ['Chừa ô giữa trống để gom nhiều hướng.'],
+    score: 'Lưu điểm cao nhất theo từng mức.',
+    play: [['xep-mau-luc-giac', 'Chơi ngay']]
+  },
+  {
+    id: 'xep-chu', name: 'Xếp Chữ Tiếng Việt', cover: 'wordtiles', people: '1–2 người',
+    goal: 'Ghép chữ cái thành tiếng trên bàn để được nhiều điểm nhất sau 10 lượt.',
+    steps: ['Tiếng đầu tiên đi qua ô giữa; các tiếng sau phải nối với chữ đã có, đọc từ trái sang phải hoặc từ trên xuống.', 'Ô chữ không có dấu thanh, nhưng ă, â, đ, ê, ô, ơ, ư là chữ riêng. Tiếng nào thêm thanh mà có nghĩa đều được tính.', 'Mọi dãy chữ liền nhau đều phải là tiếng. Dùng hết 7 chữ một lượt được thưởng 20 điểm.'],
+    tips: ['Nối chéo để một chữ tính điểm cho hai tiếng.'],
+    score: 'Lưu điểm cao nhất khi chơi một mình.',
+    play: [['xep-chu', 'Chơi ngay']]
   }
 ]

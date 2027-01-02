@@ -106,6 +106,7 @@ const art = {
   codenames: ['#8dcfff', <text x="8" y="34" fontSize="28">🕵️</text>],
   meowboom: ['#ffb294', <text x="8" y="34" fontSize="28">🐱</text>],
   baucua: ['#ff9a8a', <g {...line}><circle cx="24" cy="26" r="15" fill="#fffdf6"/><circle cx="19" cy="24" r="4" fill="#ffc83d"/><circle cx="29" cy="24" r="4" fill="#7ed957"/><circle cx="24" cy="32" r="4" fill="#ff5b63"/></g>],
+  sudoku: ['#c7b8ff', <g {...line}><rect x="9" y="9" width="30" height="30" rx="4" fill="#fff"/><path d="M19 9v30M29 9v30M9 19h30M9 29h30" strokeWidth="2"/></g>],
   race: ['#8fa8ff', <g {...line}><path d="M6 30l5-9 9-2 5-7h9l4 8 5 3v8H6z" fill="#ff5c5c"/><circle cx="15" cy="32" r="5" fill="#fff"/><circle cx="34" cy="32" r="5" fill="#fff"/></g>],
   zombie: ['#b7a3e8', <g {...line}><path d="M12 14q12-10 24 0v18l-5 8H17l-5-8z" fill="#9bd86a"/><circle cx="19" cy="22" r="4" fill="#fff"/><circle cx="30" cy="22" r="2.500" fill="#e33"/><path d="M17 32h14M21 30v4M27 30v4" fill="none"/></g>],
   orchard: ['#ffd88a', <g {...line}><path d="M7 20a17 17 0 0 0 34 0z" fill="#37b878"/><path d="M12 20a12 12 0 0 0 24 0z" fill="#ff5b63"/><path d="M20 25v2M28 25v2M24 28v2"/></g>],

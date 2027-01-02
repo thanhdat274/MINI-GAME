@@ -209,7 +209,7 @@ Kiểm thử bằng `node --test backend/site/hall.test.js`.
 
 ## Cờ caro
 
-Mở `/co-caro`. X đi trước trên bàn 15 × 15, bên nào có ít nhất 5 quân liên tiếp theo hàng ngang, dọc hoặc chéo sẽ thắng, kể cả khi bị chặn hai đầu. Có thể bật luật Chặn hai đầu: đúng 5 quân bị chặn cả hai đầu thì chưa thắng. Luật Renju: X đi trước nhưng bị cấm ba-ba, bốn-bốn và sáu quân trở lên; O không bị cấm.
+Mở `/co-caro`. X đi trước trên bàn 15 × 15, bên nào có ít nhất 5 quân liên tiếp theo hàng ngang, dọc hoặc chéo sẽ thắng, kể cả khi bị chặn hai đầu. Có thể bật luật Chặn hai đầu: đúng 5 quân bị chặn cả hai đầu thì chưa thắng. Luật Renju: X đi trước nhưng bị cấm ba-ba, bốn-bốn và sáu quân trở lên; O không bị cấm. Chế độ Cờ thế có 30 thế "thắng trong 3 nước" (`puzzle.mjs`, `puzzles.mjs`, `PuzzleGame.jsx`): mỗi nước phải tạo bốn quân ép O chặn.
 
 - Đấu máy có ba mức Dễ, Trung bình và Khó. Độ khó được lưu trên trình duyệt. Cùng máy cho phép hai người chơi luân phiên.
 - Mức Khó nằm trong `frontend/src/games/caro/hard.mjs`. Máy chủ đi lại ván để kiểm tra kết quả, nên máy phải ra cùng một nước với cùng seed: giới hạn bằng số nút, không bằng thời gian.
@@ -611,3 +611,12 @@ Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.te
 Trong mỗi trò, mở **Cách chơi → Thử thách cá nhân** để chọn một mục tiêu Dễ, Vừa hoặc Khó. Có thể bỏ giới hạn giờ trước khi chọn. Đồng hồ tính cả thời gian rời trang. Người chơi mở lại mục này để xác nhận hoàn thành hoặc dừng lượt. Kỷ lục cá nhân lưu trong trình duyệt theo người chơi và trò chơi, không tác động kết quả thi đấu online. Khi thêm trò, khai báo ba mục tiêu trong `frontend/src/trails.mjs` theo mã ảnh bìa của hướng dẫn.
 
 Phá gạch, Bắn bóng màu, Đánh chuyền, Đá cầu và Bóng bàn có thêm mức Cao thủ riêng trong phần thiết lập ván chơi.
+
+## Đợt game và tính năng bổ sung
+
+- Dân gian: `/nhay-bao-bo`, `/leo-cot-mo`, `/bit-mat-bat-de`.
+- Đối kháng và cờ: `/dau-xe-tang`, `/khuc-con-cau-ban`, `/co-chiem-goc`, `/co-vay-vua`.
+- Giải đố và chữ: `/thap-den`, `/toa-nha-choc-troi`, `/xep-mau-luc-giac`, `/xep-chu` (từ điển dùng chung `games/words/words.txt`).
+- Sudoku đua 2 người: phòng ở `backend/games/sudoku/duel.js`, giao diện `Duel.jsx`.
+- Sảnh online hiện số người đang online, số phòng chờ, số trận đang đấu và trò đang được chơi.
+- Kiểm thử từng game: `node --test frontend/src/games/<id>/rules.test.mjs`.
