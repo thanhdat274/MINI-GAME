@@ -1,10 +1,12 @@
 import * as T from 'three'
-import {baker} from '../../three-kit.mjs'
+import {baker,sizer} from '../../three-kit.mjs'
+import {lightMode} from '../../quality'
 import {floors,x,z,dirs,gate,lockers} from './rules.mjs'
 
 const unit=3
 export function school(canvas,first){
- const renderer=new T.WebGLRenderer({canvas,antialias:true})
+ const renderer=new T.WebGLRenderer({canvas,antialias:!lightMode()})
+ const sharp=sizer(renderer,canvas,1.5)
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(75,1,.04,45)
  scene.background=new T.Color(0x0b1425)
  scene.fog=new T.FogExp2(0x101932,.078)
@@ -136,6 +138,7 @@ export function school(canvas,first){
  let w,h,last=0,angle=0
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  function paint(g,time){
+  sharp(performance.now())
   if(!canvas.clientWidth||!canvas.clientHeight)return
   if(w!==canvas.clientWidth||h!==canvas.clientHeight){
    w=canvas.clientWidth;h=canvas.clientHeight;renderer.setPixelRatio(Math.min(1.5,devicePixelRatio))
