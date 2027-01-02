@@ -58,8 +58,54 @@ function drawScene(ctx, state) {
     ctx.restore()
   }
 
+  // Powerups
+  for (const p of state.powerups || []) {
+    ctx.save()
+    ctx.translate(p.x, p.y)
+    const isTriple = p.type === 'triple'
+    ctx.beginPath()
+    ctx.arc(0, 0, p.radius, 0, Math.PI * 2)
+    ctx.fillStyle = isTriple ? 'rgba(245, 158, 11, 0.25)' : 'rgba(56, 189, 248, 0.25)'
+    ctx.fill()
+    ctx.strokeStyle = isTriple ? '#f59e0b' : '#38bdf8'
+    ctx.lineWidth = 2
+    ctx.stroke()
+    ctx.font = '13px sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(isTriple ? '🔫' : '🛡️', 0, 1)
+    ctx.restore()
+  }
+
+  // UFO
+  if (state.ufo) {
+    const u = state.ufo
+    ctx.save()
+    ctx.translate(u.x, u.y)
+    ctx.beginPath()
+    ctx.ellipse(0, 2, 16, 6, 0, 0, Math.PI * 2)
+    ctx.fillStyle = '#c026d3'
+    ctx.fill()
+    ctx.strokeStyle = '#f5d0fe'
+    ctx.lineWidth = 1.6
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.arc(0, -1, 7, Math.PI, 0)
+    ctx.fillStyle = '#38bdf8'
+    ctx.fill()
+    ctx.restore()
+  }
+
+  // UFO lasers
+  ctx.fillStyle = '#f43f5e'
+  for (const ub of state.ufoBullets || []) {
+    ctx.beginPath()
+    ctx.arc(ub.x, ub.y, 3.5, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
   // Bullets
-  ctx.fillStyle = '#38bdf8'
+  ctx.fillStyle = (state.tripleTimer || 0) > 0 ? '#fbbf24' : '#38bdf8'
   for (const b of state.bullets) {
     ctx.beginPath()
     ctx.arc(b.x, b.y, 3, 0, Math.PI * 2)
@@ -73,6 +119,13 @@ function drawScene(ctx, state) {
     if (!blink) {
       ctx.save()
       ctx.translate(ship.x, ship.y)
+      if ((state.shieldTimer || 0) > 0) {
+        ctx.beginPath()
+        ctx.arc(0, 0, ship.radius + 7, 0, Math.PI * 2)
+        ctx.strokeStyle = '#38bdf8'
+        ctx.lineWidth = 2.5
+        ctx.stroke()
+      }
       ctx.rotate(ship.angle)
       if (ship.thrusting) {
         ctx.beginPath()
@@ -102,7 +155,7 @@ function drawScene(ctx, state) {
 export default function Asteroids({ player }) {
   const [started, setStarted] = useState(false)
   const [mode, setMode] = useState('classic')
-  const [hud, setHud] = useState({ score: 0, lives: 3, level: 1, status: 'playing' })
+  const [hud, setHud] = useState({ score: 0, lives: 3, level: 1, status: 'playing', triple: 0, shield: 0 })
   const [best, setBest] = useState(() => Number(read(bestKey(player, 'classic')) || 0))
   const sound = useSounds('asteroids')
 
@@ -119,7 +172,7 @@ export default function Asteroids({ player }) {
       const m = selectedMode || mode
       stateRef.current = createGame(m)
       inputRef.current = { left: false, right: false, thrust: false, fire: false }
-      setHud({ score: 0, lives: 3, level: 1, status: 'playing' })
+      setHud({ score: 0, lives: 3, level: 1, status: 'playing', triple: 0, shield: 0 })
     },
     [mode]
   )
@@ -137,17 +190,31 @@ export default function Asteroids({ player }) {
       stateRef.current = next
 
       if (events.shot) sound.play('flip')
-      if (events.hit) sound.play('match')
-      if (events.shipHit) sound.play('miss')
+      if (events.hit || events.powerup) sound.play('match')
+      if (events.shipHit || events.shieldBreak) sound.play('miss')
       if (events.levelUp) sound.play('win')
+
+      const nextTriple = Math.ceil(next.tripleTimer || 0)
+      const prevTriple = Math.ceil(prev.tripleTimer || 0)
+      const nextShield = Math.ceil(next.shieldTimer || 0)
+      const prevShield = Math.ceil(prev.shieldTimer || 0)
 
       if (
         next.score !== prev.score ||
         next.lives !== prev.lives ||
         next.level !== prev.level ||
-        next.status !== prev.status
+        next.status !== prev.status ||
+        nextTriple !== prevTriple ||
+        nextShield !== prevShield
       ) {
-        setHud({ score: next.score, lives: next.lives, level: next.level, status: next.status })
+        setHud({
+          score: next.score,
+          lives: next.lives,
+          level: next.level,
+          status: next.status,
+          triple: nextTriple,
+          shield: nextShield,
+        })
         if (next.status === 'over') {
           const key = bestKey(player, next.mode)
           const curBest = Number(read(key) || 0)
@@ -254,6 +321,18 @@ export default function Asteroids({ player }) {
             <small>Kỷ lục</small>
             <strong>{best}</strong>
           </div>
+          {hud.triple > 0 && (
+            <div className="as-stat">
+              <small>🔫 3 tia</small>
+              <strong>{hud.triple}s</strong>
+            </div>
+          )}
+          {hud.shield > 0 && (
+            <div className="as-stat">
+              <small>🛡️ Khiên</small>
+              <strong>{hud.shield}s</strong>
+            </div>
+          )}
         </div>
         <SoundButton sound={sound} />
       </div>

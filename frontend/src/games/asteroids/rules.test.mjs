@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { WIDTH, HEIGHT, createAsteroid, createGame, fireBullet, stepGame, wrapPos } from './rules.mjs'
+import { WIDTH, HEIGHT, UFO_POINTS, POWERUP_DURATION, createAsteroid, createGame, fireBullet, stepGame, wrapPos } from './rules.mjs'
 
 function makeRng(seed = 7) {
   let s = seed
@@ -79,4 +79,50 @@ test('classic mode advances level when all asteroids are cleared', () => {
   assert.equal(events.levelUp, true)
   assert.equal(state.level, 2)
   assert.ok(state.asteroids.length >= 5)
+})
+
+
+test('destroying UFO awards 200 points', () => {
+  const rng = makeRng(11)
+  const g = createGame('classic', rng)
+  const custom = {
+    ...g,
+    asteroids: [],
+    ufo: { x: 200, y: 120, vx: 78, radius: 16, fireTimer: 2 },
+    bullets: [{ x: 200, y: 122, vx: 0, vy: -100, life: 1 }],
+  }
+  const { state, events } = stepGame(custom, {}, 0.016, rng)
+  assert.equal(events.ufoHit, true)
+  assert.equal(state.ufo, null)
+  assert.equal(state.score, UFO_POINTS)
+})
+
+test('triple shot powerup fires 3 bullets at once', () => {
+  const rng = makeRng(12)
+  const g = createGame('classic', rng)
+  const boosted = { ...g, tripleTimer: POWERUP_DURATION.triple }
+  const res = fireBullet(boosted)
+  assert.equal(res.fired, true)
+  assert.equal(res.state.bullets.length, 3)
+})
+
+test('shield powerup absorbs one collision without losing a life', () => {
+  const rng = makeRng(13)
+  const g = createGame('classic', rng)
+  const danger = createAsteroid('large', g.ship.x, g.ship.y, 0, rng)
+  danger.vx = 0
+  danger.vy = 0
+  const custom = {
+    ...g,
+    lives: 2,
+    shieldTimer: POWERUP_DURATION.shield,
+    ship: { ...g.ship, invuln: 0 },
+    asteroids: [danger],
+  }
+  const { state, events } = stepGame(custom, {}, 0.016, rng)
+  assert.equal(events.shieldBreak, true)
+  assert.equal(events.shipHit, false)
+  assert.equal(state.lives, 2)
+  assert.equal(state.shieldTimer, 0)
+  assert.equal(state.status, 'playing')
 })
