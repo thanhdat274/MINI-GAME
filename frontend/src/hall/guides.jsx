@@ -368,6 +368,19 @@ export const guides = [
     play: [['chiec-non-ky-dieu', 'Chơi ngay']]
   },
   {
+    id: 'mat-danh', name: 'Mật danh', cover: 'codenames', people: '1–4 người',
+    goal: 'Dựa vào từ gợi ý của Đội trưởng để mở hết toàn bộ thẻ bài đội mình trước đối thủ và tránh thẻ Đen.',
+    steps: [
+      'Chọn vai trò: Làm Điệp viên (bot làm Đội trưởng gợi ý), Làm Đội trưởng (bạn gợi ý cho bot đoán) hoặc Chuyền máy 2 đội.',
+      'Bàn có 25 thẻ: 9 thẻ Đỏ, 8 thẻ Xanh, 7 Dân thường và 1 Thẻ Đen.',
+      'Mỗi lượt, Đội trưởng đưa ra 1 từ gợi ý kèm số lượng thẻ liên quan. Điệp viên lần lượt chọn thẻ khớp với gợi ý đó.',
+      'Mở đúng thẻ đội mình được đoán tiếp; mở trúng Dân thường hoặc thẻ địch thì mất lượt; mở trúng Thẻ Đen là thua ngay lập tức.'
+    ],
+    tips: ['Nếu phân vân ở lượt đoán cuối, bạn có thể bấm Kết thúc lượt để tránh mở nhầm Thẻ Đen.', 'Khi làm Đội trưởng, kiểm tra kỹ xem từ gợi ý có vô tình liên quan đến Thẻ Đen không.'],
+    score: 'Đội mở hết toàn bộ thẻ màu của mình trước (hoặc khi đối thủ mở trúng Thẻ Đen) sẽ thắng.',
+    play: [['mat-danh', 'Chơi ngay']]
+  },
+  {
     id: 'golf-mini',
     name: 'Golf mini',
     cover: 'golf',

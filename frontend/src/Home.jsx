@@ -18,6 +18,7 @@ import DragonBoatCover from './games/dragonboat/Cover'
 import CoGanhCover from './games/coganh/Cover'
 import QuizCover from './games/quiz/Cover'
 import WheelCover from './games/wheel/Cover'
+import CodenamesCover from './games/codenames/Cover'
 import ClawCover from './games/claw/Cover'
 import AuctionCover from './games/auction/Cover'
 import ParkCover from './games/park/Cover'
@@ -633,6 +634,7 @@ export const catalog = [
   {id:'coganh',group:'dan-gian',path:'co-ganh',name:'Cờ gánh',detail:'1–2 người · Dân gian 5×5 · Đấu máy & Cùng máy',Cover:CoGanhCover},
   {id:'quiz',group:'chu',path:'rung-chuong-vang',name:'Rung chuông vàng',detail:'1 người + 19 thí sinh · 90 câu hỏi · 5 chủ đề',Cover:QuizCover},
   {id:'wheel',group:'chu',path:'chiec-non-ky-dieu',name:'Chiếc nón kỳ diệu',detail:'1–3 người · Quay nón · Giải ô chữ tiếng Việt',Cover:WheelCover},
+  {id:'codenames',group:'chu',path:'mat-danh',name:'Mật danh',detail:'1–4 người · 2 đội Đỏ/Xanh · Điệp viên & Đội trưởng',Cover:CodenamesCover},
   {id:'claw',group:'mo-phong',path:'gap-thu-bong-3d',name:'Gắp thú bông 3D',detail:'1–8 người · 3D · Sưu tầm',Cover:ClawCover},
   {id:'auction',group:'mo-phong',path:'dau-gia-kho-hang-bi-an',name:'Đấu giá kho hàng bí ẩn',detail:'1–12 người · Đấu giá & Online',Cover:AuctionCover},
   {id:'park',group:'mo-phong',path:'quan-ly-cong-vien-giai-tri',name:'Quản lý công viên giải trí',detail:'1–4 người · Xây dựng & Online',Cover:ParkCover},

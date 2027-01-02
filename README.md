@@ -539,3 +539,4 @@ Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.te
 | `/co-ganh` | `coganh` | Cờ gánh 5×5: gánh và vây để đổi màu quân |
 | `/rung-chuong-vang` | `quiz` | Rung chuông vàng: 90 câu, 5 chủ đề, 19 thí sinh máy |
 | `/chiec-non-ky-dieu` | `wheel` | Quay nón, đoán chữ, giải ô chữ tiếng Việt cho 1–3 người |
+| `/mat-danh` | `codenames` | Mật danh: hai đội, đội trưởng gợi ý, điệp viên mở thẻ |
