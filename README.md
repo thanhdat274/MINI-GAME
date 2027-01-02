@@ -611,3 +611,12 @@ Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.te
 Trong mỗi trò, mở **Cách chơi → Thử thách cá nhân** để chọn một mục tiêu Dễ, Vừa hoặc Khó. Có thể bỏ giới hạn giờ trước khi chọn. Đồng hồ tính cả thời gian rời trang. Người chơi mở lại mục này để xác nhận hoàn thành hoặc dừng lượt. Kỷ lục cá nhân lưu trong trình duyệt theo người chơi và trò chơi, không tác động kết quả thi đấu online. Khi thêm trò, khai báo ba mục tiêu trong `frontend/src/trails.mjs` theo mã ảnh bìa của hướng dẫn.
 
 Phá gạch, Bắn bóng màu, Đánh chuyền, Đá cầu và Bóng bàn có thêm mức Cao thủ riêng trong phần thiết lập ván chơi.
+
+## Đợt game và tính năng bổ sung
+
+- Dân gian: `/nhay-bao-bo`, `/leo-cot-mo`, `/bit-mat-bat-de`.
+- Đối kháng và cờ: `/dau-xe-tang`, `/khuc-con-cau-ban`, `/co-chiem-goc`, `/co-vay-vua`.
+- Giải đố và chữ: `/thap-den`, `/toa-nha-choc-troi`, `/xep-mau-luc-giac`, `/xep-chu` (từ điển dùng chung `games/words/words.txt`).
+- Sudoku đua 2 người: phòng ở `backend/games/sudoku/duel.js`, giao diện `Duel.jsx`.
+- Sảnh online hiện số người đang online, số phòng chờ, số trận đang đấu và trò đang được chơi.
+- Kiểm thử từng game: `node --test frontend/src/games/<id>/rules.test.mjs`.

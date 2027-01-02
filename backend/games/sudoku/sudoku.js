@@ -1,6 +1,7 @@
 const { randomUUID } = require('node:crypto')
 const { DIFFICULTIES, generatePuzzle } = require('../../../frontend/src/games/sudoku/engine.js')
 const who = require('../../core/who')
+const duel = require('./duel')
 
 module.exports = function sudoku(db, clock = Date.now) {
   db.exec(`CREATE TABLE IF NOT EXISTS sudoku_games (
@@ -11,9 +12,11 @@ module.exports = function sudoku(db, clock = Date.now) {
   const clean = db.prepare('DELETE FROM sudoku_games WHERE finished IS NULL AND started<?')
   const finish = db.prepare('UPDATE sudoku_games SET finished=?,solution=NULL WHERE game=? AND player=? AND finished IS NULL AND solution=?')
   const result = db.prepare('SELECT points FROM sudoku_games WHERE game=? AND player=? AND finished IS NOT NULL')
+  const rooms = duel(db, clock)
   return (action, body, member, send, guest) => {
     const me = who(body, member, guest)
     if (me.error) return send({error:me.error}, me.status)
+    if (['create','join','sync','go','configure','leave'].includes(action)) return rooms(action, body, me, send)
     const now = clock()
     if (action === 'start') {
       const points = DIFFICULTIES.findIndex(d => d.id === body.difficulty) + 1

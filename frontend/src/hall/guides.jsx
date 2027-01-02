@@ -1006,7 +1006,7 @@ export const guides = [
   {
     id: 'sudoku', name: 'Sudoku', cover: 'sudoku', people: '1 người',
     goal: 'Điền số từ 1 đến 9 sao cho mỗi hàng, mỗi cột và mỗi khối 3×3 đều có đủ chín số, không lặp.',
-    steps: [
+    steps: ['Đua 2 người: chủ phòng gửi link, cả hai nhận cùng một đề 9×9, ai điền đúng cả bàn trước thì thắng.',
       'Chọn độ khó rồi bấm Bắt đầu chơi. Các số cho sẵn được giữ cố định.',
       'Chạm một ô trống, đối chiếu hàng, cột và khối của ô đó rồi chọn số.',
       'Bật Ghi chú để đánh dấu các số có thể điền. Tắt Ghi chú trước khi nhập đáp án.',

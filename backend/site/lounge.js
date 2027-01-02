@@ -55,6 +55,8 @@ const readers = {
     capacity: 8, playing: r.phase === 'play', locked: !r.public, people: r.slots } } },
   chicken: { fresh: [20 * SECOND, 20 * SECOND], read: r => { const host = r.slots.find(p => p.pid === r.host); return host && { host: host.name, hostId: host.id, count: r.slots.length,
     capacity: 2, playing: r.phase === 'play', locked: !r.public, people: r.slots } } },
+  sudoku: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.ids.length && (!r.game || r.game.winner === null) && {
+    host: r.names[r.host ?? 0], count: r.ids.length, capacity: 2, playing: !!r.game, locked: !r.public, people: r.ids.map(id => ({ id })) } },
   race: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => !(r.game?.end) && r.ids.length && {
     host: r.users[0]?.name, count: r.ids.length, capacity: 8, playing: !!r.game, locked: !r.public, people: r.ids.map(id => ({ id })) } },
   zombie: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => !(['win','loss'].includes(r.game?.phase)) && r.ids.length && {
