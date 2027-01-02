@@ -2558,4 +2558,16 @@ export const guides = [
     score: 'Lưu kỷ lục doanh thu cho chế độ Ca sáng 90 giây và Vô tận (3 tim).',
     play: [['quan-pho-gia-truyen', 'Chơi ngay']]
   },
+  {
+    id: 'noi-ong-nuoc', name: 'Nối ống nước', cover: 'pipeconnect', people: '1 người',
+    goal: 'Xoay các đoạn ống trên bàn để nối liền dòng nước từ van nguồn tới vòi đích.',
+    steps: [
+      'Bấm vào từng ô ống nước để xoay 90 độ theo chiều kim đồng hồ.',
+      'Các đoạn ống nối thông với nguồn sẽ tự động sáng xanh có nước chảy.',
+      'Khi dòng nước chạm tới ô đích là hoàn thành màn chơi.'
+    ],
+    tips: ['Nối từ hai đầu (nguồn và đích) vào giữa sẽ nhanh hơn.', 'Để ý các ống thẳng sát mép tường để cố định hướng trước.'],
+    score: 'Lưu kỷ lục số bước ít nhất và thời gian nhanh nhất theo cỡ bàn 5×5, 6×6, 7×7.',
+    play: [['noi-ong-nuoc', 'Chơi ngay']]
+  },
 ]
