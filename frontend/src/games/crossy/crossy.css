@@ -116,7 +116,7 @@
 
 .cx-dpad button:active {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
 }
 
 .cx-up { grid-column: 2; grid-row: 1; }
