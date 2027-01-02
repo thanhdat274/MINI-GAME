@@ -2570,4 +2570,16 @@ export const guides = [
     score: 'Lưu kỷ lục số bước ít nhất và thời gian nhanh nhất theo cỡ bàn 5×5, 6×6, 7×7.',
     play: [['noi-ong-nuoc', 'Chơi ngay']]
   },
+  {
+    id: 'xuong-gom-bat-trang', name: 'Xưởng Gốm Bát Tràng', cover: 'pottery', people: '1 người',
+    goal: 'Nặn dáng bình gốm 5 tầng khớp với mẫu khách đặt, chọn đúng màu men và hoa văn rồi đem nung.',
+    steps: [
+      'Kéo thanh trượt hoặc bấm +/− ở 5 tầng (Cổ, Vai, Bụng trên, Bụng dưới, Đáy) sao cho viền bình khớp đường nét đứt mẫu.',
+      'Chọn đúng Màu men và Hoa văn theo yêu cầu đơn hàng.',
+      'Bấm Nung & Giao khi độ khớp đạt từ 85% trở lên (hoặc chơi chế độ Tự do sáng tạo tùy thích).'
+    ],
+    tips: ['Nhìn tỷ lệ % khớp hiển thị trực tiếp để tinh chỉnh từng tầng đạt 95–100% nhận điểm tối đa.'],
+    score: 'Lưu kỷ lục điểm trung bình qua 5 bình ở chế độ Đơn hàng.',
+    play: [['xuong-gom-bat-trang', 'Chơi ngay']]
+  },
 ]

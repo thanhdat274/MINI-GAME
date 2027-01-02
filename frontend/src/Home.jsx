@@ -143,6 +143,7 @@ import OneLineDrawCover from './games/onelinedraw/Cover'
 import PaperIoCover from './games/paperio/Cover'
 import PhoShopCover from './games/phoshop/Cover'
 import PipeConnectCover from './games/pipeconnect/Cover'
+import PotteryCover from './games/pottery/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -680,6 +681,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'pottery',group:'mo-phong',path:'xuong-gom-bat-trang',name:'Xưởng Gốm Bát Tràng',detail:'1 người · Nặn dáng bình 5 tầng, chọn men & hoa văn',Cover:PotteryCover},
   {id:'pipeconnect',group:'giai-do',path:'noi-ong-nuoc',name:'Nối ống nước',detail:'1 người · Bàn 5×5 đến 7×7 · Xoay ống dẫn nước',Cover:PipeConnectCover},
   {id:'phoshop',group:'mo-phong',path:'quan-pho-gia-truyen',name:'Quán Phở Gia Truyền',detail:'1 người · Tự trụng phở, chọn thịt & chan nước dùng đúng đơn',Cover:PhoShopCover},
   {id:'paperio',group:'hanh-dong',path:'chiem-dat',name:'Chiếm đất tốc độ',detail:'1 người + 5–6 bot · Vẽ vòng chiếm đất & Cắt đuôi',Cover:PaperIoCover},
