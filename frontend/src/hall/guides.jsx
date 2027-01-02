@@ -1664,6 +1664,15 @@ export const guides = [
     play:[['tam-sao-that-ban','Chơi ngay']]
   },
   {
+    id:'tham-tu-pha-an-3d',name:'Thám tử phá án 3D',cover:'detective',people:'1–6 người',
+    goal:'Điều tra vụ trộm, đối chiếu dấu vết và lời khai để xác định thủ phạm trước khi hết giờ.',
+    steps:['Chạm số trên hiện trường để đi tới và khám xét. Chạm sàn hoặc dùng WASD, phím mũi tên để di chuyển.','Chọn dụng cụ phù hợp khi đến nơi. Bot có thể giúp thu thập tối đa hai manh mối cho cả đội.','Mở hồ sơ, so sánh màu áo, cỡ giày và huy hiệu. Camera xác định nhân chứng nào đã có mặt lúc xảy ra vụ trộm.','Mỗi người thật chọn một nghi phạm. Quá nửa số người thật phải cùng bỏ phiếu cho một người. Có thể đổi phiếu trước khi đủ đa số.'],
+    figure:<strong>🔍　📷　👣　🗂️</strong>,caption:'Số vàng là nơi chưa điều tra. Số xanh là manh mối đã chia sẻ.',
+    tips:['Chỉ người có mặt đúng giờ mới khai thật.','Tìm cả lá thư để biết động cơ.'],
+    score:'Cả đội cùng thắng nếu xác định đúng thủ phạm. Kết luận sai hoặc hết giờ thì thua.',
+    play:[['tham-tu-pha-an-3d','Chơi ngay']]
+  },
+  {
     id:'canh-sat-bat-cuop', name:'Cảnh sát bắt cướp', cover:'chase', people:'1–20 người',
     goal:'Cảnh sát bắt cả đội cướp hoặc giữ thành phố 120 giây. Cướp gom đủ túi tiền và đưa đủ người qua cổng thoát.',
     steps:['Chọn đội và thành phố khi đấu máy. Online chia đội xen kẽ theo thứ tự vào phòng, chủ phòng chọn đội đầu tiên.','Di chuyển bằng WASD, phím mũi tên hoặc cần điều khiển cảm ứng. Nhấn Shift hoặc Tăng tốc để bứt phá.','Cảnh sát áp sát để bắt. Cướp chạm túi vàng để thu tiền chung. Khi đủ túi, chạy tới một trong hai cổng xanh ở phía bắc.','Chạm đồng đội đang bị bắt để cứu. Sau 15 giây, người bị bắt tự do nếu đội còn người chạy. Trận 2 người, tên cướp có hai mạng. Từ 11 người, giam 30 giây và sau 5 giây mới cứu được.'],

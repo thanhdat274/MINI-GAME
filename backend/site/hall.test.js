@@ -179,3 +179,16 @@ test('Mùa giải dùng điểm hạng riêng khi có',()=>{
   // Sảnh và trang chủ dùng chung công thức này.
   assert.deepEqual(db.prepare(`SELECT player,sum(${require('./plays').rpExpr}) rp FROM plays GROUP BY player ORDER BY player`).all().map(r=>r.rp),[0,38])
 })
+
+test('Bida 8 bóng và Thám tử phá án 3D hiện trên bảng điểm, cấp độ và chuỗi thắng của sảnh chung',()=>{
+  const {db,board,get} = fixture()
+  const add = db.prepare("INSERT INTO game_results VALUES(?,?,?,?,?,1,?)")
+  for (const src of ['bida','detective']) {
+    add.run(src,'g1','user:An','An',1,now)
+    add.run(src,'g1','user:Bo','Bo',-1,now)
+    add.run(src,'g2','user:An','An',1,now+1)
+    assert.deepEqual(board(src).rows.map(r=>[r.name,r.value,r.wins]),[['An',6,2]])
+    assert.equal(get('levels/'+src).data.length,2)
+    assert.deepEqual(get('records').data.streak[src].map(r=>[r.name,r.value]),[['An',2]])
+  }
+})
