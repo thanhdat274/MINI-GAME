@@ -42,7 +42,10 @@
 .lounge-count{flex:none;color:var(--ink);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 .lounge-count small{display:block;font-size:12px}
 .lounge-empty{margin:14px 0 0;padding:30px 16px;text-align:center;border:2px dashed var(--border);border-radius:16px}
-.lounge-online{display:flex;justify-content:center;align-items:center;gap:8px;margin:16px 0 0;font-weight:700}
+.lounge-online{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;font-weight:700}
+.lounge-now{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.lounge-places{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;font-size:14px}
+.lounge-places a{padding:4px 10px;border:2px solid var(--border);border-radius:999px;background:var(--surface);color:var(--ink);text-decoration:none}
 .lounge-online i,.suggest-face i{width:11px;height:11px;border-radius:50%;background:#12b886}
 
 .suggest{display:block;margin:26px 0;max-width:620px}

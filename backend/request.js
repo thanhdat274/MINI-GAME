@@ -274,7 +274,7 @@ module.exports = function createHandler(db) {
       if (isShip) return ship(req.url.slice(6),data,member,send,guest)
       if (isLudo) return ludo(req.url.slice(6),data,member,send,guest)
       if (isMemory) return memory(req,res,send,member,data)
-    } catch (err) { if(!(err instanceof SyntaxError))await safety.log('api','server')
+    } catch (err) { if(!(err instanceof SyntaxError)){console.error('Lỗi khi xử lý '+req.url+':',err);await safety.log('api','server')}
       send({ error: 'Không xử lý được yêu cầu.' }, 400) }
   }
 }
