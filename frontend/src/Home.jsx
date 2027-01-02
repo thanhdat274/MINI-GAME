@@ -1,3 +1,4 @@
+import MindCover from './games/mind/Cover'
 import DanhChuyenCover from './games/danhchuyen/Cover'
 import DaCauCover from './games/dacau/Cover'
 import NemLonCover from './games/nemlon/Cover'
@@ -651,6 +652,7 @@ export const catalog = [
   {id:'bubbles',group:'giai-do',path:'ban-bong-mau',name:'Bắn bóng màu',detail:'1 người · Vô tận & 10 màn giải đố',Cover:BubblesCover},
   {id:'nonogram',group:'giai-do',path:'giai-tranh-so',name:'Giải tranh số',detail:'1 người · 24 tranh pixel · 5×5 đến 10×10',Cover:NonogramCover},
   {id:'pingpong',group:'hanh-dong',path:'bong-ban',name:'Bóng bàn',detail:'1–2 người · Bóng bàn & Air Hockey · Đấu máy & Cùng máy',Cover:PingPongCover},
+  {id:'mind',group:'chu',path:'than-giao-cach-cam',name:'Thần giao cách cảm',detail:'1–12 người · Đo độ hợp ý · Cùng bot & Online',Cover:MindCover},
   {id:'claw',group:'mo-phong',path:'gap-thu-bong-3d',name:'Gắp thú bông 3D',detail:'1–8 người · 3D · Sưu tầm',Cover:ClawCover},
   {id:'auction',group:'mo-phong',path:'dau-gia-kho-hang-bi-an',name:'Đấu giá kho hàng bí ẩn',detail:'1–12 người · Đấu giá & Online',Cover:AuctionCover},
   {id:'park',group:'mo-phong',path:'quan-ly-cong-vien-giai-tri',name:'Quản lý công viên giải trí',detail:'1–4 người · Xây dựng & Online',Cover:ParkCover},

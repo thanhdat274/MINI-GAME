@@ -537,6 +537,10 @@ Chơi cùng bot hoặc online 2–8 người. Tùy chọn ba khung robot, ba lo�
 
 Sáu địa điểm, mỗi nhiệm vụ 120 giây. Chơi cùng hai bot hoặc lập phòng 2–8 người. Bot bù đủ ba thành viên và thay người rời trận. Dùng WASD hoặc phím mũi tên để đi, giữ Space phun nước, nhấn E cõng hoặc đặt người xuống. Trạm chữ thập xanh nhận người và nạp nước. Trên điện thoại dùng cần và hai nút cảm ứng.
 
+### Thần giao cách cảm · /than-giao-cach-cam
+
+Chơi với bot hoặc lập phòng online 2–12 người. Chọn 3, 5 hoặc 10 câu từ 36 câu hỏi. Trong 20 giây mỗi người chọn kín một đáp án. Mỗi người cùng đáp án đem lại một điểm, bỏ lượt không tính. Với hai người, cùng thắng nếu trùng ít nhất nửa số câu. Xem lại các câu và tỷ lệ hợp ý khi kết thúc.
+
 ### Các trò chơi trên một thiết bị
 
 Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.test.mjs` và giao diện trong `frontend/src/games/<thư mục>/`. Kiểm thử luật bằng `node --test frontend/src/games/<thư mục>/rules.test.mjs`, chơi thử tất cả bằng `node e2e/solo15.e2e.cjs` (Playwright, Chrome, cần trang đang chạy).

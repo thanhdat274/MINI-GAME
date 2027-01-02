@@ -1646,6 +1646,15 @@ export const guides = [
     play:[['lo-to','Chơi ngay']]
   },
   {
+    id:'than-giao-cach-cam',name:'Thần giao cách cảm',cover:'mind',people:'1–12 người',
+    goal:'Đoán xem cả nhóm sẽ chọn gì. Càng nhiều người cùng ý, bạn càng được nhiều điểm.',
+    steps:['Chọn chủ đề và độ dài ván. Chơi với máy hoặc mời bạn bè vào phòng.','Mỗi câu có 20 giây. Chạm một trong bốn đáp án để chốt bí mật.','Khi tất cả đã chọn hoặc hết giờ, xem nhóm nào trùng ý. Nhấn Câu tiếp khi đã sẵn sàng.'],
+    figure:<strong>💭　⚡　💭</strong>,caption:'Không có đáp án đúng hay sai.',
+    tips:['Nếu bỏ lỡ một câu, bạn không nhận điểm câu đó.','Cuối ván, xem ai hợp ý với bạn nhất và xem lại từng câu.'],
+    score:'Mỗi người chọn giống bạn đem lại 1 điểm. Từ ba người, ai nhiều điểm nhất thắng. Nếu chỉ có hai người, cả hai cùng thắng khi trùng ít nhất một nửa số câu.',
+    play:[['than-giao-cach-cam','Chơi ngay']]
+  },
+  {
     id:'canh-sat-bat-cuop', name:'Cảnh sát bắt cướp', cover:'chase', people:'1–20 người',
     goal:'Cảnh sát bắt cả đội cướp hoặc giữ thành phố 120 giây. Cướp gom đủ túi tiền và đưa đủ người qua cổng thoát.',
     steps:['Chọn đội và thành phố khi đấu máy. Online chia đội xen kẽ theo thứ tự vào phòng, chủ phòng chọn đội đầu tiên.','Di chuyển bằng WASD, phím mũi tên hoặc cần điều khiển cảm ứng. Nhấn Shift hoặc Tăng tốc để bứt phá.','Cảnh sát áp sát để bắt. Cướp chạm túi vàng để thu tiền chung. Khi đủ túi, chạy tới một trong hai cổng xanh ở phía bắc.','Chạm đồng đội đang bị bắt để cứu. Sau 15 giây, người bị bắt tự do nếu đội còn người chạy. Trận 2 người, tên cướp có hai mạng. Từ 11 người, giam 30 giây và sau 5 giây mới cứu được.'],
