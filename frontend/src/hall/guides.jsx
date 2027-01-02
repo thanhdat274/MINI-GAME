@@ -2951,5 +2951,13 @@ export const guides = [
     tips: ['Nhớ góc và lực phát trước rồi chỉnh từng chút.'],
     score: 'Không lưu điểm.',
     play: [['dau-xe-tang', 'Chơi ngay']]
+  },
+  {
+    id: 'khuc-con-cau-ban', name: 'Khúc Côn Cầu Bàn', cover: 'airhockey', people: '1–2 người',
+    goal: 'Đánh đĩa vào khung thành đối phương, ai ghi 7 bàn trước thì thắng.',
+    steps: ['Kéo tay cầm trong nửa sân của mình bằng ngón tay hoặc chuột.', 'Chế độ 2 người: mỗi người giữ một đầu màn hình.', 'Đĩa nảy vào thành bàn, vung tay càng nhanh đĩa bay càng mạnh.'],
+    tips: ['Lùi về trước khung khi đĩa đang lao tới.'],
+    score: 'Không lưu điểm.',
+    play: [['khuc-con-cau-ban', 'Chơi ngay']]
   }
 ]
