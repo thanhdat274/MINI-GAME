@@ -1,5 +1,5 @@
 import {calmMode} from '../../feedback.mjs'
-import {pixelRatio} from '../../pixels.mjs'
+import {resizeSurface} from '../../pixels.mjs'
 import {lightMode} from '../../quality'
 import React, { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
@@ -342,6 +342,8 @@ export default function Board3D(props) {
       return node?.userData
     }
     const onDown = e => {
+      if (!e.isPrimary || e.button!==0) { drag=null; return }
+      canvas.setPointerCapture(e.pointerId)
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false }
     }
     const onMove = e => {
@@ -362,7 +364,7 @@ export default function Board3D(props) {
     }
     const onUp = e => {
       if (!drag || e.pointerId !== drag.id) return
-      const { moved } = drag
+      const moved = drag.moved || Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY) > (e.pointerType==='touch'?14:6)
       drag = null
       if (moved) return
       const hit = pick(e)
@@ -374,14 +376,15 @@ export default function Board3D(props) {
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
     window.addEventListener('pointercancel', onCancel)
+    window.addEventListener('blur', onCancel)
+    canvas.addEventListener('lostpointercapture', onCancel)
 
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = container
       if (!w || !h) return
       camera.aspect = w / h
       camera.updateProjectionMatrix()
-      renderer.setPixelRatio(pixelRatio(w,h,window.devicePixelRatio,lightMode()))
-      renderer.setSize(w, h)
+      resizeSurface(renderer,w,h,window.devicePixelRatio,lightMode())
       wake()
     }
     const observer = new ResizeObserver(resize)
@@ -457,6 +460,8 @@ export default function Board3D(props) {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onCancel)
+      window.removeEventListener('blur', onCancel)
+      canvas.removeEventListener('lostpointercapture', onCancel)
       disposeScene(scene)
       Object.values(pawnGeometry).forEach(geometry => geometry.dispose())
       labels.forEach(label => label.dispose())

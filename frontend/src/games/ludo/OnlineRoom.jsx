@@ -15,7 +15,7 @@ import Profile from './Profile'
 import Ranking from './Ranking'
 import Result from './Result'
 import Table from './Table'
-import { later, retryDelay } from '../../later'
+import { roomLoop } from '../../live3d.mjs'
 
 const POLL_MS = 550
 const MAX_BACKLOG = 12 // beyond this the page jumps to the current position
@@ -120,16 +120,13 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
   const lost = useEffectEvent(message => { remember(null); setError(message) })
 
   useEffect(() => {
-    let failures = 0
     if (!auth) return
     let running = true
-    let timer
     async function poll() {
       const version = latest.current?.version
       if (!sending.current) {
         try {
           const data = await ludoRequest('state', { ...auth, version })
-          failures = 0
           if (!running) return
           setOffline(false)
           // A reply that crossed one of our own actions is out of date
@@ -137,14 +134,13 @@ export default function OnlineRoom({ player, sound, viewMode, setViewMode, invit
         } catch (err) {
           if (!running) return
           if ([403, 404].includes(err.status)) return lost(err.message)
-          failures++
           setOffline(true)
+          return false
         }
       }
-      if (running) timer = later(poll, retryDelay(POLL_MS, failures))
     }
-    poll()
-    return () => { running = false; timer?.() }
+    const stop = roomLoop(poll, POLL_MS, () => setOffline(true), 0)
+    return () => { running = false; stop() }
   }, [auth])
 
   // Replay what happened, or jump when the log no longer reaches back far enough
