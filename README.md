@@ -513,6 +513,10 @@ Mã sáu số trong mục Bạn bè chỉ cho xem thị trấn, không cấp quy
 - Thi đua tuần: tự ghi danh. Điểm gồm hạnh phúc, dân số, cấp nhà, trang trí, quà lễ hội và tiền trong ví (tối đa 200 điểm), cộng 5 điểm mỗi tim, tối đa 10 tim. Từ ba người ghi danh, ba hạng đầu nhận 500, 300, 200 xu, còn lại 50 xu, gửi khi mở mục Chợ tuần sau. Tuần đổi lúc 0 giờ thứ Năm giờ Việt Nam.
 - Không gửi mã người chơi ra ngoài, chỉ gửi tên và mã thị trấn. Kiểm tra: `node --test frontend/src/games/town/trade.test.mjs backend/site/trade.test.js`.
 
+### Đại chiến âm nhạc · /dai-chien-am-nhac
+
+Nhấn D F J K hoặc chạm bốn làn theo nhạc. Đấu máy hoặc online 2–8 người, máy bù chỗ. Ba độ khó dùng cùng bản nhạc 48 giây.
+
 ### Tìm điểm khác biệt · /tim-diem-khac-biet
 
 Đấu bot hoặc chơi online 2–8 người. Ba vòng tranh, mỗi vòng 5, 7 hoặc 9 điểm khác biệt theo độ khó. Chạm đúng trước nhận một điểm, chạm sai chờ 2 giây.

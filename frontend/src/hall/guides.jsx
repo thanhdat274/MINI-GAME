@@ -1709,6 +1709,14 @@ export const guides = [
     play:[['tim-diem-khac-biet','Chơi ngay']]
   },
   {
+    id:'dai-chien-am-nhac', name:'Đại chiến âm nhạc',cover:'beat',people:'1–8 người',
+    goal:'Chạm đúng nhịp để vượt đối thủ trong 48 giây.',
+    steps:['Chọn độ khó và số người. Online dùng mã mời, máy bù chỗ còn trống.','Nhấn D F J K hoặc chạm vào làn khi nốt đến vạch sáng.','Bấm trượt hoặc bỏ nốt sẽ mất chuỗi combo.'],
+    figure:<strong>D　F　J　K</strong>,caption:'Bốn phím từ trái sang phải.',
+    tips:['Dùng tai nghe có dây để giảm độ trễ.'],score:'Perfect 100, Great 70, Good 40. Cộng thêm tối đa 20 điểm theo combo. Điểm cao nhất thắng.',
+    play:[['dai-chien-am-nhac','Chơi ngay']]
+  },
+  {
     id:'canh-sat-bat-cuop', name:'Cảnh sát bắt cướp', cover:'chase', people:'1–20 người',
     goal:'Cảnh sát bắt cả đội cướp hoặc giữ thành phố 120 giây. Cướp gom đủ túi tiền và đưa đủ người qua cổng thoát.',
     steps:['Chọn đội và thành phố khi đấu máy. Online chia đội xen kẽ theo thứ tự vào phòng, chủ phòng chọn đội đầu tiên.','Di chuyển bằng WASD, phím mũi tên hoặc cần điều khiển cảm ứng. Nhấn Shift hoặc Tăng tốc để bứt phá.','Cảnh sát áp sát để bắt. Cướp chạm túi vàng để thu tiền chung. Khi đủ túi, chạy tới một trong hai cổng xanh ở phía bắc.','Chạm đồng đội đang bị bắt để cứu. Sau 15 giây, người bị bắt tự do nếu đội còn người chạy. Trận 2 người, tên cướp có hai mạng. Từ 11 người, giam 30 giây và sau 5 giây mới cứu được.'],

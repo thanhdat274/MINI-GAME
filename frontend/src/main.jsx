@@ -102,6 +102,7 @@ const games = new Map([
   ['/mua-lan-ngay-tet',[React.lazy(()=>import('./games/lion/Lion')),'Múa lân ngày Tết']],
   ['/truong-hoc-ma-am-3d',[React.lazy(()=>import('./games/haunt/Haunt')),'Trường học ma ám 3D']],
   ['/tim-diem-khac-biet',[React.lazy(()=>import('./games/spot/Spot')),'Tìm điểm khác biệt']],
+  ['/dai-chien-am-nhac',[React.lazy(()=>import('./games/beat/Beat')),'Đại chiến âm nhạc']],
   ['/canh-sat-bat-cuop',[React.lazy(()=>import('./games/chase/Chase')),'Cảnh sát bắt cướp']],
   ['/lo-to',[React.lazy(()=>import('./games/loto/Loto')),'Lô tô']],
   ['/dau-truong-nguoi-que',[React.lazy(()=>import('./games/stick/Stick')),'Đấu trường người que']],
