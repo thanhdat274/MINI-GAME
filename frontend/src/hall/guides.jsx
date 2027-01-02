@@ -2317,4 +2317,16 @@ export const guides = [
     score: 'Lưu kỷ lục doanh thu cho chế độ Ca làm 90 giây và Vô tận (3 tim).',
     play: [['tiem-hoa-tuoi', 'Chơi ngay']]
   },
+  {
+    id: 'me-cung-den-pin', name: 'Mê cung Đèn pin', cover: 'fogmaze', people: '1 người',
+    goal: 'Khám phá mê cung tối với tầm nhìn đèn pin giới hạn, tìm chìa khóa rồi mở cổng thoát hiểm nhanh nhất.',
+    steps: [
+      'Dùng phím mũi tên / WASD hoặc nút D-pad để di chuyển qua các lối đi.',
+      'Đèn pin chỉ soi sáng một vùng xung quanh nhân vật; các ô đã đi qua sẽ mờ lại để bạn nhớ đường.',
+      'Nhặt chìa khóa vàng trước rồi tìm đường đến cổng thoát hiểm.'
+    ],
+    tips: ['Áp dụng quy tắc bám sát một bên tường (trái hoặc phải) để không bị đi vòng lặp trong bóng tối.'],
+    score: 'Lưu kỷ lục thời gian nhanh nhất và số bước ít nhất theo cỡ bàn 11×11, 15×15, 19×19.',
+    play: [['me-cung-den-pin', 'Chơi ngay']]
+  },
 ]
