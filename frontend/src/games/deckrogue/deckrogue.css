@@ -1,0 +1,628 @@
+/* Hành trình thẻ bài — Roguelike Deckbuilder */
+
+.dr-wrap {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 6px 8px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Thanh HUD & tiến trình tầng 1..6 */
+.dr-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--shadow);
+}
+
+.dr-floors {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dr-floors::-webkit-scrollbar {
+  display: none;
+}
+
+.dr-floor-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--surface-subtle);
+  border: 1.5px solid var(--divider);
+  color: var(--ink-muted);
+}
+
+.dr-floor-step[data-state="done"] {
+  background: var(--mint);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.dr-floor-step[data-state="now"] {
+  background: var(--brand);
+  border-color: var(--border);
+  color: #fff;
+  transform: scale(1.06);
+}
+
+.dr-floor-step[data-boss="1"] {
+  border-color: var(--error);
+}
+
+.dr-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dr-deck-badge {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--divider);
+  white-space: nowrap;
+}
+
+/* Đấu trường Quái vật */
+.dr-arena {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 10px 10px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--shadow);
+  overflow: hidden;
+}
+
+.dr-arena[data-boss="1"] {
+  background: linear-gradient(180deg, var(--surface-soft) 0%, var(--surface) 100%);
+  border-color: var(--error);
+}
+
+.dr-intent {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  background: var(--surface-soft);
+  border: 2px solid var(--border);
+  color: var(--ink);
+  box-shadow: 0 2px 0 var(--shadow);
+}
+
+.dr-intent[data-kind="attack"] {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #991b1b;
+}
+
+.dr-intent[data-kind="block"] {
+  background: #dbeafe;
+  border-color: #2563eb;
+  color: #1e40af;
+}
+
+.dr-intent[data-kind="poison"] {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+}
+
+.dr-intent[data-kind="buff"] {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+.dr-enemy-avatar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: transform 0.16s ease;
+}
+
+.dr-enemy-avatar[data-fx="hit"] {
+  animation: dr-shake 0.28s ease;
+}
+
+.dr-enemy-avatar[data-fx="shield"] {
+  animation: dr-pulse 0.3s ease;
+}
+
+.dr-enemy-icon {
+  font-size: 52px;
+  line-height: 1.05;
+  filter: drop-shadow(0 4px 0 var(--divider));
+}
+
+.dr-arena[data-boss="1"] .dr-enemy-icon {
+  font-size: 62px;
+}
+
+.dr-enemy-name {
+  font-size: 15px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dr-boss-tag {
+  font-size: 10.5px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--error);
+  color: #fff;
+  letter-spacing: 0.04em;
+}
+
+/* Thanh HP chung cho Quái và Người chơi */
+.dr-bar-wrap {
+  width: 100%;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dr-hp-track {
+  position: relative;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 2px solid var(--border);
+  overflow: hidden;
+}
+
+.dr-hp-fill {
+  height: 100%;
+  background: var(--error);
+  transition: width 0.25s ease;
+}
+
+.dr-hp-fill[data-side="player"] {
+  background: var(--success);
+}
+
+.dr-hp-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--ink);
+  text-shadow: 0 1px 0 var(--surface), 0 -1px 0 var(--surface), 1px 0 0 var(--surface), -1px 0 0 var(--surface);
+}
+
+.dr-statuses {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-height: 22px;
+}
+
+.dr-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: var(--surface-subtle);
+  border: 1.5px solid var(--divider);
+}
+
+.dr-status[data-kind="block"] {
+  background: #dbeafe;
+  border-color: #2563eb;
+  color: #1e40af;
+}
+
+.dr-status[data-kind="poison"] {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+}
+
+.dr-status[data-kind="strength"] {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+.dr-status[data-kind="weak"] {
+  background: #f3e8ff;
+  border-color: #9333ea;
+  color: #6b21a8;
+}
+
+.dr-status[data-kind="thorns"] {
+  background: #ffedd5;
+  border-color: #ea580c;
+  color: #9a3412;
+}
+
+/* Nhật ký nhanh 1 dòng */
+.dr-log {
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--brand);
+  color: var(--ink);
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Thanh Anh hùng + Năng lượng + Kết lượt */
+.dr-hero-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--shadow);
+}
+
+.dr-hero-bar[data-fx="hit"] {
+  animation: dr-shake 0.28s ease;
+}
+
+.dr-hero-bar[data-fx="shield"] {
+  animation: dr-pulse 0.28s ease;
+}
+
+.dr-energy-orb {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 2.5px solid var(--border);
+  box-shadow: 0 3px 0 var(--shadow);
+  font-weight: 900;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.dr-energy-orb strong {
+  font-size: 16px;
+}
+
+.dr-energy-orb small {
+  font-size: 9.5px;
+  text-transform: uppercase;
+}
+
+.dr-hero-mid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.dr-hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.dr-piles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+/* Nút bấm tối thiểu 44px */
+.dr-btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--shadow);
+  transition: transform 0.1s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.dr-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--shadow);
+}
+
+.dr-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dr-btn-primary {
+  background: var(--brand);
+  color: #fff;
+}
+
+.dr-btn-accent {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.dr-end-btn {
+  min-width: 90px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+/* Bài trên tay */
+.dr-hand {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(102px, 1fr));
+  gap: 7px;
+}
+
+.dr-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  min-height: 120px;
+  padding: 10px 6px 8px;
+  border-radius: 13px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--shadow);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.dr-card[data-type="attack"] {
+  border-top: 5px solid #dc2626;
+}
+
+.dr-card[data-type="skill"] {
+  border-top: 5px solid #2563eb;
+}
+
+.dr-card[data-type="power"] {
+  border-top: 5px solid #9333ea;
+}
+
+.dr-card:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 0 var(--shadow);
+}
+
+.dr-card:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--shadow);
+}
+
+.dr-card:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.dr-card-cost {
+  position: absolute;
+  top: -8px;
+  left: -6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 2px solid var(--border);
+  font-size: 13px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dr-card-icon {
+  font-size: 24px;
+  line-height: 1.1;
+  margin-top: 2px;
+}
+
+.dr-card-name {
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.dr-card-desc {
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+/* Màn hình Phần thưởng / Trại Lửa / Kết thúc */
+.dr-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 12px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--shadow);
+  text-align: center;
+}
+
+.dr-panel h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.dr-panel p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.dr-reward-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.dr-camp-actions,
+.dr-over-actions {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.dr-camp-actions .dr-btn {
+  flex: 1 1 140px;
+}
+
+.dr-record {
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Hiệu ứng rung / nhấp nháy */
+@keyframes dr-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-4px); }
+}
+
+@keyframes dr-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dr-enemy-avatar[data-fx],
+  .dr-hero-bar[data-fx] {
+    animation: none;
+  }
+}
+
+/* Tối ưu khung dọc 375px */
+@media (max-width: 400px) {
+  .dr-wrap {
+    padding: 4px 6px 16px;
+    gap: 6px;
+  }
+  .dr-hand {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .dr-card {
+    min-height: 92px;
+    padding: 6px 4px 5px;
+    gap: 2px;
+  }
+  .dr-arena {
+    padding: 8px;
+    gap: 5px;
+  }
+  .dr-card-name {
+    font-size: 11.5px;
+  }
+  .dr-card-desc {
+    font-size: 10.5px;
+  }
+  .dr-hero-bar {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .dr-energy-orb {
+    width: 44px;
+    height: 44px;
+  }
+  .dr-end-btn {
+    min-width: 78px;
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+}
+
+.dr-wrap > * {
+  width: 100%;
+}
+
+/* Chữ trên nền vàng luôn là màu tối. */
+.dr-card .dr-card-cost,
+.dr-energy-orb,
+.dr-energy-orb * {
+  color: var(--accent-ink);
+}
+.dr-hero-head > span {
+  white-space: nowrap;
+}

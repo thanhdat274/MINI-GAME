@@ -103,6 +103,206 @@ const MarblesRing = () => <svg viewBox="0 0 220 110" role="img" aria-label="Bi c
 
 export const guides = [
   {
+    id: 'danh-chuyen', name: 'Đánh chuyền', cover: 'danhchuyen', people: '1 người',
+    goal: 'Tung banh lên không, nhặt đủ số que chuyền theo từng bàn (từ Bàn 1 đến Bàn 10) rồi bắt banh trước khi rơi.',
+    steps: [
+      'Chọn chế độ Qua 10 bàn hoặc Vô tận cùng độ khó phù hợp.',
+      'Bấm Tung banh (hoặc phím Space) để ném quả banh lên cao.',
+      'Khi banh đang bay, chạm nhanh để nhặt đúng số que của bàn hiện tại (ví dụ Bàn 3 nhặt 3–3–3–1 que).',
+      'Chạm Bắt banh khi banh rơi vào vùng bắt sáng xanh; để banh rơi hoặc nhặt dư que sẽ mất 1 tim.'
+    ],
+    tips: ['Bàn càng cao cần nhặt càng nhiều que trong một lần tung — hãy bấm liên tiếp thật đều tay.', 'Nhớ chừa khoảnh khắc cuối để chạm Bắt banh kịp lúc.'],
+    score: 'Hoàn thành trọn vẹn Bàn 10 để thắng chế độ Cổ điển; chế độ Vô tận lưu điểm combo cao nhất.',
+    play: [['danh-chuyen', 'Chơi ngay']]
+  },
+  {
+    id: 'da-cau', name: 'Đá cầu', cover: 'dacau', people: '1–2 người',
+    goal: 'Giữ quả cầu bay trên không để ghi chuỗi điểm nghệ thuật hoặc đánh bại đối thủ qua lưới 1v1.',
+    steps: [
+      'Chọn chế độ Tâng cầu nghệ thuật hoặc Đá cầu đối kháng 1v1 (đấu máy hoặc 2 người cùng máy).',
+      'Di chuyển trái/phải để đón điểm rơi của quả cầu.',
+      'Chọn cú Đá mu (cân bằng), Đỡ gối (dễ kiểm soát), Đánh đầu (phải đứng ngay dưới cầu) hoặc Móc cầu (khi cầu ở tầm cao). Đánh đầu và Móc cầu được gấp đôi điểm.',
+      'Trong chế độ Tâng cầu, đá cầu xuyên qua vòng vàng trên không để nhận thưởng lớn; trong 1v1, ai chạm 11 điểm trước thắng.'
+    ],
+    tips: ['Quả cầu chịu lực cản không khí mạnh nên rơi khá nhanh ở đoạn cuối — đón sớm hơn bóng bay thường.', 'Chú ý mũi tên hướng gió khi tâng cầu chuỗi dài.'],
+    score: 'Lưu kỷ lục chuỗi tâng cầu dài nhất và số trận thắng 1v1.',
+    play: [['da-cau', 'Chơi ngay']]
+  },
+  {
+    id: 'nem-lon', name: 'Ném lon tuổi thơ', cover: 'nemlon', people: '1–2 người',
+    goal: 'Căn góc và lực ném chiếc dép tổ ong để hất đổ toàn bộ tháp lon với số lượt ít nhất.',
+    steps: [
+      'Chọn chế độ 12 màn vượt ải (mỗi màn 3 chiếc dép), Tính điểm theo lượt hoặc Vô tận.',
+      'Tính điểm theo lượt: mỗi lượt một tháp mới và một chiếc dép, đổ sạch tháp được thêm 300 điểm. Chơi một mình 10 lượt, đạt 3000 điểm là thắng; hai người cùng máy thì mỗi người 6 lượt, ném cùng một tháp.',
+      'Kéo ngược chiếc dép trên sân để chỉnh góc và lực ném theo đường chấm dự đoán, rồi thả tay.',
+      'Tận dụng Lon Đỏ nổ lan để hất tung nhiều lon xung quanh; Lon Thép cần trúng 2 lần; Lon Vàng nhân đôi điểm.',
+      'Hất rơi sạch tất cả lon khỏi bệ trước khi hết dép để qua màn.'
+    ],
+    tips: ['Nhắm vào chân tháp hoặc thẳng vào Lon Đỏ để tạo hiệu ứng domino đổ cả tháp trong 1 phát ném.', 'Ở các màn sau nhớ nhìn cờ gió phía trên để bù hướng ném.'],
+    score: 'Mỗi màn xếp hạng tối đa 3 sao dựa trên số dép còn dư.',
+    play: [['nem-lon', 'Chơi ngay']]
+  },
+  {
+    id: 'co-vay', name: 'Cờ vây mini', cover: 'covay', people: '1–2 người',
+    goal: 'Vây bắt quân đối phương và chiếm nhiều đất hơn trên bàn cờ 9×9 hoặc 13×13.',
+    steps: [
+      'Chọn cỡ bàn 9×9 (nhanh) hoặc 13×13, chế độ Đấu máy hoặc 2 người cùng máy.',
+      'Hai bên luân phiên đặt quân Đen và Trắng lên các giao điểm trống (Đen đi trước).',
+      'Một nhóm quân mất hết khí (không còn giao điểm trống kề cạnh) sẽ bị ăn khỏi bàn.',
+      'Không được tự sát (trừ khi nước đó ăn được quân địch) và không được lặp lại ngay thế bàn cũ (luật Ko). Hai bên liên tiếp Bỏ lượt sẽ tính đất (Trắng được cộng 5.5 komi).',
+      'Trước khi chốt điểm, quân chết được làm mờ và không tính. Đấu máy thì bấm Đánh tiếp nếu chưa đồng ý; hai người cùng máy thì chạm vào cụm quân để sửa.'
+    ],
+    tips: ['Giữ hai mắt thật cho nhóm quân của mình để đối thủ không bao giờ vây bắt được.', 'Các điểm sao (hoshi) ở góc và biên rất hiệu quả để mở đất đầu ván.'],
+    score: 'Tính điểm kiểu Trung Quốc (số quân trên bàn + số ô đất bao quanh + komi 5.5 cho Trắng).',
+    play: [['co-vay', 'Chơi ngay']]
+  },
+  {
+    id: 'xi-dach', name: 'Xì dách', cover: 'xidach', people: '1 người + 3 bot',
+    goal: 'Rút bài sao cho tổng điểm tiến sát 21 nhất mà không vượt quá (Quắc) để thắng Nhà cái.',
+    steps: [
+      'Chọn chế độ Tay con (đấu Nhà cái máy cùng 2 bot) hoặc Làm Nhà cái (xét bài 3 tụ bot), rồi chọn bàn Thường hoặc VIP.',
+      'Đặt mức cược phỉnh và bấm Chia bài (mỗi bên nhận 2 lá ban đầu).',
+      'Bấm Rút bài để lấy thêm lá hoặc Dằn khi đã đủ tuổi (từ 16 đến 21 điểm). Quá 21 điểm là Quắc.',
+      'Thứ tự mạnh: Xì bàng (2 lá A, ăn ×2) > Xì dách (A + 10/J/Q/K, ăn ×2) > Ngũ linh (5 lá ≤ 21) > 21…16 > Quắc.'
+    ],
+    tips: ['Khi đang có 16–17 điểm hãy cân nhắc kỹ rủi ro Quắc trước khi rút thêm.', 'Ở chế độ Làm Nhà cái, bạn có thể xét riêng từng tụ đã đủ bài rồi mới rút tiếp.'],
+    score: 'Lưu kỷ lục số xu cao nhất; hết xu có thể bấm Nhận lì xì để chơi tiếp.',
+    play: [['xi-dach', 'Chơi ngay']]
+  },
+  {
+    id: 'chiem-lanh-tho', name: 'Chiếm lãnh thổ', cover: 'dicewars', people: '1 người',
+    goal: 'Tung xúc xắc tấn công các ô lục giác lân cận để thống nhất toàn bộ bản đồ.',
+    steps: [
+      'Chọn cỡ bản đồ (3, 4 hoặc 5 phe) và độ khó máy.',
+      'Trong lượt của mình, chọn một ô lãnh thổ của bạn có từ 2 viên xúc xắc trở lên, rồi chọn ô địch kề cạnh để tấn công.',
+      'Hai bên cùng tung số xúc xắc đang có: nếu tổng của bạn lớn hơn, bạn chiếm ô đó và dồn quân sang (chừa 1 viên giữ ô cũ); ngược lại bạn mất quân tấn công.',
+      'Bấm Kết thúc lượt để nhận quân tiếp viện bằng số ô thuộc cụm lãnh thổ liên thông lớn nhất của bạn (tối đa 8 viên/ô).'
+    ],
+    tips: ['Ưu tiên nối liền các vùng đất thành một cụm lớn để nhận nhiều quân tiếp viện nhất mỗi lượt.', 'Hạn chế đánh khi số xúc xắc của mình ít hơn đối thủ.'],
+    score: 'Phe chiếm toàn bộ bản đồ sẽ giành chiến thắng.',
+    play: [['chiem-lanh-tho', 'Chơi ngay']]
+  },
+  {
+    id: 'hanh-trinh-the-bai', name: 'Hành trình thẻ bài', cover: 'deckrogue', people: '1 người',
+    goal: 'Xây dựng bộ bài chiến đấu mạnh mẽ để chinh phục 6 tầng tháp và hạ gục Hỏa Long Cổ Đại.',
+    steps: [
+      'Chọn lớp nhân vật Hiệp sĩ (mạnh Công/Giáp) hoặc Pháp sư (mạnh Độc/Phép & Rút bài) và độ khó.',
+      'Mỗi lượt bạn có 3 Năng lượng và rút 5 lá bài. Quan sát ý định tấn công/phòng thủ hiển thị trên đầu quái để chọn đánh bài hợp lý.',
+      'Dùng lá Khiên để chặn sát thương sắp tới, lá Công/Độc/Phép để tiêu diệt kẻ địch, rồi bấm Kết thúc lượt.',
+      'Thắng mỗi tầng được chọn thêm 1 trong 3 lá bài thưởng (hoặc bỏ qua để hồi 8 máu); trước tầng Boss có Lửa trại để nghỉ ngơi.'
+    ],
+    tips: ['Không nhất thiết phải nhặt mọi lá bài thưởng — bộ bài gọn gàng giúp rút lá chủ lực nhanh hơn.', 'Khi thấy quái báo ý định đánh mạnh, ưu tiên dựng đủ Khiên trước.'],
+    score: 'Đánh bại Boss tầng 6 để hoàn thành hành trình; lưu tầng cao nhất và số lần phá đảo.',
+    play: [['hanh-trinh-the-bai', 'Chơi ngay']]
+  },
+  {
+    id: 'rot-nuoc-phan-mau', name: 'Rót nước phân màu', cover: 'watersort', people: '1 người',
+    goal: 'Rót chất lỏng giữa các ống nghiệm sao cho mỗi ống chỉ chứa duy nhất một màu đồng nhất.',
+    steps: [
+      'Chọn độ khó (Dễ 4 màu, Vừa 7 màu, Khó 9 màu) và màn chơi.',
+      'Chạm vào ống nguồn rồi chạm vào ống đích để rót lớp màu trên cùng sang.',
+      'Chỉ rót được khi ống đích còn chỗ trống và đang rỗng hoặc có lớp trên cùng trùng màu.',
+      'Dùng Đi lại nếu đi nhầm, 💡 Gợi ý để xem nước rót tiếp theo, hoặc +1 Ống phụ (1 lần mỗi màn) khi bị bí.'
+    ],
+    tips: ['Ưu tiên giải phóng một ống rỗng sớm để có chỗ xoay xở các màu bị kẹt bên dưới.', 'Có thể bật ký hiệu trên màu nếu muốn phân biệt nhanh hơn.'],
+    score: 'Lưu từng màn đã qua và số bước ít nhất. Có dùng gợi ý hoặc ống phụ thì vẫn qua màn nhưng không tính kỷ lục.',
+    play: [['rot-nuoc-phan-mau', 'Chơi ngay']]
+  },
+  {
+    id: 'giai-cuu-ket-xe', name: 'Giải cứu kẹt xe', cover: 'rushhour', people: '1 người',
+    goal: 'Trượt các xe trong bãi đỗ 6×6 để mở lối đưa chiếc xe đỏ thoát ra cổng RA.',
+    steps: [
+      'Chọn độ khó (Dễ, Vừa, Khó) và một trong 20 màn thử thách.',
+      'Kéo trực tiếp từng xe dọc theo chiều thân xe (xe ngang trượt trái/phải, xe dọc trượt lên/xuống).',
+      'Mở đường thoáng ở hàng giữa để đưa chiếc xe đỏ chạm cổng RA bên phải.',
+      'Dùng nút Hoàn tác hoặc Gợi ý 1 nước (tính đường đi ngắn nhất) khi cần.'
+    ],
+    tips: ['Quan sát xem chiếc xe nào đang chắn trực tiếp xe đỏ, rồi lần ngược ra xe nào đang chắn nó.', 'Di chuyển ít nước nhất có thể để đạt trọn 3 sao.'],
+    score: 'Mỗi màn lưu kỷ lục số nước ít nhất và xếp hạng 1–3 sao. Mỗi lần gợi ý tính thêm một nước.',
+    play: [['giai-cuu-ket-xe', 'Chơi ngay']]
+  },
+  {
+    id: 'mat-chuoc-xep-tang', name: 'Mạt chược xếp tầng', cover: 'mahjong', people: '1 người',
+    goal: 'Tìm và ghép hết các cặp quân Mạt chược giống nhau đang nằm thoáng trên bàn xếp tầng 3D.',
+    steps: [
+      'Chọn một trong 3 thế bài: Kim tự tháp (48 quân), Hoa sen (60 quân) hoặc Rồng bay (72 quân).',
+      'Một quân được xem là "thoáng" khi không có quân nào ở tầng trên đè lên và trống ít nhất một cạnh trái hoặc phải.',
+      'Chạm chọn hai quân thoáng giống hệt nhau để gỡ chúng khỏi bàn.',
+      'Dùng Gợi ý, Hoàn tác hoặc Xáo lại các quân còn lại nếu hết nước đi.'
+    ],
+    tips: ['Ưu tiên gỡ các quân nằm trên tầng cao hoặc đầu hàng dài để nhanh chóng giải phóng nhiều quân bên dưới.', 'Chú ý nếu có 3 quân giống nhau đang mở, hãy chọn cặp giúp mở khóa thêm quân mới.'],
+    score: 'Gỡ sạch toàn bộ bàn để thắng; lưu thời gian nhanh nhất cho từng thế bài, mỗi lần gợi ý hoặc xáo bài cộng 15 giây.',
+    play: [['mat-chuoc-xep-tang', 'Chơi ngay']]
+  },
+  {
+    id: 'noi-dong-mau', name: 'Nối dòng màu', cover: 'flowfree', people: '1 người',
+    goal: 'Nối tất cả các cặp chấm cùng màu thành đường ống không cắt nhau và phủ kín 100% ô trên bàn.',
+    steps: [
+      'Chọn cỡ bàn (5×5, 6×6 hoặc 7×7) và màn chơi.',
+      'Chạm và kéo từ một chấm màu sang chấm cùng màu kia theo đường ngang/dọc.',
+      'Kéo đè qua ống màu khác sẽ tự cắt ống đó; kéo ngược lại để rút ngắn ống hiện tại.',
+      'Hoàn thành khi mọi cặp màu đều nối thông và không còn ô nào bị bỏ trống.'
+    ],
+    tips: ['Các chấm nằm sát góc và viền thường chỉ có một đường đi hợp lý — hãy nối chúng trước.', 'Nếu đã nối hết màu mà chưa đạt 100%, hãy uốn lại đường ống để đi qua các ô trống còn sót.'],
+    score: 'Lưu các màn đã giải (★) và thời gian nhanh nhất khi không dùng gợi ý.',
+    play: [['noi-dong-mau', 'Chơi ngay']]
+  },
+  {
+    id: 'bong-ro', name: 'Bóng rổ ném rổ', cover: 'basketball', people: '1 người',
+    goal: 'Vuốt ném bóng theo quỹ đạo parabol vào rổ thật chuẩn xác để ghi chuỗi Swish nhân điểm.',
+    steps: [
+      'Chọn chế độ 60 giây ghi điểm, Sinh tồn 3 mạng hoặc Đấu máy 1v1.',
+      'Chạm vào quả bóng và vuốt lên về phía rổ (quan sát đường chấm dự đoán) rồi thả tay để ném.',
+      'Bóng lọt thẳng qua lưới không chạm vành sẽ tính là Swish (+2 điểm thưởng). Hai cú Swish liền nhân ×2, từ cú thứ ba nhân ×3.',
+      'Vào rổ 3 quả liên tiếp thì bóng Rực lửa ×2, từ 5 quả là ×3, nhân chung với chuỗi Swish. Ném trượt là mất chuỗi.',
+      'Khi chuỗi tăng cao, rổ sẽ bắt đầu di chuyển ngang và đổi độ cao để tăng thử thách.'
+    ],
+    tips: ['Góc ném hơi cao sẽ giúp bóng rơi thẳng vào rổ và dễ ăn Swish hơn ném quá thấp.', 'Khi rổ di chuyển, hãy đón đầu hướng đi của rổ một nhịp.'],
+    score: 'Lưu điểm kỷ lục cao nhất cho từng chế độ chơi.',
+    play: [['bong-ro', 'Chơi ngay']]
+  },
+  {
+    id: 'pha-gach', name: 'Phá gạch', cover: 'breakout', people: '1 người',
+    goal: 'Điều khiển thanh đỡ hứng bóng phá sạch toàn bộ gạch trên bàn và thu thập vật phẩm tăng sức mạnh.',
+    steps: [
+      'Chọn chế độ 10 màn vượt ải hoặc Vô tận cùng độ khó.',
+      'Chạm/kéo trên sân hoặc dùng phím mũi tên / A–D để di chuyển thanh đỡ; bấm Space hoặc chạm để phóng bóng.',
+      'Gạch bạc cần 2 chạm, gạch vàng cần 3 chạm; hứng các viên vật phẩm rơi xuống để nhận Nhân 3 bóng, Bóng lửa xuyên gạch, Thanh đỡ dài, Súng laser hoặc +1 mạng.',
+      'Đừng để mất hết bóng xuống đáy màn hình.'
+    ],
+    tips: ['Đón bóng gần mép thanh đỡ sẽ đánh bóng đi góc nghiêng sâu hơn, dễ lách lên phía trên khối gạch.', 'Khi có Bóng lửa, hãy tận dụng 8 giây xuyên thẳng qua các hàng gạch cứng.'],
+    score: 'Lưu điểm cao nhất và số màn đã vượt qua.',
+    play: [['pha-gach', 'Chơi ngay']]
+  },
+  {
+    id: 'ban-bi-sat', name: 'Bắn bi sắt', cover: 'pinball', people: '1 người',
+    goal: 'Điều khiển hai cần gạt Flipper giữ viên bi sắt nảy qua các chốt đèn, kích hoạt Đa bóng và ghi điểm kỷ lục.',
+    steps: [
+      'Chọn bàn chơi Thành phố Neon hoặc Trạm Vũ Trụ.',
+      'Giữ rồi thả nút Phóng bi (hoặc phím Space / mũi tên xuống) để bắn bi vào bàn.',
+      'Dùng nút Gạt trái / Gạt phải (hoặc phím Z/← và M/→) để hất bi lên các chốt nảy, rãnh V–U–I và bia mục tiêu.',
+      'Bắn hạ đủ 3 bia mục tiêu bên hông để kích hoạt chế độ ĐA BÓNG (Multiball) và nhân đôi điểm!',
+      'Từ cần trái, bắn bi vào cửa DỐC có mũi tên bên phải để bi chạy vòng trên cao và về lại bên trái: 300 điểm, lên dốc liên tiếp trong 9 giây được nhân tới ×5.'
+    ],
+    tips: ['Chờ bi lăn xuống gần đầu cần gạt mới bấm để tạo cú bắn mạnh và nhắm góc chính xác.', '5 giây đầu sau khi phóng có Khiên cứu bi tự động nếu bi lọt khe sớm.'],
+    score: 'Mỗi lượt chơi gồm 3 viên bi; kỷ lục lưu điểm cao nhất ở từng bàn.',
+    play: [['ban-bi-sat', 'Chơi ngay']]
+  },
+  {
+    id: 'giai-o-chu', name: 'Giải ô chữ', cover: 'crossword', people: '1 người',
+    goal: 'Dựa vào gợi ý hàng ngang, hàng dọc và các chữ cái giao nhau để điền kín toàn bộ bảng ô chữ tiếng Việt.',
+    steps: [
+      'Chọn một trong 8 chủ đề (Ẩm thực Việt, Thiên nhiên, Địa danh, Ngày Tết...).',
+      'Chạm vào một ô để chọn từ cần giải; chạm lại ô đó để đổi giữa hàng Ngang và hàng Dọc.',
+      'Gõ chữ cái trên bàn phím máy tính hoặc bàn phím A–Z trên màn hình (không cần gõ dấu).',
+      'Dùng nút Kiểm tra để phát hiện chữ sai hoặc Gợi ý để mở 1 chữ cái khi bị bí. Nút Câu hỏi mở danh sách hàng ngang và hàng dọc.',
+      'Chữ đã điền được tự lưu, lần sau mở lại chủ đề đó thì chọn Chơi tiếp.'
+    ],
+    tips: ['Giải những từ ngắn và dễ trước để lấy các chữ giao cắt mở đường cho các từ dài.', 'Bấm mũi tên Trước/Sau trên thanh gợi ý để lướt nhanh qua từng hàng chữ.'],
+    score: 'Hoàn thành toàn bộ bảng để xem danh sách đáp án đầy đủ dấu tiếng Việt; lưu các chủ đề đã giải (★).',
+    play: [['giai-o-chu', 'Chơi ngay']]
+  },
+  {
     id: 'golf-mini',
     name: 'Golf mini',
     cover: 'golf',

@@ -74,17 +74,32 @@ export const GAMES = {
   orchard: { name: 'Thả trái cây', icon: '🍉', path: 'tha-trai-cay' },
   ocean: { name: 'Cá lớn nuốt cá bé', icon: '🐟', path: 'ca-lon-nuot-ca-be' },
   blocks: { name: 'Xếp gạch', icon: '🧱', path: 'xep-gach' },
+  danhchuyen: { name: 'Đánh chuyền', icon: '🥢', path: 'danh-chuyen' },
+  dacau: { name: 'Đá cầu', icon: '🪶', path: 'da-cau' },
+  nemlon: { name: 'Ném lon tuổi thơ', icon: '🥫', path: 'nem-lon' },
+  covay: { name: 'Cờ vây mini', icon: '⚪', path: 'co-vay' },
+  xidach: { name: 'Xì dách', icon: '🂡', path: 'xi-dach' },
+  dicewars: { name: 'Chiếm lãnh thổ', icon: '🎲', path: 'chiem-lanh-tho' },
+  deckrogue: { name: 'Hành trình thẻ bài', icon: '🗡️', path: 'hanh-trinh-the-bai' },
+  watersort: { name: 'Rót nước phân màu', icon: '🧪', path: 'rot-nuoc-phan-mau' },
+  rushhour: { name: 'Giải cứu kẹt xe', icon: '🚗', path: 'giai-cuu-ket-xe' },
+  mahjong: { name: 'Mạt chược xếp tầng', icon: '🀄', path: 'mat-chuoc-xep-tang' },
+  flowfree: { name: 'Nối dòng màu', icon: '🌈', path: 'noi-dong-mau' },
+  basketball: { name: 'Bóng rổ ném rổ', icon: '🏀', path: 'bong-ro' },
+  breakout: { name: 'Phá gạch', icon: '🧱', path: 'pha-gach' },
+  pinball: { name: 'Bắn bi sắt', icon: '🪩', path: 'ban-bi-sat' },
+  crossword: { name: 'Giải ô chữ', icon: '✏️', path: 'giai-o-chu' },
   daily: { name: 'Thử thách ngày', icon: '📅', path: 'thu-thach' }
 }
 export const roomLink = (game, code) => `/${GAMES[game].path}?${game === 'chain' ? 'room' : 'phong'}=${code}`
 
 // Dùng chung để màn hình gợi ý và máy chủ tính cùng một tập trò.
 export const GAME_GROUPS = {
-  puzzle: ['stars','mines','link','sudoku','memory','orchard','color','sokoban','escape'],
-  board: ['caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves','tienlen'],
-  folk: ['tug','loto','marbles','mandarin'],
-  action: ['claw','auction','park','climb','pirates','pets','badminton','siege','rail','moving','bridge','timber','festival','chase','stick','moto','dash','ink','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks'],
-  word: ['guess','rebus','chain']
+  puzzle: ['stars','mines','link','sudoku','memory','orchard','color','sokoban','escape','watersort','rushhour','mahjong','flowfree'],
+  board: ['caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves','tienlen','covay','xidach','dicewars','deckrogue'],
+  folk: ['tug','loto','marbles','mandarin','danhchuyen','dacau','nemlon'],
+  action: ['claw','auction','park','climb','pirates','pets','badminton','siege','rail','moving','bridge','timber','festival','chase','stick','moto','dash','ink','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks','basketball','breakout','pinball'],
+  word: ['guess','rebus','chain','crossword']
 }
 export const GAME_IDS = Object.keys(GAMES).filter(id=>id!=='daily')
 
@@ -243,6 +258,21 @@ export const GAME_TITLES = [
   { game: 'orchard', wins: 5, icon: '🍉', name: 'Vua trái cây' },
   { game: 'ocean', wins: 5, icon: '🐟', name: 'Chúa tể đại dương' },
   { game: 'blocks', wins: 5, icon: '🧱', name: 'Bậc thầy xếp gạch' },
+  { game: 'danhchuyen', wins: 5, icon: '🥢', name: 'Tay chuyền thoăn thoắt' },
+  { game: 'dacau', wins: 5, icon: '🪶', name: 'Chân vàng đá cầu' },
+  { game: 'nemlon', wins: 5, icon: '🥫', name: 'Dép thần bách phát' },
+  { game: 'covay', wins: 5, icon: '⚪', name: 'Kỳ thủ cờ vây' },
+  { game: 'xidach', wins: 5, icon: '🂡', name: 'Thánh ngũ linh' },
+  { game: 'dicewars', wins: 5, icon: '🎲', name: 'Bá chủ lãnh thổ' },
+  { game: 'deckrogue', wins: 5, icon: '🗡️', name: 'Anh hùng thẻ bài' },
+  { game: 'watersort', wins: 5, icon: '🧪', name: 'Nhà pha màu' },
+  { game: 'rushhour', wins: 5, icon: '🚗', name: 'Cứu tinh bãi xe' },
+  { game: 'mahjong', wins: 5, icon: '🀄', name: 'Cao thủ mạt chược' },
+  { game: 'flowfree', wins: 5, icon: '🌈', name: 'Bậc thầy nối màu' },
+  { game: 'basketball', wins: 5, icon: '🏀', name: 'Vua ném rổ' },
+  { game: 'breakout', wins: 5, icon: '🧱', name: 'Kẻ phá gạch' },
+  { game: 'pinball', wins: 5, icon: '🪩', name: 'Huyền thoại bi sắt' },
+  { game: 'crossword', wins: 5, icon: '✏️', name: 'Từ điển sống' },
   { game: 'escape', wins: 5, icon: '🔐', name: 'Thám tử mở khóa' },
   { game: 'sokoban', wins: 5, icon: '📦', name: 'Thủ kho tài ba' },
   { game: 'link', wins: 3, icon: '🧩', name: 'Bậc thầy nối hình' },

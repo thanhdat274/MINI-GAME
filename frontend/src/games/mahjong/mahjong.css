@@ -1,0 +1,371 @@
+.mj-game {
+  display: grid;
+  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+  align-items: center;
+  width: min(1100px, 95%);
+  margin: 14px auto 36px;
+  gap: 28px;
+}
+
+.mj-game h1 {
+  font-size: clamp(28px, 3.8vw, 40px);
+  letter-spacing: -1.4px;
+  margin: 0;
+}
+
+.mj-desc {
+  margin: 6px 0 14px;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.mj-row,
+.mj-stats {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.mj-row button {
+  flex: 1;
+  min-height: 44px;
+  padding: 8px 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.mj-row .sound-toggle {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}
+
+.mj-game button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  box-shadow: none;
+}
+
+.mj-stats div {
+  flex: 1;
+  text-align: center;
+  background: var(--surface-soft);
+  padding: 8px 4px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.mj-stats b {
+  display: block;
+  margin-top: 2px;
+  font-size: 20px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.mj-stats .mj-low b {
+  color: var(--error);
+}
+
+.mj-note {
+  min-height: 2.8em;
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.mj-shuffle-urgent {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--border);
+}
+
+/* Jade mahjong table */
+.mj-board {
+  container-type: inline-size;
+  position: relative;
+  justify-self: center;
+  width: min(100%, calc((100dvh - 165px) * var(--board-ratio)));
+  min-width: min(100%, 280px);
+  aspect-ratio: var(--board-ratio);
+  background:
+    radial-gradient(circle at 50% 42%, #1d7d5e 0%, #125641 62%, #0c3d2e 100%);
+  border-radius: 20px;
+  outline: 3px solid var(--border);
+  box-shadow: 0 8px var(--shadow), inset 0 0 0 4px #d9b35f44;
+  user-select: none;
+  overflow: hidden;
+}
+
+.mj-stage {
+  position: absolute;
+  inset: 7% 5.5% 5.5% 7%;
+}
+
+/* Individual 3D Mahjong tile */
+.mj-tile {
+  position: absolute;
+  left: calc(var(--x) / var(--cols) * 100%);
+  top: calc(var(--y) / var(--rows) * 100%);
+  width: calc(2 / var(--cols) * 100%);
+  height: calc(2 / var(--rows) * 100%);
+  z-index: calc(var(--z) * 200 + var(--y) * 10 + var(--x));
+  transform: translate(calc(var(--z) * -0.85cqw), calc(var(--z) * -1.05cqw));
+  padding: 2px;
+  margin: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.mj-tile:focus-visible {
+  outline: none;
+  z-index: 950;
+}
+
+.mj-tile:focus-visible .mj-face {
+  outline: 3px solid #6ee7ff;
+  outline-offset: 1px;
+}
+
+/* Viết kèm .mj-tile để thắng luật màu chung của span trong nút. */
+.mj-tile .mj-face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: clamp(5px, 1.3cqw, 11px);
+  background: linear-gradient(155deg, #fffef9 0%, #faf1de 72%, #efe1c4 100%);
+  border: 1.5px solid #2b2640;
+  /* 3D ivory bevel + jade green tile base + layer-scaled drop shadow */
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0.4cqw 0.55cqw 0 #d8c6a6,
+    0.75cqw 1.0cqw 0 #1f7a5a,
+    0.9cqw 1.2cqw 0 #14362a,
+    calc(0.9cqw + var(--z) * 0.45cqw) calc(1.3cqw + var(--z) * 0.55cqw) calc(1.2cqw + var(--z) * 0.8cqw) #061c1499;
+  color: var(--tile-color, #201d35);
+  line-height: 1;
+  overflow: hidden;
+}
+
+.mj-tile .mj-sym {
+  font-size: calc(46cqw / var(--cols) * 2);
+  font-weight: 800;
+  line-height: 1;
+  transform: translateY(-4%);
+}
+
+.mj-tile .mj-sub {
+  font-size: calc(17cqw / var(--cols) * 2);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+  color: #2c2842;
+  opacity: 0.85;
+}
+
+/* Layer badge subtly distinguishes high stacks */
+.mj-tile[data-z="1"] .mj-face {
+  background: linear-gradient(155deg, #ffffff 0%, #fcf4e3 72%, #f1e3c7 100%);
+}
+.mj-tile[data-z="2"] .mj-face,
+.mj-tile[data-z="3"] .mj-face {
+  background: linear-gradient(155deg, #ffffff 0%, #fff8eb 70%, #f5e6c8 100%);
+}
+
+/* Locked tiles are visibly dimmed so free tiles pop immediately */
+.mj-tile.mj-locked {
+  cursor: default;
+}
+
+.mj-tile.mj-locked .mj-face {
+  background: linear-gradient(155deg, #d7d0c2 0%, #c4bca9 100%);
+  filter: saturate(0.55) brightness(0.78);
+  border-color: #1f2d28;
+}
+
+.mj-tile:not(.mj-locked):hover {
+  transform: translate(calc(var(--z) * -0.85cqw - 0.25cqw), calc(var(--z) * -1.05cqw - 0.45cqw));
+  z-index: calc(var(--z) * 200 + var(--y) * 10 + var(--x) + 15);
+}
+
+/* Selected tile glow */
+.mj-tile.mj-selected {
+  transform: translate(calc(var(--z) * -0.85cqw - 0.4cqw), calc(var(--z) * -1.05cqw - 0.7cqw));
+  z-index: 900;
+}
+
+.mj-tile.mj-selected .mj-face {
+  background: linear-gradient(155deg, #fffbe0 0%, #ffea8a 100%);
+  border-color: #7a4b00;
+  outline: 3px solid #ffda50;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 18px #ffda50cc,
+    0.4cqw 0.55cqw 0 #d9a726,
+    0.8cqw 1.1cqw 0 #1f7a5a;
+}
+
+/* Hint pair glow */
+.mj-tile.mj-hint {
+  z-index: 880;
+}
+
+.mj-tile.mj-hint .mj-face {
+  outline: 3px solid #3bf5b5;
+  box-shadow:
+    0 0 0 2px #0f4c3a,
+    0 0 16px #3bf5b5cc,
+    0.4cqw 0.55cqw 0 #d8c6a6,
+    0.75cqw 1.0cqw 0 #1f7a5a;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mj-tile.mj-hint .mj-face {
+    animation: mj-pulse 0.75s ease-in-out infinite alternate;
+  }
+  @keyframes mj-pulse {
+    to {
+      filter: brightness(1.12);
+      transform: scale(0.95);
+    }
+  }
+}
+
+/* Overlays for Won / Stuck */
+.mj-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 980;
+  border-radius: 20px;
+  background: #14201ce8;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+}
+
+.mj-overlay h2 {
+  margin: 0;
+  color: #ffda50;
+  font-size: clamp(22px, 5cqw, 32px);
+}
+
+.mj-overlay p {
+  margin: 0;
+  color: #f3f0ff;
+  font-size: 15px;
+}
+
+.mj-overlay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.mj-overlay-actions button {
+  min-height: 44px;
+  padding: 10px 18px;
+  font-weight: 700;
+}
+
+.mj-overlay-actions .mj-primary {
+  background: #ffda50;
+  color: #201d35;
+}
+
+/* 375px portrait phone fit */
+@media (max-width: 740px) and (orientation: portrait) {
+  .mj-game {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    width: min(520px, 96%);
+    margin: 6px auto 20px;
+  }
+
+  .mj-game > section {
+    display: contents;
+  }
+
+  .mj-game h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .mj-desc {
+    display: none;
+  }
+
+  .mj-stats,
+  .mj-note {
+    order: -1;
+    margin: 0;
+  }
+
+  .mj-stats div {
+    padding: 5px 3px;
+    border-radius: 10px;
+    font-size: 11px;
+  }
+
+  .mj-stats b {
+    font-size: 17px;
+  }
+
+  .mj-note {
+    min-height: 1.5em;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .mj-board {
+    order: -1;
+    width: 100%;
+    border-radius: 14px;
+    margin-bottom: 4px;
+  }
+
+  .mj-stage {
+    inset: 6% 4.5% 4.5% 6%;
+  }
+
+  .mj-row {
+    margin: 0;
+    gap: 6px;
+  }
+
+  .mj-row button {
+    min-height: 44px;
+    padding: 8px 4px;
+    font-size: 13px;
+  }
+
+  .mj-tile {
+    padding: 1px;
+  }
+
+  .mj-sub {
+    margin-top: 1px;
+  }
+}

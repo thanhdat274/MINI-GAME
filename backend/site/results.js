@@ -2,7 +2,7 @@ const who = require('../core/who')
 const plays = require('./plays')
 
 // Chỉ các chế độ chạy trên thiết bị mới gửi kết quả. Phòng ghi trực tiếp từ máy chủ.
-const local = new Set(['stars','color','loto','tienlen','mines','link','sokoban','escape','guess','prism','bomb','tug','marbles','archery','bowling','bida','mandarin','rebus','chess','xiangqi','ludo','fishing','tower','hotel','kitchen','race','zombie','football','orchard','ocean','blocks'])
+const local = new Set(['stars','color','loto','tienlen','mines','link','sokoban','escape','guess','prism','bomb','tug','marbles','archery','bowling','bida','mandarin','rebus','chess','xiangqi','ludo','fishing','tower','hotel','kitchen','race','zombie','football','orchard','ocean','blocks','danhchuyen','dacau','nemlon','covay','xidach','dicewars','deckrogue','watersort','rushhour','mahjong','flowfree','basketball','breakout','pinball','crossword'])
 function recorder(db) {
   db.exec(`CREATE TABLE IF NOT EXISTS game_results(
     src TEXT NOT NULL, game TEXT NOT NULL, player TEXT NOT NULL, name TEXT NOT NULL,

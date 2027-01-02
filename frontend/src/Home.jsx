@@ -1,3 +1,18 @@
+import DanhChuyenCover from './games/danhchuyen/Cover'
+import DaCauCover from './games/dacau/Cover'
+import NemLonCover from './games/nemlon/Cover'
+import CoVayCover from './games/covay/Cover'
+import XiDachCover from './games/xidach/Cover'
+import DiceWarsCover from './games/dicewars/Cover'
+import DeckRogueCover from './games/deckrogue/Cover'
+import WaterSortCover from './games/watersort/Cover'
+import RushHourCover from './games/rushhour/Cover'
+import MahjongCover from './games/mahjong/Cover'
+import FlowFreeCover from './games/flowfree/Cover'
+import BasketballCover from './games/basketball/Cover'
+import BreakoutCover from './games/breakout/Cover'
+import PinballCover from './games/pinball/Cover'
+import CrosswordCover from './games/crossword/Cover'
 import ClawCover from './games/claw/Cover'
 import AuctionCover from './games/auction/Cover'
 import ParkCover from './games/park/Cover'
@@ -593,6 +608,21 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'danhchuyen',group:'dan-gian',path:'danh-chuyen',name:'Đánh chuyền',detail:'1 người · 10 bàn tuổi thơ · Nhặt que bắt banh',Cover:DanhChuyenCover},
+  {id:'dacau',group:'dan-gian',path:'da-cau',name:'Đá cầu',detail:'1–2 người · Tâng cầu nghệ thuật & Đối kháng 1v1',Cover:DaCauCover},
+  {id:'nemlon',group:'dan-gian',path:'nem-lon',name:'Ném lon tuổi thơ',detail:'1–2 người · 12 màn, Tính điểm theo lượt & Vô tận',Cover:NemLonCover},
+  {id:'covay',group:'co',path:'co-vay',name:'Cờ vây mini',detail:'1–2 người · Bàn 9×9 & 13×13 · Đấu máy & Cùng máy',Cover:CoVayCover},
+  {id:'xidach',group:'co',path:'xi-dach',name:'Xì dách',detail:'1 người + 3 bot · Xì bàng, Ngũ linh · Làm cái',Cover:XiDachCover},
+  {id:'dicewars',group:'co',path:'chiem-lanh-tho',name:'Chiếm lãnh thổ',detail:'1 người · Bản đồ lục giác · 3–5 phe tranh bá',Cover:DiceWarsCover},
+  {id:'deckrogue',group:'co',path:'hanh-trinh-the-bai',name:'Hành trình thẻ bài',detail:'1 người · Xây bộ bài leo 6 tầng · Đấu Boss Rồng',Cover:DeckRogueCover},
+  {id:'watersort',group:'giai-do',path:'rot-nuoc-phan-mau',name:'Rót nước phân màu',detail:'1 người · 45 màn phân màu · Dễ đến Khó',Cover:WaterSortCover},
+  {id:'rushhour',group:'giai-do',path:'giai-cuu-ket-xe',name:'Giải cứu kẹt xe',detail:'1 người · 20 màn bãi đỗ 6×6 · Gợi ý BFS',Cover:RushHourCover},
+  {id:'mahjong',group:'giai-do',path:'mat-chuoc-xep-tang',name:'Mạt chược xếp tầng',detail:'1 người · 3 thế bài 3D · 100% có lời giải',Cover:MahjongCover},
+  {id:'flowfree',group:'giai-do',path:'noi-dong-mau',name:'Nối dòng màu',detail:'1 người · 18 màn 5×5 đến 7×7 · Phủ kín bàn',Cover:FlowFreeCover},
+  {id:'basketball',group:'hanh-dong',path:'bong-ro',name:'Bóng rổ ném rổ',detail:'1 người · 60 giây, Sinh tồn & Đấu máy 1v1',Cover:BasketballCover},
+  {id:'breakout',group:'hanh-dong',path:'pha-gach',name:'Phá gạch',detail:'1 người · 10 màn & Vô tận · 5 vật phẩm',Cover:BreakoutCover},
+  {id:'pinball',group:'hanh-dong',path:'ban-bi-sat',name:'Bắn bi sắt',detail:'1 người · 2 bàn Neon & Vũ trụ · Đa bóng',Cover:PinballCover},
+  {id:'crossword',group:'chu',path:'giai-o-chu',name:'Giải ô chữ',detail:'1 người · 8 chủ đề tiếng Việt · Hàng ngang & dọc',Cover:CrosswordCover},
   {id:'claw',group:'mo-phong',path:'gap-thu-bong-3d',name:'Gắp thú bông 3D',detail:'1–8 người · 3D · Sưu tầm',Cover:ClawCover},
   {id:'auction',group:'mo-phong',path:'dau-gia-kho-hang-bi-an',name:'Đấu giá kho hàng bí ẩn',detail:'1–12 người · Đấu giá & Online',Cover:AuctionCover},
   {id:'park',group:'mo-phong',path:'quan-ly-cong-vien-giai-tri',name:'Quản lý công viên giải trí',detail:'1–4 người · Xây dựng & Online',Cover:ParkCover},

@@ -512,3 +512,25 @@ Mã sáu số trong mục Bạn bè chỉ cho xem thị trấn, không cấp quy
 - Hợp tác xã: lập mất 300 xu, tối đa 12 người. Mỗi tuần hai tàu chung, bốn món mỗi tàu, lượng hàng theo số người và số tàu đã chở. Góp được trả giá gốc ngay, tàu đầy thêm 60% phần đã góp.
 - Thi đua tuần: tự ghi danh. Điểm gồm hạnh phúc, dân số, cấp nhà, trang trí, quà lễ hội và tiền trong ví (tối đa 200 điểm), cộng 5 điểm mỗi tim, tối đa 10 tim. Từ ba người ghi danh, ba hạng đầu nhận 500, 300, 200 xu, còn lại 50 xu, gửi khi mở mục Chợ tuần sau. Tuần đổi lúc 0 giờ thứ Năm giờ Việt Nam.
 - Không gửi mã người chơi ra ngoài, chỉ gửi tên và mã thị trấn. Kiểm tra: `node --test frontend/src/games/town/trade.test.mjs backend/site/trade.test.js`.
+
+### 15 trò chơi trên một thiết bị
+
+Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.test.mjs` và giao diện trong `frontend/src/games/<thư mục>/`. Kiểm thử luật bằng `node --test frontend/src/games/<thư mục>/rules.test.mjs`, chơi thử tất cả bằng `node e2e/solo15.e2e.cjs` (Playwright, Chrome, cần trang đang chạy).
+
+| Đường dẫn | Thư mục | Nội dung |
+| --- | --- | --- |
+| `/danh-chuyen` | `danhchuyen` | Đánh chuyền: tung bóng, nhặt que theo bàn, một mình hoặc hai người |
+| `/da-cau` | `dacau` | Đá cầu: tâng bằng chân, gối, đầu hoặc đấu qua lưới |
+| `/nem-lon` | `nemlon` | Ném lon: tháp nhiều tầng, tính điểm theo lượt cho 1–2 người |
+| `/co-vay` | `covay` | Cờ vây 9×9 và 13×13: luật Ko, kiểm quân chết rồi tự tính đất |
+| `/xi-dach` | `xidach` | Xì dách với 3 bot: làm con hoặc làm cái, chỉ dùng xu ảo |
+| `/chiem-lanh-tho` | `dicewars` | Tung xúc xắc chiếm đất, 3–5 phe, 3 mức máy |
+| `/hanh-trinh-the-bai` | `deckrogue` | Xây bộ bài leo 6 tầng tháp |
+| `/rot-nuoc-phan-mau` | `watersort` | Rót nước: 3 độ khó, gợi ý, đi lại, ống phụ |
+| `/giai-cuu-ket-xe` | `rushhour` | Bãi xe 6×6, 20 màn, chấm sao theo số nước tối ưu |
+| `/mat-chuoc-xep-tang` | `mahjong` | Mạt chược xếp tầng, 3 thế bài; gợi ý và xáo bài cộng 15 giây |
+| `/noi-dong-mau` | `flowfree` | Nối màu phủ kín bàn 5×5, 6×6, 7×7 |
+| `/bong-ro` | `basketball` | Ném rổ 60 giây, sinh tồn, đấu máy; Swish liên tiếp nhân ×2, ×3 |
+| `/pha-gach` | `breakout` | Phá gạch 10 màn hoặc vô tận, 5 vật phẩm |
+| `/ban-bi-sat` | `pinball` | Bắn bi sắt 2 bàn, có đường dốc và Multiball |
+| `/giai-o-chu` | `crossword` | Ô chữ tiếng Việt 8 chủ đề, tự lưu ô chữ dở |

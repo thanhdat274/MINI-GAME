@@ -61,7 +61,22 @@ const games = {
   football: { name: 'Bóng đá đầu to', cover: 'football', path: 'bong-da-dau-to' },
   orchard: { name: 'Thả trái cây', cover: 'orchard', path: 'tha-trai-cay' },
   ocean: { name: 'Cá lớn nuốt cá bé', cover: 'ocean', path: 'ca-lon-nuot-ca-be' },
-  blocks: { name: 'Xếp gạch', cover: 'blocks', path: 'xep-gach' }
+  blocks: { name: 'Xếp gạch', cover: 'blocks', path: 'xep-gach' },
+  danhchuyen: { name: 'Đánh chuyền', cover: 'danhchuyen', path: 'danh-chuyen' },
+  dacau: { name: 'Đá cầu', cover: 'dacau', path: 'da-cau' },
+  nemlon: { name: 'Ném lon tuổi thơ', cover: 'nemlon', path: 'nem-lon' },
+  covay: { name: 'Cờ vây mini', cover: 'covay', path: 'co-vay' },
+  xidach: { name: 'Xì dách', cover: 'xidach', path: 'xi-dach' },
+  dicewars: { name: 'Chiếm lãnh thổ', cover: 'dicewars', path: 'chiem-lanh-tho' },
+  deckrogue: { name: 'Hành trình thẻ bài', cover: 'deckrogue', path: 'hanh-trinh-the-bai' },
+  watersort: { name: 'Rót nước phân màu', cover: 'watersort', path: 'rot-nuoc-phan-mau' },
+  rushhour: { name: 'Giải cứu kẹt xe', cover: 'rushhour', path: 'giai-cuu-ket-xe' },
+  mahjong: { name: 'Mạt chược xếp tầng', cover: 'mahjong', path: 'mat-chuoc-xep-tang' },
+  flowfree: { name: 'Nối dòng màu', cover: 'flowfree', path: 'noi-dong-mau' },
+  basketball: { name: 'Bóng rổ ném rổ', cover: 'basketball', path: 'bong-ro' },
+  breakout: { name: 'Phá gạch', cover: 'breakout', path: 'pha-gach' },
+  pinball: { name: 'Bắn bi sắt', cover: 'pinball', path: 'ban-bi-sat' },
+  crossword: { name: 'Giải ô chữ', cover: 'crossword', path: 'giai-o-chu' }
 }
 const tabs = [['', 'Điểm'], ['mua-giai', 'Mùa giải'], ['cap-do', 'Cấp độ'], ['ky-luc', 'Kỷ lục']]
 
