@@ -37,7 +37,7 @@
 
 .fs-pill.accent {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
 }
 
 .fs-actions {
@@ -170,7 +170,7 @@
 .fs-choice[aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
 }
 
 .fs-footer {
