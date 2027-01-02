@@ -2582,4 +2582,16 @@ export const guides = [
     score: 'Lưu kỷ lục điểm trung bình qua 5 bình ở chế độ Đơn hàng.',
     play: [['xuong-gom-bat-trang', 'Chơi ngay']]
   },
+  {
+    id: 'co-quarto', name: 'Cờ Quarto', cover: 'quarto', people: '1–2 người',
+    goal: 'Xếp 4 quân cờ thẳng hàng (ngang, dọc hoặc chéo) có chung ít nhất 1 trong 4 thuộc tính.',
+    steps: [
+      'Mỗi quân cờ có 4 thuộc tính: Cao/Thấp, Sáng/Tối, Vuông/Tròn, Rỗng/Đặc.',
+      'Lượt chơi gồm 2 bước: đặt quân đối thủ vừa chọn cho bạn lên bàn, rồi chọn 1 quân còn lại giao cho đối thủ.',
+      'Bên nào đặt quân tạo thành hàng 4 cùng thuộc tính sẽ thắng ngay.'
+    ],
+    tips: ['Trước khi giao quân cho đối thủ, luôn kiểm tra kỹ các hàng đã có sẵn 3 quân trên bàn.'],
+    score: 'Lưu số trận thắng khi đấu máy ở mức Dễ và Khó.',
+    play: [['co-quarto', 'Chơi ngay']]
+  },
 ]
