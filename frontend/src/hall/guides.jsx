@@ -2245,4 +2245,16 @@ export const guides = [
     score: 'Lưu kỷ lục điểm cao nhất cho chế độ Lễ hội (10 lượt) và Vô tận.',
     play: [['dap-nieu', 'Chơi ngay']]
   },
+  {
+    id: 'nem-phi-tieu', name: 'Ném phi tiêu', cover: 'darts', people: '1–2 người',
+    goal: 'Ném phi tiêu trừ điểm từ 301 (hoặc 501) về đúng 0 trước đối thủ.',
+    steps: [
+      'Mỗi lượt gồm 3 phi tiêu. Canh nhịp 1 bấm để khóa trục ngang (X), nhịp 2 bấm để khóa trục dọc (Y).',
+      'Vòng ngoài cùng tính ×2 (Double), vòng trong tính ×3 (Triple), hồng tâm tính 25 hoặc 50 điểm.',
+      'Nếu số điểm trừ vượt quá 0 sẽ bị Bust (hủy toàn bộ lượt và giữ nguyên điểm cũ).'
+    ],
+    tips: ['Nhắm vào ô Triple 20 (60 điểm) ở đầu ván để kéo điểm xuống nhanh nhất.'],
+    score: 'Lưu số trận thắng khi đấu máy theo thể thức 301 và 501.',
+    play: [['nem-phi-tieu', 'Chơi ngay']]
+  },
 ]

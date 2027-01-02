@@ -1,0 +1,143 @@
+.dt-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 14px;
+  max-width: 520px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dt-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.dt-scores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex: 1;
+}
+
+.dt-player {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 6px 10px;
+  color: var(--ink);
+  box-shadow: 0 2px 0 var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.dt-player.active {
+  border-color: var(--accent, var(--brand));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, var(--brand)) 25%, transparent);
+}
+
+.dt-player small {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.dt-player strong {
+  font-size: 22px;
+  color: var(--accent, var(--brand));
+}
+
+.dt-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 440px;
+  border: 2.5px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0f172a;
+  box-shadow: 0 5px 0 var(--shadow);
+  touch-action: manipulation;
+  user-select: none;
+  cursor: pointer;
+}
+
+.dt-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dt-status {
+  width: 100%;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 10px;
+  box-sizing: border-box;
+}
+
+.dt-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.dt-throw-btn {
+  min-height: 44px;
+  flex: 1;
+  font-weight: 700;
+}
+
+.dt-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.dt-card {
+  background: var(--surface);
+  color: var(--ink);
+  border: 2.5px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  text-align: center;
+  max-width: 300px;
+  width: 100%;
+  box-shadow: 0 6px 0 var(--shadow);
+}
+
+.dt-card h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.dt-card p {
+  margin: 0 0 14px;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.dt-card-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
