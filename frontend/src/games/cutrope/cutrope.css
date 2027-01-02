@@ -167,3 +167,6 @@
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+/* Máy tính: thu lại cho vừa chiều cao màn hình, không phải cuộn. */
+@media (min-width:600px){.cr-stage{max-width:max(220px,calc((100dvh - 265px) * 0.668));width:100%;margin-inline:auto}}
