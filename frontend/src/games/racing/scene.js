@@ -23,7 +23,7 @@ function batch(){
  return {add,box,cone,mesh}
 }
 function environment(id){
- const look=themeOf(id),{box,cone,add,mesh}=batch(),accent=trackOf(id)[4],lap=lapOf(id)
+ const look=trackOf(id)[5]??themeOf(id),{box,cone,add,mesh}=batch(),accent=trackOf(id)[4],lap=lapOf(id)
  function band(d,e,l,r,h,color){
   const a=track(id,d,l),b=track(id,d,r),c=track(id,e,l),f=track(id,e,r)
   const geo=new T.BufferGeometry()

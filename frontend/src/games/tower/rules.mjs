@@ -10,7 +10,9 @@ export const maps=[
  {name:'Đảo núi lửa',ground:'#8a5a5c',shade:'#5c3540',road:'#f0b98a',routes:[
   [[0,70],[290,70],[290,180],[540,180],[540,70],[700,70],[700,235],[800,235]],
   [[0,400],[290,400],[290,290],[540,290],[540,400],[700,400],[700,235],[800,235]]],
-  pads:[[120,135],[120,335],[225,160],[225,310],[370,235],[455,235],[415,110],[415,360],[620,150],[620,320],[620,235],[540,235]]}
+  pads:[[120,135],[120,335],[225,160],[225,310],[370,235],[455,235],[415,110],[415,360],[620,150],[620,320],[620,235],[540,235]]},
+ {name:'Đầm lầy sương mù',ground:'#7d9b76',shade:'#4d6b58',road:'#d9cfa0',route:[[0,230],[120,230],[120,80],[320,80],[320,380],[520,380],[520,80],[700,80],[700,230],[800,230]],pads:[[40,80],[760,310],[280,420],[450,50],[740,40],[250,180],[60,310],[560,420],[580,210],[420,300],[390,170],[760,170]]},
+ {name:'Thành cổ trên mây',ground:'#b9c7e8',shade:'#7f8fc0',road:'#fff0cf',route:[[0,400],[150,400],[150,250],[650,250],[650,110],[250,110],[250,0]],pads:[[40,320],[730,110],[330,40],[480,330],[260,310],[690,310],[540,40],[180,140],[430,170],[590,190],[300,180],[210,420]]}
 ]
 const lanes=id=>maps[id].routes||[maps[id].route]
 export const routes=lanes
@@ -44,7 +46,7 @@ export const weeklyRules=[
  ['🚫','Cấm pháo và sét','Chỉ xây được Cung, Băng và Phép',{ban:[1,3]}]
 ]
 // Ván của một tuần: ai mở cũng cùng bản đồ và cùng luật.
-export const weekGame=(week=weekOf())=>({map:week%maps.length,rule:ruleOf(weeklyRules,week),week})
+export const weekGame=(week=weekOf())=>({map:week%5,rule:ruleOf(weeklyRules,week),week})
 export const twist=g=>weeklyRules[g?.rule]?.[3]||{}
 export const allowed=(g,kind)=>!twist(g).ban?.includes(kind)
 const crowd=(g,w)=>Math.round((7+w)*(twist(g).count||1))
@@ -134,7 +136,7 @@ function mob(g,kind,hp,d,lane){
 }
 function spawn(g){
  const n=g.remaining--,w=g.wave,kind=kindOf(w,n,g),t=twist(g)
- const hp=Math.round((43+9*w+2.35*w*w)*[1,.7,1.85,8,.75,1.1,1.5,1,6.6,7.4][kind]*(t.hp||1)*(isBoss(kind)?t.boss||1:1)*[1,1.13,1.26,1.15,1.2][g.map]*levels[g.hard||0][1]*1.07**Math.max(0,w-waves))
+ const hp=Math.round((43+9*w+2.35*w*w)*[1,.7,1.85,8,.75,1.1,1.5,1,6.6,7.4][kind]*(t.hp||1)*(isBoss(kind)?t.boss||1:1)*[1,1.13,1.26,1.15,1.2,1.18,1.02][g.map]*levels[g.hard||0][1]*1.07**Math.max(0,w-waves))
  mob(g,kind,hp,0,n%lanes(g.map).length)
  g.delay=Math.max(.3,1-.045*w)
 }
