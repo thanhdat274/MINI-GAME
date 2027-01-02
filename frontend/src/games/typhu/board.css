@@ -395,3 +395,16 @@ main.tc{display:block;width:min(96%,1180px);max-width:none;margin:12px auto 90px
   .tc .tc-money-pill{min-height:36px;margin:0;padding:4px 8px;font-size:12px;border-radius:10px;box-shadow:none}
   .tc .tc-build-pill,.tc .tc-trade-pill{min-height:36px;margin:0;padding:4px 10px;font-size:12.5px;border-radius:10px}
 }
+
+/* Màn hình chạm: nút phóng to và đổi góc nhìn đủ cao để bấm bằng ngón tay. */
+@media (pointer:coarse){
+  #root#root#root .tc.tc :is(.tc-views button,button[data-kbd='Z']){min-width:44px;min-height:44px}
+}
+
+/* Thẻ cột bên giữ cỡ thật khi cột bị co (useFit); phần danh sách bên dưới co và lật trang. */
+@media (pointer:coarse){
+  #root#root#root .tc-side > .tc-tabs{flex:none;zoom:1;padding-block:0;border-block-width:0}
+  #root#root#root .tc.tc .tc-tabs button{min-height:44px}
+  #root#root#root .tc-side > .tc-tabs ~ *{flex:1 1 0;min-height:0;overflow:auto}
+  #root#root#root .tc-side > .tc-tabs ~ [data-paged]{padding-right:112px}
+}
