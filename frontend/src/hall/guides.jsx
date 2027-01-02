@@ -381,6 +381,19 @@ export const guides = [
     play: [['mat-danh', 'Chơi ngay']]
   },
   {
+    id: 'meo-no', name: 'Mèo nổ', cover: 'meowboom', people: '3–5 người',
+    goal: 'Sống sót đến cuối cùng bằng cách né hoặc gỡ những lá Mèo Nổ ẩn trong bộ bài.',
+    steps: [
+      'Chọn số người chơi (3–5 người) và độ khó của bot.',
+      'Trong lượt của mình, bạn có thể đánh bao nhiêu lá Chức năng tùy thích (Tiên tri, Xáo bài, Bỏ lượt, Tấn công, Cướp bài, hoặc đánh đôi Mèo giống nhau để cướp bài).',
+      'Kết thúc lượt bằng cách rút 1 lá từ bộ bài (trừ khi bạn dùng Bỏ lượt hoặc Tấn công).',
+      'Nếu rút trúng Mèo Nổ, bạn phải dùng lá Gỡ Bom và đặt lại Mèo Nổ vào bất kỳ vị trí nào trong chồng bài; không có Gỡ Bom sẽ bị loại.'
+    ],
+    tips: ['Dùng Tiên tri để soi 3 lá trên cùng; nếu thấy Mèo Nổ, hãy dùng Xáo bài, Bỏ lượt hoặc Tấn công để đẩy sang người kế tiếp.', 'Giữ lại lá Chặn đòn (Nope) để phản đòn khi bị Tấn công hoặc Cướp bài.'],
+    score: 'Người cuối cùng còn trụ lại trên bàn thắng ván đấu.',
+    play: [['meo-no', 'Chơi ngay']]
+  },
+  {
     id: 'golf-mini',
     name: 'Golf mini',
     cover: 'golf',

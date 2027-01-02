@@ -540,3 +540,4 @@ Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.te
 | `/rung-chuong-vang` | `quiz` | Rung chuông vàng: 90 câu, 5 chủ đề, 19 thí sinh máy |
 | `/chiec-non-ky-dieu` | `wheel` | Quay nón, đoán chữ, giải ô chữ tiếng Việt cho 1–3 người |
 | `/mat-danh` | `codenames` | Mật danh: hai đội, đội trưởng gợi ý, điệp viên mở thẻ |
+| `/meo-no` | `meowboom` | Mèo nổ 3–5 người với bot: rút bài, gỡ mèo |
