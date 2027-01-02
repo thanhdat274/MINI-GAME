@@ -106,6 +106,7 @@ import BobaShopCover from './games/bobashop/Cover'
 import CakeStudioCover from './games/cakestudio/Cover'
 import CaKheoCover from './games/cakheo/Cover'
 import CheckersCover from './games/checkers/Cover'
+import ChineseCheckersCover from './games/chinesecheckers/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -643,6 +644,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'chinesecheckers',group:'co',path:'co-nhay-ngoi-sao',name:'Cờ nhảy ngôi sao',detail:'1–3 người · Bàn sao 6 cánh · Đấu máy & Cùng máy',Cover:ChineseCheckersCover},
   {id:'checkers',group:'co',path:'co-dam',name:'Cờ Đam',detail:'1–2 người · Ăn liên hoàn & Phong Vua · Đấu máy & Cùng máy',Cover:CheckersCover},
   {id:'cakheo',group:'dan-gian',path:'dua-ca-kheo',name:'Đua Cà Kheo',detail:'1 người · Giữ thăng bằng bước nhịp trái–phải · 100m & 1v1',Cover:CaKheoCover},
   {id:'cakestudio',group:'mo-phong',path:'tiem-banh-kem',name:'Tiệm bánh kem trang trí',detail:'1 người · Lắp 4 lớp bánh theo mẫu khách đặt',Cover:CakeStudioCover},

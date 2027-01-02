@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ chinesecheckers:[15,'Nhảy liên tiếp hai quân','Đưa năm quân vào đích','Thắng máy mức Khó'],
  checkers:[12,'Ăn một quân','Phong một quân Vua','Thắng máy mức Khó'],
  cakestudio:[5,'Làm đúng một chiếc bánh','Làm đúng năm chiếc liên tiếp','Hoàn thành ca không sai lớp nào'],
  bobashop:[5,'Giao đúng một ly','Giao đúng năm ly liên tiếp','Phục vụ hết khách không pha sai'],

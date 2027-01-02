@@ -2125,4 +2125,16 @@ export const guides = [
     score: 'Lưu số trận thắng khi đấu máy theo mức Dễ và Khó.',
     play: [['co-dam', 'Chơi ngay']]
   },
+  {
+    id: 'co-nhay-ngoi-sao', name: 'Cờ nhảy ngôi sao', cover: 'chinesecheckers', people: '1–3 người',
+    goal: 'Đưa toàn bộ 10 quân của mình sang chiếm kín góc tam giác đối diện trên bàn ngôi sao 6 cánh.',
+    steps: [
+      'Mỗi lượt, chọn 1 quân để đi 1 bước sang ô trống liền kề, hoặc nhảy qua đầu 1 quân khác sang ô trống phía sau.',
+      'Có thể nhảy liên tiếp nhiều bước trong cùng một lượt nếu có chuỗi quân làm cầu.',
+      'Bên nào đưa đủ 10 quân vào góc đích trước sẽ thắng.'
+    ],
+    tips: ['Xếp quân thành hàng cầu ở giữa bàn để nhảy vượt nhiều ô trong một lượt.', 'Đừng bỏ quên quân lẻ ở góc xuất phát quá lâu.'],
+    score: 'Hiển thị tiến độ số quân đã về đích (/10) và lưu số trận thắng.',
+    play: [['co-nhay-ngoi-sao', 'Chơi ngay']]
+  },
 ]
