@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { later } from '../../later'
 import ModeButton from '../../ModeButton'
 import { post, errorText } from '../../site'
 import { holdSeat, joinAny } from '../../rooms'
@@ -61,11 +62,11 @@ export default function Online({ code: given, settings, sound, exit }) {
     let stopped = false, t
     async function poll() {
       await sender.current('sync')
-      if (!stopped) t = setTimeout(poll, playing ? 450 : 1100)
+      if (!stopped) t = later(poll, playing ? 450 : 1100)
     }
-    t = setTimeout(poll, playing ? 450 : 1100)
+    t = later(poll, playing ? 450 : 1100)
     const timer = setInterval(() => time(Date.now() + offset.current), 200)
-    return () => { stopped = true; clearTimeout(t); clearInterval(timer) }
+    return () => { stopped = true; t?.(); clearInterval(timer) }
   }, [state?.code, phase, state?.match])
   const won = phase === 'end' && (state.style === 'coop' ? state.done : state.winner === state.me)
   useEffect(() => {
