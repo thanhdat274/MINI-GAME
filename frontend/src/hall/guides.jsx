@@ -2691,4 +2691,16 @@ export const guides = [
     score: 'Lưu tiến độ số hình đã hoàn thành trong 10 hình bóng mẫu.',
     play: [['xep-hinh-tangram', 'Chơi ngay']]
   },
+  {
+    id: 'san-tan-bang', name: 'Sàn tan băng', cover: 'tiles', people: '1–2 người',
+    goal: 'Chặn đường đối thủ trước khi băng quanh bạn tan hết.',
+    steps: [
+      'Chọn đấu máy hoặc hai người cùng thiết bị. Quân xanh đi trước.',
+      'Chọn ô có chấm tròn sát quân mình theo hàng ngang hoặc dọc.',
+      'Ô vừa rời sẽ chìm vĩnh viễn. Đến lượt mà không còn ô để đi thì thua.'
+    ],
+    tips: ['Giữ đường về vùng băng rộng.', 'Cắt ngang lối ra khi đối thủ tiến sát góc.'],
+    score: 'Mỗi lần di chuyển tính một bước chung cho cả hai người. Mỗi ván có một người thắng.',
+    play: [['san-tan-bang', 'Chơi ngay']]
+  },
 ]

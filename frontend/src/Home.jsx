@@ -153,6 +153,7 @@ import SlidingCover from './games/sliding/Cover'
 import SolitaireCover from './games/solitaire/Cover'
 import StackCover from './games/stack/Cover'
 import TangramCover from './games/tangram/Cover'
+import TilesCover from './games/tiles/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -690,6 +691,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'tiles',group:'co',path:'san-tan-bang',name:'Sàn tan băng',detail:'Đấu máy · 2 người cùng máy · Chiến thuật',Cover:TilesCover},
   {id:'tangram',group:'giai-do',path:'xep-hinh-tangram',name:'Xếp hình Tangram',detail:'1 người · 7 mảnh ghép cổ điển · 10 hình bóng mẫu',Cover:TangramCover},
   {id:'stack',group:'hanh-dong',path:'xep-thap',name:'Xếp tháp canh nhịp',detail:'1 người · Canh nhịp xếp chồng khối Isometric',Cover:StackCover},
   {id:'solitaire',group:'co',path:'xep-bai-solitaire',name:'Xếp bài Solitaire',detail:'1 người · Klondike rút 1 & 3 lá · Hoàn tác & Gợi ý',Cover:SolitaireCover},
