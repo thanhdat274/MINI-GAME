@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ tankduel:[8,'Đấu hết một trận','Thắng máy','Thắng máy mức Khó'],
  goatcatch:[5,'Bắt được dê','Bắt được ở mức Khó','Còn dư 15 bước'],
  greasepole:[5,'Lên tới đỉnh','Lên đỉnh mức Khó','Lên đỉnh dưới 20 giây'],
  saccorace:[5,'Về đích một lần','Thắng máy mức Khó','Về đích dưới 20 giây'],

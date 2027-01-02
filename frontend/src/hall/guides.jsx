@@ -2943,5 +2943,13 @@ export const guides = [
     tips: ['Ép dê sát mép sân thì nó hết đường chạy.'],
     score: 'Lưu số bước còn dư nhiều nhất theo từng mức.',
     play: [['bit-mat-bat-de', 'Chơi ngay']]
+  },
+  {
+    id: 'dau-xe-tang', name: 'Đấu Tăng Góc Bắn', cover: 'tankduel', people: '1–2 người',
+    goal: 'Bắn hạ xe tăng đối phương bằng cách chọn góc và lực.',
+    steps: ['Mỗi lượt chỉnh góc và lực rồi bấm Bắn.', 'Gió đổi sau mỗi phát và làm lệch đường đạn.', 'Đạn nổ gần thì mất máu, đất bị khoét làm đổi địa hình. Hết máu là thua.'],
+    tips: ['Nhớ góc và lực phát trước rồi chỉnh từng chút.'],
+    score: 'Không lưu điểm.',
+    play: [['dau-xe-tang', 'Chơi ngay']]
   }
 ]
