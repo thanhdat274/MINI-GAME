@@ -167,6 +167,7 @@ import DanhCuCover from './games/danhcu/Cover'
 import FallDownCover from './games/falldown/Cover'
 import GanhNuocCover from './games/ganhnuoc/Cover'
 import HexaPuzzleCover from './games/hexapuzzle/Cover'
+import IceSlideCover from './games/iceslide/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -704,6 +705,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'iceslide',group:'giai-do',path:'me-cung-bang-truot',name:'Mê Cung Băng Trượt',detail:'1 người · 15 màn trượt băng tìm cửa thoát · Hoàn tác',Cover:IceSlideCover},
   {id:'hexapuzzle',group:'giai-do',path:'ghep-khoi-luc-giac',name:'Ghép Khối Lục Giác',detail:'1 người · Bàn tổ ong 61 ô · Xóa hàng theo 3 trục',Cover:HexaPuzzleCover},
   {id:'ganhnuoc',group:'dan-gian',path:'ganh-nuoc-cau-khi',name:'Gánh Nước Qua Cầu Khỉ',detail:'1 người · Giữ thăng bằng đòn gánh qua cầu tre miền Tây',Cover:GanhNuocCover},
   {id:'falldown',group:'hanh-dong',path:'roi-xuyen-khe',name:'Rơi Xuyên Khe',detail:'1 người · Lách bóng qua khe sàn trồi lên · Ăn sao tăng tốc',Cover:FallDownCover},

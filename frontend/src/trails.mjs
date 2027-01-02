@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ iceslide:[10,'Qua một màn','Qua tám màn','Qua hết 15 màn'],
  hexapuzzle:[8,'Xóa một hàng','Đạt 200 điểm','Đạt 500 điểm'],
  ganhnuoc:[5,'Qua cầu một chuyến','Qua ba chuyến liên tiếp','Qua năm chuyến không ngã'],
  falldown:[4,'Đạt 10 điểm','Đạt 30 điểm','Đạt 60 điểm'],

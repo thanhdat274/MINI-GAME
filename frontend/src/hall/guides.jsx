@@ -2858,5 +2858,17 @@ export const guides = [
     tips: ['Giữ vùng trung tâm thông thoáng để dễ đặt các mảnh dài 4 ô và kích hoạt xóa đa trục.'],
     score: 'Lưu kỷ lục điểm cao nhất cho chế độ Cổ điển và Khó.',
     play: [['ghep-khoi-luc-giac', 'Chơi ngay']]
+  },
+  {
+    id: 'me-cung-bang-truot', name: 'Mê Cung Băng Trượt', cover: 'iceslide', people: '1 người',
+    goal: 'Trượt nhân vật trên sàn băng sao cho dừng lại đúng ô Cửa thoát trong ít bước nhất.',
+    steps: [
+      'Dùng phím mũi tên / WASD hoặc nút D-pad để chọn hướng trượt.',
+      'Trên băng, nhân vật sẽ trượt thẳng một mạch cho tới khi đụng tường hoặc tảng đá mới dừng.',
+      'Chinh phục 15 màn từ Dễ (8×8) đến Khó (9×9), có nút Hoàn tác và Làm lại.'
+    ],
+    tips: ['Quan sát tảng đá nằm cạnh ô Cửa thoát — đó thường là điểm chặn cuối cùng bạn cần trượt tới.'],
+    score: 'Lưu tiến độ số màn đã qua và kỷ lục số bước ít nhất từng màn.',
+    play: [['me-cung-bang-truot', 'Chơi ngay']]
   }
 ]
