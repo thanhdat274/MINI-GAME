@@ -133,3 +133,6 @@
     width: 100%;
   }
 }
+
+/* Máy tính: thu lại cho vừa chiều cao màn hình, không phải cuộn. */
+@media (min-width:600px){.dk-stage{max-width:max(360px,calc((100dvh - 284px) * 1.96));width:100%;margin-inline:auto}}
