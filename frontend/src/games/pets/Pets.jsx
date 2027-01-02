@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import { later } from '../../later'
 import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import GameSelect from '../../ui/GameSelect'
@@ -85,9 +86,9 @@ export default function Pets({player}){
  useEffect(()=>{
   if(!s?.code)return
   let stop=false,t
-  async function poll(){await request.current('sync');if(!stop)t=setTimeout(poll,750)}
-  t=setTimeout(poll,800)
-  return ()=>{stop=true;clearTimeout(t)}
+  async function poll(){await request.current('sync');if(!stop)t=later(poll,750)}
+  t=later(poll,800)
+  return ()=>{stop=true;t?.()}
  },[s?.code])
  useEffect(()=>{
   const g=s?.game,before=heard.current,now=g&&g.match+'-'+g.round+'-'+g.phase
