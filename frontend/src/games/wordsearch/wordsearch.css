@@ -1,0 +1,154 @@
+.ws-wrap {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 8px 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ws-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 8px 12px;
+}
+
+.ws-stats {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ws-stat {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.ws-stat small {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.ws-stat strong {
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.ws-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-hint-btn {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ws-grid {
+  display: grid;
+  gap: 3px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 8px;
+  box-shadow: 0 4px 0 var(--shadow);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ws-cell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: clamp(0.82rem, 3.3vw, 1.15rem);
+  cursor: pointer;
+  transition: background 0.1s ease, transform 0.1s ease;
+}
+
+.ws-cell.found {
+  background: var(--mint);
+  color: var(--ink);
+}
+
+.ws-cell.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  transform: scale(1.06);
+}
+
+.ws-cell.hint {
+  outline: 3px solid var(--brand);
+  outline-offset: -2px;
+}
+
+.ws-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 10px;
+}
+
+.ws-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.ws-chip.found {
+  background: var(--mint);
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
+.ws-win {
+  background: var(--mint);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 420px) {
+  .ws-wrap {
+    padding: 6px 6px 12px;
+  }
+  .ws-grid {
+    gap: 2px;
+    padding: 5px;
+  }
+  .ws-cell {
+    border-radius: 5px;
+  }
+}
+
+/* Bàn chơi co theo chiều cao để ván không phải cuộn trên máy tính. */
+@media (min-width:600px){.ws-grid{max-width:max(300px,calc((100dvh - 224px) * 1));width:100%;margin-inline:auto}}

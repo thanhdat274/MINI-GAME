@@ -2751,4 +2751,16 @@ export const guides = [
     score: 'Lưu kỷ lục điểm cao nhất cho chế độ 60 giây và Sinh tồn (3 mạng).',
     play: [['dap-chuot-chui', 'Chơi ngay']]
   },
+  {
+    id: 'tim-tu-an', name: 'Tìm từ ẩn', cover: 'wordsearch', people: '1 người',
+    goal: 'Tìm và khoanh hết toàn bộ danh sách từ tiếng Việt ẩn trong bảng chữ cái.',
+    steps: [
+      'Các từ có thể nằm theo 8 hướng: ngang, dọc, chéo (xuôi hoặc ngược).',
+      'Kéo chuột hoặc vuốt từ chữ cái đầu đến chữ cái cuối của từ để khoanh.',
+      'Dùng nút Gợi ý nếu cần chỉ vị trí chữ cái đầu tiên của một từ chưa tìm thấy.'
+    ],
+    tips: ['Tìm các chữ cái ít gặp trong từ (như Q, X, D, K, V) để khoanh vùng nhanh hơn.'],
+    score: 'Lưu kỷ lục thời gian hoàn thành nhanh nhất theo cỡ bàn 9×9 và 11×11.',
+    play: [['tim-tu-an', 'Chơi ngay']]
+  },
 ]
