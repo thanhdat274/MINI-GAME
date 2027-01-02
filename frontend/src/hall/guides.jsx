@@ -2113,4 +2113,16 @@ export const guides = [
     score: 'Lưu kỷ lục thời gian cán đích nhanh nhất và số trận thắng 1v1.',
     play: [['dua-ca-kheo', 'Chơi ngay']]
   },
+  {
+    id: 'co-dam', name: 'Cờ Đam', cover: 'checkers', people: '1–2 người',
+    goal: 'Ăn hết quân của đối thủ hoặc chặn khiến đối thủ không còn nước đi hợp lệ.',
+    steps: [
+      'Quân thường đi chéo 1 ô về phía trước vào ô tối trống.',
+      'Khi có quân đối thủ ở ô chéo kề và ô sau trống, bạn bắt buộc phải nhảy qua để ăn (có thể ăn liên hoàn nhiều quân).',
+      'Quân đi tới hàng cuối bên đối thủ sẽ phong Vua và được đi chéo cả tiến lẫn lùi.'
+    ],
+    tips: ['Giữ hàng quân cuối cùng nguyên vẹn càng lâu càng tốt để ngăn đối thủ phong Vua.'],
+    score: 'Lưu số trận thắng khi đấu máy theo mức Dễ và Khó.',
+    play: [['co-dam', 'Chơi ngay']]
+  },
 ]
