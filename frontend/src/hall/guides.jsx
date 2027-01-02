@@ -433,6 +433,19 @@ export const guides = [
     play: [['giai-tranh-so', 'Chơi ngay']]
   },
   {
+    id: 'bong-ban', name: 'Bóng bàn', cover: 'pingpong', people: '1–2 người',
+    goal: 'Đánh bóng vượt qua phòng thủ đối phương để chạm mốc 7 hoặc 11 điểm trước.',
+    steps: [
+      'Chọn kiểu bàn Bóng bàn (vợt trượt ngang, có bóng xoáy và đập mạnh) hoặc Air Hockey (đĩa đẩy tự do trong nửa sân, đưa đĩa vào khung thành).',
+      'Chọn Đấu máy hoặc 2 người cùng máy, cùng mốc điểm thắng (7 hoặc 11 điểm).',
+      'Kéo trực tiếp trên sân (hỗ trợ cảm ứng đa điểm cho 2 người) hoặc dùng phím A/D và mũi tên trái/phải để điều khiển.',
+      'Di chuyển vợt nhanh khi chạm bóng để tạo đường bóng xoáy khó đoán.'
+    ],
+    tips: ['Ở bàn Bóng bàn, vẩy vợt ngang lúc tiếp xúc bóng sẽ bẻ cong quỹ đạo bóng.', 'Ở Air Hockey, giữ đĩa gần khung thành khi phòng thủ và đẩy thẳng nhanh để phản công.'],
+    score: 'Đạt đủ điểm mục tiêu (cách biệt 2 điểm khi hòa sát nút ở mốc 11) để thắng trận.',
+    play: [['bong-ban', 'Chơi ngay']]
+  },
+  {
     id: 'golf-mini',
     name: 'Golf mini',
     cover: 'golf',
