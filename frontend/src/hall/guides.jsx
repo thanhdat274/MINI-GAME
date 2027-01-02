@@ -2052,4 +2052,17 @@ export const guides = [
     score: 'Lưu kỷ lục số vòng sống sót cao nhất theo chế độ Cổ điển và Khó.',
     play: [['ban-chuoi-bong', 'Chơi ngay']]
   },
+  {
+    id: 'xep-khoi-go', name: 'Xếp khối gỗ', cover: 'blockblast', people: '1 người',
+    goal: 'Đặt các mảnh khối gỗ vào bàn 8×8 để lấp đầy hàng hoặc cột và ghi điểm càng cao càng tốt.',
+    steps: [
+      'Mỗi lượt có 3 mảnh khối ngẫu nhiên ở khay dưới.',
+      'Bấm chọn một mảnh rồi bấm vào ô trống trên bàn 8×8 để đặt.',
+      'Khi một hàng ngang hoặc cột dọc kín hết, toàn bộ hàng/cột đó sẽ được xóa.',
+      'Ván kết thúc khi không còn chỗ đặt bất kỳ mảnh nào còn lại.'
+    ],
+    tips: ['Chừa khoảng trống rộng cho các mảnh 3×3 hoặc thanh dài 1×4.', 'Xóa đồng thời nhiều hàng/cột cùng lúc để nhận thưởng combo lớn.'],
+    score: 'Lưu kỷ lục điểm cao nhất theo từng chế độ Cổ điển và Khó.',
+    play: [['xep-khoi-go', 'Chơi ngay']]
+  },
 ]

@@ -100,6 +100,7 @@ import ReversiCover from './games/reversi/Cover'
 import AsteroidsCover from './games/asteroids/Cover'
 import AtaxxCover from './games/ataxx/Cover'
 import BallzCover from './games/ballz/Cover'
+import BlockBlastCover from './games/blockblast/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -637,6 +638,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'blockblast',group:'giai-do',path:'xep-khoi-go',name:'Xếp khối gỗ',detail:'1 người · Bàn 8×8 · Ghép khối xóa hàng cột',Cover:BlockBlastCover},
   {id:'ballz',group:'hanh-dong',path:'ban-chuoi-bong',name:'Bắn chuỗi bóng phá gạch',detail:'1 người · Kéo ngắm nảy liên hoàn · Tăng bóng vô hạn',Cover:BallzCover},
   {id:'ataxx',group:'co',path:'co-lay-nhiem',name:'Cờ Lây Nhiễm',detail:'1–2 người · Nhân bản & Lây màu · Đấu máy & Cùng máy',Cover:AtaxxCover},
   {id:'asteroids',group:'hanh-dong',path:'ban-thien-thach',name:'Bắn Thiên Thạch',detail:'1 người · Phi thuyền xoay 360° · Bắn vỡ thiên thạch vũ trụ',Cover:AsteroidsCover},
