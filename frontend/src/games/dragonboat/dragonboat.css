@@ -1,0 +1,397 @@
+.db-wrap {
+  box-sizing: border-box;
+  display: grid;
+  gap: 8px;
+  width: min(760px, 100%);
+  max-width: 100%;
+  margin: 8px auto 20px;
+  padding: 0 8px;
+  overflow-x: hidden;
+  color: var(--ink);
+}
+
+.db-wrap *,
+.db-wrap *::before,
+.db-wrap *::after {
+  box-sizing: border-box;
+}
+
+.db-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.db-bar button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+
+.db-bar .sound-toggle {
+  flex: none;
+  width: 46px;
+  display: grid;
+  place-items: center;
+}
+
+/* Thanh tiến độ đường đua 1000m */
+.db-progress {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 3px var(--shadow);
+}
+
+.db-progress-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.db-track {
+  position: relative;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 2px solid var(--border);
+  overflow: visible;
+}
+
+.db-track-finish {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.db-marker {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px #00000066;
+  transform: translate(-50%, -50%);
+  transition: left 80ms linear;
+}
+
+.db-marker-me {
+  width: 18px;
+  height: 18px;
+  z-index: 3;
+  border-color: var(--accent);
+}
+
+/* Khung sân sông Canvas */
+.db-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 240px;
+  max-height: 460px;
+  border: 3px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0d5c8a;
+  box-shadow: 0 5px var(--shadow);
+}
+
+.db-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Lớp phủ tạm dừng / kết quả */
+.db-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  background: #141320e0;
+  color: #ffffff;
+  text-align: center;
+  z-index: 5;
+}
+
+.db-overlay h2 {
+  margin: 0;
+  font-size: clamp(20px, 5vw, 28px);
+  color: #ffda50;
+}
+
+.db-overlay p {
+  margin: 0;
+  font-size: 14px;
+  color: #f4f2ff;
+}
+
+.db-standings {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+  width: min(320px, 100%);
+  display: grid;
+  gap: 5px;
+}
+
+.db-standings li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #ffffff1a;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.db-standings li.db-me {
+  background: #ffda5033;
+  border: 1px solid #ffda50;
+}
+
+.db-overlay-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.db-overlay button {
+  min-height: 46px;
+  padding: 8px 18px;
+  background: #ffda50;
+  color: #201d35;
+  font-weight: 800;
+}
+
+/* Khu điều khiển & trống nhịp */
+.db-controls {
+  display: grid;
+  gap: 8px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.db-controls-duo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.db-deck {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 3px var(--shadow);
+}
+
+.db-deck-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.db-deck-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.db-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  flex: none;
+}
+
+.db-combo {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.db-pad-row {
+  display: grid;
+  grid-template-columns: minmax(48px, 1fr) minmax(92px, 1.5fr) minmax(48px, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.db-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  margin: 0;
+  padding: 6px 4px;
+  border: 2.5px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.1;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.db-btn small {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.db-btn-drum {
+  min-height: 62px;
+  background: #d92638;
+  color: #ffffff;
+  border-color: var(--border);
+  overflow: visible;
+}
+
+.db-btn-drum-p2 {
+  background: #1d6ce0;
+}
+
+.db-btn-drum small {
+  color: #fff3c4;
+}
+
+.db-ring {
+  position: absolute;
+  inset: -4px;
+  border: 4px solid var(--accent);
+  border-radius: 16px;
+  pointer-events: none;
+  opacity: 0.9;
+  will-change: transform, opacity;
+}
+
+.db-feedback {
+  min-height: 1.3em;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+.db-feedback-perfect {
+  color: var(--success);
+}
+
+.db-feedback-good {
+  color: var(--brand);
+}
+
+.db-feedback-miss,
+.db-feedback-whirlpool {
+  color: var(--error);
+}
+
+.db-feedback-lotus {
+  color: var(--warning);
+}
+
+.db-note {
+  margin: 0;
+  font-size: 12px;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 480px) {
+  .db-wrap {
+    padding: 0 6px;
+    gap: 6px;
+  }
+
+  .db-stage {
+    aspect-ratio: 4 / 3;
+    min-height: 220px;
+  }
+
+  .db-controls-duo {
+    gap: 6px;
+  }
+
+  .db-controls-duo .db-deck {
+    padding: 7px 6px;
+    gap: 6px;
+  }
+
+  .db-controls-duo .db-pad-row {
+    grid-template-columns: minmax(44px, 1fr) minmax(60px, 1.3fr) minmax(44px, 1fr);
+    gap: 4px;
+  }
+
+  .db-controls-duo .db-btn {
+    min-height: 48px;
+    font-size: 14px;
+    padding: 4px 2px;
+  }
+
+  .db-controls-duo .db-btn small {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .db-marker {
+    transition: none;
+  }
+  .db-ring {
+    transition: none;
+  }
+}
+
+/* Điện thoại ngang: bàn chơi một bên, thông số và nút một bên, không phải lật trang. */
+@media (orientation: landscape) and (max-height: 540px) {
+  main.db-wrap {
+    grid-template: "stage bar" auto "stage progress" auto "stage controls" minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr);
+    width: calc(100% - 64px); max-width: none; height: calc(100dvh - 10px); margin: 0 6px 0 auto; padding: 4px 0; gap: 6px 10px; align-items: start; overflow: hidden;
+  }
+  .db-stage { grid-area: stage; aspect-ratio: auto; height: 100%; min-height: 0; max-height: none; align-self: stretch; }
+  .db-bar { grid-area: bar; flex-wrap: nowrap; gap: 5px; }
+  .db-bar button { min-height: 40px; padding: 4px 8px; font-size: 13px; }
+  .db-progress { grid-area: progress; }
+  .db-controls { grid-area: controls; }
+  .db-wrap:has(.db-controls-duo) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .db-deck { padding: 7px; gap: 6px; }
+  .db-note { display: none; }
+}

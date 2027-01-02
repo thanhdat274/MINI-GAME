@@ -14,13 +14,14 @@ import BackToLibrary from './BackToLibrary'
 import { ModeSlot } from './ModeButton'
 const Memory = React.lazy(()=>import('./games/memory/Memory'))
 const Caro = React.lazy(()=>import('./games/caro/Caro'))
-import Home, { categories, padImage } from './Home'
+import Home, { catalog, categories, padImage } from './Home'
 import Sidebar, { DesktopSidebar } from './Sidebar'
 // Bài hướng dẫn nặng nên chỉ tải khi vào game hoặc trang Hướng dẫn.
 const Guide = React.lazy(()=>import('./hall/Guide'))
 const HowToPlay = React.lazy(()=>import('./hall/HowToPlay'))
 const Leaderboard = React.lazy(()=>import('./hall/Leaderboard'))
 import './styles.css'
+import './scenery.css'
 import './hall/hall.css'
 const Friends = React.lazy(()=>import('./site/Friends'))
 const Events = React.lazy(()=>import('./site/Events'))
@@ -29,6 +30,18 @@ const Party = React.lazy(()=>import('./site/Party'))
 import Pulse from './site/Pulse'
 import Moment from './site/Moment'
 import { syncResults } from './results'
+
+function ConnectionNotice() {
+  const [offline, setOffline] = React.useState(() => navigator.onLine === false)
+  React.useEffect(() => {
+    const refresh = () => setOffline(navigator.onLine === false)
+    const events = ['online', 'offline', 'pageshow']
+    events.forEach(event => window.addEventListener(event, refresh))
+    refresh()
+    return () => events.forEach(event => window.removeEventListener(event, refresh))
+  }, [])
+  return offline ? <div role="status" style={{position:'fixed',top:'max(6px, env(safe-area-inset-top))',left:'50%',transform:'translateX(-50%)',zIndex:9999,pointerEvents:'none',background:'#542c12',color:'#fff7dc',padding:'6px 14px',borderRadius:18,fontSize:13,width:'max-content',maxWidth:'95vw'}}>Mất mạng · Đang chờ kết nối lại</div> : null
+}
 import { setPlayer } from './site'
 import './site/site.css'
 import './site/events.css'
@@ -50,6 +63,113 @@ const Sudoku = React.lazy(()=>import('./games/sudoku/Sudoku'))
 const Stars = React.lazy(()=>import('./games/stars/Stars'))
 const Snake = React.lazy(()=>import('./games/snake/Snake'))
 const games = new Map([
+  ['/co-vay-vua',[React.lazy(()=>import('./games/viking/Viking')),'Cờ Vây Vua']],
+  ['/co-chiem-goc',[React.lazy(()=>import('./games/corner/Corner')),'Cờ Chiếm Góc']],
+  ['/khuc-con-cau-ban',[React.lazy(()=>import('./games/airhockey/AirHockey')),'Khúc Côn Cầu Bàn']],
+  ['/dau-xe-tang',[React.lazy(()=>import('./games/tankduel/TankDuel')),'Đấu Tăng Góc Bắn']],
+  ['/bit-mat-bat-de',[React.lazy(()=>import('./games/goatcatch/GoatCatch')),'Bịt Mắt Bắt Dê']],
+  ['/leo-cot-mo',[React.lazy(()=>import('./games/greasepole/GreasePole')),'Leo Cột Mỡ']],
+  ['/nhay-bao-bo',[React.lazy(()=>import('./games/saccorace/SaccoRace')),'Nhảy Bao Bố']],
+  ['/ghep-khoi-luc-giac',[React.lazy(()=>import('./games/hexapuzzle/HexaPuzzle')),'Ghép Khối Lục Giác']],
+  ['/me-cung-bang-truot',[React.lazy(()=>import('./games/iceslide/IceSlide')),'Mê Cung Băng Trượt']],
+  ['/vong-khep-kin',[React.lazy(()=>import('./games/slitherlink/Slitherlink')),'Vòng Khép Kín']],
+  ['/co-xoay-ban',[React.lazy(()=>import('./games/pentago/Pentago')),'Cờ Xoay Bàn']],
+  ['/co-day-bi',[React.lazy(()=>import('./games/abalone/Abalone')),'Cờ Đẩy Bi Lục Giác']],
+  ['/da-phat-den',[React.lazy(()=>import('./games/penalty/Penalty')),'Đá Phạt Đền 11m']],
+  ['/du-day-moc',[React.lazy(()=>import('./games/swinghook/SwingHook')),'Đu Dây Móc']],
+  ['/roi-xuyen-khe',[React.lazy(()=>import('./games/falldown/FallDown')),'Rơi Xuyên Khe']],
+  ['/danh-cu',[React.lazy(()=>import('./games/danhcu/DanhCu')),'Đánh Cù']],
+  ['/ganh-nuoc-cau-khi',[React.lazy(()=>import('./games/ganhnuoc/GanhNuoc')),'Gánh Nước Qua Cầu Khỉ']],
+  ['/quan-banh-mi',[React.lazy(()=>import('./games/banhmishop/BanhMiShop')),'Quán Bánh Mì Sài Gòn']],
+  ['/phong-pha-mau',[React.lazy(()=>import('./games/colorlab/ColorLab')),'Phòng Pha Màu']],
+  ['/giai-ma-mau-sac',[React.lazy(()=>import('./games/mastermind/Mastermind')),'Giải mã Màu sắc']],
+  ['/cau-noi-dao',[React.lazy(()=>import('./games/hashi/Hashi')),'Cầu Nối Đảo']],
+  ['/me-cung-den-pin',[React.lazy(()=>import('./games/fogmaze/FogMaze')),'Mê cung Đèn pin']],
+  ['/co-xay-thap',[React.lazy(()=>import('./games/santorini/Santorini')),'Cờ Xây Tháp']],
+  ['/co-chup-non',[React.lazy(()=>import('./games/gobblet/Gobblet')),'Cờ Chụp Nón']],
+  ['/do-bong-vong-tron',[React.lazy(()=>import('./games/circpong/CircPong')),'Đỡ Bóng Vòng Tròn']],
+  ['/vuot-duong-dong-duc',[React.lazy(()=>import('./games/crossy/Crossy')),'Vượt Đường Đông Đúc']],
+  ['/ban-thien-thach',[React.lazy(()=>import('./games/asteroids/Asteroids')),'Bắn Thiên Thạch']],
+  ['/dua-ca-kheo',[React.lazy(()=>import('./games/cakheo/CaKheo')),'Đua Cà Kheo']],
+  ['/trong-hoi-lang',[React.lazy(()=>import('./games/tronghoi/TrongHoi')),'Trống Hội Làng']],
+  ['/quan-pho-gia-truyen',[React.lazy(()=>import('./games/phoshop/PhoShop')),'Quán Phở Gia Truyền']],
+  ['/xuong-gom-bat-trang',[React.lazy(()=>import('./games/pottery/Pottery')),'Xưởng Gốm Bát Tràng']],
+  ['/lan-khoi-go',[React.lazy(()=>import('./games/bloxorz/Bloxorz')),'Lăn khối gỗ vào lỗ']],
+  ['/toan-hoc-kenken',[React.lazy(()=>import('./games/kenken/KenKen')),'Toán học KenKen']],
+  ['/do-mau-loang',[React.lazy(()=>import('./games/floodit/FloodIt')),'Đổ màu loang']],
+  ['/noi-diem-dong-o',[React.lazy(()=>import('./games/dotsboxes/DotsBoxes')),'Nối điểm đóng ô']],
+  ['/co-quarto',[React.lazy(()=>import('./games/quarto/Quarto')),'Cờ Quarto']],
+  ['/xep-hinh-tangram',[React.lazy(()=>import('./games/tangram/Tangram')),'Xếp hình Tangram']],
+  ['/ban-bi-xoan-oc',[React.lazy(()=>import('./games/zuma/Zuma')),'Bắn bi xoắn ốc']],
+  ['/nem-phi-tieu',[React.lazy(()=>import('./games/darts/Darts')),'Ném phi tiêu']],
+  ['/truot-tuyet',[React.lazy(()=>import('./games/ski/Ski')),'Trượt tuyết né cây']],
+  ['/danh-khang',[React.lazy(()=>import('./games/danhkhang/DanhKhang')),'Đánh khăng tuổi thơ']],
+  ['/nem-vong',[React.lazy(()=>import('./games/nemvong/NemVong')),'Ném vòng hội chợ']],
+  ['/tiem-hoa-tuoi',[React.lazy(()=>import('./games/flowershop/FlowerShop')),'Tiệm hoa tươi']],
+  ['/ve-mot-net',[React.lazy(()=>import('./games/onelinedraw/OneLineDraw')),'Vẽ một nét']],
+  ['/thap-ha-noi',[React.lazy(()=>import('./games/hanoi/Hanoi')),'Tháp Hà Nội']],
+  ['/co-den-tat',[React.lazy(()=>import('./games/lightsout/LightsOut')),'Cờ Đèn Tắt']],
+  ['/co-thu',[React.lazy(()=>import('./games/junglechess/JungleChess')),'Cờ Thú']],
+  ['/co-rao-chan',[React.lazy(()=>import('./games/quoridor/Quoridor')),'Cờ Rào Chắn']],
+  ['/co-coi-xay',[React.lazy(()=>import('./games/morris/Morris')),'Cờ Cối Xay']],
+  ['/vo-canh-vuot-ong',[React.lazy(()=>import('./games/flappy/Flappy')),'Vỗ cánh vượt ống']],
+  ['/ban-chuoi-bong',[React.lazy(()=>import('./games/ballz/Ballz')),'Bắn chuỗi bóng phá gạch']],
+  ['/chat-cay-toc-do',[React.lazy(()=>import('./games/timberman/Timberman')),'Chặt cây tốc độ']],
+  ['/tha-dieu',[React.lazy(()=>import('./games/kite/Kite')),'Thả diều cánh đồng']],
+  ['/cuop-co',[React.lazy(()=>import('./games/cuopco/CuopCo')),'Cướp cờ sân đình']],
+  ['/tiem-banh-kem',[React.lazy(()=>import('./games/cakestudio/CakeStudio')),'Tiệm bánh kem trang trí']],
+  ['/noi-ong-nuoc',[React.lazy(()=>import('./games/pipeconnect/PipeConnect')),'Nối ống nước']],
+  ['/cat-day-hung-keo',[React.lazy(()=>import('./games/cutrope/CutRope')),'Cắt dây hứng kẹo']],
+  ['/xep-tranh-truot',[React.lazy(()=>import('./games/sliding/Sliding')),'Xếp tranh trượt 15 ô']],
+  ['/co-dam',[React.lazy(()=>import('./games/checkers/Checkers')),'Cờ Đam']],
+  ['/co-luc-giac',[React.lazy(()=>import('./games/hex/Hex')),'Cờ Lục Giác']],
+  ['/co-lay-nhiem',[React.lazy(()=>import('./games/ataxx/Ataxx')),'Cờ Lây Nhiễm']],
+  ['/nhay-len-may',[React.lazy(()=>import('./games/doodlejump/DoodleJump')),'Nhảy lên mây']],
+  ['/day-da-tren-bang',[React.lazy(()=>import('./games/curling/Curling')),'Đẩy đá trên băng']],
+  ['/dap-chuot-chui',[React.lazy(()=>import('./games/whackamole/WhackAMole')),'Đập chuột chũi']],
+  ['/nhay-lo-co',[React.lazy(()=>import('./games/hopscotch/Hopscotch')),'Nhảy lò cò']],
+  ['/nhay-day',[React.lazy(()=>import('./games/jumprope/JumpRope')),'Nhảy dây tập thể']],
+  ['/quan-tra-sua',[React.lazy(()=>import('./games/bobashop/BobaShop')),'Quán trà sữa pha chế']],
+  ['/xep-kim-cuong',[React.lazy(()=>import('./games/match3/Match3')),'Xếp kim cương']],
+  ['/xep-khoi-go',[React.lazy(()=>import('./games/blockblast/BlockBlast')),'Xếp khối gỗ']],
+  ['/phan-xa-laser',[React.lazy(()=>import('./games/lasermaze/LaserMaze')),'Phản xạ Laser']],
+  ['/xep-bai-solitaire',[React.lazy(()=>import('./games/solitaire/Solitaire')),'Xếp bài Solitaire']],
+  ['/tha-xu-4-hang',[React.lazy(()=>import('./games/connect4/Connect4')),'Thả xu 4 hàng']],
+  ['/co-nhay-ngoi-sao',[React.lazy(()=>import('./games/chinesecheckers/ChineseCheckers')),'Cờ nhảy ngôi sao']],
+  ['/chiem-dat',[React.lazy(()=>import('./games/paperio/PaperIo')),'Chiếm đất tốc độ']],
+  ['/nem-dao',[React.lazy(()=>import('./games/knifehit/KnifeHit')),'Ném dao trúng đích']],
+  ['/chay-vo-tan',[React.lazy(()=>import('./games/runner/Runner')),'Chạy vô tận']],
+  ['/xep-thap',[React.lazy(()=>import('./games/stack/Stack')),'Xếp tháp canh nhịp']],
+  ['/dap-nieu',[React.lazy(()=>import('./games/dapnieu/DapNieu')),'Bịt mắt đập niêu']],
+  ['/co-hum',[React.lazy(()=>import('./games/cohum/CoHum')),'Cờ hùm']],
+  ['/tim-tu-an',[React.lazy(()=>import('./games/wordsearch/WordSearch')),'Tìm từ ẩn']],
+  ['/go-phim',[React.lazy(()=>import('./games/typing/Typing')),'Phòng thủ gõ phím']],
+  ['/danh-chuyen',[React.lazy(()=>import('./games/danhchuyen/DanhChuyen')),'Đánh chuyền']],
+  ['/da-cau',[React.lazy(()=>import('./games/dacau/DaCau')),'Đá cầu']],
+  ['/nem-lon',[React.lazy(()=>import('./games/nemlon/NemLon')),'Ném lon tuổi thơ']],
+  ['/co-vay',[React.lazy(()=>import('./games/covay/CoVay')),'Cờ vây mini']],
+  ['/chiem-lanh-tho',[React.lazy(()=>import('./games/dicewars/DiceWars')),'Chiếm lãnh thổ']],
+  ['/hanh-trinh-the-bai',[React.lazy(()=>import('./games/deckrogue/DeckRogue')),'Hành trình thẻ bài']],
+  ['/rot-nuoc-phan-mau',[React.lazy(()=>import('./games/watersort/WaterSort')),'Rót nước phân màu']],
+  ['/giai-cuu-ket-xe',[React.lazy(()=>import('./games/rushhour/RushHour')),'Giải cứu kẹt xe']],
+  ['/mat-chuoc-xep-tang',[React.lazy(()=>import('./games/mahjong/Mahjong')),'Mạt chược xếp tầng']],
+  ['/noi-dong-mau',[React.lazy(()=>import('./games/flowfree/FlowFree')),'Nối dòng màu']],
+  ['/bong-ro',[React.lazy(()=>import('./games/basketball/Basketball')),'Bóng rổ ném rổ']],
+  ['/pha-gach',[React.lazy(()=>import('./games/breakout/Breakout')),'Phá gạch']],
+  ['/ban-bi-sat',[React.lazy(()=>import('./games/pinball/Pinball')),'Bắn bi sắt']],
+  ['/san-tan-bang',[React.lazy(()=>import('./games/tiles/Tiles')),'Sàn tan băng']],
+  ['/giai-o-chu',[React.lazy(()=>import('./games/crossword/Crossword')),'Giải ô chữ']],
+  ['/bau-cua-tom-ca',[React.lazy(()=>import('./games/baucua/BauCua')),'Bầu cua tôm cá 3D']],
+  ['/dua-thuyen-rong',[React.lazy(()=>import('./games/dragonboat/DragonBoat')),'Đua thuyền rồng']],
+  ['/co-ganh',[React.lazy(()=>import('./games/coganh/CoGanh')),'Cờ gánh']],
+  ['/rung-chuong-vang',[React.lazy(()=>import('./games/quiz/Quiz')),'Rung chuông vàng']],
+  ['/chiec-non-ky-dieu',[React.lazy(()=>import('./games/wheel/Wheel')),'Chiếc nón kỳ diệu']],
+  ['/mat-danh',[React.lazy(()=>import('./games/codenames/Codenames')),'Mật danh']],
+  ['/meo-no',[React.lazy(()=>import('./games/meowboom/MeowBoom')),'Mèo nổ']],
+  ['/co-tu-dong',[React.lazy(()=>import('./games/autobattler/AutoBattler')),'Cờ tự động mini']],
+  ['/ban-bong-mau',[React.lazy(()=>import('./games/bubbles/Bubbles')),'Bắn bóng màu']],
+  ['/giai-tranh-so',[React.lazy(()=>import('./games/nonogram/Nonogram')),'Giải tranh số']],
+  ['/bong-ban',[React.lazy(()=>import('./games/pingpong/PingPong')),'Bóng bàn']],
   ['/gap-thu-bong-3d',[React.lazy(()=>import('./games/claw/Claw')),'Gắp thú bông 3D']],
   ['/dau-gia-kho-hang-bi-an',[React.lazy(()=>import('./games/auction/Auction')),'Đấu giá kho hàng bí ẩn']],
   ['/quan-ly-cong-vien-giai-tri',[React.lazy(()=>import('./games/park/Park')),'Quản lý công viên giải trí']],
@@ -59,10 +179,26 @@ const games = new Map([
   ['/cau-long-sieu-cap',[React.lazy(()=>import('./games/badminton/Badminton')),'Cầu lông siêu cấp']],
   ['/may-ban-da',[React.lazy(()=>import('./games/siege/Siege')),'Máy bắn đá công thành']],
   ['/dieu-phoi-duong-sat',[React.lazy(()=>import('./games/rail/Rail')),'Điều phối đường sắt 3D']],
+  ['/dau-truong-robot-3d',[React.lazy(()=>import('./games/robot/Robot')),'Đấu trường robot 3D']],
+  ['/bit-mat-chi-duong-3d',[React.lazy(()=>import('./games/blind/Blind')),'Bịt mắt chỉ đường 3D']],
+  ['/dai-chien-bong-ne-3d',[React.lazy(()=>import('./games/dodge/Dodge')),'Đại chiến bóng né 3D']],
+  ['/bong-chuyen-bai-bien-3d',[React.lazy(()=>import('./games/volley/Volley')),'Bóng chuyền bãi biển 3D']],
+  ['/tau-ngam-gap-nan-3d',[React.lazy(()=>import('./games/submarine/Submarine')),'Tàu ngầm gặp nạn 3D']],
+  ['/biet-doi-cuu-hoa-3d',[React.lazy(()=>import('./games/rescue/Rescue')),'Biệt đội cứu hỏa 3D']],
   ['/chuyen-nha',[React.lazy(()=>import('./games/moving/Moving')),'Chuyển nhà siêu quậy 3D']],
   ['/xay-cau',[React.lazy(()=>import('./games/bridge/Bridge')),'Kỹ sư xây cầu 3D']],
   ['/rut-go',[React.lazy(()=>import('./games/timber/Timber')),'Rút gỗ 3D']],
+  ['/dai-hoi-tro-choi',[React.lazy(()=>import('./games/cup/Cup')),'Đại hội trò chơi']],
   ['/dai-hoi-mini-game',[React.lazy(()=>import('./games/festival/Festival')),'Đại hội mini game']],
+  ['/than-giao-cach-cam',[React.lazy(()=>import('./games/mind/Mind')),'Thần giao cách cảm']],
+  ['/tam-sao-that-ban',[React.lazy(()=>import('./games/relay/Relay')),'Tam sao thất bản']],
+  ['/tham-tu-pha-an-3d',[React.lazy(()=>import('./games/detective/Detective')),'Thám tử phá án 3D']],
+  ['/biet-doi-go-bom',[React.lazy(()=>import('./games/defuse/Defuse')),'Biệt đội gỡ bom']],
+  ['/mua-lan-ngay-tet',[React.lazy(()=>import('./games/lion/Lion')),'Múa lân ngày Tết']],
+  ['/truong-hoc-ma-am-3d',[React.lazy(()=>import('./games/haunt/Haunt')),'Trường học ma ám 3D']],
+  ['/tim-diem-khac-biet',[React.lazy(()=>import('./games/spot/Spot')),'Tìm điểm khác biệt']],
+  ['/dai-chien-am-nhac',[React.lazy(()=>import('./games/beat/Beat')),'Đại chiến âm nhạc']],
+  ['/tron-tim-hoa-vat-3d',[React.lazy(()=>import('./games/props/Props')),'Trốn tìm hóa vật 3D']],
   ['/canh-sat-bat-cuop',[React.lazy(()=>import('./games/chase/Chase')),'Cảnh sát bắt cướp']],
   ['/lo-to',[React.lazy(()=>import('./games/loto/Loto')),'Lô tô']],
   ['/dau-truong-nguoi-que',[React.lazy(()=>import('./games/stick/Stick')),'Đấu trường người que']],
@@ -72,6 +208,12 @@ const games = new Map([
   ['/quan-ly-nha-may-che-bien',[React.lazy(()=>import('./games/factory/Factory')),'Quản lý nhà máy chế biến']],
   ['/quan-ly-cang-bien',[React.lazy(()=>import('./games/port/Port')),'Quản lý cảng biển']],
   ['/xuong-may-hanh-phuc',[React.lazy(()=>import('./games/tailor/Tailor')),'Xưởng may hạnh phúc']],
+  ['/nha-may-tai-che',[React.lazy(()=>import('./games/recycle/Recycle')),'Nhà máy tái chế']],
+  ['/de-che-nang-luong',[React.lazy(()=>import('./games/energy/Energy')),'Đế chế năng lượng']],
+  ['/cong-ty-xay-dung',[React.lazy(()=>import('./games/build/Build')),'Công ty xây dựng']],
+  ['/gara-o-to',[React.lazy(()=>import('./games/garage/Garage')),'Gara ô tô']],
+  ['/quan-ly-san-bay',[React.lazy(()=>import('./games/airport/Airport')),'Quản lý sân bay']],
+  ['/xuong-noi-that',[React.lazy(()=>import('./games/furniture/Furniture')),'Xưởng nội thất']],
   ['/van-chuyen-hang-hoa',[React.lazy(()=>import('./games/freight/Freight')),'Vận chuyển hàng hóa']],
   ['/nha-hang-hanh-phuc',[React.lazy(()=>import('./games/bistro/Bistro')),'Nhà hàng hạnh phúc']],
   ['/nong-trai-vui-ve',[React.lazy(()=>import('./games/farm/Farm')),'Nông trại vui vẻ']],
@@ -130,7 +272,7 @@ const games = new Map([
 // Bắn tàu có thanh đầu trang riêng nên tự đặt nút Cách chơi.
 const guideOf = route => {
   const [path, query = ''] = route.split('?')
-  if(path==='/dai-chien-son-mau-3d'||path==='/gap-thu-bong-3d'||path==='/dua-xe-mini-3d'||path==='/vuot-chuong-ngai-vat-3d')return path.slice(1)
+  if(path==='/dai-chien-bong-ne-3d'||path==='/tau-ngam-gap-nan-3d'||path==='/bong-chuyen-bai-bien-3d'||path==='/bit-mat-chi-duong-3d'||path==='/dau-truong-robot-3d'||path==='/biet-doi-cuu-hoa-3d'||path==='/tham-tu-pha-an-3d'||path==='/truong-hoc-ma-am-3d'||path==='/tron-tim-hoa-vat-3d'||path==='/dai-chien-son-mau-3d'||path==='/gap-thu-bong-3d'||path==='/dua-xe-mini-3d'||path==='/vuot-chuong-ngai-vat-3d')return path.slice(1)
   const clean = path.slice(1).replace(/-(2d|3d)$/, '')
   if (clean === 'noi-tu') return new URLSearchParams(query).get('lang') === 'vi' ? 'noi-tu-viet' : 'noi-tu-anh'
   return clean
@@ -183,8 +325,15 @@ function App() {
   const [, section, page] = route.split('?')[0].split('/')
   const [Page, pageTitle] = pages.get(section) || []
   const [Game, title] = games.get(route.split('?')[0]) || [null,pageTitle || (section === 'the-loai' && categories.find(c => c.id === page)?.name) || 'Kho game']
+  useEffect(()=>{
+    if(!Game)return
+    const slug=section.replace(/-(2d|3d)$/,'')
+    const game=catalog.find(item=>item.path===section||item.path===slug||item.path.split('?')[0]===section)
+    document.body.dataset.playGroup=game?.group||'chu'
+    return ()=>{delete document.body.dataset.playGroup}
+  },[section,Game])
   useGameViewport(Game)
-  useFit(Game)
+  useFit(Game || section === 'thu-thach' && page)
   useEffect(() => {
     function navigate() {
       setRoute(currentRoute())
@@ -249,7 +398,7 @@ function App() {
         </button>
       </div>
     </nav></header>
-    {!Game && <Update/>}
+    {Game ? <ConnectionNotice/> : <Update/>}
     <LoadGuard at={route}>{Game ? <>
       {Game!==Ship && <div className="back" role="navigation" aria-label={title}><BackToLibrary/><ModeSlot/><strong className="game-caption">{title}<span id="mode-detail"/></strong><div className="back-actions"><FullscreenButton/>{guideOf(route) && <React.Suspense fallback={<button type="button" className="how-open" disabled><b aria-hidden="true">?</b><span>Cách chơi</span></button>}><HowToPlay id={guideOf(route)}/></React.Suspense>}</div></div>}
       <React.Suspense fallback={<main>Đang tải trò chơi…</main>}>

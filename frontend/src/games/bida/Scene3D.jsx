@@ -69,10 +69,15 @@ export default function Scene3D({ state, angle, setAngle, power, spin, can, movi
     if (e.type === 'pointerup' && d.type === 'aim' && !d.far && shown === 'cue') aimAt(scene.current.at(e.clientX, e.clientY))
   }
   useEffect(() => { if (!can && drag.current) { drag.current = null; scene.current?.hold(false) } }, [can])
+  useEffect(() => {
+    const cancel = () => { drag.current = null; scene.current?.hold(false) }
+    window.addEventListener('blur',cancel)
+    return () => window.removeEventListener('blur',cancel)
+  }, [])
 
   return <>
     <canvas ref={canvas} className="bida-canvas" aria-label={label} data-view={shown}
-      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}/>
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up}/>
     <button type="button" className="bida-look" disabled={Boolean(call && can)} aria-pressed={shown === 'top'} aria-label={view === 'top' ? 'Nhìn từ sau cây cơ' : 'Nhìn từ trên xuống'} onClick={() => setView(v => v === 'top' ? 'cue' : 'top')}>
       <span aria-hidden="true">🎥</span> {view === 'top' ? 'Sau cơ' : 'Từ trên'}
     </button>

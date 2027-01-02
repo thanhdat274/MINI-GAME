@@ -1,4 +1,5 @@
 import React,{useState,useEffect,useRef} from 'react'
+import { later } from '../../later'
 import ModeButton from '../../ModeButton'
 import {fruits,boxes,tools,aim,drop,use,run,line,duelTicks,countdown} from './rules.mjs'
 import Field,{Icon} from './Field'
@@ -61,10 +62,10 @@ export default function Duel({invited,box,sound,back}){
     if([403,404].includes(e.status))return back(errorText(e))
     warn('Đang kết nối lại…')
    }
-   if(!stopped)timer=setTimeout(poll,page==='wait'?1000:1200)
+   if(!stopped)timer=later(poll,page==='wait'?1000:1200)
   }
-  timer=setTimeout(poll,page==='wait'?600:1000)
-  return()=>{stopped=true;clearTimeout(timer)}
+  timer=later(poll,page==='wait'?600:1000)
+  return()=>{stopped=true;timer?.()}
  },[page,busy,code])
  function act(name){
   const b=board.current

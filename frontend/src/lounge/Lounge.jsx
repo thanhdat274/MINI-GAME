@@ -103,6 +103,10 @@ export default function Lounge({ player }) {
     </div>
     {error && <p role="alert">{error}</p>}
     <div className="lounge-rooms">
+      {data && <div className="lounge-now">
+        <p className="lounge-online"><i aria-hidden="true"/>{data.online} người đang online · {data.waiting.length} phòng chờ · {data.playing.length} trận đang đấu</p>
+        {Object.keys(data.places || {}).length > 0 && <p className="lounge-places">Đang ở: {Object.entries(data.places).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, n]) => <a key={id} href={GAMES[id].path}>{GAMES[id].name} <b>{n}</b></a>)}</p>}
+      </div>}
       <div className="lounge-bar">
         <div role="group" aria-label="Loại phòng">{tabs.map(([key, label]) => <button key={key} aria-pressed={tab === key} onClick={() => setTab(key)}>
           {label}{data && <b>{data[key].length}</b>}</button>)}</div>
@@ -120,7 +124,6 @@ export default function Lounge({ player }) {
         <span className="lounge-count">{room.count}/{room.capacity}{room.viewers > 0 && <small>{room.viewers} người xem</small>}</span>
         {action(room)}</li>)}</ul>
         : <p className="lounge-empty">{offline || (!data ? 'Đang tải…' : tab === 'waiting' ? 'Chưa có phòng nào đang chờ. Bấm “Tìm trận” để mở phòng đầu tiên.' : 'Chưa có trận nào đang diễn ra.')}</p>}
-      {data && <p className="lounge-online"><i aria-hidden="true"/>{data.online} người đang online</p>}
     </div>
   </section>
 }

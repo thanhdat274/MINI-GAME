@@ -1,3 +1,4 @@
+import {greet} from '../airport/visit.mjs'
 // Mỗi cây: hình, tên, giá hạt, giây lớn, giá bán, cấp mở khóa, kinh nghiệm.
 // Lãi mỗi giờ của các cây gần bằng nhau, cây cấp cao hơn cà rốt một chút.
 export const crops=[
@@ -44,6 +45,8 @@ export const need=n=>40*(n-1)**2
 export const level=f=>1+Math.floor(Math.sqrt(f.xp/40))
 export const land=f=>[60,180,450,1000,2000][f.plots.length/4-1]
 export const feed=(f,i)=>Math.ceil(stock[i][4]/(f.built[1]?2:1))
+// Đếm số món đã thu theo mã hàng để tính nhiệm vụ của cả chuỗi.
+const count=(f,id,n=1)=>{f.got??={};f.got[id]=(f.got[id]||0)+n}
 export const day=now=>Math.floor((now+7*3600000)/86400000)
 // Mùa đổi mỗi tuần, sự kiện đổi mỗi ngày, tính từ ngày Việt Nam nên ai cũng như nhau.
 // Mỗi mùa có vài món bán được thêm 30%.
@@ -87,7 +90,13 @@ export function play(f,op,i,seed,now,owner){
   check(level(f)>=from,'Chưa mở khóa hạt giống này.')
   pay(cost)
   const wet=f.built[0]||happening(now)===2
-  f.plots[i]={seed,wet,ready:now+grow(seed,now,wet)}
+  // Phân hữu cơ từ Nhà máy tái chế giúp cây lớn nhanh hơn 35%.
+  const green=f.green>0
+  if(green)f.green--
+  // Điện từ Đế chế năng lượng thắp sáng nhà kính.
+  const power=f.power>0
+  if(power)f.power--
+  f.plots[i]={seed,wet,ready:now+Math.ceil(grow(seed,now,wet)*(green?.65:1)*(power?.8:1)*(1-.04*(f.wing||0))*(f.care>now?.88:1))}
   return 'Đã gieo '+name
  }
  case 'water':{
@@ -99,7 +108,7 @@ export function play(f,op,i,seed,now,owner){
  case 'harvest':{
   const p=plot&&f.plots[i]
   check(p&&p.ready<=now,'Cây chưa chín.')
-  f.bag[cropId(p.seed)]++;f.plots[i]=null
+  f.bag[cropId(p.seed)]++;count(f,cropId(p.seed));f.plots[i]=null
   f.xp+=crops[p.seed][6]*(happening(now)===3?2:1)
   return '+1 '+crops[p.seed][1]+' vào kho'
  }
@@ -121,7 +130,7 @@ export function play(f,op,i,seed,now,owner){
   return 'Đã cho ăn!'
  case 'collect':
   check(animal&&f.pens[i]?.ready>0&&f.pens[i].ready<=now)
-  f.bag[animalId(i)]++;f.xp+=stock[i][8];f.pens[i].ready=0
+  f.bag[animalId(i)]++;count(f,animalId(i));f.xp+=stock[i][8];f.pens[i].ready=0
   return '+1 '+stock[i][6]+' vào kho'
  case 'sell':{
   check(i===-1||Number.isInteger(i)&&products[i])
@@ -130,17 +139,18 @@ export function play(f,op,i,seed,now,owner){
    if(i===-1||i===j){total+=qty*price(f,j,now);f.bag[j]=0}
   })
   check(total>0,'Kho đang trống.')
-  f.coins+=total
-  return 'Đã bán · +'+total+' xu'
+  const tour=greet(f,'farm')
+  f.coins+=total+tour
+  return 'Đã bán · +'+total+' xu'+(tour?' · ✈️ Khách ghé +'+tour+' xu':'')
  }
  case 'order':{
   const o=f.orders.list[i]
   check(Number.isInteger(i)&&o&&!o.done,'Khách này đã nhận hàng.')
   check(f.bag[o.i]>=o.n,'Kho chưa đủ '+products[o.i][1]+'.')
-  const coins=Math.round(o.coins*(f.uniform>0?1.3:1))
+  const tour=greet(f,'farm'),coins=Math.round(o.coins*(f.uniform>0?1.3:1))+tour
   if(f.uniform>0)f.uniform--
   f.bag[o.i]-=o.n;o.done=true;f.coins+=coins;f.xp+=o.xp
-  return caller(o)[1]+' cảm ơn bạn · +'+coins+' xu'
+  return caller(o)[1]+' cảm ơn bạn · +'+coins+' xu'+(tour?' · có khách du lịch':'')
  }
  case 'daily':
   check(day(now)>f.gift,'Hôm nay đã nhận quà.')
@@ -198,7 +208,7 @@ function extra(f,op,i,seed,now,pay){
   check(fruit[i]&&f.trees[i]<=now)
   const [id,cost,time]=fruit[i],owned=f.trees[i]>0
   if(!owned)pay(cost)
-  else {f.bag[id]+=2;f.xp+=5}
+  else {f.bag[id]+=2;count(f,id,2);f.xp+=5}
   f.trees[i]=now+time*1000
   return owned?'Thu 2 '+products[id][1]+' · cây tiếp tục ra quả':'Đã trồng cây '+products[id][1]
  }

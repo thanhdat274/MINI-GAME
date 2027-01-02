@@ -18,7 +18,7 @@ export function recent(p) {
 }
 
 // Cờ vua và cá ngựa có bàn 2D, 3D: link cũ mang đuôi -2d, -3d, còn lại nhớ bàn dùng lần trước.
-const basePath = path => path.replace(/-(2d|3d)$/, '')
+export const basePath = path => path.replace(/^(co-vua|ca-ngua)-(2d|3d)$/, '$1')
 export const saveView = (p, path, view) => save(key(path,p), view)
 export const viewOf = (p, path) => location.pathname.match(/-(2d|3d)$/)?.[1] || (read(key(path,p)) === '3d' ? '3d' : '2d')
 

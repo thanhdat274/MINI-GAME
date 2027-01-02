@@ -7,9 +7,11 @@ Dùng Node 24 và cài các phụ thuộc của frontend, backend theo README. C
 ```powershell
 npm run release:check
 if ($LASTEXITCODE) { throw 'Lỗi đóng gói' }
-node --test --test-concurrency=4 'backend/**/*.test.js' 'frontend/src/**/*.test.mjs' serve.test.mjs
+node --test --test-concurrency=1 'backend/**/*.test.js' 'frontend/src/**/*.test.mjs' serve.test.mjs
 if ($LASTEXITCODE) { throw 'Lỗi kiểm thử' }
-foreach ($file in Get-ChildItem *.e2e.cjs) {
+$cases = @(Get-ChildItem -Path ./e2e -Filter '*.e2e.cjs' -File)
+if (!$cases.Count) { throw 'Không tìm thấy kịch bản e2e' }
+foreach ($file in $cases) {
   node $file.FullName
   if ($LASTEXITCODE) { throw $file.Name }
 }

@@ -95,6 +95,18 @@ const readers = {
     host: r.names[r.host??0], count: r.ids.length, capacity: 8, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   rail: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
     host: r.names[r.host??0], count: r.ids.length, capacity: 4, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  robot: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 8, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  blind: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 8, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  dodge: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 12, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  volley: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 6, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  submarine: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 8, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  rescue: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 8, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   moving: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
     host: r.names[r.host??0], count: r.ids.length, capacity: 4, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   bridge: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
@@ -107,6 +119,32 @@ const readers = {
     host: r.names[r.host??0], count: r.ids.length, capacity: 30, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   tienlen: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'over' && r.ids.length && {
     host: r.names[r.host??0], count: r.ids.length, capacity: r.config.size, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  mind: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 12, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  relay: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 12, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  detective: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 6, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  defuse: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 6, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  lion: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 6, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  haunt: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 6, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  spot: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 8, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  beat: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 8, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  ...Object.fromEntries([['quiz',20],['meowboom',5],['codenames',4]].map(([id,capacity])=>[id,{
+    ...shared, fresh:[30*SECOND,MINUTE], read:r=>r.game?.phase!=='end' && r.ids.length && {
+      host:r.names[r.host??0], count:r.ids.length, capacity, playing:!!r.game, locked:!r.public,
+      people:r.ids.filter(x=>!x.startsWith('bot:')).map(x=>({id:'guest:'+x}))
+    }
+  }])),
+  baucua: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 6, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  props: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 12, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   chase: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
     host: r.names[r.host??0], count: r.ids.length, capacity: 20, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   stick: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
@@ -138,14 +176,49 @@ module.exports = function lounge(db, clock = Date.now) {
   // ?1 là giờ hiện tại, ?2 là mốc còn online, ?3 là đầu mùa hiện tại, ?4 là cuối mùa hiện tại.
   const rankedIn = RANKED_GAMES.map(g => `'${g}'`).join(',')
   const { rpExpr } = plays
-  const liveFor = selected => db.prepare([
+  const head = [
     `SELECT 'online' AS game,NULL AS code,NULL AS state,count(*) AS updated FROM people WHERE seen>?2`,
-    `SELECT 'rp',player,NULL,max(0,sum(${rpExpr})) FROM plays WHERE online AND src IN (${rankedIn}) AND finished>=?3 AND finished<?4 GROUP BY player`,
-    ...selected.map(({ game, fresh, table, field, time }) =>
-      `SELECT * FROM (SELECT '${game}',code,${field} AS state,${time} AS updated FROM ${table} WHERE ${time}>?1-${Math.max(...fresh)} ORDER BY updated DESC LIMIT 100)`)
-  ].join(' UNION ALL '))
-  const live=liveFor(lists)
+    `SELECT 'place',place,NULL,count(*) FROM people WHERE seen>?2 GROUP BY place`,
+    `SELECT 'rp',player,NULL,max(0,sum(${rpExpr})) FROM plays WHERE online AND src IN (${rankedIn}) AND finished>=?3 AND finished<?4 GROUP BY player`
+  ]
+  const part = ({ game, fresh, table, field, time }) =>
+    `SELECT * FROM (SELECT '${game}',code,${field} AS state,${time} AS updated FROM ${table} WHERE ${time}>?1-${Math.max(...fresh)} ORDER BY updated DESC LIMIT 100)`
+  const liveFor = selected => db.prepare([...head, ...selected.map(part)].join(' UNION ALL '))
   const byGame=new Map()
+  const broken=new Set()
+  let live
+  // Một bảng phòng hỏng (thiếu cột, dữ liệu lạ) không được làm sập cả sảnh:
+  // câu gộp lỗi thì thử từng trò, bỏ trò hỏng rồi gộp lại.
+  function ask(match, ...args) {
+    const selected = () => lists.filter(r => !broken.has(r.game) && (!match || r.game === match.game))
+    const key = match?.game || ''
+    try {
+      const query = match ? byGame.get(key) || liveFor(selected()) : live || liveFor(selected())
+      if (match) byGame.set(key, query)
+      else live = query
+      return query.all(...args)
+    } catch (error) {
+      if (error.offline) throw error
+      let found = 0
+      for (const list of selected()) try { liveFor([list]).all(...args) } catch (bad) {
+        if (bad.offline) throw bad
+        found++
+        broken.add(list.game)
+        console.error('Sảnh bỏ qua trò ' + list.game + ': ' + bad.message)
+      }
+      if (!found) console.error('Sảnh không gộp được câu truy vấn: ' + error.message)
+      live = undefined
+      byGame.clear()
+      // Không trò nào hỏng riêng lẻ thì câu gộp quá lớn với máy chủ dữ liệu: hỏi theo từng nhóm.
+      const rest = selected(), size = found ? rest.length || 1 : 20
+      const rows = []
+      for (let i = 0; i === 0 || i < rest.length; i += size) {
+        const batch = liveFor(rest.slice(i, i + size)).all(...args)
+        rows.push(...(i ? batch.filter(r => !['online', 'place', 'rp'].includes(r.game)) : batch))
+      }
+      return rows
+    }
+  }
   const place = db.prepare([...lists.map(({ game, table, time }) => `SELECT '${game}' AS game FROM ${table} WHERE code=?1 AND ${time}>?2-${HOUR}`),
     ...(tables.has('parties') ? [`SELECT 'party' AS game FROM parties WHERE code=?1 AND updated>?2-${6 * HOUR}`] : [])].join(' UNION ALL '))
   const known = `(SELECT CASE WHEN sender=?1 THEN target ELSE sender END FROM friends WHERE sender=?1 OR target=?1)`
@@ -161,13 +234,14 @@ module.exports = function lounge(db, clock = Date.now) {
 
   function rooms(id, now, match) {
     const s = seasonOf(now)
-    if (match && !byGame.has(match.game)) byGame.set(match.game,liveFor(lists.filter(r=>r.game===match.game)))
-    const query=match ? byGame.get(match.game) : live
-    const rows = query.all(now, now - ONLINE, s.start, s.end), online = rows.find(r => r.game === 'online').updated
+    const rows = ask(match, now, now - ONLINE, s.start, s.end), online = rows.find(r => r.game === 'online').updated
     const rpMap = new Map(rows.filter(r => r.game === 'rp').map(r => [r.code, Number(r.updated) || 0]))
     const myRp = rpMap.get(id) || 0
-    const found = rows.filter(r => r.game !== 'online' && r.game !== 'rp').flatMap(({ game, code, state, updated }) => {
-      const { fresh, read } = readers[game], room = read(JSON.parse(state))
+    const places = Object.fromEntries(rows.filter(r => r.game === 'place' && GAMES[r.code]).map(r => [r.code, Number(r.updated)]))
+    const found = rows.filter(r => !['online', 'place', 'rp'].includes(r.game)).flatMap(({ game, code, state, updated }) => {
+      const { fresh, read } = readers[game]
+      let room
+      try { room = read(JSON.parse(state)) } catch (error) { console.error('Sảnh bỏ qua phòng ' + game + ' ' + code + ': ' + error.message); return [] }
       if (['auction','park','climb','pirates','moto','hotel','ink'].includes(game) && match?.game===game && match.mode!=null && room?.mode!==match.mode) return []
       if (!room || updated <= now - fresh[Number(room.playing)] || (!room.playing && room.count >= room.capacity)) return []
       const { host, count, capacity, playing, people } = room, mine = people.some(p => p?.id === id && !p.left)
@@ -185,7 +259,7 @@ module.exports = function lounge(db, clock = Date.now) {
     }
     const visible=found.sort((a, b) => a.locked - b.locked || b.mine - a.mine || (!a.playing && !b.playing ? a.rpDiff - b.rpDiff : 0) || b.updated - a.updated)
       .map(({ updated, rpDiff, ...room }) => room)
-    return { online, waiting: visible.filter(r => !r.playing).slice(0, SHOWN), playing: visible.filter(r => r.playing).slice(0, SHOWN) }
+    return { online, places, waiting: visible.filter(r => !r.playing).slice(0, SHOWN), playing: visible.filter(r => r.playing).slice(0, SHOWN) }
   }
 
   const card = (row, now, more) => ({ code: row.code, name: row.name, guest: !row.player.startsWith('user:'), online: now - row.seen < ONLINE, ...more })

@@ -7,7 +7,7 @@ import SoundButton from '../../SoundButton'
 import Invite from '../ship/Invite'
 import Field, { Score, Sheet, endNews } from './Field'
 import { RULES, rangeOf, shoot, shooterOf, totalOf } from './rules.mjs'
-import { later, retryDelay } from '../../later'
+import { roomLoop } from '../../live3d.mjs'
 
 export const inviteCode = () => (location.pathname + location.search).match(/^\/ban-cung\?phong=(\d{6})$/)?.[1]
 export const hasSeat = () => Boolean(seatOf('archery'))
@@ -37,26 +37,23 @@ export default function Room({ sound, choice, back }) {
   const receive = state => setRoom(old => !old || old.version <= state.version ? state : old)
 
   useEffect(() => {
-    let failures = 0
     if (!seat) return
-    let active = true, timer
+    let active = true
     async function refresh() {
       if (!sending.current) try {
         const state = await post('archery/state', seat)
-        failures = 0
         if (!active) return
         setOffline(false)
         if (!sending.current) receive(state)
       } catch (err) {
         if (!active) return
         if ([403, 404].includes(err.status)) { forget(); return setError(err.status === 403 ? 'Bạn không còn trong phòng này (bỏ lỡ 3 mũi liền thì mất ghế).' : 'Phòng đã đóng. Bạn có thể tạo hoặc vào phòng khác.') }
-        failures++
         setOffline(true)
+        return false
       }
-      if (active) timer = later(refresh, retryDelay(POLL, failures))
     }
-    refresh()
-    return () => { active = false; timer?.() }
+    const stop = roomLoop(refresh, POLL, () => setOffline(true), 0)
+    return () => { active = false; stop() }
   }, [seat])
 
   // Diễn lại từng mũi tên máy chủ đã nhận mà máy này chưa hiện.

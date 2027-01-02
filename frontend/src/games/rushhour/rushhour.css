@@ -1,0 +1,679 @@
+/* Giải cứu kẹt xe (Rush Hour) */
+
+.rh-game {
+  --rh-asphalt: #262a3b;
+  --rh-asphalt-line: rgba(255, 255, 255, 0.09);
+  --rh-curb: #3b4058;
+  --rh-curb-stripe: #ffda50;
+  --rh-exit: #22c55e;
+  --rh-exit-bg: #14532d;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 10px 12px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+}
+
+.rh-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rh-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rh-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.rh-tier-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--brand-deep);
+  border: 1.5px solid var(--border);
+  white-space: nowrap;
+}
+
+.rh-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rh-icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--shadow);
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.rh-icon-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.rh-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* HUD Stats */
+.rh-stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.rh-stat {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 6px 8px;
+  text-align: center;
+  box-shadow: 0 2px 0 var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.rh-stat span {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.rh-stat b {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* Parking Lot Stage */
+.rh-stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-right: 34px;
+  padding-left: 4px;
+  box-sizing: border-box;
+}
+
+.rh-lot-frame {
+  position: relative;
+  width: 100%;
+  max-width: 344px;
+  aspect-ratio: 1 / 1;
+  background: var(--rh-curb);
+  border-radius: 16px;
+  padding: 8px;
+  box-sizing: border-box;
+  border: 2.5px solid var(--border);
+  box-shadow: 0 6px 0 var(--shadow), 0 12px 24px rgba(0, 0, 0, 0.22);
+}
+
+/* Exit Gate Cutout on Right Edge of Row 2 */
+.rh-exit-gate {
+  position: absolute;
+  top: calc(8px + (100% - 16px) * 2 / 6);
+  right: -32px;
+  width: 40px;
+  height: calc((100% - 16px) / 6);
+  background: var(--rh-asphalt);
+  border-top: 3px solid var(--rh-exit);
+  border-bottom: 3px solid var(--rh-exit);
+  border-right: 3px dashed var(--rh-exit);
+  border-radius: 0 10px 10px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.rh-exit-label {
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #86efac;
+  line-height: 1;
+}
+
+.rh-exit-arrow {
+  font-size: 0.95rem;
+  color: #4ade80;
+  line-height: 1;
+  animation: rh-arrow-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes rh-arrow-pulse {
+  0%, 100% { transform: translateX(0); opacity: 0.8; }
+  50% { transform: translateX(3px); opacity: 1; }
+}
+
+.rh-board {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--rh-asphalt);
+  border-radius: 10px;
+  overflow: visible;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background-image:
+    linear-gradient(to right, var(--rh-asphalt-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--rh-asphalt-line) 1px, transparent 1px);
+  background-size: calc(100% / 6) calc(100% / 6);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* Subtle exit lane guide on row 2 */
+.rh-exit-lane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% * 2 / 6);
+  height: calc(100% / 6);
+  background: linear-gradient(90deg, transparent 0%, rgba(34, 197, 94, 0.08) 70%, rgba(34, 197, 94, 0.18) 100%);
+  pointer-events: none;
+  border-top: 1px dashed rgba(255, 218, 80, 0.22);
+  border-bottom: 1px dashed rgba(255, 218, 80, 0.22);
+}
+
+/* Vehicle */
+.rh-car {
+  position: absolute;
+  left: calc(var(--c) * 100% / 6);
+  top: calc(var(--r) * 100% / 6);
+  width: calc(var(--w) * 100% / 6);
+  height: calc(var(--h) * 100% / 6);
+  padding: 4px;
+  box-sizing: border-box;
+  z-index: 4;
+  cursor: grab;
+  touch-action: none;
+  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0);
+  transition: left 150ms cubic-bezier(0.22, 1, 0.36, 1), top 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms ease;
+  border: none;
+  background: transparent;
+  outline: none;
+}
+
+.rh-car.rh-dragging {
+  transition: none;
+  cursor: grabbing;
+  z-index: 12;
+}
+
+.rh-car.rh-selected {
+  z-index: 8;
+}
+
+.rh-car.rh-exited {
+  transition: transform 520ms cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translate3d(130%, 0, 0);
+  z-index: 15;
+}
+
+.rh-car-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  background: var(--car-color);
+  border: 2px solid rgba(15, 18, 30, 0.85);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.28),
+    0 3px 6px rgba(0, 0, 0, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.rh-car.rh-selected .rh-car-body {
+  box-shadow:
+    0 0 0 2.5px #ffffff,
+    0 0 0 5px var(--brand),
+    inset 0 3px 0 rgba(255, 255, 255, 0.32),
+    0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+.rh-car.rh-hinted .rh-car-body {
+  animation: rh-hint-glow 0.9s ease-in-out infinite;
+}
+
+@keyframes rh-hint-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 2.5px #fef08a, 0 0 12px rgba(250, 204, 21, 0.75);
+  }
+  50% {
+    box-shadow: 0 0 0 4.5px #facc15, 0 0 20px rgba(250, 204, 21, 0.95);
+  }
+}
+
+/* Car details: roof, windshield, headlights */
+.rh-car-h .rh-car-roof {
+  position: absolute;
+  left: 22%;
+  right: 26%;
+  top: 18%;
+  bottom: 18%;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.rh-car-h .rh-car-glass {
+  position: absolute;
+  right: 14%;
+  top: 16%;
+  bottom: 16%;
+  width: 15%;
+  border-radius: 3px;
+  background: rgba(15, 23, 42, 0.6);
+}
+
+.rh-car-h.rh-truck .rh-car-roof {
+  left: 8%;
+  right: 30%;
+  background: rgba(255, 255, 255, 0.16);
+  border-right: 2px solid rgba(15, 23, 42, 0.45);
+}
+
+.rh-car-h.rh-truck .rh-car-glass {
+  right: 11%;
+  width: 12%;
+}
+
+.rh-car-v .rh-car-roof {
+  position: absolute;
+  top: 24%;
+  bottom: 22%;
+  left: 18%;
+  right: 18%;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.rh-car-v .rh-car-glass {
+  position: absolute;
+  top: 14%;
+  left: 16%;
+  right: 16%;
+  height: 15%;
+  border-radius: 3px;
+  background: rgba(15, 23, 42, 0.6);
+}
+
+.rh-car-v.rh-truck .rh-car-roof {
+  top: 30%;
+  bottom: 8%;
+  background: rgba(255, 255, 255, 0.16);
+  border-top: 2px solid rgba(15, 23, 42, 0.45);
+}
+
+.rh-car-v.rh-truck .rh-car-glass {
+  top: 11%;
+  height: 12%;
+}
+
+/* Red Target Sports Car */
+.rh-car-target .rh-car-body {
+  background: linear-gradient(180deg, #ff4d5a 0%, #e63946 50%, #c81d2b 100%);
+  border-color: #3b080e;
+}
+
+.rh-car-stripe {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.rh-headlight {
+  position: absolute;
+  right: 3px;
+  width: 4px;
+  height: 6px;
+  border-radius: 2px;
+  background: #fef08a;
+  box-shadow: 2px 0 6px #fef08a;
+}
+
+.rh-headlight-top { top: 18%; }
+.rh-headlight-bot { bottom: 18%; }
+
+.rh-hint-badge {
+  position: relative;
+  z-index: 3;
+  background: #141320;
+  color: #facc15;
+  font-size: 0.85rem;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1.5px solid #facc15;
+  line-height: 1.1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+/* Nudge Bar for Selected Vehicle */
+.rh-nudge-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.rh-nudge-info {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+  text-align: center;
+}
+
+.rh-nudge-btn {
+  min-width: 56px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.rh-nudge-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.rh-nudge-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Hint Banner */
+.rh-hint-banner {
+  width: 100%;
+  background: var(--surface-soft);
+  border: 2px solid var(--warning);
+  border-radius: 12px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  box-sizing: border-box;
+}
+
+.rh-hint-apply {
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Controls Row */
+.rh-controls {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.rh-ctrl-btn {
+  min-height: 44px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.rh-ctrl-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--shadow);
+}
+
+.rh-ctrl-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.rh-ctrl-hint {
+  background: var(--surface-soft);
+}
+
+/* Win Panel */
+.rh-win-card {
+  width: 100%;
+  background: var(--surface);
+  border: 2.5px solid var(--success);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-sizing: border-box;
+  box-shadow: 0 4px 0 var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.rh-win-stars {
+  font-size: 1.65rem;
+  letter-spacing: 4px;
+  line-height: 1;
+}
+
+.rh-star-on { color: #f59e0b; }
+.rh-star-off { color: var(--divider); }
+
+.rh-win-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--success);
+}
+
+.rh-win-sub {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.rh-win-actions {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.rh-win-actions button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  font-weight: 800;
+  font-size: 0.92rem;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--shadow);
+}
+
+.rh-btn-primary {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.rh-btn-secondary {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+/* StartScreen Level Picker */
+.rh-level-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rh-level-section h2 {
+  margin: 0;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.rh-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 6px;
+}
+
+.rh-level-btn {
+  min-height: 48px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  box-shadow: 0 2px 0 var(--shadow);
+}
+
+.rh-level-btn[aria-pressed='true'] {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.rh-level-btn small {
+  font-size: 0.68rem;
+  line-height: 1;
+  color: #f59e0b;
+}
+
+.rh-level-btn[aria-pressed='true'] small {
+  color: #ffda50;
+}
+
+@media (max-width: 390px) {
+  .rh-game {
+    padding: 8px 8px 24px;
+    gap: 10px;
+  }
+  .rh-stage {
+    padding-right: 30px;
+    padding-left: 2px;
+  }
+  .rh-exit-gate {
+    right: -28px;
+    width: 34px;
+  }
+  .rh-ctrl-btn {
+    font-size: 0.8rem;
+    padding: 6px 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rh-game,
+  .rh-game * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Điện thoại ngang: bàn chơi một bên, thông số và nút một bên, không phải lật trang. */
+@media (orientation: landscape) and (max-height: 540px) {
+  main.rh-game {
+    display: grid; grid-template: "stage head" auto "stage stats" auto "stage ctrl" auto / auto minmax(0, 1fr);
+    width: calc(100% - 64px); max-width: none; height: calc(100dvh - 10px); margin: 0 6px 0 auto; padding: 4px 0; gap: 8px 12px; align-content: start; align-items: start; justify-content: stretch;
+  }
+  .rh-stage { grid-area: 1 / 1 / 9 / 2; width: auto; }
+  .rh-lot-frame { width: calc(100dvh - 26px); max-width: none; }
+  .rh-game > :not(.rh-stage) { grid-column: 2; }
+  .rh-controls button { padding-inline: 4px; font-size: 12.5px; white-space: nowrap; }
+}
+
+@media (min-width: 741px) and (min-height: 541px) {
+  #root > main.rh-game { width: min(100%, 600px); max-width: 600px; }
+  .rh-lot-frame { max-width: min(430px, 100dvh - 370px); }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .rh-controls .rh-ctrl-btn { min-width: 0; padding-inline: 3px; font-size: 12px; white-space: normal; line-height: 1.15; }
+}

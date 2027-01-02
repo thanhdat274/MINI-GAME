@@ -1,0 +1,111 @@
+.jr-wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--ink);
+}
+
+.jr-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 8px 12px;
+  box-shadow: 0 3px 0 var(--shadow);
+}
+
+.jr-stats {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.jr-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+}
+
+.jr-hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.jr-stage {
+  position: relative;
+  border: 3px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 4px 0 var(--shadow);
+  background: var(--surface);
+  touch-action: manipulation;
+  user-select: none;
+  cursor: pointer;
+}
+
+.jr-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.jr-feedback {
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+}
+
+.jr-feedback.is-perfect {
+  background: var(--mint);
+  color: var(--ink);
+}
+
+.jr-feedback.is-miss {
+  border-color: var(--error);
+}
+
+.jr-jump-btn {
+  min-height: 54px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--brand);
+  color: var(--on-brand);
+  box-shadow: 0 3px 0 var(--shadow);
+  cursor: pointer;
+}
+
+.jr-jump-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--shadow);
+}
+
+.jr-over {
+  text-align: center;
+  padding: 14px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}

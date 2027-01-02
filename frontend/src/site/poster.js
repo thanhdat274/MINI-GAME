@@ -30,10 +30,18 @@ function draw({ day, name, streak, items }) {
     pen.strokeStyle = ink
     pen.lineWidth = 6
     pen.stroke()
+    const mine = item.ranking.find(row => row.mine)
+    if (cardH < 80) { // Nhiều thử thách thì mỗi cái một dòng.
+      const line = top + Math.round(cardH * 0.68), size = Math.round(cardH * 0.54)
+      text(DAILY[item.kind].icon, 90, line, size + 6)
+      text(DAILY[item.kind].name, 160, line, size, ink, 'left', 360)
+      text(item.over ? scoreText(item.kind, item) : 'Chưa chơi', 540, line, size - 2, '#6636cd', 'left', 310)
+      if (mine) text('Hạng ' + mine.position, 990, line, size, ink, 'right', 130)
+      return
+    }
     text(DAILY[item.kind].icon, 100, top + Math.round(cardH * 0.68), small ? 44 : cardH < 125 ? 56 : 68)
     text(DAILY[item.kind].name, 220, top + Math.round(cardH * 0.44), small ? 29 : cardH < 125 ? 36 : 40, ink, 'left', 560)
     text(item.over ? scoreText(item.kind, item) : 'Chưa chơi', 220, top + Math.round(cardH * 0.84), small ? 27 : cardH < 125 ? 32 : 36, '#6636cd', 'left', 560)
-    const mine = item.ranking.find(row => row.mine)
     if (mine) text('Hạng ' + mine.position, 980, top + Math.round(cardH * 0.62), 40, ink, 'right', 200)
   })
   text('Chơi Vui · Cùng một đề, bạn làm được không?', 540, 1020, 36, ink, 'center')

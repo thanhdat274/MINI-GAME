@@ -180,7 +180,7 @@
 
 .snake-pill-row button[aria-pressed="true"] {
   background: var(--brand);
-  color: #ffffff;
+  color: var(--on-brand);
 }
 
 .snake-toggle-row {
@@ -235,7 +235,7 @@
 
 .snake-cta-brand {
   background: var(--brand);
-  color: #ffffff;
+  color: var(--on-brand);
 }
 
 .snake-join-form {

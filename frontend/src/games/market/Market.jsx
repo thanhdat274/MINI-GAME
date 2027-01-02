@@ -1,3 +1,6 @@
+import {visitNote} from '../airport/visit.mjs'
+import { later } from '../../later'
+import {decorNote} from '../furniture/decor.mjs'
 import BusinessWallet from '../BusinessWallet'
 import React,{useState,useRef,useEffect} from 'react'
 import ModeButton from '../../ModeButton'
@@ -76,7 +79,7 @@ function Checkout({g,now,send,switchTo}){
  </div>
  </div>
 }
-const sent=v=>(v.fromFarm||0)+(v.fromFactory||0)+(v.fromPort||0)+(v.fromTailor||0)
+const sent=v=>(v.fromFarm||0)+(v.fromFactory||0)+(v.fromPort||0)+(v.fromTailor||0)+(v.fromRecycle||0)
 function Item({g,send,i}){
  const regular=i<unlocked(g)
  const v=g.inventory[i],cap=capacity(g)
@@ -88,6 +91,7 @@ function Item({g,send,i}){
  {v.fromFactory>0&&<small>🏭 Đã nhận từ nhà máy · {v.fromFactory} món</small>}
  {v.fromPort>0&&<small>⚓ Đã nhận từ cảng · {v.fromPort} món</small>}
  {v.fromTailor>0&&<small>🧵 Đã nhận từ xưởng may · {v.fromTailor} món</small>}
+ {v.fromRecycle>0&&<small>♻️ Đã nhận từ nhà máy tái chế · {v.fromRecycle} món</small>}
  {v.fromFarm>0&&<small>🌾 Đã nhận từ trại · {v.fromFarm} món</small>}
  <div className="mkShelf">{Array.from({length:cap},(_,j)=><span key={j}>{j<v.shelf?icon:'·'}</span>)}</div>
  <div className="mkLine"><small>{regular?'Giá nhập '+cost+' xu':'Hàng tự cung cấp'}</small><button disabled={!v.back||v.shelf>=cap} onClick={()=>send('stock',{i})}>Xếp lên kệ</button></div>
@@ -95,7 +99,7 @@ function Item({g,send,i}){
  <form onSubmit={e=>{e.preventDefault();send('price',{i,value:Number(price)})}}>
  <label>Giá bán <input aria-label={'Giá bán '+label} type="number" min="1" max="99" required value={price} onChange={e=>edit(e.target.value)}/></label>
  <button disabled={v.price===Number(price)}>Lưu giá</button></form>
- <small>Gợi ý {base} xu · {v.price>limit(g,i)?'Quá đắt, khách bỏ qua':(v.fromFarm||v.fromFactory||v.fromPort||v.fromTailor)?'Trong mức khách chấp nhận':v.price<cost?'Đang bán lỗ':'Lãi gộp '+(v.price-cost)+' xu/món'}</small>
+ <small>Gợi ý {base} xu · {v.price>limit(g,i)?'Quá đắt, khách bỏ qua':(v.fromFarm||v.fromFactory||v.fromPort||v.fromTailor||v.fromRecycle)?'Trong mức khách chấp nhận':v.price<cost?'Đang bán lỗ':'Lãi gộp '+(v.price-cost)+' xu/món'}</small>
  </article>
 }
 function Upgrade({g,send}){
@@ -200,12 +204,12 @@ export default function Market(){
   let stopped=false,t
   async function poll(){
    if(current.current&&!document.hidden)await send('sync')
-   if(!stopped)t=setTimeout(poll,1400)
+   if(!stopped)t=later(poll,1400)
   }
-  t=setTimeout(poll,1400)
+  t=later(poll,1400)
   const timer=setInterval(()=>time(Date.now()+offset.current),500)
   return ()=>{
-   stopped=true;seq.current++;pending.current=false;clearInterval(timer);clearTimeout(t)
+   stopped=true;seq.current++;pending.current=false;clearInterval(timer);t?.()
    const r=current.current
    if(r&&!r.owner)post('market/leave',{code:r.code},{keepalive:true}).catch(()=>{})
   }
@@ -227,7 +231,7 @@ export default function Market(){
  {notice&&<div role="status" className="mkToast">{notice}</div>}
  <fieldset disabled={busy} key={s.code}>
  {tab===0&&<Checkout key={g.serial} {...{g,now,send}} switchTo={select}/>}
- {tab===1&&<>{s.owner&&<p>🌾 <a href="/nong-trai-vui-ve?tu=kho">Chuyển hàng từ nông trại ↗</a> · <a href="/van-chuyen-hang-hoa?don=market">🚚 Chở hàng ↗</a> · <a href="/quan-ly-nha-may-che-bien?tab=out">🏭 Nhà máy ↗</a> · <a href="/quan-ly-cang-bien?tab=kho">⚓ Kho cảng ↗</a> · <a href="/xuong-may-hanh-phuc?tab=chuoi">🧵 Xưởng may ↗</a></p>}<Today g={g}/>{g.inventory.some((v,i)=>availableItem(g,i)&&v.back>0&&v.shelf<capacity(g))&&<button className="mkMain mkStockAll" onClick={stockAll}>📦 Xếp tất cả hàng lên kệ</button>}<div className="mkItems">{g.inventory.flatMap((v,i)=>availableItem(g,i)?[i]:[]).sort((a,b)=>sent(g.inventory[b])-sent(g.inventory[a])).map(i=><Item key={i} {...{g,i,send}}/>)}</div></>}
+ {tab===1&&<>{s.owner&&<p>🌾 <a href="/nong-trai-vui-ve?tu=kho">Chuyển hàng từ nông trại ↗</a> · <a href="/van-chuyen-hang-hoa?don=market">🚚 Chở hàng ↗</a> · <a href="/quan-ly-nha-may-che-bien?tab=out">🏭 Nhà máy ↗</a> · <a href="/quan-ly-cang-bien?tab=kho">⚓ Kho cảng ↗</a> · <a href="/xuong-may-hanh-phuc?tab=chuoi">🧵 Xưởng may ↗</a> · <a href="/nha-may-tai-che?tab=chuoi">♻️ Tái chế ↗</a></p>}{visitNote(g,'market')&&<p>{visitNote(g,'market')}</p>}{decorNote(g,'market')&&<p>{decorNote(g,'market')}</p>}{g.green>0&&<p>📦 Hộp giấy tái chế · {g.green} hóa đơn tới thêm 4 xu</p>}<Today g={g}/>{g.inventory.some((v,i)=>availableItem(g,i)&&v.back>0&&v.shelf<capacity(g))&&<button className="mkMain mkStockAll" onClick={stockAll}>📦 Xếp tất cả hàng lên kệ</button>}<div className="mkItems">{g.inventory.flatMap((v,i)=>availableItem(g,i)?[i]:[]).sort((a,b)=>sent(g.inventory[b])-sent(g.inventory[a])).map(i=><Item key={i} {...{g,i,send}}/>)}</div></>}
  {tab===2&&<Upgrade {...{g,send}}/>}
  {tab===3&&<Books g={g}/>}
  {tab===4&&<Team s={s} visit={visit}/>}

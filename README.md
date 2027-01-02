@@ -21,6 +21,7 @@ Hộp Cài đặt có đồ họa, âm lượng, giảm chuyển động và run
 ## Kiểm thử cục bộ
 
 - `node load.local.cjs` dùng SQLite trong bộ nhớ, mở máy chủ riêng trên loopback, tạo 40 khách và 200 kết quả mẫu rồi đo 480 yêu cầu trên 6 API. Không dùng dữ liệu thật hoặc địa chỉ máy chủ bên ngoài.
+- `node e2e/run.cjs` chạy lần lượt mọi kịch bản e2e (cần Playwright), thêm tên để chạy vài cái, `JOBS=3` để chạy song song.
 - Sau khi build, chạy `node e2e/display.e2e.cjs` để kiểm tra chiều rộng màn hình mở trò và `node e2e/admin.e2e.cjs` để kiểm tra hộp Cài đặt, trang cá nhân và báo cáo bằng Playwright với Chrome.
 
 ## Backend
@@ -131,12 +132,12 @@ Chạy `npm run build`, `node backend/bundle.mjs` và `node --test "backend/**/*
 - Cúp cuối tuần tính 10 ván online đầu tiên có chung mã ván và trò giữa ít nhất hai người chơi từ thứ Bảy đến hết Chủ nhật theo giờ Việt Nam. Thắng 3 điểm, hòa 1, thua 0. Đồng điểm cùng hạng, hạng 1–3 có điểm nhận 8, 5, 3 sao khi mở trang Sự kiện trong tuần sau. Xem `backend/site/events.js` và `e2e/events.e2e.cjs`.
 - `/ho-so?muc=badges` hiển thị 16 huy hiệu, danh hiệu của 34 trò và mốc mở vật phẩm. Có thể ghim một huy hiệu đã mở lên hồ sơ.
 - Mỗi ngày có 3 nhiệm vụ, mỗi nhiệm vụ 1 sao và thưởng trọn bộ 1 sao. Mỗi tuần có 3 nhiệm vụ, mỗi nhiệm vụ 2 sao và thưởng trọn bộ 3 sao. Ngày mới bắt đầu lúc 0 giờ Việt Nam, tuần mới bắt đầu vào thứ Hai. Máy chủ chốt thưởng khi tải trang chủ hoặc hồ sơ của mình (`backend/site/missions.js`).
-- `/thu-thach`: mỗi ngày một thế cờ chiếu hết sau 2 nước, một bàn Lật ảnh, một lượt Nối từ 90 giây, một bàn Dò mìn không cần đoán và một đề Sudoku. Mở thẳng từ link thì trang hỏi lại trước khi tính giờ. Ai cũng cùng đề, mỗi người một lượt, đổi đề lúc 0 giờ giờ Việt Nam. Máy chủ giữ đáp án và chấm. Thế cờ nằm trong `backend/site/daily-mates.json`.
+- `/thu-thach`: mỗi ngày một thế cờ chiếu hết sau 2 nước, một bàn Lật ảnh, một lượt Nối từ 90 giây, một bàn Dò mìn không cần đoán, một đề Sudoku, một tranh số 10×10, một bảng ô chữ và một bàn Rót nước 7 màu. Ba đề cuối mở được từ màn hình bắt đầu của game; kho từ ô chữ ở `frontend/src/games/crossword/daily.mjs`. Mở thẳng từ link thì trang hỏi lại trước khi tính giờ. Ai cũng cùng đề, mỗi người một lượt, đổi đề lúc 0 giờ giờ Việt Nam. Máy chủ giữ đáp án và chấm. Thế cờ nằm trong `backend/site/daily-mates.json`.
 - `/duoi-hinh-bat-chu`: Đuổi hình bắt chữ 240 câu với Vượt ải, Tính giờ và phòng online 2–8 người, thêm 5 câu chung mỗi ngày ở `/thu-thach/rebus` (`backend/site/daily.js`). Câu đố ở `frontend/src/games/rebus/puzzles.mjs`, chỉ thêm câu mới vào cuối mỗi bậc để không lệch tiến trình đã lưu. Hình nằm sẵn trong `art.mjs` (Fluent Emoji Flat của Microsoft, giấy phép MIT); dùng hình mới thì chạy lại `frontend/scripts/rebus-art.mjs`. Luật ở `rules.mjs` cùng thư mục, phòng ở `backend/games/rebus/rebus.js`: máy chủ giữ đáp án và chấm điểm. Kiểm thử bằng `node --test frontend/src/games/rebus/rules.test.mjs backend/games/rebus/rebus.test.js`.
 - `/doan-tu`: Đoán từ với bốn cấp Mầm, Chồi, Lá, Cổ thụ. Luật ở `frontend/src/games/guess/rules.mjs`, danh sách từ và gợi ý ở `words.mjs` cùng thư mục. Từ hôm nay do `backend/site/daily.js` chọn và chấm; Chơi tự do chạy hẳn trên trình duyệt. Kiểm thử bằng `node --test frontend/src/games/guess/rules.test.mjs`.
 - `/keo-co`: Kéo co, bấm theo nhịp (có nhịp đôi, nhịp giữ, Bung sức), đấu máy ba mức, Giải làng 5 đội, hai người cùng máy hoặc phòng online 2–8 người (`?phong=<mã>`), thắng trước 2 hiệp. Bốn sân: đất, cát, bùn, băng (`grounds` trong `rules.mjs`), mỗi sân đếm trận thắng riêng, phòng online do chủ phòng chọn, Giải làng luôn ở sân đất. Máy chủ (`backend/games/tug/tug.js`) chỉ giữ giờ bắt đầu hiệp và kết quả từng nhịp, khăn và người thắng được tính lại bằng `online.mjs`. Từng nhịp do trình duyệt tự chấm nên không chặn được hết gian lận. Luật và độ khó ở `frontend/src/games/tug/rules.mjs`. Kiểm thử bằng `node --test frontend/src/games/tug/*.test.mjs backend/games/tug/tug.test.js`.
 - `/ban-ga`: Bắn gà vũ trụ 1–2 người: một mình, cùng máy hoặc phòng online (`?phong=<mã>`), Chiến dịch 25 đợt qua năm vùng, Vô tận hoặc Tuần này, ba độ khó. Xưởng tàu dùng đùi gà nâng cấp tàu, lưu trên thiết bị và không dùng khi chơi online. Ván online chạy trên máy chủ phòng và nối thẳng giữa hai trình duyệt như Đặt bom (`frontend/src/games/bomb/net.js`), đồng bộ ở `online.mjs`; `backend/games/chicken/chicken.js` giữ phòng, hộp thư và điểm. Chủ phòng tải lại trang thì chơi tiếp ván đang dở, vắng quá 12 giây thì trận dừng và không ghi điểm. Máy chủ chỉ loại điểm vượt trần hoặc qua đợt quá nhanh nên không chặn được hết gian lận. Luật ở `frontend/src/games/chicken/rules.mjs`, ván một mình được lưu để chơi tiếp. Kiểm thử bằng `node --test frontend/src/games/chicken/*.test.mjs backend/games/chicken/chicken.test.js`. Luật tuần (`WEEKLY`) chọn theo `frontend/src/weekly.mjs`, không ghi vào bảng xếp hạng; phòng online cũng chọn được.
-- `/golf-mini`: Golf mini, đấu máy ba mức, chơi đơn phá kỷ lục hoặc 2–4 người cùng máy. Có 6 sân (Đồng cỏ, Sa mạc, Băng tuyết, Biển đảo, Núi lửa, Vũ trụ), mỗi sân 9 hố, thêm sân Ngẫu nhiên trộn cả 54 hố; mỗi vòng 9 hoặc 3 hố. Dữ liệu hố ở `frontend/src/games/golf/courses.mjs`, màu sắc và trang trí ở `themes.mjs`, vật lý và máy tìm đường ở `rules.mjs`. Thêm hố mới thì chạy `node --test frontend/src/games/golf/rules.test.mjs`, trong đó có phần đánh thử từng hố để chắc chắn vào lỗ được. Sân dựng 3D bằng Three.js trong `frontend/src/games/golf/scene.mjs`, màn hình dọc tự xoay sân; máy không có WebGL dùng sân phẳng trong `Course.jsx`. Tự vẽ hố (`own.mjs`, bảng vẽ chung `frontend/src/ui/Maker.jsx`): đánh vào lỗ được thì có link `?ho=<mã>` để đố bạn, máy chủ không lưu gì. Hố đã đánh vào lỗ cũng chọn được khi chơi 2–4 người cùng máy.
+- `/golf-mini`: Golf mini, đấu máy ba mức, chơi đơn phá kỷ lục hoặc 2–4 người cùng máy. Có 8 sân (Đồng cỏ, Sa mạc, Băng tuyết, Biển đảo, Núi lửa, Vũ trụ, Hội An, Hạ Long), mỗi sân 9 hố, thêm sân Ngẫu nhiên trộn cả 72 hố; mỗi vòng 9 hoặc 3 hố. Dữ liệu hố ở `frontend/src/games/golf/courses.mjs`, màu sắc và trang trí ở `themes.mjs`, vật lý và máy tìm đường ở `rules.mjs`. Thêm hố mới thì chạy `node --test frontend/src/games/golf/rules.test.mjs`, trong đó có phần đánh thử từng hố để chắc chắn vào lỗ được. Sân dựng 3D bằng Three.js trong `frontend/src/games/golf/scene.mjs`, màn hình dọc tự xoay sân; máy không có WebGL dùng sân phẳng trong `Course.jsx`. Tự vẽ hố (`own.mjs`, bảng vẽ chung `frontend/src/ui/Maker.jsx`): đánh vào lỗ được thì có link `?ho=<mã>` để đố bạn, máy chủ không lưu gì. Hố đã đánh vào lỗ cũng chọn được khi chơi 2–4 người cùng máy.
 - `/bida-8-bong`: Bida 8 bóng, 9 bóng hoặc carom (tự do, 1 băng, 3 băng; luật ở `carom.mjs`), đấu máy ba mức, hai người cùng máy, luyện tập hoặc phòng online (`?phong=<mã>`). Luật theo 8 bóng quốc tế: phá bóng phải hợp lệ, lỗi khi phá thì đặt bi cái sau vạch, chọn được gọi lỗ cho mọi cú hoặc chỉ bi 8. Bàn mặc định là 3D (`scene.mjs` bằng Three.js, chỉ vẽ theo trạng thái ván), chọn được bàn 2D ở màn hình bắt đầu và tự về 2D khi máy không có WebGL. Luật và vật lý ở `frontend/src/games/bida/rules.mjs`, máy chủ chạy lại từng cú đánh ở `backend/games/bida/bida.js`. Ván đấu máy và ván online được ghi vào hồ sơ. Rời phòng khi ván đã có cú đánh thì thua, trừ khi đối thủ mất kết nối quá 90 giây. Kiểm thử bằng `node --test frontend/src/games/bida/rules.test.mjs backend/games/bida/bida.test.js` và `node e2e/bida.e2e.cjs`.
 - `/bowling`: Bowling 3D, một mình phá kỷ lục, đấu máy ba mức, 2–4 người cùng máy, 12 thử thách dọn ky, dọn ky lẻ ba mạng hoặc phòng online 2–4 người (`?phong=<mã>`). Ván dài 10, 5 hoặc 3 lượt, tính điểm strike và spare như luật thật. Luật, vật lý bóng và ky, máy ném ở `frontend/src/games/bowling/rules.mjs`, cảnh Three.js ở `scene.mjs`. Ném bằng cách cầm bóng kéo lùi rồi vung lên, `swing.mjs` đổi đường tay thành hướng, lực và độ xoáy; thanh trượt, nút giữ và bàn phím vẫn dùng được. Trình duyệt chỉ gửi chỗ đứng, hướng, lực và độ xoáy, `backend/games/bowling/bowling.js` cho bóng lăn lại để tính điểm; quá 45 giây mất lần ném, bỏ lỡ 3 lần liền thì mất ghế, rời giữa ván tính thua và những người khác chơi tiếp. Ván một mình được chấm lại rồi ghi vào `bowling_records`. Máy chủ không biết ai ngắm hộ, nên không chặn được phần mềm tự ngắm. Kiểm thử bằng `node --test frontend/src/games/bowling/rules.test.mjs frontend/src/games/bowling/swing.test.mjs backend/games/bowling/bowling.test.js` và `node e2e/bowling.e2e.cjs` (Playwright, Chrome).
 - `/ai-la-gian-diep`: Ai là gián điệp cho 3–15 người, chuyền một máy, mỗi người một máy nói ngoài đời, hoặc chat online (`?phong=<mã>`, mã 6 số). Chọn chủ đề hoặc tự nhập cặp từ, 1–4 gián điệp, có thể thêm Kẻ trắng. Luật ở `frontend/src/games/spy/rules.mjs`, phòng ở `backend/games/spy/spy.js`, giữ 24 giờ từ lần thay đổi cuối. Trò này không tính điểm xếp hạng. Kiểm thử bằng `node --test frontend/src/games/spy/rules.test.mjs` và `node e2e/spy.e2e.cjs`.
@@ -443,10 +444,10 @@ Quản lý quán 2.5D theo thời gian thực. Lưu qua cookie và bảng bistro
 Giữ nguyên đường dẫn /nong-trai-vui-ve và mã hàng cũ. Xây máy kéo, máy gặt, các xưởng, xe tải và cảng. Chuồng có ong, cá và vườn cây. Chợ cho rao một sản phẩm mỗi trại, giá 1 xu đến 5 lần giá gốc. Hợp tác xã dùng mã trại của người lập. Mỗi trại góp tối đa 6 món, tổng 10 món mở thưởng trong ngày theo giờ Việt Nam.
 
 ### Chuyển hàng từ trại
-Tại Kho, chọn số lượng và gửi tới Nhà hàng hạnh phúc hoặc Quản lý siêu thị theo cookie hiện tại. Giao dịch trừ kho trại và cộng kho đích trong cùng lần ghi nguyên tử. Bếp dùng một sản phẩm cho mỗi suất đặc biệt, trừ len. Siêu thị nhận đủ 22 loại nông sản và 8 loại quần áo, tối đa 100 món mỗi loại trong kho dự trữ. Tiền bán sau phí vào ví chung.
+Tại Kho, chọn số lượng và gửi tới Nhà hàng hạnh phúc hoặc Quản lý siêu thị theo cookie hiện tại. Giao dịch trừ kho trại và cộng kho đích trong cùng lần ghi nguyên tử. Bếp dùng một sản phẩm cho mỗi suất đặc biệt, trừ len. Siêu thị nhận đủ 22 loại nông sản và 8 loại quần áo, cùng 6 món hàng xanh của nhà máy tái chế, tối đa 100 món mỗi loại trong kho dự trữ. Tiền bán sau phí vào ví chung.
 
 ### Ví chung
-Nông trại, nhà hàng, siêu thị, vận chuyển, nhà máy, thị trấn, cảng biển và xưởng may cùng chủ theo cookie dùng tổng số dư của tám trò. Mỗi trò góp vốn ban đầu đúng một lần khi tạo. Trong dữ liệu, từng trò lưu vốn và các khoản thu chi riêng, có thể âm khi dùng tiền từ trò khác. Tổng không được âm. Khách và thiết bị khôi phục chỉ dùng được phần khả dụng của trò đang hỗ trợ. Xóa cookie không khôi phục được ví bằng mã trại.
+Nông trại, nhà hàng, siêu thị, vận chuyển, nhà máy, thị trấn, cảng biển, xưởng may, nhà máy tái chế, đế chế năng lượng, công ty xây dựng, gara ô tô, sân bay và xưởng nội thất cùng chủ theo cookie dùng tổng số dư của mười bốn trò. Mỗi trò góp vốn ban đầu đúng một lần khi tạo. Trong dữ liệu, từng trò lưu vốn và các khoản thu chi riêng, có thể âm khi dùng tiền từ trò khác. Tổng không được âm. Khách và thiết bị khôi phục chỉ dùng được phần khả dụng của trò đang hỗ trợ. Xóa cookie không khôi phục được ví bằng mã trại.
 
 ### Vận chuyển hàng hóa — /van-chuyen-hang-hoa
 Chở thuê đến cảng hoặc chọn hàng từ trại chính của trình duyệt để giao đến bếp, siêu thị, nhà máy, thị trấn hoặc kho cảng. Kho cảng cũng gửi hàng đi được. Chọn tuyến bằng chạm hoặc phím mũi tên. Hàng được giữ trên xe đến lúc giao hoặc trả về trại. Tiền cước và chi phí nâng cấp gara dùng ví chung. Xe đầu tiên miễn phí, không cộng vốn mới.
@@ -456,12 +457,157 @@ Nhà máy là trò thứ năm dùng ví chung theo cookie. Nhà máy mới có 2
 
 ### Quản lý cảng biển — /quan-ly-cang-bien
 Trò thứ bảy dùng ví chung, bảng `ports`, API `/port/*`. Cảng mới có 4 cà rốt và không cộng thêm vốn. Mỗi tàu sinh từ một mã số: boong luôn có ít nhất một cách xếp kín. Xếp thùng trên trình duyệt, lúc xuất bến gửi cả cách xếp một lần để máy chủ kiểm tra chồng thùng, hàng trong kho và tính tiền. Phí bến và tiền mua hàng chở về trừ thẳng vào tiền chuyến, nên ví rỗng vẫn chơi được. Tiền chỉ vào ví khi bấm nhận tàu đã về, tối đa 6 tàu trên biển.
-Kho cảng nhập trực tiếp từ trại, nhà máy hoặc bằng xe tải, rồi chuyển tới siêu thị, nhà hàng, thị trấn, nhà máy. Dân số thị trấn quyết định có 2 đến 5 tàu chào hàng. Nhiệm vụ chuỗi đếm số liệu thật của cả tám trò từ lúc nhận. Kiểm tra: `node --test frontend/src/games/port/rules.test.mjs backend/games/port/port.test.js` và `e2e/port.e2e.cjs`.
+Kho cảng nhập trực tiếp từ trại, nhà máy hoặc bằng xe tải, rồi chuyển tới siêu thị, nhà hàng, thị trấn, nhà máy. Dân số thị trấn quyết định có 2 đến 5 tàu chào hàng. Nhiệm vụ chuỗi đếm số liệu thật của cả chuỗi từ lúc nhận. Kiểm tra: `node --test frontend/src/games/port/rules.test.mjs backend/games/port/port.test.js` và `e2e/port.e2e.cjs`.
 
 ### Xưởng may hạnh phúc — /xuong-may-hanh-phuc
 Trò thứ tám dùng ví chung, bảng `tailors`, API `/tailor/*`. Xưởng mới có ít vải và màu, không cộng thêm vốn. Khách đầu hàng luôn mang sẵn vải nên ví rỗng vẫn chơi được. Mỗi món sinh đường may từ một mã số. Trình duyệt gửi cả đường kim một lần, máy chủ kiểm tra từng mũi, chấm sao theo số lần cắt chỉ ít nhất rồi mới trả tiền. Chế độ Nhanh tay tính giờ theo đồng hồ máy chủ.
 Quần áo dùng mã hàng 22–29, nối tiếp mã nông sản, khai báo ở `frontend/src/games/tailor/clothes.mjs`. Nguyên liệu nhập từ trại, nhà máy, cảng hoặc bằng xe tải. Quần áo gửi tới siêu thị, kho cảng, thị trấn. Đồng phục lưu số lượt ở trường `uniform` của nhà hàng, nhà máy, vận chuyển và trại. Kiểm tra: `node --test frontend/src/games/tailor/rules.test.mjs backend/games/tailor/tailor.test.js` và `e2e/tailor.e2e.cjs`.
 
+### Nhà máy tái chế — /nha-may-tai-che
+Trò thứ chín dùng ví chung, bảng `recycles`, API `/recycle/*`, không cộng thêm vốn. Khu phố luôn có rác nên ví rỗng vẫn chơi được. Tám trò kia làm việc thật (điểm trại, mẻ máy, chuyến xe, khách, tàu, quần áo, phút thị trấn) thì sinh thêm chuyến rác, xem `sources` và `tally` trong `rules.mjs`. Mỗi chuyến sinh từ một mã số. Trình duyệt gửi cách phân loại cả chuyến một lần, máy chủ chấm lại từng món rồi mới trả tiền và nguyên liệu. Chế độ Nhanh tay tính giờ theo đồng hồ máy chủ.
+Hàng xanh dùng mã 30–35, nối tiếp mã quần áo, khai báo ở `frontend/src/games/tailor/clothes.mjs`. Hàng gửi tới siêu thị, kho cảng, thị trấn hoặc chở bằng xe tải (`?don=recycle`). Quà xanh lưu số lượt ở trường `green` của từng trò, riêng thị trấn lưu phút hết hạn. Bốn vải vụn đổi được ba phần vải cho xưởng may. Kiểm tra: `node --test frontend/src/games/recycle/rules.test.mjs backend/games/recycle/recycle.test.js` và `e2e/recycle.e2e.cjs`.
+
+### Đế chế năng lượng — /de-che-nang-luong
+Trò thứ mười dùng ví chung, bảng `energies`, API `/energy/*`, không cộng thêm vốn. Trại mới có sẵn một pin mặt trời và 30 số điện, khu phố luôn cần nối điện nên ví rỗng vẫn chơi được. Thời tiết, ngày đêm và giá điện đổi mỗi 10 phút, tính từ giờ máy chủ nên mọi người thấy giống nhau. Điện và nhiên liệu lưu theo phần mười, `advance` chạy bù từng phút, tối đa 24 giờ.
+Bảng dây sinh từ một mã số và luôn giải được. Trình duyệt gửi cả danh sách lần xoay một lần, máy chủ xoay lại rồi mới trả tiền, xem `board`, `flow` và `judge` trong `rules.mjs`. Chín trò kia làm việc thật thì sinh thêm khu cần nối. Điện cấp cho trò khác lưu số lượt ở trường `power`, riêng thị trấn lưu phút hết hạn. Nhiên liệu ủ từ rác hữu cơ hoặc nông sản. Kiểm tra: `node --test frontend/src/games/energy/rules.test.mjs backend/games/energy/energy.test.js` và `e2e/energy.e2e.cjs`.
+
+### Công ty xây dựng — /cong-ty-xay-dung
+Trò thứ mười một dùng ví chung, bảng `builders`, API `/build/*`, không cộng thêm vốn. Công ty mới có sẵn ít vật liệu và khu phố luôn có việc không tốn vật liệu nên ví rỗng vẫn chơi được. Mỗi công trình qua bốn bước: làm móng, dựng khối theo bản vẽ, hoàn thiện, bàn giao. Giờ tính theo đồng hồ máy chủ nên đi vắng vẫn xây tiếp.
+Bản vẽ sinh từ một mã số và luôn giải được: xếp khối trên lưới 3×3, 4×4 hoặc 5×5 sao cho nhìn từ trước và từ bên đúng độ cao, ít khối nhất được 3 sao. Trình duyệt gửi độ cao từng ô một lần, máy chủ chấm lại, xem `plan`, `fits` và `judge` trong `rules.mjs`. Mười ba trò kia làm việc thật thì sinh thêm đơn đặt xây. Giá vật liệu đổi mỗi 10 phút. Tầng xây thêm cho trò khác lưu vĩnh viễn ở trường `wing`, tối đa 3. Hàng tái chế mã 32–34 đổi được thành thép, kính và gạch. Kiểm tra: `node --test frontend/src/games/build/rules.test.mjs backend/games/build/build.test.js` và `e2e/build.e2e.cjs`.
+
+### Gara ô tô — /gara-o-to
+Trò thứ mười hai dùng ví chung, bảng `garages`, API `/garage/*`, không cộng thêm vốn. Khu phố luôn có xe cần sửa và không tốn đồ nghề nên ví rỗng vẫn chơi được. Mỗi xe qua ba bước: lắp hộp máy, rửa và chờ sơn khô, trả khách. Giờ tính theo đồng hồ máy chủ.
+Hộp máy sinh từ một mã số và luôn có cách đạt 3 sao: lắp bánh răng ba cỡ vào trục để truyền sức quay từ động cơ tới bánh xe đúng chiều, thêm quạt mát và đèn. Trình duyệt gửi danh sách bánh đã lắp một lần, máy chủ tính lại chiều quay rồi chấm sao, xem `plan`, `turn` và `judge` trong `rules.mjs`. Mười ba trò kia làm việc thật thì sinh thêm xe hỏng. Giá đồ nghề đổi mỗi 10 phút.
+Bảo dưỡng cho trò khác lưu giờ hết hạn ở trường `care`, mỗi lần 3 giờ thật, cộng dồn tối đa 12 giờ, riêng thị trấn lưu phút hết hạn. Tám xe cổ mua, sửa, sơn màu và trưng bày, mỗi xe tăng tiền công 3%. Hàng tái chế mã 32, 33, 35 đổi được thành nhông xích, sơn và nệm. Kiểm tra: `node --test frontend/src/games/garage/rules.test.mjs backend/games/garage/garage.test.js` và `e2e/garage.e2e.cjs`.
+
+### Quản lý sân bay — /quan-ly-san-bay
+Trò thứ mười ba dùng ví chung, bảng `airports`, API `/airport/*`, không cộng thêm vốn. Khu phố luôn có khách đi máy bay nhỏ và không tốn đồ dùng nên ví rỗng vẫn chơi được. Mỗi chuyến qua ba bước: xếp chỗ, bay, hạ cánh nhận tiền. Giờ tính theo đồng hồ máy chủ.
+Khoang ghế sinh từ một mã số và luôn có cách để mọi khách đều vui: mỗi khách có một hoặc hai điều ước như ngồi sát cửa sổ, sát lối đi, hàng đầu, hàng cuối, cạnh bạn hoặc xa một người. Trình duyệt gửi số ghế của từng khách một lần, máy chủ chấm lại, xem `plan`, `met` và `judge` trong `rules.mjs`. Mười ba trò kia làm việc thật thì sinh thêm đoàn đặt vé. Giá đồ dùng đổi mỗi 10 phút.
+Đưa khách du lịch tới trò khác thì lưu số lượt ghé ở trường `tour`, mỗi lượt được thêm xu khi trò đó kiếm tiền, chờ tối đa ba đoàn. Số lượt, số xu và hàm `greet` nằm ở `visit.mjs`. Tám đường bay mới mở, khai trương, sơn máy bay rồi nhận bưu thiếp, mỗi tấm tăng tiền công 3%. Hàng tái chế mã 31, 32, 35 đổi được thành suất ăn, phụ tùng và quà bay. Kiểm tra: `node --test frontend/src/games/airport/rules.test.mjs backend/games/airport/airport.test.js` và `e2e/airport.e2e.cjs`.
+
+### Xưởng nội thất — /xuong-noi-that
+Trò thứ mười bốn dùng ví chung, bảng `furnitures`, API `/furniture/*`, không cộng thêm vốn. Khu phố luôn có ghế cũ cần làm lại và không tốn vật liệu nên ví rỗng vẫn chơi được. Mỗi đơn qua ba bước: xẻ gỗ, khô sơn, giao khách. Giờ tính theo đồng hồ máy chủ.
+Tấm gỗ 5×5, 6×6 hoặc 7×7 sinh từ một mã số và luôn giải được: chia thành các miếng chữ nhật, mỗi miếng chứa đúng một con số bằng số ô của nó. Trình duyệt gửi danh sách miếng đã xẻ một lần, máy chủ chấm lại, xem `plan`, `right` và `judge` trong `rules.mjs`. Mười ba trò kia làm việc thật thì sinh thêm đơn đặt hàng. Giá vật liệu đổi mỗi 10 phút.
+Mỗi trò bày được ba món nội thất, lưu số món ở trường `decor` của trò đó. Trò làm việc thật thì sinh lượt tiền thuê, mỗi nơi giữ tối đa 10 lượt tới khi ghé thu; mức giá ở `decor.mjs`. Tám mẫu đẹp mở, xẻ gỗ, dán keo rồi sơn, mỗi mẫu tăng tiền công 3%. Ba món của Nhà máy tái chế đổi được thành ốc vít, vải bọc và bông nệm. Kiểm tra: `node --test frontend/src/games/furniture/rules.test.mjs backend/games/furniture/furniture.test.js` và `e2e/furniture.e2e.cjs`.
+
 ### Thị trấn hạnh phúc — /thi-tran-hanh-phuc
-Tạo thị trấn lần đầu góp 180 xu vào ví. Chạm biển hiệu để mở một trong bảy trò. Thị trấn cũ được tự thêm cảng và xưởng may vào ô trống sát đường. Nối công trình vào đường trung tâm, mở đất từ 7×7 đến 11×11. Mỗi phút cập nhật dân số, tiêu thụ, thuế và tiền thuê nhà, tối đa 8 giờ mỗi lần tính bù. Thu tiền trong mục Dân cư. Lễ hội mỗi 10 phút nhân đôi thuế. Dân số đã lưu làm tăng sức mua tại siêu thị và tần suất khách ghé quán.
-Mục Tiếp tế mở tuyến xe từ trại hoặc nhà máy, một món tương ứng sáu suất lương thực hoặc hàng chế biến. Mã sáu số trong mục Bạn bè chỉ cho xem thị trấn, không cấp quyền quản lý hay xem ví.
+Tạo thị trấn lần đầu góp 180 xu vào ví. Chạm một cơ sở để mở một trong mười ba trò. Thị trấn cũ được tự thêm cảng, xưởng may, nhà máy tái chế, đế chế năng lượng, công ty xây dựng, gara, sân bay và xưởng nội thất vào ô trống sát đường. Nối công trình vào đường trung tâm, mở đất từ 7×7 đến 15×15. Mỗi phút cập nhật dân số, tiêu thụ, thuế và tiền thuê nhà, tối đa 8 giờ mỗi lần tính bù. Lễ hội mỗi 10 phút nhân đôi thuế. Dân số làm tăng sức mua tại siêu thị và tần suất khách ghé quán.
+Bản 2.0 đánh số ô theo `20*y+x`; thị trấn cũ (`11*y+x`) được hàm `upgrade` đổi một lần, giữ nguyên vị trí công trình. Hai đường trung tâm chia đất thành khu công nghiệp, thương mại, cảng biển và dân cư. Cấp nhà lưu ở `lv`. Người, xe và tàu trên bản đồ tính vị trí từ giờ máy chủ, không tốn thêm yêu cầu.
+Kho (`?tab=kho`): `chain.mjs` đọc dữ liệu cả mười bốn trò trong một câu SQL để dựng tồn kho, cảnh báo, gợi ý, xe và tàu. `logistics.mjs` liệt kê các tuyến chuyển hàng; mỗi lần chuyển gọi thẳng API sẵn có của trò giữ hàng hoặc mở xe tải.
+Tài chính (`?tab=tai-chinh`): bảng `business_ledger` cộng thu chi theo giờ và theo trò, do trigger trong `backend/site/businessWallet.js` tự ghi mỗi khi tiền đổi, giữ 62 ngày, không tính vốn mở trò. Biểu đồ dùng giờ Việt Nam. Thêm trò dùng ví chung thì thêm vào `sources` và `keys` trong tệp đó. Bảng tỷ phú chỉ gửi tên và số tiền trong ví, người chơi ẩn tên được.
+Mã sáu số trong mục Bạn bè chỉ cho xem thị trấn, không cấp quyền quản lý hay xem ví, kho và mục tiêu. Kiểm tra: `node --test frontend/src/games/town/*.test.mjs backend/games/town/town.test.js` và `e2e/town.e2e.cjs`.
+
+**Nhân viên và tự động hóa** (`?tab=nhan-vien`): mỗi cơ sở thuê một người quản lý, ba cấp giá 150, 400 và 900 xu, trả từ ví chung. Mỗi ca 5 phút làm tối đa 4, 8 hoặc 14 việc theo cấp, lương 1 xu mỗi việc đã làm. Ví luôn được chừa lại 0, 200, 1.000 hoặc 5.000 xu (mặc định 200). Khi chủ vắng, ca được làm bù tối đa 8 giờ. Không có tiến trình chạy nền: `backend/site/staff.js` làm bù khi chủ mở bất kỳ trò nào trong chuỗi, lưu ở bảng `staffs`. Việc của từng người nằm trong `frontend/src/games/town/shift.mjs`, luôn đi qua luật sẵn có của từng trò; giá và lời mô tả ở `crew.mjs`.
+
+**Nhiệm vụ** (`?tab=nhiem-vu`), API `/quests/*`, trạng thái lưu ở `quest` trong dữ liệu thị trấn với số phiên bản riêng:
+- Lễ hội mùa đổi mỗi tuần theo mùa của nông trại, tính từ 0 giờ thứ Năm giờ Việt Nam. Mười ba việc, mỗi trò một việc, đếm từ lần đầu mở thị trấn trong tuần; món hợp mùa tính gấp đôi. Mỗi việc 60 xu. Xong cả mười ba thì tốn suất dự trữ để mở hội: 300 xu, công trình quà, trang phục cư dân và 10 phút lễ hội. Đã có quà thì nhận gấp đôi xu.
+- Chuỗi nhiệm vụ gồm sáu chương làm lần lượt. Xong cả sáu có cổng vàng, rồi lặp lại với mục tiêu cao hơn, tối đa gấp 5.
+- Hợp đồng lớn: ba lời mời mỗi ngày, nhận một cái một lúc, giao trong 24 giờ từ kho trại, nhà máy, xưởng may và cảng. Giao đủ được trả 1,5 lần giá thường, hết hạn thì trả giá thường cho phần đã giao.
+- Mục tiêu và thưởng lễ hội, cỡ hợp đồng nhân 1, 2, 4, 7 theo cấp thị trấn. Chữ và số liệu ở `tales.mjs`, luật ở `quests.mjs`. Trại và nhà máy đếm món đã làm ở `got`. `backend/site/whole.js` đọc và ghi cả mười bốn trò trong một giao dịch, dùng chung cho nhân viên, nhiệm vụ và giao thương. Kiểm tra: `node --test frontend/src/games/town/quests.test.mjs backend/site/quests.test.js`.
+
+**Chợ và giao thương** (`?tab=cho`), API `/trade/*`, mã ở `backend/site/trade.js`, số liệu ở `trade.mjs`, lấy và cất hàng ở `stores.mjs`:
+- Mở khi thị trấn từng đạt 15 cư dân. Người mới vẫn được nhận quà, vào nhóm, nhờ góp hàng và góp tàu.
+- Mua bán: tối đa 6 tin, mỗi tin 50 món, giá từ 50% đến 200% giá gốc, treo 48 giờ, phí chợ 5% trừ vào người bán. Hàng bán và tiền đặt mua bị giữ ngay khi đăng. Có thể đăng riêng cho một bạn.
+- Mọi thứ gửi cho người khác vào bảng `parcels` để họ tự nhận, nên máy chủ không sửa ván của người khác. Món chưa có chỗ cất thì nằm lại trong hộp thư.
+- Tặng quà và góp giúp: chỉ gửi hàng, tổng tối đa 300 xu giá gốc mỗi ngày. Lời nhắn và tên hợp tác xã chọn từ danh sách có sẵn.
+- Hợp tác xã: lập mất 300 xu, tối đa 12 người. Mỗi tuần hai tàu chung, bốn món mỗi tàu, lượng hàng theo số người và số tàu đã chở. Góp được trả giá gốc ngay, tàu đầy thêm 60% phần đã góp.
+- Thi đua tuần: tự ghi danh. Điểm gồm hạnh phúc, dân số, cấp nhà, trang trí, quà lễ hội và tiền trong ví (tối đa 200 điểm), cộng 5 điểm mỗi tim, tối đa 10 tim. Từ ba người ghi danh, ba hạng đầu nhận 500, 300, 200 xu, còn lại 50 xu, gửi khi mở mục Chợ tuần sau. Tuần đổi lúc 0 giờ thứ Năm giờ Việt Nam.
+- Không gửi mã người chơi ra ngoài, chỉ gửi tên và mã thị trấn. Kiểm tra: `node --test frontend/src/games/town/trade.test.mjs backend/site/trade.test.js`.
+
+### Trốn tìm hóa vật 3D · /tron-tim-hoa-vat-3d
+
+Đấu máy hoặc chơi online 2–12 người bằng mã phòng, có máy bù chỗ. Phe trốn có 12 giây chuẩn bị và cần sống sót 90 giây. WASD, mũi tên hoặc cần cảm ứng để đi. Space để đổi hình hoặc quét ô hiện tại và bốn ô kề. Quét hụt chờ 4 giây. Mỗi 20 giây hiện gợi ý vùng ẩn nấp.
+
+### Đại chiến âm nhạc · /dai-chien-am-nhac
+
+Nhấn D F J K hoặc chạm bốn làn theo nhạc. Đấu máy hoặc online 2–8 người, máy bù chỗ. Có 5 bài tự soạn, mỗi bài 48 giây và ba độ khó. Bốn bài mới nằm ở `frontend/src/games/beat/songs.mjs`, trình duyệt tổng hợp tiếng bằng `synth.mjs` nên không cần tệp âm thanh; nốt chơi lấy thẳng từ giai điệu.
+
+### Tìm điểm khác biệt · /tim-diem-khac-biet
+
+Đấu bot hoặc chơi online 2–8 người. Ba vòng tranh, mỗi vòng 5, 7 hoặc 9 điểm khác biệt theo độ khó. Chạm đúng trước nhận một điểm, chạm sai chờ 2 giây.
+
+### Trường học ma ám 3D · /truong-hoc-ma-am-3d
+
+Phối hợp cùng bot hoặc online 2–6 người. W/S tiến lùi, A/D quay, F bật tắt đèn, E ẩn trong tủ tím. Thu bùa, cứu người bằng cách đến gần và đưa một người thật tới cổng xanh.
+
+### Múa lân ngày Tết · /mua-lan-ngay-tet
+
+Phối hợp đầu và đuôi lân với bot hoặc phòng 2–6 người, ghép cặp theo thứ tự vào phòng. A/← cúi, Space bật cao, D/→ vươn. Một đội cần vượt ít nhất nửa số cọc. Nhiều đội thi điểm.
+
+### Biệt đội gỡ bom · /biet-doi-go-bom
+
+Giải đố phối hợp với bot hoặc phòng 2–6 người. Người thao tác phát cặp ký hiệu, chuyên gia tra sổ và gửi chỉ dẫn để cả đội giải bảng. Đổi vai sau mỗi khóa. Sai ba lần hoặc hết giờ thì thua.
+
+### Thám tử phá án 3D · /tham-tu-pha-an-3d
+
+Điều tra tám vụ trộm (hồ sơ ở `frontend/src/games/detective/cases.mjs`) cùng bot hoặc trong phòng 2–6 người. Chạm các điểm đánh số, chọn dụng cụ, đối chiếu camera với lời khai. Năm vụ sau có vật chứng giả hoặc nhật ký chỉ ghi người vắng mặt. Tìm đủ sáu manh mối và bỏ phiếu theo đa số người thật.
+
+### Tàu ngầm gặp nạn 3D · /tau-ngam-gap-nan-3d
+
+Phối hợp 2–8 người online hoặc chơi cùng hai bot. Chạm nút trạm hay nhấn 1–8 để sửa chữa, giữ oxy, bơm nước hoặc tăng tốc. Khi sonar báo vật cản, chọn nổi hoặc lặn trước khi đồng hồ về 0. Máy phụ trách các trạm kỹ thuật, người chơi quyết định hướng. Bốn vùng biển với hành trình giới hạn 120 giây.
+
+### Đại chiến bóng né 3D · /dai-chien-bong-ne-3d
+
+Chơi cùng bot hoặc online 2–12 người, từ 1 đấu 1 đến 6 đấu 6, trên ba sân. Máy bù ghế trống. WASD, phím mũi tên hoặc cần cảm ứng để chạy, Space để ném, Q để lướt né, E để bắt bóng. Bắt được bóng thì loại người ném và cứu một đồng đội. Mỗi hiệp 40 giây, thắng hai hiệp trước là thắng trận, tối đa ba hiệp.
+
+### Bóng chuyền bãi biển 3D · /bong-chuyen-bai-bien-3d
+
+Chơi cùng máy hoặc online 2–6 người. Chọn 1 đấu 1, 2 đấu 2 hoặc 3 đấu 3. Máy bù ghế trống. Dùng WASD, phím mũi tên hoặc cần cảm ứng để đón bóng. Space để giao, nhảy đập hoặc chắn bóng. E để chuyền. Chọn trận tới 7, 15 hoặc 21 điểm, phải hơn 2 điểm mới thắng, không tính giờ.
+
+### Bịt mắt chỉ đường 3D · /bit-mat-chi-duong-3d
+
+Một người dẫn và một người bịt mắt mỗi đội. Chơi với bot hoặc lập phòng 2–8 người, tối đa 4 đội. Dùng WASD, mũi tên hoặc nút trên màn hình để gửi chỉ dẫn hay đi từng ô. Thu đủ ngọc và tới cờ trong 120 giây. Chơi lại đổi vai và tạo mê cung mới.
+
+### Đấu trường robot 3D · /dau-truong-robot-3d
+
+Chơi cùng bot hoặc online 2–8 người. Tùy chọn ba khung robot, ba loại súng và ba đấu trường. WASD hoặc phím mũi tên để đi, giữ Space bắn tự ngắm và nhấn E bật khiên. Có cần và nút cảm ứng. Hạ 5 đối thủ hoặc dẫn đầu khi hết 90 giây để thắng.
+
+### Biệt đội cứu hỏa 3D · /biet-doi-cuu-hoa-3d
+
+Sáu địa điểm, mỗi nhiệm vụ 120 giây. Chơi cùng hai bot hoặc lập phòng 2–8 người. Bot bù đủ ba thành viên và thay người rời trận. Dùng WASD hoặc phím mũi tên để đi, giữ Space phun nước, nhấn E cõng hoặc đặt người xuống. Trạm chữ thập xanh nhận người và nạp nước. Trên điện thoại dùng cần và hai nút cảm ứng.
+
+### Thần giao cách cảm · /than-giao-cach-cam
+
+Chơi với bot hoặc lập phòng online 2–12 người. Chọn 3, 5 hoặc 10 câu từ 36 câu hỏi. Trong 20 giây mỗi người chọn kín một đáp án. Mỗi người cùng đáp án đem lại một điểm, bỏ lượt không tính. Với hai người, cùng thắng nếu trùng ít nhất nửa số câu. Xem lại các câu và tỷ lệ hợp ý khi kết thúc.
+
+### Tam sao thất bản · /tam-sao-that-ban
+
+Viết câu, truyền tranh rồi đoán luân phiên 3, 5 hoặc 7 lượt. Chơi cùng bot hoặc phòng 2–12 người, máy bù tối thiểu 3 ghế. Cuối ván xem từng cuốn sổ, phát lại nét vẽ và bình chọn trang yêu thích.
+
+### Các trò chơi trên một thiết bị
+
+Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.test.mjs` và giao diện trong `frontend/src/games/<thư mục>/`. Kiểm thử luật bằng `node --test frontend/src/games/<thư mục>/rules.test.mjs`, chơi thử tất cả bằng `node e2e/solo15.e2e.cjs` (Playwright, Chrome, cần trang đang chạy).
+
+| Đường dẫn | Thư mục | Nội dung |
+| --- | --- | --- |
+| `/danh-chuyen` | `danhchuyen` | Đánh chuyền: tung bóng, nhặt que theo bàn, một mình |
+| `/da-cau` | `dacau` | Đá cầu: tâng bằng chân, gối, đầu hoặc đấu qua lưới 11, 21 điểm |
+| `/nem-lon` | `nemlon` | Ném lon: tháp nhiều tầng, tính điểm theo lượt cho 1–2 người |
+| `/co-vay` | `covay` | Cờ vây 9×9 và 13×13: luật Ko, kiểm quân chết rồi tự tính đất |
+| `/chiem-lanh-tho` | `dicewars` | Tung xúc xắc chiếm đất, 3–5 phe, 3 mức máy |
+| `/hanh-trinh-the-bai` | `deckrogue` | Xây bộ bài leo 6 tầng tháp |
+| `/rot-nuoc-phan-mau` | `watersort` | Rót nước: 72 màn chia 3 độ khó, gợi ý, đi lại, ống phụ, bàn chung mỗi ngày |
+| `/giai-cuu-ket-xe` | `rushhour` | Bãi xe 6×6, 20 màn, chấm sao theo số nước tối ưu |
+| `/mat-chuoc-xep-tang` | `mahjong` | Mạt chược xếp tầng, 3 thế bài; gợi ý và xáo bài cộng 15 giây |
+| `/noi-dong-mau` | `flowfree` | 30 màn nối màu phủ kín bàn 5×5, 6×6, 7×7 |
+| `/bong-ro` | `basketball` | Ném rổ 60 giây, sinh tồn, đấu máy; luật thật 2–3 điểm theo vạch và ném phạt, hoặc kiểu vui nhân điểm |
+| `/pha-gach` | `breakout` | Phá gạch 15 màn hoặc vô tận, 5 vật phẩm |
+| `/ban-bi-sat` | `pinball` | Bắn bi sắt 2 bàn, có đường dốc và Multiball |
+| `/giai-o-chu` | `crossword` | Ô chữ tiếng Việt 8 chủ đề, tự lưu ô chữ dở, ô chữ chung mỗi ngày |
+| `/bau-cua-tom-ca` | `baucua` | Bầu cua online 2–6 người hoặc chơi với 3 máy: đoán 3 lượt mỗi ván, trúng mặt xúc xắc thì cộng điểm, không đặt cược |
+| `/dua-thuyen-rong` | `dragonboat` | Gõ trống theo nhịp, đổi làn né xoáy nước, đua 1000 m, mọi thuyền đều về đích và xếp đủ hạng |
+| `/co-ganh` | `coganh` | Cờ gánh 5×5: gánh và vây để đổi màu quân, bật tắt được luật thế mở (bị mở là phải vào gánh) |
+| `/rung-chuong-vang` | `quiz` | Rung chuông vàng: 300 câu, 5 chủ đề, 19 thí sinh máy hoặc phòng online 2–20 người (5, 10 hoặc 15 câu) |
+| `/chiec-non-ky-dieu` | `wheel` | Quay nón, đoán chữ, giải ô chữ tiếng Việt cho 1–3 người; chỉ người giải được giữ điểm vòng |
+| `/mat-danh` | `codenames` | Mật danh online 2–4 người (máy bù chỗ trống), hai đội, bốc ngẫu nhiên đội đi trước (9 thẻ, đội sau 8), đội trưởng gợi ý, điệp viên mở thẻ |
+| `/meo-no` | `meowboom` | Mèo nổ online 2–5 người, bàn 3–5 ghế có máy bù chỗ trống: rút bài, gỡ mèo; bị xin bài thì tự chọn lá đưa; ai cũng Chặn được và chặn lại được lá Chặn |
+| `/co-tu-dong` | `autobattler` | Mua quân, ghép sao, kích hoạt tộc hệ rồi tự giao tranh |
+| `/ban-bong-mau` | `bubbles` | Bắn bóng: Vô tận và 30 màn giải đố |
+| `/giai-tranh-so` | `nonogram` | 30 tranh số 5×5 đến 10×10, mỗi tranh chỉ có một lời giải, tranh chung mỗi ngày |
+| `/bong-ban` | `pingpong` | Bóng bàn (bàn chuẩn ra ngoài mất điểm hoặc bàn có thành, hơn 2 điểm mới thắng) và Air Hockey, đấu máy hoặc cùng máy |
+
+### Thử thách cá nhân
+
+Trong mỗi trò, mở **Cách chơi → Thử thách cá nhân** để chọn một mục tiêu Dễ, Vừa hoặc Khó. Có thể bỏ giới hạn giờ trước khi chọn. Đồng hồ tính cả thời gian rời trang. Người chơi mở lại mục này để xác nhận hoàn thành hoặc dừng lượt. Kỷ lục cá nhân lưu trong trình duyệt theo người chơi và trò chơi, không tác động kết quả thi đấu online. Khi thêm trò, khai báo ba mục tiêu trong `frontend/src/trails.mjs` theo mã ảnh bìa của hướng dẫn.
+
+Phá gạch, Bắn bóng màu, Đánh chuyền, Đá cầu và Bóng bàn có thêm mức Cao thủ riêng trong phần thiết lập ván chơi.

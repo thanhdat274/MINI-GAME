@@ -159,4 +159,7 @@
 @media(max-width:700px){
   .oaq .oaq-tabs button{font-size:13px;padding:5px 2px}
 }
-
+@media(orientation:landscape) and (min-height:541px){
+  #root#root#root main.oaq{position:relative}
+  #root#root#root .oaq > .oaq-top{top:2px;right:8px;z-index:2;margin:0}
+}

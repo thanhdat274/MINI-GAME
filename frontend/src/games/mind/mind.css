@@ -1,0 +1,33 @@
+main.mc-game{display:block;width:min(680px,96vw);margin:8px auto;text-align:center;overflow-wrap:anywhere}
+.mc-stage{--wash:#9674f316;--edge:#9876ef59;padding:6px;color:var(--ink)}
+.mc-top,.mc-time,.mc-line,.mc-scores>div,.mc-pages{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mc-top{margin-bottom:12px}
+.mc-time{flex:1;max-width:260px;min-width:65px}
+.mc-time progress{width:100%;min-width:15px;accent-color:#8256dc;height:13px}
+.mc-top button,.mc-pages button{min-width:36px;padding:6px}
+.mc-card{border:1px solid var(--edge);background:radial-gradient(ellipse at top,#aa78ff26,transparent 78%),var(--wash);padding:clamp(12px,3vw,24px);border-radius:24px}
+.mc-card h2{font-size:clamp(19px,3vw,26px);line-height:1.3;margin:12px auto 20px;text-wrap:balance}
+.mc-card p{font-size:14px;margin:18px 0 4px}
+.mc-options,.mc-scores,.mc-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mc-options button{display:grid;justify-items:center;align-content:center;gap:7px;min-height:112px;font-size:16px;border:2px solid #33245a;border-radius:18px;background:#d3c6ff;color:#27194c;box-shadow:0 4px #352761;padding:10px}
+.mc-options button:nth-child(2){background:#ffccd9}
+.mc-options button:nth-child(3){background:#9debdc}
+.mc-options button:nth-child(4){background:#ffe19b}
+.mc-options button span{font-size:34px;line-height:1.2}
+.mc-options button[aria-pressed=true],.mc-pages button[aria-pressed=true]{opacity:1;outline:3px solid #9163ff;outline-offset:2px}
+.mc-line{margin:16px 0 9px;font-size:14px}
+.mc-scores,.mc-groups{gap:7px}
+.mc-scores>div,.mc-groups>div{border:1px solid var(--edge);padding:10px;border-radius:14px;background:var(--wash);font-size:14px}
+.mc-scores b{white-space:nowrap}
+.mc-stage .mc-own{background:#8851ec;color:white}
+.mc-groups{margin:14px auto}
+.mc-groups span{display:block;margin-top:6px;font-size:13px}
+.mc-gain{font-weight:bold}
+.mc-pages{flex-wrap:wrap;justify-content:center;margin:12px 0}
+.mc-result summary{cursor:pointer;margin-top:18px;font-weight:bold}
+.mc-rate{font-size:40px;font-weight:900;color:#9366f9}
+.mc-again{margin-top:14px}
+@media(max-height:540px){.mc-options button{min-height:70px;display:flex;align-items:center;justify-content:center}.mc-card h2{margin:6px}.mc-card{padding:9px}.mc-card p{margin-top:10px}}
+@media(max-width:420px){.mc-options button{padding:6px;font-size:15px;min-height:97px}.mc-scores>div{padding:8px;font-size:13px}}
+
+.mc-time b{white-space:nowrap;min-width:34px}.mc-stage .mc-own{background:#6634c9}.mc-game .mc-stage .mc-own span{color:white}.mc-groups>div:only-child{grid-column:1/-1}

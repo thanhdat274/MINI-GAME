@@ -1,0 +1,141 @@
+.dj-page {
+  width: min(100%, 420px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 12px;
+  color: var(--ink);
+}
+
+.dj-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
+  border-radius: 14px;
+  padding: 8px 12px;
+}
+
+.dj-stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.92rem;
+}
+
+.dj-stat {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.dj-stat small {
+  font-size: 0.72rem;
+  opacity: 0.7;
+}
+
+.dj-stat b {
+  font-size: 1.08rem;
+}
+
+.dj-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dj-stage {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 360 / 560;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.24));
+  background: #75cbe4;
+  touch-action: none;
+  user-select: none;
+}
+
+.dj-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dj-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  background: rgba(15, 23, 42, 0.62);
+  color: #ffffff;
+  backdrop-filter: blur(3px);
+}
+
+.dj-overlay h2 {
+  margin: 0;
+  font-size: 1.45rem;
+}
+
+.dj-overlay p {
+  margin: 0;
+  font-size: 0.96rem;
+  opacity: 0.92;
+}
+
+.dj-controls {
+  width: 100%;
+  max-width: 360px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.dj-pad {
+  min-height: 48px;
+  border-radius: 14px;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.28));
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+
+.dj-pad:active,
+.dj-pad[data-active='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.dj-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  opacity: 0.72;
+  text-align: center;
+}
+
+@media (max-width: 400px) {
+  .dj-page {
+    padding: 4px 6px 8px;
+    gap: 8px;
+  }
+  .dj-stage {
+    max-height: 62dvh;
+    width: auto;
+  }
+}

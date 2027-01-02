@@ -1,27 +1,165 @@
-# Chơi Vui · Rà soát trải nghiệm và lối chơi
+# Chơi Vui · Rà soát toàn bộ kho game
 
-Kho có 20 thẻ, tương ứng 18 nhóm trò khi gộp hai cặp 2D/3D. Các trò nhỏ bên trong Đoán từ được tính chung. Cột cuối là ý tưởng thử nghiệm, chưa phải tính năng đã triển khai. Chưa có dữ liệu hành vi để kết luận về tỷ lệ quay lại.
+Rà ngày 2027-01-02, 121 trò trong kho. Cột **Luật** so với cách chơi ngoài đời hoặc bản gốc; "Hợp lý" là trò tự nghĩ ra, không có luật gốc để so. Cột **Đề xuất** chưa làm.
 
-| Trò | Điểm nên phát huy | Thử nghiệm đề xuất |
+Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử commit.
+
+## Nên làm trước
+
+1. ✅ Đã xong. **Chỉnh luật cho giống ngoài đời**: thế "mở" của Cờ gánh, đội đi trước ngẫu nhiên của Mật danh, lá Cướp và Chặn của Mèo nổ, trận 15 hoặc 21 điểm của Bóng chuyền, về đủ hạng ở Đua thuyền rồng. Mỗi việc đều nhỏ.
+2. **Thêm nội dung cho trò đang mỏng**: ✅ Đã xong: Đại chiến âm nhạc 5 bài, Thám tử 8 vụ, Rung chuông vàng 300 câu, Bắn bóng màu 30 màn.
+3. **Phòng online cho trò đông người**: Mật danh, Mèo nổ, Bầu cua, Rung chuông vàng.
+4. ✅ **Thử thách mỗi ngày** cho Giải tranh số, Ô chữ, Rót nước: đã làm, có xếp hạng và sao như Dò mìn.
+
+## Dân gian
+
+| Trò | Luật | Đề xuất |
 |---|---|---|
-| UNO | Tùy luật, bot và phòng đông người | Đặt nút chơi nhanh một ván lên đầu, thu gọn tùy chọn. Đưa mã phòng vào sảnh chung. |
-| Kéo co | Canh nhịp, hiệp phụ | Sau hiệp hiện số nhịp chuẩn và ai cứu đội ở nhịp cuối. |
-| Bắn bi | Thi đấu đôi mang màu sắc sân trường | Thử thách ít cú bắn nhất trên cùng thế bi mỗi ngày. |
-| Đuổi hình bắt chữ | 180 câu, chơi nhóm | Ưu tiên câu cả nhóm ít gặp, sau ván cho xem lại câu sai và lời giải. |
-| Đặt bom mê cung | Ba bản đồ, cùng máy, online, 2D/3D | Thêm nhiệm vụ phối hợp hai người phá đường thoát trước giờ đóng cửa. |
-| Rắn săn mồi | Sinh tồn có vòng bo, chơi tính giờ | Cho người bị loại theo dõi đối thủ vừa hạ mình và đăng ký ván kế. |
-| Nối hình | Combo, gợi ý, đảo bàn | Bàn chung 60 giây, so chuỗi nối dài nhất với bạn. |
-| Dò mìn | Ba mức và kỷ lục thời gian | Chế độ luyện giải thích vì sao một ô chắc chắn an toàn. |
-| 2048 | Hoàn tác, sao, lưu ván | Thử thách đạt 256 trong số lượt giới hạn với cùng dãy ô mới. Tách khỏi ván đang lưu. |
-| Lật ảnh | Trí nhớ, thử thách chung | Đấu tiếp sức hai người, một người lật sai thì người kia tận dụng thông tin. |
-| Đoán từ | Nhiều cấp, từ trong ngày, nhóm trò chữ | Đổi mô tả thẻ để người chơi biết có thể đấu bot, cùng máy và online. |
-| Cờ caro | Bot có cá tính, ba độ khó, cùng máy, phòng | Cuối ván cho thử lại từ nước bỏ lỡ cơ hội chặn đối thủ. |
-| Ô ăn quan | Trò dân gian có tiến trình riêng | Bài tập một nước ăn nhiều nhất, minh họa đường rải và cách tính điểm. |
-| Nối từ | Anh/Việt, phòng nhóm | Chế độ hợp tác nối 20 từ, cả nhóm dùng chung ba mạng. |
-| Bắn tàu | Đọc vị đối thủ | Sau ván cho tua lại các phát bắn và thời điểm phát hiện từng tàu. |
-| Cá ngựa | Hai góc nhìn, phù hợp nhóm | Một thẻ chọn 2D/3D, nhớ lựa chọn. Thử luật đua nhanh chỉ cần đưa một ngựa về. |
-| Cờ vua | Hai góc nhìn, bài chiếu hết hằng ngày | Sau khi hết lượt, cho xem chuỗi đáp trả chứng minh lời giải. |
-| Sudoku | Ghi chú, gợi ý, nhiều mức | Gợi ý theo từng bước suy luận, để người chơi tự điền đáp án. |
+| Ô ăn quan | Đúng. Có luật quan non và bàn 3–4 người | Bài tập "một nước ăn nhiều nhất"; chế độ đồng hồ 10 giây mỗi nước |
+| Cờ gánh | Đúng, có luật thế "mở" bật tắt được | Bàn 7×7; máy Khó tính sâu hơn 3 nước; phòng online |
+| Bắn bi | Đúng. Có bộ 13 viên kiểu Ringer | Sân gạch, sân đất dốc; kiểu chơi "bắn lỗ" |
+| Kéo co | Đúng | Sân bùn, sân tuyết đổi độ trượt; ghi lại ai cứu đội ở nhịp cuối |
+| Lô tô | Đúng | Kinh 4 góc, kinh cả vé; thêm bài rao lô tô |
+| Đánh chuyền | Đúng thứ tự bàn 1–10 | Thêm bàn chuyền tay, chống, quét; 2 người thay lượt khi hỏng |
+| Đá cầu | Trận 11 hoặc 21 điểm, hơn 2 điểm mới thắng | Thi 2–2; động tác tạt, móc |
+| Ném lon | Đúng kiểu sân trường | Sân đình, bãi biển có gió; lon nặng, lon thưởng |
+| Bầu cua tôm cá | Đoán mặt tính điểm, không đặt cược | Đoán cặp hai con được thưởng thêm điểm |
+| Đua thuyền rồng | Đúng, về đủ hạng 1–4 | Sông Hương, Ngã Ba Sông có dòng chảy khác nhau; online |
+| Múa lân | Hợp lý | Bài hái lộc, lân gặp Ông Địa; thêm nhịp trống; cọc cao thấp theo màn |
+
+## Cờ và bài
+
+| Trò | Luật | Đề xuất |
+|---|---|---|
+| Cờ vua | Đúng, đủ nhập thành, bắt qua đường, luật 50 nước | Cờ vua 960; câu đố theo chủ đề (ghim, chĩa đôi); xem lại ván kèm nước tốt nhất |
+| Cờ tướng | Đúng, có xử chiếu mãi và cờ úp | Bài tập tàn cuộc; chấp xe, chấp mã |
+| Cờ caro | Đúng, có chặn hai đầu, Swap2, Renju | Câu đố "thắng trong 3 nước"; bàn 19×19 |
+| Cờ lật | Đúng | Bàn 6×6 cho trẻ em, 10×10 cho người giỏi |
+| Cờ vây mini | Đúng Ko, tính theo diện tích, cộng 5,5 điểm | Bàn 19×19; đá chấp; câu đố sống chết; online |
+| Cờ cá ngựa | Đúng, có ván nhanh | Đấu đội 2–2; ô may rủi bật tắt được |
+| Cờ tỷ phú | Đúng, luật nhà là tùy chọn | Bản đồ miền Tây, Tây Nguyên; chế độ 30 phút có đồng hồ |
+| UNO | Đúng theo tờ luật Mattel | Thẻ trống tự đặt luật; giải đấu 3 ván |
+| Tiến lên, Sâm, Phỏm | Đúng, có chặt chồng | Ba cây; bảng tính điểm cả buổi; luật đếm lá từng vùng |
+| Mèo nổ | Giống bản gốc: bị xin bài tự chọn lá đưa, ai cũng Chặn được, Chặn lại được lá Chặn | Online |
+| Hành trình thẻ bài | Luật riêng | Thêm 2 lớp anh hùng, bản đồ rẽ nhánh, di vật |
+| Cờ tự động mini | Luật riêng | Trang bị cho quân; 2 tộc mới; đấu 8 người bằng đội hình đã lưu |
+| Bắn tàu | Đúng, có bắn loạt | Xem lại các phát bắn; bản đồ có đảo che |
+| Chiếm lãnh thổ | Đúng kiểu Dice Wars | Bản đồ Việt Nam; ô núi khó đánh; hai người cùng máy |
+| Thủ thành | Luật riêng | Anh hùng điều khiển được; bản đồ hai cổng |
+| Máy bắn đá | Luật riêng | Tự xây thành rồi đưa bạn phá |
+
+## Giải đố
+
+| Trò | Luật | Đề xuất |
+|---|---|---|
+| Sudoku | Đúng | Sudoku chéo, Killer; gợi ý giải thích từng bước |
+| 2048 | Đúng | Bàn 5×5, 3×3; thử thách số lượt giới hạn |
+| Dò mìn | Đúng, có ô lục giác và kiểu không cần đoán | Ô tam giác; chế độ luyện giải thích vì sao ô an toàn |
+| Nối hình | Đúng, tối đa hai lần rẽ | Chế độ trọng lực (hình trôi sau mỗi cặp); đua hai người |
+| Lật ảnh | Đúng | Ghép bộ ba; ảnh tự đổi chỗ |
+| Đẩy thùng vào kho | Đúng | Thùng băng trượt, cửa và công tắc; chia sẻ màn tự vẽ |
+| Giải mã căn phòng | Hợp lý | Thêm phòng tàu đêm, kim tự tháp; màn hai phòng nối nhau |
+| Xếp gạch | Đúng, có giữ khối | Màn mục tiêu (dọn hàng đánh dấu); đấu 4 người |
+| Thả trái cây | Đúng kiểu ghép dưa hấu | Hộp hình tròn; mùa Tết, Trung thu |
+| Tô màu theo số | Đúng | Tranh Đông Hồ, phong cảnh Việt Nam |
+| Rót nước phân màu | Đúng | Ống bị khóa, màu ẩn "?" |
+| Giải cứu kẹt xe | Đúng | Thêm 20 màn; bãi 7×7; tự tạo màn |
+| Mạt chược xếp tầng | Đúng, chắc chắn có lời giải | Thêm thế rồng, cầu, kim tự tháp; đua giờ |
+| Nối dòng màu | Đúng | Bàn 8×8, 9×9; cầu vượt; ô lục giác |
+| Giải tranh số | Đã sửa các tranh có nhiều lời giải | Tranh 15×15; tranh nhiều màu |
+| Bắn bóng màu | Đúng | Đã có 30 màn; thêm bóng đá, bóng cầu vồng; đấu với máy |
+| Thám tử phá án | Hợp lý, bằng chứng đủ để suy ra một người | Đã có 8 vụ; nhân chứng nói dối theo độ khó |
+| Biệt đội gỡ bom | Hợp lý | Thêm bảng dây điện, mã Morse, mê cung |
+| Tìm điểm khác biệt | Đúng | Mỗi khu thêm tranh; chế độ một mình tính giờ |
+
+## Chữ và đố vui
+
+| Trò | Luật | Đề xuất |
+|---|---|---|
+| Đoán từ | Đúng | Từ ghép 3 tiếng; chủ đề địa danh |
+| Nối từ | Đúng | Luật cấm từ kết thúc "chết"; nối thành ngữ |
+| Đuổi hình bắt chữ | Đúng | Câu đố do người chơi góp, có duyệt |
+| Vẽ hình đoán chữ | Đúng | Vẽ một nét; từ tự đặt theo phòng |
+| Ai là gián điệp | Đúng, có vai mũ trắng | Gói từ theo vùng miền; đồng hồ nói |
+| Ma sói | Đúng, nhiều vai và bản Một đêm | Kịch bản đặt sẵn theo số người; tổng kết ai bỏ phiếu đúng |
+| Giải ô chữ | Đúng | 8 chủ đề mới; cột bí mật kiểu Olympia |
+| Rung chuông vàng | Đã sửa câu hỏi cũ, gồm 34 tỉnh thành | Đã có 300 câu; cứu trợ thí sinh; online cả lớp |
+| Chiếc nón kỳ diệu | Chỉ người giải được ô chữ giữ điểm vòng | Vòng đặc biệt cuối; online |
+| Mật danh | Đúng, chặn gợi ý trùng thẻ, đội đi trước bốc ngẫu nhiên | Gói thẻ hình; online mỗi người một máy |
+| Thần giao cách cảm | Hợp lý | Câu tự đặt; chế độ cặp đôi |
+| Tam sao thất bản | Đúng | Ở điện thoại ngang còn lật 2 trang; thêm chế độ chỉ vẽ |
+
+## Hành động và thể thao
+
+| Trò | Luật | Đề xuất |
+|---|---|---|
+| Bida | Đúng 8 bóng, 9 bóng, carom | Snooker; bài tập thế bi; xem chậm cú đẹp |
+| Bowling | Đúng cách tính điểm | Dầu làn khác nhau; bóng tự chọn nặng nhẹ |
+| Bắn cung | Đúng cự ly 18, 50, 70 m | Cung trần không ống ngắm; bắn 3D hình thú trong rừng |
+| Golf mini | Đúng | Tự vẽ sân; sân Hội An, Hạ Long |
+| Cầu lông | Đúng, cách biệt 2 | Trọng tài thổi giao cầu lỗi; giải đấu nhỏ |
+| Bóng bàn | Cách biệt 2. Bàn chuẩn ra ngoài mất điểm, giao bóng nảy hai bên; bàn có thành là kiểu vui | Đánh đôi; trận nhiều ván |
+| Bóng chuyền bãi biển | Đúng 3 chạm, trận tới 7, 15 hoặc 21 điểm, hơn 2 điểm mới thắng | Gió; sân đêm |
+| Bóng né | Đúng, bắt bóng cứu đồng đội | Sân có vật cản; bóng đặc biệt; chế độ vua né |
+| Bóng rổ | Ném 2–3 điểm theo vạch, có ném phạt; kiểu vui nhân điểm giữ riêng | Thi ném 3 điểm theo 5 vị trí |
+| Bóng đá đầu to | Kiểu vui | Đấu 2–2; kỹ năng riêng từng cầu thủ |
+| Đua xe mini | Hợp lý | Mưa, đêm; đua đội; bản ghi bóng ma của mình |
+| Đua xe địa hình | Hợp lý | Vẽ đường đua; thử thách nhào lộn |
+| Vượt chướng ngại vật | Hợp lý | Đường đua đổi mỗi tuần |
+| Chim cánh cụt | Hợp lý | Đấu đội; vật phẩm hất mạnh |
+| Sơn màu | Hợp lý | Chế độ giữ vùng; súng lăn, súng xa |
+| Rắn săn mồi | Hợp lý | Bản đồ mê cung; nhiệm vụ ngắn |
+| Cá lớn nuốt cá bé | Hợp lý | Đấu đội; vùng nước ngọt Mê Kông |
+| Đặt bom mê cung | Đúng | Phối hợp hai người phá đường thoát |
+| Bắn gà vũ trụ | Hợp lý | Chọn tàu; thử thách chỉ đánh trùm |
+| Sinh tồn Zombie | Hợp lý | Dựng rào; nhiệm vụ hộ tống |
+| Người que | Hợp lý | Giải đấu nhiều sân; khóa vũ khí theo phòng |
+| Robot | Hợp lý | Chiếm điểm; thêm 2 đấu trường; đấu đội |
+| Bịt mắt chỉ đường | Hợp lý | Chỉ dẫn bằng giọng nói; bẫy và cửa |
+| Tàu ngầm | Hợp lý | Sự cố cháy, mất điện; độ khó theo số người |
+| Cứu hỏa | Hợp lý | Xe thang; gió lan lửa; cháy rừng |
+| Ma ám | Hợp lý | Hai loại ma; nhiệm vụ phụ; bản đồ bệnh viện |
+| Hóa vật | Đúng kiểu prop hunt | Đồ giả để lừa; bản đồ lớp học, siêu thị |
+| Âm nhạc | Đã có 5 bài | Thêm nốt giữ, chỉnh tốc độ nốt |
+| Cảnh sát bắt cướp | Hợp lý | Xe máy; ngõ hẻm Hà Nội |
+| Hải tặc | Hợp lý | Nâng cấp tàu giữ qua ván; bão |
+| Leo núi | Hợp lý | Thời tiết; điểm neo nghỉ |
+| Rút gỗ | Đúng, rút một thanh đặt lên đỉnh | Gió nhẹ; thanh có nhiệm vụ |
+| Chuyển nhà | Hợp lý | Nhà ống 4 tầng; đồ dễ vỡ |
+| Đại hội mini game | Hợp lý | Đưa bóng né, múa lân, hóa vật vào danh sách trò |
+| Câu cá | Hợp lý | Câu đêm, cá theo mùa; hồ của bạn bè |
+| Đào vàng | Đúng kiểu cổ điển | Hai người cùng máy |
+| Chém hoa quả | Đúng | Quả đặc biệt đóng băng, nhân đôi; lưỡi kiếm |
+| Phá gạch | Đúng | Thêm 10 màn, có trùm; tự xếp gạch |
+| Bắn bi sắt | Đúng | Bàn chủ đề Tết; nhiệm vụ trên bàn |
+| Thú cưng | Hợp lý | Vùng thứ 5; lai tạo; đổi thú với bạn |
+
+## Mô phỏng
+
+| Trò | Luật | Đề xuất |
+|---|---|---|
+| Thị trấn | Trung tâm của cả chuỗi | Lễ hội theo tháng; xếp hạng thị trấn bạn bè |
+| Siêu thị | Hợp lý | Khuyến mãi theo giờ; trộm vặt |
+| Nông trại | Hợp lý | Thời tiết thật theo ngày; ruộng bậc thang |
+| Nhà máy chế biến | Hợp lý | Dây chuyền tự xếp |
+| Vận chuyển | Hợp lý | Bản đồ núi, bản đồ đảo có phà |
+| Cảng biển | Hợp lý, cân tàu đúng thực tế | Hàng lạnh, hàng nguy hiểm phải xếp riêng |
+| Xưởng may | Hợp lý | Áo dài, trang phục dân tộc; khách tự đặt mẫu |
+| Tái chế | Đúng nhóm phân loại | Rác điện tử; ca cao điểm |
+| Năng lượng | Đúng hướng năng lượng sạch | Pin lưu trữ; ngày không gió, đêm |
+| Xây dựng | Hợp lý | Bản vẽ người chơi tự tạo; động đất thử nhà |
+| Gara | Hợp lý | Xe máy, xe điện; đồ sơn |
+| Sân bay | Hợp lý | Thời tiết làm trễ chuyến; cổng quốc tế |
+| Nội thất | Hợp lý | Gỗ cong; bày phòng theo đề bài |
+| Nhà hàng hạnh phúc | Hợp lý | Thực đơn vùng miền |
+| Nhà hàng tốc độ | Hợp lý | Quán phở, quán cơm tấm; bếp 2 tầng |
+| Khách sạn | Hợp lý | Resort biển; khách đánh giá |
+| Công viên | Hợp lý | Tàu lượn tự vẽ; mùa lễ hội |
+| Đường sắt | Hợp lý | Tàu Bắc – Nam; sự cố tín hiệu |
+| Xây cầu | Hợp lý | Cầu treo, cầu quay; xe nặng |
+| Gắp thú bông | Hợp lý | Máy gắp kiểu kẹp ba, kiểu thả; bộ sưu tập theo mùa |
+| Đấu giá kho | Hợp lý | Chuyên gia giám định; kho theo tỉnh |
+| Đảo hoang | Hợp lý | Đảo núi lửa; mùa mưa bão |
 
 ## Thứ tự kiểm chứng
 

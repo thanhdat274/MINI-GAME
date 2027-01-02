@@ -86,7 +86,7 @@ test('đoán từ: cùng từ cho mọi người, giấu đáp án, mỗi ngày 
   }
   const list = call('daily', 'list', 'An', { game: 'guess' })
   assert.deepEqual([list.items.length, list.stars], [4, 1])
-  assert.equal(call('daily', 'list', 'An').items.length, 7)
+  assert.equal(call('daily', 'list', 'An').items.length, 10)
   // Từ lạ báo nhẹ, không mất lượt; hết 6 lượt thì thua và mới thấy đáp án.
   const kind = 'guess-coThu', { day, shape } = call('daily', 'start', 'Bo', { kind })
   assert.ok(call('daily', 'act', 'Bo', { kind, day, word: shape.map(n => 'b'.repeat(n)).join(' ') }).notice)
@@ -131,6 +131,55 @@ test('Sudoku mỗi ngày: chung đề, giấu đáp án, sai thì được sửa
   const wrong = call('daily', 'act', 'An', { kind, day: an.day, board: '1'.repeat(81) })
   assert.deepEqual([wrong.over, Boolean(wrong.notice)], [false, true])
   assert.equal(call('daily', 'act', 'An', { kind, day: an.day, board: solution }).score, 1)
+})
+
+const stateOf = (db, kind, name) => JSON.parse(db.prepare('SELECT state FROM daily_runs WHERE kind=? AND name=?').get(kind, name).state)
+test('Tranh số mỗi ngày: chung đề, chỉ gửi số gợi ý, sai thì được sửa', () => {
+  const { call } = setup(), kind = 'nonogram'
+  const an = call('daily', 'start', 'An', { kind })
+  assert.deepEqual(an.clues, call('daily', 'start', 'Bo', { kind }).clues)
+  assert.equal(an.board, null)
+  assert.ok(!('grid' in an))
+  assert.ok(call('daily', 'act', 'An', { kind, day: an.day, board: '0'.repeat(100) }).notice)
+  assert.equal(call('daily', 'act', 'An', { kind, day: an.day, board: '2'.repeat(100) }).status, 400)
+  // Suy luận từng hàng, từng cột chỉ từ số gợi ý.
+  const { lineRuns } = require('../../frontend/src/games/nonogram/rules.mjs'), lines = {}
+  for (let m = 0; m < 1024; m++) { const row = Array.from({ length: 10 }, (_, i) => m >> i & 1); (lines[lineRuns(row)] ||= []).push(row) }
+  let rows = an.clues.rows.map(c => lines[c]), cols = an.clues.cols.map(c => lines[c])
+  const trim = (a, b) => a.map((list, i) => list.filter(line => line.every((v, j) => b[j].some(other => other[i] === v))))
+  for (let i = 0; i < 40; i++) { rows = trim(rows, cols); cols = trim(cols, rows) }
+  assert.ok(rows.every(r => r.length === 1))
+  const done = call('daily', 'act', 'An', { kind, day: an.day, board: rows.flat(2).join('') })
+  assert.deepEqual([done.over, done.score], [true, 1])
+})
+
+test('Ô chữ mỗi ngày: giấu đáp án, mở gợi ý trừ điểm', () => {
+  const { call, db } = setup(), kind = 'crossword'
+  const an = call('daily', 'start', 'An', { kind })
+  assert.deepEqual(an.entries, call('daily', 'start', 'Bo', { kind }).entries)
+  assert.ok(an.entries.length >= 8 && an.answer === null && an.entries.every(e => !('answer' in e) && e.display === null))
+  const { lettersOf } = require('../../frontend/src/games/crossword/daily.mjs'), right = lettersOf(stateOf(db, kind, 'An'))
+  const at = [...right].findIndex(c => c !== '.'), dark = right.indexOf('.')
+  assert.deepEqual(call('daily', 'act', 'An', { kind, day: an.day, hint: at }).hints, [[at, right[at]]])
+  call('daily', 'act', 'An', { kind, day: an.day, hint: at }) // Gửi trùng không mất thêm điểm.
+  assert.equal(call('daily', 'act', 'An', { kind, day: an.day, hint: dark }).status, 400)
+  assert.ok(call('daily', 'act', 'An', { kind, day: an.day, letters: right.replace(/[A-Z]/g, 'Q') }).notice)
+  const done = call('daily', 'act', 'An', { kind, day: an.day, letters: right })
+  assert.deepEqual([done.score, done.answer], [9, right])
+  assert.ok(done.entries.every(e => e.display))
+  assert.equal(call('daily', 'act', 'Bo', { kind, day: an.day, letters: right }).score, 10)
+  assert.equal(call('daily', 'list', 'An').items.find(i => i.kind === kind).ranking.find(r => r.mine).position, 2)
+})
+
+test('Rót nước mỗi ngày: máy chủ rót lại từng bước, ít bước hơn thì xếp trên', () => {
+  const { call } = setup(), kind = 'watersort'
+  const { findSolution } = require('../../frontend/src/games/watersort/rules.mjs')
+  const an = call('daily', 'start', 'An', { kind }), moves = findSolution(an.tubes, 20000)
+  assert.deepEqual(an.tubes, call('daily', 'start', 'Bo', { kind }).tubes)
+  for (const bad of [[], 'x', [[0, 0]], moves.slice(0, -1), [[0, 1, 2]], Array(401).fill([0, 1])])
+    assert.equal(call('daily', 'act', 'An', { kind, day: an.day, moves: bad }).status, 400)
+  assert.equal(call('daily', 'act', 'An', { kind, day: an.day, moves }).score, -moves.length)
+  assert.equal(call('daily', 'list', 'An').stars, 1)
 })
 
 test('bạn bè: kết bạn, tỉ số đối đầu, mời phòng và không lộ id', () => {

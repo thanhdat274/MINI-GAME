@@ -1,0 +1,327 @@
+.dac-game {
+  display: block;
+  box-sizing: border-box;
+  width: min(860px, 96vw);
+  margin: 8px auto 24px;
+  color: var(--ink);
+}
+
+.dac-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.dac-topbar button {
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+
+.dac-topbar .sound-toggle {
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+
+.dac-spacer {
+  flex: 1 1 auto;
+}
+
+.dac-hud {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dac-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 3px var(--shadow);
+  min-width: 0;
+}
+
+.dac-stat small {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.dac-stat strong {
+  font-size: clamp(16px, 3.8vw, 22px);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.dac-stat-p0 {
+  background: #c92549;
+  color: #ffffff;
+}
+.dac-stat-p0 small {
+  color: #ffe4e8;
+}
+
+.dac-stat-p1 {
+  background: #1d5ec4;
+  color: #ffffff;
+}
+.dac-stat-p1 small {
+  color: #dbeafe;
+}
+
+.dac-stat-mid {
+  background: var(--surface-soft);
+}
+
+.dac-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  border: 3px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #3d9be0;
+  box-shadow: 0 5px var(--shadow);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.dac-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dac-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  background: var(--backdrop);
+  color: #ffffff;
+  text-align: center;
+}
+
+.dac-overlay h2 {
+  margin: 0;
+  font-size: clamp(22px, 5vw, 32px);
+  color: var(--accent);
+}
+
+.dac-overlay p {
+  margin: 0;
+  max-width: 380px;
+  font-size: clamp(13px, 3vw, 15px);
+  color: #ffffff;
+}
+
+.dac-overlay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.dac-overlay-actions button {
+  min-height: 46px;
+  min-width: 126px;
+  margin: 0;
+}
+
+.dac-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 10px;
+  margin-top: 10px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dac-controls-dual {
+  grid-template-columns: 1fr 1fr;
+}
+
+.dac-pad-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.dac-pad-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.dac-btn-row {
+  display: flex;
+  gap: 6px;
+}
+
+.dac-btn {
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 50px;
+  margin: 0;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: clamp(13px, 3.2vw, 15px);
+  font-weight: 800;
+  line-height: 1.1;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  box-shadow: 0 3px var(--shadow);
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.dac-btn:active,
+.dac-btn[data-active='true'] {
+  transform: translateY(2px);
+  box-shadow: 0 1px var(--shadow);
+}
+
+.dac-btn small {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.78;
+}
+
+.dac-btn-foot {
+  background: var(--mint);
+  color: var(--ink);
+}
+
+.dac-btn-knee {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.dac-btn-over {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.dac-btn-head {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.dac-help {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.dac-records {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 520px) {
+  .dac-game {
+    width: 98vw;
+    margin: 4px auto 16px;
+  }
+
+  .dac-hud {
+    gap: 5px;
+  }
+
+  .dac-stat {
+    padding: 5px 4px;
+    border-radius: 12px;
+  }
+
+  .dac-controls {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .dac-controls-dual {
+    grid-template-columns: 1fr;
+  }
+
+  .dac-pad-group {
+    padding: 6px;
+  }
+
+  .dac-btn {
+    min-height: 48px;
+    font-size: 13px;
+  }
+
+  .dac-help {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dac-btn,
+  .dac-btn:active {
+    transition: none;
+    transform: none;
+  }
+}
+
+.dac-btn-over small,
+.dac-btn-over span {
+  color: inherit;
+}
+
+/* Điện thoại ngang: bàn chơi một bên, thông số và nút một bên, không phải lật trang. */
+@media (orientation: landscape) and (max-height: 540px) {
+  main.dac-game {
+    display: grid; grid-template: "top hud" auto "stage ctrl" minmax(0, 1fr) / minmax(0, 1.6fr) minmax(0, 1fr);
+    width: calc(100% - 64px); max-width: none; height: calc(100dvh - 10px); margin: 0 6px 0 auto; padding: 4px 0; gap: 5px 10px; align-items: start; justify-content: stretch;
+  }
+  .dac-topbar { grid-area: top; flex-wrap: nowrap; margin: 0; gap: 5px; }
+  .dac-topbar button { min-height: 40px; padding: 3px 8px; white-space: nowrap; font-size: 13px; }
+  .dac-hud { flex: 1; margin: 0; }
+  .dac-game > .dac-hud { grid-area: hud; gap: 4px; }
+  .dac-stat { padding: 2px 4px; }
+  .dac-stage { grid-area: stage; width: auto; max-width: 100%; height: calc(100dvh - 72px); }
+  .dac-controls { grid-area: ctrl; grid-template-columns: 1fr; margin: 0; gap: 5px; }
+  .dac-pad-group { padding: 4px 6px; }
+  .dac-help { display: none; }
+}
+
+/* Máy tính: thu lại cho vừa chiều cao màn hình, không phải cuộn. */
+@media (min-width:600px){.dac-stage{max-width:max(360px,calc((100dvh - 263px) * 1.6));width:100%;margin-inline:auto}}

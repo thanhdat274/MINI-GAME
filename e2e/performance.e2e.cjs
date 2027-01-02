@@ -5,7 +5,7 @@ delete process.env.TURSO_DATABASE_URL
 delete process.env.VERCEL
 async function run() {
   const {server} = await import('../serve.mjs')
-  const browser = await chromium.launch({executablePath:process.env.CHROME_PATH})
+  const browser = await chromium.launch({...require('./browser-options.cjs')})
   try {
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
     const page = await browser.newPage({serviceWorkers:'block'})

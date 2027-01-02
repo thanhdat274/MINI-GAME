@@ -1,3 +1,5 @@
+import {visitNote} from '../airport/visit.mjs'
+import {decorNote} from '../furniture/decor.mjs'
 import BusinessWallet from '../BusinessWallet'
 import Pantry from './Pantry'
 import React,{useEffect,useRef,useState} from 'react'
@@ -109,6 +111,11 @@ export default function Bistro(){
  {tab===0&&<>
  {owner&&f.bonus>0&&<button className="bs-note" onClick={()=>request('collect')}>Đã cộng {f.bonus} xu khi bạn vắng mặt ✓</button>}
   {f.uniform>0&&<small>👗 Đồng phục mới · {f.uniform} khách tới trả thêm 6 xu</small>}
+  {f.green>0&&<small>🏺 Lọ thủy tinh tái chế · {f.green} khách tới trả thêm 4 xu</small>}
+  {f.power>0&&<small>⚡ Đèn lung linh · {f.power} khách tới trả thêm 3 xu</small>}
+  {f.care>f.at&&<small>🔧 Xe phở vừa bảo dưỡng · mỗi khách trả thêm 2 xu</small>}
+  {visitNote(f,'bistro')&&<small>{visitNote(f,'bistro')}</small>}{decorNote(f,'bistro')&&<small>{decorNote(f,'bistro')}</small>}
+  {f.wing>0&&<small>🏗️ Hiên ăn tầng {f.wing} · mỗi khách trả thêm {f.wing} xu</small>}
   {f.residents>0&&<small>🏡 {f.residents} cư dân · Khách ghé thường xuyên hơn</small>}
  <h3>{owner?'Sổ phục vụ':'Phụ quán bạn'}</h3>
  <div className="bs-line"><span>😊 {f.served} khách</span><span>🪙 {f.tips} boa</span><span>😠 {f.lost} bỏ đi</span></div>

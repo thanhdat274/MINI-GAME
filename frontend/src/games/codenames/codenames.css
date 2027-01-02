@@ -1,0 +1,618 @@
+/* Mật danh (Codenames) — tiền tố cn-, tương thích light/dark mode và 375px portrait */
+
+.cn-page {
+  --cn-red: #dc2646;
+  --cn-red-soft: #ffe4e8;
+  --cn-red-ink: #9f1239;
+  --cn-blue: #2563eb;
+  --cn-blue-soft: #dbeafe;
+  --cn-blue-ink: #1e40af;
+  --cn-neutral: #d8c7a8;
+  --cn-neutral-soft: #f5ecdc;
+  --cn-neutral-ink: #5c4d35;
+  --cn-black: #181624;
+  --cn-black-ink: #ffffff;
+  --cn-card-bg: var(--surface);
+  --cn-card-hover: var(--surface-subtle);
+
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: min(860px, 100%);
+  max-width: 100%;
+  margin: 12px auto 28px;
+  padding: 0 12px;
+  overflow-x: hidden;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .cn-page {
+    --cn-red: #e11d48;
+    --cn-red-soft: #431724;
+    --cn-red-ink: #fda4af;
+    --cn-blue: #3b82f6;
+    --cn-blue-soft: #172546;
+    --cn-blue-ink: #93c5fd;
+    --cn-neutral: #6e614b;
+    --cn-neutral-soft: #312b22;
+    --cn-neutral-ink: #e7dcc6;
+    --cn-black: #0c0b12;
+  }
+}
+
+:root[data-theme="dark"] .cn-page {
+  --cn-red: #e11d48;
+  --cn-red-soft: #431724;
+  --cn-red-ink: #fda4af;
+  --cn-blue: #3b82f6;
+  --cn-blue-soft: #172546;
+  --cn-blue-ink: #93c5fd;
+  --cn-neutral: #6e614b;
+  --cn-neutral-soft: #312b22;
+  --cn-neutral-ink: #e7dcc6;
+  --cn-black: #0c0b12;
+}
+
+/* Thanh HUD trên cùng */
+.cn-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 8px 10px;
+  box-shadow: 0 3px var(--shadow);
+}
+
+.cn-scores {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cn-pill-red {
+  background: var(--cn-red-soft);
+  color: var(--cn-red-ink);
+}
+
+.cn-pill-blue {
+  background: var(--cn-blue-soft);
+  color: var(--cn-blue-ink);
+}
+
+.cn-pill.is-active {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.cn-pill-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.cn-pill-red .cn-pill-dot {
+  background: var(--cn-red);
+}
+
+.cn-pill-blue .cn-pill-dot {
+  background: var(--cn-blue);
+}
+
+.cn-pill-count {
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.cn-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cn-btn {
+  padding: 7px 11px;
+  font-size: 13px;
+  border-radius: 12px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.cn-btn-primary {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.cn-btn-accent {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.cn-btn-danger {
+  background: var(--cn-red);
+  color: #ffffff;
+}
+
+/* Bảng gợi ý & trạng thái lượt */
+.cn-banner {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: 0 3px var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cn-banner.is-red {
+  border-left: 6px solid var(--cn-red);
+}
+
+.cn-banner.is-blue {
+  border-left: 6px solid var(--cn-blue);
+}
+
+.cn-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cn-turn-label {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cn-clue-display {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cn-clue-word {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 4px 12px;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+}
+
+.cn-clue-num {
+  background: var(--brand);
+  color: var(--on-brand);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 4px 10px;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.cn-clue-meta {
+  font-size: 13px;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.cn-thinking {
+  font-size: 14px;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+/* Form nhập gợi ý cho Đội trưởng */
+.cn-clue-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.cn-clue-input {
+  flex: 1 1 160px;
+  min-width: 0;
+  padding: 9px 12px;
+  font-size: 15px;
+  border-radius: 12px;
+}
+
+.cn-count-select {
+  width: 72px;
+  padding: 8px 6px;
+  text-align: center;
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+.cn-suggest-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cn-suggest-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.cn-chip {
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  border: 1.5px solid var(--border);
+  box-shadow: none;
+}
+
+.cn-chip:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.cn-error {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--error);
+}
+
+/* Màn che riêng tư cho chế độ chuyền máy 2 đội */
+.cn-privacy-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 1.5px dashed var(--border);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Kết quả cuối ván */
+.cn-result {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 4px var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+.cn-result h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.cn-result p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+.cn-result-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Lưới 5×5 thẻ từ */
+.cn-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.cn-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 72px;
+  padding: 8px 5px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--cn-card-bg);
+  color: var(--ink);
+  box-shadow: 0 3px var(--shadow);
+  font-size: clamp(11px, 2.2vw, 15px);
+  font-weight: 800;
+  line-height: 1.18;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.cn-card:enabled:hover {
+  background: var(--cn-card-hover);
+  transform: translateY(-2px);
+}
+
+.cn-card:disabled {
+  cursor: default;
+}
+
+.cn-card-word {
+  display: block;
+  width: 100%;
+}
+
+.cn-card-badge {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 900;
+  opacity: 0.9;
+}
+
+/* Bảng màu bí mật của Đội trưởng (thẻ chưa lật) */
+.cn-card.is-key-red {
+  border-color: var(--cn-red);
+  box-shadow: inset 0 0 0 2px var(--cn-red), 0 3px var(--shadow);
+  background: var(--cn-red-soft);
+  color: var(--cn-red-ink);
+}
+
+.cn-card.is-key-blue {
+  border-color: var(--cn-blue);
+  box-shadow: inset 0 0 0 2px var(--cn-blue), 0 3px var(--shadow);
+  background: var(--cn-blue-soft);
+  color: var(--cn-blue-ink);
+}
+
+.cn-card.is-key-neutral {
+  border-color: var(--cn-neutral);
+  background: var(--cn-neutral-soft);
+  color: var(--cn-neutral-ink);
+}
+
+.cn-card.is-key-black {
+  border-color: var(--accent);
+  background: var(--cn-black);
+  color: var(--cn-black-ink);
+}
+
+/* Thẻ đã lật */
+.cn-card.is-revealed {
+  animation: cn-flip 0.28s ease-out;
+  box-shadow: 0 1px var(--shadow);
+  transform: none;
+}
+
+.cn-card.is-revealed.is-role-red {
+  background: var(--cn-red);
+  color: #ffffff;
+  border-color: #7f1d1d;
+}
+
+.cn-card.is-revealed.is-role-blue {
+  background: var(--cn-blue);
+  color: #ffffff;
+  border-color: #1e3a8a;
+}
+
+.cn-card.is-revealed.is-role-neutral {
+  background: var(--cn-neutral);
+  color: #2b2419;
+  border-color: #7a6b52;
+}
+
+.cn-card.is-revealed.is-role-black {
+  background: var(--cn-black);
+  color: #ffda50;
+  border-color: #ffda50;
+}
+
+.cn-card.is-last-pick {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@keyframes cn-flip {
+  0% {
+    transform: scale(0.92) rotateX(45deg);
+  }
+  65% {
+    transform: scale(1.03) rotateX(-6deg);
+  }
+  100% {
+    transform: scale(1) rotateX(0);
+  }
+}
+
+/* Nhật ký gợi ý */
+.cn-log {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.cn-log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.cn-log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 145px;
+  overflow-y: auto;
+  font-size: 13px;
+}
+
+.cn-log-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.cn-log-team {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  flex: none;
+}
+
+.cn-log-team.red {
+  background: var(--cn-red-soft);
+  color: var(--cn-red-ink);
+}
+
+.cn-log-team.blue {
+  background: var(--cn-blue-soft);
+  color: var(--cn-blue-ink);
+}
+
+.cn-stats-note {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+/* Tối ưu 375px portrait — không tràn ngang, chữ tiếng Việt rõ ràng */
+@media (max-width: 480px) {
+  .cn-page {
+    padding: 0 6px;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .cn-hud {
+    padding: 6px 8px;
+    border-radius: 12px;
+  }
+
+  .cn-pill {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+
+  .cn-banner {
+    padding: 10px;
+    border-radius: 12px;
+  }
+
+  .cn-grid {
+    gap: 4px;
+  }
+
+  .cn-card {
+    min-height: 54px;
+    padding: 5px 3px;
+    border-radius: 9px;
+    border-width: 1.5px;
+    font-size: clamp(10px, 2.85vw, 12.5px);
+    line-height: 1.12;
+  }
+
+  .cn-card-badge {
+    top: 2px;
+    right: 3px;
+    font-size: 8.5px;
+  }
+
+  .cn-clue-word {
+    font-size: 15px;
+    padding: 3px 9px;
+  }
+
+  .cn-clue-num {
+    font-size: 14px;
+    padding: 3px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cn-card.is-revealed {
+    animation: none;
+  }
+}
+
+/* Điện thoại ngang: bàn chơi một bên, thông số và nút một bên, không phải lật trang. */
+@media (orientation: landscape) and (max-height: 540px) {
+  main.cn-page {
+    display: grid; grid-template: "hud grid" auto "banner grid" auto "log grid" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.75fr);
+    width: calc(100% - 64px); max-width: none; height: calc(100dvh - 10px); margin: 0 6px 0 auto; padding: 4px 0; gap: 6px 10px; align-items: start; align-content: stretch;
+  }
+  .cn-hud { grid-area: hud; padding: 4px 6px; gap: 4px; }
+  .cn-banner, .cn-result { grid-area: banner; padding: 7px 8px; gap: 6px; }
+  .cn-result { align-self: start; }
+  .cn-log { grid-area: log; max-height: 100%; overflow: hidden; padding: 5px 8px; }
+  .cn-grid { grid-area: grid; align-self: stretch; grid-auto-rows: minmax(0, 1fr); gap: 5px; }
+  .cn-card { min-height: 0; padding: 3px; font-size: 12.5px; }
+  .cn-pill { padding: 3px 7px; font-size: 12.5px; }
+  .cn-btn { min-height: 38px; padding: 4px 8px; font-size: 12.5px; }
+  .cn-banner-top { flex-wrap: wrap; gap: 5px; }
+  .cn-suggest-row { max-height: 84px; overflow: hidden; }
+}
+
+/* Trải hết bề ngang: luật chung của main canh giữa nên thanh thông số bị co lại. */
+main.cn-page {
+  align-items: stretch;
+  justify-content: flex-start;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  main.cn-page { align-items: start; }
+}

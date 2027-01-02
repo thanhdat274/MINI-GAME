@@ -1,3 +1,5 @@
+import {visits} from '../airport/visit.mjs'
+import {decorNote} from '../furniture/decor.mjs'
 import BusinessWallet from '../BusinessWallet'
 import Delivery from './Delivery'
 import React,{useEffect,useRef,useState} from 'react'
@@ -16,6 +18,7 @@ import {Village} from './Village'
 import {Orchard,Mill,Shipping,Community} from './Expansion'
 import {grow,weather,cropId} from './rules.mjs'
 import Cover from './Cover'
+import SegmentedControl from '../../ui/SegmentedControl'
 import './farm.css'
 
 const soundFiles={flip,match,miss,win}
@@ -69,7 +72,7 @@ function Fields({f,owner,now,send,batch}){
  {owner&&<>
  <div className="farmSeeds">{crops.map(([icon,label,cost,,,lvl],i)=><button key={i} disabled={level(f)<lvl} aria-pressed={i===current} onClick={()=>choose(i)}>
  <kbd>{i+1}</kbd><span>{icon}</span>{label}<small>{level(f)<lvl?'🔒 Cấp '+lvl:cost?cost+' xu':'Miễn phí'}</small></button>)}</div>
- <p>{weather(now)} · {name} · {duration(grow(current,now,f.built[0]||happening(now)===2)/1000)} · Bán {price(f,cropId(current),now)} xu</p></>}
+ <p>{weather(now)} · {name} · {duration(grow(current,now,f.built[0]||happening(now)===2)*(f.green>0?.65:1)*(f.power>0?.8:1)*(1-.04*(f.wing||0))*(f.care>now?.88:1)/1000)} · Bán {price(f,cropId(current),now)} xu{f.green>0&&' · 🌱 Còn '+f.green+' lần bón phân'}{f.power>0&&' · ⚡ Còn '+f.power+' lần sưởi đèn'}{f.wing>0&&' · 🏗️ Nhà kính tầng '+f.wing}{f.tour>0&&' · ✈️ Còn '+f.tour+' lượt khách mua thêm '+visits.farm[1]+' xu'}{f.care>now&&' · 🔧 Máy cày êm +12%'}{f.decor>0&&' · '+decorNote(f,'farm')}</p></>}
  <p className="fv-hint">{owner?<>Chạm đất để gieo<span className="keys-only"> (phím 1–8 chọn hạt)</span>, chạm 💧 để tưới. Cây chín có viền vàng.</>:'Chạm ô có 💧 để tưới giúp chủ trại.'}</p>
  </div>
  </div>
@@ -224,7 +227,7 @@ export default function Farm(){
 
  <div className="farmStats"><b className="fv-title">Trại của {f.name}</b><b>{seasons[season(now)][0]} Cấp {lv} · {f.xp-need(lv)}/{need(lv+1)-need(lv)}</b>
  {owner?<><BusinessWallet game="farm" amount={f.coins} limited={s.linked}/>{day(now)>f.gift&&<button onClick={()=>{sound.play('win');load('daily')}}>🎁 +35</button>}</>:<button onClick={()=>visit('')}>Về trại tôi</button>}<SoundButton sound={sound}/></div>
- <div className="farmTabs fv-tabs">{tabs.map(([i,t])=>(owner||[0,1,4].includes(i))&&<button key={i} aria-pressed={tab===i} onClick={()=>{select(i);warn('');notice('');social.current=i===9||i===10;if(social.current)load()}}>{t}{i===2&&owner?' ('+f.bag.reduce((a,b)=>a+b,0)+')':i===5?' ('+orders(f,now).list.filter(o=>!o.done).length+')':''}</button>)}</div>
+ <SegmentedControl className="farmTabs fv-tabs" size="sm" fullWidth ariaLabel="Mục nông trại" value={tab} onChange={i=>{select(i);warn('');notice('');social.current=i===9||i===10;if(social.current)load()}} options={tabs.filter(([i])=>owner||[0,1,4].includes(i)).map(([i,t])=>[i,t+(i===2&&owner?' ('+f.bag.reduce((a,b)=>a+b,0)+')':i===5?' ('+orders(f,now).list.filter(o=>!o.done).length+')':'')])}/>
  {(error||message)&&<div className="farmToast" role="status">{error||message}</div>}
  <fieldset disabled={working} key={s.code+tab}>
  {tab===0&&<Fields {...props}/>}

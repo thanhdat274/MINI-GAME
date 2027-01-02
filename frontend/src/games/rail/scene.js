@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {baker} from '../../three-kit.mjs'
+import {baker,sizer} from '../../three-kit.mjs'
+import {lightMode} from '../../quality'
 import {colors,stage,known} from './rules.mjs'
 
 const smooth=t=>t*t*(3-2*t)
@@ -9,7 +10,8 @@ export function track(x,lane,branch,dest){
  return x<5?side*smooth(x/5):side+(dest%2?2:-2)*smooth(Math.min(1,(x-5)/4))
 }
 export function mount(canvas,id){
- const renderer=new T.WebGLRenderer({canvas,antialias:true})
+ const renderer=new T.WebGLRenderer({canvas,antialias:!lightMode()})
+ const sharp=sizer(renderer,canvas,2)
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-13,13,8,-8,.1,100)
  camera.position.set(0,32,24);camera.lookAt(0,0,0)
  const {look,rain,snow,fog}=stage(id),night=look===3,fall=look===2,white=look===4
@@ -17,7 +19,7 @@ export function mount(canvas,id){
  scene.add(new T.HemisphereLight(night?0xc7dfff:0xffffff,0xffdebd,night?1.15:rain||fog?1.6:1.95))
  const sun=new T.DirectionalLight(fall?0xffb368:0xfff4db,night?.65:2.05)
  sun.position.set(-9,18,7);scene.add(sun)
- renderer.shadowMap.enabled=true
+ renderer.shadowMap.enabled=!lightMode()
  renderer.shadowMap.type=T.PCFShadowMap
  sun.castShadow=true
  sun.shadow.mapSize.set(1024,1024)
@@ -151,6 +153,7 @@ export function mount(canvas,id){
  }
  // Reuse each model throughout long shifts.
  function draw(g){
+  sharp(performance.now())
   for(const {line,k,v} of routes)line.visible=g.bits[k]===v
   for(const m of trains.values())m.visible=false
   const counts={}
@@ -165,7 +168,7 @@ export function mount(canvas,id){
   weather()
   renderer.render(scene,camera)
  }
- const resize=new ResizeObserver(()=>{renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);renderer.render(scene,camera)})
+ const resize=new ResizeObserver(()=>{renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);renderer.render(scene,camera)})
  resize.observe(canvas)
  return {draw,dispose(){resize.disconnect();fall3?.material.dispose();fall3?.dispose();mist.forEach(m=>{m.geometry.dispose();m.material.dispose()});kit.dispose();cube.dispose();cone.dispose();for(const m of mats.values())m.dispose();sun.shadow.dispose();renderer.dispose()}}
 }

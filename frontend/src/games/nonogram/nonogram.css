@@ -1,0 +1,516 @@
+.ng-shell {
+  max-width: 620px;
+  margin: 8px auto 24px;
+  padding: 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ng-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ng-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ng-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  box-shadow: 0 2px var(--shadow);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.ng-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ng-topbar .sound-toggle {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 12px;
+}
+
+/* Thanh thông số: tim, tiến độ, đồng hồ */
+.ng-hud {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 8px 12px;
+  box-shadow: 0 4px var(--shadow);
+}
+
+.ng-lives {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.ng-heart-lost {
+  opacity: 0.25;
+  filter: grayscale(1);
+}
+
+.ng-progress {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ng-timer {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--brand);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Khung bảng chính */
+.ng-panel {
+  background: var(--surface-soft);
+  border: 3px solid var(--border);
+  border-radius: 22px;
+  padding: 10px 8px 12px;
+  box-shadow: 0 6px var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Lưới Nonogram căn giữa, tự co giãn vừa màn hình 375px kể cả 10×10 */
+.ng-board-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  overflow: visible;
+}
+
+.ng-board {
+  --ng-size: 5;
+  --ng-clue-w: 52px;
+  --ng-cell: clamp(22px, calc((min(100vw - 40px, 490px) - var(--ng-clue-w)) / var(--ng-size)), 48px);
+  display: grid;
+  grid-template-columns: var(--ng-clue-w) repeat(var(--ng-size), var(--ng-cell));
+  grid-template-rows: auto repeat(var(--ng-size), var(--ng-cell));
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  background: var(--surface);
+  border: 2.5px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px var(--shadow);
+}
+
+.ng-board[data-size="5"] {
+  --ng-clue-w: 52px;
+}
+
+.ng-board[data-size="8"] {
+  --ng-clue-w: 58px;
+}
+
+.ng-board[data-size="10"] {
+  --ng-clue-w: 62px;
+  --ng-cell: clamp(22px, calc((min(100vw - 38px, 500px) - var(--ng-clue-w)) / 10), 38px);
+}
+
+.ng-corner {
+  background: var(--surface-subtle);
+  border-right: 2px solid var(--border);
+  border-bottom: 2px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+.ng-col-clue {
+  background: var(--surface-subtle);
+  border-bottom: 2px solid var(--border);
+  border-right: 1px solid var(--divider);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 5px 1px 4px;
+  gap: 1px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.15s ease, opacity 0.2s ease;
+}
+
+.ng-row-clue {
+  background: var(--surface-subtle);
+  border-right: 2px solid var(--border);
+  border-bottom: 1px solid var(--divider);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 6px 0 3px;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.15s ease, opacity 0.2s ease;
+}
+
+.ng-board[data-size="10"] .ng-col-clue,
+.ng-board[data-size="10"] .ng-row-clue {
+  font-size: 10.5px;
+  gap: 2.5px;
+}
+
+.ng-board[data-size="10"] .ng-row-clue {
+  padding: 0 4px 0 2px;
+}
+
+.ng-clue-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.ng-clue-done {
+  opacity: 0.35;
+}
+
+.ng-cell {
+  position: relative;
+  width: var(--ng-cell);
+  height: var(--ng-cell);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-right: 1px solid var(--divider);
+  border-bottom: 1px solid var(--divider);
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.1s ease, transform 0.1s ease;
+}
+
+.ng-cell:hover {
+  background: var(--surface-subtle);
+}
+
+.ng-cell:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+  z-index: 2;
+}
+
+/* Viền đậm mỗi 5 ô (subgrid 5×5) */
+.ng-sub-right {
+  border-right: 2px solid var(--border);
+}
+
+.ng-sub-bottom {
+  border-bottom: 2px solid var(--border);
+}
+
+.ng-last-col {
+  border-right: 0;
+}
+
+.ng-last-row {
+  border-bottom: 0;
+}
+
+.ng-cell-filled {
+  background: var(--ng-fill, var(--ink));
+}
+
+.ng-cell-filled:hover {
+  background: var(--ng-fill, var(--ink));
+}
+
+.ng-cell-filled::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 3px;
+  background: var(--ng-fill, var(--brand));
+  animation: ng-pop 0.16s ease-out;
+}
+
+.ng-board[data-won="true"] .ng-cell {
+  border-color: transparent;
+}
+
+.ng-board[data-won="true"] .ng-cell-filled::after {
+  inset: 0;
+  border-radius: 0;
+  background: var(--ng-win-color, var(--brand));
+}
+
+.ng-board[data-won="true"] .ng-cell-cross::before,
+.ng-board[data-won="true"] .ng-cell-cross::after {
+  opacity: 0;
+}
+
+.ng-cell-cross::before,
+.ng-cell-cross::after {
+  content: '';
+  position: absolute;
+  width: 52%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ink-soft);
+  opacity: 0.72;
+}
+
+.ng-cell-cross::before {
+  transform: rotate(45deg);
+}
+
+.ng-cell-cross::after {
+  transform: rotate(-45deg);
+}
+
+.ng-cell-mistake {
+  background: color-mix(in srgb, var(--error) 22%, var(--surface));
+  animation: ng-shake 0.34s ease;
+}
+
+.ng-cell-mistake::before,
+.ng-cell-mistake::after {
+  background: var(--error);
+  opacity: 1;
+}
+
+.ng-cell-hint::after {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+@keyframes ng-pop {
+  0% { transform: scale(0.55); opacity: 0.4; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes ng-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+/* Thanh công cụ lớn ≥44px cho điện thoại và máy tính */
+.ng-tools {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+}
+
+.ng-tool-btn {
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 3px var(--shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.ng-tool-btn[aria-pressed="true"] {
+  background: var(--brand);
+  color: var(--on-brand);
+  transform: translateY(1px);
+  box-shadow: 0 2px var(--shadow);
+}
+
+.ng-hint-btn {
+  min-height: 46px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 3px var(--shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ng-hint-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ng-tip {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* Banner thắng / thua */
+.ng-banner {
+  width: 100%;
+  background: var(--surface);
+  border: 2.5px solid var(--border);
+  border-radius: 18px;
+  padding: 14px 16px;
+  box-shadow: 0 4px var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.ng-banner-won {
+  background: linear-gradient(180deg, var(--surface) 0%, var(--mint) 100%);
+}
+
+.ng-banner-lost {
+  background: linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--error) 14%, var(--surface)) 100%);
+}
+
+.ng-reveal-emoji {
+  font-size: 36px;
+  line-height: 1;
+}
+
+.ng-banner h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.ng-banner p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+.ng-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ng-banner-actions button {
+  min-height: 42px;
+  padding: 8px 16px;
+  font-weight: 800;
+}
+
+@media (max-width: 400px) {
+  .ng-shell {
+    padding: 0 4px;
+  }
+  .ng-panel {
+    padding: 8px 4px 10px;
+    border-radius: 18px;
+  }
+  .ng-board[data-size="10"] {
+    --ng-clue-w: 56px;
+    --ng-cell: clamp(22px, calc((100vw - 26px - var(--ng-clue-w)) / 10), 34px);
+  }
+  .ng-tool-btn {
+    font-size: 14px;
+    padding: 8px 8px;
+  }
+}
+
+/* Điện thoại ngang: bàn chơi một bên, thông số và nút một bên, không phải lật trang. */
+@media (orientation: landscape) and (max-height: 540px) {
+  main.ng-shell {
+    display: grid; grid-template: "board top" auto "board hud" auto "board tools" minmax(0, 1fr) / auto minmax(0, 1fr);
+    width: calc(100% - 64px); max-width: none; height: calc(100dvh - 10px); margin: 0 6px 0 auto; padding: 4px 0; gap: 7px 12px; align-items: start; justify-content: stretch;
+  }
+  .ng-topbar { grid-area: top; }
+  .ng-hud { grid-area: hud; }
+  .ng-panel { display: contents; }
+  .ng-board-wrap { grid-area: board; width: auto; }
+  .ng-board { --ng-head: 46px; --ng-cell: calc((100dvh - 26px - var(--ng-head)) / var(--ng-size)); }
+  .ng-board[data-size="8"] { --ng-head: 66px; --ng-cell: calc((100dvh - 26px - var(--ng-head)) / 8); }
+  .ng-board[data-size="10"] { --ng-head: 76px; --ng-cell: calc((100dvh - 26px - var(--ng-head)) / 10); }
+  .ng-tools, .ng-banner { grid-area: tools; align-self: start; }
+  .ng-tools { grid-template-columns: 1fr 1fr; }
+  .ng-hint-btn { grid-column: 1 / -1; }
+  .ng-tip { display: none; }
+  .ng-banner { padding: 8px 10px; gap: 5px; }
+}
+
+/* Trải hết bề ngang: luật chung của main canh giữa nên thanh thông số bị co lại. */
+main.ng-shell {
+  align-items: stretch;
+  justify-content: flex-start;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  main.ng-shell { align-items: start; }
+}
+
+@media (min-width: 741px) and (min-height: 600px) {
+  .ng-board[data-size="5"] { --ng-cell: min(72px, (100dvh - 380px) / 5); }
+}
+
+/* Tranh chung mỗi ngày */
+.ng-daily { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ng-daily .ng-tools button { min-height: 44px; }
+.ng-daily .ng-board[data-size="10"] { --ng-cell: clamp(22px, min((100vw - 38px - var(--ng-clue-w)) / 10, (100dvh - 260px) / 10), 38px); }
+@media (orientation: landscape) and (max-height: 540px) {
+  .ng-daily .ng-board[data-size="10"] { --ng-cell: calc((100dvh - 20px - var(--ng-head)) / 10); }
+}
+.ng-cell-filled::after{
+ background:linear-gradient(145deg,#fff3,transparent 60%,#0001),var(--ng-fill,var(--brand));
+ box-shadow:inset 0 2px #fff3,inset 0 -2px #0002
+}
+@media(prefers-reduced-motion:no-preference){
+ .ng-cell-filled::after{animation:ng-stamp .16s ease-out}
+ @keyframes ng-stamp{from{transform:scale(.7)}to{transform:scale(1)}}
+}

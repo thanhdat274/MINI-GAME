@@ -3,6 +3,14 @@ import { BORDER, COURSE_H, COURSE_W, insideOutline } from './rules.mjs'
 const wood = { rail: '#7c4d25', railDark: '#4f2f14', wall: '#8b5a2b', wallEdge: '#5a3618', wallLight: '#b9824f' }
 
 export const THEMES = {
+  hoian: {
+    ...wood,block:'#edad54',blockAlt:'#bf633d',outside:'#77364a',speck:'#ffcd78',grass:'#549678',stripe:'#60a684',
+    water:'#287da1',waterEdge:'#a8ece5',rail:'#ffb34a',railDark:'#913520',decor:['🏮','🌼','🏮','🪷']
+  },
+  halong: {
+    ...wood,block:'#6f9186',blockAlt:'#48655e',outside:'#116779',speck:'#84d0cb',grass:'#4a9d83',stripe:'#59af93',
+    water:'#0f6995',waterEdge:'#adeee6',rail:'#e9d2a2',railDark:'#81674d',decor:['⛵','🪨','🌴','🐚']
+  },
   meadow: {
     ...wood, block: '#b87a42', blockAlt: '#a56a36', outside: '#2f7d41', speck: '#ffffff', grass: '#3ea152', stripe: '#4ab15e',
     water: '#2b95d6', waterEdge: '#1b6fa3', decor: ['🌳', '🌼']

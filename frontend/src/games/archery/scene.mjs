@@ -1,4 +1,4 @@
-import {pixelRatio} from '../../pixels.mjs'
+import {resizeSurface} from '../../pixels.mjs'
 import {lightMode as lowPower} from '../../quality'
 // Cảnh 3D của sân bắn. Bán kính mặt bia luôn là 1 đơn vị, sân được thu ngắn lại cho dễ nhìn.
 // Giữ nhẹ cho điện thoại: không đổ bóng thật, cây cối gộp bằng InstancedMesh, máy chậm thì tự giảm độ nét.
@@ -193,8 +193,7 @@ export function createScene(box, range, { calm = false } = {}) {
   function resize() {
     const { clientWidth: w, clientHeight: h } = box
     if (!w || !h) return
-    renderer.setPixelRatio(pixelRatio(w,h,ratio,lowPower()))
-    renderer.setSize(w, h)
+    resizeSurface(renderer,w,h,ratio,lowPower())
     camera.aspect = w / h
   }
   const watch = new ResizeObserver(resize)

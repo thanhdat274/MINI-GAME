@@ -1,3 +1,4 @@
+import {greet} from '../airport/visit.mjs'
 import {clothes,firstWare,isClothes,materials,usable,wares} from './clothes.mjs'
 export {clothes,firstWare,materials,usable,wares}
 
@@ -166,7 +167,7 @@ export function score(g,looks,now){
  if(looks.length===3&&new Set(looks.map(k=>Math.floor(k/8))).size===3)sum+=12
  return sum
 }
-export const seconds=(g,i)=>Math.round((30+clothes[i][5]*6)*.8**g.up.motor)
+export const seconds=(g,i)=>Math.round((30+clothes[i][5]*6)*.8**g.up.motor*(1-.04*(g.wing||0)))
 
 // ----- Thao tác -----
 const whole=(n,max)=>Number.isInteger(n)&&n>0&&n<=max
@@ -224,6 +225,8 @@ export function act(g,d,{now,seed,pop}){
   g.looks[k]=Math.max(g.looks[k]||0,stars)
   g.job=null
   let gain=0,made=0
+  const tour=greet(g,'tailor')
+  g.coins+=tour;g.earned+=tour
   if(o){
    gain=quote(g,o,{...j,fast},stars)
    g.coins+=gain;g.earned+=gain
@@ -231,7 +234,7 @@ export function act(g,d,{now,seed,pop}){
    g.orders[at]=visitor(g,seed,!at)
   }else{made=stars===3||fast?2:1;g.bag[firstWare+j.i]+=made}
   g.history=[{i:j.i,color:j.color,stars,gain},...g.history].slice(0,6)
-  return stars+' sao'+(fast?' · kịp giờ':'')+(o?' · '+people[o.who]+' trả '+gain+' xu':' · cất '+made+' '+clothes[j.i][1].toLowerCase()+' vào tủ')
+  return stars+' sao'+(fast?' · kịp giờ':'')+(o?' · '+people[o.who]+' trả '+gain+' xu':' · cất '+made+' '+clothes[j.i][1].toLowerCase()+' vào tủ')+(tour?' · ✈️ Khách ghé +'+tour+' xu':'')
  }
  if(d.op==='skip'){
   const at=g.orders.slice(0,guestCount(g,pop)).findIndex(v=>v.seed===d.order)
@@ -257,8 +260,10 @@ export function act(g,d,{now,seed,pop}){
   check(whole(d.count,5),'Mỗi mẻ từ 1 đến 5 món.')
   check(held(g)+g.lines.reduce((a,v)=>a+v.count,0)+d.count<=room(g),'Tủ đồ không đủ chỗ.')
   spend(d.i,d.count)
-  g.lines.push({id:++g.serial,i:d.i,count:d.count,at:now,until:now+seconds(g,d.i)*d.count*1000})
-  return 'Máy đã chạy.'
+  const power=g.power>0
+  if(power)g.power--
+  g.lines.push({id:++g.serial,i:d.i,count:d.count,at:now,until:now+Math.ceil(seconds(g,d.i)*d.count*(power?.8:1)*(g.care>now?.88:1))*1000})
+  return power?'Máy chạy bằng điện sạch, nhanh hơn 20%.':'Máy đã chạy.'
  }
  if(d.op==='gather'){
   const v=g.lines.find(v=>v.id===d.id)

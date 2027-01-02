@@ -134,7 +134,7 @@ module.exports = function hub(db, clock = Date.now) {
       if (!tie?.ok) return fail('Chỉ mời được người trong danh sách bạn bè.', 403)
       if (typeof body.room !== 'string' || !(body.game === 'guess' ? /^\d{8}$/ : /^[0-9A-Z]{6}$/).test(body.room)) return fail('Mã phòng không hợp lệ.', 400)
       const party = body.game === 'party'
-      if (!party && (!Object.hasOwn(GAMES, body.game) || ['daily', 'memory', 'mines', 'stars', 'link', 'sokoban', 'sudoku'].includes(body.game))) return fail('Trò chơi không hợp lệ.', 400)
+      if (!party && (!Object.hasOwn(GAMES, body.game) || ['daily', 'memory', 'mines', 'stars', 'link', 'sokoban', 'sudoku', 'danhchuyen', 'dacau', 'nemlon', 'covay', 'dicewars', 'deckrogue', 'watersort', 'rushhour', 'mahjong', 'flowfree', 'basketball', 'breakout', 'pinball', 'crossword'].includes(body.game))) return fail('Trò chơi không hợp lệ.', 400)
       expire.run(now - INVITE)
       send1.run(id, other.player, party ? '/dem-hoi?phong=' + body.room : roomLink(body.game, body.room), party ? 'Đêm hội' : GAMES[body.game].name, now)
       return [{ sent: true }]

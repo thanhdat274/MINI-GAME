@@ -1,0 +1,11 @@
+/* Khung chung cho các game nhỏ: bảng số, sân chơi, nút bấm và khung kết quả. */
+.kit-wrap{width:100%;max-width:560px;margin:0 auto;padding:6px 12px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ink)}
+.kit-hud{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border:2px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:0 3px 0 var(--shadow);font-weight:700;font-size:.9rem}
+.kit-hud small{display:block;font-size:.72rem;color:var(--ink-muted)}
+.kit-stage{width:100%;display:block;max-height:min(52vh,460px);border:2px solid var(--border);border-radius:16px;background:var(--surface-soft);touch-action:none;user-select:none}
+.kit-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
+.kit-btn{min-height:44px;min-width:52px;padding:0 16px;font-weight:700;cursor:pointer;touch-action:none;user-select:none}
+.kit-btn.wide{flex:1}
+.kit-btn:disabled{opacity:.4;cursor:default}
+.kit-hint{margin:0;text-align:center;font-size:.82rem;color:var(--ink-muted)}
+.kit-result{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;border:2px solid var(--success);border-radius:14px;background:var(--surface);text-align:center;font-weight:700}

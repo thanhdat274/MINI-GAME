@@ -1,0 +1,273 @@
+.bk-game{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  width:min(460px,100%);
+  margin:0 auto;
+  padding:8px 10px 18px;
+  box-sizing:border-box;
+  gap:8px;
+}
+
+.bk-bar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+}
+
+.bk-bar button{
+  min-height:44px;
+  margin:0;
+  padding:8px 12px;
+  white-space:nowrap;
+}
+
+.bk-bar .bk-btn{
+  flex:1 1 auto;
+}
+
+.bk-bar .sound-toggle{
+  flex:none;
+  width:46px;
+  min-height:44px;
+  display:grid;
+  place-items:center;
+  padding:0;
+}
+
+.bk-hud{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+  width:100%;
+}
+
+.bk-stat{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:48px;
+  padding:4px 8px;
+  border:2px solid var(--border);
+  border-radius:14px;
+  background:var(--surface);
+  color:var(--ink);
+  box-shadow:0 3px var(--shadow);
+  text-align:center;
+}
+
+.bk-stat small{
+  font-size:11px;
+  font-weight:700;
+  color:var(--ink-muted);
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  line-height:1.1;
+}
+
+.bk-stat b{
+  font-size:20px;
+  font-weight:900;
+  line-height:1.15;
+  font-variant-numeric:tabular-nums;
+}
+
+.bk-stat.bk-fire{
+  background:linear-gradient(135deg,#ff6a2b,#ffae34);
+  color:#201d35;
+  border-color:#201d35;
+}
+
+.bk-stat.bk-fire small{
+  color:#201d35cc;
+}
+
+.bk-stat.bk-warn{
+  border-color:var(--error);
+  color:var(--error);
+}
+
+.bk-court{
+  position:relative;
+  width:100%;
+  aspect-ratio:2 / 3;
+  max-height:calc(100dvh - 180px);
+  max-width:calc((100dvh - 180px) * 2 / 3);
+  border:3px solid var(--border);
+  border-radius:20px;
+  overflow:hidden;
+  background:#1d1836;
+  box-shadow:0 6px var(--shadow);
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;
+  cursor:grab;
+}
+
+.bk-court.bk-dragging{
+  cursor:grabbing;
+}
+
+.bk-canvas{
+  display:block;
+  width:100%;
+  height:100%;
+}
+
+.bk-zones{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  width:100%;
+}
+
+.bk-zones .bk-btn{
+  min-height:44px;
+  margin:0;
+  padding:6px 8px;
+}
+
+.bk-zones .bk-btn[aria-pressed="true"]{
+  background:var(--accent);
+  color:var(--accent-ink,#fff);
+}
+
+.bk-real .bk-court{
+  max-height:calc(100dvh - 240px);
+  max-width:calc((100dvh - 240px) * 2 / 3);
+}
+
+.bk-hint{
+  margin:0;
+  font-size:13px;
+  font-weight:600;
+  color:var(--ink-muted);
+  text-align:center;
+  min-height:1.3em;
+}
+
+.bk-overlay{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:20px;
+  background:var(--backdrop);
+  backdrop-filter:blur(4px);
+  text-align:center;
+  color:#ffffff;
+}
+
+.bk-card{
+  width:min(320px,92%);
+  padding:18px 16px;
+  border:3px solid var(--border);
+  border-radius:20px;
+  background:var(--surface);
+  color:var(--ink);
+  box-shadow:0 6px var(--shadow);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+}
+
+.bk-card small{
+  font-size:12px;
+  font-weight:700;
+  color:var(--ink-muted);
+  text-transform:uppercase;
+  letter-spacing:.6px;
+}
+
+.bk-card h2{
+  margin:0;
+  font-size:26px;
+  line-height:1.15;
+}
+
+.bk-card .bk-final-score{
+  font-size:36px;
+  font-weight:900;
+  color:var(--brand);
+  font-variant-numeric:tabular-nums;
+  line-height:1;
+}
+
+.bk-card .bk-record{
+  display:inline-block;
+  padding:3px 10px;
+  border-radius:999px;
+  background:var(--accent);
+  color:var(--accent-ink);
+  font-size:12px;
+  font-weight:800;
+}
+
+.bk-card .bk-summary{
+  margin:0;
+  font-size:14px;
+  color:var(--ink-muted);
+  line-height:1.4;
+}
+
+.bk-actions{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  width:100%;
+  margin-top:4px;
+}
+
+.bk-actions button{
+  width:100%;
+  min-height:44px;
+  margin:0;
+}
+
+@media (max-width:400px){
+  .bk-game{
+    padding:6px 8px 14px;
+    gap:6px;
+  }
+  .bk-stat{
+    min-height:44px;
+    padding:3px 6px;
+  }
+  .bk-stat b{
+    font-size:18px;
+  }
+  .bk-court{
+    max-height:calc(100dvh - 168px);
+    max-width:calc((100dvh - 168px) * 2 / 3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-game,
+  .bk-game * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Điện thoại ngang: bàn chơi một bên, thông số và nút một bên, không phải lật trang. */
+@media (orientation: landscape) and (max-height: 540px) {
+  main.bk-game {
+    display: grid; grid-template: "court bar" auto "court hud" auto "court zones" auto "court hint" minmax(0, 1fr) / 1fr 1fr;
+    width: calc(100% - 64px); max-width: none; height: calc(100dvh - 10px); margin: 0 6px 0 auto; padding: 4px 0; gap: 10px 16px; align-items: start; justify-items: stretch;
+  }
+  .bk-court { grid-area: court; justify-self: end; height: calc(100dvh - 24px); max-height: none; max-width: none; width: auto; }
+  .bk-bar { grid-area: bar; }
+  .bk-hud { grid-area: hud; }
+  .bk-zones { grid-area: zones; }
+  main.bk-real .bk-court { max-height: none; max-width: none; }
+  .bk-hint { grid-area: hint; }
+}

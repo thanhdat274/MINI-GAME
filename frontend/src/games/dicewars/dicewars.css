@@ -1,0 +1,426 @@
+.dw-wrap {
+  width: min(560px, 100%);
+  margin: 0 auto;
+  padding: 6px 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* HUD trên cùng */
+.dw-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--shadow);
+}
+
+.dw-hud-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.dw-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1.5px solid var(--divider);
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.dw-turn-pill {
+  border-color: var(--dw-turn-color, var(--brand));
+  background: var(--surface-soft);
+}
+
+.dw-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dw-icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  border-radius: 12px;
+}
+
+/* Thanh lãnh thổ các phe */
+.dw-factions {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 8px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+}
+
+.dw-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-subtle);
+  border: 1.5px solid var(--border);
+}
+
+.dw-bar-seg {
+  transition: width 260ms ease;
+}
+
+.dw-faction-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: space-between;
+}
+
+.dw-faction-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: var(--surface-subtle);
+  border: 1.5px solid transparent;
+  transition: transform 160ms ease, border-color 160ms ease, opacity 160ms ease;
+}
+
+.dw-faction-chip[data-active='true'] {
+  border-color: var(--border);
+  background: var(--accent);
+  color: var(--accent-ink);
+  transform: translateY(-1px);
+}
+
+.dw-faction-chip[data-dead='true'] {
+  opacity: 0.42;
+  text-decoration: line-through;
+}
+
+.dw-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+}
+
+/* Bảng kết quả giao tranh / thông báo */
+.dw-banner {
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 2px solid var(--border);
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  flex-wrap: wrap;
+}
+
+.dw-banner[data-tone='win'] {
+  background: var(--mint);
+  border-color: var(--success);
+  color: #14532d;
+  animation: dw-pop 280ms ease;
+}
+
+.dw-banner[data-tone='loss'] {
+  background: color-mix(in srgb, var(--error) 14%, var(--surface));
+  border-color: var(--error);
+  animation: dw-shake 280ms ease;
+}
+
+.dw-banner[data-tone='reinforce'] {
+  background: color-mix(in srgb, var(--accent) 35%, var(--surface));
+  border-color: var(--warning);
+  animation: dw-pop 260ms ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .dw-banner[data-tone='win'] {
+    color: #bbf7d0;
+  }
+}
+:root[data-theme='dark'] .dw-banner[data-tone='win'] {
+  color: #bbf7d0;
+}
+
+.dw-roll-vs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dw-roll-detail {
+  font-size: 11.5px;
+  font-weight: 700;
+  opacity: 0.82;
+}
+
+/* Sân bản đồ lục giác */
+.dw-stage {
+  position: relative;
+  background: linear-gradient(180deg, #0f294a 0%, #193e66 100%);
+  border: 2.5px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--shadow);
+  padding: 6px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.dw-svg {
+  width: 100%;
+  height: auto;
+  max-height: 410px;
+  display: block;
+  touch-action: manipulation;
+}
+
+.dw-hex-group {
+  cursor: default;
+  transition: transform 140ms ease;
+}
+
+.dw-hex-group.is-selectable,
+.dw-hex-group.is-target {
+  cursor: pointer;
+}
+
+.dw-hex-group.is-selectable:hover .dw-hex-top,
+.dw-hex-group.is-target:hover .dw-hex-top {
+  filter: brightness(1.12);
+}
+
+.dw-hex-selected .dw-hex-ring {
+  stroke: #ffffff;
+  stroke-width: 3.4;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.9));
+}
+
+.dw-hex-target .dw-hex-ring {
+  stroke: #fde047;
+  stroke-width: 3.2;
+  stroke-dasharray: 6 3;
+  animation: dw-pulse 0.9s ease-in-out infinite;
+}
+
+.dw-hex-battle-from .dw-hex-top {
+  filter: brightness(1.2);
+}
+
+.dw-hex-battle-to .dw-hex-ring {
+  stroke: #ffffff;
+  stroke-width: 3.6;
+}
+
+.dw-hex-reinforced .dw-badge-rect {
+  stroke: #fde047;
+  stroke-width: 2.6;
+}
+
+.dw-badge-text {
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 14px;
+  fill: #1b1738;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.dw-plus-text {
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 11px;
+  fill: #fef08a;
+  stroke: #1b1738;
+  stroke-width: 2.4;
+  paint-order: stroke;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+/* Thanh nút điều khiển dưới cùng (tối thiểu 44px) */
+.dw-controls {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.dw-end-btn {
+  flex: 1;
+  min-height: 46px;
+  padding: 10px 14px;
+  font-size: 14.5px;
+  background: var(--brand);
+  color: var(--on-brand);
+  border-color: var(--border);
+}
+
+.dw-end-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dw-speed-btn {
+  min-width: 56px;
+  min-height: 46px;
+  padding: 8px 10px;
+  font-size: 13.5px;
+}
+
+/* Kết thúc ván */
+.dw-result {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 2.5px solid var(--border);
+  box-shadow: 0 4px 0 var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dw-result-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dw-result-text strong {
+  font-size: 16px;
+}
+
+.dw-result-text small {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.dw-result-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.dw-result-actions button {
+  min-height: 44px;
+  padding: 8px 14px;
+}
+
+.dw-primary-btn {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+@keyframes dw-pop {
+  0% { transform: scale(0.96); }
+  55% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+
+@keyframes dw-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@keyframes dw-pulse {
+  0%, 100% { stroke-opacity: 1; }
+  50% { stroke-opacity: 0.45; }
+}
+
+/* Tối ưu 375px màn hình dọc điện thoại */
+@media (max-width: 440px) {
+  .dw-wrap {
+    padding: 4px 4px 8px;
+    gap: 5px;
+  }
+  .dw-hud {
+    padding: 4px 6px;
+  }
+  .dw-pill {
+    padding: 2px 7px;
+    font-size: 12px;
+  }
+  .dw-factions {
+    padding: 5px 6px;
+  }
+  .dw-faction-chip {
+    font-size: 11px;
+    padding: 2px 6px;
+  }
+  .dw-banner {
+    min-height: 36px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .dw-stage {
+    padding: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dw-wrap,
+  .dw-wrap * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Điện thoại ngang: bàn chơi một bên, thông số và nút một bên, không phải lật trang. */
+@media (orientation: landscape) and (max-height: 540px) {
+  main.dw-wrap {
+    display: grid; grid-template: "stage hud" auto "stage factions" auto "stage banner" auto "stage controls" minmax(0, 1fr) / auto minmax(0, 1fr);
+    width: calc(100% - 64px); max-width: none; height: calc(100dvh - 10px); margin: 0 6px 0 auto; padding: 4px 0; gap: 7px 10px; align-items: start; justify-content: stretch;
+  }
+  .dw-stage { grid-area: stage; }
+  .dw-svg { width: auto; height: calc(100dvh - 40px); max-height: none; max-width: 56vw; }
+  .dw-hud { grid-area: hud; }
+  .dw-factions { grid-area: factions; }
+  .dw-banner { grid-area: banner; }
+  .dw-controls, .dw-result { grid-area: controls; }
+}
+
+/* Trải hết bề ngang: luật chung của main canh giữa nên thanh thông số bị co lại. */
+main.dw-wrap {
+  align-items: stretch;
+  justify-content: flex-start;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  main.dw-wrap { align-items: start; }
+}

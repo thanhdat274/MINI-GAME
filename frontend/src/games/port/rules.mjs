@@ -1,3 +1,4 @@
+import {greet} from '../airport/visit.mjs'
 import {wares as products,isClothes} from '../tailor/clothes.mjs'
 
 export const minute=60000
@@ -139,7 +140,7 @@ export const needs=(d,load)=>{
  for(const v of load)if(v.item!==null)use[v.item]=(use[v.item]||0)+d.pieces[v.k].cells.length
  return use
 }
-export function quote(ship,load,now=0){
+export function quote(ship,load,now=0,green=false,power=false,wing=0,care=0){
  const d=deck(ship),place=places[ship.place],rate=ship.rate/100
  let cells=0,base=0,mass=0,pull=0
  for(const v of load){
@@ -152,14 +153,14 @@ export function quote(ship,load,now=0){
  const tilt=mass?pull/mass/(d.w/2):0
  const full=cells===d.space,balanced=mass>0&&Math.abs(tilt)<=.08,late=now>ship.due
  const order=(needs(d,load)[ship.order.i]||0)>=ship.order.count
- const factor=(full?1.2:1)*(balanced?1.15:1)*(late?.75:1)*(ship.sea===2&&!balanced?.8:1)
+ const factor=(full?1.2:1)*(balanced?1.15:1)*(late?.75:1)*(ship.sea===2&&!balanced?.8:1)*(green?1.15:1)*(power?1.1:1)*(1+.03*wing)*(now&&care>now?1.06:1)
  const fee=ship.own?0:classes[ship.cls][3]
  const gross=Math.round(base*factor)+(order?ship.order.bonus:0)
  return {cells,space:d.space,tilt,full,balanced,late,order,fee,pay:Math.max(0,gross-fee),ready:cells*2>=d.space}
 }
 export const voyage=(g,ship)=>Math.round(places[ship.place][3]*minute*(1-.15*g.up.light))
 
-// ----- Nhiệm vụ chuỗi: mốc đếm lấy từ dữ liệu thật của cả tám trò -----
+// ----- Nhiệm vụ chuỗi: mốc đếm lấy từ dữ liệu thật của cả mười bốn trò -----
 export const errands=[
  ['farm','🌾','Kiếm kinh nghiệm ở Nông trại','nong-trai-vui-ve',n=>8+4*n],
  ['factory','🏭','Làm món ở Nhà máy','quan-ly-nha-may-che-bien',n=>1+n],
@@ -168,6 +169,12 @@ export const errands=[
  ['market','🛒','Tính tiền khách Siêu thị','quan-ly-sieu-thi',n=>1+n],
  ['town','🏡','Giao món tới Thị trấn','thi-tran-hanh-phuc',n=>1+n],
  ['tailor','🧵','May đồ ở Xưởng may','xuong-may-hanh-phuc',n=>1+n],
+ ['recycle','♻️','Phân loại rác ở Nhà máy tái chế','nha-may-tai-che',n=>n],
+ ['energy','⚡','Nối điện ở Đế chế năng lượng','de-che-nang-luong',n=>n],
+ ['build','🏗️','Bàn giao nhà ở Công ty xây dựng','cong-ty-xay-dung',n=>n],
+ ['garage','🚗','Trả xe ở Gara ô tô','gara-o-to',n=>n],
+ ['airport','✈️','Đón chuyến bay ở Quản lý sân bay','quan-ly-san-bay',n=>n],
+ ['furniture','🪑','Giao đồ gỗ ở Xưởng nội thất','xuong-noi-that',n=>n],
  ['port','⚓','Cho tàu xuất bến',null,n=>n]
 ]
 export const questSize=g=>Math.min(6,1+g.quests)
@@ -226,11 +233,12 @@ export function act(g,d,{now,seed,pop,counts}){
   const s=g.away.find(v=>v.id===d.id)
   check(s&&s.until<=now,'Tàu chưa về tới cảng.')
   if(s.cargo)receive(g,s.cargo.i,s.cargo.count)
-  g.coins+=s.pay;g.earned+=s.pay;g.xp+=s.xp
+  const tour=greet(g,'port')
+  g.coins+=s.pay+tour;g.earned+=s.pay+tour;g.xp+=s.xp
   g.away=g.away.filter(v=>v!==s)
   g.history.unshift({place:s.place,cls:s.cls,pay:s.pay,cells:s.cells,cargo:s.cargo})
   g.history=g.history.slice(0,8)
-  return 'Tàu từ '+places[s.place][0]+' về · +'+s.pay+' xu'+(s.cargo?' và '+s.cargo.count+' '+products[s.cargo.i][1].toLowerCase():'')
+  return 'Tàu từ '+places[s.place][0]+' về · +'+s.pay+' xu'+(s.cargo?' và '+s.cargo.count+' '+products[s.cargo.i][1].toLowerCase():'')+(tour?' · ✈️ Khách ghé +'+tour+' xu':'')
  }
  const ship=g.ships.find(v=>v.id===d.id)
  check(ship,'Không tìm thấy tàu.')
@@ -244,13 +252,15 @@ export function act(g,d,{now,seed,pop,counts}){
  inspect(plan,d.load)
  const use=needs(plan,d.load)
  for(const [i,n] of Object.entries(use))check(g.bag[i]>=n,'Kho cảng thiếu '+products[i][1].toLowerCase()+' để xếp lên tàu.')
- const q=quote(ship,d.load,now)
+ const q=quote(ship,d.load,now,g.green>0,g.power>0,g.wing,g.care)
  check(q.ready,'Hãy xếp ít nhất nửa boong tàu.')
  const back=d.back===true
  check(!back||q.pay>=ship.back.cost,'Tiền chuyến chưa đủ mua hàng chở về.')
  for(const [i,n] of Object.entries(use))g.bag[i]-=n
  g.ships=g.ships.filter(v=>v!==ship)
  g.sent++
+ if(g.green>0)g.green--
+ if(g.power>0)g.power--
  g.away.push({id:ship.id,cls:ship.cls,place:ship.place,own:ship.own,sea:ship.sea,at:now,until:now+voyage(g,ship),cells:q.cells,
   pay:q.pay-(back?ship.back.cost:0),cargo:back?{i:ship.back.i,count:ship.back.count}:null,
   xp:Math.ceil(q.cells/2)+(q.full?5:0)+(q.balanced?3:0)+(q.order?5:0)})

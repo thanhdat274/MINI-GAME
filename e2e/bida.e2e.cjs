@@ -67,8 +67,12 @@ async function run() {
     assert(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     if (process.env.SHOTS) for (const [i, p] of [a, b].entries()) await p.screenshot({ path: process.env.SHOTS + '/bida' + i + '.png' })
     console.log('Đánh bi và đồng bộ OK')
+    let restores=0
+    await b.route('**/api/bida/state',route=>++restores===1?route.abort('failed'):route.continue())
     await b.reload()
     await banner(b).waitFor()
+    assert.ok(restores>=2)
+    await b.unroute('**/api/bida/state')
     console.log('Tải lại vẫn ở phòng OK')
     await a.locator('.mode-top').click()
     const left = a.waitForResponse(r => r.url().includes('/bida/leave'))

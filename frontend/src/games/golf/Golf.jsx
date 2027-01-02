@@ -33,7 +33,7 @@ const MODE_OPTIONS = [
 ]
 const MAP_OPTIONS = [
   ...MAPS.map(m => [m.id, `${m.icon} ${m.name}`, m.note]),
-  ['mix', '🎲 Ngẫu nhiên', 'Trộn 54 hố']
+  ['mix', '🎲 Ngẫu nhiên', 'Trộn 72 hố']
 ]
 const HOLES_OPTIONS = [
   [9, '9 hố', 'Đầy đủ'],

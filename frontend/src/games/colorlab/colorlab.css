@@ -1,0 +1,207 @@
+.clb-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 10px 12px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--ink);
+}
+
+.clb-hud {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 8px;
+  align-items: center;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 8px 10px;
+}
+
+.clb-stat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.clb-stat small {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.clb-stat b {
+  font-size: 1rem;
+}
+
+.clb-lab {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 4px 0 var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.clb-beakers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.clb-beaker-card {
+  background: var(--surface-subtle);
+  border: 1.5px solid var(--divider);
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.clb-beaker-card h2 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.clb-beaker-card small {
+  font-family: ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.clb-beaker-card svg {
+  width: 112px;
+  height: 112px;
+}
+
+.clb-match {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.clb-match-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.clb-bar {
+  height: 14px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 2px solid var(--border);
+  overflow: hidden;
+}
+
+.clb-bar-fill {
+  height: 100%;
+  transition: width 160ms ease;
+}
+
+.clb-drops-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-height: 28px;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.clb-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: inline-block;
+}
+
+.clb-pigments {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.clb-pigment {
+  min-height: 56px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-shadow: 0 3px 0 var(--shadow);
+}
+
+.clb-pigment:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--shadow);
+}
+
+.clb-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+}
+
+.clb-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.clb-actions button {
+  flex: 1;
+  min-height: 48px;
+}
+
+.clb-reset {
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.clb-done {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 4px 0 var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.clb-done h2,
+.clb-done p {
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .clb-pigments {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clb-bar-fill {
+    transition: none;
+  }
+}

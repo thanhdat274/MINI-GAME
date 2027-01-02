@@ -144,11 +144,12 @@ export default function Field({ match, flight, can, paused = false, timed, gears
       keys.current.delete(e.code)
       if (e.code === 'Space' && hand.current) { e.preventDefault(); calls.current.release() }
     }
-    const away = () => { keys.current.clear(); calls.current.drop() }
+    const away = () => { point.current = null; keys.current.clear(); calls.current.drop() }
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     window.addEventListener('blur', away)
-    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', away) }
+    document.addEventListener('visibilitychange', away)
+    return () => { document.removeEventListener('visibilitychange', away); window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', away) }
   }, [])
 
   const point = useRef(null)
@@ -172,7 +173,8 @@ export default function Field({ match, flight, can, paused = false, timed, gears
       point.current = null
       over(e) ? drop('Đã hạ cung, ngắm lại nhé') : release()
     },
-    onPointerCancel(e) { if (point.current?.id === e.pointerId) { point.current = null; drop() } }
+    onPointerCancel(e) { if (point.current?.id === e.pointerId) { point.current = null; drop() } },
+    onLostPointerCapture(e) { if (point.current?.id === e.pointerId) { point.current = null; drop() } }
   }
 
   if (broken) return <p className="ac-note" role="alert">Máy này không bật được đồ họa 3D (WebGL). Hãy thử trình duyệt khác.</p>

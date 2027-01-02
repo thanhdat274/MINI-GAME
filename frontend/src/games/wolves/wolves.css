@@ -67,7 +67,7 @@ main.wolfGame{display:block;max-width:none}
   border-color:#fff1b0;
 }
 .wolfGame .moon{width:100%;margin:8px 0}
-.wolfGame :is(input,select){background:#faf6ff;color:#272143}
+.wolfGame :is(input,select){background:#262140;color:#f4f2ff;border-color:#6e639e}
 .wolfGame input{width:100%}
 .wolfGame label,.wolfGame summary{display:block;margin:10px 0;cursor:pointer}
 .wolfGame summary{color:#ffdb94;text-decoration:underline}
@@ -528,6 +528,7 @@ main.wolfEntry{display:block}
 .wolfEntry [role=alert]{color:var(--error)}
 .wolfSetup{text-align:left;margin:10px 0 14px;display:flex;flex-direction:column;gap:10px}
 .game-entry:has(.wolfSetup){
+  --surface:#1e1c2e;--surface-soft:#2a2640;--surface-subtle:#252238;--ink:#f4f2ff;--ink-muted:#b8b3cc;--ink-soft:#a49eb8;--border:#474266;--divider:#ffffff1f;--tint:#2a2640;--tint-strong:#c9baff;
   background:radial-gradient(circle at 22% 24%,rgba(255,213,122,.08) 0%,transparent 48%),linear-gradient(160deg,#151829 0%,#1d1f33 100%);
   border:1px solid #333a56;
   box-shadow:0 18px 48px rgba(4,8,16,.55);

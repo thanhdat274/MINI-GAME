@@ -133,3 +133,18 @@ test('Ghép theo RP bỏ qua phòng riêng, phòng của mình và giới hạn 
   for(let i=0;i<3;i++) caro('bo'+i,'Bo')
   assert.equal(match('Bo',true).gap,25)
 })
+
+test('Một phòng hoặc một bảng hỏng không làm sập sảnh', () => {
+  const db = new DatabaseSync(':memory:'), { call, meet } = setup(db)
+  db.exec('CREATE TABLE typhu_rooms (code TEXT PRIMARY KEY, updated INTEGER)') // Thiếu cột: câu gộp sẽ lỗi.
+  delete require.cache[require.resolve('./lounge')]
+  const lounge = require('./lounge')(db)
+  meet('An')
+  const { code } = call('caro', 'quick', 'An')
+  db.prepare("INSERT INTO caro_rooms VALUES('HONG01','{',?)").run(Date.now())
+  let out
+  const quiet = console.error; console.error = () => {}
+  try { lounge('rooms', { type: 'guest', name: 'Bo' }, null, data => { out = data }, 'cookie-Bo') } finally { console.error = quiet }
+  assert.deepEqual([out.online, out.waiting.map(r => r.code)], [1, [code]])
+  assert.equal(out.places.home, undefined)
+})

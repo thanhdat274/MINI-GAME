@@ -1,3 +1,4 @@
+import {greet} from '../airport/visit.mjs'
 import {products,recipes} from '../farm/rules.mjs'
 
 export const lines=['Xay nghiền','Lò bánh','Xưởng sữa','Ép trái cây']
@@ -33,6 +34,8 @@ export function advance(g,now){
    const job=queue.shift(),r=formulas[job.recipe]
    g.bag[r.out]+=r.yield||1
    g.made+=r.yield||1
+   // Đếm theo mã hàng để tính nhiệm vụ của cả chuỗi.
+   g.got??={};g.got[r.out]=(g.got[r.out]||0)+(r.yield||1)
    changed=true
   }
  }
@@ -70,6 +73,8 @@ export function act(g,{op,i,count,recipe},now,bag){
   for(const [id,n] of formulas[job.recipe].parts)stock(g,id)[id]+=n
   q.pop()
   if(job.uniform)g.uniform++
+  if(job.green)g.green++
+  if(job.power)g.power++
   return 'Đã trả nguyên liệu vào kho.'
  }
  check(op==='produce'&&Number.isInteger(recipe)&&formulas[recipe]?.line===i,'Công thức không hợp lệ.')
@@ -79,9 +84,13 @@ export function act(g,{op,i,count,recipe},now,bag){
  for(const [id,n] of r.parts)stock(g,id)[id]-=n*count
  for(let k=0;k<count;k++){
   const start=q.at(-1)?.end??now
-  const uniform=g.uniform>0
+  const uniform=g.uniform>0,green=g.green>0,power=g.power>0
   if(uniform)g.uniform--
-  q.push({recipe,start,end:start+Math.ceil(seconds(r,line.lv)*(uniform?.7:1))*1000,...(uniform&&{uniform})})
+  if(green)g.green--
+  if(power)g.power--
+  q.push({recipe,start,end:start+Math.ceil(seconds(r,line.lv)*(uniform?.7:1)*(green?.75:1)*(power?.8:1)*(1-.04*(g.wing||0))*(g.care>start?.88:1))*1000,...(uniform&&{uniform}),...(green&&{green}),...(power&&{power})})
  }
- return 'Đã xếp '+count+' mẻ '+products[r.out][1]
+ const tour=greet(g,'factory')
+ g.coins+=tour
+ return 'Đã xếp '+count+' mẻ '+products[r.out][1]+(tour?' · ✈️ Khách ghé +'+tour+' xu':'')
 }

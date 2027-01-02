@@ -5,18 +5,31 @@ import {pixelRatio} from './pixels.mjs'
 import {lightMode} from './quality'
 
 // Gọi đầu mỗi khung hình. Trả về false khi khung vẽ chưa có kích thước.
-// Máy vẽ không nổi 30 hình mỗi giây thì hạ độ nét một lần.
+// Hạ từng bước khi máy chậm, ưu tiên phục hồi độ nét sau vài giây chạy ổn định.
 export function sizer(renderer,canvas,max){
  const light=lightMode()
- let top=Math.min(devicePixelRatio||1,max),w=0,h=0,last=0,slow=0,seen=0,stale=true
+ const ceiling=Math.min(devicePixelRatio||1,max,light?1:2)
+ let top=ceiling,fast=0,cooldown=0,w=0,h=0,last=0,slow=0,seen=0,stale=true
  // Đọc kích thước mỗi khung hình bắt trình duyệt tính lại bố cục, nên chỉ đọc khi khung vẽ đổi cỡ.
- new ResizeObserver(()=>{stale=true}).observe(canvas)
- return now=>{
+ const observer=new ResizeObserver(()=>{stale=true})
+ observer.observe(canvas)
+ function resize(now){
   const gap=now-last;last=now
   if(gap>0&&gap<200){
    slow+=gap
    if(++seen===60){
-    if(slow/seen>34&&top>1){top=1;w=0;stale=true}
+    const ms=slow/seen
+    fast=ms<20?fast+1:0
+    const previous=top
+    if(ms>34&&top>1){
+     top=Math.max(1,top-.25)
+     cooldown=5
+    }else if(!cooldown&&fast>=4&&top<ceiling){
+     top=Math.min(ceiling,top+.25)
+     fast=0
+    }
+    if(cooldown)cooldown--
+    if(previous!==top){w=0;stale=true}
     slow=seen=0
    }
   }
@@ -26,10 +39,16 @@ export function sizer(renderer,canvas,max){
   stale=false
   if(cw!==w||ch!==h){
    w=cw;h=ch
-   renderer.setPixelRatio(pixelRatio(w,h,top,light));renderer.setSize(w,h,false)
+   resize.width=w;resize.height=h
+   const ratio=pixelRatio(w,h,top,light)
+   if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
+   renderer.setSize(w,h,false)
   }
   return true
  }
+ resize.dispose=()=>observer.disconnect()
+ resize.dirty=()=>stale
+ return resize
 }
 
 // Gộp mọi khối trong nhóm thành một lần vẽ cho mỗi loại chất liệu, màu nằm ở từng đỉnh.

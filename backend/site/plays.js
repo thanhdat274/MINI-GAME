@@ -23,7 +23,7 @@ const sources = {
   tug_scores: "SELECT 'tug',game,player,name,outcome,1,finished,0,NULL FROM tug_scores",
   chicken_scores: "SELECT 'chicken',game,player,name,outcome,online,finished,0,NULL FROM chicken_scores",
   rebus_scores: "SELECT 'rebus',game,player,name,outcome,1,finished,0,NULL FROM rebus_scores",
-  daily_runs: "SELECT 'daily',day||':'||kind,player,name,CASE WHEN kind IN ('memory','words') OR score>0 THEN 1 ELSE -1 END,0,finished,0,NULL FROM daily_runs WHERE finished IS NOT NULL"
+  daily_runs: "SELECT 'daily',day||':'||kind,player,name,CASE WHEN kind IN ('memory','words','watersort') OR score>0 THEN 1 ELSE -1 END,0,finished,0,NULL FROM daily_runs WHERE finished IS NOT NULL"
 }
 const ready = new WeakMap()
 

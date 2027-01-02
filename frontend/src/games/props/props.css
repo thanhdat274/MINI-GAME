@@ -1,0 +1,18 @@
+.propsWait{position:absolute;inset:0;display:grid;place-content:center;background:radial-gradient(#27576b,#11273f);font-size:clamp(18px,3vw,30px);font-weight:800;color:white;line-height:1.6}
+.propsGame .chaseStage{background:#173649}
+.propsGame .chaseGoal{min-height:42px}
+.propsGame .chaseHud{padding:4px 8px}
+@media(pointer:coarse),(hover:none){
+ .propsGame .chasePad{bottom:4px}
+ .propsGame .chaseStick{width:78px;height:78px}
+}
+
+@media(min-width:960px){
+ .propsGame .chaseTeams{grid-template-columns:1fr;margin:0}
+}
+@media(max-width:959px) and (orientation:portrait){
+ #root#root .propsGame .chaseLayout{height:calc(var(--play-h) - 20px);max-height:calc(100dvh - 80px)}
+ #root#root .propsGame .chaseTeams{max-height:82px;overscroll-behavior:contain}
+ .propsGame .chaseTeams section{padding:5px;font-size:12px}
+ .propsGame .chaseTeams section div{margin-top:2px}
+}

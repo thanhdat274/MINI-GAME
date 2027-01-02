@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
+import { later } from '../../later'
 import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import GameSelect from '../../ui/GameSelect'
@@ -63,6 +64,7 @@ export default function Auction(){
    }
    set(r)
    if(op!=='sync')warn(r.rejected?'Lượt hoặc giá đã thay đổi. Hãy kiểm tra lại.':'')
+   else warn(old=>old===errorText({})?'':old)
   }catch(e){
    if(seq.current!==id)return
    if([403,404].includes(e.status)){menu();lobby(true)}
@@ -74,9 +76,9 @@ export default function Auction(){
  useEffect(()=>{
   if(!s?.code)return
   let stop=false,t
-  async function poll(){await request.current('sync');if(!stop)t=setTimeout(poll,450)}
-  t=setTimeout(poll,800)
-  return ()=>{stop=true;clearTimeout(t)}
+  async function poll(){await request.current('sync');if(!stop)t=later(poll,450)}
+  t=later(poll,800)
+  return ()=>{stop=true;t?.()}
  },[s?.code])
  const onlineMode=mode===3||mode>=4&&remote
  const raw=s?s.game:local

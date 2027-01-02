@@ -1,0 +1,29 @@
+main.bm-game{display:block;text-align:center;width:min(960px,96vw);margin:6px auto;overflow-wrap:anywhere}
+.bm-head,.bm-route,.bm-stats{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.bm-head strong{background:#182242;color:#fff;border-radius:12px;padding:7px 11px;font-variant-numeric:tabular-nums}
+.bm-head button,.bm-route button{padding:6px;min-width:36px;min-height:36px}
+.bm-meta,.bm-stats{font-size:14px;margin:7px auto}
+.bm-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(286px,36%);align-items:center;gap:14px}
+.bm-board{position:relative;width:100%;height:min(66dvh,53vw,570px);border-radius:22px;overflow:hidden;background:#111932}
+.bm-board canvas{display:block;width:100%;height:100%}
+.bm-pause{position:absolute;inset:0;background:#111932ed;display:grid;place-items:center}
+.bm-panel{padding:18px 8px;background:#7081dd12;border-radius:20px;border:1px solid #828ecc55}
+.bm-route{margin:12px auto;gap:6px}
+.bm-route b{display:grid;place-items:center;width:36px;height:38px;font-size:24px;border-radius:10px;background:#828ecc30}
+.bm-route b:first-child{background:#79eed2;color:#14294b}
+.bm-hint{font-weight:bold}
+.bm-pad{display:grid;grid-template-columns:repeat(3,62px);gap:7px;justify-content:center;margin:12px auto;touch-action:manipulation}
+.bm-pad button{font-size:27px;padding:3px;min-height:51px;font-weight:bold;touch-action:manipulation}
+.bm-pad button:first-child{grid-column:2}
+.bm-pad button:nth-child(2){grid-area:2/3}
+.bm-pad button:nth-child(3){grid-area:2/2}
+.bm-pad button:last-child{grid-area:2/1}
+.bm-stats span{background:#7587dd19;border-radius:9px;padding:4px 7px}
+@media(max-width:740px) and (orientation:portrait){
+ .bm-content{display:block}.bm-board{height:min(94vw,calc(100dvh - 370px));min-height:230px}
+ .bm-panel{padding:7px 0;margin-top:6px}.bm-head{gap:5px;font-size:14px}
+ .bm-pad,.bm-route{margin:6px auto}.bm-pad button{min-height:43px}.bm-stats{margin:3px auto}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .bm-board{height:65dvh}.bm-panel{padding:4px}.bm-route,.bm-pad,.bm-stats{margin:3px auto}.bm-panel small{display:none}.bm-pad button{min-height:38px}
+}

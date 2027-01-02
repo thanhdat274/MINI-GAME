@@ -232,7 +232,7 @@ export function makeScene(canvas, { fail } = {}) {
   let now = null, view = 'cue', tilt = TILT.start, far = 2.5, hold = false, shot = null, pads = [0, 0, 0, 0], first = true, fov = 40
   const spot = new T.Vector3(), up = new T.Vector3(0, 1, 0), focus = new T.Vector3()
   function frameCamera() {
-    const aspect = canvas.clientWidth / canvas.clientHeight, tall = aspect < .85
+    const aspect = ready.width / ready.height, tall = aspect < .85
     want.up.copy(up)
     const wide = tall ? .66 : .6 // Nửa góc nhìn ngang tối thiểu, tính theo tang.
     fov = Math.max(40, Math.min(74, 2 * Math.atan(wide * .62 / aspect) * 180 / Math.PI))
@@ -260,8 +260,12 @@ export function makeScene(canvas, { fail } = {}) {
 
   const turn = new T.Quaternion(), axis = new T.Vector3()
   let tableDirty = true, raf = 0, last = 0, rest = 0, stroke = 0, wasMoving = false
-  const wake = () => { rest = 0 }
-  new ResizeObserver(wake).observe(canvas)
+  const wake = () => {
+    rest = 0
+    if (!raf) raf = requestAnimationFrame(draw)
+  }
+  const observer = new ResizeObserver(wake)
+  observer.observe(canvas)
 
   function syncBalls(dt) {
     const carom = isCarom(now.state)
@@ -328,10 +332,9 @@ export function makeScene(canvas, { fail } = {}) {
   }
 
   function draw(t) {
-    raf = requestAnimationFrame(draw)
-    if (!ready(t) || !now) return
+    raf = 0
+    if (!now || !ready(t)) return
     const dt = Math.min(.05, (t - last) / 1000 || 0); last = t
-    if (rest > 4) return
     if (tableDirty) { const carom = isCarom(now.state); if (tableKind !== carom) { buildTable(carom); tableKind = carom }; tableDirty = false }
     if (now.moving && !wasMoving) {
       const cue = getBall(now.state.balls, 0), v = Math.hypot(cue.vx, cue.vy)
@@ -344,9 +347,10 @@ export function makeScene(canvas, { fail } = {}) {
     if (camera.position.distanceTo(want.position) > .003 || camera.quaternion.angleTo(want.quaternion) > .001 || camera.fov !== fov) busy = true
     camera.position.lerp(want.position, k); camera.quaternion.slerp(want.quaternion, k)
     camera.fov = Math.abs(camera.fov - fov) < .05 ? fov : camera.fov + (fov - camera.fov) * k
-    camera.aspect = canvas.clientWidth / canvas.clientHeight; camera.updateProjectionMatrix()
+    camera.aspect = ready.width / ready.height; camera.updateProjectionMatrix()
     first = false; rest = busy ? 0 : rest + 1
     renderer.render(scene, camera)
+    if (rest <= 4 && !raf) raf = requestAnimationFrame(draw)
   }
   raf = requestAnimationFrame(draw)
   const lost = e => { e.preventDefault(); fail?.() }
@@ -367,6 +371,7 @@ export function makeScene(canvas, { fail } = {}) {
       return ray.ray.intersectPlane(plane, spot) ? { x: (spot.x + W) * K, y: (spot.z + H) * K } : null
     },
     dispose() {
+      observer.disconnect(); ready.dispose()
       cancelAnimationFrame(raf); canvas.removeEventListener('webglcontextlost', lost)
       clear(scene); for (const m of skins.values()) { m.map.dispose(); m.dispose() }
       blobMap.dispose(); env.dispose(); renderer.dispose()

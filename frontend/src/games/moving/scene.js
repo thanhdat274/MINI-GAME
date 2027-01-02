@@ -1,12 +1,14 @@
 import * as T from 'three'
+import {sizer} from '../../three-kit.mjs'
+import {lightMode} from '../../quality'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {layout,colors,nearest,lift,level,gust} from './rules.mjs'
 
 export function mount(canvas,initial,me){
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-9,9,6,-6,.1,90)
- const renderer=new T.WebGLRenderer({canvas,antialias:true})
- renderer.setPixelRatio(Math.min(1.65,devicePixelRatio))
- renderer.shadowMap.enabled=true
+ const renderer=new T.WebGLRenderer({canvas,antialias:!lightMode()})
+ const sharp=sizer(renderer,canvas,1.65)
+ renderer.shadowMap.enabled=!lightMode()
  renderer.shadowMap.type=T.PCFShadowMap
  cam.position.set(0,24,13);cam.lookAt(0,.36,0)
  const light=new T.DirectionalLight(0xfff2dc,2.1)
@@ -194,12 +196,12 @@ export function mount(canvas,initial,me){
  let previousCount=0,celebrate=-5
  const target=ring(scene,0xffed32,1)
  const startTime=performance.now()
- let last=0
+ let last=0,lastHeight=0
  function draw(g){
-  const w=canvas.clientWidth,h=canvas.clientHeight
-  if(!w||!h)return
-  if(w!==last||renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio())){
-   last=w;renderer.setSize(w,h,false)
+  if(!sharp(performance.now()))return
+  const {width:w,height:h}=sharp
+  if(w!==last||h!==lastHeight){
+   last=w;lastHeight=h
    const portrait=h>w
    cam.position.set(...(portrait?[-17,22,0]:[1.6,21,18]))
    cam.lookAt(0,.42,0)
@@ -254,5 +256,5 @@ export function mount(canvas,initial,me){
   })
   renderer.render(scene,cam)
  }
- return {draw,dispose(){geo.forEach(o=>o.dispose());mats.forEach(o=>o.dispose());light.shadow?.dispose();renderer.dispose()}}
+ return {draw,size:sharp,dispose(){sharp.dispose();geo.forEach(o=>o.dispose());mats.forEach(o=>o.dispose());light.shadow?.dispose();renderer.dispose()}}
 }

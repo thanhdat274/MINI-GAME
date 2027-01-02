@@ -119,6 +119,6 @@ test('Nhận nguyên liệu, mua, nâng cấp và dân số',()=>{
  assert.notEqual(g.orders[1].seed,old)
  assert.throws(()=>act(g,{op:'skip',order:g.orders[1].seed},at),/Chờ/)
  assert.equal(level(g),1)
- assert.equal(colors.length,8);assert.equal(wares.length,30)
+ assert.equal(colors.length,8);assert.equal(wares.length,36)
  assert.ok(Object.values(upgrades).every(v=>v[3].length))
 })

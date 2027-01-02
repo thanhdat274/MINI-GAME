@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { later } from '../../later'
 import ModeButton from '../../ModeButton'
 import { errorText, post } from '../../site'
 import { holdSeat, joinAny, startCode } from '../../rooms'
@@ -54,10 +55,10 @@ export default function Online({ sound, back }) {
     }
     async function poll() {
       await request.current('sync')
-      if (!stop) timer = setTimeout(poll, delay())
+      if (!stop) timer = later(poll, delay())
     }
-    timer = setTimeout(poll, delay())
-    return () => { stop = true; clearTimeout(timer) }
+    timer = later(poll, delay())
+    return () => { stop = true; timer?.() }
   }, [s?.code, s?.phase, s?.match, s?.game?.move])
   useEffect(() => { if (s) window.scrollTo(0, 0) }, [s?.phase === 'lobby', s?.match])
 

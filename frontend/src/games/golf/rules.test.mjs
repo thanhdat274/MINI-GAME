@@ -22,7 +22,7 @@ import {
 } from './rules.mjs'
 
 test('every map has 9 holes with valid bounds, par, tee and hole', () => {
-  assert.equal(MAPS.length, 6)
+  assert.equal(MAPS.length, 8)
   for (const m of MAPS) assert.equal(m.holes.length, 9, m.name)
   assert.equal(new Set(COURSES.map(c => c.name)).size, COURSES.length)
   for (const c of COURSES) {

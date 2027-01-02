@@ -177,9 +177,9 @@ main.tc{display:block;width:min(96%,1180px);max-width:none;margin:12px auto 90px
 .tc-rank i{display:grid;place-items:center;width:20px;height:20px;border:1px solid #141934;border-radius:50%;color:#141934;font:bold 11px sans-serif}
 .tc-rank span{overflow:hidden;color:var(--ink);font-weight:600;text-overflow:ellipsis;white-space:nowrap}
 .tc-act .tc-rank strong{font-size:14px}
-.tc-rank em{min-width:52px;color:var(--muted);font-style:normal;font-weight:700;text-align:right}
+.tc-rank em{min-width:52px;color:var(--ink-muted);font-style:normal;font-weight:700;text-align:right}
 .tc-rank em.up{color:var(--ink)}
-.tc-why{color:var(--muted)}
+.tc-why{color:var(--ink-muted)}
 .tc-sealed{display:flex;flex:1;gap:6px;min-width:0;margin:0!important}
 .tc-sealed input{flex:1 1 90px;min-width:0;min-height:48px;padding:6px 10px;border:2px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);font:700 16px sans-serif}
 .tc-act .tc-roll{flex-grow:3}
@@ -227,7 +227,7 @@ main.tc{display:block;width:min(96%,1180px);max-width:none;margin:12px auto 90px
 .tc-deed li.on,.tc-sheet-deed li.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
 .tc-deed small,.tc-sheet-deed small{display:block;line-height:1.45;color:var(--ink-muted,var(--ink));font-weight:500;font-size:12.5px}
 .tc-tabs{display:flex;gap:4px;padding:4px;border:2px solid var(--border);border-radius:14px;background:var(--surface-subtle)}
-.tc-tabs button{flex:1 1 0;min-height:38px;margin:0;padding:6px 8px;border:1.5px solid transparent;border-radius:10px;background:transparent;box-shadow:none;font-size:13px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.tc-tabs button{flex:1 1 0;min-height:42px;margin:0;padding:6px 8px;border:1.5px solid transparent;border-radius:10px;background:transparent;box-shadow:none;font-size:13px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .tc-tabs button:hover:not([aria-pressed=true]){background:var(--surface-soft);transform:none}
 .tc-tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--border);box-shadow:0 2px var(--shadow)}
 .tc-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#1ec961;color:#0b2b16;font:800 11px/1 sans-serif}
@@ -259,14 +259,8 @@ main.tc{display:block;width:min(96%,1180px);max-width:none;margin:12px auto 90px
 .tc-trade-sum div{display:grid;gap:2px}
 .tc-trade-sum small{font-size:11px;opacity:.75}
 .tc-trade-sum b{font-size:13.5px;color:var(--ink)}
-.tc-trade-sum .pos b{color:#15803d}
-.tc-trade-sum .neg b{color:#c42834}
-@media(prefers-color-scheme:dark){
-  .tc-trade-sum .pos b{color:#4ade80}
-  .tc-trade-sum .neg b{color:#f87171}
-}
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .tc-trade-sum .pos b{color:#4ade80}
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .tc-trade-sum .neg b{color:#f87171}
+.tc-trade-sum .pos b{color:var(--success)}
+.tc-trade-sum .neg b{color:var(--error)}
 .tc-sheet-back{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:#090e207a;padding:12px 10px env(safe-area-inset-bottom,10px)}
 .tc-sheet{position:relative;width:min(100%,480px);max-height:82dvh;overflow:auto;border:2px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:0 -8px 28px #0006;padding:6px 10px 12px}
 .tc-sheet-bar{position:relative;display:flex;align-items:center;justify-content:center;min-height:28px;margin-bottom:6px}
@@ -400,4 +394,17 @@ main.tc{display:block;width:min(96%,1180px);max-width:none;margin:12px auto 90px
   .tc-auto input{width:17px;height:17px}
   .tc .tc-money-pill{min-height:36px;margin:0;padding:4px 8px;font-size:12px;border-radius:10px;box-shadow:none}
   .tc .tc-build-pill,.tc .tc-trade-pill{min-height:36px;margin:0;padding:4px 10px;font-size:12.5px;border-radius:10px}
+}
+
+/* Màn hình chạm: nút phóng to và đổi góc nhìn đủ cao để bấm bằng ngón tay. */
+@media (pointer:coarse){
+  #root#root#root .tc.tc :is(.tc-views button,button[data-kbd='Z']){min-width:44px;min-height:44px}
+}
+
+/* Thẻ cột bên giữ cỡ thật khi cột bị co (useFit); phần danh sách bên dưới co và lật trang. */
+@media (pointer:coarse){
+  #root#root#root .tc-side > .tc-tabs{flex:none;zoom:1;padding-block:0;border-block-width:0}
+  #root#root#root .tc.tc .tc-tabs button{min-height:44px}
+  #root#root#root .tc-side > .tc-tabs ~ *{flex:1 1 0;min-height:0;overflow:auto}
+  #root#root#root .tc-side > .tc-tabs ~ [data-paged]{padding-right:112px}
 }

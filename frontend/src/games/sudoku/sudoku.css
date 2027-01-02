@@ -403,7 +403,7 @@
 
 .sudoku-tools button[aria-pressed='true'] {
   background: var(--brand);
-  color: #ffffff;
+  color: var(--on-brand);
 }
 
 .sudoku-tools button:disabled {

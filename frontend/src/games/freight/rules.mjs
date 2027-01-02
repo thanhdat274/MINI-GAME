@@ -1,3 +1,4 @@
+import {greet} from '../airport/visit.mjs'
 import {rawIds} from '../factory/rules.mjs'
 import {wares as products,isClothes,usable} from '../tailor/clothes.mjs'
 import {specials} from '../farm/supply.mjs'
@@ -10,7 +11,8 @@ export const routes={
  farm:['bistro','market','town','factory','harbor','tailor'],
  factory:['bistro','market','town','harbor','tailor'],
  harbor:['bistro','market','town','factory','tailor'],
- tailor:['market','town','harbor']
+ tailor:['market','town','harbor'],
+ recycle:['market','town','harbor']
 }
 export const accepts=(target,i)=>target==='bistro'?!!specials[i]:target==='town'?i!==9:target==='factory'?rawIds.includes(i):target==='tailor'?usable(i):true
 export const roads=Array.from({length:15},(_,i)=>i).flatMap(i=>[
@@ -34,10 +36,10 @@ export function adjacent(a,b){
  return Number.isInteger(b)&&b>=0&&b<15&&Math.abs(a%5-b%5)+Math.abs(Math.floor(a/5)-Math.floor(b/5))===1
 }
 function check(ok,msg){if(!ok)throw Error(msg)}
-export function quote(g,path,count){
+export function quote(g,path,count,now=0){
  const {slow,stars,region,express}=layout(g.done)
  const step=2000-300*g.engine
- const times=path.map(i=>step*(i===slow?2:1))
+ const green=g.green>0,power=g.power>0,times=path.map(i=>step*(i===slow?2:1)*(green?.7:1)*(power?.8:1)*(1-.04*(g.wing||0))*(now&&g.care>now?.88:1))
  times[0]=0
  const duration=times.reduce((a,b)=>a+b,0)
  const starVal=region===1?12:8
@@ -45,7 +47,7 @@ export function quote(g,path,count){
  const base=12+count*4+bonus+Math.max(0,16-Math.ceil(duration/1000))
  const uniform=g.uniform>0
  const reward=Math.round(base*(express?1.5:1)*(uniform?1.25:1))
- return {uniform,times,duration,bonus,reward,region,express,starVal}
+ return {uniform,green,power,times,duration,bonus,reward,region,express,starVal}
 }
 export function dispatch(g,{target,i,count,path,source='farm'},bag,now){
  check(Object.hasOwn(routes,source)&&(target==='port'||routes[source].includes(target)),'Tuyến không hợp lệ.')
@@ -62,16 +64,19 @@ export function dispatch(g,{target,i,count,path,source='farm'},bag,now){
   check(accepts(target,i),labels[target]+' không nhận món này.')
   bag[i]-=count
  }
- const info=quote(g,path,count)
+ const info=quote(g,path,count,now)
  const cargo=hired?contracts[g.done%contracts.length]:products[i].slice(0,2).join(' ')
  g.job={source,target,i,count,path,cargo,...info,at:now,until:now+info.duration}
 }
 export function finish(g,now){
  const j=g.job
  check(j&&j.until<=now,'Xe chưa đến nơi.')
- g.coins+=j.reward;g.earned+=j.reward;g.done++
+ const got=j.reward+greet(g,'freight')
+ g.coins+=got;g.earned+=got;g.done++
  if(j.uniform)g.uniform=Math.max(0,g.uniform-1)
- g.history.unshift({source:j.source,cargo:j.cargo,target:j.target,count:j.count,reward:j.reward})
+ if(j.green)g.green=Math.max(0,g.green-1)
+ if(j.power)g.power=Math.max(0,g.power-1)
+ g.history.unshift({source:j.source,cargo:j.cargo,target:j.target,count:j.count,reward:got})
  g.history=g.history.slice(0,6);g.job=null
 }
 export function improve(g,key){

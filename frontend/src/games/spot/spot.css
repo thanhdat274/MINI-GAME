@@ -1,0 +1,29 @@
+.sp-game{display:block;width:min(97%,1240px);max-width:1240px;margin:4px auto;text-align:center;letter-spacing:0}
+.sp-play{display:flex;flex-direction:column;align-items:center;gap:8px}
+.sp-bar,.sp-scores,.sp-pair{width:100%;display:flex;gap:8px;align-items:center;justify-content:center}
+.sp-bar{justify-content:space-around;font-size:clamp(13px,2vw,18px);min-height:44px;background:var(--surface);border:2px solid var(--border);border-radius:14px}
+.sp-bar button{font-size:16px;padding:4px 9px;min-height:38px;min-width:40px}
+.sp-pair{position:relative;user-select:none}
+.sp-pair svg{display:block;width:min(calc(50% - 5px),calc((100dvh - 270px)*1.5));border-radius:14px;box-shadow:0 0 0 2px var(--border);cursor:crosshair;touch-action:manipulation}
+.sp-cover{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;background:#14284dfc;color:white;font-weight:900;border-radius:14px}
+.sp-scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));max-height:95px;overflow-y:auto;padding:2px}
+.sp-scores>div{display:flex;align-items:center;gap:6px;padding:5px 9px;background:var(--surface);border:2px solid var(--player);border-radius:14px}
+.sp-scores b{background:var(--player);color:white;border-radius:50%;width:24px;line-height:24px;flex:none}
+.sp-scores span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:left}
+.sp-tip{font-size:clamp(12px,1.8vw,17px);font-weight:800}
+@media(orientation:portrait){
+ .sp-pair{flex-direction:column}
+ .sp-pair svg{width:min(100%,calc((100dvh - 265px)*.75))}
+ .sp-scores{grid-template-columns:repeat(2,minmax(0,1fr));font-size:13px;max-height:74px}
+ .sp-scores>div{padding:2px 5px}
+ .sp-play{gap:6px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ .sp-play{gap:4px}
+ .sp-pair svg{width:min(49%,calc((100dvh - 186px)*1.5))}
+ .sp-scores{max-height:36px;font-size:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .sp-scores>div{padding:1px 5px}
+ .sp-bar{min-height:36px}
+ .sp-tip{font-size:12px}
+ .sp-play:has(>.primary) .sp-pair svg{width:min(49%,calc((100dvh - 238px)*1.5))}
+}

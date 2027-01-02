@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import ModeButton from '../../ModeButton'
 import { askUser } from '../../ask'
 import { post } from '../../site'
+import { roomLoop } from '../../live3d.mjs'
 import { keyOf, seatOf } from '../../rooms'
 import Invite from '../ship/Invite'
 import Table from './Table'
@@ -152,48 +153,69 @@ export default function Room({ view, onFail, kind, rails, target, callPocket, on
     setRoom(null)
   }
 
-  // Restore seat or join from invite URL on mount
+  // Mất mạng không làm mất ghế. Chỉ bỏ ghế khi máy chủ xác nhận đã hết hạn.
+  const restore = useRef(null)
   useEffect(() => {
-    const seat = seatOf('bida')
+    let seat = seatOf('bida'), active = true
     const invite = inviteCode()
-    const join = () => {
-      if (!/^\d{6}$/.test(invite || '')) return
-      post('bida/join', { code: invite })
-        .then(saveSeat)
-        .catch(err => setError(err?.message || 'Không vào được phòng'))
-    }
-    if (seat) {
-      post('bida/state', seat)
-        .then(data => {
-          // Mở lại ván đã xong thì không cộng thêm lần nữa.
+    const stop = roomLoop(async () => {
+      if (seat) {
+        try {
+          const data = await post('bida/state', seat)
+          if (!active) return 'done'
           if (data.game.winner !== null) counted.current = data.match
+          setError('')
           show(data)
-        })
-        .catch(() => { clearSeat(); join() })
-    } else join()
+          return 'done'
+        } catch (err) {
+          if (!active) return 'done'
+          if (![403,404].includes(err.status)) {
+            setError('Đang kết nối lại với bàn…')
+            return false
+          }
+          clearSeat()
+          seat = null
+        }
+      }
+      if (/^\d{6}$/.test(invite || '')) {
+        try {
+          const data = await post('bida/join', {code:invite})
+          if (active) saveSeat(data)
+        } catch (err) {
+          if (active) setError(err.message || 'Không vào được phòng')
+          if (!err.status || err.status >= 500) return false
+        }
+      }
+      return 'done'
+    },1200,null,0)
+    restore.current = () => { active = false; stop() }
+    return restore.current
   }, [])
 
-  // Poll room state
   useEffect(() => {
     if (!room) return
     let gone = false
-    const timer = setInterval(() => {
-      post('bida/state', { code: room.code, token: room.token })
-        .then(data => {
-          if (gone) return
-          show(data)
-          count(data)
-        })
-        .catch(err => {
-          if (gone || ![403, 404].includes(err?.status)) return
-          clearSeat()
-          setError('Phòng đã đóng hoặc hết hạn.')
-        })
-    }, 1200)
-    return () => { gone = true; clearInterval(timer) }
-  }, [room, onFinish])
+    const disconnected = () => setError('Đang kết nối lại với bàn…')
+    const stop = roomLoop(async () => {
+      try {
+        const data = await post('bida/state', {code:room.code, token:room.token})
+        if (gone) return
+        setError(old => old === 'Đang kết nối lại với bàn…' ? '' : old)
+        show(data)
+        count(data)
+      } catch (err) {
+        if (gone) return
+        if (![403,404].includes(err.status)) { disconnected(); return false }
+        clearSeat()
+        setError('Phòng đã đóng hoặc hết hạn.')
+        return 'done'
+      }
+    },1200,disconnected,1200)
+    return () => { gone = true; stop() }
+  }, [room?.code, room?.token])
 
   async function doAction(action, payload = {}) {
+    restore.current?.()
     setBusy(true)
     setError('')
     try {
@@ -207,6 +229,7 @@ export default function Room({ view, onFail, kind, rails, target, callPocket, on
   }
 
   async function handleLeave() {
+    restore.current?.()
     if (room) {
       const playing = room.names.length === 2 && room.left === null && room.game.winner === null && room.game.shots > 0
       if (playing && !await askUser(room.away ? 'Đối thủ đã mất kết nối. Rời phòng thì bạn được tính thắng.' : 'Rời phòng lúc này thì bạn thua ván. Vẫn rời?')) return

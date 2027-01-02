@@ -1,0 +1,214 @@
+.hn-wrap {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 10px 12px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+}
+
+.hn-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hn-stats {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hn-stat {
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hn-stat strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.hn-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hn-btn {
+  min-height: 40px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.hn-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.hn-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hn-board {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-radius: 18px;
+  padding: 18px 10px 14px;
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 10%, transparent);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.hn-peg {
+  position: relative;
+  min-height: 230px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+  padding: 26px 4px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.hn-peg:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.hn-peg[data-selected] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.hn-peg[data-target] {
+  border-color: #10b981;
+  border-style: dashed;
+}
+
+.hn-rod {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 176px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 28%, transparent);
+  pointer-events: none;
+}
+
+.hn-base {
+  width: 92%;
+  height: 10px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ink) 36%, transparent);
+  margin-top: 2px;
+  z-index: 1;
+}
+
+.hn-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  opacity: 0.7;
+  margin-top: 4px;
+}
+
+.hn-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 3px;
+  z-index: 2;
+  min-height: 172px;
+  justify-content: flex-start;
+}
+
+.hn-disk {
+  height: 20px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #0f172a;
+  box-shadow: 0 2px 5px color-mix(in srgb, #000 22%, transparent);
+  transition: transform 0.16s ease;
+}
+
+.hn-disk[data-lifted] {
+  transform: translateY(-16px);
+  box-shadow: 0 8px 16px color-mix(in srgb, #000 28%, transparent);
+}
+
+.hn-banner {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #10b981 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, #10b981 40%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.92rem;
+}
+
+.hn-tip {
+  font-size: 0.84rem;
+  opacity: 0.75;
+  text-align: center;
+}
+
+@media (max-width: 420px) {
+  .hn-wrap {
+    padding: 8px 8px 20px;
+  }
+  .hn-board {
+    padding: 12px 4px 10px;
+    gap: 4px;
+  }
+  .hn-peg {
+    min-height: 205px;
+    padding: 22px 2px 8px;
+  }
+  .hn-disk {
+    height: 18px;
+    font-size: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hn-peg,
+  .hn-disk {
+    transition: none;
+  }
+}
