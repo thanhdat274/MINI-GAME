@@ -152,7 +152,7 @@
 
 .cc2-pad button:active {
   background: var(--accent, #2563eb);
-  color: #fff;
+  color: var(--accent-ink);
 }
 
 @media (max-width: 520px) {
