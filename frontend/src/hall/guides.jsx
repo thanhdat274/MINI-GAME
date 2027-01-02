@@ -329,6 +329,19 @@ export const guides = [
     play: [['dua-thuyen-rong', 'Chơi ngay']]
   },
   {
+    id: 'co-ganh', name: 'Cờ gánh', cover: 'coganh', people: '1–2 người',
+    goal: 'Gánh và vây quân đối phương để đổi màu toàn bộ bàn cờ sang phe mình.',
+    steps: [
+      'Chọn Đấu máy (Dễ, Vừa, Khó) hoặc 2 người cùng máy.',
+      'Mỗi lượt, chọn một quân của mình và di chuyển theo đường kẻ tới một giao điểm trống liền kề.',
+      'Gánh: khi quân bạn đi vào chính giữa hai quân đối phương nằm đối xứng trên cùng một đường thẳng (ngang, dọc hoặc chéo), cả hai quân đó lập tức đổi thành quân của bạn.',
+      'Vây (Chẹt): sau khi đi, nhóm quân đối phương bị khóa kín không còn nước đi hợp lệ nào cũng bị đổi phe.'
+    ],
+    tips: ['Các giao điểm có đường chéo (góc, tâm và trung điểm cạnh) rất mạnh để tạo thế Gánh kép.', 'Đừng ham ăn một quân mà mở khe cho đối thủ lao vào Gánh ngược lại.'],
+    score: 'Ai thu phục toàn bộ quân đối phương (hoặc khiến đối phương hết nước đi) sẽ thắng.',
+    play: [['co-ganh', 'Chơi ngay']]
+  },
+  {
     id: 'golf-mini',
     name: 'Golf mini',
     cover: 'golf',
