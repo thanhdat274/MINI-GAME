@@ -100,10 +100,11 @@
 
 .m3-board {
   width: min(100%, 440px);
+  box-sizing: border-box;
   aspect-ratio: 1;
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  grid-template-rows: repeat(8, 1fr);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
   gap: 4px;
   padding: 8px;
   background: var(--surface);
@@ -219,3 +220,5 @@
   .m3-board { gap: 3px; padding: 6px; }
   .m3-stat strong { font-size: 16px; }
 }
+
+@media (max-width:420px){.m3-hud{gap:4px;padding:6px 8px}.m3-stat{min-width:0}.m3-actions{gap:4px}.m3-btn{padding:6px 8px}}
