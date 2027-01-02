@@ -513,6 +513,10 @@ Mã sáu số trong mục Bạn bè chỉ cho xem thị trấn, không cấp quy
 - Thi đua tuần: tự ghi danh. Điểm gồm hạnh phúc, dân số, cấp nhà, trang trí, quà lễ hội và tiền trong ví (tối đa 200 điểm), cộng 5 điểm mỗi tim, tối đa 10 tim. Từ ba người ghi danh, ba hạng đầu nhận 500, 300, 200 xu, còn lại 50 xu, gửi khi mở mục Chợ tuần sau. Tuần đổi lúc 0 giờ thứ Năm giờ Việt Nam.
 - Không gửi mã người chơi ra ngoài, chỉ gửi tên và mã thị trấn. Kiểm tra: `node --test frontend/src/games/town/trade.test.mjs backend/site/trade.test.js`.
 
+### Đại chiến bóng né 3D · /dai-chien-bong-ne-3d
+
+Chơi cùng bot hoặc online 2–12 người, từ 1 đấu 1 đến 6 đấu 6, trên ba sân. Máy bù ghế trống. WASD, phím mũi tên hoặc cần cảm ứng để chạy, Space để ném, Q để lướt né, E để bắt bóng. Bắt được bóng thì loại người ném và cứu một đồng đội. Mỗi hiệp 40 giây, thắng hai hiệp trước là thắng trận, tối đa ba hiệp.
+
 ### Bịt mắt chỉ đường 3D · /bit-mat-chi-duong-3d
 
 Một người dẫn và một người bịt mắt mỗi đội. Chơi với bot hoặc lập phòng 2–8 người, tối đa 4 đội. Dùng WASD, mũi tên hoặc nút trên màn hình để gửi chỉ dẫn hay đi từng ô. Thu đủ ngọc và tới cờ trong 120 giây. Chơi lại đổi vai và tạo mê cung mới.

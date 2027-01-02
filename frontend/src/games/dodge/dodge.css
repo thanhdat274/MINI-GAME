@@ -1,0 +1,39 @@
+main.dg3-game{display:block;width:min(1160px,96vw);margin:4px auto;text-align:center;color:var(--ink);font-size:clamp(13px,1.55vw,16px)}
+.dg3-head,.dg3-team,.dg3-controls{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.dg3-head{margin-bottom:5px;font-weight:700}
+.dg3-head strong{background:#24334d;color:white;padding:6px 11px;border-radius:12px;min-width:64px;font-variant-numeric:tabular-nums}
+.dg3-team{margin:4px auto 7px;gap:7px}
+.dg3-team span{border-left:7px solid;padding-left:5px;max-width:24%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dg3-scene{position:relative;width:100%;height:clamp(224px,calc(100dvh - 392px),680px);max-height:64vw;overflow:hidden;border-radius:18px;background:#aedcd4}
+.dg3-scene canvas{display:block;width:100%;height:100%;touch-action:none}
+.dg3-end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:#10243ebf;color:white;font-size:18px}
+.dg3-end strong{color:#ffcf43;font-size:36px;letter-spacing:.15em}
+.dg3-game button{font:inherit;font-weight:700;min-height:44px;padding:6px 12px}
+.dg3-head button{padding:4px;min-width:40px}
+.dg3-end button{width:auto;margin:4px}
+.dg3-status{font-weight:650;padding:6px 0}
+.dg3-controls{gap:16px;user-select:none;touch-action:none;margin:0 auto 6px}
+.dg3-pad{display:grid;place-items:center;border:3px solid #24334d;width:96px;height:96px;background:radial-gradient(#6385a8,#2a4369);border-radius:50%;touch-action:none;cursor:grab}
+.dg3-pad i{width:41%;height:41%;border-radius:50%;background:linear-gradient(140deg,#fff,#b8d4ef);border:2px solid #1d3159;box-shadow:0 4px #192949}
+.dg3-buttons{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+.dg3-buttons button{touch-action:none}
+.dg3-buttons .dg3-grab{background:#ffcf3d;color:#17263f}
+@media(max-width:600px){.dg3-head{gap:5px}.dg3-head button{min-width:33px}.dg3-controls small{display:none}.dg3-controls{gap:8px}.dg3-buttons button{padding:5px 8px}.dg3-head strong{padding:6px;min-width:47px}.dg3-scene{height:63vw}.dg3-team{font-size:11px}.dg3-status{min-height:32px}}
+@media(max-height:550px) and (orientation:landscape){.dg3-scene{height:60vh}.dg3-controls{position:absolute;left:3%;right:3%;bottom:12%;justify-content:space-between;pointer-events:none;opacity:.82}.dg3-controls>*{pointer-events:auto}.dg3-controls small{display:none}}
+
+@media(max-width:600px) and (orientation:portrait){.dg3-scene{height:clamp(230px,calc(100dvh - 365px),145vw);max-height:none}.dg3-status{min-height:30px}.dg3-controls{gap:18px}}
+
+.dg3-buttons{grid-template-columns:1fr}.dg3-game .dg3-scene{background:#172d40}.dg3-team span{max-width:28%}
+
+.dg3-scene{max-height:72vw}.dg3-status{font-size:14px}.dg3-head .dg-score{background:linear-gradient(110deg,#1167be 50%,#c54718 50%);padding:7px 15px;letter-spacing:2px}@media(max-width:600px) and (orientation:portrait){.dg3-scene{max-height:none}}
+
+.dg3-buttons{grid-template-columns:repeat(2,minmax(74px,1fr));gap:7px}
+.dg3-buttons .dg3-grab{grid-column:1/-1}
+.dg-go,.dg-remaining{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#101939dc;color:white;border-radius:16px;font-weight:bold;padding:4px 12px;white-space:nowrap;font-size:13px;pointer-events:none}
+.dg-go{top:44%;font-size:24px;padding:9px 22px}
+.dg3-team{gap:5px}
+@media(max-width:600px){.dg3-team span{max-width:22%}.dg3-controls{gap:12px}}
+
+#root .dg3-buttons button:disabled{opacity:.45;cursor:default}
+#root .dg3-end span{color:#fff}
+#root .dg3-team span{color:var(--ink)}

@@ -71,6 +71,7 @@ const art = {
   rail: ['#197c78',<g {...line}><rect x="10" y="5" width="28" height="31" rx="7" fill="#ffbc34"/><path d="M14 20h20M17 36l-6 7m20-7 6 7M17 28h2m10 0h2"/></g>],
   robot: ['#83e6ff',<g {...line}><rect x='6' y='12' width='34' height='26' rx='7' fill='#fff'/><path d='M23 5v7M15 21v4M31 21v4M17 32h12'/></g>],
   blind: ['#84edce',<g {...line}><circle cx='23' cy='23' r='18' fill='#fff'/><path d='M31 10L27 27 14 36 19 19Z' fill='#ff785a'/></g>],
+  dodge: ['#ffbc79',<g {...line}><circle cx='28' cy='22' r='14' fill='#ff6348'/><path d='M5 13h7M2 21h9M6 30h6M21 13q11 4 9 19'/></g>],
   moving: ['#197c78',<g {...line}><path d="M4 13h24v21H4zm24 6h9l7 8v7H28z" fill="#ffbc34"/><circle cx="13" cy="35" r="4"/><circle cx="36" cy="35" r="4"/></g>],
   bridge: ['#116477', <path {...line} d="M5 32h38M6 32L16 12l9 20 8-20 10 20M16 12h17"/>],
   timber: ['#11796e', <g {...line} fill="#ffcf85"><path d="M8 10h32v8H8zM12 20h24v8H12zM8 30h32v8H8z"/></g>],

@@ -1564,6 +1564,15 @@ export const guides = [
     play:[['bit-mat-chi-duong-3d','Chơi ngay']]
   },
   {
+    id:'dai-chien-bong-ne-3d', name:'Đại chiến bóng né 3D', cover:'dodge', people:'1–12 người',
+    goal:'Ném trúng đối thủ và né bóng để giữ đồng đội trên sân. Thắng hai hiệp để thắng trận.',
+    steps:['Ghế lẻ thuộc đội xanh, ghế chẵn thuộc đội cam. Bạn có vòng trắng. Dùng WASD, mũi tên hoặc cần cảm ứng để di chuyển trong nửa sân của mình.','Nhấn Space để ném vào đối thủ được đánh dấu. Bóng tự nạp lại. Nhấn Q để lướt né theo hướng đang chạy.','Nhấn E ngay trước khi bóng tới để bắt bóng, loại người ném và cứu một đồng đội đã bị loại.'],
+    figure:<strong>🔵　☄️　🟠</strong>,caption:'Các nút Ném, Bắt và Né cũng dùng được trên điện thoại.',
+    tips:['Bắt bóng chỉ có hiệu lực trong 0,45 giây. Đợi bóng đến gần rồi nhấn.','Khi bị loại, bạn có thể quay lại nếu đồng đội bắt bóng thành công.'],
+    score:'Mỗi hiệp kéo dài 40 giây. Loại hết đội kia hoặc còn nhiều người hơn khi hết giờ để thắng hiệp. Tối đa ba hiệp, bằng điểm thì hòa.',
+    play:[['dai-chien-bong-ne-3d','Chơi ngay']]
+  },
+  {
     id:'chuyen-nha', name:'Chuyển nhà siêu quậy 3D', cover:'moving', people:'1–4 người',
     goal:'Đưa tất cả đồ đạc qua vạch sọc vàng vào thùng xe trước khi hết giờ.',
     steps:['Dùng WASD, phím mũi tên hoặc cần điều khiển để đi. Đứng sát món đồ có vòng sáng rồi nhấn E hoặc Nâng.','Giữ Q hoặc R để xoay khi đang khiêng. Đi cùng hướng với bạn để khiêng nhanh hơn. Nhấn E để thả, Space để ném theo hướng nhìn.','Đưa đồ vào đuôi xe bên phải. Xe tự xếp hàng. Ở chung cư, đợi sàn nâng hạ xuống.'],
