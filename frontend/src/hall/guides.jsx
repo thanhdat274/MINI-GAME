@@ -2810,5 +2810,17 @@ export const guides = [
     tips: ['Pha đúng tông màu chính trước bằng Đỏ/Vàng/Xanh, sau đó mới thêm Trắng hoặc Đen để chỉnh độ sáng tối.'],
     score: 'Lưu kỷ lục điểm cho chế độ 10 câu (Cổ điển) và Vô tận.',
     play: [['phong-pha-mau', 'Chơi ngay']]
+  },
+  {
+    id: 'danh-cu', name: 'Đánh Cù', cover: 'danhcu', people: '1 người',
+    goal: 'Phóng con quay gỗ vào sân đất, giữ thăng bằng và húc con quay đối thủ văng khỏi vòng tròn.',
+    steps: [
+      'Bước 1: Bấm canh thanh lực quấn dây để phóng cù với tốc độ quay (RPM) cao nhất.',
+      'Bước 2: Dùng phím mũi tên / WASD hoặc D-pad điều khiển con quay né mép vòng và húc văng đối thủ.',
+      'Thắng khi đối thủ văng khỏi vòng tròn hoặc dừng quay trước.'
+    ],
+    tips: ['Canh lực phóng vào đúng vùng xanh lá để có ưu thế RPM áp đảo ngay từ đầu.'],
+    score: 'Lưu số trận thắng 1v1 và chuỗi hạ gục cao nhất ở chế độ Sinh tồn.',
+    play: [['danh-cu', 'Chơi ngay']]
   }
 ]
