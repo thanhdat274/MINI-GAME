@@ -353,28 +353,28 @@ export default function Flappy({ player }) {
     return (
       <StartScreen
         path={PATH}
-        onStart={() => {
+        start={() => {
           resetGame(mode)
           setStarted(true)
         }}
       >
         <Choices
-          label="Chế độ"
+          title="Chế độ"
           value={mode}
           onChange={setMode}
           options={[
-            { value: 'classic', label: 'Cổ điển' },
-            { value: 'hard', label: 'Khó (Ống di chuyển)' },
+            ['classic', 'Cổ điển'],
+            ['hard', 'Khó (Ống di chuyển)'],
           ]}
         />
         <Choices
-          label="Skin chim"
+          title="Skin chim"
           value={skin}
           onChange={setSkin}
           options={[
-            { value: 'yellow', label: 'Chim Vàng' },
-            { value: 'blue', label: 'Chim Xanh' },
-            { value: 'phoenix', label: 'Chim Phượng Hoàng' },
+            ['yellow', 'Chim Vàng'],
+            ['blue', 'Chim Xanh'],
+            ['phoenix', 'Chim Phượng Hoàng'],
           ]}
         />
       </StartScreen>

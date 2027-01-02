@@ -140,3 +140,6 @@
   background: var(--accent);
   color: #ffffff;
 }
+
+/* Máy tính: thu lại cho vừa chiều cao màn hình, không phải cuộn. */
+@media (min-width:600px){.fl-stage{max-width:max(240px,calc((100dvh - 207px) * 0.666));width:100%;margin-inline:auto}}
