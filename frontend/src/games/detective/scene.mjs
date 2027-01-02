@@ -1,10 +1,12 @@
 import * as T from 'three'
-import {baker} from '../../three-kit.mjs'
+import {baker,sizer} from '../../three-kit.mjs'
+import {lightMode} from '../../quality'
 import {calmMode} from '../../feedback.mjs'
 import {places,col,row} from './rules.mjs'
 
 export function room(canvas,g,markers,actors){
- const renderer=new T.WebGLRenderer({canvas,antialias:true})
+ const renderer=new T.WebGLRenderer({canvas,antialias:!lightMode()})
+ const sharp=sizer(renderer,canvas,1.6)
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-7,7,6,-6,.1,80)
  camera.position.set(5.5,15,15.4);camera.lookAt(5.5,.55,4)
  scene.background=new T.Color(0x122231)
@@ -196,11 +198,12 @@ export function room(canvas,g,markers,actors){
   el.style.top=(1-vec.y)*50+'%'
  }
  function paint(s,t){
+  sharp(performance.now())
   const cw=canvas.clientWidth,ch=canvas.clientHeight
   if(!cw||!ch)return
   if(cw!==w||ch!==h){
    w=cw;h=ch
-   renderer.setPixelRatio(Math.min(1.6,devicePixelRatio));renderer.setSize(w,h,false)
+   renderer.setSize(w,h,false)
    const unit=Math.min(w/13.4,h/10.3)
    Object.assign(camera,{left:-w/unit/2,right:w/unit/2,top:h/unit/2,bottom:-h/unit/2})
    camera.updateProjectionMatrix();camera.updateMatrixWorld()
