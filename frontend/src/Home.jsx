@@ -13,6 +13,7 @@ import BasketballCover from './games/basketball/Cover'
 import BreakoutCover from './games/breakout/Cover'
 import PinballCover from './games/pinball/Cover'
 import CrosswordCover from './games/crossword/Cover'
+import BauCuaCover from './games/baucua/Cover'
 import ClawCover from './games/claw/Cover'
 import AuctionCover from './games/auction/Cover'
 import ParkCover from './games/park/Cover'
@@ -623,6 +624,7 @@ export const catalog = [
   {id:'breakout',group:'hanh-dong',path:'pha-gach',name:'Phá gạch',detail:'1 người · 10 màn & Vô tận · 5 vật phẩm',Cover:BreakoutCover},
   {id:'pinball',group:'hanh-dong',path:'ban-bi-sat',name:'Bắn bi sắt',detail:'1 người · 2 bàn Neon & Vũ trụ · Đa bóng',Cover:PinballCover},
   {id:'crossword',group:'chu',path:'giai-o-chu',name:'Giải ô chữ',detail:'1 người · 8 chủ đề tiếng Việt · Hàng ngang & dọc',Cover:CrosswordCover},
+  {id:'baucua',group:'dan-gian',path:'bau-cua-tom-ca',name:'Bầu cua tôm cá 3D',detail:'1 người + 3 bot · Lắc bát 3D · Làm cái',Cover:BauCuaCover},
   {id:'claw',group:'mo-phong',path:'gap-thu-bong-3d',name:'Gắp thú bông 3D',detail:'1–8 người · 3D · Sưu tầm',Cover:ClawCover},
   {id:'auction',group:'mo-phong',path:'dau-gia-kho-hang-bi-an',name:'Đấu giá kho hàng bí ẩn',detail:'1–12 người · Đấu giá & Online',Cover:AuctionCover},
   {id:'park',group:'mo-phong',path:'quan-ly-cong-vien-giai-tri',name:'Quản lý công viên giải trí',detail:'1–4 người · Xây dựng & Online',Cover:ParkCover},

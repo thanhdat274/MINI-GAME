@@ -303,6 +303,19 @@ export const guides = [
     play: [['giai-o-chu', 'Chơi ngay']]
   },
   {
+    id: 'bau-cua-tom-ca', name: 'Bầu cua tôm cá 3D', cover: 'baucua', people: '1 người + 3 bot',
+    goal: 'Đoán đúng các linh vật sẽ hiện ra trên 3 viên xúc xắc sau khi mở bát để gom thật nhiều xu.',
+    steps: [
+      'Chọn chế độ Đặt cược (chơi cùng 3 bot) hoặc Làm cái (3 bot đặt cược, bạn xóc bát và trả thưởng), rồi chọn mức bàn Thường hoặc VIP.',
+      'Chọn mệnh giá phỉnh và chạm vào các ô Bầu, Cua, Tôm, Cá, Gà, Nai để đặt cược.',
+      'Bấm Xóc bát, chờ bát rung xong rồi bấm Mở bát (hoặc chạm vào bát) để xem kết quả 3 viên xúc xắc.',
+      'Linh vật xuất hiện bao nhiêu mặt thì thắng bấy nhiêu lần tiền cược và giữ nguyên tiền gốc.'
+    ],
+    tips: ['Nếu hết xu, bấm Nhận lì xì để tiếp tục chơi.', 'Bật tùy chọn Tự mở bát nếu muốn ván diễn ra nhanh hơn.'],
+    score: 'Kỷ lục lưu số xu cao nhất bạn từng đạt được ở mỗi mức bàn.',
+    play: [['bau-cua-tom-ca', 'Chơi ngay']]
+  },
+  {
     id: 'golf-mini',
     name: 'Golf mini',
     cover: 'golf',
