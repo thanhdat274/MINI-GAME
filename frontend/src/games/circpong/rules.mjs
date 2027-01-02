@@ -4,6 +4,14 @@ export const ARENA_R = 172
 export const BALL_R = 9
 export const STAR_R = 13
 
+export const POWERUP_DURATION = {
+  wide: 6,
+  slow: 5,
+  double: 8,
+}
+
+const POWERUP_KINDS = ['wide', 'slow', 'double']
+
 export const CONFIG = {
   classic: {
     label: 'Cổ điển',
@@ -37,10 +45,13 @@ export function angleDiff(a, b) {
 export function spawnStar(rng = Math.random) {
   const angle = rng() * Math.PI * 2
   const radius = (0.12 + rng() * 0.42) * ARENA_R
+  const roll = rng()
+  const kind = roll < 0.36 ? POWERUP_KINDS[Math.floor(rng() * POWERUP_KINDS.length)] : 'star'
   return {
     x: CENTER + Math.cos(angle) * radius,
     y: CENTER + Math.sin(angle) * radius,
     r: STAR_R,
+    kind,
   }
 }
 
@@ -60,6 +71,7 @@ export function createInitialState(mode = 'classic', rng = Math.random) {
       speed: cfg.startSpeed,
     },
     star: spawnStar(rng),
+    effects: { wide: 0, slow: 0, double: 0 },
     score: 0,
     hits: 0,
     stars: 0,
@@ -84,10 +96,21 @@ export function stepGame(state, input = {}, dt = 1 / 60, rng = Math.random) {
     paddleAngle = normalizeAngle(paddleAngle + Math.sign(input.dir) * cfg.paddleSpeed * clampedDt)
   }
 
+  // Cập nhật hiệu ứng vật phẩm
+  const prevEffects = state.effects || { wide: 0, slow: 0, double: 0 }
+  let effects = {
+    wide: Math.max(0, (prevEffects.wide || 0) - clampedDt),
+    slow: Math.max(0, (prevEffects.slow || 0) - clampedDt),
+    double: Math.max(0, (prevEffects.double || 0) - clampedDt),
+  }
+  const paddleArc = effects.wide > 0 ? Math.min(Math.PI * 1.1, cfg.paddleArc * 1.45) : cfg.paddleArc
+  const speedMult = effects.slow > 0 ? 0.65 : 1
+  const scoreMult = effects.double > 0 ? 2 : 1
+
   // Di chuyển bóng
   let { x, y, vx, vy, r, speed } = state.ball
-  x += vx * clampedDt
-  y += vy * clampedDt
+  x += vx * speedMult * clampedDt
+  y += vy * speedMult * clampedDt
 
   let score = state.score
   let hits = state.hits
@@ -95,15 +118,20 @@ export function stepGame(state, input = {}, dt = 1 / 60, rng = Math.random) {
   let star = state.star
   let done = false
 
-  // Kiểm tra ăn sao thưởng
+  // Kiểm tra ăn sao thưởng hoặc vật phẩm
   if (star) {
     const sdx = x - star.x
     const sdy = y - star.y
     if (sdx * sdx + sdy * sdy <= (r + star.r) * (r + star.r)) {
-      score += 5
-      stars += 1
+      if (!star.kind || star.kind === 'star') {
+        score += 5 * scoreMult
+        stars += 1
+        events.push('star')
+      } else {
+        effects = { ...effects, [star.kind]: POWERUP_DURATION[star.kind] || 6 }
+        events.push('powerup')
+      }
       star = spawnStar(rng)
-      events.push('star')
     }
   }
 
@@ -118,17 +146,17 @@ export function stepGame(state, input = {}, dt = 1 / 60, rng = Math.random) {
     const radialVel = vx * nx + vy * ny
     const ballAngle = Math.atan2(dy, dx)
     const diff = angleDiff(ballAngle, paddleAngle)
-    const hitMargin = state.paddleArc / 2 + 0.065
+    const hitMargin = paddleArc / 2 + 0.065
 
     if (radialVel > 0 && Math.abs(diff) <= hitMargin && dist <= ARENA_R + r * 0.8) {
       // Đỡ bóng thành công
       hits += 1
-      score += 1
+      score += 1 * scoreMult
       speed = Math.min(cfg.maxSpeed, speed + cfg.speedStep)
 
       // Góc hướng vào tâm + độ xoáy theo vị trí chạm trên thanh đỡ
       const inwardAngle = Math.atan2(-ny, -nx)
-      const spin = (diff / (state.paddleArc / 2)) * 0.65
+      const spin = (diff / (paddleArc / 2)) * 0.65
       const outAngle = inwardAngle + Math.max(-0.85, Math.min(0.85, spin))
 
       vx = Math.cos(outAngle) * speed
@@ -142,12 +170,17 @@ export function stepGame(state, input = {}, dt = 1 / 60, rng = Math.random) {
     }
   }
 
+  const finalPaddleArc =
+    effects.wide > 0 ? Math.min(Math.PI * 1.1, cfg.paddleArc * 1.45) : cfg.paddleArc
+
   return {
     state: {
       ...state,
       paddleAngle,
+      paddleArc: finalPaddleArc,
       ball: { x, y, vx, vy, r, speed },
       star,
+      effects,
       score,
       hits,
       stars,

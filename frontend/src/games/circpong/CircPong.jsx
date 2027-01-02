@@ -50,6 +50,33 @@ function drawStar(ctx, x, y, r, pulse) {
   ctx.restore()
 }
 
+function drawPowerup(ctx, x, y, r, kind, pulse) {
+  const styles = {
+    wide: { fill: 'rgba(16, 185, 129, 0.25)', stroke: '#10b981', icon: '↔️' },
+    slow: { fill: 'rgba(56, 189, 248, 0.25)', stroke: '#38bdf8', icon: '❄️' },
+    double: { fill: 'rgba(168, 85, 247, 0.25)', stroke: '#a855f7', icon: '✨' },
+  }
+  const st = styles[kind] || styles.wide
+  const rad = r + Math.sin(pulse) * 1.4
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.beginPath()
+  ctx.arc(0, 0, rad, 0, Math.PI * 2)
+  ctx.fillStyle = st.fill
+  ctx.shadowColor = st.stroke
+  ctx.shadowBlur = 10
+  ctx.fill()
+  ctx.strokeStyle = st.stroke
+  ctx.lineWidth = 2
+  ctx.stroke()
+  ctx.shadowBlur = 0
+  ctx.font = '14px sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(st.icon, 0, 1)
+  ctx.restore()
+}
+
 function renderCanvas(ctx, state, trail, time) {
   ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
 
@@ -80,9 +107,13 @@ function renderCanvas(ctx, state, trail, time) {
   ctx.stroke()
   ctx.restore()
 
-  // Sao thưởng
+  // Sao thưởng hoặc vật phẩm
   if (state.star) {
-    drawStar(ctx, state.star.x, state.star.y, state.star.r, time * 0.005)
+    if (!state.star.kind || state.star.kind === 'star') {
+      drawStar(ctx, state.star.x, state.star.y, state.star.r, time * 0.005)
+    } else {
+      drawPowerup(ctx, state.star.x, state.star.y, state.star.r, state.star.kind, time * 0.005)
+    }
   }
 
   // Vệt bóng
@@ -130,7 +161,15 @@ function renderCanvas(ctx, state, trail, time) {
 export default function CircPong({ player }) {
   const [mode, setMode] = useState(() => (read('circpong:mode') === 'turbo' ? 'turbo' : 'classic'))
   const [started, setStarted] = useState(false)
-  const [hud, setHud] = useState({ score: 0, hits: 0, stars: 0, done: false })
+  const [hud, setHud] = useState({
+    score: 0,
+    hits: 0,
+    stars: 0,
+    done: false,
+    wide: 0,
+    slow: 0,
+    double: 0,
+  })
   const [best, setBest] = useState(() => Number(read(bestKey(player, mode))) || 0)
 
   const canvasRef = useRef(null)
@@ -153,7 +192,7 @@ export default function CircPong({ player }) {
     stateRef.current = createInitialState(mode)
     trailRef.current = []
     pointerAngleRef.current = null
-    setHud({ score: 0, hits: 0, stars: 0, done: false })
+    setHud({ score: 0, hits: 0, stars: 0, done: false, wide: 0, slow: 0, double: 0 })
     setStarted(true)
   }
 
@@ -209,7 +248,7 @@ export default function CircPong({ player }) {
         if (trailRef.current.length > 10) trailRef.current.shift()
 
         if (events.includes('hit')) soundRef.current.play('flip')
-        if (events.includes('star')) soundRef.current.play('match')
+        if (events.includes('star') || events.includes('powerup')) soundRef.current.play('match')
         if (events.includes('miss')) {
           soundRef.current.play('miss')
           if (next.score > bestRef.current) {
@@ -219,8 +258,28 @@ export default function CircPong({ player }) {
           }
         }
 
-        if (events.length > 0) {
-          setHud({ score: next.score, hits: next.hits, stars: next.stars, done: next.done })
+        const nextWide = Math.ceil(next.effects?.wide || 0)
+        const nextSlow = Math.ceil(next.effects?.slow || 0)
+        const nextDouble = Math.ceil(next.effects?.double || 0)
+        const prevWide = Math.ceil(prev.effects?.wide || 0)
+        const prevSlow = Math.ceil(prev.effects?.slow || 0)
+        const prevDouble = Math.ceil(prev.effects?.double || 0)
+
+        if (
+          events.length > 0 ||
+          nextWide !== prevWide ||
+          nextSlow !== prevSlow ||
+          nextDouble !== prevDouble
+        ) {
+          setHud({
+            score: next.score,
+            hits: next.hits,
+            stars: next.stars,
+            done: next.done,
+            wide: nextWide,
+            slow: nextSlow,
+            double: nextDouble,
+          })
         }
       }
 
@@ -287,6 +346,9 @@ export default function CircPong({ player }) {
           <span className="cp-pill">Điểm: {hud.score}</span>
           <span className="cp-pill">★ {hud.stars}</span>
           <span className="cp-pill">Kỷ lục: {best}</span>
+          {hud.wide > 0 && <span className="cp-pill">↔️ {hud.wide}s</span>}
+          {hud.slow > 0 && <span className="cp-pill">❄️ {hud.slow}s</span>}
+          {hud.double > 0 && <span className="cp-pill">✨ {hud.double}s</span>}
         </div>
         <div className="cp-actions">
           <SoundButton sound={sound} />
