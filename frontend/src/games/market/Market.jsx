@@ -1,4 +1,5 @@
 import {visitNote} from '../airport/visit.mjs'
+import { later } from '../../later'
 import {decorNote} from '../furniture/decor.mjs'
 import BusinessWallet from '../BusinessWallet'
 import React,{useState,useRef,useEffect} from 'react'
@@ -203,12 +204,12 @@ export default function Market(){
   let stopped=false,t
   async function poll(){
    if(current.current&&!document.hidden)await send('sync')
-   if(!stopped)t=setTimeout(poll,1400)
+   if(!stopped)t=later(poll,1400)
   }
-  t=setTimeout(poll,1400)
+  t=later(poll,1400)
   const timer=setInterval(()=>time(Date.now()+offset.current),500)
   return ()=>{
-   stopped=true;seq.current++;pending.current=false;clearInterval(timer);clearTimeout(t)
+   stopped=true;seq.current++;pending.current=false;clearInterval(timer);t?.()
    const r=current.current
    if(r&&!r.owner)post('market/leave',{code:r.code},{keepalive:true}).catch(()=>{})
   }
