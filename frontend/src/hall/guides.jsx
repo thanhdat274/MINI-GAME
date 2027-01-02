@@ -2667,4 +2667,16 @@ export const guides = [
     score: 'Lưu kỷ lục điểm cao nhất và thời gian hoàn thành ván nhanh nhất.',
     play: [['xep-bai-solitaire', 'Chơi ngay']]
   },
+  {
+    id: 'xep-thap', name: 'Xếp tháp canh nhịp', cover: 'stack', people: '1 người',
+    goal: 'Thả các tầng khối chồng lên nhau thật khớp để xây tòa tháp cao nhất có thể.',
+    steps: [
+      'Bấm chuột, chạm màn hình hoặc nhấn Space đúng lúc khối di chuyển trùng khít với tầng bên dưới.',
+      'Phần khối nhô ra ngoài sẽ bị cắt rơi xuống làm bề mặt tháp nhỏ dần.',
+      'Đặt chuẩn khít (Perfect) liên tiếp sẽ tạo combo và giúp khối phình to lại nhẹ.'
+    ],
+    tips: ['Giữ nhịp đếm đều theo tốc độ trượt của khối thay vì chỉ nhìn bằng mắt.'],
+    score: 'Lưu kỷ lục độ cao tầng tháp và chuỗi Perfect dài nhất.',
+    play: [['xep-thap', 'Chơi ngay']]
+  },
 ]

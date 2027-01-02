@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ stack:[4,'Xếp được 5 tầng','Xếp được 15 tầng','Xếp được 30 tầng'],
  solitaire:[15,'Đưa một lá Át lên ô nền','Đưa 20 lá lên ô nền','Thắng một ván rút 3 lá'],
  sliding:[10,'Giải bàn 3×3','Giải bàn 4×4','Giải bàn 5×5'],
  runner:[5,'Chạy được 200 mét','Chạy được 500 mét','Chạy được 1.500 mét'],
