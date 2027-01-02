@@ -118,7 +118,7 @@
 .dj-pad:active,
 .dj-pad[data-active='true'] {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--accent-ink);
   border-color: var(--accent);
 }
 
