@@ -40,7 +40,7 @@ async function run(){
  await btn(/^Nhà phố ô 44$/).waitFor()
 
  // Mở cả chuỗi, cho xe và tàu chạy.
- for(const k of ['farm','factory','freight','bistro','market','port','tailor','recycle','energy','build','garage'])await api(k+'/sync')
+ for(const k of ['farm','factory','freight','bistro','market','port','tailor','recycle','energy','build','garage','airport'])await api(k+'/sync')
  const now=Date.now()
  edit('farms',f=>{f.bag=f.bag.map((_,i)=>i<22?i%4*3+4:0);f.coins+=5200;f.trips[9]={count:0,ready:now+38000};f.plots[0]={seed:0,ready:now-5}})
  edit('tailors',f=>{f.bag[22]=3;f.bag[25]=5})
@@ -58,7 +58,7 @@ async function run(){
  await tab('Dân cư');await shot('m-people')
  // Nhiệm vụ: nhận thưởng lễ hội, mở hội, đặt quà, làm bước đầu của chuỗi và nhận hợp đồng.
  await tab(/^Nhiệm vụ/);await p.locator('.tw-goals').first().waitFor();await shot('m-event')
- const seven=[['farms','got',{0:99}],['factories','got',{18:99}],['freights','done',99],['bistros','served',99],['markets','customers',99],['ports','sent',99],['tailors','sewn',99],['recycles','loads',99],['energies','lit',99],['builders','built',99],['garages','fixed',99]]
+ const seven=[['farms','got',{0:99}],['factories','got',{18:99}],['freights','done',99],['bistros','served',99],['markets','customers',99],['ports','sent',99],['tailors','sewn',99],['recycles','loads',99],['energies','lit',99],['builders','built',99],['garages','fixed',99],['airports','flown',99]]
  const before=Object.fromEntries(seven.map(([t])=>[t,0]))
  for(const [t,k,v] of seven)edit(t,g=>{before[t]=g[k];g[k]=v})
  edit('towns',g=>{g.food=g.goods=200;g.coins+=900})

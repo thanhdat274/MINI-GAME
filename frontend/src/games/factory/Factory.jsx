@@ -10,6 +10,7 @@ import useGameSounds from '../../useGameSounds'
 import SoundButton from '../../SoundButton'
 import flip from '../memory/audio/flip.mp3'
 import match from '../memory/audio/match.mp3'
+import {visits} from '../airport/visit.mjs'
 import BusinessWallet from '../BusinessWallet'
 import { products } from '../farm/rules.mjs'
 import { specials } from '../farm/supply.mjs'
@@ -108,7 +109,7 @@ export default function Factory() {
     <ModeButton onClick={menu}>⚙ Đổi chế độ</ModeButton>
     <div className="fc-top">
       <BusinessWallet amount={g.coins} game="factory"/>
-      <b>Đã làm {g.made} món · 🚚 {g.shipped} đã giao{g.uniform>0&&` · 👕 ${g.uniform} mẻ nhanh`}{g.green>0&&` · 🔩 ${g.green} mẻ nhanh`}{g.power>0&&` · ⚡ ${g.power} mẻ nhanh`}{g.wing>0&&` · 🏗️ tầng ${g.wing}`}{g.care>Date.now()&&' · 🔧 mẻ mới nhanh 12%'}</b>
+      <b>Đã làm {g.made} món · 🚚 {g.shipped} đã giao{g.uniform>0&&` · 👕 ${g.uniform} mẻ nhanh`}{g.green>0&&` · 🔩 ${g.green} mẻ nhanh`}{g.power>0&&` · ⚡ ${g.power} mẻ nhanh`}{g.wing>0&&` · 🏗️ tầng ${g.wing}`}{g.care>Date.now()&&' · 🔧 mẻ mới nhanh 12%'}{g.tour>0&&` · ✈️ ${g.tour} mẻ thêm ${visits.factory[1]} xu`}</b>
       <SoundButton sound={sound}/>
     </div>
     <div className="fc-tabs">

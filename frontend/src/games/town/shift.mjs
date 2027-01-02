@@ -10,11 +10,12 @@ import * as recycle from '../recycle/rules.mjs'
 import * as energy from '../energy/rules.mjs'
 import * as build from '../build/rules.mjs'
 import * as garage from '../garage/rules.mjs'
+import * as airport from '../airport/rules.mjs'
 import * as town from './rules.mjs'
 import {specials} from '../farm/supply.mjs'
 import {crew,pace,prices,keeps,shift,maxAway,working} from './crew.mjs'
 
-const purse={farm:'coins',factory:'coins',freight:'coins',bistro:'cash',market:'money',port:'coins',tailor:'coins',recycle:'coins',energy:'coins',build:'coins',garage:'coins',town:'coins'}
+const purse={farm:'coins',factory:'coins',freight:'coins',bistro:'cash',market:'money',port:'coins',tailor:'coins',recycle:'coins',energy:'coins',build:'coins',garage:'coins',airport:'coins',town:'coins'}
 const order=Object.keys(crew)
 const ids=n=>Array.from({length:n},(_,i)=>i)
 const least=(list,by)=>list.reduce((a,b)=>a===undefined||by(b)<by(a)?b:a,undefined)
@@ -283,6 +284,28 @@ const duties={
    }
   ],[
    ()=>{const o=free()&&g.orders.slice(0,garage.callCount(s.town.pop)).find(o=>garage.enough(g,garage.callNeed(o)));if(o){act({op:'order',order:o.seed});return 'Kéo xe cứu hộ'}}
+  ]]
+ },
+ airport:({s,t,seed,cash})=>{
+  const g=s.airport,counts=airport.tally(s,t),at=k=>g.planes.find(v=>airport.phase(v,t)===k),act=d=>airport.act(g,d,{now:t,seed:seed(),pop:s.town.pop,counts})
+  const free=()=>g.planes.length<airport.bays(g)
+  return [[
+   ()=>{const v=at('done');if(v){act({op:'land',id:v.id});return 'Đón máy bay'}},
+   // Mỗi loại giữ ít nhất 6 phần, mua từng lô 6 phần.
+   ()=>{const k=g.bag.findIndex((n,k)=>n<6&&airport.cost(g,k,6,t)<=cash());if(k>=0){act({op:'buy',k,count:6});return 'Mua đồ dùng'}}
+  ],[
+   ()=>{
+    const v=!g.open&&at('seat')
+    if(!v)return
+    act({op:'board',id:v.id});act({op:'seat',put:airport.rough(airport.plan(v.draft))})
+    return 'Xếp chỗ khách'
+   },
+   ()=>{
+    const source=free()&&Object.keys(airport.sources).find(k=>k!=='home'&&airport.pending(g,counts,k)&&airport.enough(g,airport.need(k,0)))
+    if(source){act({op:'start',source,size:0});return 'Nhận chuyến bay'}
+   }
+  ],[
+   ()=>{const o=free()&&g.orders.slice(0,airport.callCount(s.town.pop)).find(o=>airport.enough(g,airport.callNeed(o)));if(o){act({op:'order',order:o.seed});return 'Nhận bao máy bay'}}
   ]]
  },
  town:({s:{town:g}})=>{

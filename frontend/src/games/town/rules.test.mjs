@@ -16,7 +16,7 @@ test('Giữ đường thông, chỗ ở và các cơ sở ban đầu',()=>{
  assert.equal(g.land[tile(2,4)],'farm')
  assert.equal(g.coins,180)
  act(g,{op:'build',kind:'school',p:tile(2,1)})
- assert.equal(stats(g).jobs,60)
+ assert.equal(stats(g).jobs,66)
  assert.throws(()=>act(g,{op:'expand'}))
 })
 test('Thị trấn cũ giữ nguyên công trình, tiền và dân khi đổi cách đánh số ô',()=>{
@@ -30,11 +30,11 @@ test('Thị trấn cũ giữ nguyên công trình, tiền và dân khi đổi c�
  assert.equal(upgrade(g),false)
  act(g,{op:'build',kind:'park',p:tile(2,4)})
 })
-test('Thị trấn cũ được thêm cảng, xưởng may, nhà máy tái chế, năng lượng, xây dựng và gara vào ô trống sát đường',()=>{
+test('Thị trấn cũ được thêm cảng, xưởng may, nhà máy tái chế, năng lượng, xây dựng, gara và sân bay vào ô trống sát đường',()=>{
  const g=fresh('A',0)
- delete g.land[tile(2,5)];delete g.land[tile(2,0)];delete g.land[tile(0,2)];delete g.land[tile(2,2)];delete g.land[tile(4,0)];delete g.land[tile(0,4)]
+ delete g.land[tile(2,5)];delete g.land[tile(2,0)];delete g.land[tile(0,2)];delete g.land[tile(2,2)];delete g.land[tile(4,0)];delete g.land[tile(0,4)];delete g.land[tile(2,6)]
  assert.ok(addMissing(g))
- assert.ok(['port','tailor','recycle','energy','build','garage'].every(k=>Object.values(g.land).includes(k)))
+ assert.ok(['port','tailor','recycle','energy','build','garage','airport'].every(k=>Object.values(g.land).includes(k)))
  assert.equal(addMissing(g),false)
  act(g,{op:'build',kind:'park',p:tile(2,0)})
 })

@@ -24,7 +24,7 @@ export default function Tasks({s,ask,now}){
  <div className="tw-card"><b>🎉 Mở hội cho cư dân{p.got?'':' · '+xu(p.pay)+' xu'}</b>
  {p.got?<span>Tuần này đã mở hội. Hẹn gặp ở lễ hội tuần sau!</span>:<>
  <span>{s.gifts.includes(prize)?'Bạn đã có quà mùa này nên được gấp đôi xu.':'Quà: '+gifts[prize][2]+' '+gifts[prize][0].toLowerCase()+' và '+events[e.season][4].toLowerCase()+' cho cư dân.'} Tốn {p.cost} suất lương thực (có {p.food}) và {p.cost} suất hàng chế biến (có {p.goods}).</span>
- <button className="primary" disabled={!p.ready||!fed} onClick={()=>ask('party')}>{!p.ready?'Xong 11 việc để mở hội':fed?'Mở hội':'Cần thêm suất ăn, hàng hóa'}</button></>}
+ <button className="primary" disabled={!p.ready||!fed} onClick={()=>ask('party')}>{!p.ready?'Xong 12 việc để mở hội':fed?'Mở hội':'Cần thêm suất ăn, hàng hóa'}</button></>}
  </div>
  {owned.length>0&&<label className="tw-row"><span>Trang phục cư dân</span><select value={s.hat} onChange={v=>ask('wear',{value:Number(v.target.value)})}><option value={-1}>Ngày thường</option>{owned.map(k=><option key={k} value={k}>{events[k][0]} {events[k][4]}</option>)}</select></label>}
  </div>

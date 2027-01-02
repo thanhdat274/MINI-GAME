@@ -1,3 +1,4 @@
+import {greet} from '../airport/visit.mjs'
 import {rawIds} from '../factory/rules.mjs'
 import {wares as products,isClothes,usable} from '../tailor/clothes.mjs'
 import {specials} from '../farm/supply.mjs'
@@ -70,11 +71,12 @@ export function dispatch(g,{target,i,count,path,source='farm'},bag,now){
 export function finish(g,now){
  const j=g.job
  check(j&&j.until<=now,'Xe chưa đến nơi.')
- g.coins+=j.reward;g.earned+=j.reward;g.done++
+ const got=j.reward+greet(g,'freight')
+ g.coins+=got;g.earned+=got;g.done++
  if(j.uniform)g.uniform=Math.max(0,g.uniform-1)
  if(j.green)g.green=Math.max(0,g.green-1)
  if(j.power)g.power=Math.max(0,g.power-1)
- g.history.unshift({source:j.source,cargo:j.cargo,target:j.target,count:j.count,reward:j.reward})
+ g.history.unshift({source:j.source,cargo:j.cargo,target:j.target,count:j.count,reward:got})
  g.history=g.history.slice(0,6);g.job=null
 }
 export function improve(g,key){

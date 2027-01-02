@@ -13,6 +13,7 @@ export const crew={
  energy:['Kỹ sư điện','👷',['Lau trạm phát bám bụi, mua nhiên liệu cho lò','Nối điện một khu mỗi ca, đạt 2 sao','Giao hợp đồng điện, bán bớt khi pin gần đầy']],
  build:['Chỉ huy công trường','👷',['Bàn giao nhà xây xong, mua thêm vật liệu sắp hết','Khởi công đơn cỡ nhỏ và dựng khối, đạt 2 sao','Nhận gói thầu khi kho đủ vật liệu']],
  garage:['Thợ máy trưởng','🧑‍🔧',['Trả xe đã khô sơn, mua thêm đồ nghề sắp hết','Nhận xe sửa nhẹ và lắp hộp máy, đạt 2 sao','Nhận cuộc gọi cứu hộ khi tủ đủ đồ nghề']],
+ airport:['Tiếp viên trưởng','🧑‍✈️',['Đón chuyến đã hạ cánh, mua thêm đồ dùng sắp hết','Nhận chuyến máy bay nhỏ và xếp chỗ cho khách, đạt 2 sao','Nhận khách bao máy bay khi kho đủ đồ dùng']],
  town:['Thư ký','🧑‍💻',['Thu tiền thuế và tiền thuê nhà','Chỉnh mức thuế theo hạnh phúc','Nâng cấp nhà khi hết chỗ ở']]
 }
 export const prices=[150,400,900]

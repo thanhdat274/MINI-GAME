@@ -26,6 +26,7 @@ import RecycleCover from './games/recycle/Cover'
 import EnergyCover from './games/energy/Cover'
 import BuildCover from './games/build/Cover'
 import GarageCover from './games/garage/Cover'
+import AirportCover from './games/airport/Cover'
 import FreightCover from './games/freight/Cover'
 import BistroCover from './games/bistro/Cover'
 import FarmCover from './games/farm/Cover'
@@ -616,6 +617,7 @@ export const catalog = [
   {id:'energy',group:'mo-phong',path:'de-che-nang-luong',name:'Đế chế năng lượng',detail:'1 người · Nối điện & Xây trạm phát',Cover:EnergyCover},
   {id:'build',group:'mo-phong',path:'cong-ty-xay-dung',name:'Công ty xây dựng',detail:'1 người · Dựng khối & Xây nhà cho cả chuỗi',Cover:BuildCover},
   {id:'garage',group:'mo-phong',path:'gara-o-to',name:'Gara ô tô',detail:'1 người · Lắp bánh răng & Làm mới xe cổ',Cover:GarageCover},
+  {id:'airport',group:'mo-phong',path:'quan-ly-san-bay',name:'Quản lý sân bay',detail:'1 người · Xếp chỗ khách & Mở đường bay',Cover:AirportCover},
   {id:'freight',group:'mo-phong',path:'van-chuyen-hang-hoa',name:'Vận chuyển hàng hóa',detail:'1 người · Vạch tuyến & Giao hàng',Cover:FreightCover},
   {id:'bistro',group:'mo-phong',path:'nha-hang-hanh-phuc',name:'Nhà hàng hạnh phúc',detail:'Quản lý · Trang trí & Thăm bạn',Cover:BistroCover},
   {id:'farm',group:'mo-phong',path:'nong-trai-vui-ve',name:'Nông trại vui vẻ',detail:'1–8 người · Trồng trọt, chế biến & giao thương',Cover:FarmCover},

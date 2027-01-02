@@ -1,3 +1,4 @@
+import {greet} from '../airport/visit.mjs'
 // Mỗi cây: hình, tên, giá hạt, giây lớn, giá bán, cấp mở khóa, kinh nghiệm.
 // Lãi mỗi giờ của các cây gần bằng nhau, cây cấp cao hơn cà rốt một chút.
 export const crops=[
@@ -138,17 +139,18 @@ export function play(f,op,i,seed,now,owner){
    if(i===-1||i===j){total+=qty*price(f,j,now);f.bag[j]=0}
   })
   check(total>0,'Kho đang trống.')
-  f.coins+=total
-  return 'Đã bán · +'+total+' xu'
+  const tour=greet(f,'farm')
+  f.coins+=total+tour
+  return 'Đã bán · +'+total+' xu'+(tour?' · ✈️ Khách ghé +'+tour+' xu':'')
  }
  case 'order':{
   const o=f.orders.list[i]
   check(Number.isInteger(i)&&o&&!o.done,'Khách này đã nhận hàng.')
   check(f.bag[o.i]>=o.n,'Kho chưa đủ '+products[o.i][1]+'.')
-  const coins=Math.round(o.coins*(f.uniform>0?1.3:1))
+  const tour=greet(f,'farm'),coins=Math.round(o.coins*(f.uniform>0?1.3:1))+tour
   if(f.uniform>0)f.uniform--
   f.bag[o.i]-=o.n;o.done=true;f.coins+=coins;f.xp+=o.xp
-  return caller(o)[1]+' cảm ơn bạn · +'+coins+' xu'
+  return caller(o)[1]+' cảm ơn bạn · +'+coins+' xu'+(tour?' · có khách du lịch':'')
  }
  case 'daily':
   check(day(now)>f.gift,'Hôm nay đã nhận quà.')

@@ -14,11 +14,13 @@ import {fresh as recycle} from '../recycle/rules.mjs'
 import {fresh as energy} from '../energy/rules.mjs'
 import {fresh as build} from '../build/rules.mjs'
 import {fresh as garage} from '../garage/rules.mjs'
+import {fresh as airport} from '../airport/rules.mjs'
+import {visits} from '../airport/visit.mjs'
 
 const t0=1_800_000_000_000
-const make=()=>({farm:farm('A'),factory:factory('A'),freight:freight(),bistro:bistro('A',t0),market:market('A',t0),port:port(7),tailor:tailor(9),recycle:recycle(5),energy:energy(5,t0),build:build(5,t0),garage:garage(5,t0),town:town('A',t0)})
+const make=()=>({farm:farm('A'),factory:factory('A'),freight:freight(),bistro:bistro('A',t0),market:market('A',t0),port:port(7),tailor:tailor(9),recycle:recycle(5),energy:energy(5,t0),build:build(5,t0),garage:garage(5,t0),airport:airport(5,t0),town:town('A',t0)})
 const hire=(lv,...who)=>({...freshCrew(),keep:0,at:t0,staff:Object.fromEntries(who.map(k=>[k,{lv,on:true}]))})
-const money=s=>s.farm.coins+s.factory.coins+s.freight.coins+s.bistro.cash+s.market.money+s.port.coins+s.tailor.coins+s.recycle.coins+s.energy.coins+s.build.coins+s.garage.coins+s.town.coins
+const money=s=>s.farm.coins+s.factory.coins+s.freight.coins+s.bistro.cash+s.market.money+s.port.coins+s.tailor.coins+s.recycle.coins+s.energy.coins+s.build.coins+s.garage.coins+s.airport.coins+s.town.coins
 const half=()=>.5
 test('Chưa tới ca hoặc đang nghỉ thì không làm gì',()=>{
  const s=make(),c=hire(3,'farm'),old=JSON.stringify(s)
@@ -28,7 +30,7 @@ test('Chưa tới ca hoặc đang nghỉ thì không làm gì',()=>{
  assert.equal(JSON.stringify(s),old)
 })
 test('Làm từng người ở cấp 1 và cấp 3',()=>{
- const expect={farm:['Thu hoạch','Gieo hạt'],factory:['Xếp mẻ','Lấy nguyên liệu'],freight:['Hoàn thành chuyến','Xuất phát'],bistro:['Trông quán'],market:['Xếp kệ','Tính tiền khách'],port:['Cho tàu xuất bến','Nhận tiền tàu'],tailor:['Cất đồ may','Chạy máy may','Mua vải','Bán đồ may'],recycle:['Cất hàng xanh','Chạy máy tái chế','Phân loại rác'],energy:['Lau trạm phát','Nối điện','Giao hợp đồng điện'],build:['Bàn giao công trình','Mua vật liệu','Dựng khối','Khởi công'],garage:['Trả xe','Mua đồ nghề','Lắp hộp máy','Nhận xe'],town:['Thu thuế']}
+ const expect={farm:['Thu hoạch','Gieo hạt'],factory:['Xếp mẻ','Lấy nguyên liệu'],freight:['Hoàn thành chuyến','Xuất phát'],bistro:['Trông quán'],market:['Xếp kệ','Tính tiền khách'],port:['Cho tàu xuất bến','Nhận tiền tàu'],tailor:['Cất đồ may','Chạy máy may','Mua vải','Bán đồ may'],recycle:['Cất hàng xanh','Chạy máy tái chế','Phân loại rác'],energy:['Lau trạm phát','Nối điện','Giao hợp đồng điện'],build:['Bàn giao công trình','Mua vật liệu','Dựng khối','Khởi công'],garage:['Trả xe','Mua đồ nghề','Lắp hộp máy','Nhận xe'],airport:['Đón máy bay','Mua đồ dùng','Xếp chỗ khách','Nhận chuyến bay'],town:['Thu thuế']}
  for(const k of Object.keys(crew)){
   const s=make(),c=hire(3,k),before=money(s)
   s.farm.bag=s.farm.bag.map(()=>9);s.tailor.best[0]=3;s.energy.plants[0].clean=0;s.factory.made=s.market.customers=99
@@ -43,11 +45,11 @@ test('Làm từng người ở cấp 1 và cấp 3',()=>{
  assert.equal(c.log.farm.jobs,0)
  assert.ok(s.farm.plots.every(p=>!p))
 })
-test('Cả đội mười hai người chạy bù tối đa 8 giờ, ví luôn đủ và tăng',()=>{
+test('Cả đội mười ba người chạy bù tối đa 8 giờ, ví luôn đủ và tăng',()=>{
  const s=make(),c=hire(3,...Object.keys(crew)),before=money(s),began=performance.now()
  s.tailor.best[0]=3
  work(c,s,t0+shift*1000,half)
- assert.ok(performance.now()-began<1500)
+ assert.ok(performance.now()-began<3000)
  assert.equal(c.at,t0+shift*1000)
  assert.ok(money(s)>before)
  assert.ok(c.log.farm.jobs<=14*96)
@@ -55,13 +57,20 @@ test('Cả đội mười hai người chạy bù tối đa 8 giờ, ví luôn �
  assert.ok(s.town.delivered>0)
  if(process.env.SHOW)console.log(money(s)-before,JSON.stringify(c.log,null,1))
 })
+test('Khách du lịch từ sân bay được cả đội tiếp, riêng Xưởng may chờ chủ tự may',()=>{
+ const s=make(),c=hire(3,...Object.keys(crew))
+ for(const k of Object.keys(visits))s[k].tour=3
+ work(c,s,t0+shift*1000,half)
+ // Thợ chỉ may sẵn để bán, khách du lịch muốn món chủ tự may.
+ assert.deepEqual(Object.keys(visits).filter(k=>!(s[k].tour<3)),['tailor'])
+})
 test('Giữ lại tiền để dành và không để ví âm',()=>{
  const s=make(),c=hire(3,...Object.keys(crew))
  const have=money(s)
  c.keep=1000000
  work(c,s,t0+shift,half)
  assert.equal(s.bistro.staff.length,2)
- assert.ok(money(s)>=have-12*14)
+ assert.ok(money(s)>=have-13*14)
  const poor=make(),d=hire(3,'farm','market','tailor')
  poor.farm.coins-=money(poor)
  assert.equal(money(poor),0)

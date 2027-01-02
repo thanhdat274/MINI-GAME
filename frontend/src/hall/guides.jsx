@@ -1028,7 +1028,7 @@ export const guides = [
     steps:['Cho một tàu cập bến rồi chạm vào tàu để xếp hàng. Tàu neo có giờ, đi trễ bị trừ 25% tiền.','Chạm một thùng trên bờ rồi chạm ô trên boong, hoặc kéo thả. Chạm lại thùng đang chọn hay bấm R để xoay. Ô có nắp hầm không xếp được.','Thùng nào cũng có thể chở hàng thuê. Chọn hàng trong kho cảng để được giá cao hơn, nhất là món tàu đang thích. Mỗi ô của thùng chứa một món.','Xếp ít nhất nửa boong thì được xuất bến. Khi tàu về, chạm vào tàu để nhận tiền vào ví chung.'],
     figure:<strong>🌾 🏭 → ⚓ → 🚢 → 🪙</strong>,caption:'Nông trại và nhà máy gửi hàng ra cảng, tàu chở đi và mang tiền về.',
     tips:['Kín boong thêm 20%, tàu cân bằng thêm 15%. Gặp bão mà tàu nghiêng thì mất 20%.','Chở đủ đơn lớn để nhận thưởng. Có thể mua hàng giá rẻ chở về kho cảng, rồi chuyển cho siêu thị, nhà hàng, thị trấn hoặc nhà máy.','Thị trấn càng đông dân, càng nhiều tàu ghé. Đội tàu nhà không tốn phí bến.'],
-    score:'Nhiệm vụ chuỗi cần làm đủ mười hai việc ở mười hai trò, tính từ lúc nhận. Thưởng bắt đầu từ 180 xu và tăng dần.',
+    score:'Nhiệm vụ chuỗi cần làm đủ mười ba việc ở mười ba trò, tính từ lúc nhận. Thưởng bắt đầu từ 180 xu và tăng dần.',
     play:[['quan-ly-cang-bien','Chơi ngay']]
   },
   {
@@ -1073,8 +1073,17 @@ export const guides = [
     steps:['Nhận xe ở khu phố hoặc ở các trò khác trong chuỗi. Xe mỗi nơi cần đồ nghề khác nhau','Mở máy, chọn cỡ bánh răng rồi chạm vào trục để lắp. Chạm lần nữa để gỡ','Hai bánh chạm nhau thì quay ngược chiều nhau. Nối từ động cơ tới bánh xe sao cho bánh xe quay đúng chiều mũi tên cam','Đậy nắp máy, chờ rửa và sơn khô rồi trả xe','Mua xe cổ, sửa máy, gò vỏ, chọn màu sơn và hình dán để đưa vào phòng trưng bày'],
     figure:<strong>🔥 → ⚙️ → ⚙️ → 🛞 → 🪙</strong>,caption:'Xe nổ máy, tiền vào ví chung.',
     score:'Bánh xe chạy tới được 1 sao, quạt mát quay thêm 1 sao, đèn sáng thêm 1 sao. Mỗi xe cổ làm xong tăng tiền công 3%. Nhanh tay kịp giờ thêm 25% tiền.',
-    tips:['Bánh xe chạy lùi thì thêm hoặc bớt một bánh ở giữa','Ba bánh chạm nhau thành vòng sẽ kẹt cứng','Bảo dưỡng giúp mười một trò kia làm nhanh hơn hoặc kiếm thêm xu trong vài giờ','Phụ tùng, lọ thủy tinh và túi vải từ Nhà máy tái chế đổi được thành đồ nghề'],
+    tips:['Bánh xe chạy lùi thì thêm hoặc bớt một bánh ở giữa','Ba bánh chạm nhau thành vòng sẽ kẹt cứng','Bảo dưỡng giúp mười hai trò kia làm nhanh hơn hoặc kiếm thêm xu trong vài giờ','Phụ tùng, lọ thủy tinh và túi vải từ Nhà máy tái chế đổi được thành đồ nghề'],
     play:[['gara-o-to','Chơi ngay']]
+  },
+  {
+    id:'quan-ly-san-bay',name:'Quản lý sân bay',cover:'airport',people:'1 người',
+    goal:'Nhận chuyến bay, xếp chỗ sao cho khách nào cũng vui, đón máy bay lấy tiền và mở tám đường bay mới.',
+    steps:['Nhận khách ở khu phố hoặc ở các trò khác trong chuỗi. Đoàn mỗi nơi cần đồ dùng khác nhau','Chạm một khách để xem điều ước rồi chạm ghế trống. Chạm khách đang ngồi rồi chạm ghế khác để đổi chỗ, chạm lại chính khách đó để mời đứng dậy','Khách vui có dấu ✓ xanh. Khách chưa vui có dấu ✗ cam','Cất cánh, chờ máy bay hạ cánh rồi nhận tiền','Mở đường bay mới, xếp chỗ chuyến khai trương, sơn máy bay và nhận bưu thiếp'],
+    figure:<strong>🪟 💺 💺 🚶 💺 💺 🪟</strong>,caption:'Ghế ngoài sát cửa sổ, ghế trong sát lối đi.',
+    score:'Mọi khách đều vui được 3 sao, từ 80% được 2 sao, từ 60% được 1 sao. Mỗi bưu thiếp tăng tiền công 3%. Nhanh tay kịp giờ thêm 25% tiền.',
+    tips:['🪟 cửa sổ, 🚶 lối đi, ⏪ hàng đầu, ⏩ hàng cuối, ❤️ ngồi cạnh bạn, 🚫 không ngồi gần','Hai ghế cạnh nhau là hai ghế cùng hàng, cùng một bên lối đi. Ngồi ngay trước hoặc sau cũng tính là gần','Xếp khách có hai điều ước trước, khách dễ tính sau','Đưa khách du lịch tới mười hai trò kia để mỗi lần làm việc ở đó được thêm xu'],
+    play:[['quan-ly-san-bay','Chơi ngay']]
   },
   {
     id:'van-chuyen-hang-hoa',name:'Vận chuyển hàng hóa',cover:'freight',people:'1 người',

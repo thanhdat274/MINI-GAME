@@ -1,3 +1,4 @@
+import {greet} from '../airport/visit.mjs'
 import {greens,firstGreen,isGreen,wares} from '../tailor/clothes.mjs'
 export {greens,firstGreen,wares}
 
@@ -169,7 +170,7 @@ export function act(g,d,{now,seed,pop,counts}){
  if(d.op==='sort'){
   const j=g.job
   check(j,'Không có chuyến nào đang làm.')
-  const r=judge(j,d.moves),fast=j.fast&&now-j.at<=limit(j)+2000,gain=fee(g,j,r,fast),before=level(g)
+  const r=judge(j,d.moves),fast=j.fast&&now-j.at<=limit(j)+2000,gain=fee(g,j,r,fast)+greet(g,'recycle'),before=level(g)
   r.got.forEach((n,b)=>{if(b!==hazard)g.raw[b]=Math.min(9999,g.raw[b]+n)})
   earn(gain);g.loads++;g.right+=r.good;g.leaf+=r.good;g.xp+=r.stars*2+Math.ceil(r.good/3)
   g.job=null

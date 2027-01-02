@@ -1,3 +1,4 @@
+import {greet} from '../airport/visit.mjs'
 import {products,recipes} from '../farm/rules.mjs'
 
 export const lines=['Xay nghiền','Lò bánh','Xưởng sữa','Ép trái cây']
@@ -89,5 +90,7 @@ export function act(g,{op,i,count,recipe},now,bag){
   if(power)g.power--
   q.push({recipe,start,end:start+Math.ceil(seconds(r,line.lv)*(uniform?.7:1)*(green?.75:1)*(power?.8:1)*(1-.04*(g.wing||0))*(g.care>start?.88:1))*1000,...(uniform&&{uniform}),...(green&&{green}),...(power&&{power})})
  }
- return 'Đã xếp '+count+' mẻ '+products[r.out][1]
+ const tour=greet(g,'factory')
+ g.coins+=tour
+ return 'Đã xếp '+count+' mẻ '+products[r.out][1]+(tour?' · ✈️ Khách ghé +'+tour+' xu':'')
 }

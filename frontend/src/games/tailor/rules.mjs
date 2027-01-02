@@ -1,3 +1,4 @@
+import {greet} from '../airport/visit.mjs'
 import {clothes,firstWare,isClothes,materials,usable,wares} from './clothes.mjs'
 export {clothes,firstWare,materials,usable,wares}
 
@@ -224,6 +225,8 @@ export function act(g,d,{now,seed,pop}){
   g.looks[k]=Math.max(g.looks[k]||0,stars)
   g.job=null
   let gain=0,made=0
+  const tour=greet(g,'tailor')
+  g.coins+=tour;g.earned+=tour
   if(o){
    gain=quote(g,o,{...j,fast},stars)
    g.coins+=gain;g.earned+=gain
@@ -231,7 +234,7 @@ export function act(g,d,{now,seed,pop}){
    g.orders[at]=visitor(g,seed,!at)
   }else{made=stars===3||fast?2:1;g.bag[firstWare+j.i]+=made}
   g.history=[{i:j.i,color:j.color,stars,gain},...g.history].slice(0,6)
-  return stars+' sao'+(fast?' · kịp giờ':'')+(o?' · '+people[o.who]+' trả '+gain+' xu':' · cất '+made+' '+clothes[j.i][1].toLowerCase()+' vào tủ')
+  return stars+' sao'+(fast?' · kịp giờ':'')+(o?' · '+people[o.who]+' trả '+gain+' xu':' · cất '+made+' '+clothes[j.i][1].toLowerCase()+' vào tủ')+(tour?' · ✈️ Khách ghé +'+tour+' xu':'')
  }
  if(d.op==='skip'){
   const at=g.orders.slice(0,guestCount(g,pop)).findIndex(v=>v.seed===d.order)

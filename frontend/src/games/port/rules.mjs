@@ -1,3 +1,4 @@
+import {greet} from '../airport/visit.mjs'
 import {wares as products,isClothes} from '../tailor/clothes.mjs'
 
 export const minute=60000
@@ -159,7 +160,7 @@ export function quote(ship,load,now=0,green=false,power=false,wing=0,care=0){
 }
 export const voyage=(g,ship)=>Math.round(places[ship.place][3]*minute*(1-.15*g.up.light))
 
-// ----- Nhiệm vụ chuỗi: mốc đếm lấy từ dữ liệu thật của cả mười hai trò -----
+// ----- Nhiệm vụ chuỗi: mốc đếm lấy từ dữ liệu thật của cả mười ba trò -----
 export const errands=[
  ['farm','🌾','Kiếm kinh nghiệm ở Nông trại','nong-trai-vui-ve',n=>8+4*n],
  ['factory','🏭','Làm món ở Nhà máy','quan-ly-nha-may-che-bien',n=>1+n],
@@ -172,6 +173,7 @@ export const errands=[
  ['energy','⚡','Nối điện ở Đế chế năng lượng','de-che-nang-luong',n=>n],
  ['build','🏗️','Bàn giao nhà ở Công ty xây dựng','cong-ty-xay-dung',n=>n],
  ['garage','🚗','Trả xe ở Gara ô tô','gara-o-to',n=>n],
+ ['airport','✈️','Đón chuyến bay ở Quản lý sân bay','quan-ly-san-bay',n=>n],
  ['port','⚓','Cho tàu xuất bến',null,n=>n]
 ]
 export const questSize=g=>Math.min(6,1+g.quests)
@@ -230,11 +232,12 @@ export function act(g,d,{now,seed,pop,counts}){
   const s=g.away.find(v=>v.id===d.id)
   check(s&&s.until<=now,'Tàu chưa về tới cảng.')
   if(s.cargo)receive(g,s.cargo.i,s.cargo.count)
-  g.coins+=s.pay;g.earned+=s.pay;g.xp+=s.xp
+  const tour=greet(g,'port')
+  g.coins+=s.pay+tour;g.earned+=s.pay+tour;g.xp+=s.xp
   g.away=g.away.filter(v=>v!==s)
   g.history.unshift({place:s.place,cls:s.cls,pay:s.pay,cells:s.cells,cargo:s.cargo})
   g.history=g.history.slice(0,8)
-  return 'Tàu từ '+places[s.place][0]+' về · +'+s.pay+' xu'+(s.cargo?' và '+s.cargo.count+' '+products[s.cargo.i][1].toLowerCase():'')
+  return 'Tàu từ '+places[s.place][0]+' về · +'+s.pay+' xu'+(s.cargo?' và '+s.cargo.count+' '+products[s.cargo.i][1].toLowerCase():'')+(tour?' · ✈️ Khách ghé +'+tour+' xu':'')
  }
  const ship=g.ships.find(v=>v.id===d.id)
  check(ship,'Không tìm thấy tàu.')

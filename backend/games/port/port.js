@@ -13,7 +13,7 @@ module.exports=(db,clock=Date.now)=>{
  // Một câu đọc đủ cảng, ví, kho trại, kho nhà máy và các mốc của nhiệm vụ chuỗi.
  const read=db.prepare(`SELECT ${wallet.columns},${of('farms')} AS farm,${of('factories')} AS mill,
   ${of('freights','$.done')} AS trips,${of('bistros','$.served')} AS served,${of('markets','$.g.customers')} AS customers,
-  ${of('towns','$.delivered')} AS delivered,${of('tailors','$.sewn')} AS sewn,${of('recycles','$.loads')} AS loads,${of('energies','$.lit')} AS lit,${of('builders','$.built')} AS built,${of('garages','$.fixed')} AS fixed FROM ports WHERE owner=?`)
+  ${of('towns','$.delivered')} AS delivered,${of('tailors','$.sewn')} AS sewn,${of('recycles','$.loads')} AS loads,${of('energies','$.lit')} AS lit,${of('builders','$.built')} AS built,${of('garages','$.fixed')} AS fixed,${of('airports','$.flown')} AS flown FROM ports WHERE owner=?`)
  const create=db.prepare('INSERT OR IGNORE INTO ports VALUES(?,?,?,0)')
  const findTown=db.prepare('SELECT data FROM towns WHERE owner=?')
  const findTailor=db.prepare('SELECT data FROM tailors WHERE owner=?')
@@ -33,7 +33,7 @@ module.exports=(db,clock=Date.now)=>{
    const g=JSON.parse(row.data),account=wallet.open(row,g,true)
    const f=row.farm&&upgrade(JSON.parse(row.farm)),mill=row.mill&&JSON.parse(row.mill)
    if(mill)factory.advance(mill,now)
-   const counts={farm:f?.xp||0,factory:mill?.made||0,freight:row.trips||0,bistro:row.served||0,market:row.customers||0,town:row.delivered||0,tailor:row.sewn||0,recycle:row.loads||0,energy:row.lit||0,build:row.built||0,garage:row.fixed||0}
+   const counts={farm:f?.xp||0,factory:mill?.made||0,freight:row.trips||0,bistro:row.served||0,market:row.customers||0,town:row.delivered||0,tailor:row.sewn||0,recycle:row.loads||0,energy:row.lit||0,build:row.built||0,garage:row.fixed||0,airport:row.flown||0}
    let message='',gift
    if(change){
     if(d.rev!==g.rev)throw Object.assign(Error('Cảng vừa thay đổi. Hãy thử lại.'),{status:409})

@@ -1,3 +1,4 @@
+import {greet} from '../airport/visit.mjs'
 export const minute=60000,slotTime=10*minute
 export const slot=now=>Math.floor(now/slotTime)
 export const skies=[['☀️','Nắng'],['⛅','Mây'],['🌧️','Mưa'],['🌬️','Gió']]
@@ -252,7 +253,7 @@ export function act(g,d,{now,seed,pop,counts}){
  if(d.op==='wire'){
   const j=g.job
   check(j,'Không có khu nào đang nối.')
-  const r=judge(j,d.moves),fast=j.fast&&now-j.at<=limit(j)+2000,got=fee(g,j,r,fast),before=level(g)
+  const r=judge(j,d.moves),fast=j.fast&&now-j.at<=limit(j)+2000,got=fee(g,j,r,fast)+greet(g,'energy'),before=level(g)
   earn(got);gain(g,r.stars*3);g.lit++;g.spark+=r.houses+r.stars;g.xp+=r.stars*2+r.houses
   g.job=null
   g.history=[{source:j.source,stars:r.stars,gain:got},...g.history].slice(0,6)

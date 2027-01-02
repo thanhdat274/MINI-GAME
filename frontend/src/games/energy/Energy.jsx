@@ -10,6 +10,7 @@ import SoundButton from '../../SoundButton'
 import flip from '../memory/audio/flip.mp3'
 import match from '../memory/audio/match.mp3'
 import win from '../memory/audio/win.mp3'
+import {visitNote} from '../airport/visit.mjs'
 import BusinessWallet from '../BusinessWallet'
 import {products} from '../farm/rules.mjs'
 import Scene,{Street,clock} from './Scene'
@@ -123,6 +124,7 @@ export default function Energy(){
  <div className="en-places">{wait.map(([k,n])=>{const [icon,name,path,,pay]=sources[k],shut=k!=='home'&&!open.includes(k)
  return shut?<a key={k} href={'/'+path}><span>{icon}</span><b>{name}</b><small>Mở trò này ↗</small></a>
  :<button key={k} disabled={!n} onClick={()=>send('pick',{source:k,fast:mode==='fast'})}><span>{icon}</span><b>{name}</b><small>{k==='home'?'Luôn có việc':n?n+' khu · '+pay+' xu':'Chưa cần nối'}</small></button>})}</div>
+ {visitNote(g,'energy')&&<small>{visitNote(g,'energy')}</small>}
  <small>Các trò làm việc càng nhiều thì càng có nơi cần nối điện. Đã thắp sáng {g.lit} khu, bán {g.sold} số điện, kiếm {g.earned} xu.</small>
  {g.history.length>0&&<div className="en-last">{g.history.slice(0,3).map((v,k)=><span key={k}>{sources[v.source][0]} {'⭐'.repeat(v.stars)} +{v.gain} xu</span>)}</div>}</div>}
  {tab===2&&<Market {...{s,now,send}}/>}

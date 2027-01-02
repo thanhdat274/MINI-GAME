@@ -1,3 +1,4 @@
+import {visitNote} from '../airport/visit.mjs'
 import BusinessWallet from '../BusinessWallet'
 import React,{useState,useRef,useEffect} from 'react'
 import ModeButton from '../../ModeButton'
@@ -228,7 +229,7 @@ export default function Market(){
  {notice&&<div role="status" className="mkToast">{notice}</div>}
  <fieldset disabled={busy} key={s.code}>
  {tab===0&&<Checkout key={g.serial} {...{g,now,send}} switchTo={select}/>}
- {tab===1&&<>{s.owner&&<p>🌾 <a href="/nong-trai-vui-ve?tu=kho">Chuyển hàng từ nông trại ↗</a> · <a href="/van-chuyen-hang-hoa?don=market">🚚 Chở hàng ↗</a> · <a href="/quan-ly-nha-may-che-bien?tab=out">🏭 Nhà máy ↗</a> · <a href="/quan-ly-cang-bien?tab=kho">⚓ Kho cảng ↗</a> · <a href="/xuong-may-hanh-phuc?tab=chuoi">🧵 Xưởng may ↗</a> · <a href="/nha-may-tai-che?tab=chuoi">♻️ Tái chế ↗</a></p>}{g.green>0&&<p>📦 Hộp giấy tái chế · {g.green} hóa đơn tới thêm 4 xu</p>}<Today g={g}/>{g.inventory.some((v,i)=>availableItem(g,i)&&v.back>0&&v.shelf<capacity(g))&&<button className="mkMain mkStockAll" onClick={stockAll}>📦 Xếp tất cả hàng lên kệ</button>}<div className="mkItems">{g.inventory.flatMap((v,i)=>availableItem(g,i)?[i]:[]).sort((a,b)=>sent(g.inventory[b])-sent(g.inventory[a])).map(i=><Item key={i} {...{g,i,send}}/>)}</div></>}
+ {tab===1&&<>{s.owner&&<p>🌾 <a href="/nong-trai-vui-ve?tu=kho">Chuyển hàng từ nông trại ↗</a> · <a href="/van-chuyen-hang-hoa?don=market">🚚 Chở hàng ↗</a> · <a href="/quan-ly-nha-may-che-bien?tab=out">🏭 Nhà máy ↗</a> · <a href="/quan-ly-cang-bien?tab=kho">⚓ Kho cảng ↗</a> · <a href="/xuong-may-hanh-phuc?tab=chuoi">🧵 Xưởng may ↗</a> · <a href="/nha-may-tai-che?tab=chuoi">♻️ Tái chế ↗</a></p>}{visitNote(g,'market')&&<p>{visitNote(g,'market')}</p>}{g.green>0&&<p>📦 Hộp giấy tái chế · {g.green} hóa đơn tới thêm 4 xu</p>}<Today g={g}/>{g.inventory.some((v,i)=>availableItem(g,i)&&v.back>0&&v.shelf<capacity(g))&&<button className="mkMain mkStockAll" onClick={stockAll}>📦 Xếp tất cả hàng lên kệ</button>}<div className="mkItems">{g.inventory.flatMap((v,i)=>availableItem(g,i)?[i]:[]).sort((a,b)=>sent(g.inventory[b])-sent(g.inventory[a])).map(i=><Item key={i} {...{g,i,send}}/>)}</div></>}
  {tab===2&&<Upgrade {...{g,send}}/>}
  {tab===3&&<Books g={g}/>}
  {tab===4&&<Team s={s} visit={visit}/>}
