@@ -1,11 +1,13 @@
 import * as T from 'three'
+import {sizer} from '../../three-kit.mjs'
+import {lightMode} from '../../quality'
 import {xy,point} from './rules.mjs'
 
 export function mount(canvas,l){
  const {n,theme}=l
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-6,6,4,-4,.1,100)
- const renderer=new T.WebGLRenderer({canvas,antialias:true})
- renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+ const renderer=new T.WebGLRenderer({canvas,antialias:!lightMode()})
+ const sharp=sizer(renderer,canvas,2)
  renderer.outputColorSpace=T.SRGBColorSpace
  const [sky,grass,rock,pine]=[
  [0x92dcfa,0x8bc648,0x996451,0x13705b],[0xffce92,0xe9a557,0xac5240,0x507040],
@@ -79,6 +81,7 @@ export function mount(canvas,l){
  const beams=[]
  const palette=[0x485366,0xd68332,0x297bb9,0x393853]
  function draw(edges,frame,angle=0){
+  sharp(performance.now())
   bend.visible=angle<.26
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(!w||!h)return
