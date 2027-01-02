@@ -388,7 +388,8 @@ export const guides = [
       'Chọn số người chơi (3–5 người) và độ khó của bot.',
       'Trong lượt của mình, bạn có thể đánh bao nhiêu lá Chức năng tùy thích (Tiên tri, Xáo bài, Bỏ lượt, Tấn công, Xin bài, hoặc đánh đôi Mèo giống nhau).',
       'Xin bài: đối thủ tự chọn 1 lá đưa cho bạn. Đánh đôi Mèo: bạn cướp ngẫu nhiên 1 lá của đối thủ.',
-      'Khi bạn bị Tấn công, bị xin hay bị cướp bài và có lá Chặn đòn, bạn được hỏi có muốn chặn không.',
+      'Chặn đòn: ai cũng chặn được lá của người khác, trừ Mèo Nổ và Gỡ Bom. Lá Chặn đòn cũng bị chặn lại được, khi đó lá đầu có hiệu lực trở lại.',
+      'Có người đánh bài mà bạn đang giữ Chặn đòn thì bạn được hỏi. Bấm Bỏ qua hết lượt này nếu chỉ muốn được hỏi khi lá liên quan tới bạn.',
       'Kết thúc lượt bằng cách rút 1 lá từ bộ bài (trừ khi bạn dùng Bỏ lượt hoặc Tấn công).',
       'Nếu rút trúng Mèo Nổ, bạn phải dùng lá Gỡ Bom và đặt lại Mèo Nổ vào bất kỳ vị trí nào trong chồng bài; không có Gỡ Bom sẽ bị loại.'
     ],

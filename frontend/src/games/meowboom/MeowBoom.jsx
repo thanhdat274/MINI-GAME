@@ -40,7 +40,7 @@ const CARD_ORDER = {
 
 const CARD_SHORT_HINT = {
   defuse: 'Tự cứu khi rút bom',
-  nope: 'Chặn đòn / xóa Tấn Công',
+  nope: 'Chờ người khác đánh để chặn',
   attack: 'Ép kế tiếp +2 lượt',
   skip: 'Bỏ qua rút bài',
   see: 'Xem 3 lá trên cùng',
@@ -213,8 +213,7 @@ export default function MeowBoom({ player }) {
       return
     }
 
-    if (card.type === 'defuse') return
-    if (card.type === 'nope' && game.turnsLeft <= 1) return
+    if (card.type === 'defuse' || card.type === 'nope') return
 
     applyNext(playCard(game, 0, card.id))
   }
@@ -246,8 +245,7 @@ export default function MeowBoom({ player }) {
   function isCardClickable(card) {
     if (giving) return true
     if (!myTurn) return false
-    if (card.type === 'defuse') return false
-    if (card.type === 'nope') return game.turnsLeft > 1
+    if (card.type === 'defuse' || card.type === 'nope') return false
     if (card.type === 'favor') return validTargets.length > 0
     if (CAT_TYPES.includes(card.type)) return myPairs.includes(card.type) && validTargets.length > 0
     return true
@@ -255,6 +253,18 @@ export default function MeowBoom({ player }) {
 
   const opponents = game.players.slice(1)
   const winnerPlayer = game.winner !== null ? game.players[game.winner] : null
+
+  function nopeQuestion() {
+    const { kind, catType, noped, actor, target, lastBy } = game.pending
+    const card = kind === 'pair' ? `đôi ${CARD_TYPES[catType].name}` : CARD_TYPES[kind].name
+    const whose = actor === 0 ? 'của bạn' : `của ${asker.name}`
+    if (noped) return `${game.players[lastBy].name} vừa chặn ${card} ${whose}. Chặn lại thì lá đó có hiệu lực trở lại.`
+    const who = target === 0 ? 'bạn' : game.players[target]?.name
+    if (kind === 'attack') return `${asker.name} Tấn Công ${who}: ${who} sẽ phải đi ${(game.turnsLeft > 1 ? game.turnsLeft : 0) + 2} lượt liền.`
+    if (kind === 'favor') return `${asker.name} xin ${who} 1 lá, ${who} sẽ tự chọn lá để đưa.`
+    if (kind === 'pair') return `${asker.name} đánh ${card}: ${who} sẽ bị cướp ngẫu nhiên 1 lá.`
+    return `${asker.name} đánh ${card}: ${CARD_TYPES[kind].desc}`
+  }
 
   return (
     <main className="mb2-page">
@@ -506,11 +516,7 @@ export default function MeowBoom({ player }) {
           <div className="mb2-modal">
             <h2>🚫 Dùng Chặn Đòn?</h2>
             <p>
-              {game.pending.kind === 'attack'
-                ? `${asker.name} Tấn Công bạn: bạn sẽ phải đi ${(game.turnsLeft > 1 ? game.turnsLeft : 0) + 2} lượt liền.`
-                : game.pending.kind === 'favor'
-                  ? `${asker.name} xin bạn 1 lá, bạn sẽ tự chọn lá để đưa.`
-                  : `${asker.name} đánh đôi ${CARD_TYPES[game.pending.catType].name}: bạn sẽ bị cướp ngẫu nhiên 1 lá.`}
+              {nopeQuestion()}
             </p>
             <p>Bạn đang có {me.hand.filter(c => c.type === 'nope').length} lá Chặn Đòn.</p>
             <div className="mb2-ask">
@@ -525,6 +531,15 @@ export default function MeowBoom({ player }) {
               <button type="button" className="mb2-btn" onClick={() => applyNext(answerNope(game, false))}>
                 Không chặn
               </button>
+              {game.pending.target !== 0 && game.pending.actor !== 0 && (
+                <button
+                  type="button"
+                  className="mb2-btn mb2-ask-wide"
+                  onClick={() => applyNext(answerNope(game, false, Math.random, true))}
+                >
+                  Bỏ qua hết lượt này
+                </button>
+              )}
             </div>
           </div>
         </div>

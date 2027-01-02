@@ -41,7 +41,7 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 | UNO | Đúng theo tờ luật Mattel | Thẻ trống tự đặt luật; giải đấu 3 ván |
 | Tiến lên, Sâm, Phỏm | Đúng, có chặt chồng | Ba cây; bảng tính điểm cả buổi; luật đếm lá từng vùng |
 | Xì dách | Đúng, có xì bàng và ngũ linh | Tách bài, nhân đôi là luật Blackjack nên để riêng; online |
-| Mèo nổ | Người bị xin bài tự chọn lá đưa, được hỏi trước khi Chặn. Bản gốc còn cho mọi người Chặn mọi lá và Chặn lại lá Chặn | Cho Chặn tự do như bản gốc; online |
+| Mèo nổ | Giống bản gốc: bị xin bài tự chọn lá đưa, ai cũng Chặn được, Chặn lại được lá Chặn | Online |
 | Hành trình thẻ bài | Luật riêng | Thêm 2 lớp anh hùng, bản đồ rẽ nhánh, di vật |
 | Cờ tự động mini | Luật riêng | Trang bị cho quân; 2 tộc mới; đấu 8 người bằng đội hình đã lưu |
 | Bắn tàu | Đúng, có bắn loạt | Xem lại các phát bắn; bản đồ có đảo che |

@@ -8,7 +8,7 @@ export const CARD_TYPES = {
   see: { type: 'see', icon: '👁️', name: 'Tiên Tri', short: 'Tiên Tri', desc: 'Xem lén 3 lá trên cùng của bộ bài rút.', tone: 'see' },
   shuffle: { type: 'shuffle', icon: '🔀', name: 'Xáo Bài', short: 'Xáo Bài', desc: 'Trộn ngẫu nhiên lại bộ bài rút.', tone: 'shuffle' },
   favor: { type: 'favor', icon: '🎁', name: 'Xin Bài', short: 'Xin Bài', desc: 'Chọn một đối thủ, người đó tự chọn 1 lá đưa cho bạn.', tone: 'favor' },
-  nope: { type: 'nope', icon: '🚫', name: 'Chặn Đòn', short: 'Chặn Đòn', desc: 'Khi bị Xin Bài, cướp bài hoặc Tấn Công, bạn được hỏi có muốn chặn không. Cũng đánh ra được để xóa lượt bị Tấn Công.', tone: 'nope' },
+  nope: { type: 'nope', icon: '🚫', name: 'Chặn Đòn', short: 'Chặn Đòn', desc: 'Chặn lá của bất kỳ ai, kể cả một lá Chặn Đòn khác. Không chặn được Mèo Nổ và Gỡ Bom. Có người đánh bài là bạn được hỏi.', tone: 'nope' },
   cat1: { type: 'cat1', icon: '🐱', name: 'Mèo Mướp', short: 'Mèo Mướp', desc: 'Đánh 1 đôi cùng loại để cướp ngẫu nhiên 1 lá từ đối thủ.', tone: 'cat1' },
   cat2: { type: 'cat2', icon: '🦁', name: 'Mèo Cam', short: 'Mèo Cam', desc: 'Đánh 1 đôi cùng loại để cướp ngẫu nhiên 1 lá từ đối thủ.', tone: 'cat2' },
   cat3: { type: 'cat3', icon: '🐼', name: 'Mèo Mực', short: 'Mèo Mực', desc: 'Đánh 1 đôi cùng loại để cướp ngẫu nhiên 1 lá từ đối thủ.', tone: 'cat3' },
@@ -100,6 +100,7 @@ function advanceTurn(state, logMsg, lastAction) {
     ...state,
     turn: nextTurn,
     turnsLeft: 1,
+    quiet: false,
     peekCards: null,
     lastAction,
     log: logMsg ? pushLog(state.log, logMsg) : state.log,
@@ -117,8 +118,17 @@ function shiftBotMemory(botMemory) {
   return next
 }
 
-function botWantsNope(difficulty, rng) {
-  return difficulty === 'kho' || rng() < 0.65
+// Máy cân nhắc có dùng Chặn Đòn không. Lá đang có hiệu lực thì người bị nhắm muốn chặn,
+// lá đang bị chặn thì người đánh ra nó muốn chặn lại.
+function botWantsNope(state, bot, pending, rng) {
+  const hard = state.difficulty === 'kho'
+  if (pending.noped) return bot.id === pending.actor && rng() < (hard ? 0.75 : 0.4)
+  if (pending.target === bot.id) return rng() < (pending.kind === 'favor' ? 0.5 : hard ? 0.95 : 0.65)
+  if (bot.id === pending.actor) return false
+  // Biết lá trên cùng là bom thì không cho người khác thoát.
+  const sawBomb = state.botMemory[bot.id]?.knownTop?.[0] === 'bomb'
+  if (hard && sawBomb && ['skip', 'attack', 'shuffle'].includes(pending.kind)) return rng() < 0.9
+  return rng() < 0.05
 }
 
 // Lá ít quý nhất đứng trước: máy bị xin bài sẽ đưa lá này.
@@ -158,42 +168,90 @@ function settle(state, pending, blocked, msg, extra = {}) {
 }
 
 const pendingLabel = pending =>
-  pending.kind === 'attack'
-    ? 'Tấn Công'
-    : pending.kind === 'favor'
-      ? 'Xin Bài'
-      : `đôi ${CARD_TYPES[pending.catType].icon} ${CARD_TYPES[pending.catType].name}`
+  pending.kind === 'pair'
+    ? `đôi ${CARD_TYPES[pending.catType].icon} ${CARD_TYPES[pending.catType].name}`
+    : CARD_TYPES[pending.kind].name
 
-// Lá nhắm vào một người: người đó được quyền Chặn trước khi lá có tác dụng.
-function aimAt(state, pending, rng) {
-  const target = state.players[pending.target]
-  if (!target.hand.some(c => c.type === 'nope')) return resolve(state, pending, rng)
-  if (target.isBot) {
-    return botWantsNope(state.difficulty, rng) ? block(state, pending) : resolve(state, pending, rng)
-  }
-  const msg = `❓ ${state.players[pending.actor].name} đánh ${pendingLabel(pending)} vào ${target.name}. Chặn không?`
-  return settle(state, pending, false, msg, { phase: 'nope', pending })
+// Đánh một lá (hoặc một đôi): mọi người còn sống đều được Chặn trước khi lá có tác dụng.
+function declare(state, pending, rng) {
+  return askAround(state, { ...pending, noped: false, lastBy: pending.actor, passed: [] }, rng)
 }
 
-function block(state, pending) {
-  const target = state.players[pending.target]
-  const nope = target.hand.find(c => c.type === 'nope')
-  const players = state.players.map(p =>
-    p.id === target.id ? { ...p, hand: p.hand.filter(c => c !== nope) } : p
-  )
-  const msg = `🚫 ${target.name} dùng Chặn Đòn, chặn ${pendingLabel(pending)} của ${state.players[pending.actor].name}!`
-  return settle(state, pending, true, msg, { players, discard: [...state.discard, nope] })
+// Hỏi lần lượt từng người còn lá Chặn Đòn, trừ người vừa đánh.
+// Ai đó chặn thì hỏi lại từ đầu, vì lá Chặn cũng chặn được.
+function askAround(state, pending, rng) {
+  const n = state.players.length
+  const passed = [...pending.passed]
+  for (let step = 1; step < n; step++) {
+    const p = state.players[(pending.lastBy + step) % n]
+    if (!p.alive || passed.includes(p.id) || !p.hand.some(c => c.type === 'nope')) continue
+    if (p.isBot) {
+      if (botWantsNope(state, p, pending, rng)) return playNope(state, pending, p.id, rng)
+      passed.push(p.id)
+      continue
+    }
+    const mine = pending.actor === p.id || pending.target === p.id
+    if (state.quiet && !mine) continue
+    const msg = pending.noped
+      ? `❓ ${pendingLabel(pending)} của ${state.players[pending.actor].name} vừa bị ${state.players[pending.lastBy].name} chặn. Chặn lại không?`
+      : `❓ ${state.players[pending.actor].name} đánh ${pendingLabel(pending)}${pending.target != null ? ` vào ${state.players[pending.target].name}` : ''}. Chặn không?`
+    return settle(state, pending, false, msg, { phase: 'nope', pending: { ...pending, passed } })
+  }
+  if (!pending.noped) return resolve(state, pending, rng)
+  const msg = `🚫 ${pendingLabel(pending)} của ${state.players[pending.actor].name} bị chặn, không có tác dụng.`
+  return settle(state, pending, true, msg)
+}
+
+function playNope(state, pending, by, rng) {
+  const nope = state.players[by].hand.find(c => c.type === 'nope')
+  const players = state.players.map(p => (p.id === by ? { ...p, hand: p.hand.filter(c => c !== nope) } : p))
+  const noped = !pending.noped
+  const msg = noped
+    ? `🚫 ${players[by].name} dùng Chặn Đòn lên ${pendingLabel(pending)} của ${players[pending.actor].name}!`
+    : `↩️ ${players[by].name} chặn lại lá Chặn Đòn, ${pendingLabel(pending)} có hiệu lực trở lại!`
+  const next = { ...state, players, discard: [...state.discard, nope], log: pushLog(state.log, msg) }
+  return askAround(next, { ...pending, noped, lastBy: by, passed: [] }, rng)
 }
 
 function resolve(state, pending, rng) {
   const actor = state.players[pending.actor]
+
+  if (pending.kind === 'skip') {
+    const msg = `⏭️ ${actor.name} đánh Bỏ Lượt — thoát rút bài!`
+    return advanceTurn({ ...state, phase: 'play', pending: null }, msg, { actor: actor.id, type: 'skip', text: msg })
+  }
+
+  if (pending.kind === 'see') {
+    const top3 = state.deck.slice(0, 3)
+    const msg = `👁️ ${actor.name} dùng Tiên Tri xem lén ${top3.length} lá trên cùng.`
+    return settle(
+      state,
+      pending,
+      false,
+      msg,
+      actor.isBot
+        ? { botMemory: { ...state.botMemory, [actor.id]: { knownTop: top3.map(c => c.type) } } }
+        : { peekCards: top3 }
+    )
+  }
+
+  if (pending.kind === 'shuffle') {
+    return settle(state, pending, false, `🔀 ${actor.name} xáo tung bộ bài rút!`, {
+      deck: shuffleArray(state.deck, rng),
+      botMemory: {},
+    })
+  }
+
   const target = state.players[pending.target]
 
   if (pending.kind === 'attack') {
     const stackedTurns = (state.turnsLeft > 1 ? state.turnsLeft : 0) + 2
     const msg = `⚡ ${actor.name} Tấn Công ${target.name}! ${target.name} phải đi ${stackedTurns} lượt liên tiếp!`
-    return settle(state, pending, false, msg, { turn: target.id, turnsLeft: stackedTurns })
+    return settle(state, pending, false, msg, { turn: target.id, turnsLeft: stackedTurns, quiet: false })
   }
+
+  // Người bị nhắm có thể vừa dùng lá cuối cùng để chặn.
+  if (!target.hand.length) return settle(state, pending, false, `🐾 ${target.name} hết bài, không lấy được lá nào.`)
 
   if (pending.kind === 'favor') {
     if (!target.isBot && target.hand.length > 1) {
@@ -217,9 +275,13 @@ function give(state, pending, card) {
 }
 
 // Người chơi trả lời câu hỏi có dùng Chặn Đòn không.
-export function answerNope(state, use, rng = Math.random) {
+// quiet: hết lượt này chỉ hỏi lại khi lá nhắm vào người chơi hoặc do người chơi đánh ra.
+export function answerNope(state, use, rng = Math.random, quiet = false) {
   if (state.phase !== 'nope') return state
-  return use ? block(state, state.pending) : resolve(state, state.pending, rng)
+  const { pending } = state
+  const me = state.players.find(p => !p.isBot).id
+  if (use) return playNope({ ...state, phase: 'play', pending: null }, pending, me, rng)
+  return askAround({ ...state, quiet: state.quiet || quiet }, { ...pending, passed: [...pending.passed, me] }, rng)
 }
 
 // Người chơi bị xin bài chọn lá để đưa.
@@ -289,6 +351,7 @@ export function freshGame(mode = 'bot4', difficulty = 'de', rng = Math.random) {
     phase: 'play',
     pendingBomb: null,
     pending: null,
+    quiet: false,
     peekCards: null,
     botMemory: {},
     winner: null,
@@ -307,92 +370,26 @@ export function playCard(state, playerId, cardId, targetId = null, rng = Math.ra
   if (cardIdx === -1) return state
   const card = actor.hand[cardIdx]
 
-  if (card.type === 'bomb' || card.type === 'defuse' || CAT_TYPES.includes(card.type)) {
-    return state
-  }
+  if (['bomb', 'defuse', 'nope'].includes(card.type) || CAT_TYPES.includes(card.type)) return state
 
-  // Proactive nope: only playable when stacked under Attack (turnsLeft > 1)
-  if (card.type === 'nope') {
-    if (state.turnsLeft <= 1) return state
-    const players = state.players.map((p, idx) =>
-      idx === playerId ? { ...p, hand: p.hand.filter(c => c.id !== cardId) } : p
-    )
-    const msg = `🚫 ${actor.name} dùng Chặn Đòn hóa giải đòn Tấn Công! Còn 1 lượt.`
-    return {
-      ...state,
-      players,
-      discard: [...state.discard, card],
-      turnsLeft: 1,
-      peekCards: null,
-      lastAction: { actor: playerId, type: 'nope', text: msg },
-      log: pushLog(state.log, msg),
-      stepCount: state.stepCount + 1,
-    }
-  }
-
-  const removePlayedCard = players =>
-    players.map((p, idx) =>
-      idx === playerId ? { ...p, hand: p.hand.filter(c => c.id !== cardId) } : p
-    )
-
-  if (card.type === 'skip') {
-    const players = removePlayedCard(state.players)
-    const msg = `⏭️ ${actor.name} đánh Bỏ Lượt — thoát rút bài!`
-    const nextState = { ...state, players, discard: [...state.discard, card] }
-    return advanceTurn(nextState, msg, { actor: playerId, type: 'skip', text: msg })
+  const played = {
+    ...state,
+    players: state.players.map(p => (p.id === playerId ? { ...p, hand: p.hand.filter(c => c.id !== cardId) } : p)),
+    discard: [...state.discard, card],
   }
 
   if (card.type === 'attack') {
-    const played = { ...state, players: removePlayedCard(state.players), discard: [...state.discard, card] }
-    return aimAt(played, { kind: 'attack', actor: playerId, target: nextAlivePlayer(state, playerId) }, rng)
-  }
-
-  if (card.type === 'see') {
-    const players = removePlayedCard(state.players)
-    const top3 = state.deck.slice(0, 3)
-    const botMemory = { ...state.botMemory }
-    if (actor.isBot) {
-      botMemory[playerId] = { knownTop: top3.map(c => c.type) }
-    }
-    const msg = `👁️ ${actor.name} dùng Tiên Tri xem lén ${top3.length} lá trên cùng.`
-    return {
-      ...state,
-      players,
-      discard: [...state.discard, card],
-      peekCards: actor.isBot ? state.peekCards : top3,
-      botMemory,
-      lastAction: { actor: playerId, type: 'see', text: msg },
-      log: pushLog(state.log, msg),
-      stepCount: state.stepCount + 1,
-    }
-  }
-
-  if (card.type === 'shuffle') {
-    const players = removePlayedCard(state.players)
-    const deck = shuffleArray(state.deck, rng)
-    const msg = `🔀 ${actor.name} xáo tung bộ bài rút!`
-    return {
-      ...state,
-      players,
-      deck,
-      discard: [...state.discard, card],
-      peekCards: null,
-      botMemory: {},
-      lastAction: { actor: playerId, type: 'shuffle', text: msg },
-      log: pushLog(state.log, msg),
-      stepCount: state.stepCount + 1,
-    }
+    return declare(played, { kind: 'attack', actor: playerId, target: nextAlivePlayer(state, playerId) }, rng)
   }
 
   if (card.type === 'favor') {
     const validTargets = state.players.filter(p => p.alive && p.id !== playerId && p.hand.length > 0)
     if (validTargets.length === 0) return state
     const target = validTargets.find(p => p.id === targetId) || validTargets[0]
-    const played = { ...state, players: removePlayedCard(state.players), discard: [...state.discard, card] }
-    return aimAt(played, { kind: 'favor', actor: playerId, target: target.id }, rng)
+    return declare(played, { kind: 'favor', actor: playerId, target: target.id }, rng)
   }
 
-  return state
+  return declare(played, { kind: card.type, actor: playerId }, rng)
 }
 
 export function playPair(state, playerId, catType, targetId = null, rng = Math.random) {
@@ -413,7 +410,7 @@ export function playPair(state, playerId, catType, targetId = null, rng = Math.r
     idx === playerId ? { ...p, hand: p.hand.filter(c => !pairIds.has(c.id)) } : p
   )
   const discard = [...state.discard, matching[0], matching[1]]
-  return aimAt({ ...state, players, discard }, { kind: 'pair', actor: playerId, target: target.id, catType }, rng)
+  return declare({ ...state, players, discard }, { kind: 'pair', actor: playerId, target: target.id, catType }, rng)
 }
 
 export function drawCard(state, playerId, rng = Math.random) {
@@ -480,6 +477,7 @@ export function drawCard(state, playerId, rng = Math.random) {
       discard: [...state.discard, drawn],
       turn: nextTurn,
       turnsLeft: 1,
+      quiet: false,
       peekCards: null,
       botMemory,
       lastAction: { actor: playerId, type: 'explode', text: msg },
@@ -587,12 +585,6 @@ export function botStep(state, rng = Math.random) {
     const knownTop = state.botMemory[bot.id]?.knownTop || []
     const topCard = knownTop[0]
 
-    // Cancel stacked Attack with Nope first
-    if (state.turnsLeft > 1) {
-      const nope = findCard('nope')
-      if (nope) return playCard(state, bot.id, nope.id, null, rng)
-    }
-
     // If bot KNOWS the top card is a bomb -> escape!
     if (topCard === 'bomb') {
       const attack = findCard('attack')
@@ -643,9 +635,6 @@ export function botStep(state, rng = Math.random) {
   }
 
   // Easy bot ('de'): casual play
-  if (state.turnsLeft > 1 && findCard('nope') && rng() < 0.5) {
-    return playCard(state, bot.id, findCard('nope').id, null, rng)
-  }
   if (rng() < 0.35) {
     if (pairs.length > 0 && targetId !== null && rng() < 0.5) {
       return playPair(state, bot.id, pairs[0], targetId, rng)

@@ -120,7 +120,7 @@ describe('Mèo Nổ rules', () => {
       ),
     }
     const deckBefore = state.deck.length
-    const next = playCard(state, 0, 930)
+    const next = playCard(state, 0, 930, null, () => 0.99)
     assert.equal(next.deck.length, deckBefore)
     assert.equal(next.turn, 1)
     assert.equal(next.turnsLeft, 1)
@@ -158,7 +158,7 @@ describe('Mèo Nổ rules', () => {
         i === 0 ? { ...p, hand: [seeCard] } : p
       ),
     }
-    const next = playCard(state, 0, 950)
+    const next = playCard(state, 0, 950, null, () => 0.99)
     assert.equal(next.turn, 0)
     assert.equal(next.peekCards.length, 3)
     assert.deepEqual(next.peekCards.map(c => c.id), state.deck.slice(0, 3).map(c => c.id))
@@ -284,5 +284,65 @@ describe('Xin Bài và Chặn Đòn', () => {
       }
       assert.equal(state.phase, 'over')
     }
+  })
+})
+
+describe('Ai cũng Chặn được', () => {
+  const c = (id, type) => ({ id, type })
+  const hands = (list, extra = {}) => {
+    const base = freshGame('bot3', 'kho', makeRng(20))
+    return { ...base, ...extra, players: base.players.map((p, i) => ({ ...p, hand: list[i] })) }
+  }
+  const yes = () => 0
+  const no = () => 0.99
+
+  it('người ngoài cuộc chặn được Bỏ Lượt, lá bị chặn mất tác dụng', () => {
+    const state = hands([[c(1, 'nope')], [c(2, 'skip')], [c(3, 'see')]], { turn: 1 })
+    const ask = playCard(state, 1, 2, null, no)
+    assert.equal(ask.phase, 'nope')
+    const next = answerNope(ask, true, no)
+    assert.equal(next.turn, 1)
+    assert.equal(next.phase, 'play')
+    assert.equal(next.lastAction.blocked, true)
+    assert.deepEqual(next.discard.map(x => x.id), [2, 1])
+  })
+
+  it('chặn lại lá Chặn thì lá đầu có hiệu lực trở lại', () => {
+    const state = hands([[c(1, 'attack'), c(2, 'nope')], [c(3, 'nope')], [c(4, 'see')]])
+    const ask = playCard(state, 0, 1, null, yes)
+    assert.equal(ask.phase, 'nope', 'máy đã chặn, hỏi người chơi có chặn lại không')
+    assert.equal(ask.pending.noped, true)
+    const back = answerNope(ask, true, no)
+    assert.equal(back.turn, 1)
+    assert.equal(back.turnsLeft, 2)
+    assert.equal(answerNope(ask, false, no).turn, 0)
+  })
+
+  it('không chặn được khi tới lượt mình, và lá Chặn không đánh ra một mình', () => {
+    const state = hands([[c(1, 'nope')], [c(2, 'see')], [c(3, 'see')]], { turnsLeft: 2 })
+    assert.equal(playCard(state, 0, 1), state)
+  })
+
+  it('bỏ qua hết lượt: chỉ hỏi lại khi lá nhắm vào mình', () => {
+    const state = hands([[c(1, 'nope'), c(9, 'see')], [c(2, 'see'), c(3, 'shuffle'), c(4, 'favor')], [c(5, 'see')]], { turn: 1 })
+    let s = answerNope(playCard(state, 1, 2, null, no), false, no, true)
+    assert.equal(s.phase, 'play')
+    s = playCard(s, 1, 3, null, no)
+    assert.equal(s.phase, 'play')
+    assert.equal(s.turn, 1)
+    assert.equal(playCard(s, 1, 4, 0, no).phase, 'nope')
+  })
+
+  it('người bị nhắm hết bài sau khi chặn thì không mất gì', () => {
+    const state = hands([[c(1, 'nope')], [c(2, 'cat1'), c(3, 'cat1'), c(4, 'nope')], [c(5, 'see')]], { turn: 1 })
+    const next = answerNope(playPair(state, 1, 'cat1', 0, yes), true, yes)
+    assert.equal(next.phase, 'play')
+    assert.equal(next.players[0].hand.length, 0)
+    assert.equal(next.players[1].hand.length, 0)
+  })
+
+  it('máy biết trên cùng là bom thì chặn đường thoát', () => {
+    const state = hands([[c(1, 'skip')], [c(2, 'nope')], [c(3, 'see')]], { botMemory: { 1: { knownTop: ['bomb'] } } })
+    assert.equal(playCard(state, 0, 1, null, () => 0.5).turn, 0)
   })
 })
