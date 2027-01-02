@@ -202,7 +202,8 @@ export const guides = [
       'Chọn độ khó (Dễ 4 màu, Vừa 7 màu, Khó 9 màu) và màn chơi.',
       'Chạm vào ống nguồn rồi chạm vào ống đích để rót lớp màu trên cùng sang.',
       'Chỉ rót được khi ống đích còn chỗ trống và đang rỗng hoặc có lớp trên cùng trùng màu.',
-      'Dùng Đi lại nếu đi nhầm, 💡 Gợi ý để xem nước rót tiếp theo, hoặc +1 Ống phụ (1 lần mỗi màn) khi bị bí.'
+      'Dùng Đi lại nếu đi nhầm, 💡 Gợi ý để xem nước rót tiếp theo, hoặc +1 Ống phụ (1 lần mỗi màn) khi bị bí.',
+      'Bàn hôm nay: cả trang chung một bàn 7 màu. Đi lại và làm lại thoải mái, chỉ tính số bước lúc xong; ít bước hơn xếp trên, bằng bước thì ai nhanh hơn xếp trên.'
     ],
     tips: ['Ưu tiên giải phóng một ống rỗng sớm để có chỗ xoay xở các màu bị kẹt bên dưới.', 'Có thể bật ký hiệu trên màu nếu muốn phân biệt nhanh hơn.'],
     score: 'Lưu từng màn đã qua và số bước ít nhất. Có dùng gợi ý hoặc ống phụ thì vẫn qua màn nhưng không tính kỷ lục.',
@@ -298,7 +299,8 @@ export const guides = [
       'Chạm vào một ô để chọn từ cần giải; chạm lại ô đó để đổi giữa hàng Ngang và hàng Dọc.',
       'Gõ chữ cái trên bàn phím máy tính hoặc bàn phím A–Z trên màn hình (không cần gõ dấu).',
       'Dùng nút Kiểm tra để phát hiện chữ sai hoặc Gợi ý để mở 1 chữ cái khi bị bí. Nút Câu hỏi mở danh sách hàng ngang và hàng dọc.',
-      'Chữ đã điền được tự lưu, lần sau mở lại chủ đề đó thì chọn Chơi tiếp.'
+      'Chữ đã điền được tự lưu, lần sau mở lại chủ đề đó thì chọn Chơi tiếp.',
+      'Ô chữ hôm nay: cả trang chung một bảng, mỗi người một lượt. Bắt đầu với 10 điểm, mỗi ô mở gợi ý mất 1 điểm; bằng điểm thì ai nhanh hơn xếp trên.'
     ],
     tips: ['Giải những từ ngắn và dễ trước để lấy các chữ giao cắt mở đường cho các từ dài.', 'Bấm mũi tên Trước/Sau trên thanh gợi ý để lướt nhanh qua từng hàng chữ.'],
     score: 'Hoàn thành toàn bộ bảng để xem danh sách đáp án đầy đủ dấu tiếng Việt; lưu các chủ đề đã giải (★).',
@@ -432,7 +434,8 @@ export const guides = [
       'Chọn cỡ bàn (5×5, 8×8 hoặc 10×10) và chọn một bức tranh hoặc bàn ngẫu nhiên.',
       'Mỗi con số cho biết độ dài một nhóm ô liền nhau cần tô trên hàng/cột đó; nhiều số cách nhau nghĩa là giữa các nhóm có ít nhất 1 ô trống.',
       'Dùng chế độ Tô ô (■) để tô ô đúng và Đánh dấu (✕) để gạch bỏ ô chắc chắn trống (chuột phải trên máy tính đánh dấu nhanh).',
-      'Hoàn thành tất cả các ô đúng trước khi hết 3 trái tim.'
+      'Hoàn thành tất cả các ô đúng trước khi hết 3 trái tim.',
+      'Tranh hôm nay: cả trang chung một đề 10×10, mỗi người một lượt. Không có tim và gợi ý, tô nhầm thì bấm lại để xóa; ai giải nhanh hơn xếp trên.'
     ],
     tips: ['Bắt đầu từ những hàng hoặc cột có số lớn nhất (ví dụ số 5 trên bàn 5×5 là tô kín cả hàng).', 'Đánh dấu ✕ ngay những ô chắc chắn trống giúp suy luận các hàng giao nhau rất nhanh.'],
     score: 'Hệ thống lưu các bức tranh đã giải xong (★) và thời gian hoàn thành nhanh nhất.',

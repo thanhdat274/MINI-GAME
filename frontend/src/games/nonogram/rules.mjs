@@ -189,3 +189,23 @@ export function useHint(state, rand = Math.random) {
   }
   return next
 }
+
+// Tranh chung mỗi ngày: chỉ có số gợi ý, không biết ô nào đúng. Tô nhầm thì tự bấm lại để xóa.
+export const DAILY_SIZE = 10
+export function dailyState(clues, board) {
+  const size = clues.rows.length
+  return {
+    puzzle: {}, size, clues,
+    board: board || Array.from({ length: size }, () => Array(size).fill(0)),
+    status: 'playing', lastMistake: null, lastHint: null,
+  }
+}
+export function markCell(state, r, c, value) {
+  if (state.board[r][c] === value) return state
+  const board = state.board.map(row => [...row])
+  board[r][c] = value
+  return { ...state, board }
+}
+export const fitsClues = (board, clues) =>
+  clues.rows.every((clue, r) => isLineSatisfied(board[r], clue)) &&
+  clues.cols.every((clue, c) => isLineSatisfied(getCol(board, c), clue))

@@ -131,7 +131,7 @@ Chạy `npm run build`, `node backend/bundle.mjs` và `node --test "backend/**/*
 - Cúp cuối tuần tính 10 ván online đầu tiên có chung mã ván và trò giữa ít nhất hai người chơi từ thứ Bảy đến hết Chủ nhật theo giờ Việt Nam. Thắng 3 điểm, hòa 1, thua 0. Đồng điểm cùng hạng, hạng 1–3 có điểm nhận 8, 5, 3 sao khi mở trang Sự kiện trong tuần sau. Xem `backend/site/events.js` và `e2e/events.e2e.cjs`.
 - `/ho-so?muc=badges` hiển thị 16 huy hiệu, danh hiệu của 34 trò và mốc mở vật phẩm. Có thể ghim một huy hiệu đã mở lên hồ sơ.
 - Mỗi ngày có 3 nhiệm vụ, mỗi nhiệm vụ 1 sao và thưởng trọn bộ 1 sao. Mỗi tuần có 3 nhiệm vụ, mỗi nhiệm vụ 2 sao và thưởng trọn bộ 3 sao. Ngày mới bắt đầu lúc 0 giờ Việt Nam, tuần mới bắt đầu vào thứ Hai. Máy chủ chốt thưởng khi tải trang chủ hoặc hồ sơ của mình (`backend/site/missions.js`).
-- `/thu-thach`: mỗi ngày một thế cờ chiếu hết sau 2 nước, một bàn Lật ảnh, một lượt Nối từ 90 giây, một bàn Dò mìn không cần đoán và một đề Sudoku. Mở thẳng từ link thì trang hỏi lại trước khi tính giờ. Ai cũng cùng đề, mỗi người một lượt, đổi đề lúc 0 giờ giờ Việt Nam. Máy chủ giữ đáp án và chấm. Thế cờ nằm trong `backend/site/daily-mates.json`.
+- `/thu-thach`: mỗi ngày một thế cờ chiếu hết sau 2 nước, một bàn Lật ảnh, một lượt Nối từ 90 giây, một bàn Dò mìn không cần đoán, một đề Sudoku, một tranh số 10×10, một bảng ô chữ và một bàn Rót nước 7 màu. Ba đề cuối mở được từ màn hình bắt đầu của game; kho từ ô chữ ở `frontend/src/games/crossword/daily.mjs`. Mở thẳng từ link thì trang hỏi lại trước khi tính giờ. Ai cũng cùng đề, mỗi người một lượt, đổi đề lúc 0 giờ giờ Việt Nam. Máy chủ giữ đáp án và chấm. Thế cờ nằm trong `backend/site/daily-mates.json`.
 - `/duoi-hinh-bat-chu`: Đuổi hình bắt chữ 240 câu với Vượt ải, Tính giờ và phòng online 2–8 người, thêm 5 câu chung mỗi ngày ở `/thu-thach/rebus` (`backend/site/daily.js`). Câu đố ở `frontend/src/games/rebus/puzzles.mjs`, chỉ thêm câu mới vào cuối mỗi bậc để không lệch tiến trình đã lưu. Hình nằm sẵn trong `art.mjs` (Fluent Emoji Flat của Microsoft, giấy phép MIT); dùng hình mới thì chạy lại `frontend/scripts/rebus-art.mjs`. Luật ở `rules.mjs` cùng thư mục, phòng ở `backend/games/rebus/rebus.js`: máy chủ giữ đáp án và chấm điểm. Kiểm thử bằng `node --test frontend/src/games/rebus/rules.test.mjs backend/games/rebus/rebus.test.js`.
 - `/doan-tu`: Đoán từ với bốn cấp Mầm, Chồi, Lá, Cổ thụ. Luật ở `frontend/src/games/guess/rules.mjs`, danh sách từ và gợi ý ở `words.mjs` cùng thư mục. Từ hôm nay do `backend/site/daily.js` chọn và chấm; Chơi tự do chạy hẳn trên trình duyệt. Kiểm thử bằng `node --test frontend/src/games/guess/rules.test.mjs`.
 - `/keo-co`: Kéo co, bấm theo nhịp (có nhịp đôi, nhịp giữ, Bung sức), đấu máy ba mức, Giải làng 5 đội, hai người cùng máy hoặc phòng online 2–8 người (`?phong=<mã>`), thắng trước 2 hiệp. Bốn sân: đất, cát, bùn, băng (`grounds` trong `rules.mjs`), mỗi sân đếm trận thắng riêng, phòng online do chủ phòng chọn, Giải làng luôn ở sân đất. Máy chủ (`backend/games/tug/tug.js`) chỉ giữ giờ bắt đầu hiệp và kết quả từng nhịp, khăn và người thắng được tính lại bằng `online.mjs`. Từng nhịp do trình duyệt tự chấm nên không chặn được hết gian lận. Luật và độ khó ở `frontend/src/games/tug/rules.mjs`. Kiểm thử bằng `node --test frontend/src/games/tug/*.test.mjs backend/games/tug/tug.test.js`.
@@ -586,14 +586,14 @@ Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.te
 | `/xi-dach` | `xidach` | Xì dách với 3 bot: làm con hoặc làm cái, chỉ dùng xu ảo |
 | `/chiem-lanh-tho` | `dicewars` | Tung xúc xắc chiếm đất, 3–5 phe, 3 mức máy |
 | `/hanh-trinh-the-bai` | `deckrogue` | Xây bộ bài leo 6 tầng tháp |
-| `/rot-nuoc-phan-mau` | `watersort` | Rót nước: 3 độ khó, gợi ý, đi lại, ống phụ |
+| `/rot-nuoc-phan-mau` | `watersort` | Rót nước: 3 độ khó, gợi ý, đi lại, ống phụ, bàn chung mỗi ngày |
 | `/giai-cuu-ket-xe` | `rushhour` | Bãi xe 6×6, 20 màn, chấm sao theo số nước tối ưu |
 | `/mat-chuoc-xep-tang` | `mahjong` | Mạt chược xếp tầng, 3 thế bài; gợi ý và xáo bài cộng 15 giây |
 | `/noi-dong-mau` | `flowfree` | Nối màu phủ kín bàn 5×5, 6×6, 7×7 |
 | `/bong-ro` | `basketball` | Ném rổ 60 giây, sinh tồn, đấu máy; luật thật 2–3 điểm theo vạch và ném phạt, hoặc kiểu vui nhân điểm |
 | `/pha-gach` | `breakout` | Phá gạch 10 màn hoặc vô tận, 5 vật phẩm |
 | `/ban-bi-sat` | `pinball` | Bắn bi sắt 2 bàn, có đường dốc và Multiball |
-| `/giai-o-chu` | `crossword` | Ô chữ tiếng Việt 8 chủ đề, tự lưu ô chữ dở |
+| `/giai-o-chu` | `crossword` | Ô chữ tiếng Việt 8 chủ đề, tự lưu ô chữ dở, ô chữ chung mỗi ngày |
 | `/bau-cua-tom-ca` | `baucua` | Bầu cua với 3 bot: đặt cược hoặc làm cái, chỉ dùng xu ảo |
 | `/dua-thuyen-rong` | `dragonboat` | Gõ trống theo nhịp, đổi làn né xoáy nước, đua 1000 m, mọi thuyền đều về đích và xếp đủ hạng |
 | `/co-ganh` | `coganh` | Cờ gánh 5×5: gánh và vây để đổi màu quân, bật tắt được luật thế mở (bị mở là phải vào gánh) |
@@ -603,5 +603,5 @@ Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.te
 | `/meo-no` | `meowboom` | Mèo nổ 3–5 người với bot: rút bài, gỡ mèo; bị xin bài thì tự chọn lá đưa; ai cũng Chặn được và chặn lại được lá Chặn |
 | `/co-tu-dong` | `autobattler` | Mua quân, ghép sao, kích hoạt tộc hệ rồi tự giao tranh |
 | `/ban-bong-mau` | `bubbles` | Bắn bóng: Vô tận và 30 màn giải đố |
-| `/giai-tranh-so` | `nonogram` | 24 tranh số 5×5 đến 10×10, mỗi tranh chỉ có một lời giải |
+| `/giai-tranh-so` | `nonogram` | 24 tranh số 5×5 đến 10×10, mỗi tranh chỉ có một lời giải, tranh chung mỗi ngày |
 | `/bong-ban` | `pingpong` | Bóng bàn (bàn chuẩn ra ngoài mất điểm hoặc bàn có thành, hơn 2 điểm mới thắng) và Air Hockey, đấu máy hoặc cùng máy |

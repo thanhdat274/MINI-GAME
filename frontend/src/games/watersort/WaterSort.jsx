@@ -7,7 +7,6 @@ import { finishGame } from '../../results'
 import { read, save } from '../../storage'
 import useSounds from '../memory/useSounds'
 import {
-  COLORS,
   DIFFICULTIES,
   LEVELS_PER_DIFFICULTY,
   addExtraTube,
@@ -21,6 +20,7 @@ import {
   restartLevel,
   undoMove,
 } from './rules.mjs'
+import Rack from './Rack'
 import './watersort.css'
 
 // Mỗi mức giữ danh sách màn đã qua: { số màn: ít bước nhất }, 0 là đã qua nhưng chưa có kỷ lục.
@@ -47,25 +47,10 @@ const firstOpen = levels => {
   return 1
 }
 
-function splitRows(tubes) {
-  if (tubes.length <= 5) return [tubes.map((t, i) => ({ tube: t, index: i }))]
-  const firstCount = Math.ceil(tubes.length / 2)
-  return [
-    tubes.slice(0, firstCount).map((t, i) => ({ tube: t, index: i })),
-    tubes.slice(firstCount).map((t, i) => ({ tube: t, index: firstCount + i })),
-  ]
-}
-
-function describeTube(tube, index, selected, complete) {
-  if (tube.length === 0) return `Ống ${index + 1}, đang trống`
-  const names = tube.map(c => COLORS[c]?.name || `Màu ${c + 1}`).join(', ')
-  const status = complete ? ', đã hoàn thành' : selected ? ', đang chọn' : ''
-  return `Ống ${index + 1}, từ dưới lên: ${names}${status}`
-}
-
 export default function WaterSort({ player }) {
   const progressKey = JSON.stringify(['watersort', 'cleared', player?.type || 'guest', player?.name || ''])
   const [cleared, setCleared] = useState(() => readProgress(read(progressKey)))
+  const [mode, setMode] = useState('free')
   const [difficulty, setDifficulty] = useState(() => (DIFFICULTIES.some(d => d.id === read('watersort:level')) ? read('watersort:level') : 'de'))
   const [levelNum, setLevelNum] = useState(() => firstOpen(cleared[difficulty]))
   const planRef = useRef(new Map())
@@ -263,8 +248,12 @@ export default function WaterSort({ player }) {
     })
 
     return (
-      <StartScreen path="rot-nuoc-phan-mau" start={() => startLevel(levelNum, difficulty)}>
-        <Choices
+      <StartScreen path="rot-nuoc-phan-mau" start={() => mode === 'daily' ? location.assign('/thu-thach/watersort') : startLevel(levelNum, difficulty)}>
+        <Choices title="Chế độ" value={mode} onChange={setMode} options={[
+          ['free', 'Vượt màn', '3 mức, mỗi mức ' + LEVELS_PER_DIFFICULTY + ' màn'],
+          ['daily', 'Bàn hôm nay', 'Một đề chung, có xếp hạng'],
+        ]} />
+        {mode === 'free' && <><Choices
           title="Độ khó"
           value={difficulty}
           onChange={handleDifficultyChange}
@@ -276,16 +265,14 @@ export default function WaterSort({ player }) {
           columns={5}
           onChange={setLevelNum}
           options={levelOptions}
-        />
+        /></>}
         <p className="entry-note">
-          Rót nước giữa các ống sao cho mỗi ống chỉ còn 1 màu đồng nhất. Mỗi màn có 1 ống phụ dự phòng.
+          Rót nước giữa các ống sao cho mỗi ống chỉ còn 1 màu đồng nhất. {mode === 'daily' ? 'Bàn hôm nay không có ống phụ và gợi ý.' : 'Mỗi màn có 1 ống phụ dự phòng.'}
         </p>
       </StartScreen>
     )
   }
 
-  const rows = splitRows(state.tubes)
-  const maxCols = Math.max(...rows.map(r => r.length))
   const completedCount = state.tubes.filter(isTubeComplete).length
   const stuck = !state.won && !hasValidMove(state.tubes)
   const hasNextInDiff = state.levelNum < LEVELS_PER_DIFFICULTY
@@ -395,58 +382,8 @@ export default function WaterSort({ player }) {
       <section
         className="ws-stage"
         aria-label={`Bàn chơi Rót nước phân màu, ${diffInfo.name}, màn ${state.levelNum}`}
-        style={{ '--ws-cols': maxCols }}
       >
-        {rows.map((row, rIdx) => (
-          <div className="ws-row" key={rIdx}>
-            {row.map(({ tube, index }) => {
-              const isSelected = selected === index
-              const isTarget = selected !== null && selected !== index && canPour(state.tubes, selected, index)
-              const complete = isTubeComplete(tube)
-              const cls = [
-                'ws-tube',
-                isSelected && 'is-selected',
-                isTarget && (hint?.to == null || hint.to === index) && 'is-target',
-                complete && 'is-complete',
-                shakeIdx === index && 'is-shake',
-                pouredIdx === index && 'is-poured',
-              ].filter(Boolean).join(' ')
-
-              return (
-                <button
-                  key={index}
-                  type="button"
-                  className={cls}
-                  aria-pressed={isSelected}
-                  aria-label={describeTube(tube, index, isSelected, complete)}
-                  disabled={state.won}
-                  onClick={() => handleTubeClick(index)}
-                >
-                  {complete && <span className="ws-badge" aria-hidden="true">✓</span>}
-                  <div className="ws-liquid" aria-hidden="true">
-                    {tube.map((colorIdx, layerIdx) => {
-                      const info = COLORS[colorIdx] || COLORS[0]
-                      const isTop = layerIdx === tube.length - 1
-                      return (
-                        <div
-                          key={layerIdx}
-                          className={'ws-layer' + (isTop ? ' is-top' : '')}
-                          style={{
-                            '--ws-color': info.hex,
-                            '--ws-light': info.light,
-                            '--ws-dark': info.dark,
-                          }}
-                        >
-                          {showSymbols && <span className="ws-sym">{info.symbol}</span>}
-                        </div>
-                      )
-                    })}
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-        ))}
+        <Rack state={state} selected={selected} hint={hint} shakeIdx={shakeIdx} pouredIdx={pouredIdx} symbols={showSymbols} tap={handleTubeClick} />
 
         {state.won && (
           <div className="ws-win" role="alert">

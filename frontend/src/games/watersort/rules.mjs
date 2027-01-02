@@ -297,6 +297,32 @@ export function generateLevel(levelNum = 1, difficulty = 'de') {
   }
 }
 
+// Bàn chung mỗi ngày: 7 màu, chắc chắn giải được. rand do máy chủ đưa vào theo ngày.
+export const DAILY_COLORS = 7
+export const DAILY_MOST = 400 // Số bước tối đa nhận khi nộp bài.
+export function dailyTubes(rand) {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const tubes = buildMixedTubes(DAILY_COLORS, 2, rand, 1)
+    if (!hasPreSolvedTube(tubes) && findSolution(tubes, 6000)) return tubes
+  }
+  return generateLevel(1 + Math.floor(rand() * LEVELS_PER_DIFFICULTY), 'vua').tubes
+}
+
+// Rót lại từng bước từ đầu. Trả về null nếu có bước sai luật.
+export function replay(tubes, moves) {
+  for (const [from, to] of moves) {
+    const next = applyPour(tubes, from, to)
+    if (!next) return null
+    tubes = next.tubes
+  }
+  return tubes
+}
+
+// Ván bắt đầu từ một bàn cho sẵn, dùng cho bàn chung mỗi ngày.
+export function gameFrom(tubes) {
+  return { colors: DAILY_COLORS, tubes: cloneTubes(tubes), initialTubes: cloneTubes(tubes), history: [], moves: 0, extraTubeUsed: false, lastPour: null, won: isSolved(tubes) }
+}
+
 export function freshLevel(levelNum = 1, difficulty = 'de') {
   const level = generateLevel(levelNum, difficulty)
   return {

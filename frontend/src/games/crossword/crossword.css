@@ -585,3 +585,15 @@ main.cw-shell {
   .cw-actions { flex-wrap: nowrap; gap: 5px; }
   .cw-key { height: 42px; }
 }
+
+/* Ô chữ chung mỗi ngày */
+.cw-daily { display: flex; flex-direction: column; align-items: center; }
+.cw-daily .cw-action-btn { min-height: 44px; }
+.cw-daily .cw-keyboard { max-width: 480px; }
+.cw-daily { gap: 7px; }
+.cw-daily .cw-clue-bar { max-width: 480px; }
+.cw-daily .cw-board { --cw-cell: clamp(24px, min((100vw - 38px) / var(--cw-size), (100dvh - 390px) / var(--cw-size)), 48px); }
+@media (orientation: landscape) and (max-height: 540px) {
+  .cw-daily .cw-board { --cw-cell: calc((100dvh - 20px) / var(--cw-size)); }
+  .cw-daily .cw-answers { max-height: calc(100dvh - 160px); overflow: auto; }
+}

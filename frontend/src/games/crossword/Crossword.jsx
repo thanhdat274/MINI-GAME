@@ -13,37 +13,18 @@ import {
   backspaceCell,
   revealLetter,
   checkBoard,
-  selectCell,
   stepClue,
-  moveCursor,
   getActiveEntry,
-  entryCells,
   countProgress,
 } from './rules.mjs'
+import { Answers, ClueBar, ClueList, Grid, Keys, useTyping } from './Board'
 import './crossword.css'
-
-const KEY_ROWS = [
-  ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
-  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
-  ['Z', 'X', 'C', 'V', 'B', 'N', 'M', 'BACK'],
-]
 
 function formatTime(totalSeconds) {
   const s = Math.max(0, Math.floor(totalSeconds || 0))
   const m = Math.floor(s / 60)
   const sec = s % 60
   return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`
-}
-
-function normalizeLetter(key) {
-  if (!key || key.length !== 1) return null
-  const base = key
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toUpperCase()
-  return /^[A-Z]$/.test(base) ? base : null
 }
 
 function progressKey(player) {
@@ -86,6 +67,7 @@ export default function Crossword({ player }) {
   const [progress, setProgress] = useState(() => loadProgress(player))
   const [choice, setChoice] = useState(() => PUZZLES[0].id)
   const [drafts, setDrafts] = useState(() => loadDrafts(player))
+  const [mode, setMode] = useState('free')
   const [begin, setBegin] = useState('resume')
   const [showClues, setShowClues] = useState(false)
   const [playing, setPlaying] = useState(false)
@@ -147,6 +129,7 @@ export default function Crossword({ player }) {
   }
 
   function handleStart() {
+    if (mode === 'daily') return location.assign('/thu-thach/crossword')
     const p = puzzleById(choice) || PUZZLES[0]
     startPuzzle(p, begin === 'resume' ? drafts[p.id] : null)
   }
@@ -253,58 +236,7 @@ export default function Crossword({ player }) {
     startPuzzle(nextPuzzle)
   }
 
-  // Hỗ trợ bàn phím vật lý
-  useEffect(() => {
-    if (!playing || game.status !== 'playing') return
-    function onKeyDown(e) {
-      if (e.ctrlKey || e.metaKey || e.altKey) return
-      if (document.querySelector('dialog[open]')) return
-
-      if (e.key === 'Backspace' || e.key === 'Delete') {
-        e.preventDefault()
-        handleBackspace()
-        return
-      }
-      if (e.key === 'ArrowRight') {
-        e.preventDefault()
-        setGame(cur => moveCursor(cur, 0, 1))
-        return
-      }
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault()
-        setGame(cur => moveCursor(cur, 0, -1))
-        return
-      }
-      if (e.key === 'ArrowDown') {
-        e.preventDefault()
-        setGame(cur => moveCursor(cur, 1, 0))
-        return
-      }
-      if (e.key === 'ArrowUp') {
-        e.preventDefault()
-        setGame(cur => moveCursor(cur, -1, 0))
-        return
-      }
-      if (e.key === 'Tab') {
-        e.preventDefault()
-        setGame(cur => stepClue(cur, e.shiftKey ? -1 : 1))
-        return
-      }
-      if (e.key === ' ') {
-        e.preventDefault()
-        setGame(cur => (cur.active ? selectCell(cur, cur.active.r, cur.active.c) : cur))
-        return
-      }
-      const ch = normalizeLetter(e.key)
-      if (ch) {
-        e.preventDefault()
-        handleInputLetter(ch)
-      }
-    }
-
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [playing, game.status])
+  useTyping(playing && game.status === 'playing', setGame, handleInputLetter, handleBackspace)
 
   const puzzleOptions = useMemo(() => {
     return PUZZLES.map(p => {
@@ -329,14 +261,18 @@ export default function Crossword({ player }) {
   if (!playing) {
     return (
       <StartScreen path="giai-o-chu" start={handleStart}>
-        <Choices
+        <Choices title="Chế độ" value={mode} onChange={setMode} options={[
+          ['free', 'Theo chủ đề', PUZZLES.length + ' bộ, tự lưu chữ đang điền'],
+          ['daily', 'Ô chữ hôm nay', 'Một đề chung, có xếp hạng'],
+        ]} />
+        {mode === 'free' && <Choices
           title={`Chọn chủ đề (${totalSolved}/${PUZZLES.length} ★)`}
           options={puzzleOptions}
           value={choice}
           onChange={setChoice}
           columns={2}
-        />
-        {drafts[choice] && (
+        />}
+        {mode === 'free' && drafts[choice] && (
           <Choices
             title="Ô chữ đang giải dở"
             options={[
@@ -352,9 +288,6 @@ export default function Crossword({ player }) {
   }
 
   const activeEntry = getActiveEntry(game)
-  const activeWordKeys = new Set(
-    activeEntry ? entryCells(activeEntry).map(pos => `${pos.r},${pos.c}`) : []
-  )
   const { filled, total } = countProgress(game)
   const bestForCurrent = progress.best[game.puzzle.id]
 
@@ -393,90 +326,11 @@ export default function Crossword({ player }) {
       <section className="cw-panel">
         {/* Thanh gợi ý của từ đang chọn đặt ngay phía trên lưới */}
         {game.status === 'playing' && activeEntry && (
-          <div className="cw-clue-bar" role="region" aria-label="Gợi ý từ đang chọn">
-            <button
-              type="button"
-              className="cw-clue-nav"
-              aria-label="Gợi ý trước"
-              onClick={() => setGame(cur => stepClue(cur, -1))}
-            >
-              ◀
-            </button>
-            <div className="cw-clue-body">
-              <div className="cw-clue-head">
-                <span className="cw-dir-tag">
-                  {activeEntry.num} {activeEntry.dir === 'across' ? 'Ngang' : 'Dọc'}
-                </span>
-                <span>{activeEntry.answer.length} chữ cái</span>
-              </div>
-              <p className="cw-clue-text">{activeEntry.clue}</p>
-            </div>
-            <button
-              type="button"
-              className="cw-clue-nav"
-              aria-label="Gợi ý tiếp theo"
-              onClick={() => setGame(cur => stepClue(cur, 1))}
-            >
-              ▶
-            </button>
-          </div>
+          <ClueBar entry={activeEntry} step={delta => setGame(cur => stepClue(cur, delta))} />
         )}
 
         {/* Lưới ô chữ */}
-        <div className="cw-board-wrap">
-          <div
-            className="cw-board"
-            style={{ '--cw-size': game.grid.size }}
-            role="grid"
-            aria-label={`Bảng Giải ô chữ ${game.puzzle.title}`}
-          >
-            {game.grid.cells.map((row, r) =>
-              row.map((cell, c) => {
-                if (!cell) {
-                  return <div key={`${r}-${c}`} className="cw-cell-block" aria-hidden="true" />
-                }
-                const isActive =
-                  game.status === 'playing' &&
-                  game.active?.r === r &&
-                  game.active?.c === c
-                const inWord = game.status === 'playing' && activeWordKeys.has(`${r},${c}`)
-                const isRevealed = game.revealed[r][c]
-                const isWrong = game.wrong[r][c]
-                const val = game.board[r][c]
-
-                return (
-                  <button
-                    key={`${r}-${c}`}
-                    type="button"
-                    className={[
-                      'cw-cell',
-                      inWord && 'cw-cell-word',
-                      isActive && 'cw-cell-active',
-                      isRevealed && 'cw-cell-revealed',
-                      isWrong && 'cw-cell-wrong',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    aria-label={`Hàng ${r + 1}, cột ${c + 1}${cell.num ? `, số ${cell.num}` : ''}${val ? `, chữ ${val}` : ', trống'}`}
-                    onClick={() => {
-                      if (game.status !== 'playing') return
-                      setGame(cur => selectCell(cur, r, c))
-                    }}
-                  >
-                    {cell.num != null && (
-                      <span className="cw-num" aria-hidden="true">
-                        {cell.num}
-                      </span>
-                    )}
-                    <span className="cw-letter" aria-hidden="true">
-                      {val}
-                    </span>
-                  </button>
-                )
-              })
-            )}
-          </div>
-        </div>
+        <Grid game={game} setGame={setGame} />
 
         {/* Công cụ và bàn phím ảo khi đang chơi */}
         {game.status === 'playing' && (
@@ -515,61 +369,10 @@ export default function Crossword({ player }) {
             </div>
 
             {showClues && (
-              <div className="cw-clues">
-                {[['across', 'Hàng ngang'], ['down', 'Hàng dọc']].map(([dir, title]) => (
-                  <section key={dir}>
-                    <h3>{title}</h3>
-                    {game.puzzle.entries.filter(entry => entry.dir === dir).map(entry => {
-                      const cells = entryCells(entry)
-                      const full = cells.every(pos => game.board[pos.r][pos.c])
-                      return (
-                        <button
-                          type="button"
-                          key={entry.num}
-                          aria-current={activeEntry === entry || undefined}
-                          onClick={() => {
-                            const spot = cells.find(pos => !game.board[pos.r][pos.c]) || cells[0]
-                            setGame(cur => ({ ...cur, active: { r: spot.r, c: spot.c }, dir }))
-                            setShowClues(false)
-                          }}
-                        >
-                          <b>{entry.num}</b> {entry.clue} <small>({entry.answer.length} chữ{full ? ', đã điền' : ''})</small>
-                        </button>
-                      )
-                    })}
-                  </section>
-                ))}
-              </div>
+              <ClueList game={game} active={activeEntry} pick={next => { setGame(next); setShowClues(false) }} />
             )}
 
-            {!showClues && <div className="cw-keyboard" role="group" aria-label="Bàn phím chữ cái A đến Z">
-              {KEY_ROWS.map((row, rowIdx) => (
-                <div key={rowIdx} className="cw-kb-row">
-                  {row.map(key =>
-                    key === 'BACK' ? (
-                      <button
-                        key={key}
-                        type="button"
-                        className="cw-key cw-key-wide"
-                        aria-label="Xóa chữ"
-                        onClick={handleBackspace}
-                      >
-                        ⌫
-                      </button>
-                    ) : (
-                      <button
-                        key={key}
-                        type="button"
-                        className="cw-key"
-                        onClick={() => handleInputLetter(key)}
-                      >
-                        {key}
-                      </button>
-                    )
-                  )}
-                </div>
-              ))}
-            </div>}
+            {!showClues && <Keys letter={handleInputLetter} back={handleBackspace} />}
           </>
         )}
 
@@ -586,22 +389,7 @@ export default function Crossword({ player }) {
               {isNewRecord ? ' · Kỷ lục mới ★' : ''}
             </p>
 
-            <div className="cw-answers">
-              <h3>Đáp án đầy đủ ({game.puzzle.entries.length} từ)</h3>
-              {game.puzzle.entries.map(entry => (
-                <div key={`${entry.num}-${entry.dir}`} className="cw-answer-item">
-                  <div className="cw-answer-head">
-                    <span className="cw-answer-word">
-                      {entry.num}. {entry.display}
-                    </span>
-                    <span className="cw-answer-dir">
-                      ({entry.dir === 'across' ? 'Ngang' : 'Dọc'} · {entry.answer})
-                    </span>
-                  </div>
-                  <div className="cw-answer-clue">{entry.clue}</div>
-                </div>
-              ))}
-            </div>
+            <Answers entries={game.puzzle.entries} />
 
             <div className="cw-win-actions">
               <button type="button" className="primary" onClick={handleNextPuzzle}>

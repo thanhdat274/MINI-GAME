@@ -18,6 +18,9 @@ import { dateText, sharePoster } from './poster'
 const Rebus = React.lazy(() => import('../games/rebus/DailyRebus'))
 const DailyMines = React.lazy(() => import('../games/mines/DailyMines'))
 const DailySudoku = React.lazy(() => import('../games/sudoku/DailySudoku'))
+const DailyNonogram = React.lazy(() => import('../games/nonogram/DailyNonogram'))
+const DailyCrossword = React.lazy(() => import('../games/crossword/DailyCrossword'))
+const DailyWater = React.lazy(() => import('../games/watersort/DailyWater'))
 const files = { move: X, match: X, victory, loss }
 const pictures = [...'🐶🐱🐭🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐥🐧🦉🐝🦋🐢🐳🐙🐬🦀']
 
@@ -97,10 +100,10 @@ function Play({ kind }) {
     } catch (err) { setError(errorText(err)); return null }
     finally { setBusy(false) }
   }
-  const View = { mate: Mate, xiangqi: XiangqiMate, memory: Pairs, words: Words, rebus: Rebus, mines: DailyMines, sudoku: DailySudoku }[kind]
-  return <main className="site site-play" onClickCapture={sound.enabled ? sound.prepare : undefined}>
-    <div className="site-bar"><a className="library-link" href="/thu-thach">← Thử thách</a><SoundButton sound={sound}/></div>
-    <h1>{DAILY[kind].name}</h1>
+  const View = { mate: Mate, xiangqi: XiangqiMate, memory: Pairs, words: Words, rebus: Rebus, mines: DailyMines, sudoku: DailySudoku,
+    nonogram: DailyNonogram, crossword: DailyCrossword, watersort: DailyWater }[kind]
+  return <main className="site site-play" data-kind={run ? kind : undefined} data-over={run?.over || undefined} onClickCapture={sound.enabled ? sound.prepare : undefined}>
+    <div className="site-bar"><a className="library-link" href="/thu-thach">← Thử thách</a><h1>{DAILY[kind].name}</h1><SoundButton sound={sound}/></div>
     {!run && !error && !ask && <p role="status">Đang tải…</p>}
     {ask && <section className="site-card">
       <p>{DAILY[kind].about}</p>

@@ -492,3 +492,13 @@
     animation:none;
   }
 }
+
+/* Bàn chung mỗi ngày */
+.ws-daily .ws-stage{min-height:0;padding:30px 12px 20px;margin:10px 0 12px}
+.ws-daily .ws-note{min-height:1.4em;margin:0;text-align:center}
+.ws-daily .ws-tube{height:clamp(104px,calc((100dvh - 330px)/2),190px)}
+@media (orientation:landscape) and (max-height:540px){
+  .ws-daily .ws-stage{margin:0;min-height:calc(100dvh - 14px);padding:22px 12px 10px}
+  .ws-daily .ws-tube{height:calc((100dvh - 86px)/2)}
+  .ws-daily .ws-tools{margin:0}
+}

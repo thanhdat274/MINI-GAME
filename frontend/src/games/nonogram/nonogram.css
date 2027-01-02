@@ -498,3 +498,11 @@ main.ng-shell {
 @media (min-width: 741px) and (min-height: 600px) {
   .ng-board[data-size="5"] { --ng-cell: min(72px, (100dvh - 380px) / 5); }
 }
+
+/* Tranh chung mỗi ngày */
+.ng-daily { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ng-daily .ng-tools button { min-height: 44px; }
+.ng-daily .ng-board[data-size="10"] { --ng-cell: clamp(22px, min((100vw - 38px - var(--ng-clue-w)) / 10, (100dvh - 260px) / 10), 38px); }
+@media (orientation: landscape) and (max-height: 540px) {
+  .ng-daily .ng-board[data-size="10"] { --ng-cell: calc((100dvh - 20px - var(--ng-head)) / 10); }
+}

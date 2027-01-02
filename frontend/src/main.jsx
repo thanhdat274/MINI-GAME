@@ -231,7 +231,7 @@ function App() {
   const [Page, pageTitle] = pages.get(section) || []
   const [Game, title] = games.get(route.split('?')[0]) || [null,pageTitle || (section === 'the-loai' && categories.find(c => c.id === page)?.name) || 'Kho game']
   useGameViewport(Game)
-  useFit(Game)
+  useFit(Game || section === 'thu-thach' && page)
   useEffect(() => {
     function navigate() {
       setRoute(currentRoute())

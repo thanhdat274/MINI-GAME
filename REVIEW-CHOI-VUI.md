@@ -9,7 +9,7 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 1. ✅ Đã xong. **Chỉnh luật cho giống ngoài đời**: thế "mở" của Cờ gánh, đội đi trước ngẫu nhiên của Mật danh, lá Cướp và Chặn của Mèo nổ, trận 15 hoặc 21 điểm của Bóng chuyền, về đủ hạng ở Đua thuyền rồng. Mỗi việc đều nhỏ.
 2. **Thêm nội dung cho trò đang mỏng**: ✅ Đã xong: Đại chiến âm nhạc 5 bài, Thám tử 8 vụ, Rung chuông vàng 300 câu, Bắn bóng màu 30 màn.
 3. **Phòng online cho trò đông người**: Mật danh, Mèo nổ, Bầu cua, Rung chuông vàng.
-4. **Thử thách mỗi ngày** cho Giải tranh số, Ô chữ, Rót nước, dùng lại cách làm của Dò mìn.
+4. ✅ **Thử thách mỗi ngày** cho Giải tranh số, Ô chữ, Rót nước: đã làm, có xếp hạng và sao như Dò mìn.
 
 ## Dân gian
 
@@ -63,11 +63,11 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 | Xếp gạch | Đúng, có giữ khối | Màn mục tiêu (dọn hàng đánh dấu); đấu 4 người |
 | Thả trái cây | Đúng kiểu ghép dưa hấu | Hộp hình tròn; mùa Tết, Trung thu |
 | Tô màu theo số | Đúng | Tranh Đông Hồ, phong cảnh Việt Nam |
-| Rót nước phân màu | Đúng | Ống bị khóa, màu ẩn "?"; màn mỗi ngày |
+| Rót nước phân màu | Đúng | Ống bị khóa, màu ẩn "?" |
 | Giải cứu kẹt xe | Đúng | Thêm 20 màn; bãi 7×7; tự tạo màn |
 | Mạt chược xếp tầng | Đúng, chắc chắn có lời giải | Thêm thế rồng, cầu, kim tự tháp; đua giờ |
 | Nối dòng màu | Đúng | Bàn 8×8, 9×9; cầu vượt; ô lục giác |
-| Giải tranh số | Đã sửa các tranh có nhiều lời giải | Tranh 15×15; tranh nhiều màu; tranh mỗi ngày |
+| Giải tranh số | Đã sửa các tranh có nhiều lời giải | Tranh 15×15; tranh nhiều màu |
 | Bắn bóng màu | Đúng | Đã có 30 màn; thêm bóng đá, bóng cầu vồng; đấu với máy |
 | Thám tử phá án | Hợp lý, bằng chứng đủ để suy ra một người | Đã có 8 vụ; nhân chứng nói dối theo độ khó |
 | Biệt đội gỡ bom | Hợp lý | Thêm bảng dây điện, mã Morse, mê cung |
@@ -83,7 +83,7 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 | Vẽ hình đoán chữ | Đúng | Vẽ một nét; từ tự đặt theo phòng |
 | Ai là gián điệp | Đúng, có vai mũ trắng | Gói từ theo vùng miền; đồng hồ nói |
 | Ma sói | Đúng, nhiều vai và bản Một đêm | Kịch bản đặt sẵn theo số người; tổng kết ai bỏ phiếu đúng |
-| Giải ô chữ | Đúng | Ô chữ mỗi ngày; 8 chủ đề mới; cột bí mật kiểu Olympia |
+| Giải ô chữ | Đúng | 8 chủ đề mới; cột bí mật kiểu Olympia |
 | Rung chuông vàng | Đã sửa câu hỏi cũ, gồm 34 tỉnh thành | Đã có 300 câu; cứu trợ thí sinh; online cả lớp |
 | Chiếc nón kỳ diệu | Chỉ người giải được ô chữ giữ điểm vòng | Vòng đặc biệt cuối; online |
 | Mật danh | Đúng, chặn gợi ý trùng thẻ, đội đi trước bốc ngẫu nhiên | Gói thẻ hình; online mỗi người một máy |

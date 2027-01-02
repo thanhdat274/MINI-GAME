@@ -9,6 +9,10 @@ const guess = require('../../frontend/src/games/guess/rules.mjs')
 const rebus = require('../../frontend/src/games/rebus/rules.mjs')
 const mines = require('../../frontend/src/games/mines/game.mjs')
 const sudoku = require('../../frontend/src/games/sudoku/engine.js')
+const nonogram = require('../../frontend/src/games/nonogram/rules.mjs')
+const { generatePuzzle } = require('../../frontend/src/games/nonogram/puzzles.mjs')
+const { dailyCrossword, lettersOf } = require('../../frontend/src/games/crossword/daily.mjs')
+const water = require('../../frontend/src/games/watersort/rules.mjs')
 const plays = require('./plays')
 const who = require('../core/who')
 const mates = require('./daily-mates.json')
@@ -208,6 +212,62 @@ module.exports = function daily(db, clock = Date.now) {
       act(day, state, { board }) {
         if (typeof board !== 'string' || !/^[1-9]{81}$/.test(board)) return { error: 'Hãy điền đủ các ô.' }
         return board === state.solution ? { score: 1 } : { error: 'Còn ô chưa đúng, bạn xem lại nhé.', soft: true }
+      },
+      star: () => true
+    },
+    nonogram: {
+      // Đề nào cũng suy luận ra được một đáp án duy nhất, nên chỉ cần đối chiếu với số gợi ý.
+      begin(day) {
+        const roll = rolls('nonogram' + day)
+        return { clues: nonogram.computeClues(generatePuzzle(nonogram.DAILY_SIZE, () => roll(2 ** 32) / 2 ** 32).grid), board: null }
+      },
+      view: (day, { clues, board }) => ({ clues, board }),
+      act(day, state, { board }) {
+        const n = nonogram.DAILY_SIZE
+        if (typeof board !== 'string' || board.length !== n * n || /[^01]/.test(board)) return { error: 'Bài làm không hợp lệ.' }
+        const rows = Array.from({ length: n }, (_, r) => Array.from(board.slice(r * n, (r + 1) * n), Number))
+        if (!nonogram.fitsClues(rows, state.clues)) return { error: 'Còn hàng hoặc cột chưa khớp số.', soft: true }
+        state.board = board
+        return { score: 1 }
+      },
+      star: () => true
+    },
+    crossword: {
+      // Mở một chữ gợi ý mất 1 trong 10 điểm.
+      begin: day => ({ ...dailyCrossword(day, (list, text) => shuffled(list, rolls('crossword-' + text))), hints: [] }),
+      view(day, { size, entries, hints }, over) {
+        const letters = lettersOf({ size, entries })
+        return { size, hints: hints.map(i => [i, letters[i]]), answer: over ? letters : null,
+          entries: entries.map(({ answer, display, ...e }) => ({ ...e, length: answer.length, display: over ? display : null })) }
+      },
+      act(day, state, { hint, letters }) {
+        const right = lettersOf(state), score = () => 10 - state.hints.length
+        if (hint !== undefined) {
+          if (!Number.isInteger(hint) || !right[hint] || right[hint] === '.') return { error: 'Ô không hợp lệ.' }
+          if (state.hints.includes(hint)) return {}
+          if (score() <= 1) return { error: 'Bạn đã dùng hết lượt gợi ý.', soft: true }
+          state.hints.push(hint)
+          return {}
+        }
+        if (typeof letters !== 'string' || letters.length !== right.length) return { error: 'Bài làm không hợp lệ.' }
+        return letters === right ? { score: score() } : { error: 'Còn ô chưa đúng, bạn xem lại nhé.', soft: true }
+      },
+      star: () => true
+    },
+    watersort: {
+      // Người chơi được đi lại và làm lại thoải mái, chỉ tính các bước trong bài nộp.
+      begin(day) {
+        const roll = rolls('watersort' + day)
+        return { tubes: water.dailyTubes(() => roll(2 ** 32) / 2 ** 32), moves: [] }
+      },
+      view: (day, { tubes, moves }) => ({ tubes, moves }),
+      act(day, state, { moves }) {
+        if (!Array.isArray(moves) || !moves.length || moves.length > water.DAILY_MOST ||
+          !moves.every(m => Array.isArray(m) && m.length === 2 && m.every(Number.isInteger))) return { error: 'Bài làm không hợp lệ.' }
+        const end = water.replay(state.tubes, moves)
+        if (!end || !water.isSolved(end)) return { error: 'Các ống chưa tách hết màu.' }
+        state.moves = moves
+        return { score: -moves.length }
       },
       star: () => true
     }

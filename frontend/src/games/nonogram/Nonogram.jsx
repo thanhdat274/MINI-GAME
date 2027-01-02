@@ -11,10 +11,9 @@ import {
   freshGame,
   applyCell,
   useHint,
-  isLineSatisfied,
-  getCol,
   countProgress,
 } from './rules.mjs'
+import Board from './Board'
 import './nonogram.css'
 
 const SIZE_OPTIONS = [
@@ -56,17 +55,16 @@ function saveProgress(player, data) {
 
 export default function Nonogram({ player }) {
   const [progress, setProgress] = useState(() => loadProgress(player))
+  const [mode, setMode] = useState('free')
   const [size, setSize] = useState(5)
   const [choice, setChoice] = useState(() => puzzlesBySize(5)[0].id)
   const [playing, setPlaying] = useState(false)
   const [game, setGame] = useState(() => freshGame(puzzlesBySize(5)[0]))
   const [tool, setTool] = useState('fill') // 'fill' | 'cross'
   const [seconds, setSeconds] = useState(0)
-  const [hoverCell, setHoverCell] = useState(null)
   const [isNewRecord, setIsNewRecord] = useState(false)
 
   const sound = useSounds('nonogram')
-  const dragRef = useRef({ active: false, tool: 'fill', crossVal: null, lastKey: null })
   const gameRef = useRef(game)
   gameRef.current = game
   const secondsRef = useRef(seconds)
@@ -87,20 +85,6 @@ export default function Nonogram({ player }) {
     return () => clearInterval(timer)
   }, [playing, game.status])
 
-  // Kết thúc kéo khi nhả chuột/ngón tay ở bất kỳ đâu
-  useEffect(() => {
-    const endDrag = () => {
-      dragRef.current.active = false
-      dragRef.current.lastKey = null
-    }
-    window.addEventListener('pointerup', endDrag)
-    window.addEventListener('pointercancel', endDrag)
-    return () => {
-      window.removeEventListener('pointerup', endDrag)
-      window.removeEventListener('pointercancel', endDrag)
-    }
-  }, [])
-
   // Đổi kích thước -> tự chọn tranh đầu tiên chưa giải của cỡ đó
   function handleSizeChange(nextSize) {
     setSize(nextSize)
@@ -113,12 +97,12 @@ export default function Nonogram({ player }) {
     setGame(freshGame(puzzle, 3))
     setTool('fill')
     setSeconds(0)
-    setHoverCell(null)
     setIsNewRecord(false)
     setPlaying(true)
   }
 
   function handleStart() {
+    if (mode === 'daily') return location.assign('/thu-thach/nonogram')
     if (choice === 'random') {
       startPuzzle(generatePuzzle(size))
     } else {
@@ -152,8 +136,6 @@ export default function Nonogram({ player }) {
     setGame(next)
     if (next.lastMistake) {
       sound.play('miss')
-      // Ngừng kéo ngay khi tô nhầm để tránh mất thêm tim ngoài ý muốn
-      dragRef.current.active = false
       if (next.status === 'lost') {
         finishGame('nonogram', -1)
       }
@@ -164,41 +146,6 @@ export default function Nonogram({ player }) {
       sound.play(moveTool === 'fill' ? 'match' : 'flip')
     }
     return next
-  }
-
-  function handleCellPointerDown(e, r, c) {
-    if (gameRef.current.status !== 'playing') return
-    if (e.button === 1) return
-    e.preventDefault()
-
-    const isRightClick = e.button === 2
-    const activeTool = isRightClick ? 'cross' : tool
-    let crossVal = null
-    if (activeTool === 'cross') {
-      crossVal = gameRef.current.board[r][c] === 2 ? 0 : 2
-    }
-
-    dragRef.current = {
-      active: true,
-      tool: activeTool,
-      crossVal,
-      lastKey: `${r},${c}`,
-    }
-    setHoverCell({ r, c })
-    commitMove(r, c, activeTool, crossVal)
-  }
-
-  function handleBoardPointerMove(e) {
-    if (!dragRef.current.active || gameRef.current.status !== 'playing') return
-    const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-ng-cell]')
-    if (!el) return
-    const r = Number(el.dataset.r)
-    const c = Number(el.dataset.c)
-    const key = `${r},${c}`
-    if (key === dragRef.current.lastKey) return
-    dragRef.current.lastKey = key
-    setHoverCell({ r, c })
-    commitMove(r, c, dragRef.current.tool, dragRef.current.crossVal)
   }
 
   function handleHint() {
@@ -259,7 +206,11 @@ export default function Nonogram({ player }) {
   if (!playing) {
     return (
       <StartScreen path="giai-tranh-so" start={handleStart}>
-        <Choices
+        <Choices title="Chế độ" value={mode} onChange={setMode} options={[
+          ['free', 'Tự chọn tranh', PUZZLES.length + ' tranh và bàn ngẫu nhiên'],
+          ['daily', 'Tranh hôm nay', 'Một đề chung, có xếp hạng'],
+        ]} />
+        {mode === 'free' && <><Choices
           title="Kích thước bảng"
           options={SIZE_OPTIONS}
           value={size}
@@ -271,14 +222,12 @@ export default function Nonogram({ player }) {
           value={choice}
           onChange={setChoice}
           columns={3}
-        />
+        /></>}
       </StartScreen>
     )
   }
 
   const { filled, total } = countProgress(game)
-  const rowSatisfied = game.clues.rows.map((clue, r) => isLineSatisfied(game.board[r], clue))
-  const colSatisfied = game.clues.cols.map((clue, c) => isLineSatisfied(getCol(game.board, c), clue))
   const bestForCurrent = !game.puzzle.random ? progress.best[game.puzzle.id] : null
   const puzzleIndex = !game.puzzle.random
     ? puzzlesBySize(game.size).findIndex(p => p.id === game.puzzle.id) + 1
@@ -329,108 +278,7 @@ export default function Nonogram({ player }) {
       </div>
 
       <section className="ng-panel">
-        <div className="ng-board-wrap">
-          <div
-            className="ng-board"
-            data-size={game.size}
-            data-won={game.status === 'won' ? 'true' : undefined}
-            style={{
-              '--ng-size': game.size,
-              '--ng-win-color': game.puzzle.color || 'var(--brand)',
-            }}
-            role="grid"
-            aria-label={`Bảng Giải tranh số ${game.size}×${game.size}`}
-            onPointerMove={handleBoardPointerMove}
-            onPointerLeave={() => setHoverCell(null)}
-            onContextMenu={e => e.preventDefault()}
-          >
-            {/* Ô góc trên trái */}
-            <div className="ng-corner" aria-hidden="true">
-              {game.status === 'won' ? game.puzzle.emoji : tool === 'fill' ? '■' : '✕'}
-            </div>
-
-            {/* Gợi ý cột */}
-            {game.clues.cols.map((clue, c) => {
-              const active = hoverCell?.c === c && game.status === 'playing'
-              const subRight = game.size >= 10 && c === 4
-              const lastCol = c === game.size - 1
-              return (
-                <div
-                  key={`col-${c}`}
-                  className={[
-                    'ng-col-clue',
-                    active && 'ng-clue-active',
-                    colSatisfied[c] && 'ng-clue-done',
-                    subRight && 'ng-sub-right',
-                    lastCol && 'ng-last-col',
-                  ].filter(Boolean).join(' ')}
-                  aria-label={`Cột ${c + 1}: ${clue.join(', ')}`}
-                >
-                  {clue.map((n, i) => (
-                    <span key={i}>{n}</span>
-                  ))}
-                </div>
-              )
-            })}
-
-            {/* Các hàng: gợi ý hàng + các ô */}
-            {game.board.map((row, r) => {
-              const activeRow = hoverCell?.r === r && game.status === 'playing'
-              const subBottom = game.size >= 10 && r === 4
-              const lastRow = r === game.size - 1
-              return (
-                <React.Fragment key={`row-${r}`}>
-                  <div
-                    className={[
-                      'ng-row-clue',
-                      activeRow && 'ng-clue-active',
-                      rowSatisfied[r] && 'ng-clue-done',
-                      subBottom && 'ng-sub-bottom',
-                      lastRow && 'ng-last-row',
-                    ].filter(Boolean).join(' ')}
-                    aria-label={`Hàng ${r + 1}: ${game.clues.rows[r].join(', ')}`}
-                  >
-                    {game.clues.rows[r].map((n, i) => (
-                      <span key={i}>{n}</span>
-                    ))}
-                  </div>
-
-                  {row.map((val, c) => {
-                    const isMistake = game.lastMistake?.r === r && game.lastMistake?.c === c
-                    const isHint = game.lastHint?.r === r && game.lastHint?.c === c
-                    const subRight = game.size >= 10 && c === 4
-                    const lastCol = c === game.size - 1
-                    const stateLabel = val === 1 ? 'đã tô' : val === 2 ? 'đánh dấu X' : 'trống'
-
-                    return (
-                      <button
-                        key={`cell-${r}-${c}`}
-                        type="button"
-                        data-ng-cell=""
-                        data-r={r}
-                        data-c={c}
-                        className={[
-                          'ng-cell',
-                          val === 1 && 'ng-cell-filled',
-                          val === 2 && 'ng-cell-cross',
-                          isMistake && 'ng-cell-mistake',
-                          isHint && 'ng-cell-hint',
-                          subRight && 'ng-sub-right',
-                          subBottom && 'ng-sub-bottom',
-                          lastCol && 'ng-last-col',
-                          lastRow && 'ng-last-row',
-                        ].filter(Boolean).join(' ')}
-                        aria-label={`Hàng ${r + 1}, cột ${c + 1}, ${stateLabel}`}
-                        onPointerDown={e => handleCellPointerDown(e, r, c)}
-                        onPointerEnter={() => setHoverCell({ r, c })}
-                      />
-                    )
-                  })}
-                </React.Fragment>
-              )
-            })}
-          </div>
-        </div>
+        <Board game={game} tool={tool} move={commitMove} />
 
         {/* Bộ công cụ khi đang chơi */}
         {game.status === 'playing' && (

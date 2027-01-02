@@ -189,7 +189,10 @@ export const DAILY = {
   words: { name: 'Nối từ 90 giây', icon: '💬', about: 'Cùng một từ mở đầu. Nối được càng nhiều càng tốt.' },
   rebus: { name: 'Đuổi hình 5 câu', icon: '🖼️', about: 'Cùng năm hình cho mọi người. Đoán đúng ngay lần đầu được nhiều điểm nhất.' },
   mines: { name: 'Dò mìn chung', icon: '💣', about: 'Cùng một bàn 9×12, 18 mìn, không cần đoán. Trúng mìn là hết lượt.' },
-  sudoku: { name: 'Sudoku mỗi ngày', icon: '🔢', about: 'Cùng một đề cho mọi người, ai giải nhanh hơn thì xếp trên.' }
+  sudoku: { name: 'Sudoku mỗi ngày', icon: '🔢', about: 'Cùng một đề cho mọi người, ai giải nhanh hơn thì xếp trên.' },
+  nonogram: { name: 'Tranh số mỗi ngày', icon: '🧩', about: 'Cùng một tranh 10×10, không báo ô sai. Ai giải nhanh hơn thì xếp trên.' },
+  crossword: { name: 'Ô chữ mỗi ngày', icon: '✏️', about: 'Cùng một bảng ô chữ. Mỗi lần mở gợi ý mất 1 trong 10 điểm.' },
+  watersort: { name: 'Rót nước mỗi ngày', icon: '🧪', about: 'Cùng một bàn 7 màu. Càng ít bước càng cao hạng.' }
 }
 export const DAILY_MINES = { cols: 9, rows: 12, mines: 18 }
 export const WORD_SECONDS = 90
@@ -350,6 +353,8 @@ export function scoreText(kind, { score, seconds }) {
   if (kind === 'memory') return `${-score} lượt · ${time}`
   if (kind === 'rebus') return `${score}/50 điểm · ${time}`
   if (kind === 'mines') return score === 90 ? 'Dò sạch · ' + time : `Mở ${score}/90 ô`
-  if (kind === 'sudoku') return 'Giải xong · ' + time
+  if (kind === 'crossword') return `${score}/10 điểm · ${time}`
+  if (kind === 'watersort') return `${-score} bước · ${time}`
+  if (kind === 'sudoku' || kind === 'nonogram') return 'Giải xong · ' + time
   return score + ' từ'
 }
