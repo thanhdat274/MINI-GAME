@@ -2413,4 +2413,16 @@ export const guides = [
     score: 'Lưu số trận thắng khi đấu máy ở mức Dễ và Khó.',
     play: [['co-thu', 'Chơi ngay']]
   },
+  {
+    id: 'toan-hoc-kenken', name: 'Toán học KenKen', cover: 'kenken', people: '1 người',
+    goal: 'Điền các số từ 1 đến N sao cho mỗi hàng và cột không trùng số, đồng thời mỗi cụm ô thỏa mãn phép tính mục tiêu.',
+    steps: [
+      'Chọn cỡ bàn 4×4, 5×5 hoặc 6×6.',
+      'Mỗi cụm viền đậm ghi số mục tiêu và phép tính (+, −, ×, ÷) ở góc trên trái.',
+      'Điền số bằng bàn phím hoặc bảng số trên màn hình; dùng nút Kiểm tra hoặc Gợi ý khi cần.'
+    ],
+    tips: ['Điền trước các cụm 1 ô (cho sẵn đáp án) và các cụm phép nhân/chia có ít cặp số thỏa mãn.'],
+    score: 'Lưu kỷ lục thời gian hoàn thành nhanh nhất theo từng cỡ bàn.',
+    play: [['toan-hoc-kenken', 'Chơi ngay']]
+  },
 ]
