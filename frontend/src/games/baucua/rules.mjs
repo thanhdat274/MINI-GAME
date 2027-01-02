@@ -156,7 +156,7 @@ export function botPlaceBets(state, rng = Math.random) {
   return { ...state, bots }
 }
 
-function evaluateBets(bets, counts) {
+export function evaluateBets(bets, counts) {
   let stake = 0
   let returned = 0
   let net = 0

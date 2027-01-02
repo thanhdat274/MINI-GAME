@@ -248,6 +248,7 @@ p,.row{margin:10px 0}
 .room-find form{display:flex;gap:8px;margin:0}
 .room-find form button{flex:none}
 .room-find button{min-height:46px}
+.room-page{width:min(100%,900px);align-items:stretch;gap:12px}.room-page>h2{margin:0}.room-page>.primary{min-height:50px}.room-error{margin:0;padding:9px 14px;border:2px solid var(--error);border-radius:12px;background:var(--surface);color:var(--error);font-weight:700}
 .room-entering{justify-content:center;min-height:40dvh}
 .mode-switch{min-height:44px;margin:0 0 14px;padding:8px 14px;font-size:14px}
 @media(max-width:620px){.game-entry.with-choices{grid-template-columns:1fr;padding:14px;gap:12px}.with-choices .entry-cover{width:150px}}

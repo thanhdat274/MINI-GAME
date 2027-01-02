@@ -104,6 +104,10 @@ export const GAMES = {
   breakout: { name: 'Phá gạch', icon: '🧱', path: 'pha-gach' },
   pinball: { name: 'Bắn bi sắt', icon: '🪩', path: 'ban-bi-sat' },
   crossword: { name: 'Giải ô chữ', icon: '✏️', path: 'giai-o-chu' },
+  quiz: { name:'Rung chuông vàng', icon:'🔔', path:'rung-chuong-vang' },
+  meowboom: { name:'Mèo nổ', icon:'🐱', path:'meo-no' },
+  codenames: { name:'Mật danh', icon:'🕵️', path:'mat-danh' },
+  baucua: { name: 'Bầu cua', icon: '🦀', path: 'bau-cua-tom-ca' },
   daily: { name: 'Thử thách ngày', icon: '📅', path: 'thu-thach' }
 }
 export const roomLink = (game, code) => `/${GAMES[game].path}?${game === 'chain' ? 'room' : 'phong'}=${code}`
@@ -111,10 +115,10 @@ export const roomLink = (game, code) => `/${GAMES[game].path}?${game === 'chain'
 // Dùng chung để màn hình gợi ý và máy chủ tính cùng một tập trò.
 export const GAME_GROUPS = {
   puzzle: ['detective','defuse','spot','stars','mines','link','sudoku','memory','orchard','color','sokoban','escape','watersort','rushhour','mahjong','flowfree'],
-  board: ['caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves','tienlen','covay','xidach','dicewars','deckrogue'],
-  folk: ['lion','tug','loto','marbles','mandarin','danhchuyen','dacau','nemlon'],
+  board: ['meowboom','caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves','tienlen','covay','xidach','dicewars','deckrogue'],
+  folk: ['lion','tug','loto','marbles','mandarin','danhchuyen','dacau','nemlon','baucua'],
   action: ['haunt','claw','auction','park','climb','pirates','pets','badminton','siege','rail','robot','blind','dodge','volley','submarine','rescue','moving','bridge','timber','festival','beat','props','chase','stick','moto','dash','ink','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks','basketball','breakout','pinball'],
-  word: ['mind','relay','guess','rebus','chain','crossword']
+  word: ['quiz','codenames','mind','relay','guess','rebus','chain','crossword']
 }
 export const GAME_IDS = Object.keys(GAMES).filter(id=>id!=='daily')
 
@@ -271,6 +275,10 @@ export const GAME_TITLES = [
   { game: 'lion', wins: 5, icon: '🧧', name: 'Nghệ nhân múa lân' },
   { game: 'haunt', wins: 5, icon: '👻', name: 'Thợ săn ma' },
   { game: 'spot', wins: 5, icon: '🔍', name: 'Đôi mắt tinh tường' },
+  { game:'quiz', wins:5, icon:'🔔', name:'Chuông vàng' },
+  { game:'meowboom', wins:5, icon:'🐱', name:'Chín mạng' },
+  { game:'codenames', wins:5, icon:'🕵️', name:'Giải mã' },
+  { game: 'baucua', wins: 5, icon: '🦀', name: 'Trùm bàn bầu cua' },
   { game: 'beat', wins: 5, icon: '🎧', name: 'Bậc thầy nhịp điệu' },
   { game: 'props', wins: 5, icon: '🌵', name: 'Bậc thầy ngụy trang' },
   { game: 'chase', wins: 5, icon: '🚓', name: 'Trùm phố đêm' },

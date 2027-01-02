@@ -30,6 +30,8 @@ const proxy = {
 export default defineConfig({
   resolve:{alias:[{find:/^three$/,replacement:join(dirname(createRequire(import.meta.url).resolve('three')),'../src/Three.js').replaceAll('\\','/')}]},
   build:{rolldownOptions:{output:{codeSplitting:{groups:[
+    {name:'react-runtime',test:/node_modules[\\/](react|react-dom|scheduler)[\\/]/},
+    {name:'game-covers',test:/games[\\/][^\\/]+[\\/]Cover\.jsx$/},
     {name:'three-core',test:/three[\\/]src[\\/](math|core|materials|textures|constants|utils|objects|cameras|geometries|scenes|lights)[.\\/]/},
     {name:'three-render',test:/three[\\/]src[\\/]renderers[\\/]/}
   ]}}}},

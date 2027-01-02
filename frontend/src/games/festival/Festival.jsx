@@ -1,3 +1,4 @@
+import {Challenge} from './Challenge'
 import React,{useEffect,useRef,useState} from 'react'
 import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
@@ -12,7 +13,7 @@ import miss from '../memory/audio/miss.mp3'
 import win from '../memory/audio/win.mp3'
 import {Entering,FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
-import {games,lengths,start,advance,input,view,ranking,duration,needle,predict,rapid} from './rules.mjs'
+import {games,lengths,start,advance,input,view,ranking,duration,predict,rapid} from './rules.mjs'
 import './festival.css'
 
 const soundFiles={flip,match,miss,win}
@@ -38,27 +39,6 @@ function Board({s}){
  {s.phase==='end'&&<details><summary>Điểm từng vòng</summary>{s.history.map((round,i)=><article key={i}><h3>{games[s.order[i]][0]} {games[s.order[i]][1]}</h3>
  {ranking(round.scores).map(({i:j,rank})=><p key={j}>{rank}. {s.names[j]} · {round.scores[j]} điểm → +{round.points[j]}</p>)}</article>)}</details>}
  </div>
-}
-function Challenge({v,label,second,now,hit}){
- const {q,score,pos,count,last,delta}=v
- const game=v.order[v.round],show=game===3&&now<q.show
- const hot=game===7&&now>=q.green
- return <section className="festChallenge">
- <header><b>{label}</b><span>{last&&delta!==null&&now-last<440?(delta>0?'+'+delta:'Trượt'):'Điểm'} <b>{score}</b></span></header>
- <div className={'festPrompt game'+game}>
- {game===0&&<span>🔨</span>}
- {game===2&&<div className="festRun"><span style={{left:Math.min(90,score%40*2.25)+'%'}}>🏃</span>🏁</div>}
- {game===3&&(show?<span>{v.seq?.map(k=>q.options[k]).join(' ')}</span>:<span>{'●'.repeat(pos)}{'○'.repeat(count-pos)}</span>)}
- {game===4&&<div className="festTrack"><span style={{left:(q.center-14)+'%'}}/><i style={{left:needle(now,q.at)+'%'}}/></div>}
- {game===7&&<div className={'festLight '+(hot?'go':'')}>{hot?'🟢 BẤM NGAY':'🔴 CHỜ'}</div>}
- {q.text&&<b>{q.text}</b>}
- {q.icons&&<div className="festFruits">{q.icons.map((icon,i)=><span key={i}>{icon}</span>)}</div>}
- </div>
- <div className={'festButtons count'+q.options.length}>
- {q.options.map((option,i)=><button key={i} disabled={show||now>=v.until} className={q.lit===i?'lit':''}
- onClick={()=>hit(second?1:0,i)}><small>{(second?'JKL;':'1234')[i]}</small>{option}</button>)}
- </div>
- </section>
 }
 export default function Festival(){
  const sound=useGameSounds('festival:sound',soundFiles)
@@ -215,7 +195,7 @@ export default function Festival(){
  if(!s)return <StartScreen path={path} start={()=>kind==='online'?go('online'):solo()}>
  <Choices title="Cách chơi" value={kind} onChange={choose} options={[['solo','Đấu máy'],['pair','Chung máy','2 người'],['online','Online','2–30 người']]}/>
  <Settings values={config} change={v=>setup({...config,...v})}/>
- <details className="festRules"><summary>8 trò thi đấu</summary>{games.map(([icon,title,rule])=><p key={title}><b>{icon} {title}</b> · {rule}</p>)}</details>
+ <details className="festRules"><summary>{games.length} trò thi đấu</summary>{games.map(([icon,title,rule])=><p key={title}><b>{icon} {title}</b> · {rule}</p>)}</details>
  </StartScreen>
  const {phase,names,host,me,order,round}=s
  const current=order&&games[order[round]],left=Math.max(0,s.until-now)

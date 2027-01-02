@@ -1,3 +1,5 @@
+import {startCode} from '../../rooms'
+const Competition = React.lazy(()=>import('../../Competition'))
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import StartScreen, { Choices } from '../../StartScreen'
 import ModeButton from '../../ModeButton'
@@ -62,6 +64,7 @@ function loadStats(player) {
 }
 
 export default function Codenames({ player }) {
+  const [online,setOnline]=useState(()=>Boolean(startCode('codenames')))
   const [mode, setMode] = useState(() => {
     const saved = read('codenames:mode')
     return saved && MODE_SHORT[saved] ? saved : 'guesser'
@@ -193,9 +196,11 @@ export default function Codenames({ player }) {
       .slice(0, 5)
   }, [state, revealKey])
 
+  if(online)return <Competition game='codenames' back={()=>setOnline(false)}/>
   if (!state) {
     return (
       <StartScreen path="mat-danh" start={() => startGame(mode)}>
+        <button className='primary' onClick={()=>setOnline(true)}>🌐 Chơi online</button>
         <Choices
           title="Chế độ chơi"
           value={mode}

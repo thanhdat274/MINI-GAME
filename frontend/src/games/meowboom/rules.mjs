@@ -195,7 +195,7 @@ function askAround(state, pending, rng) {
     const msg = pending.noped
       ? `❓ ${pendingLabel(pending)} của ${state.players[pending.actor].name} vừa bị ${state.players[pending.lastBy].name} chặn. Chặn lại không?`
       : `❓ ${state.players[pending.actor].name} đánh ${pendingLabel(pending)}${pending.target != null ? ` vào ${state.players[pending.target].name}` : ''}. Chặn không?`
-    return settle(state, pending, false, msg, { phase: 'nope', pending: { ...pending, passed } })
+    return settle(state, pending, false, msg, { phase: 'nope', pending: { ...pending, passed, responder: p.id } })
   }
   if (!pending.noped) return resolve(state, pending, rng)
   const msg = `🚫 ${pendingLabel(pending)} của ${state.players[pending.actor].name} bị chặn, không có tác dụng.`
@@ -279,7 +279,7 @@ function give(state, pending, card) {
 export function answerNope(state, use, rng = Math.random, quiet = false) {
   if (state.phase !== 'nope') return state
   const { pending } = state
-  const me = state.players.find(p => !p.isBot).id
+  const me = pending.responder ?? state.players.find(p => !p.isBot).id
   if (use) return playNope({ ...state, phase: 'play', pending: null }, pending, me, rng)
   return askAround({ ...state, quiet: state.quiet || quiet }, { ...pending, passed: [...pending.passed, me] }, rng)
 }

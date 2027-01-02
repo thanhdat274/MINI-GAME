@@ -94,6 +94,7 @@ const games = new Map([
   ['/chuyen-nha',[React.lazy(()=>import('./games/moving/Moving')),'Chuyển nhà siêu quậy 3D']],
   ['/xay-cau',[React.lazy(()=>import('./games/bridge/Bridge')),'Kỹ sư xây cầu 3D']],
   ['/rut-go',[React.lazy(()=>import('./games/timber/Timber')),'Rút gỗ 3D']],
+  ['/dai-hoi-tro-choi',[React.lazy(()=>import('./games/cup/Cup')),'Đại hội trò chơi']],
   ['/dai-hoi-mini-game',[React.lazy(()=>import('./games/festival/Festival')),'Đại hội mini game']],
   ['/than-giao-cach-cam',[React.lazy(()=>import('./games/mind/Mind')),'Thần giao cách cảm']],
   ['/tam-sao-that-ban',[React.lazy(()=>import('./games/relay/Relay')),'Tam sao thất bản']],

@@ -6,7 +6,9 @@ export const games=[
  ['🎯','Canh tâm','Bấm chốt khi kim nằm trong vùng xanh.'],
  ['🍓','Đếm trái cây','Đếm loại quả được hỏi rồi chọn số lượng chính xác.'],
  ['🧭','Đảo chiều','Chọn hướng ngược với mũi tên lớn.'],
- ['🚦','Đèn xanh','Đợi tín hiệu xanh rồi bấm ngay. Bấm sớm sẽ mất điểm và phải đợi lại.']
+ ['🚦','Đèn xanh','Đợi tín hiệu xanh rồi bấm ngay. Bấm sớm sẽ mất điểm và phải đợi lại.'],
+ ['🔎','Tìm hình lạ','Chọn hình duy nhất khác ba hình còn lại.'],
+ ['🔢','Săn số','Chọn số lớn nhất hoặc nhỏ nhất theo yêu cầu.']
 ]
 export const lengths=[3,5,8],intro=3200,duration=14000,intermission=4500
 export const valid=(i,n)=>Number.isInteger(i)&&i>=0&&i<n
@@ -62,6 +64,19 @@ function challenge(g,p,now){
   p.answer=q.options.indexOf(count);break
  }
  case 6:q.text=arrows[pick];q.options=arrows;p.answer=(pick+2)%4;break
+ case 8:{
+  const pair=[['🦊','🐱'],['🍊','🍑'],['🌕','🌖'],['⚽','🏐']][rand(4)]
+  p.answer=pick;q.text='Hình nào khác?'
+  q.options=Array.from({length:4},(_,i)=>pair[Number(i===pick)])
+  break
+ }
+ case 9:{
+  const min=rand(2)
+  q.text=min?'Số nhỏ nhất?':'Số lớn nhất?'
+  q.options=shuffle(Array.from({length:4},(_,i)=>10+rand(21)*4+i),rand)
+  p.answer=q.options.indexOf((min?Math.min:Math.max)(...q.options))
+  break
+ }
  case 7:q.green=now+700+rand(1700);q.options=['Bấm!'];break
  }
  p.q=q
@@ -129,7 +144,7 @@ function simulate(g,now){
   while(p.next<=now&&p.next<g.until){
    const t=p.next,q=p.q,rand=rng(g.seed+i*3487+t)
    const accuracy=65+(i*7+g.seed)%26
-   const delay=[680,1430,365,590,180,1640,840,240][kind]
+   const delay=[680,1430,365,590,180,1640,840,240,850,1150][kind]
    p.next=t+Math.floor(delay*(.72+rand(80)/100))
    dirty=true
    if(kind===4){
@@ -147,12 +162,17 @@ export function ranking(values){
  const ordered=values.map((_,i)=>i).sort((a,b)=>values[b]-values[a]||a-b)
  return ordered.map(i=>({i,rank:1+values.filter(v=>v>values[i]).length}))
 }
+export function roundPoints(scores){
+ return scores.map(value=>value?100-Math.round(90*scores.filter(v=>v>value).length/(scores.length-1)):0)
+}
+export function singleTurn(kind,seed,now){
+ const g={order:[kind],round:-1,totals:[0],seed,match:1,bots:[],history:[]}
+ next(g,now)
+ return g
+}
 function finish(g){
- const scores=g.players.map(p=>p.score),points=scores.map(()=>0)
- for(const {i,rank} of ranking(scores)){
-  if(scores[i])points[i]=100-Math.round(90*(rank-1)/(scores.length-1))
-  g.totals[i]+=points[i]
- }
+ const scores=g.players.map(p=>p.score),points=roundPoints(scores)
+ for(const i of scores.keys())g.totals[i]+=points[i]
  g.history.push({scores,points})
  if(g.round===g.order.length-1){
   g.phase='end'

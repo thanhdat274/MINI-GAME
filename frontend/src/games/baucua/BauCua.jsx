@@ -5,7 +5,6 @@ import SoundButton from '../../SoundButton'
 import useSounds from '../memory/useSounds'
 import { askUser } from '../../ask'
 import { read, save } from '../../storage'
-import { finishGame } from '../../results'
 import {
   MASCOTS,
   MASCOT_MAP,
@@ -22,6 +21,10 @@ import {
   settleRound,
   totalBet,
 } from './rules.mjs'
+import { Chips, Plate, Tile, formatCoins, formatDelta } from './Table'
+import BauCuaOnline from './BauCuaOnline'
+import { BANKERS } from './online.mjs'
+import { startCode } from '../../rooms'
 import './baucua.css'
 
 const PATH = 'bau-cua-tom-ca'
@@ -35,18 +38,11 @@ function readBest(player, table) {
   return Number.isFinite(n) && n > 0 ? n : 0
 }
 
-function formatCoins(n) {
-  return Number(n || 0).toLocaleString('vi-VN')
-}
-
-function formatDelta(n) {
-  if (n > 0) return `+${formatCoins(n)}`
-  if (n < 0) return `-${formatCoins(Math.abs(n))}`
-  return '0'
-}
-
 export default function BauCua({ player }) {
   const [mode, setMode] = useState('solo')
+  const [online, setOnline] = useState(() => Boolean(startCode('baucua')))
+  const [banker, setBanker] = useState('house')
+  const [size, setSize] = useState(4)
   const [table, setTable] = useState('thuong')
   const [game, setGame] = useState(null)
   const [selectedChip, setSelectedChip] = useState(TABLES.thuong.chips[0])
@@ -68,6 +64,11 @@ export default function BauCua({ player }) {
   useEffect(() => () => clearTimeout(shakeTimer.current), [])
 
   function startSession() {
+    if (mode === 'online') {
+      sound.prepare()
+      setOnline(true)
+      return
+    }
     clearTimeout(shakeTimer.current)
     pendingDice.current = null
     const g = freshGame({ mode, table })
@@ -100,7 +101,6 @@ export default function BauCua({ player }) {
     pendingDice.current = null
 
     const net = settled.lastResult?.playerNet || 0
-    const stake = settled.lastResult?.playerStake || 0
     if (net > 0) sound.play('win')
     else if (net < 0) sound.play('miss')
     else sound.play('match')
@@ -112,9 +112,6 @@ export default function BauCua({ player }) {
       setBestRecord(settled.bestCoins)
     }
 
-    if (stake > 0) {
-      finishGame('baucua', net > 0 ? 1 : net < 0 ? -1 : 0)
-    }
   }
 
   function handleShake() {
@@ -214,6 +211,10 @@ export default function BauCua({ player }) {
     game.coins + playerTotalBet >= game.chips[0]
   )
 
+  if (online) {
+    return <BauCuaOnline path={PATH} values={{ banker, table, size }} back={() => { setOnline(false); setMode('online') }} sound={sound} />
+  }
+
   if (!game) {
     return (
       <StartScreen path={PATH} start={startSession}>
@@ -221,10 +222,11 @@ export default function BauCua({ player }) {
           title="Chế độ chơi"
           value={mode}
           onChange={setMode}
-          columns={2}
+          columns={3}
           options={[
             ['solo', MODES.solo.name, MODES.solo.note],
             ['banker', MODES.banker.name, MODES.banker.note],
+            ['online', 'Online', '2–6 người'],
           ]}
         />
         <Choices
@@ -237,7 +239,13 @@ export default function BauCua({ player }) {
             ['vip', TABLES.vip.name, TABLES.vip.note],
           ]}
         />
-        {bestRecord > 0 && (
+        {mode === 'online' && (
+          <>
+            <Choices title="Nhà cái" value={banker} onChange={setBanker} columns={2} options={BANKERS} />
+            <Choices title="Số người · Máy bù chỗ" value={size} onChange={setSize} options={[2, 3, 4, 5, 6].map(n => [n, `${n} người`])} />
+          </>
+        )}
+        {mode !== 'online' && bestRecord > 0 && (
           <p className="bc-note">
             🏆 Kỷ lục {TABLES[table].name}: {formatCoins(bestRecord)} xu
           </p>
@@ -249,7 +257,6 @@ export default function BauCua({ player }) {
   const bankrupt = isBankrupt(game)
   const counts = game.phase === 'settled' ? game.lastResult?.counts : null
   const net = game.lastResult?.playerNet ?? 0
-  const showDice = bowlState === 'open'
   const modeDetail = `${MODES[game.mode].name} · ${TABLES[game.table].name}`
 
   let bannerText = ''
@@ -319,40 +326,7 @@ export default function BauCua({ player }) {
           </label>
         </div>
 
-        <div
-          className={`bc-stage${bowlState === 'covered' ? ' bc-stage-clickable' : ''}`}
-          onClick={bowlState === 'covered' ? handleOpenBowl : undefined}
-          role={bowlState === 'covered' ? 'button' : undefined}
-          tabIndex={bowlState === 'covered' ? 0 : undefined}
-          aria-label={bowlState === 'covered' ? 'Mở bát xem kết quả' : 'Đĩa xúc xắc bầu cua'}
-          onKeyDown={e => {
-            if (bowlState === 'covered' && (e.key === 'Enter' || e.key === ' ')) {
-              e.preventDefault()
-              handleOpenBowl()
-            }
-          }}
-        >
-          <div className="bc-plate">
-            <div className="bc-dice-row" key={`${game.round}-${game.phase}`}>
-              {game.dice.map((id, idx) => {
-                const m = MASCOT_MAP[id]
-                return (
-                  <div
-                    key={`${id}-${idx}`}
-                    className={`bc-die${showDice ? (game.phase === 'settled' ? ' bc-die-tumble' : '') : ' bc-die-hidden'}`}
-                  >
-                    <span className="bc-die-emoji" aria-hidden="true">{m.emoji}</span>
-                    <span className="bc-die-name">{m.name}</span>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-
-          <div className="bc-bowl" data-state={bowlState} aria-hidden="true">
-            {bowlState === 'covered' && <span className="bc-bowl-label">Mở bát!</span>}
-          </div>
-        </div>
+        <Plate dice={game.dice} bowl={bowlState} settled={game.phase === 'settled'} round={game.round} open={handleOpenBowl} />
 
         <div className={`bc-banner ${bannerTone}`} role="status" aria-live="polite">
           {bannerText}
@@ -392,22 +366,12 @@ export default function BauCua({ player }) {
 
       {/* Thanh chọn phỉnh (chế độ Đặt cược) */}
       {game.mode === 'solo' && (
-        <div className="bc-chips-bar">
-          <div className="bc-chips" role="group" aria-label="Chọn mức cược">
-            {game.chips.map(chip => (
-              <button
-                key={chip}
-                type="button"
-                className="bc-chip"
-                aria-pressed={selectedChip === chip}
-                disabled={game.phase !== 'betting' || bowlState !== 'open' || chip > game.coins}
-                onClick={() => setSelectedChip(chip)}
-              >
-                {chip}
-              </button>
-            ))}
-          </div>
-          <div className="bc-bet-tools">
+        <Chips
+          chips={game.chips}
+          value={selectedChip}
+          change={setSelectedChip}
+          disabled={chip => game.phase !== 'betting' || bowlState !== 'open' || chip > game.coins}
+        >
             <button
               type="button"
               className="bc-btn-sub"
@@ -424,8 +388,7 @@ export default function BauCua({ player }) {
             >
               Xóa cược
             </button>
-          </div>
-        </div>
+        </Chips>
       )}
 
       {/* Bàn cược 6 linh vật */}
@@ -439,35 +402,7 @@ export default function BauCua({ player }) {
           const interactive = game.mode === 'solo' && game.phase === 'betting' && bowlState === 'open' && !bankrupt
 
           return (
-            <button
-              key={m.id}
-              type="button"
-              className={`bc-tile${myBet > 0 ? ' bc-tile-active' : ''}${hitCount > 0 ? ' bc-tile-win' : ''}`}
-              disabled={!interactive}
-              onClick={() => handleTileClick(m.id)}
-              aria-label={`${m.name}${myBet > 0 ? `, đang đặt ${myBet} xu` : ''}`}
-            >
-              {hitCount > 0 && <span className="bc-tile-mult">×{hitCount}</span>}
-              <span className="bc-tile-emoji" aria-hidden="true">{m.emoji}</span>
-              <span className="bc-tile-name">{m.name}</span>
-
-              {myBet > 0 && (
-                <span className="bc-tile-bet">🪙 {formatCoins(myBet)}</span>
-              )}
-
-              <div className="bc-tile-bots" aria-hidden="true">
-                {botChips.map(bc => (
-                  <span
-                    key={bc.id}
-                    className="bc-bot-chip"
-                    style={{ backgroundColor: bc.color }}
-                    title={`${bc.name}: ${bc.amount} xu`}
-                  >
-                    {bc.amount}
-                  </span>
-                ))}
-              </div>
-            </button>
+            <Tile key={m.id} mascot={m} bet={myBet} hits={hitCount} others={botChips} disabled={!interactive} onClick={() => handleTileClick(m.id)} />
           )
         })}
       </div>

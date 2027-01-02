@@ -53,6 +53,7 @@ import RescueCover from './games/rescue/Cover'
 import MovingCover from './games/moving/Cover'
 import BridgeCover from './games/bridge/Cover'
 import TimberCover from './games/timber/Cover'
+import CupCover from './games/cup/Cover'
 import FestivalCover from './games/festival/Cover'
 import ChaseCover from './games/chase/Cover'
 import LotoCover from './games/loto/Cover'
@@ -649,13 +650,13 @@ export const catalog = [
   {id:'breakout',group:'hanh-dong',path:'pha-gach',name:'Phá gạch',detail:'1 người · 10 màn & Vô tận · 5 vật phẩm',Cover:BreakoutCover},
   {id:'pinball',group:'hanh-dong',path:'ban-bi-sat',name:'Bắn bi sắt',detail:'1 người · 2 bàn Neon & Vũ trụ · Đa bóng',Cover:PinballCover},
   {id:'crossword',group:'chu',path:'giai-o-chu',name:'Giải ô chữ',detail:'1 người · 8 chủ đề tiếng Việt · Hàng ngang & dọc',Cover:CrosswordCover},
-  {id:'baucua',group:'dan-gian',path:'bau-cua-tom-ca',name:'Bầu cua tôm cá 3D',detail:'1 người + 3 bot · Lắc bát 3D · Làm cái',Cover:BauCuaCover},
+  {id:'baucua',group:'dan-gian',path:'bau-cua-tom-ca',name:'Bầu cua tôm cá 3D',detail:'1–6 người · Online · Lắc bát 3D · Làm cái',Cover:BauCuaCover},
   {id:'dragonboat',group:'dan-gian',path:'dua-thuyen-rong',name:'Đua thuyền rồng',detail:'1–2 người · Nhịp trống · Vượt xoáy nước',Cover:DragonBoatCover},
   {id:'coganh',group:'dan-gian',path:'co-ganh',name:'Cờ gánh',detail:'1–2 người · Dân gian 5×5 · Đấu máy & Cùng máy',Cover:CoGanhCover},
-  {id:'quiz',group:'chu',path:'rung-chuong-vang',name:'Rung chuông vàng',detail:'1 người + 19 thí sinh · 300 câu hỏi · 5 chủ đề',Cover:QuizCover},
+  {id:'quiz',group:'chu',path:'rung-chuong-vang',name:'Rung chuông vàng',detail:'1–20 người · Online · 300 câu hỏi · 5 chủ đề',Cover:QuizCover},
   {id:'wheel',group:'chu',path:'chiec-non-ky-dieu',name:'Chiếc nón kỳ diệu',detail:'1–3 người · Quay nón · Giải ô chữ tiếng Việt',Cover:WheelCover},
-  {id:'codenames',group:'chu',path:'mat-danh',name:'Mật danh',detail:'1–4 người · 2 đội Đỏ/Xanh · Điệp viên & Đội trưởng',Cover:CodenamesCover},
-  {id:'meowboom',group:'co',path:'meo-no',name:'Mèo nổ',detail:'3–5 người · Rút bài sinh tồn · Đấu bot',Cover:MeowBoomCover},
+  {id:'codenames',group:'chu',path:'mat-danh',name:'Mật danh',detail:'1–4 người · Online · 2 đội Đỏ/Xanh · Điệp viên & Đội trưởng',Cover:CodenamesCover},
+  {id:'meowboom',group:'co',path:'meo-no',name:'Mèo nổ',detail:'2–5 người · Rút bài sinh tồn · Online & máy',Cover:MeowBoomCover},
   {id:'autobattler',group:'co',path:'co-tu-dong',name:'Cờ tự động mini',detail:'1 người · Ghép 3 quân nâng sao · 6 tộc hệ',Cover:AutoBattlerCover},
   {id:'bubbles',group:'giai-do',path:'ban-bong-mau',name:'Bắn bóng màu',detail:'1 người · Vô tận & 30 màn giải đố',Cover:BubblesCover},
   {id:'nonogram',group:'giai-do',path:'giai-tranh-so',name:'Giải tranh số',detail:'1 người · 24 tranh pixel · 5×5 đến 10×10',Cover:NonogramCover},
@@ -687,7 +688,8 @@ export const catalog = [
   {id:'moving',group:'hanh-dong',path:'chuyen-nha',name:'Chuyển nhà siêu quậy 3D',detail:'1–4 người · 15 địa điểm · Online',Cover:MovingCover},
   {id:'bridge',group:'mo-phong',path:'xay-cau',name:'Kỹ sư xây cầu 3D',detail:'1–4 người · 50 màn · Online',Cover:BridgeCover},
   {id:'timber',group:'hanh-dong',path:'rut-go',name:'Rút gỗ 3D',detail:'1–12 người · 7 chế độ · Online',Cover:TimberCover},
-  {id:'festival',group:'hanh-dong',path:'dai-hoi-mini-game',name:'Đại hội mini game',detail:'1–30 người · 8 trò · Đấu máy & Online',Cover:FestivalCover},
+  {id:'cup',group:'hanh-dong',path:'dai-hoi-tro-choi',name:'Đại hội trò chơi',detail:'2–8 người · Chuyền máy · 5 hoặc 10 vòng',Cover:CupCover},
+  {id:'festival',group:'hanh-dong',path:'dai-hoi-mini-game',name:'Đại hội mini game',detail:'1–30 người · 10 trò · Đấu máy & Online',Cover:FestivalCover},
   {id:'chase',group:'hanh-dong',path:'canh-sat-bat-cuop',name:'Cảnh sát bắt cướp',detail:'1–20 người · Thành phố 3D · Đấu máy & Online',Cover:ChaseCover},
   {id:'stick',group:'hanh-dong',path:'dau-truong-nguoi-que',name:'Đấu trường người que',detail:'1–8 người · Đấu máy, chung phím & Online',Cover:StickCover},
   {id:'market',group:'mo-phong',path:'quan-ly-sieu-thi',name:'Quản lý siêu thị',detail:'1–4 người · Nhập hàng & Thu ngân',Cover:MarketCover},

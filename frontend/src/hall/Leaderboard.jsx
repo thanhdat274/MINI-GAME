@@ -92,6 +92,10 @@ const games = {
   basketball: { name: 'Bóng rổ ném rổ', cover: 'basketball', path: 'bong-ro' },
   breakout: { name: 'Phá gạch', cover: 'breakout', path: 'pha-gach' },
   pinball: { name: 'Bắn bi sắt', cover: 'pinball', path: 'ban-bi-sat' },
+  quiz: { name:'Rung chuông vàng', cover:'quiz', path:'rung-chuong-vang' },
+  meowboom: { name:'Mèo nổ', cover:'meowboom', path:'meo-no' },
+  codenames: { name:'Mật danh', cover:'codenames', path:'mat-danh' },
+  baucua: { name: 'Bầu cua tôm cá 3D', cover: 'baucua', path: 'bau-cua-tom-ca' },
   crossword: { name: 'Giải ô chữ', cover: 'crossword', path: 'giai-o-chu' }
 }
 const tabs = [['', 'Điểm'], ['mua-giai', 'Mùa giải'], ['cap-do', 'Cấp độ'], ['ky-luc', 'Kỷ lục']]

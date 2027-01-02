@@ -594,13 +594,13 @@ Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.te
 | `/pha-gach` | `breakout` | Phá gạch 10 màn hoặc vô tận, 5 vật phẩm |
 | `/ban-bi-sat` | `pinball` | Bắn bi sắt 2 bàn, có đường dốc và Multiball |
 | `/giai-o-chu` | `crossword` | Ô chữ tiếng Việt 8 chủ đề, tự lưu ô chữ dở, ô chữ chung mỗi ngày |
-| `/bau-cua-tom-ca` | `baucua` | Bầu cua với 3 bot: đặt cược hoặc làm cái, chỉ dùng xu ảo |
+| `/bau-cua-tom-ca` | `baucua` | Bầu cua online 2–6 người hoặc chơi với 3 máy: đặt cược hoặc làm cái, chỉ dùng xu ảo |
 | `/dua-thuyen-rong` | `dragonboat` | Gõ trống theo nhịp, đổi làn né xoáy nước, đua 1000 m, mọi thuyền đều về đích và xếp đủ hạng |
 | `/co-ganh` | `coganh` | Cờ gánh 5×5: gánh và vây để đổi màu quân, bật tắt được luật thế mở (bị mở là phải vào gánh) |
-| `/rung-chuong-vang` | `quiz` | Rung chuông vàng: 300 câu, 5 chủ đề, 19 thí sinh máy |
+| `/rung-chuong-vang` | `quiz` | Rung chuông vàng: 300 câu, 5 chủ đề, 19 thí sinh máy hoặc phòng online 2–20 người (5, 10 hoặc 15 câu) |
 | `/chiec-non-ky-dieu` | `wheel` | Quay nón, đoán chữ, giải ô chữ tiếng Việt cho 1–3 người; chỉ người giải được giữ điểm vòng |
-| `/mat-danh` | `codenames` | Mật danh: hai đội, bốc ngẫu nhiên đội đi trước (9 thẻ, đội sau 8), đội trưởng gợi ý, điệp viên mở thẻ |
-| `/meo-no` | `meowboom` | Mèo nổ 3–5 người với bot: rút bài, gỡ mèo; bị xin bài thì tự chọn lá đưa; ai cũng Chặn được và chặn lại được lá Chặn |
+| `/mat-danh` | `codenames` | Mật danh online 2–4 người (máy bù chỗ trống), hai đội, bốc ngẫu nhiên đội đi trước (9 thẻ, đội sau 8), đội trưởng gợi ý, điệp viên mở thẻ |
+| `/meo-no` | `meowboom` | Mèo nổ online 2–5 người, bàn 3–5 ghế có máy bù chỗ trống: rút bài, gỡ mèo; bị xin bài thì tự chọn lá đưa; ai cũng Chặn được và chặn lại được lá Chặn |
 | `/co-tu-dong` | `autobattler` | Mua quân, ghép sao, kích hoạt tộc hệ rồi tự giao tranh |
 | `/ban-bong-mau` | `bubbles` | Bắn bóng: Vô tận và 30 màn giải đố |
 | `/giai-tranh-so` | `nonogram` | 24 tranh số 5×5 đến 10×10, mỗi tranh chỉ có một lời giải, tranh chung mỗi ngày |

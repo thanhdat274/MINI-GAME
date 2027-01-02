@@ -135,6 +135,14 @@ const readers = {
     host: r.names[r.host??0], count: r.ids.length, capacity: 8, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   beat: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
     host: r.names[r.host??0], count: r.ids.length, capacity: 8, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
+  ...Object.fromEntries([['quiz',20],['meowboom',5],['codenames',4]].map(([id,capacity])=>[id,{
+    ...shared, fresh:[30*SECOND,MINUTE], read:r=>r.game?.phase!=='end' && r.ids.length && {
+      host:r.names[r.host??0], count:r.ids.length, capacity, playing:!!r.game, locked:!r.public,
+      people:r.ids.filter(x=>!x.startsWith('bot:')).map(x=>({id:'guest:'+x}))
+    }
+  }])),
+  baucua: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
+    host: r.names[r.host??0], count: r.ids.length, capacity: 6, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   props: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {
     host: r.names[r.host??0], count: r.ids.length, capacity: 12, playing: !!r.game, locked: !r.public, people: r.ids.filter(id => !id.startsWith('bot:')).map(id => ({ id:'guest:'+id })) } },
   chase: { ...shared, fresh: [30 * SECOND, MINUTE], read: r => r.game?.phase !== 'end' && r.ids.length && {

@@ -806,3 +806,12 @@ main.bc-page {
   .bc-bot-card { padding: 2px 6px; }
   .bc-history { display: none; }
 }
+
+/* Online */
+.bc-online .bc-btn-main { min-width: 170px; }
+.bc-online .bc-bot-head { overflow: hidden; }
+.bc-online .bc-bot-head > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.bc-me { border-color: var(--brand); background: var(--surface-soft); }
+.bc-log { display: flex; gap: 6px; overflow: hidden; }
+.bc-log i { flex: none; padding: 2px 6px; border-radius: 8px; background: #201d3588; font-style: normal; font-size: 13px; letter-spacing: -2px; }
+.bc-log i:nth-child(n+4) { display: none; }

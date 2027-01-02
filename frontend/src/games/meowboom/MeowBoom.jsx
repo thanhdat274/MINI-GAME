@@ -1,3 +1,5 @@
+import {startCode} from '../../rooms'
+const Competition = React.lazy(()=>import('../../Competition'))
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import StartScreen, { Choices } from '../../StartScreen'
 import ModeButton from '../../ModeButton'
@@ -53,6 +55,7 @@ const CARD_SHORT_HINT = {
 }
 
 export default function MeowBoom({ player }) {
+  const [online,setOnline]=useState(()=>Boolean(startCode('meowboom')))
   const sound = useSounds('meowboom')
   const winKey = JSON.stringify(['meowboom-wins', player?.type || 'guest', player?.name || 'guest'])
 
@@ -144,9 +147,11 @@ export default function MeowBoom({ player }) {
     return game.players.filter(p => p.alive && p.id !== 0 && p.hand.length > 0)
   }, [game?.players])
 
+  if(online)return <Competition game='meowboom' back={()=>setOnline(false)}/>
   if (!game) {
     return (
       <StartScreen path="meo-no" start={startMatch}>
+        <button className='primary' onClick={()=>setOnline(true)}>🌐 Chơi online</button>
         <Choices
           title="Số người chơi"
           value={count}

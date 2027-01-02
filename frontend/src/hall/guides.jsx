@@ -347,7 +347,7 @@ export const guides = [
     play: [['co-ganh', 'Chơi ngay']]
   },
   {
-    id: 'rung-chuong-vang', name: 'Rung chuông vàng', cover: 'quiz', people: '1 người + 19 thí sinh',
+    id: 'rung-chuong-vang', name: 'Rung chuông vàng', cover: 'quiz', people: '1–20 người · Online cùng trả lời 5, 10 hoặc 15 câu',
     goal: 'Trả lời chính xác các câu hỏi kiến thức để trụ lại cuối cùng và rung chuông vàng.',
     steps: [
       'Chọn chế độ Đấu trường 20 thí sinh (loại trực tiếp trong 15 giây mỗi câu) hoặc Leo mốc 15 câu (có 3 quyền trợ giúp 50:50, Hỏi khán giả, Đổi câu).',
@@ -373,7 +373,7 @@ export const guides = [
     play: [['chiec-non-ky-dieu', 'Chơi ngay']]
   },
   {
-    id: 'mat-danh', name: 'Mật danh', cover: 'codenames', people: '1–4 người',
+    id: 'mat-danh', name: 'Mật danh', cover: 'codenames', people: '1–4 người · Online ghế 1–2 đoán, 3–4 gợi ý',
     goal: 'Dựa vào từ gợi ý của Đội trưởng để mở hết toàn bộ thẻ bài đội mình trước đối thủ và tránh thẻ Đen.',
     steps: [
       'Chọn vai trò: Làm Điệp viên (bot làm Đội trưởng gợi ý), Làm Đội trưởng (bạn gợi ý cho bot đoán) hoặc Chuyền máy 2 đội.',
@@ -386,7 +386,7 @@ export const guides = [
     play: [['mat-danh', 'Chơi ngay']]
   },
   {
-    id: 'meo-no', name: 'Mèo nổ', cover: 'meowboom', people: '3–5 người',
+    id: 'meo-no', name: 'Mèo nổ', cover: 'meowboom', people: '2–5 người online · Máy bù đủ 3 ghế',
     goal: 'Sống sót đến cuối cùng bằng cách né hoặc gỡ những lá Mèo Nổ ẩn trong bộ bài.',
     steps: [
       'Chọn số người chơi (3–5 người) và độ khó của bot.',
@@ -1635,6 +1635,15 @@ export const guides = [
     tips:['Tháp cao theo số người: 1–4 người 15 tầng, 5–8 người 18 tầng, 9–12 người 21 tầng.','Mời bạn bằng mã phòng. Vào khi đã bắt đầu để xem.','Sinh tồn loại người làm đổ tháp rồi dựng lại cho đến khi còn một người.'],
     score:'Mỗi lần đặt thành công được một điểm. Ngoài sinh tồn, người còn lại nhiều điểm nhất thắng, bằng điểm ưu tiên người vừa hoàn thành lượt gần nhất. Kỷ lục tầng lưu trên thiết bị.',
     play:[['rut-go','Chơi ngay']]
+  },
+  {
+    id:'dai-hoi-tro-choi', name:'Đại hội trò chơi', cover:'cup', people:'2–8 người',
+    goal:'Chuyền máy qua từng lượt, tích điểm qua 5 hoặc 10 vòng để giành cúp.',
+    steps:['Chọn số người và số vòng, nhập tên từng người.','Đọc luật rồi bấm Sẵn sàng. Chạm đáp án hoặc bấm phím 1–4 trong 14 giây.','Chuyền máy cho người tiếp theo. Mỗi vòng đổi người đi trước.'],
+    figure:<strong>🥇　🥈　🥉</strong>,caption:'Mỗi vòng có một trò khác nhau.',
+    tips:['Trả lời sai mất một điểm trong lượt, tối thiểu là 0.','Có thể tạm dừng khi cần.'],
+    score:'Nhất vòng được 100 điểm, các hạng sau giảm đều tới 10. Không ghi điểm nhận 0. Bằng điểm được đồng hạng.',
+    play:[['dai-hoi-tro-choi','Chơi ngay']]
   },
   {
     id:'dai-hoi-mini-game', name:'Đại hội mini game', cover:'festival', people:'1–30 người',

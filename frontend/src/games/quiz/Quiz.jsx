@@ -1,3 +1,5 @@
+import {startCode} from '../../rooms'
+const Competition = React.lazy(()=>import('../../Competition'))
 import React, { useEffect, useRef, useState } from 'react'
 import { askUser } from '../../ask'
 import ModeButton from '../../ModeButton'
@@ -46,6 +48,7 @@ function loadStats(key) {
 }
 
 export default function Quiz({ player }) {
+  const [online,setOnline]=useState(()=>Boolean(startCode('quiz')))
   const [mode, setMode] = useState('arena')
   const [topic, setTopic] = useState('all')
   const [started, setStarted] = useState(false)
@@ -179,9 +182,11 @@ export default function Quiz({ player }) {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [started, state, timeLeft])
 
+  if(online)return <Competition game='quiz' back={()=>setOnline(false)}/>
   if (!started || !state) {
     return (
       <StartScreen path="rung-chuong-vang" start={() => startRun(mode, topic)}>
+        <button className='primary' onClick={()=>setOnline(true)}>🌐 Chơi online</button>
         <Choices title="Chế độ chơi" options={MODES} value={mode} onChange={setMode} columns={2} />
         <Choices title="Chủ đề câu hỏi" options={TOPIC_OPTIONS} value={topic} onChange={setTopic} columns={3} />
         <p className="qz-start-stats">
