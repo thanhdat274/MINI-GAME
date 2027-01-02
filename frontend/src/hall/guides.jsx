@@ -2401,4 +2401,16 @@ export const guides = [
     score: 'Lưu kỷ lục số nhịp nhảy và điểm cao nhất theo chế độ Cổ điển & Siêu tốc.',
     play: [['nhay-day', 'Chơi ngay']]
   },
+  {
+    id: 'co-thu', name: 'Cờ Thú', cover: 'junglechess', people: '1–2 người',
+    goal: 'Đưa một quân thú vào hang của đối phương hoặc ăn hết toàn bộ quân của đối phương.',
+    steps: [
+      '8 cấp thú từ mạnh đến yếu: Voi (8) > Sư tử (7) > Hổ (6) > Báo (5) > Sói (4) > Chó (3) > Mèo (2) > Chuột (1).',
+      'Luật đặc biệt: Chuột ăn được Voi; Chuột bơi được xuống sông (không ăn Voi từ dưới sông lên bờ); Sư tử & Hổ nhảy thẳng qua sông nếu không có Chuột chắn đường.',
+      'Quân đi vào ô bẫy của đối phương bị hạ sức mạnh về 0 và có thể bị bất kỳ quân nào ăn.'
+    ],
+    tips: ['Giữ Chuột để khắc chế Voi và chặn đường nhảy sông của Hổ, Sư tử.'],
+    score: 'Lưu số trận thắng khi đấu máy ở mức Dễ và Khó.',
+    play: [['co-thu', 'Chơi ngay']]
+  },
 ]

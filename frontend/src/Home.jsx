@@ -129,6 +129,7 @@ import HashiCover from './games/hashi/Cover'
 import HexCover from './games/hex/Cover'
 import HopscotchCover from './games/hopscotch/Cover'
 import JumpRopeCover from './games/jumprope/Cover'
+import JungleChessCover from './games/junglechess/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -666,6 +667,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'junglechess',group:'co',path:'co-thu',name:'Cờ Thú',detail:'1–2 người · Đấu Thú Kỳ 8 cấp · Nhảy sông & Bẫy',Cover:JungleChessCover},
   {id:'jumprope',group:'dan-gian',path:'nhay-day',name:'Nhảy dây tập thể',detail:'1 người · Canh nhịp dây quay · Gọi thêm bạn nhảy cùng',Cover:JumpRopeCover},
   {id:'hopscotch',group:'dan-gian',path:'nhay-lo-co',name:'Nhảy lò cò',detail:'1 người · 10 bàn tuổi thơ · Ném sành & Nhảy nhịp',Cover:HopscotchCover},
   {id:'hex',group:'co',path:'co-luc-giac',name:'Cờ Lục Giác',detail:'1–2 người · Nối 2 cạnh đối diện · Bàn 7×7 & 9×9',Cover:HexCover},
