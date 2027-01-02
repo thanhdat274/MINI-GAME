@@ -2485,4 +2485,17 @@ export const guides = [
     score: 'Lưu kỷ lục số lượt đoán ít nhất theo 3 mức Dễ, Thường, Khó.',
     play: [['giai-ma-mau-sac', 'Chơi ngay']]
   },
+  {
+    id: 'xep-kim-cuong', name: 'Xếp kim cương', cover: 'match3', people: '1 người',
+    goal: 'Đổi chỗ các viên đá quý kề nhau để tạo chuỗi từ 3 viên cùng màu trở lên và ghi điểm tối đa.',
+    steps: [
+      'Bấm chọn một viên đá quý rồi bấm viên kề cạnh (hoặc vuốt) để đổi chỗ.',
+      'Tạo hàng ngang hoặc dọc từ 3 viên cùng màu để phá hủy và nhận điểm.',
+      'Ghép 4 viên tạo đá nổ hàng/cột; ghép 5 viên hoặc chữ L/T tạo đá cầu vồng xóa toàn bộ một màu.',
+      'Chuỗi rơi liên tiếp (cascade) sẽ nhân hệ số combo.'
+    ],
+    tips: ['Ưu tiên ghép ở nửa dưới bàn để kích hoạt nhiều chuỗi rơi tự động hơn.', 'Kết hợp đá cầu vồng với màu đang xuất hiện nhiều nhất trên bàn.'],
+    score: 'Lưu kỷ lục điểm cao nhất riêng cho chế độ Cổ điển (60 giây) và Vô tận.',
+    play: [['xep-kim-cuong', 'Chơi ngay']]
+  },
 ]
