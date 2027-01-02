@@ -51,7 +51,7 @@
 
 .dt-player strong {
   font-size: 22px;
-  color: var(--accent, var(--brand));
+  color: var(--brand);
 }
 
 .dt-stage {
