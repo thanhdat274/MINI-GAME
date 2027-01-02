@@ -1,0 +1,81 @@
+.df-game{display:block;width:min(98%,980px);max-width:980px;margin:10px auto;text-align:center;letter-spacing:0}
+.df-console{padding:clamp(9px,2vw,22px);color:#f3f8ff;background:linear-gradient(155deg,#29465a,#132338 70%);border:3px solid #0c1a29;border-radius:24px;box-shadow:inset 0 3px #56728a,0 5px #0e1625;display:grid;gap:16px}
+.df-hud,.df-options,.df-actions,.df-title,.df-roster{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.df-hud{padding:2px 10px}
+.df-options button{padding:4px 8px;min-width:41px;min-height:42px;font-size:16px}
+.df-options b{color:#ffb391}
+.df-bars{display:flex;gap:4px;margin-top:7px}
+.df-bars i{background:#0b1a2a;width:22px;height:7px;border-radius:3px}
+.df-bars i.done{background:#40e4b7}.df-bars i.current{background:#ffd066}
+.df-clock{display:block;color:#ffb172;background:#101925;border:2px solid #4b5d6b;box-shadow:inset 0 2px 8px #080e19;font:900 clamp(27px,4vw,46px)/1.1 Consolas,monospace;letter-spacing:.06em;border-radius:11px;padding:7px 16px;text-shadow:0 0 13px #fa6f2566}
+.df-clock.df-urgent{color:#ff675d;border-color:#ff675d}
+.df-work{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
+.df-work section,.df-end{background:#102234;border:1px solid #466077;border-radius:16px;box-shadow:0 3px 0 #0a1826;padding:clamp(12px,2vw,22px);min-width:0;display:flex;flex-direction:column;gap:16px}
+.df-title{border-bottom:1px solid #42586a;padding-bottom:12px;color:#ffda86;text-align:left}
+.df-title span{font-size:14px;color:#bdd2e1;text-align:right;overflow-wrap:anywhere}
+.df-terminal p,.df-end p{margin:0;color:#e3eef7;font-size:16px}
+.df-keys{margin:auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.df-grid{width:min(100%,340px);margin:auto;grid-template-columns:repeat(3,1fr)}
+.df-console button{touch-action:manipulation}
+.df-keys button,.df-actions button,.df-book button,.df-console .df-primary{font-size:16px;line-height:1.25;font-family:inherit;font-weight:800;color:#193348;background:#dbe7ee;border:2px solid #091822;box-shadow:0 4px #8299ac;border-radius:12px;min-height:48px;padding:8px;position:relative;letter-spacing:0}
+.df-keys button{font-size:34px;min-height:92px}
+.df-grid button{min-height:60px;font-size:24px}
+.df-grid button:nth-child(5){outline:3px solid #f1ac39;outline-offset:-6px}
+.df-keys sup{position:absolute;right:6px;top:5px;font-size:14px}
+.df-keys button[aria-pressed=true],.df-book button[aria-pressed=true]{background:#70eacb;box-shadow:0 3px #278c81}
+.df-actions{justify-content:center;margin-top:auto}
+.df-actions button{flex:1;font-size:16px}
+.df-console .df-primary{background:#ffcc67;color:#32270b;box-shadow:0 4px #af7129;font-size:17px}
+.df-console button:disabled{opacity:.58;cursor:default}
+.df-console button:active:not(:disabled){transform:translateY(2px)}
+.df-signal,.df-strip{background:#071a24;color:#7af3d1;border:1px solid #255359;border-radius:10px;font-size:42px;line-height:1.3;padding:12px;font-weight:900;text-shadow:0 0 12px #3bc8b780}
+.df-strip{font-size:23px;padding:6px}
+.df-message{display:grid;align-content:center;gap:6px;flex:1;color:#c7dbe9;font-size:15px}
+.df-message b{color:#ffe099;font-size:21px}
+.df-message strong{color:#ff9281}
+.df-message small{color:#b0c4d5;letter-spacing:0}
+.df-book{display:grid;gap:9px}
+.df-book button{display:grid;grid-template-columns:85px 1fr 24px;text-align:left;align-items:center;gap:5px;font-size:16px}
+.df-book b{font-size:22px}
+.df-roster{justify-content:center;flex-wrap:wrap;font-size:14px;color:#cfe5f2}
+.df-game .df-roster span{overflow-wrap:anywhere;color:#d6e5f0;padding:4px 9px;border-radius:9px;background:#0c1d2c}
+.df-game .df-roster span.df-active{color:#80f5d3;font-weight:800}
+.df-end{align-items:center;justify-content:center;min-height:280px}
+.df-end strong{font-size:40px;color:#76f3d0}
+.df-end h2{color:white;margin:0}
+@media(max-width:730px) and (orientation:portrait){
+ .df-game{margin:4px auto}
+ .df-game .df-roster span{padding:3px 6px}
+ .df-console,.df-work{gap:9px}
+ .df-work{grid-template-columns:1fr}
+ .df-work .df-radio{grid-row:1;display:grid;grid-template-columns:98px 1fr;gap:7px;align-items:center}
+ .df-radio .df-title{grid-column:1/-1}
+ .df-signal{font-size:25px;padding:7px 1px;grid-row:2;grid-column:1}
+ .df-radio:has(.df-primary) .df-message{display:none}
+ .df-message,.df-title span,.df-terminal p{font-size:13px}
+ .df-message b{font-size:16px}
+ .df-hud,.df-options{gap:4px;padding:0;font-size:12px}
+ .df-clock{padding:6px;font-size:23px}
+ .df-options button{min-width:34px;padding:3px}
+ .df-bars i{width:10px}
+ .df-work section{gap:10px;padding:10px}
+ .df-title{font-size:14px;padding-bottom:6px}
+ .df-keys{gap:6px}
+ .df-keys button{font-size:24px;min-height:62px}
+ .df-grid button{min-height:44px;font-size:19px}
+ .df-book button{grid-template-columns:60px 1fr 18px;font-size:14px;min-height:45px}
+ .df-roster{font-size:12px;gap:5px;max-height:48px;overflow:auto}
+ .df-strip{font-size:18px}
+}
+@media(orientation:landscape) and (max-height:590px){
+ .df-console,.df-work,.df-work section,.df-book{gap:6px;padding:5px}
+ .df-clock{font-size:21px;padding:3px 8px}
+ .df-options button{min-height:32px}
+ .df-game{margin:0 auto}
+ .df-title,.df-title span,.df-terminal p,.df-message,.df-roster{font-size:12px;padding-bottom:1px}
+ .df-book button,.df-grid button,.df-actions button,.df-console .df-primary{min-height:30px;font-size:13px;padding:3px}
+ .df-keys:not(.df-grid) button{min-height:42px;font-size:22px}
+ .df-signal,.df-strip{padding:2px;font-size:19px}
+ .df-book b,.df-message b{font-size:16px}
+ .df-end{min-height:140px;padding:4px;gap:5px}
+}

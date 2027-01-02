@@ -513,6 +513,10 @@ Mã sáu số trong mục Bạn bè chỉ cho xem thị trấn, không cấp quy
 - Thi đua tuần: tự ghi danh. Điểm gồm hạnh phúc, dân số, cấp nhà, trang trí, quà lễ hội và tiền trong ví (tối đa 200 điểm), cộng 5 điểm mỗi tim, tối đa 10 tim. Từ ba người ghi danh, ba hạng đầu nhận 500, 300, 200 xu, còn lại 50 xu, gửi khi mở mục Chợ tuần sau. Tuần đổi lúc 0 giờ thứ Năm giờ Việt Nam.
 - Không gửi mã người chơi ra ngoài, chỉ gửi tên và mã thị trấn. Kiểm tra: `node --test frontend/src/games/town/trade.test.mjs backend/site/trade.test.js`.
 
+### Biệt đội gỡ bom · /biet-doi-go-bom
+
+Giải đố phối hợp với bot hoặc phòng 2–6 người. Người thao tác phát cặp ký hiệu, chuyên gia tra sổ và gửi chỉ dẫn để cả đội giải bảng. Đổi vai sau mỗi khóa. Sai ba lần hoặc hết giờ thì thua.
+
 ### Thám tử phá án 3D · /tham-tu-pha-an-3d
 
 Điều tra ba vụ trộm cùng bot hoặc trong phòng 2–6 người. Chạm các điểm đánh số, chọn dụng cụ, đối chiếu camera với lời khai. Tìm đủ sáu manh mối và bỏ phiếu theo đa số người thật.

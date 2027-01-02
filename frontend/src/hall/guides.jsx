@@ -1673,6 +1673,15 @@ export const guides = [
     play:[['tham-tu-pha-an-3d','Chơi ngay']]
   },
   {
+    id:'biet-doi-go-bom',name:'Biệt đội gỡ bom',cover:'defuse',people:'1–6 người',
+    goal:'Cùng đồng đội giải hết các bảng đố trước khi đồng hồ về 0. Cả đội được phép sai hai lần.',
+    steps:['Người thao tác nhấn Phát tín hiệu để gửi cặp ký hiệu. Chỉ người này nhìn thấy bảng đố.','Chuyên gia tìm đúng cặp ký hiệu trong sổ tay rồi chạm vào dòng đó để gửi chỉ dẫn. Có thể gửi lại nếu chọn nhầm.','Người thao tác dùng chỉ dẫn để chọn đáp án, sau đó nhấn Xác nhận. Nếu máy thao tác, máy làm theo chỉ dẫn bạn gửi.','Vai thao tác chuyển sang người tiếp theo sau mỗi bảng. Các chuyên gia có thể trao đổi bằng nút gửi nhanh, không cần micro.'],
+    figure:<strong>📟　↔　📖</strong>,caption:'Bảng điều khiển và sổ tay cung cấp hai phần của cùng câu đố.',
+    tips:['Đọc ký hiệu theo thứ tự từ trái sang phải.','Với lưới ô vuông, bắt đầu từ ô sáng và đi lần lượt theo từng mũi tên.'],
+    score:'Đội thắng khi mở hết các khóa. Lần xác nhận sai thứ ba hoặc hết giờ sẽ kết thúc trận.',
+    play:[['biet-doi-go-bom','Chơi ngay']]
+  },
+  {
     id:'canh-sat-bat-cuop', name:'Cảnh sát bắt cướp', cover:'chase', people:'1–20 người',
     goal:'Cảnh sát bắt cả đội cướp hoặc giữ thành phố 120 giây. Cướp gom đủ túi tiền và đưa đủ người qua cổng thoát.',
     steps:['Chọn đội và thành phố khi đấu máy. Online chia đội xen kẽ theo thứ tự vào phòng, chủ phòng chọn đội đầu tiên.','Di chuyển bằng WASD, phím mũi tên hoặc cần điều khiển cảm ứng. Nhấn Shift hoặc Tăng tốc để bứt phá.','Cảnh sát áp sát để bắt. Cướp chạm túi vàng để thu tiền chung. Khi đủ túi, chạy tới một trong hai cổng xanh ở phía bắc.','Chạm đồng đội đang bị bắt để cứu. Sau 15 giây, người bị bắt tự do nếu đội còn người chạy. Trận 2 người, tên cướp có hai mạng. Từ 11 người, giam 30 giây và sau 5 giây mới cứu được.'],

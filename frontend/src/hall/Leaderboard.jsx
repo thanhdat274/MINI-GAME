@@ -54,6 +54,7 @@ const games = {
   mind: {name:'Thần giao cách cảm',cover:'mind',path:'than-giao-cach-cam'},
   relay: { name:'Tam sao thất bản', cover:'relay', path:'tam-sao-that-ban' },
   detective: { name:'Thám tử phá án 3D', cover:'detective', path:'tham-tu-pha-an-3d' },
+  defuse: { name:'Biệt đội gỡ bom', cover:'defuse', path:'biet-doi-go-bom' },
   chase: { name:'Cảnh sát bắt cướp', cover:'chase', path:'canh-sat-bat-cuop' },
   stick: { name:'Đấu trường người que', cover:'stick', path:'dau-truong-nguoi-que' },
   moto: { name:'Đua xe địa hình', cover:'moto', path:'dua-xe-dia-hinh' },

@@ -52,6 +52,7 @@ const rooms = {
   mind: ['mind-room', {}],
   relay: ['relay-room', {}],
   detective: ['detective-room', {}],
+  defuse: ['defuse-room', {}],
   chase: ['chase-room', {}],
   stick: ['stick-room', {}],
   moto: ['moto-room', {}],
@@ -72,7 +73,7 @@ const rooms = {
   blocks: ['blocks-room', {}]
 }
 // Các trò này nhận người chơi bằng cookie khách nên ghế chỉ cần mã phòng.
-const byCookie = new Set(['claw', 'auction', 'park', 'escape', 'climb', 'pirates', 'pets', 'badminton', 'siege','rail','robot','blind','dodge','volley','submarine','rescue','moving','bridge','timber', 'festival', 'loto', 'tienlen', 'mind','relay','detective','chase', 'stick', 'moto', 'dash', 'ink', 'penguin', 'color', 'wolves', 'fishing', 'tower', 'hotel', 'kitchen', 'race', 'zombie', 'football', 'orchard', 'ocean', 'blocks'])
+const byCookie = new Set(['claw', 'auction', 'park', 'escape', 'climb', 'pirates', 'pets', 'badminton', 'siege','rail','robot','blind','dodge','volley','submarine','rescue','moving','bridge','timber', 'festival', 'loto', 'tienlen', 'mind','relay','detective','defuse','chase', 'stick', 'moto', 'dash', 'ink', 'penguin', 'color', 'wolves', 'fishing', 'tower', 'hotel', 'kitchen', 'race', 'zombie', 'football', 'orchard', 'ocean', 'blocks'])
 export const ROOM_GAMES = Object.keys(rooms)
 const apiOf = game => game === 'guess' ? 'wordshow' : game
 export const keyOf = game => {
