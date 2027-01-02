@@ -2967,5 +2967,13 @@ export const guides = [
     tips: ['Đặt khối to trước và vươn góc sang phía đối thủ.'],
     score: 'Không lưu điểm.',
     play: [['co-chiem-goc', 'Chơi ngay']]
+  },
+  {
+    id: 'co-vay-vua', name: 'Cờ Vây Vua', cover: 'viking', people: '1–2 người',
+    goal: 'Phe hộ vệ đưa vua ra một trong bốn góc; phe vây bắt được vua.',
+    steps: ['Phe vây (16 quân đen) đi trước. Mọi quân đi thẳng như quân xe, không nhảy qua quân khác.', 'Kẹp một quân địch giữa hai quân của mình thì ăn; ô góc và ngai trống cũng tính là một đầu kẹp.', 'Chỉ vua được dừng ở ngai giữa bàn và bốn góc. Vua bị bắt khi cả bốn phía bị vây, đứng ở mép thì không bắt được.'],
+    tips: ['Phe vây nên chặn bốn góc trước khi tính chuyện bắt vua.'],
+    score: 'Không lưu điểm.',
+    play: [['co-vay-vua', 'Chơi ngay']]
   }
 ]

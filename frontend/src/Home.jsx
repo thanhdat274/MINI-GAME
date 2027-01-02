@@ -178,6 +178,7 @@ import GoatCatchCover from './games/goatcatch/Cover'
 import TankDuelCover from './games/tankduel/Cover'
 import AirHockeyCover from './games/airhockey/Cover'
 import CornerCover from './games/corner/Cover'
+import VikingCover from './games/viking/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -715,6 +716,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'viking',group:'co',path:'co-vay-vua',name:'Cờ Vây Vua',detail:'1–2 người · Hnefatafl 9×9, hai phe không cân',Cover:VikingCover},
   {id:'corner',group:'co',path:'co-chiem-goc',name:'Cờ Chiếm Góc',detail:'1–2 người · 21 khối, bàn 14×14',Cover:CornerCover},
   {id:'airhockey',group:'hanh-dong',path:'khuc-con-cau-ban',name:'Khúc Côn Cầu Bàn',detail:'1–2 người · Chạm tới 7 bàn',Cover:AirHockeyCover},
   {id:'tankduel',group:'hanh-dong',path:'dau-xe-tang',name:'Đấu Tăng Góc Bắn',detail:'1–2 người · Gió đổi, đất bị khoét',Cover:TankDuelCover},
