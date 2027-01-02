@@ -542,3 +542,4 @@ Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.te
 | `/mat-danh` | `codenames` | Mật danh: hai đội, đội trưởng gợi ý, điệp viên mở thẻ |
 | `/meo-no` | `meowboom` | Mèo nổ 3–5 người với bot: rút bài, gỡ mèo |
 | `/co-tu-dong` | `autobattler` | Mua quân, ghép sao, kích hoạt tộc hệ rồi tự giao tranh |
+| `/ban-bong-mau` | `bubbles` | Bắn bóng: Vô tận và 10 màn giải đố |

@@ -407,6 +407,19 @@ export const guides = [
     play: [['co-tu-dong', 'Chơi ngay']]
   },
   {
+    id: 'ban-bong-mau', name: 'Bắn bóng màu', cover: 'bubbles', people: '1 người',
+    goal: 'Ngắm bắn tạo cụm từ 3 bóng cùng màu trở lên để phá bóng và làm rơi cả chùm bóng treo.',
+    steps: [
+      'Chọn chế độ Vô tận (chọn độ khó Dễ, Vừa, Khó) hoặc Qua màn (10 màn giải đố có giới hạn phát bắn).',
+      'Kéo hoặc chạm vào hướng muốn bắn để ngắm (có đường nét đứt phản xạ vào tường hai bên), rồi thả tay để bắn.',
+      'Chạm nút Đổi bóng (hoặc phím Space) để tráo giữa bóng hiện tại và bóng kế tiếp.',
+      'Cứ sau chuỗi combo hoặc 12 phát bắn sẽ nhận bóng Cầu Vồng ghép được với mọi màu.'
+    ],
+    tips: ['Ưu tiên bắn phá cụm bóng ở trên cao để toàn bộ bóng treo phía dưới rơi tự do, ghi điểm cực lớn.', 'Tận dụng cú bắn đập tường để lách vào các khe hẹp.'],
+    score: 'Ghi điểm theo số bóng nổ và bóng rơi; giữ không để bóng chạm vạch nguy hiểm phía dưới.',
+    play: [['ban-bong-mau', 'Chơi ngay']]
+  },
+  {
     id: 'golf-mini',
     name: 'Golf mini',
     cover: 'golf',

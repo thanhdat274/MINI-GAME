@@ -21,6 +21,7 @@ import WheelCover from './games/wheel/Cover'
 import CodenamesCover from './games/codenames/Cover'
 import MeowBoomCover from './games/meowboom/Cover'
 import AutoBattlerCover from './games/autobattler/Cover'
+import BubblesCover from './games/bubbles/Cover'
 import ClawCover from './games/claw/Cover'
 import AuctionCover from './games/auction/Cover'
 import ParkCover from './games/park/Cover'
@@ -639,6 +640,7 @@ export const catalog = [
   {id:'codenames',group:'chu',path:'mat-danh',name:'Mật danh',detail:'1–4 người · 2 đội Đỏ/Xanh · Điệp viên & Đội trưởng',Cover:CodenamesCover},
   {id:'meowboom',group:'co',path:'meo-no',name:'Mèo nổ',detail:'3–5 người · Rút bài sinh tồn · Đấu bot',Cover:MeowBoomCover},
   {id:'autobattler',group:'co',path:'co-tu-dong',name:'Cờ tự động mini',detail:'1 người · Ghép 3 quân nâng sao · 6 tộc hệ',Cover:AutoBattlerCover},
+  {id:'bubbles',group:'giai-do',path:'ban-bong-mau',name:'Bắn bóng màu',detail:'1 người · Vô tận & 10 màn giải đố',Cover:BubblesCover},
   {id:'claw',group:'mo-phong',path:'gap-thu-bong-3d',name:'Gắp thú bông 3D',detail:'1–8 người · 3D · Sưu tầm',Cover:ClawCover},
   {id:'auction',group:'mo-phong',path:'dau-gia-kho-hang-bi-an',name:'Đấu giá kho hàng bí ẩn',detail:'1–12 người · Đấu giá & Online',Cover:AuctionCover},
   {id:'park',group:'mo-phong',path:'quan-ly-cong-vien-giai-tri',name:'Quản lý công viên giải trí',detail:'1–4 người · Xây dựng & Online',Cover:ParkCover},
