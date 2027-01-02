@@ -173,3 +173,6 @@
     transition: none;
   }
 }
+
+/* Máy tính: thu lại cho vừa chiều cao màn hình, không phải cuộn. */
+@media (min-width:600px){.fi-board{max-width:max(280px,calc((100dvh - 305px) * 1));width:100%;margin-inline:auto}}
