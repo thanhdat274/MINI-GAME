@@ -8,6 +8,7 @@ import {
   placeWorker,
   moveWorker,
   buildAt,
+  skipExtra,
   getValidMoves,
   getValidBuilds,
   chooseBotPlace,
@@ -131,4 +132,59 @@ test('bot đặt quân và chọn nước thắng ngay khi có thể', () => {
   const act = chooseBotTurn(s, 'kho')
   assert.equal(act.from, 12)
   assert.equal(act.to, 13)
+})
+
+
+test('Thần Xây Đôi cho phép xây 2 lần mỗi lượt và không cho xây vượt tầng 3 ở cùng ô', () => {
+  let s = createInitialState('double_build')
+  s.phase = 'move'
+  s.turn = P1
+  s.workers[12] = P1
+  s.workers[0] = P1
+  s.workers[24] = P2
+  s.workers[20] = P2
+  s.levels[6] = 2
+
+  s = moveWorker(s, 12, 7)
+  assert.equal(s.phase, 'build')
+
+  // Xây lần 1 lên ô 6 -> tầng 3, chuyển sang build2
+  s = buildAt(s, 6)
+  assert.equal(s.levels[6], 3)
+  assert.equal(s.phase, 'build2')
+  assert.equal(s.turn, P1)
+  // Không được xây tiếp lên chính ô 6 vì đã đạt tầng 3
+  assert.ok(!getValidBuilds(s).includes(6))
+  assert.ok(getValidBuilds(s).includes(8))
+
+  // Xây lần 2 ở ô 8 -> kết thúc lượt
+  s = buildAt(s, 8)
+  assert.equal(s.levels[8], 1)
+  assert.equal(s.phase, 'move')
+  assert.equal(s.turn, P2)
+})
+
+test('Thần Bước Đôi cho phép bước 2 lần liên tiếp hoặc bỏ qua để xây ngay', () => {
+  let s = createInitialState('double_move')
+  s.phase = 'move'
+  s.turn = P1
+  s.workers[12] = P1
+  s.workers[0] = P1
+  s.workers[24] = P2
+  s.workers[20] = P2
+
+  s = moveWorker(s, 12, 7)
+  assert.equal(s.phase, 'move2')
+  assert.equal(s.movedTo, 7)
+
+  // Bước lần 2 từ 7 sang 8 -> chuyển sang pha build
+  const stepped = moveWorker(s, 7, 8)
+  assert.equal(stepped.phase, 'build')
+  assert.equal(stepped.movedTo, 8)
+  assert.equal(stepped.workers[8], P1)
+
+  // Hoặc bỏ qua bước 2 để xây ngay
+  const skipped = skipExtra(s)
+  assert.equal(skipped.phase, 'build')
+  assert.equal(skipped.movedTo, 7)
 })

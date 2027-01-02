@@ -9,10 +9,13 @@ import {
   P1,
   P2,
   DOME,
+  POWERS,
+  POWER_NAMES,
   createInitialState,
   placeWorker,
   moveWorker,
   buildAt,
+  skipExtra,
   getValidMoves,
   getValidBuilds,
   chooseBotPlace,
@@ -50,6 +53,10 @@ function loadStats(player, level) {
 export default function Santorini({ player }) {
   const [mode, setMode] = useState(() => (read('santorini:mode') === 'local' ? 'local' : 'bot'))
   const [level, setLevel] = useState(() => (read('santorini:level') === 'de' ? 'de' : 'kho'))
+  const [power, setPower] = useState(() => {
+    const saved = read('santorini:power')
+    return POWER_NAMES[saved] ? saved : 'classic'
+  })
   const [started, setStarted] = useState(false)
   const [state, setState] = useState(() => createInitialState())
   const [selected, setSelected] = useState(null)
@@ -64,7 +71,7 @@ export default function Santorini({ player }) {
   }, [player?.type, player?.name, level])
 
   function startNewGame() {
-    setState(createInitialState())
+    setState(createInitialState(power))
     setSelected(null)
     setStarted(true)
   }
@@ -96,13 +103,17 @@ export default function Santorini({ player }) {
       } else if (state.phase === 'move') {
         const act = chooseBotTurn(state, level)
         if (!act) return
-        const afterMove = moveWorker(state, act.from, act.to)
+        let afterMove = moveWorker(state, act.from, act.to)
         sound.play('flip')
+        if (afterMove.phase === 'move2') {
+          afterMove = act.to2 !== undefined ? moveWorker(afterMove, act.to, act.to2) : skipExtra(afterMove)
+        }
         if (afterMove.done || act.build === null) {
           setState(afterMove)
           recordOutcome(afterMove)
         } else {
-          const afterBuild = buildAt(afterMove, act.build)
+          let afterBuild = buildAt(afterMove, act.build)
+          if (afterBuild.phase === 'build2') afterBuild = skipExtra(afterBuild)
           setState(afterBuild)
           recordOutcome(afterBuild)
         }
@@ -139,6 +150,17 @@ export default function Santorini({ player }) {
       if (selected !== null && getValidMoves(state, selected).includes(idx)) {
         const next = moveWorker(state, selected, idx)
         sound.play(next.done ? 'win' : 'flip')
+        setSelected(next.phase === 'move2' ? next.movedTo : null)
+        setState(next)
+        if (next.done) recordOutcome(next)
+      }
+      return
+    }
+
+    if (state.phase === 'move2') {
+      if (getValidMoves(state, state.movedTo).includes(idx)) {
+        const next = moveWorker(state, state.movedTo, idx)
+        sound.play(next.done ? 'win' : 'flip')
         setSelected(null)
         setState(next)
         if (next.done) recordOutcome(next)
@@ -146,7 +168,7 @@ export default function Santorini({ player }) {
       return
     }
 
-    if (state.phase === 'build') {
+    if (state.phase === 'build' || state.phase === 'build2') {
       if (getValidBuilds(state).includes(idx)) {
         const next = buildAt(state, idx)
         sound.play('match')
@@ -179,12 +201,28 @@ export default function Santorini({ player }) {
             }}
           />
         )}
+        <Choices
+          title="Thẻ Thần Thoại"
+          options={POWERS}
+          value={power}
+          onChange={v => {
+            setPower(v)
+            save('santorini:power', v)
+          }}
+        />
       </StartScreen>
     )
   }
 
-  const moveTargets = state.phase === 'move' && selected !== null ? new Set(getValidMoves(state, selected)) : new Set()
-  const buildTargets = state.phase === 'build' && !isBotTurn ? new Set(getValidBuilds(state)) : new Set()
+  const activeMover = state.phase === 'move2' ? state.movedTo : selected
+  const moveTargets =
+    (state.phase === 'move' || state.phase === 'move2') && activeMover !== null && !isBotTurn
+      ? new Set(getValidMoves(state, activeMover))
+      : new Set()
+  const buildTargets =
+    (state.phase === 'build' || state.phase === 'build2') && !isBotTurn
+      ? new Set(getValidBuilds(state))
+      : new Set()
 
   const turnName =
     mode === 'bot'
@@ -215,14 +253,18 @@ export default function Santorini({ player }) {
     phaseText = `${turnName}: đặt thợ xây (${state.placedCount[state.turn] + 1}/2)`
   } else if (state.phase === 'move') {
     phaseText = selected === null ? `${turnName}: chọn thợ để di chuyển` : `${turnName}: chọn ô kề để bước sang`
+  } else if (state.phase === 'move2') {
+    phaseText = `${turnName}: bước thêm 1 lần nữa hoặc bấm Xây ngay`
+  } else if (state.phase === 'build2') {
+    phaseText = `${turnName}: xây thêm lần 2 hoặc bấm Kết thúc lượt`
   } else {
     phaseText = `${turnName}: chọn ô kề để xây +1 tầng`
   }
 
   const modeLabel =
     mode === 'bot'
-      ? `⚙ Đổi chế độ · ${MODE_NAMES[mode]} · ${LEVEL_NAMES[level]}`
-      : `⚙ Đổi chế độ · ${MODE_NAMES[mode]}`
+      ? `⚙ Đổi chế độ · ${MODE_NAMES[mode]} · ${LEVEL_NAMES[level]} · ${POWER_NAMES[power]}`
+      : `⚙ Đổi chế độ · ${MODE_NAMES[mode]} · ${POWER_NAMES[power]}`
 
   return (
     <div className="sn-wrap">
@@ -234,6 +276,20 @@ export default function Santorini({ player }) {
           <span>{phaseText}</span>
         </div>
         <div className="sn-actions">
+          {!isBotTurn && !state.done && (state.phase === 'move2' || state.phase === 'build2') && (
+            <button
+              type="button"
+              className="primary"
+              onClick={() => {
+                const next = skipExtra(state)
+                setSelected(null)
+                setState(next)
+                if (next.done) recordOutcome(next)
+              }}
+            >
+              {state.phase === 'move2' ? 'Xây ngay' : 'Kết thúc lượt'}
+            </button>
+          )}
           <SoundButton sound={sound} />
           <button type="button" className="sn-btn" onClick={handleRestart}>
             Ván mới

@@ -32,14 +32,28 @@ export function neighbors(idx) {
   return out
 }
 
-export function createInitialState() {
+export const POWERS = [
+  ['classic', 'Thường', 'Luật cổ điển: 1 bước, 1 xây'],
+  ['double_build', 'Thần Xây Đôi', 'Được xây 2 lần mỗi lượt (cùng ô tối đa tầng 3)'],
+  ['double_move', 'Thần Bước Đôi', 'Được bước 2 lần liên tiếp trước khi xây'],
+]
+
+export const POWER_NAMES = {
+  classic: 'Thường',
+  double_build: 'Thần Xây Đôi',
+  double_move: 'Thần Bước Đôi',
+}
+
+export function createInitialState(power = 'classic') {
   return {
+    power: POWER_NAMES[power] ? power : 'classic',
     levels: Array(CELLS).fill(0),
     workers: Array(CELLS).fill(0),
     turn: P1,
-    phase: 'place', // 'place' | 'move' | 'build'
+    phase: 'place', // 'place' | 'move' | 'move2' | 'build' | 'build2'
     placedCount: { [P1]: 0, [P2]: 0 },
     movedTo: null,
+    firstBuildPos: null,
     lastMove: null, // { from, to, build }
     done: false,
     winner: 0,
@@ -56,7 +70,8 @@ export function getPlayerWorkers(state, player) {
 }
 
 export function getValidMoves(state, from) {
-  if (state.done || state.phase !== 'move') return []
+  if (state.done || (state.phase !== 'move' && state.phase !== 'move2')) return []
+  if (state.phase === 'move2' && from !== state.movedTo) return []
   if (state.workers[from] !== state.turn) return []
   const fromLevel = state.levels[from]
   return neighbors(from).filter(to => {
@@ -67,8 +82,12 @@ export function getValidMoves(state, from) {
 }
 
 export function getValidBuilds(state, from = state.movedTo) {
-  if (state.done || state.phase !== 'build' || from === null) return []
-  return neighbors(from).filter(pos => state.workers[pos] === 0 && state.levels[pos] < DOME)
+  if (state.done || (state.phase !== 'build' && state.phase !== 'build2') || from === null) return []
+  return neighbors(from).filter(pos => {
+    if (state.workers[pos] !== 0 || state.levels[pos] >= DOME) return false
+    if (state.phase === 'build2' && pos === state.firstBuildPos && state.levels[pos] >= 3) return false
+    return true
+  })
 }
 
 export function hasAnyMove(state, player) {
@@ -107,7 +126,7 @@ export function placeWorker(state, pos) {
 }
 
 export function moveWorker(state, from, to) {
-  if (state.done || state.phase !== 'move') return state
+  if (state.done || (state.phase !== 'move' && state.phase !== 'move2')) return state
   if (!getValidMoves(state, from).includes(to)) return state
 
   const workers = state.workers.slice()
@@ -123,6 +142,19 @@ export function moveWorker(state, from, to) {
       done: true,
       winner: state.turn,
       winReason: 'tower',
+    }
+  }
+
+  if (state.phase === 'move' && state.power === 'double_move') {
+    const move2State = {
+      ...state,
+      workers,
+      phase: 'move2',
+      movedTo: to,
+      lastMove: { from, to, build: null, player: state.turn },
+    }
+    if (getValidMoves(move2State, to).length > 0) {
+      return move2State
     }
   }
 
@@ -147,12 +179,51 @@ export function moveWorker(state, from, to) {
   return next
 }
 
+export function skipExtra(state) {
+  if (state.done) return state
+  if (state.phase === 'move2') {
+    const next = { ...state, phase: 'build' }
+    if (getValidBuilds(next, state.movedTo).length === 0) {
+      return { ...next, done: true, winner: opponent(state.turn), winReason: 'trapped' }
+    }
+    return next
+  }
+  if (state.phase === 'build2') {
+    const nextTurn = opponent(state.turn)
+    const next = {
+      ...state,
+      turn: nextTurn,
+      phase: 'move',
+      movedTo: null,
+      firstBuildPos: null,
+    }
+    if (!hasAnyMove(next, nextTurn)) {
+      return { ...next, done: true, winner: state.turn, winReason: 'trapped' }
+    }
+    return next
+  }
+  return state
+}
+
 export function buildAt(state, pos) {
-  if (state.done || state.phase !== 'build') return state
+  if (state.done || (state.phase !== 'build' && state.phase !== 'build2')) return state
   if (!getValidBuilds(state, state.movedTo).includes(pos)) return state
 
   const levels = state.levels.slice()
   levels[pos] = levels[pos] + 1
+
+  if (state.phase === 'build' && state.power === 'double_build') {
+    const build2State = {
+      ...state,
+      levels,
+      phase: 'build2',
+      firstBuildPos: pos,
+      lastMove: { ...(state.lastMove || {}), build: pos, player: state.turn },
+    }
+    if (getValidBuilds(build2State, state.movedTo).length > 0) {
+      return build2State
+    }
+  }
 
   const nextTurn = opponent(state.turn)
   const next = {
@@ -161,6 +232,7 @@ export function buildAt(state, pos) {
     turn: nextTurn,
     phase: 'move',
     movedTo: null,
+    firstBuildPos: null,
     lastMove: { ...(state.lastMove || {}), build: pos, player: state.turn },
   }
 
@@ -255,14 +327,22 @@ export function chooseBotTurn(state, level = 'kho') {
   for (const from of workers) {
     const moves = getValidMoves(state, from)
     for (const to of moves) {
-      const afterMove = moveWorker(state, from, to)
+      let afterMove = moveWorker(state, from, to)
       if (afterMove.done && afterMove.winner === bot) {
         return { from, to, build: null }
+      }
+      if (afterMove.phase === 'move2') {
+        const winMove2 = getValidMoves(afterMove, to).find(m2 => afterMove.levels[m2] === 3)
+        if (winMove2 !== undefined) {
+          return { from, to, to2: winMove2, build: null }
+        }
+        afterMove = skipExtra(afterMove)
       }
       if (afterMove.done) continue
       const builds = getValidBuilds(afterMove, to)
       for (const build of builds) {
-        const afterBuild = buildAt(afterMove, build)
+        let afterBuild = buildAt(afterMove, build)
+        if (afterBuild.phase === 'build2') afterBuild = skipExtra(afterBuild)
         actions.push({ from, to, build, score: evaluateState(afterBuild, bot) })
       }
     }
