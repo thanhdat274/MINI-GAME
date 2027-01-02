@@ -1573,6 +1573,15 @@ export const guides = [
     play:[['dai-chien-bong-ne-3d','Chơi ngay']]
   },
   {
+    id:'bong-chuyen-bai-bien-3d', name:'Bóng chuyền bãi biển 3D', cover:'volley', people:'1–6 người',
+    goal:'Đưa bóng chạm cát bên sân đối thủ. Đội nào đạt 7 điểm trước sẽ thắng.',
+    steps:['Ghế lẻ vào đội xanh, ghế chẵn vào đội cam. Máy bù đủ hai đội. Bạn có vòng trắng dưới chân.','Di chuyển bằng cần cảm ứng, WASD hoặc phím mũi tên đến vòng dự báo bóng rơi. Đứng gần bóng để tự đỡ.','Nhấn Space để giao bóng hoặc nhảy đập. Nhảy sát lưới để chắn bóng. Nhấn E trước khi đỡ để chuyền cho đồng đội.'],
+    figure:<strong>🏝️　🏐　🌊</strong>,caption:'Di chuyển ngang sân khi chạm bóng để điều hướng cú đánh.',
+    tips:['Mỗi đội được chạm tối đa ba lần. Khi đánh đơn, hãy nhảy đúng lúc bóng hạ xuống.','Sau vài giây hệ thống sẽ tự giao bóng. Bóng không qua lưới hoặc rơi ngoài sân sẽ mất điểm.'],
+    score:'Mỗi pha thắng được một điểm và quyền giao bóng. Sau 3 phút, đội dẫn điểm thắng. Bằng điểm thì hòa.',
+    play:[['bong-chuyen-bai-bien-3d','Chơi ngay']]
+  },
+  {
     id:'chuyen-nha', name:'Chuyển nhà siêu quậy 3D', cover:'moving', people:'1–4 người',
     goal:'Đưa tất cả đồ đạc qua vạch sọc vàng vào thùng xe trước khi hết giờ.',
     steps:['Dùng WASD, phím mũi tên hoặc cần điều khiển để đi. Đứng sát món đồ có vòng sáng rồi nhấn E hoặc Nâng.','Giữ Q hoặc R để xoay khi đang khiêng. Đi cùng hướng với bạn để khiêng nhanh hơn. Nhấn E để thả, Space để ném theo hướng nhìn.','Đưa đồ vào đuôi xe bên phải. Xe tự xếp hàng. Ở chung cư, đợi sàn nâng hạ xuống.'],
