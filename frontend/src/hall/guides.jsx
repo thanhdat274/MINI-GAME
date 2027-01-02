@@ -2959,5 +2959,13 @@ export const guides = [
     tips: ['Lùi về trước khung khi đĩa đang lao tới.'],
     score: 'Không lưu điểm.',
     play: [['khuc-con-cau-ban', 'Chơi ngay']]
+  },
+  {
+    id: 'co-chiem-goc', name: 'Cờ Chiếm Góc', cover: 'corner', people: '1–2 người',
+    goal: 'Phủ được nhiều ô hơn đối thủ bằng 21 khối hình của mình.',
+    steps: ['Khối đầu tiên phải phủ ô có chấm màu của bạn.', 'Các khối sau phải chạm góc một khối cùng màu, không được chung cạnh.', 'Chọn khối, xoay hoặc lật, chạm vào bàn rồi bấm Đặt khối. Hết chỗ đặt thì đối thủ đi tiếp, cả hai hết chỗ thì đếm ô.'],
+    tips: ['Đặt khối to trước và vươn góc sang phía đối thủ.'],
+    score: 'Không lưu điểm.',
+    play: [['co-chiem-goc', 'Chơi ngay']]
   }
 ]

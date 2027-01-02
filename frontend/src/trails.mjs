@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ corner:[12,'Chơi hết một ván','Thắng máy','Thắng máy mức Khó'],
  airhockey:[5,'Đấu hết một trận','Thắng máy','Thắng máy mức Khó'],
  tankduel:[8,'Đấu hết một trận','Thắng máy','Thắng máy mức Khó'],
  goatcatch:[5,'Bắt được dê','Bắt được ở mức Khó','Còn dư 15 bước'],
