@@ -74,6 +74,7 @@ const games = new Map([
   ['/meo-no',[React.lazy(()=>import('./games/meowboom/MeowBoom')),'Mèo nổ']],
   ['/co-tu-dong',[React.lazy(()=>import('./games/autobattler/AutoBattler')),'Cờ tự động mini']],
   ['/ban-bong-mau',[React.lazy(()=>import('./games/bubbles/Bubbles')),'Bắn bóng màu']],
+  ['/giai-tranh-so',[React.lazy(()=>import('./games/nonogram/Nonogram')),'Giải tranh số']],
   ['/gap-thu-bong-3d',[React.lazy(()=>import('./games/claw/Claw')),'Gắp thú bông 3D']],
   ['/dau-gia-kho-hang-bi-an',[React.lazy(()=>import('./games/auction/Auction')),'Đấu giá kho hàng bí ẩn']],
   ['/quan-ly-cong-vien-giai-tri',[React.lazy(()=>import('./games/park/Park')),'Quản lý công viên giải trí']],

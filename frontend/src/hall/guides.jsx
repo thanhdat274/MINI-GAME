@@ -420,6 +420,19 @@ export const guides = [
     play: [['ban-bong-mau', 'Chơi ngay']]
   },
   {
+    id: 'giai-tranh-so', name: 'Giải tranh số', cover: 'nonogram', people: '1 người',
+    goal: 'Dựa vào các con số gợi ý ở đầu hàng và cột để tô đúng các ô, mở ra bức tranh pixel bí mật.',
+    steps: [
+      'Chọn cỡ bàn (5×5, 8×8 hoặc 10×10) và chọn một bức tranh hoặc bàn ngẫu nhiên.',
+      'Mỗi con số cho biết độ dài một nhóm ô liền nhau cần tô trên hàng/cột đó; nhiều số cách nhau nghĩa là giữa các nhóm có ít nhất 1 ô trống.',
+      'Dùng chế độ Tô ô (■) để tô ô đúng và Đánh dấu (✕) để gạch bỏ ô chắc chắn trống (chuột phải trên máy tính đánh dấu nhanh).',
+      'Hoàn thành tất cả các ô đúng trước khi hết 3 trái tim.'
+    ],
+    tips: ['Bắt đầu từ những hàng hoặc cột có số lớn nhất (ví dụ số 5 trên bàn 5×5 là tô kín cả hàng).', 'Đánh dấu ✕ ngay những ô chắc chắn trống giúp suy luận các hàng giao nhau rất nhanh.'],
+    score: 'Hệ thống lưu các bức tranh đã giải xong (★) và thời gian hoàn thành nhanh nhất.',
+    play: [['giai-tranh-so', 'Chơi ngay']]
+  },
+  {
     id: 'golf-mini',
     name: 'Golf mini',
     cover: 'golf',
