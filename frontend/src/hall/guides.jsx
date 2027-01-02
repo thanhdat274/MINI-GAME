@@ -2281,4 +2281,16 @@ export const guides = [
     score: 'Lưu số trận thắng theo cỡ bàn 4×4, 5×5 và độ khó.',
     play: [['noi-diem-dong-o', 'Chơi ngay']]
   },
+  {
+    id: 'vo-canh-vuot-ong', name: 'Vỗ cánh vượt ống', cover: 'flappy', people: '1 người',
+    goal: 'Giữ nhịp vỗ cánh để chú chim bay qua thật nhiều khe ống xanh mà không va chạm.',
+    steps: [
+      'Chạm màn hình, bấm chuột hoặc nhấn Space để chim vỗ cánh bay lên.',
+      'Mỗi khe ống vượt qua được cộng 1 điểm.',
+      'Đạt mốc 5, 15, 30, 50 điểm để nhận huy chương Đồng, Bạc, Vàng, Bạch Kim.'
+    ],
+    tips: ['Giữ chim ở nửa dưới khe ống rồi vỗ nhẹ từng nhịp đều thay vì bấm dồn dập.'],
+    score: 'Lưu kỷ lục điểm cao nhất cho chế độ Cổ điển và Khó.',
+    play: [['vo-canh-vuot-ong', 'Chơi ngay']]
+  },
 ]

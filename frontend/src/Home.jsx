@@ -119,6 +119,7 @@ import DapNieuCover from './games/dapnieu/Cover'
 import DartsCover from './games/darts/Cover'
 import DoodleJumpCover from './games/doodlejump/Cover'
 import DotsBoxesCover from './games/dotsboxes/Cover'
+import FlappyCover from './games/flappy/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -656,6 +657,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'flappy',group:'hanh-dong',path:'vo-canh-vuot-ong',name:'Vỗ cánh vượt ống',detail:'1 người · 1 chạm né ống · 4 hạng huy chương',Cover:FlappyCover},
   {id:'dotsboxes',group:'co',path:'noi-diem-dong-o',name:'Nối điểm đóng ô',detail:'1–2 người · Bàn 4×4 & 5×5 · Đấu máy & Cùng máy',Cover:DotsBoxesCover},
   {id:'doodlejump',group:'hanh-dong',path:'nhay-len-may',name:'Nhảy lên mây',detail:'1 người · Lò xo, tên lửa & Bậc di chuyển · Vô tận',Cover:DoodleJumpCover},
   {id:'darts',group:'hanh-dong',path:'nem-phi-tieu',name:'Ném phi tiêu',detail:'1–2 người · 301 & 501 · Canh tâm 2 nhịp',Cover:DartsCover},
