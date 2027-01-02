@@ -133,6 +133,7 @@ import JungleChessCover from './games/junglechess/Cover'
 import KenKenCover from './games/kenken/Cover'
 import KiteCover from './games/kite/Cover'
 import KnifeHitCover from './games/knifehit/Cover'
+import LaserMazeCover from './games/lasermaze/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -670,6 +671,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'lasermaze',group:'giai-do',path:'phan-xa-laser',name:'Phản xạ Laser',detail:'1 người · 15 màn giải đố quang học · Xoay gương',Cover:LaserMazeCover},
   {id:'knifehit',group:'hanh-dong',path:'nem-dao',name:'Ném dao trúng đích',detail:'1 người · Vượt màn · Khúc gỗ xoay & Đấu Boss',Cover:KnifeHitCover},
   {id:'kite',group:'dan-gian',path:'tha-dieu',name:'Thả diều cánh đồng',detail:'1 người · Kéo thả dây lách gió · Ăn mây vàng',Cover:KiteCover},
   {id:'kenken',group:'giai-do',path:'toan-hoc-kenken',name:'Toán học KenKen',detail:'1 người · Bàn 4×4 đến 6×6 · Giải cụm phép tính',Cover:KenKenCover},

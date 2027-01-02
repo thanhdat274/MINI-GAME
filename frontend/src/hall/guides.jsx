@@ -2449,4 +2449,16 @@ export const guides = [
     score: 'Lưu kỷ lục màn cao nhất và tổng điểm theo chế độ Vượt màn & Khó.',
     play: [['nem-dao', 'Chơi ngay']]
   },
+  {
+    id: 'phan-xa-laser', name: 'Phản xạ Laser', cover: 'lasermaze', people: '1 người',
+    goal: 'Xoay các tấm gương trên bàn để dẫn tia sáng laser từ nguồn phát chiếu trúng đích.',
+    steps: [
+      'Tia laser bắn thẳng từ nguồn phát và phản xạ 90 độ khi gặp gương chéo (/ hoặc \\).',
+      'Bấm vào từng tấm gương để xoay hướng phản xạ.',
+      'Tránh để tia chiếu vào tường chắn; khi tia chạm đích là qua màn.'
+    ],
+    tips: ['Lần ngược đường đi từ đích về nguồn phát giúp tìm góc gương nhanh hơn.', 'Dùng nút Gợi ý nếu bị kẹt ở các màn 7×7 khó.'],
+    score: 'Lưu tiến độ số màn đã hoàn thành qua 15 màn từ Dễ đến Khó.',
+    play: [['phan-xa-laser', 'Chơi ngay']]
+  },
 ]
