@@ -209,7 +209,7 @@ Kiểm thử bằng `node --test backend/site/hall.test.js`.
 
 ## Cờ caro
 
-Mở `/co-caro`. X đi trước trên bàn 15 × 15, bên nào có ít nhất 5 quân liên tiếp theo hàng ngang, dọc hoặc chéo sẽ thắng, kể cả khi bị chặn hai đầu. Có thể bật luật Chặn hai đầu: đúng 5 quân bị chặn cả hai đầu thì chưa thắng. Luật Renju: X đi trước nhưng bị cấm ba-ba, bốn-bốn và sáu quân trở lên; O không bị cấm.
+Mở `/co-caro`. X đi trước trên bàn 15 × 15, bên nào có ít nhất 5 quân liên tiếp theo hàng ngang, dọc hoặc chéo sẽ thắng, kể cả khi bị chặn hai đầu. Có thể bật luật Chặn hai đầu: đúng 5 quân bị chặn cả hai đầu thì chưa thắng. Luật Renju: X đi trước nhưng bị cấm ba-ba, bốn-bốn và sáu quân trở lên; O không bị cấm. Chế độ Cờ thế có 30 thế "thắng trong 3 nước" (`puzzle.mjs`, `puzzles.mjs`, `PuzzleGame.jsx`): mỗi nước phải tạo bốn quân ép O chặn.
 
 - Đấu máy có ba mức Dễ, Trung bình và Khó. Độ khó được lưu trên trình duyệt. Cùng máy cho phép hai người chơi luân phiên.
 - Mức Khó nằm trong `frontend/src/games/caro/hard.mjs`. Máy chủ đi lại ván để kiểm tra kết quả, nên máy phải ra cùng một nước với cùng seed: giới hạn bằng số nút, không bằng thời gian.

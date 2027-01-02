@@ -7,6 +7,7 @@ import {emptyGame, place, swapChoice, computerMove, hint, losingMove, SIZES, sid
 import Room, {hasSeat,inviteCode} from './Room'
 import {Board,Players,Result} from './Table'
 import Ranking from './Ranking'
+import Puzzle, {PuzzleChoices} from './PuzzleGame'
 import {read,save} from '../../storage'
 import './caro.css'
 import useGameSounds from '../../useGameSounds'
@@ -22,7 +23,7 @@ import draw from './audio/draw.mp3'
 
 const files = { X, O, victory, loss, draw }
 
-const modes = [[0,'Đấu máy'],[1,'Cùng máy'],[2,'Phòng online']]
+const modes = [[0,'Đấu máy'],[1,'Cùng máy'],[2,'Phòng online'],[3,'Cờ thế']]
 const levels = {easy:'Dễ',medium:'Trung bình',hard:'Khó'}
 const newSeed = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
 
@@ -219,11 +220,12 @@ export default function Caro({player}) {
   })
   const opponentKey = 'caro:opponent:'+player.type+':'+player.name
   const [opponent,setOpponent] = useState(()=>restored?.opponent || read(opponentKey) || '')
+  const [puzzle,setPuzzle] = useState(0)
   const playing = useRef(false) // Ván trên máy đang dở thì hỏi trước khi bỏ.
   const sound = useGameSounds('caro:sound', files)
   const exit = ()=>{
     playing.current = false
-    if (mode!==2) save(localKey('caro',player),'')
+    if (mode<2) save(localKey('caro',player),'')
     setRestored(null)
     setStarted(false)
     window.scrollTo(0,0)
@@ -243,11 +245,12 @@ export default function Caro({player}) {
       <input type="text" className="entry-name" aria-label="Tên khách chơi quân O" maxLength={20} value={opponent} placeholder="Người chơi 2"
         onChange={e=>{setOpponent(e.target.value); save(opponentKey,e.target.value)}}/>
     </div>}
-    <Choices title={mode===2 ? 'Luật khi bạn tạo phòng' : 'Kiểu luật'} options={[[false,'Caro','Luật quen thuộc'],[true,'Renju','Quân X có nước cấm']]}
-      value={renju} onChange={value=>{setRenju(value); save('caro:renju',value)}}/>
-    {!renju && <Choices title="Luật thắng" options={[[false,'Tự do','Đủ 5 quân là thắng'],[true,'Chặn hai đầu','5 quân bị chặn cả hai đầu thì chưa thắng']]}
+    {mode===3 && <PuzzleChoices player={player} index={puzzle} onIndex={setPuzzle}/>}
+    {mode!==3 && <Choices title={mode===2 ? 'Luật khi bạn tạo phòng' : 'Kiểu luật'} options={[[false,'Caro','Luật quen thuộc'],[true,'Renju','Quân X có nước cấm']]}
+      value={renju} onChange={value=>{setRenju(value); save('caro:renju',value)}}/>}
+    {mode!==3 && !renju && <Choices title="Luật thắng" options={[[false,'Tự do','Đủ 5 quân là thắng'],[true,'Chặn hai đầu','5 quân bị chặn cả hai đầu thì chưa thắng']]}
       value={block} onChange={value=>{setBlock(value); save('caro:block',value)}}/>}
-    {mode!==2 && !renju && <>
+    {mode<2 && !renju && <>
       <Choices title="Khai cuộc" options={[[false,'Thường','X đi trước'],[true,'Swap2','Đặt 3 quân rồi chọn bên']]}
         value={swap2} onChange={value=>{setSwap2(value); save('caro:swap2',value)}}/>
       <Choices title="Luật hơn 5 quân" options={[[false,'5 quân trở lên','6+ quân vẫn thắng'],[true,'Đúng 5 quân','6+ quân không thắng']]}
@@ -258,12 +261,12 @@ export default function Caro({player}) {
   </StartScreen>
   return <main className="caro" onClickCapture={sound.enabled ? sound.prepare : undefined}>
     <div className="caro-heading">
-      <small>✦ CHIẾN THUẬT · {mode===2 || renju ? '15 × 15' : `${size} × ${size}`}</small>
+      <small>✦ CHIẾN THUẬT · {mode>=2 || renju ? '15 × 15' : `${size} × ${size}`}</small>
       <div className="caro-title"><h1>Cờ caro</h1><SoundButton sound={sound}/></div>
-      <p>X đi trước. {renju && mode!==2 ? 'X phải nối đúng 5 quân và không được đi vào ô cấm, O nối từ 5 quân là thắng.' : <>Nối {exact && mode!==2 ? 'đúng' : 'ít nhất'} 5 quân theo hàng ngang, dọc hoặc chéo để thắng.{block && mode!==2 && ' Đúng 5 quân mà bị chặn cả hai đầu thì chưa thắng.'}</>}</p>
+      <p>{mode===3 ? 'Thắng trong 3 nước, O luôn chặn.' : <>X đi trước. {renju && mode!==2 ? 'X phải nối đúng 5 quân và không được đi vào ô cấm, O nối từ 5 quân là thắng.' : <>Nối {exact && mode!==2 ? 'đúng' : 'ít nhất'} 5 quân theo hàng ngang, dọc hoặc chéo để thắng.{block && mode!==2 && ' Đúng 5 quân mà bị chặn cả hai đầu thì chưa thắng.'}</>}</>}</p>
       <ModeButton onClick={leave}>⚙ Đổi chế độ · {modes[mode][1]}{mode===0 && ' · '+levels[level]}</ModeButton>
     </div>
-    {mode===2 ? <Room sound={sound} player={player} exit={exit} block={block} renju={renju}/> : <Local restored={restored} sound={sound} cpu={mode===0} player={player}
+    {mode===3 ? <Puzzle key={puzzle} index={puzzle} onIndex={setPuzzle} player={player} sound={sound} playing={playing}/> : mode===2 ? <Room sound={sound} player={player} exit={exit} block={block} renju={renju}/> : <Local restored={restored} sound={sound} cpu={mode===0} player={player}
       level={level} block={block} exact={exact} size={size} renju={renju} swap2={!renju && swap2} opponent={opponent} playing={playing}/>}
   </main>
 }
