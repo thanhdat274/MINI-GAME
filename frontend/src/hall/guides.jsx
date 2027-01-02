@@ -2185,4 +2185,16 @@ export const guides = [
     score: 'Lưu kỷ lục quãng đường xa nhất cho chế độ Cổ điển và Giờ cao điểm.',
     play: [['vuot-duong-dong-duc', 'Chơi ngay']]
   },
+  {
+    id: 'cuop-co', name: 'Cướp cờ sân đình', cover: 'cuopco', people: '1 người',
+    goal: 'Nghe hiệu lệnh chạy lên cướp cờ ở giữa sân và mang về vạch nhà, hoặc đuổi chạm đối thủ trước khi họ về đích.',
+    steps: [
+      'Chờ trọng tài hô "CƯỚP!" rồi mới xuất phát (chạy sớm sẽ bị phạt phạm quy).',
+      'Dùng phím mũi tên / WASD hoặc nút điều hướng chạy tới giữa sân lấy cờ rồi quay về vạch nhà mình.',
+      'Nếu đối thủ lấy cờ trước, hãy đuổi theo chạm vào đối thủ trước khi họ qua vạch để ghi điểm.'
+    ],
+    tips: ['Đánh lừa đối thủ bằng cách lách hướng chéo khi đang cầm cờ chạy về.'],
+    score: 'Thi đấu 5 hiệp hoặc 7 hiệp, lưu số trận thắng theo mức Dễ và Khó.',
+    play: [['cuop-co', 'Chơi ngay']]
+  },
 ]
