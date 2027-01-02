@@ -69,6 +69,7 @@ const art = {
   badminton: ['#037c77', <g {...line}><ellipse cx="27" cy="19" rx="10" ry="14" transform="rotate(35 27 19)" fill="#fff"/><path d="M20 30L10 43M23 11l10 9M19 17l11 10M32 10L20 25" strokeWidth="3"/></g>],
   siege: ['#4d419b',<path {...line} fill="#ffcc54" d="M6 39V10h6v6h6v-6h5v12h3V10h5v6h5v-6h6v29z"/>],
   rail: ['#197c78',<g {...line}><rect x="10" y="5" width="28" height="31" rx="7" fill="#ffbc34"/><path d="M14 20h20M17 36l-6 7m20-7 6 7M17 28h2m10 0h2"/></g>],
+  robot: ['#83e6ff',<g {...line}><rect x='6' y='12' width='34' height='26' rx='7' fill='#fff'/><path d='M23 5v7M15 21v4M31 21v4M17 32h12'/></g>],
   moving: ['#197c78',<g {...line}><path d="M4 13h24v21H4zm24 6h9l7 8v7H28z" fill="#ffbc34"/><circle cx="13" cy="35" r="4"/><circle cx="36" cy="35" r="4"/></g>],
   bridge: ['#116477', <path {...line} d="M5 32h38M6 32L16 12l9 20 8-20 10 20M16 12h17"/>],
   timber: ['#11796e', <g {...line} fill="#ffcf85"><path d="M8 10h32v8H8zM12 20h24v8H12zM8 30h32v8H8z"/></g>],

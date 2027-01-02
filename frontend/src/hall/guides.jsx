@@ -1546,6 +1546,15 @@ export const guides = [
     play:[['dieu-phoi-duong-sat','Chơi ngay']]
   },
   {
+    id:'dau-truong-robot-3d', name:'Đấu trường robot 3D', cover:'robot', people:'1–8 người',
+    goal:'Hạ 5 robot trước đối thủ hoặc dẫn đầu khi hết 90 giây.',
+    steps:['Chọn khung robot và vũ khí. Khi chơi online, bạn có thể đổi trang bị ở phòng chờ.','Di chuyển bằng WASD, phím mũi tên hoặc cần cảm ứng. Giữ Space hoặc nút Bắn để tự ngắm đối thủ gần nhất không bị chắn.','Nhấn E để bật khiên trong 1,5 giây. Nhặt hộp chữ thập xanh ở giữa sàn để hồi giáp.'],
+    figure:<strong>🤖　⚡　🤖</strong>,caption:'Núp sau trụ để tránh đạn, rồi vòng ra phản công.',
+    tips:['Súng chùm mạnh ở gần. Pháo nặng bắn chậm. Liên thanh thích hợp để bám đuổi.','Robot bị hạ sẽ hồi sinh sau 2 giây. Khiên cần 7 giây để nạp lại.'],
+    score:'Mỗi lần hạ đối thủ được 1 điểm. Nếu bằng điểm cao nhất khi hết giờ, trận đấu hòa.',
+    play:[['dau-truong-robot-3d','Chơi ngay']]
+  },
+  {
     id:'chuyen-nha', name:'Chuyển nhà siêu quậy 3D', cover:'moving', people:'1–4 người',
     goal:'Đưa tất cả đồ đạc qua vạch sọc vàng vào thùng xe trước khi hết giờ.',
     steps:['Dùng WASD, phím mũi tên hoặc cần điều khiển để đi. Đứng sát món đồ có vòng sáng rồi nhấn E hoặc Nâng.','Giữ Q hoặc R để xoay khi đang khiêng. Đi cùng hướng với bạn để khiêng nhanh hơn. Nhấn E để thả, Space để ném theo hướng nhìn.','Đưa đồ vào đuôi xe bên phải. Xe tự xếp hàng. Ở chung cư, đợi sàn nâng hạ xuống.'],

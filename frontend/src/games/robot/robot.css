@@ -1,0 +1,28 @@
+main.rb3-game{display:block;width:min(1160px,96vw);margin:4px auto;text-align:center;color:var(--ink);font-size:clamp(13px,1.55vw,16px)}
+.rb3-head,.rb3-team,.rb3-controls{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.rb3-head{margin-bottom:5px;font-weight:700}
+.rb3-head strong{background:#24334d;color:white;padding:6px 11px;border-radius:12px;min-width:64px;font-variant-numeric:tabular-nums}
+.rb3-team{margin:4px auto 7px;gap:7px}
+.rb3-team span{border-left:7px solid;padding-left:5px;max-width:24%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rb3-scene{position:relative;width:100%;height:clamp(224px,calc(100dvh - 392px),680px);max-height:64vw;overflow:hidden;border-radius:18px;background:#aedcd4}
+.rb3-scene canvas{display:block;width:100%;height:100%;touch-action:none}
+.rb3-end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:#10243ebf;color:white;font-size:18px}
+.rb3-end strong{color:#ffcf43;font-size:36px;letter-spacing:.15em}
+.rb3-game button{font:inherit;font-weight:700;min-height:44px;padding:6px 12px}
+.rb3-head button{padding:4px;min-width:40px}
+.rb3-end button{width:auto;margin:4px}
+.rb3-status{font-weight:650;padding:6px 0}
+.rb3-controls{gap:16px;user-select:none;touch-action:none;margin:0 auto 6px}
+.rb3-pad{display:grid;place-items:center;border:3px solid #24334d;width:96px;height:96px;background:radial-gradient(#6385a8,#2a4369);border-radius:50%;touch-action:none;cursor:grab}
+.rb3-pad i{width:41%;height:41%;border-radius:50%;background:linear-gradient(140deg,#fff,#b8d4ef);border:2px solid #1d3159;box-shadow:0 4px #192949}
+.rb3-buttons{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+.rb3-buttons button{touch-action:none}
+.rb3-buttons .rb3-grab{background:#ffcf3d;color:#17263f}
+@media(max-width:600px){.rb3-head{gap:5px}.rb3-head button{min-width:33px}.rb3-controls small{display:none}.rb3-controls{gap:8px}.rb3-buttons button{padding:5px 8px}.rb3-head strong{padding:6px;min-width:47px}.rb3-scene{height:63vw}.rb3-team{font-size:11px}.rb3-status{min-height:32px}}
+@media(max-height:550px) and (orientation:landscape){.rb3-scene{height:60vh}.rb3-controls{position:absolute;left:3%;right:3%;bottom:12%;justify-content:space-between;pointer-events:none;opacity:.82}.rb3-controls>*{pointer-events:auto}.rb3-controls small{display:none}}
+
+@media(max-width:600px) and (orientation:portrait){.rb3-scene{height:clamp(230px,calc(100dvh - 365px),145vw);max-height:none}.rb3-status{min-height:30px}.rb3-controls{gap:18px}}
+
+.rb3-buttons{grid-template-columns:1fr}.rb3-game .rb3-scene{background:#172d40}.rb3-team span{max-width:28%}
+
+.rb3-equip{border:0;padding:0;min-width:0;margin:8px auto;display:grid;gap:9px}.rb3-game .rb3-equip{max-width:520px}.rb3-team span{font-weight:bold}.rb3-scene{isolation:isolate}
