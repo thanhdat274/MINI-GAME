@@ -2257,4 +2257,16 @@ export const guides = [
     score: 'Lưu số trận thắng khi đấu máy theo thể thức 301 và 501.',
     play: [['nem-phi-tieu', 'Chơi ngay']]
   },
+  {
+    id: 'nhay-len-may', name: 'Nhảy lên mây', cover: 'doodlejump', people: '1 người',
+    goal: 'Bật nhảy liên tục trên các bậc thang để leo lên độ cao kỷ lục mà không bị rơi xuống đáy.',
+    steps: [
+      'Nhân vật tự động bật nhảy khi rơi trúng bậc thang.',
+      'Dùng phím mũi tên / A–D hoặc nút Trái/Phải để di chuyển (đi xuyên qua biên trái–phải).',
+      'Tận dụng lò xo và tên lửa để bay vọt lên cao, tránh rơi khỏi bậc vỡ 1 lần.'
+    ],
+    tips: ['Tận dụng cơ chế xuyên biên trái–phải để đón các bậc thang ở rìa màn hình.'],
+    score: 'Lưu kỷ lục độ cao tối đa cho chế độ Cổ điển và Khó.',
+    play: [['nhay-len-may', 'Chơi ngay']]
+  },
 ]

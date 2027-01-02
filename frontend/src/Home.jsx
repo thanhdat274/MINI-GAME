@@ -117,6 +117,7 @@ import CutRopeCover from './games/cutrope/Cover'
 import DanhKhangCover from './games/danhkhang/Cover'
 import DapNieuCover from './games/dapnieu/Cover'
 import DartsCover from './games/darts/Cover'
+import DoodleJumpCover from './games/doodlejump/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -654,6 +655,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'doodlejump',group:'hanh-dong',path:'nhay-len-may',name:'Nhảy lên mây',detail:'1 người · Lò xo, tên lửa & Bậc di chuyển · Vô tận',Cover:DoodleJumpCover},
   {id:'darts',group:'hanh-dong',path:'nem-phi-tieu',name:'Ném phi tiêu',detail:'1–2 người · 301 & 501 · Canh tâm 2 nhịp',Cover:DartsCover},
   {id:'dapnieu',group:'dan-gian',path:'dap-nieu',name:'Bịt mắt đập niêu',detail:'1 người · Dân gian sân đình · Lễ hội & Vô tận',Cover:DapNieuCover},
   {id:'danhkhang',group:'dan-gian',path:'danh-khang',name:'Đánh khăng tuổi thơ',detail:'1 người · 2 nhịp hất & đánh bay · 5 lượt & Đấu máy',Cover:DanhKhangCover},
