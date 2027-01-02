@@ -37,7 +37,7 @@
 
 .dk-pill.accent {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
 }
 
 .dk-actions {
