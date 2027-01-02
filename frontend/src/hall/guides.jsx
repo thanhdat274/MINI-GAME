@@ -2870,5 +2870,17 @@ export const guides = [
     tips: ['Quan sát tảng đá nằm cạnh ô Cửa thoát — đó thường là điểm chặn cuối cùng bạn cần trượt tới.'],
     score: 'Lưu tiến độ số màn đã qua và kỷ lục số bước ít nhất từng màn.',
     play: [['me-cung-bang-truot', 'Chơi ngay']]
+  },
+  {
+    id: 'da-phat-den', name: 'Đá Phạt Đền 11m', cover: 'penalty', people: '1–2 người',
+    goal: 'Ghi nhiều bàn thắng hơn đối thủ sau 5 lượt sút luân lưu (và loạt Sudden Death nếu hòa).',
+    steps: [
+      'Khi sút phạt: chọn 1 trong 6 vùng khung thành rồi canh thanh lực dao động để dứt điểm chuẩn xác.',
+      'Khi làm thủ môn: đoán và chọn hướng đổ người để cản phá cú sút của đối thủ.',
+      'Hỗ trợ Đấu máy (Dễ/Khó) và 2 người cùng máy.'
+    ],
+    tips: ['Sút vào 2 góc cao khó bị bắt hơn nhưng cần canh thanh lực chuẩn để không bay vọt xà.'],
+    score: 'Lưu số trận thắng loạt luân lưu theo độ khó.',
+    play: [['da-phat-den', 'Chơi ngay']]
   }
 ]
