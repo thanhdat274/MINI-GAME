@@ -2642,4 +2642,16 @@ export const guides = [
     score: 'Lưu kỷ lục điểm cao nhất cho chế độ Cổ điển và Dốc hiểm.',
     play: [['truot-tuyet', 'Chơi ngay']]
   },
+  {
+    id: 'xep-tranh-truot', name: 'Xếp tranh trượt 15 ô', cover: 'sliding', people: '1 người',
+    goal: 'Trượt các ô vuông vào khoảng trống để sắp xếp đúng thứ tự từ 1 đến hết (hoặc hoàn chỉnh bức tranh).',
+    steps: [
+      'Bấm vào ô nằm kề khoảng trống (hoặc dùng phím mũi tên / WASD) để trượt ô đó.',
+      'Chọn cỡ bàn 3×3 (8 ô), 4×4 (15 ô) hoặc 5×5 (24 ô) và chủ đề Số hoặc Tranh màu.',
+      'Mọi bàn xáo trộn đều được kiểm tra 100% có lời giải.'
+    ],
+    tips: ['Giải từng hàng trên cùng và cột ngoài cùng bên trái trước để thu nhỏ dần phạm vi.'],
+    score: 'Lưu kỷ lục số bước ít nhất và thời gian nhanh nhất cho mỗi cỡ bàn.',
+    play: [['xep-tranh-truot', 'Chơi ngay']]
+  },
 ]

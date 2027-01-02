@@ -149,6 +149,7 @@ import QuoridorCover from './games/quoridor/Cover'
 import RunnerCover from './games/runner/Cover'
 import SantoriniCover from './games/santorini/Cover'
 import SkiCover from './games/ski/Cover'
+import SlidingCover from './games/sliding/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -686,6 +687,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'sliding',group:'giai-do',path:'xep-tranh-truot',name:'Xếp tranh trượt 15 ô',detail:'1 người · 3×3, 4×4, 5×5 · Số & Tranh màu',Cover:SlidingCover},
   {id:'ski',group:'hanh-dong',path:'truot-tuyet',name:'Trượt tuyết né cây',detail:'1 người · Lách cây thông & Xuyên cổng cờ tính điểm',Cover:SkiCover},
   {id:'santorini',group:'co',path:'co-xay-thap',name:'Cờ Xây Tháp',detail:'1–2 người · Bàn 5×5 · Xây tháp leo tầng 3 thắng ngay',Cover:SantoriniCover},
   {id:'runner',group:'hanh-dong',path:'chay-vo-tan',name:'Chạy vô tận',detail:'1 người · Nhảy trượt né chướng ngại · Ngày & Đêm',Cover:RunnerCover},

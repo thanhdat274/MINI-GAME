@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ sliding:[10,'Giải bàn 3×3','Giải bàn 4×4','Giải bàn 5×5'],
  runner:[5,'Chạy được 200 mét','Chạy được 500 mét','Chạy được 1.500 mét'],
  quoridor:[10,'Đặt một bức tường chắn đường','Thắng một ván','Thắng máy mức Khó trên bàn 9×9'],
  pipeconnect:[8,'Nối xong một bàn 5×5','Nối xong một bàn 6×6','Nối xong một bàn 7×7'],
