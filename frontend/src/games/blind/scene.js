@@ -1,13 +1,15 @@
 import {neighbor} from './rules.mjs'
 import * as T from 'three'
+import {sizer} from '../../three-kit.mjs'
+import {lightMode} from '../../quality'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 
 export function mount(canvas,initial,me){
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-9,9,6,-6,.1,90)
- const renderer=new T.WebGLRenderer({canvas,antialias:true})
- renderer.setPixelRatio(Math.min(1.65,devicePixelRatio))
- renderer.shadowMap.enabled=true
+ const renderer=new T.WebGLRenderer({canvas,antialias:!lightMode()})
+ const sharp=sizer(renderer,canvas,1.65)
+ renderer.shadowMap.enabled=!lightMode()
  renderer.shadowMap.type=T.PCFShadowMap
  cam.position.set(0,24,13);cam.lookAt(0,.36,0)
  const light=new T.DirectionalLight(0xfff2dc,2.1)
@@ -87,6 +89,7 @@ export function mount(canvas,initial,me){
  }
  let w,h,n,previous=-1,stepAt=0,fromX=0,fromZ=0
  function draw(g){
+  sharp(performance.now())
   const t=calm?0:performance.now()*.001
   if(w!==canvas.clientWidth||h!==canvas.clientHeight||n!==g.n){
    w=canvas.clientWidth;h=canvas.clientHeight;n=g.n
