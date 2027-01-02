@@ -2365,4 +2365,16 @@ export const guides = [
     score: 'Lưu tiến độ số màn đã hoàn thành qua 12 màn từ 5×5 đến 7×7.',
     play: [['cau-noi-dao', 'Chơi ngay']]
   },
+  {
+    id: 'co-luc-giac', name: 'Cờ Lục Giác', cover: 'hex', people: '1–2 người',
+    goal: 'Tạo một chuỗi quân liền nhau nối thông 2 cạnh đối diện cùng màu của mình trên bàn lục giác.',
+    steps: [
+      'Phe Đỏ nối cạnh trên và cạnh dưới; phe Xanh nối cạnh trái và cạnh phải.',
+      'Hai bên luân phiên đặt 1 quân vào bất kỳ ô lục giác trống nào.',
+      'Trò chơi không bao giờ hòa — bên nào nối thông 2 cạnh trước sẽ thắng ngay.'
+    ],
+    tips: ['Dùng thế "cầu đôi" (2 ô trống song song nối 2 quân) để đối thủ không thể chặn đứt đường nối.'],
+    score: 'Lưu số trận thắng theo cỡ bàn 7×7, 9×9 và độ khó.',
+    play: [['co-luc-giac', 'Chơi ngay']]
+  },
 ]

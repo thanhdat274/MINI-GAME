@@ -1,0 +1,155 @@
+.hx-wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--ink);
+}
+
+.hx-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  border: 2px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-radius: 16px;
+  padding: 10px 14px;
+}
+
+.hx-sides {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border: 2px solid transparent;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.hx-pill.is-active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.hx-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.hx-dot.red { background: #e53935; }
+.hx-dot.blue { background: #1e88e5; }
+
+.hx-status {
+  text-align: center;
+  font-weight: 700;
+  font-size: 1rem;
+  min-height: 1.4em;
+}
+
+.hx-board-box {
+  width: 100%;
+  background: var(--surface);
+  border: 2px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-radius: 18px;
+  padding: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.hx-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.hx-cell {
+  cursor: pointer;
+  transition: opacity 0.12s ease;
+}
+
+.hx-cell.is-filled {
+  cursor: default;
+}
+
+.hx-cell:not(.is-filled):hover .hx-poly {
+  fill: color-mix(in srgb, var(--accent) 20%, var(--surface));
+}
+
+.hx-poly {
+  fill: color-mix(in srgb, var(--ink) 5%, var(--surface));
+  stroke: color-mix(in srgb, var(--ink) 32%, transparent);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.hx-poly.red {
+  fill: #e53935;
+  stroke: #9b1c1c;
+}
+
+.hx-poly.blue {
+  fill: #1e88e5;
+  stroke: #0d47a1;
+}
+
+.hx-poly.is-win {
+  stroke: #ffd54f;
+  stroke-width: 3.4;
+}
+
+.hx-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hx-actions button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.hx-stats {
+  text-align: center;
+  font-size: 0.85rem;
+  opacity: 0.78;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hx-cell {
+    transition: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .hx-wrap {
+    padding: 8px;
+    gap: 8px;
+  }
+  .hx-hud {
+    padding: 8px 10px;
+  }
+  .hx-board-box {
+    padding: 4px;
+  }
+}
+
+/* Bàn chơi co theo chiều cao để ván không phải cuộn trên máy tính. */
+@media (min-width:600px){.hx-board-box{max-width:max(320px,calc((100dvh - 344px) * 1.5));width:100%;margin-inline:auto}}
