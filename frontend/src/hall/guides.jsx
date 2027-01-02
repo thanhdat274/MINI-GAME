@@ -2606,4 +2606,16 @@ export const guides = [
     score: 'Lưu số trận thắng theo cỡ bàn và độ khó.',
     play: [['co-rao-chan', 'Chơi ngay']]
   },
+  {
+    id: 'chay-vo-tan', name: 'Chạy vô tận', cover: 'runner', people: '1 người',
+    goal: 'Chạy xa nhất có thể, nhảy hoặc cúi trượt né chướng ngại vật và thu thập xu, khiên bảo vệ.',
+    steps: [
+      'Nhấn Space / W / ↑ (hoặc chạm nửa trên) để nhảy qua chướng ngại thấp.',
+      'Nhấn S / ↓ (hoặc chạm nửa dưới) để cúi trượt qua chướng ngại cao.',
+      'Nhặt khiên bảo vệ để đỡ 1 lần va chạm; tốc độ sẽ tăng dần theo quãng đường.'
+    ],
+    tips: ['Khi đang trên không, bấm cúi xuống sẽ giúp tiếp đất nhanh hơn để chuẩn bị cú nhảy tiếp theo.'],
+    score: 'Lưu kỷ lục quãng đường và điểm cao nhất theo chế độ Thường & Tốc độ.',
+    play: [['chay-vo-tan', 'Chơi ngay']]
+  },
 ]
