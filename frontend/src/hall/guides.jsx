@@ -2546,4 +2546,16 @@ export const guides = [
     score: 'Lưu kỷ lục phần trăm diện tích chiếm được cao nhất.',
     play: [['chiem-dat', 'Chơi ngay']]
   },
+  {
+    id: 'quan-pho-gia-truyen', name: 'Quán Phở Gia Truyền', cover: 'phoshop', people: '1 người',
+    goal: 'Lắp tô phở đúng hệt yêu cầu của thực khách (thịt, nước dùng, hành ngò, món kèm) trước khi hết kiên nhẫn.',
+    steps: [
+      'Xem đơn hàng của khách ở góc trên.',
+      'Chọn lần lượt Loại thịt, Nước dùng, Hành ngò và Món kèm rồi bấm Bưng phở.',
+      'Giao đúng 100% để nhận điểm thưởng và chuỗi combo.'
+    ],
+    tips: ['Chú ý kỹ yêu cầu "Không hành" và phân biệt nước dùng Bò / Gà để không bị giao nhầm.'],
+    score: 'Lưu kỷ lục doanh thu cho chế độ Ca sáng 90 giây và Vô tận (3 tim).',
+    play: [['quan-pho-gia-truyen', 'Chơi ngay']]
+  },
 ]
