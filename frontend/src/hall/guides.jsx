@@ -2630,4 +2630,16 @@ export const guides = [
     score: 'Lưu số trận thắng khi đấu máy ở mức Dễ và Khó.',
     play: [['co-xay-thap', 'Chơi ngay']]
   },
+  {
+    id: 'truot-tuyet', name: 'Trượt tuyết né cây', cover: 'ski', people: '1 người',
+    goal: 'Trượt xuống dốc tuyết càng xa càng tốt, né cây thông và tảng đá, xuyên qua các cổng cờ để ăn thưởng.',
+    steps: [
+      'Dùng phím ←/→, A/D hoặc chạm nửa trái/phải màn hình để bẻ lái.',
+      'Trượt lọt giữa 2 lá cờ của cổng để nhận điểm thưởng và tăng chuỗi combo.',
+      'Va chạm vào cây thông hoặc tảng đá sẽ kết thúc lượt trượt.'
+    ],
+    tips: ['Giữ góc lái mềm mại để dễ xuyên qua các cổng cờ liên tiếp khi tốc độ tăng cao.'],
+    score: 'Lưu kỷ lục điểm cao nhất cho chế độ Cổ điển và Dốc hiểm.',
+    play: [['truot-tuyet', 'Chơi ngay']]
+  },
 ]
