@@ -2618,4 +2618,16 @@ export const guides = [
     score: 'Lưu kỷ lục quãng đường và điểm cao nhất theo chế độ Thường & Tốc độ.',
     play: [['chay-vo-tan', 'Chơi ngay']]
   },
+  {
+    id: 'co-xay-thap', name: 'Cờ Xây Tháp', cover: 'santorini', people: '1–2 người',
+    goal: 'Đưa một trong 2 thợ xây của bạn đứng lên đỉnh tháp tầng 3 trước đối thủ (hoặc chặn hết nước đi của đối thủ).',
+    steps: [
+      'Đầu ván, mỗi bên đặt 2 thợ xây lên bàn 5×5.',
+      'Mỗi lượt gồm 2 bước: di chuyển 1 thợ sang ô kề (8 hướng, leo lên tối đa +1 tầng) rồi xây +1 tầng ở 1 ô kề thợ vừa đi.',
+      'Xây từ tầng 3 lên tầng 4 sẽ tạo mái vòm xanh chặn không ai được bước lên nữa.'
+    ],
+    tips: ['Khi đối thủ đã lên tầng 2 cạnh ô tầng 3, hãy ưu tiên xây mái vòm (tầng 4) lên ô tầng 3 đó để chặn thắng ngay.'],
+    score: 'Lưu số trận thắng khi đấu máy ở mức Dễ và Khó.',
+    play: [['co-xay-thap', 'Chơi ngay']]
+  },
 ]

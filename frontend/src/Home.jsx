@@ -147,6 +147,7 @@ import PotteryCover from './games/pottery/Cover'
 import QuartoCover from './games/quarto/Cover'
 import QuoridorCover from './games/quoridor/Cover'
 import RunnerCover from './games/runner/Cover'
+import SantoriniCover from './games/santorini/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -684,6 +685,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'santorini',group:'co',path:'co-xay-thap',name:'Cờ Xây Tháp',detail:'1–2 người · Bàn 5×5 · Xây tháp leo tầng 3 thắng ngay',Cover:SantoriniCover},
   {id:'runner',group:'hanh-dong',path:'chay-vo-tan',name:'Chạy vô tận',detail:'1 người · Nhảy trượt né chướng ngại · Ngày & Đêm',Cover:RunnerCover},
   {id:'quoridor',group:'co',path:'co-rao-chan',name:'Cờ Rào Chắn',detail:'1–2 người · Đi quân & Đặt tường chắn · 7×7 & 9×9',Cover:QuoridorCover},
   {id:'quarto',group:'co',path:'co-quarto',name:'Cờ Quarto',detail:'1–2 người · 4 thuộc tính · Chọn quân cho đối thủ đặt',Cover:QuartoCover},
