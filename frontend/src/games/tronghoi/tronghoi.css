@@ -1,0 +1,213 @@
+.th-wrap {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 8px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.th-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: 14px;
+  padding: 8px 12px;
+}
+
+.th-stats {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.92rem;
+}
+
+.th-stat {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.th-stat small {
+  font-size: 0.72rem;
+  opacity: 0.72;
+}
+
+.th-stat strong {
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.th-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.th-stage {
+  position: relative;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.th-canvas {
+  display: block;
+  width: 100%;
+  height: 240px;
+  touch-action: none;
+}
+
+.th-progress {
+  height: 5px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  width: 100%;
+}
+
+.th-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.1s linear;
+}
+
+.th-pads {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.th-pad {
+  min-height: 76px;
+  border-radius: 16px;
+  border: 2px solid transparent;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.07s ease, filter 0.07s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+.th-pad:active,
+.th-pad.is-hit {
+  transform: scale(0.95);
+  filter: brightness(1.18);
+}
+
+.th-pad small {
+  font-size: 0.78rem;
+  font-weight: 500;
+  opacity: 0.92;
+  background: rgba(0, 0, 0, 0.22);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.th-pad-0 { background: linear-gradient(180deg, #ef4444, #b91c1c); border-color: #fca5a5; }
+.th-pad-1 { background: linear-gradient(180deg, #3b82f6, #1d4ed8); border-color: #93c5fd; }
+.th-pad-2 { background: linear-gradient(180deg, #f59e0b, #b45309); border-color: #fde68a; }
+
+.th-result {
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-radius: 16px;
+  padding: 20px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.th-rank {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.th-result-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 460px;
+}
+
+.th-result-cell {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-radius: 10px;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.th-result-cell small {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+.th-result-cell strong {
+  font-size: 1.05rem;
+}
+
+.th-result-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.th-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .th-canvas {
+    height: 200px;
+  }
+  .th-pad {
+    min-height: 68px;
+    font-size: 0.9rem;
+  }
+  .th-result-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .th-pad,
+  .th-progress-fill {
+    transition: none;
+  }
+}

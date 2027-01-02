@@ -155,6 +155,7 @@ import StackCover from './games/stack/Cover'
 import TangramCover from './games/tangram/Cover'
 import TilesCover from './games/tiles/Cover'
 import TimbermanCover from './games/timberman/Cover'
+import TrongHoiCover from './games/tronghoi/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -692,6 +693,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'tronghoi',group:'dan-gian',path:'trong-hoi-lang',name:'Trống Hội Làng',detail:'1 người · Nhịp điệu 3 làn trống · 3 bài lễ hội truyền thống',Cover:TrongHoiCover},
   {id:'timberman',group:'hanh-dong',path:'chat-cay-toc-do',name:'Chặt cây tốc độ',detail:'1 người · Chặt trái phải né cành · Cổ điển & Siêu tốc',Cover:TimbermanCover},
   {id:'tiles',group:'co',path:'san-tan-bang',name:'Sàn tan băng',detail:'Đấu máy · 2 người cùng máy · Chiến thuật',Cover:TilesCover},
   {id:'tangram',group:'giai-do',path:'xep-hinh-tangram',name:'Xếp hình Tangram',detail:'1 người · 7 mảnh ghép cổ điển · 10 hình bóng mẫu',Cover:TangramCover},

@@ -2715,4 +2715,16 @@ export const guides = [
     score: 'Lưu kỷ lục số nhát chặt cao nhất cho chế độ Cổ điển và Siêu tốc.',
     play: [['chat-cay-toc-do', 'Chơi ngay']]
   },
+  {
+    id: 'trong-hoi-lang', name: 'Trống Hội Làng', cover: 'tronghoi', people: '1 người',
+    goal: 'Đập đúng nhịp các nốt trống chạy qua vạch đích để giữ chuỗi combo và đạt hạng S.',
+    steps: [
+      'Có 3 loại nốt: Đỏ (Mặt trống - phím F/←), Xanh (Viền trống - phím J/→), Vàng (Dùi đôi - phím Space/↓) hoặc chạm 3 nút trống.',
+      'Bấm đúng lúc nốt trùng vạch đích để nhận Chuẩn (Perfect) hoặc Tốt (Good).',
+      'Hoàn thành trọn bài nhịp với độ chính xác cao nhất.'
+    ],
+    tips: ['Bật âm thanh để bắt nhịp tiếng trống trầm/bổng tự nhiên và dễ đạt Perfect hơn.'],
+    score: 'Lưu kỷ lục điểm và hạng (S, A, B, C, D) riêng cho 3 bài Hội Làng, Múa Lân, Trống Trận.',
+    play: [['trong-hoi-lang', 'Chơi ngay']]
+  },
 ]
