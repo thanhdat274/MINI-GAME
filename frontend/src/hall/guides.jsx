@@ -2927,5 +2927,13 @@ export const guides = [
     tips: ['Đừng bấm dồn: chờ vạch vào giữa vùng xanh đi xa hơn nhiều.'],
     score: 'Lưu thời gian về đích nhanh nhất khi thắng máy.',
     play: [['nhay-bao-bo', 'Chơi ngay']]
+  },
+  {
+    id: 'leo-cot-mo', name: 'Leo Cột Mỡ', cover: 'greasepole', people: '1 người',
+    goal: 'Leo lên đỉnh cột cao 10 mét để giật giải trước khi hết giờ.',
+    steps: ['Giữ nút (hoặc Space) để leo, thanh sức bên trái giảm dần.', 'Buông tay để nghỉ lấy sức nhưng người sẽ tuột xuống.', 'Đoạn vàng phết mỡ tuột nhanh gấp ba. Cạn sức thì tuột nhanh và phải hồi mới leo tiếp được.'],
+    tips: ['Nghỉ ở ngay dưới đoạn vàng, đầy sức rồi leo một mạch qua.'],
+    score: 'Lưu thời gian lên đỉnh nhanh nhất theo từng mức.',
+    play: [['leo-cot-mo', 'Chơi ngay']]
   }
 ]
