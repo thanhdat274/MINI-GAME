@@ -1717,6 +1717,15 @@ export const guides = [
     play:[['dai-chien-am-nhac','Chơi ngay']]
   },
   {
+    id:'tron-tim-hoa-vat-3d', name:'Trốn tìm hóa vật 3D', cover:'props', people:'1–12 người',
+    goal:'Tìm hết người ẩn nấp trong 90 giây hoặc giữ ít nhất một đồng đội ẩn mình đến hết giờ.',
+    steps:['Chọn phe và sân chơi. Online có thể dùng mã mời hoặc tìm phòng. Máy bù đến quân số tối thiểu.','Phe trốn có 12 giây chuẩn bị. Dùng WASD, mũi tên hoặc cần cảm ứng để đi. Bước vào ô đồ vật để đổi chỗ với nó.','Nhấn Space hoặc nút hành động để đổi hình khi trốn, hoặc quét ô đang đứng và bốn ô kề khi đi tìm. Quét hụt cần chờ 4 giây.'],
+    figure:<strong>🌵　📦　🔎</strong>,caption:'Vòng trắng đánh dấu bạn. Sau mỗi 20 giây truy tìm, vùng vàng gợi ý nơi có người trốn.',
+    tips:['Đứng im giữa các đồ vật giống mình.','Để ý đồ vật đổi chỗ. Tiến lại gần trước khi quét.'],
+    score:'Mỗi người bị phát hiện mang về một điểm cho người quét. Thắng thua tính theo đội.',
+    play:[['tron-tim-hoa-vat-3d','Chơi ngay']]
+  },
+  {
     id:'canh-sat-bat-cuop', name:'Cảnh sát bắt cướp', cover:'chase', people:'1–20 người',
     goal:'Cảnh sát bắt cả đội cướp hoặc giữ thành phố 120 giây. Cướp gom đủ túi tiền và đưa đủ người qua cổng thoát.',
     steps:['Chọn đội và thành phố khi đấu máy. Online chia đội xen kẽ theo thứ tự vào phòng, chủ phòng chọn đội đầu tiên.','Di chuyển bằng WASD, phím mũi tên hoặc cần điều khiển cảm ứng. Nhấn Shift hoặc Tăng tốc để bứt phá.','Cảnh sát áp sát để bắt. Cướp chạm túi vàng để thu tiền chung. Khi đủ túi, chạy tới một trong hai cổng xanh ở phía bắc.','Chạm đồng đội đang bị bắt để cứu. Sau 15 giây, người bị bắt tự do nếu đội còn người chạy. Trận 2 người, tên cướp có hai mạng. Từ 11 người, giam 30 giây và sau 5 giây mới cứu được.'],

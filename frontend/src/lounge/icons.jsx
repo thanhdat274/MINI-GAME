@@ -89,6 +89,7 @@ const art = {
   haunt: ['#9981df', <g {...line}><path fill="white" d="M8 40V21a16 16 0 1 1 32 0v19l-8-6-8 6-8-6z"/><path d="M18 19v5m12-5v5"/></g>],
   spot: ['#ffdb82', <g {...line}><circle cx="20" cy="20" r="13" fill="#89e8fa"/><path d="M30 30L42 42" strokeWidth="6"/></g>],
   beat: ['#bc99ff', <path fill="#46267d" d="M14 10L38 5V32a7 7 0 1 1-5-7V14l-14 3v19a7 7 0 1 1-5-7Z"/>],
+  props: ['#93e5cd', <g {...line}><path fill="#2abe79" d="M20 30V9a4 4 0 0 1 8 0v10h5v-6h6v9h-3v3h-8v5z"/><path fill="#ff8958" d="M12 29h24l-4 14H16z"/></g>],
   chase: ['#94e4fc', <g {...line}><path fill="white" d="M6 23l8-11h20l8 11v12H6z"/><path fill="#376ac8" d="M7 23h34v8H7z"/><path stroke="#fa4052" strokeWidth="5" d="M20 9h8"/></g>],
   stick: ['#ffb971', <g {...line}><circle cx="22" cy="10" r="5" fill="#232042"/><path d="M9 25l12-7 9 5 9-9M21 18l3 11 12 3 3 9M24 29l-11 11" fill="none" strokeWidth="4"/></g>],
   moto: ['#ffb765', <g {...line}><circle cx="12" cy="33" r="7" fill="#fff"/><circle cx="37" cy="33" r="7" fill="#fff"/><path d="M6 22l13 1 6 6 6-8 6 12M31 21l-3-7h6" fill="none" strokeWidth="4"/><circle cx="21" cy="9" r="5" fill="#f04b3a"/><path d="M20 15l-4 8" strokeWidth="4"/></g>],

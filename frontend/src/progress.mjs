@@ -70,6 +70,7 @@ export const GAMES = {
   haunt: { name:'Trường học ma ám 3D', icon:'👻', path:'truong-hoc-ma-am-3d' },
   spot: { name:'Tìm điểm khác biệt', icon:'🔍', path:'tim-diem-khac-biet' },
   beat: { name:'Đại chiến âm nhạc', icon:'🎧', path:'dai-chien-am-nhac' },
+  props: { name:'Trốn tìm hóa vật 3D', icon:'🌵', path:'tron-tim-hoa-vat-3d' },
   chase: { name:'Cảnh sát bắt cướp', icon:'🚓', path:'canh-sat-bat-cuop' },
   stick: { name:'Đấu trường người que', icon:'🥊', path:'dau-truong-nguoi-que' },
   moto: { name:'Đua xe địa hình', icon:'🏍️', path:'dua-xe-dia-hinh' },
@@ -112,7 +113,7 @@ export const GAME_GROUPS = {
   puzzle: ['detective','defuse','spot','stars','mines','link','sudoku','memory','orchard','color','sokoban','escape','watersort','rushhour','mahjong','flowfree'],
   board: ['caro','reversi','chess','xiangqi','ludo','ship','prism','typhu','wolves','tienlen','covay','xidach','dicewars','deckrogue'],
   folk: ['lion','tug','loto','marbles','mandarin','danhchuyen','dacau','nemlon'],
-  action: ['haunt','claw','auction','park','climb','pirates','pets','badminton','siege','rail','robot','blind','dodge','volley','submarine','rescue','moving','bridge','timber','festival','beat','chase','stick','moto','dash','ink','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks','basketball','breakout','pinball'],
+  action: ['haunt','claw','auction','park','climb','pirates','pets','badminton','siege','rail','robot','blind','dodge','volley','submarine','rescue','moving','bridge','timber','festival','beat','props','chase','stick','moto','dash','ink','penguin','bida','bomb','snake','archery','bowling','chicken','fishing','tower','hotel','kitchen','race','zombie','football','ocean','blocks','basketball','breakout','pinball'],
   word: ['mind','relay','guess','rebus','chain','crossword']
 }
 export const GAME_IDS = Object.keys(GAMES).filter(id=>id!=='daily')
@@ -268,6 +269,7 @@ export const GAME_TITLES = [
   { game: 'haunt', wins: 5, icon: '👻', name: 'Thợ săn ma' },
   { game: 'spot', wins: 5, icon: '🔍', name: 'Đôi mắt tinh tường' },
   { game: 'beat', wins: 5, icon: '🎧', name: 'Bậc thầy nhịp điệu' },
+  { game: 'props', wins: 5, icon: '🌵', name: 'Bậc thầy ngụy trang' },
   { game: 'chase', wins: 5, icon: '🚓', name: 'Trùm phố đêm' },
   { game: 'stick', wins: 5, icon: '🥊', name: 'Võ sĩ người que' },
   { game: 'moto', wins: 5, icon: '🏍️', name: 'Tay đua địa hình' },
