@@ -116,12 +116,12 @@
 
 .as-controls button:active {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
 }
 
 .as-fire {
   background: var(--accent) !important;
-  color: #fff !important;
+  color: var(--accent-ink) !important;
   border-color: transparent !important;
 }
 
