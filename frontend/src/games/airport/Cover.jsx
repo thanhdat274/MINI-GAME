@@ -3,7 +3,7 @@ import {line,Box,Tree} from '../build/Cover'
 
 const ink={stroke:line,strokeWidth:1.8,strokeLinejoin:'round',strokeLinecap:'round'},glass='#bfe8ff'
 // Màu máy bay của từng đoàn khách.
-export const livery={home:['#5fcfa4','#36997a'],farm:['#8ed36b','#5a9c3f'],factory:['#ffd24a','#d3a021'],freight:['#ff9d45','#d0722a'],bistro:['#f0605a','#c03c3c'],market:['#5fcfa4','#36997a'],port:['#62b4f2','#3a82c0'],tailor:['#ff9ac4','#d3648f'],recycle:['#8ed36b','#5a9c3f'],energy:['#ffd24a','#d3a021'],build:['#ffb13d','#d0832a'],garage:['#7c9cf0','#4c69b8'],town:['#a98bea','#7a5fc0']}
+export const livery={home:['#5fcfa4','#36997a'],farm:['#8ed36b','#5a9c3f'],factory:['#ffd24a','#d3a021'],freight:['#ff9d45','#d0722a'],bistro:['#f0605a','#c03c3c'],market:['#5fcfa4','#36997a'],port:['#62b4f2','#3a82c0'],tailor:['#ff9ac4','#d3648f'],recycle:['#8ed36b','#5a9c3f'],energy:['#ffd24a','#d3a021'],build:['#ffb13d','#d0832a'],garage:['#7c9cf0','#4c69b8'],furniture:['#d69c5c','#a5713a'],town:['#a98bea','#7a5fc0']}
 const hull='M-60 -33Q-62 -47 -42 -48H18Q50 -48 57 -27Q57 -12 32 -11H-22Q-52 -12 -60 -33Z'
 // Máy bay mũm mĩm, mũi quay sang phải, bánh chạm đất ở y = 0.
 export function Plane({c=livery.home,mark='',fly=false}){

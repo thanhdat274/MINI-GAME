@@ -11,6 +11,7 @@ import flip from '../memory/audio/flip.mp3'
 import match from '../memory/audio/match.mp3'
 import win from '../memory/audio/win.mp3'
 import {visitNote} from '../airport/visit.mjs'
+import {decorNote} from '../furniture/decor.mjs'
 import BusinessWallet from '../BusinessWallet'
 import Scene,{Stage,clock} from './Scene'
 import Sewing from './Sewing'
@@ -163,7 +164,7 @@ export default function Tailor(){
  <div className="sw-panel"><div className="sw-row"><h2>Khách đang chờ</h2><button className="primary" onClick={()=>{clear();plan({free:true})}}>👕 May để bán</button></div>
  {guests.map(o=><div key={o.seed} className="sw-item"><span>{clothes[o.i][0]}</span><div><b>{people[o.who]} · {clothes[o.i][1]}</b><small><i className="sw-chip" style={{background:colors[o.color][1],borderColor:colors[o.color][2]}}/>{colors[o.color][0]} {trims[o.trim][0]} · {o.pay} xu{o.own?' · 🛍️ có vải':''}</small></div>
  <div className="sw-pair"><button className="primary" onClick={()=>serve(o)}>May</button><button disabled={now<g.skip} aria-label={'Mời khách khác thay '+people[o.who]} onClick={()=>send('skip',{order:o.seed})}>🔄</button></div></div>)}
- {visitNote(g,'tailor')&&<small>{visitNote(g,'tailor')}</small>}
+ {visitNote(g,'tailor')&&<small>{visitNote(g,'tailor')}</small>}{decorNote(g,'tailor')&&<small>{decorNote(g,'tailor')}</small>}
  <small>{s.pop<45?<a href="/thi-tran-hanh-phuc">Thị trấn đông dân hơn sẽ có thêm khách ↗</a>:'Tiệm đang rất đông khách.'} Đã may {g.sewn} món, kiếm {g.earned} xu.</small></div></div>}
  {tab===1&&<Stock s={s} send={send}/>}
  {tab===2&&<Shop {...{g,now,send}}/>}

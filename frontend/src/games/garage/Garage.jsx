@@ -10,6 +10,7 @@ import flip from '../memory/audio/flip.mp3'
 import match from '../memory/audio/match.mp3'
 import win from '../memory/audio/win.mp3'
 import {visitNote} from '../airport/visit.mjs'
+import {decorNote} from '../furniture/decor.mjs'
 import BusinessWallet from '../BusinessWallet'
 import {wares} from '../tailor/clothes.mjs'
 import Scene,{clock,carName,steps} from './Scene'
@@ -28,7 +29,7 @@ function Cars({g,now,work,take}){
  return <div key={c.id} className="gx-line"><span>{sources[c.source][0]}</span><div><b>{carName(c)}</b><small>{steps[at]}{at==='dry'?' · '+clock(c.until-now):''}{c.stars?' · '+'⭐'.repeat(c.stars):''}{c.who!==undefined?' · cứu hộ':''}</small>{at==='dry'&&<progress aria-label={steps[at]} value={Math.max(0,now-c.at)} max={c.until-c.at}/>}</div>
  {at!=='dry'&&<button className="primary" onClick={()=>work(c,at)}>{at==='fix'?'⚙️ Mở máy':'Nhận '+fee(g,c,c.stars,c.fast)+' xu'}</button>}</div>})}
  {g.cars.length<bays(g)&&<button onClick={take}>➕ Nhận xe mới</button>}
- {visitNote(g,'garage')&&<small>{visitNote(g,'garage')}</small>}
+ {visitNote(g,'garage')&&<small>{visitNote(g,'garage')}</small>}{decorNote(g,'garage')&&<small>{decorNote(g,'garage')}</small>}
  {g.wing>0&&<small>🏗️ Xưởng cao tầng {g.wing} · sơn khô nhanh hơn {g.wing*4}%</small>}
  {shown(g)>0&&<small>🏁 {shown(g)} xe cổ trưng bày · tiền công thêm {shown(g)*3}%</small>}
  <small>Đã trả {g.fixed} xe, lắp {g.cogs} bánh răng, kiếm {g.earned} xu.</small>

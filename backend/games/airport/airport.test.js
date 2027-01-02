@@ -29,16 +29,16 @@ test('Hạ cánh một chuyến thì tiền vào ví chung đúng một lần, k
  assert.equal(call('airport','sync',{},200,'B').g.flown,0);call('airport','sync',{},403,null)
  for(const op of ['constructor','toString',''])call('airport',op,{rev:4},400)
 })
-test('Khách đặt vé đến từ việc thật của mười hai trò',t=>{
+test('Khách đặt vé đến từ việc thật của mười ba trò',t=>{
  const {call,edit,wait}=setup(t)
  assert.deepEqual(call('airport').open,[]);call('airport','start',{rev:0,source:'farm',size:0},400)
  for(const k of others)call(k)
  edit('farms','$.xp',60);edit('markets','$.g.customers',11);edit('garages','$.fixed',4);wait(16*minute)
  const r=call('airport')
- assert.equal(r.open.length,12);assert.equal(r.counts.farm,60);assert.equal(r.counts.market,11);assert.equal(r.counts.garage,4);assert.equal(r.counts.town,16)
+ assert.equal(r.open.length,13);assert.equal(r.counts.farm,60);assert.equal(r.counts.market,11);assert.equal(r.counts.garage,4);assert.equal(r.counts.town,16)
  call('airport','start',{rev:0,source:'garage',size:0})
 })
-test('Đưa khách tới cả mười hai trò: trừ đồ dùng, cộng lượt ghé, có giới hạn',t=>{
+test('Đưa khách tới cả mười ba trò: trừ đồ dùng, cộng lượt ghé, có giới hạn',t=>{
  const {call,edit,wait}=setup(t)
  call('airport');edit('airports','$.up.store',3);edit('airports','$.bag',mats.map(()=>190))
  call('airport','tour',{rev:0,target:'farm'},400);assert.deepEqual(call('airport').g.bag,mats.map(()=>190))

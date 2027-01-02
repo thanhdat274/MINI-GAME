@@ -30,16 +30,16 @@ test('Sửa xong một xe thì tiền vào ví chung đúng một lần, không 
  assert.equal(call('garage','sync',{},200,'B').g.fixed,0);call('garage','sync',{},403,null)
  for(const op of ['constructor','toString',''])call('garage',op,{rev:4},400)
 })
-test('Xe hỏng đến từ việc thật của mười hai trò',t=>{
+test('Xe hỏng đến từ việc thật của mười ba trò',t=>{
  const {call,edit,wait}=setup(t)
  assert.deepEqual(call('garage').open,[]);call('garage','start',{rev:0,source:'farm',size:0},400)
  for(const k of others)call(k)
  edit('farms','$.xp',60);edit('markets','$.g.customers',11);edit('builders','$.built',4);wait(16*minute)
  const r=call('garage')
- assert.equal(r.open.length,12);assert.equal(r.counts.farm,60);assert.equal(r.counts.market,11);assert.equal(r.counts.build,4);assert.equal(r.counts.town,16)
+ assert.equal(r.open.length,13);assert.equal(r.counts.farm,60);assert.equal(r.counts.market,11);assert.equal(r.counts.build,4);assert.equal(r.counts.town,16)
  call('garage','start',{rev:0,source:'build',size:0})
 })
-test('Bảo dưỡng cả mười hai trò: trừ đồ nghề, giữ ba giờ, cộng dồn có giới hạn',t=>{
+test('Bảo dưỡng cả mười ba trò: trừ đồ nghề, giữ ba giờ, cộng dồn có giới hạn',t=>{
  const {call,edit,wait,at}=setup(t)
  call('garage');edit('garages','$.up.store',3);edit('garages','$.bag',mats.map(()=>190))
  call('garage','care',{rev:0,target:'farm'},400);assert.deepEqual(call('garage').g.bag,mats.map(()=>190))

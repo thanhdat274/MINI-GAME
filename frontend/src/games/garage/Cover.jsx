@@ -28,7 +28,7 @@ const shapes={
  ladder:{body:[van],glass:vanGlass,wheels:[-27,28],face:[32,-23],mark:[-16,-34],more:<path d="M-40 -66H20M-40 -72H20M-32 -72V-66M-18 -72V-66M-4 -72V-66M10 -72V-66" {...ink} stroke="#d9952f" strokeWidth="2.600"/>},
  bus:{body:['M-52 -11V-58Q-52 -64 -46 -64H42Q49 -64 50 -56L52 -11Z'],glass:'M-45 -54H-28V-36H-45ZM-23 -54H-6V-36H-23ZM-1 -54H16V-36H-1ZM23 -54H42L45 -36H23Z',wheels:[-30,30],face:[39,-24],mark:[0,-24]}
 }
-const kinds={home:['scooter','#5fcfa4','#36997a','🏠'],farm:['tractor','#f0605a','#c03c3c','🌾'],factory:['forklift','#ffd24a','#d3a021',''],freight:['truck','#ff9d45','#d0722a','📦'],bistro:['icecream','#fff0d2','#d8bf94','🍜'],market:['van','#5fcfa4','#36997a','🛒'],port:['crane','#62b4f2','#3a82c0',''],tailor:['van','#ff9ac4','#d3648f','🧵'],recycle:['dump','#8ed36b','#5a9c3f','♻️'],energy:['ladder','#ffd24a','#d3a021','⚡'],build:['dump','#ffb13d','#d0832a',''],airport:['forklift','#45b6c9','#2b8597','🧳'],town:['bus','#a98bea','#7a5fc0','🏡']}
+const kinds={home:['scooter','#5fcfa4','#36997a','🏠'],farm:['tractor','#f0605a','#c03c3c','🌾'],factory:['forklift','#ffd24a','#d3a021',''],freight:['truck','#ff9d45','#d0722a','📦'],bistro:['icecream','#fff0d2','#d8bf94','🍜'],market:['van','#5fcfa4','#36997a','🛒'],port:['crane','#62b4f2','#3a82c0',''],tailor:['van','#ff9ac4','#d3648f','🧵'],recycle:['dump','#8ed36b','#5a9c3f','♻️'],energy:['ladder','#ffd24a','#d3a021','⚡'],build:['dump','#ffb13d','#d0832a',''],airport:['forklift','#45b6c9','#2b8597','🧳'],furniture:['truck','#d69c5c','#a5713a','🪵'],town:['bus','#a98bea','#7a5fc0','🏡']}
 const old=['bug','trike','icecream','open','camper','fire','race','royal']
 // Xe hoàn chỉnh, hoặc xe hỏng xám bụi khi `bare`.
 export function Car({source,classic,paint,mark='',bare=false}){

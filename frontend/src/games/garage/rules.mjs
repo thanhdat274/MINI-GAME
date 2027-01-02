@@ -19,6 +19,7 @@ export const sources={
  energy:['⚡','Năng lượng','de-che-nang-luong',2,'Xe thợ điện',[2,2,1,0,0]],
  build:['🏗️','Xây dựng','cong-ty-xay-dung',2,'Xe ben',[3,1,2,0,0]],
  airport:['✈️','Sân bay','quan-ly-san-bay',2,'Xe kéo hành lý',[2,1,2,1,0]],
+ furniture:['🪑','Nội thất','xuong-noi-that',2,'Xe chở gỗ',[2,1,2,0,1]],
  town:['🏡','Thị trấn','thi-tran-hanh-phuc',15,'Xe buýt',[1,1,1,0,2]]
 }
 // Mức sửa: tên, cấp mở, hệ số đồ nghề, phút chờ sơn khô, tiền công.
@@ -36,6 +37,7 @@ export const cares={
  energy:['⚡','Năng lượng',[3,3,0,0,0],'trạm phát êm, thêm 8% điện'],
  build:['🏗️','Xây dựng',[4,2,1,0,0],'cần cẩu khỏe, thợ làm nhanh hơn 12%'],
  airport:['✈️','Sân bay',[2,2,2,0,0],'xe kéo chạy êm, chuyến bay nhanh hơn 12%'],
+ furniture:['🪑','Nội thất',[3,2,0,1,0],'máy cưa bén, sơn khô nhanh hơn 12%'],
  town:['🏡','Thị trấn',[2,1,2,1,1],'xe buýt đúng giờ, dân vui thêm 4%']
 }
 export const careRoom=12*hour
@@ -101,7 +103,7 @@ export function store(g,k,n){
 // ----- Xe hỏng đến từ việc thật của từng trò -----
 export const tally=(s,now)=>({farm:s.farm?.xp||0,factory:s.factory?.made||0,freight:s.freight?.done||0,bistro:s.bistro?.served||0,
  market:s.market?.customers||0,port:s.port?.sent||0,tailor:s.tailor?.sewn||0,recycle:s.recycle?.loads||0,energy:s.energy?.lit||0,build:s.build?.built||0,
- airport:s.airport?.flown||0,town:s.town?s.town.tick+Math.max(0,Math.floor((now-s.town.at)/minute)):0})
+ airport:s.airport?.flown||0,furniture:s.furniture?.crafted||0,town:s.town?s.town.tick+Math.max(0,Math.floor((now-s.town.at)/minute)):0})
 export const pending=(g,counts,key)=>key==='home'?1:Math.max(0,Math.min(waitMax,Math.floor(((counts[key]||0)-(g.seen[key]||0))/sources[key][3])))
 
 // ----- Hộp máy: lắp bánh răng vào các trục để sức quay truyền từ động cơ tới bánh xe -----

@@ -19,6 +19,7 @@ export const sources={
  energy:['⚡','Năng lượng','de-che-nang-luong',2,'Trạm điện',[0,1,1,2,0]],
  garage:['🚗','Gara','gara-o-to',2,'Trạm rửa xe',[0,1,1,1,1]],
  airport:['✈️','Sân bay','quan-ly-san-bay',2,'Nhà ga nhỏ',[1,0,1,2,0]],
+ furniture:['🪑','Nội thất','xuong-noi-that',2,'Phòng trưng bày',[2,1,0,0,2]],
  town:['🏡','Thị trấn','thi-tran-hanh-phuc',15,'Nhà văn hóa',[1,2,1,0,1]]
 }
 // Cỡ công trình: tên, cấp mở, hệ số vật liệu, phút làm móng (hoàn thiện cũng bằng vậy), tiền công.
@@ -36,6 +37,7 @@ export const wings={
  energy:['⚡','Năng lượng',[0,3,5,6,0],'đế trạm vững, thêm 4% điện'],
  garage:['🚗','Gara',[0,4,5,4,2],'khoang sơn rộng, xe khô nhanh hơn 4%'],
  airport:['✈️','Sân bay',[1,3,6,5,0],'đường băng dài, chuyến bay nhanh hơn 4%'],
+ furniture:['🪑','Nội thất',[7,3,2,0,4],'xưởng rộng, sơn khô nhanh hơn 4%'],
  town:['🏡','Thị trấn',[4,6,4,1,3],'quảng trường đẹp, dân vui thêm 2%']
 }
 export const topWing=3
@@ -88,7 +90,7 @@ export function store(g,k,n){
 
 // ----- Đơn đặt xây đến từ việc thật của từng trò -----
 export const tally=(s,now)=>({farm:s.farm?.xp||0,factory:s.factory?.made||0,freight:s.freight?.done||0,bistro:s.bistro?.served||0,
- market:s.market?.customers||0,port:s.port?.sent||0,tailor:s.tailor?.sewn||0,recycle:s.recycle?.loads||0,energy:s.energy?.lit||0,garage:s.garage?.fixed||0,airport:s.airport?.flown||0,
+ market:s.market?.customers||0,port:s.port?.sent||0,tailor:s.tailor?.sewn||0,recycle:s.recycle?.loads||0,energy:s.energy?.lit||0,garage:s.garage?.fixed||0,airport:s.airport?.flown||0,furniture:s.furniture?.crafted||0,
  town:s.town?s.town.tick+Math.max(0,Math.floor((now-s.town.at)/minute)):0})
 export const pending=(g,counts,key)=>key==='home'?1:Math.max(0,Math.min(waitMax,Math.floor(((counts[key]||0)-(g.seen[key]||0))/sources[key][3])))
 

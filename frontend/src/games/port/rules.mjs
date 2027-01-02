@@ -160,7 +160,7 @@ export function quote(ship,load,now=0,green=false,power=false,wing=0,care=0){
 }
 export const voyage=(g,ship)=>Math.round(places[ship.place][3]*minute*(1-.15*g.up.light))
 
-// ----- Nhiệm vụ chuỗi: mốc đếm lấy từ dữ liệu thật của cả mười ba trò -----
+// ----- Nhiệm vụ chuỗi: mốc đếm lấy từ dữ liệu thật của cả mười bốn trò -----
 export const errands=[
  ['farm','🌾','Kiếm kinh nghiệm ở Nông trại','nong-trai-vui-ve',n=>8+4*n],
  ['factory','🏭','Làm món ở Nhà máy','quan-ly-nha-may-che-bien',n=>1+n],
@@ -174,6 +174,7 @@ export const errands=[
  ['build','🏗️','Bàn giao nhà ở Công ty xây dựng','cong-ty-xay-dung',n=>n],
  ['garage','🚗','Trả xe ở Gara ô tô','gara-o-to',n=>n],
  ['airport','✈️','Đón chuyến bay ở Quản lý sân bay','quan-ly-san-bay',n=>n],
+ ['furniture','🪑','Giao đồ gỗ ở Xưởng nội thất','xuong-noi-that',n=>n],
  ['port','⚓','Cho tàu xuất bến',null,n=>n]
 ]
 export const questSize=g=>Math.min(6,1+g.quests)

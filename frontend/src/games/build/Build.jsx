@@ -10,6 +10,7 @@ import flip from '../memory/audio/flip.mp3'
 import match from '../memory/audio/match.mp3'
 import win from '../memory/audio/win.mp3'
 import {visitNote} from '../airport/visit.mjs'
+import {decorNote} from '../furniture/decor.mjs'
 import BusinessWallet from '../BusinessWallet'
 import {wares} from '../tailor/clothes.mjs'
 import Scene,{clock,siteName,steps} from './Scene'
@@ -28,7 +29,7 @@ function Sites({g,now,work,take}){
  return <div key={s.id} className="cx-line"><span>{sources[s.source][0]}</span><div><b>{siteName(s)}</b><small>{steps[at]}{busy?' · '+clock(s.until-now):''}{s.stars?' · '+'⭐'.repeat(s.stars):''}{s.who!==undefined?' · gói thầu':''}</small>{busy&&<progress aria-label={steps[at]} value={Math.max(0,now-s.at)} max={s.until-s.at}/>}</div>
  {!busy&&<button className="primary" onClick={()=>work(s,at)}>{at==='plan'?'📐 Dựng khối':'Nhận '+fee(g,s,s.stars,s.fast)+' xu'}</button>}</div>})}
  {g.sites.length<yards(g)&&<button onClick={take}>➕ Nhận công trình mới</button>}
- {visitNote(g,'build')&&<small>{visitNote(g,'build')}</small>}
+ {visitNote(g,'build')&&<small>{visitNote(g,'build')}</small>}{decorNote(g,'build')&&<small>{decorNote(g,'build')}</small>}
  {g.care>now&&<small>🔧 Cần cẩu vừa bảo dưỡng · thợ làm nhanh hơn 12% trong {clock(g.care-now)}</small>}
  <small>Đã bàn giao {g.built} công trình, xếp {g.bricks} khối, kiếm {g.earned} xu.</small>
  {g.history.length>0&&<div className="cx-last">{g.history.slice(0,3).map((v,k)=><span key={k}>{sources[v.source][0]} {'⭐'.repeat(v.stars)} +{v.gain} xu</span>)}</div>}</div>
@@ -120,7 +121,7 @@ export default function Build(){
   const at=floors[key],top=at>=topWing,list=top?[]:wingNeed(key,at),shut=!open.includes(key),low=!top&&wingLevel(at)>lv
   return <div key={key} className="cx-line"><span>{icon}</span><div><b>{name} · tầng {at}/{topWing}</b><small>{text}</small>{!top&&<Needs {...{g,list}}/>}</div>
   {shut?<a href={'/'+sources[key][2]}>Mở ↗</a>:<button className="primary" disabled={top||low||!enough(g,list)} aria-label={'Xây thêm tầng cho '+name} onClick={()=>send('wing',{target:key})}>{top?'Cao nhất':low?'Cấp '+wingLevel(at):'🏗️ Xây'}</button>}</div>})}</div></>}
- {tab===4&&<><div className="cx-row"><p>Mỗi loại nhà bàn giao lần đầu được dựng ở đây và tăng tiền công 1%.</p><b>{kinds}/37 · +{kinds}%</b></div><div className="cx-album">{Object.entries(sources).map(([key,[icon,,,,name]])=><section key={key}><b>{icon} {name}</b>
+ {tab===4&&<><div className="cx-row"><p>Mỗi loại nhà bàn giao lần đầu được dựng ở đây và tăng tiền công 1%.</p><b>{kinds}/40 · +{kinds}%</b></div><div className="cx-album">{Object.entries(sources).map(([key,[icon,,,,name]])=><section key={key}><b>{icon} {name}</b>
   <svg viewBox={key==='home'?'0 0 100 112':'0 0 300 142'} role="img" aria-label={name+': '+sizes.slice(0,key==='home'?1:3).map((v,k)=>'cỡ '+v[0].toLowerCase()+(g.album[key+k]?' '+g.album[key+k]+' sao':' chưa có')).join(', ')}>
   {sizes.slice(0,key==='home'?1:3).map((_,k)=>{const star=g.album[key+k];return <g key={k} transform={`translate(${50+k*100} ${key==='home'?78:106})`}><path d="M-46 0L0 23L46 0L0 -23Z" fill={star?'#9ad481':'#c9cfdb'}/>{star?<Building source={key} size={k}/>:<text y="9" textAnchor="middle" fontSize="26" fontWeight="800" fill="#6a7188">?</text>}<text y="33" textAnchor="middle" fontSize="13">{'⭐'.repeat(star||0)}</text></g>})}</svg></section>)}</div></>}
  {tab===5&&<div className="cx-two">{Object.entries(upgrades).map(([key,[icon,name,text,costs]])=>{const c=costs[g.up[key]]

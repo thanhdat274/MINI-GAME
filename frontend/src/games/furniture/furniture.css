@@ -1,0 +1,90 @@
+#root>main.fu-game{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:min(98%,1100px);max-height:var(--play-h);margin:8px auto;padding:0 0 10px;box-sizing:border-box;border:2px solid var(--border);border-radius:22px;background:var(--surface);color:var(--ink);overflow:hidden;box-shadow:0 4px var(--shadow)}
+.fu-game *{box-sizing:border-box}
+.fu-game button{min-height:44px;width:auto;margin:0;padding:6px 12px;font-size:14px}
+.fu-game button:disabled{opacity:.55;cursor:default}
+.fu-game h2{margin:0;font-size:17px}
+.fu-game p{margin:0;font-size:14px;line-height:1.4;color:var(--ink-muted)}
+.fu-game small{display:block;font-size:12.5px;color:var(--ink-muted)}
+.fu-game a{color:var(--ink);font-weight:700;font-size:14px}
+.fu-game progress{width:100%;height:10px;accent-color:#c07a34}
+.fu-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;background:#8a5527;color:#fff}
+.fu-top>b{font-size:15px;text-align:center}
+.fu-game .fu-top small{color:#ffedd3;font-size:12px}
+.fu-game>.fu-tabs{width:auto;margin:0 12px}
+.fu-alert{margin:0 12px;padding:7px 12px;border-radius:12px;background:var(--surface-soft);font-weight:700;font-size:14px;text-align:center}
+.fu-body{flex:1 1 auto;min-height:0;min-width:0;margin:0;padding:0 12px;border:0;overflow:auto}
+.fu-home,.fu-two{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.fu-scene{display:block;width:100%;max-height:46dvh;border-radius:18px;background:#ffeccb}
+.fu-tap{cursor:pointer;outline:none}
+.fu-tap:hover{filter:brightness(1.05)}
+.fu-tap:focus-visible>rect:first-child{stroke:#8a5527;stroke-width:4}
+.fu-panel,.fu-two>section{display:grid;gap:7px;align-content:start;min-width:0}
+.fu-two>section{padding:10px;border:2px solid var(--divider);border-radius:16px;background:var(--surface-subtle)}
+.fu-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fu-row>div{flex:1;min-width:0}
+.fu-row>b{font-size:14px;white-space:nowrap}
+.fu-line{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 9px;border:2px solid var(--divider);border-radius:15px;background:var(--surface-subtle)}
+.fu-line.fu-order{grid-template-columns:minmax(0,1fr) auto}
+.fu-line>span{font-size:26px;text-align:center}
+.fu-line b{font-size:14.5px}
+.fu-pair{display:flex;gap:5px}
+.fu-places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fu-game .fu-places>*{display:grid;justify-items:center;align-content:center;gap:1px;min-height:74px;padding:5px 3px;border:2px solid var(--divider);border-radius:14px;background:var(--surface-subtle);color:var(--ink);box-shadow:none;text-align:center;text-decoration:none}
+.fu-game .fu-places>button:not(:disabled){border-color:#c07a34}
+.fu-places span{font-size:23px;line-height:1.1}
+.fu-places b{font-size:13.5px}
+.fu-game .fu-places small{font-size:11.5px;font-weight:500}
+.fu-time{display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px;font-size:14px}
+.fu-game .fu-note{min-height:40px;display:grid;place-items:center;padding:3px 10px;border-radius:12px;background:var(--surface-soft);text-align:center;font-weight:700;color:var(--ink)}
+.fu-game .fu-tools button{padding:4px}
+.fu-bob{animation:fuBob 2.8s ease-in-out infinite}
+@keyframes fuBob{50%{transform:translateY(-4px)}}
+.fu-last{display:flex;flex-wrap:wrap;gap:6px}
+.fu-last span{padding:4px 10px;border-radius:12px;background:var(--surface-soft);font-size:13px;font-weight:700;color:var(--ink)}
+.fu-plan{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0;padding:0 12px 5px;overflow:auto}
+.fu-desk{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0}
+.fu-side{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;min-width:0}
+.fu-needs{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:13px;font-weight:700}
+.fu-needs .fu-miss{color:var(--danger,#c43c2e)}
+.fu-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.fu-game .fu-places>button[aria-pressed=true]{background:var(--surface-soft);border-width:3px}
+.fu-album{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,190px),1fr));gap:8px;margin-top:6px}
+.fu-album section{display:grid;gap:5px;align-content:start;justify-items:stretch;text-align:center;padding:6px 10px;border:2px solid var(--divider);border-radius:14px;background:var(--surface-subtle)}
+.fu-album svg{display:block;width:100%;height:96px}
+@keyframes fuGlow{50%{opacity:.55}}
+.fu-game .fu-tools button{padding:4px;font-size:13.5px}
+.fu-studio{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:center;margin:6px 0;padding:10px;border:2px solid #c07a34;border-radius:16px;background:var(--surface-subtle)}
+.fu-studio>svg{width:100%;height:150px}
+.fu-studio>div{display:grid;gap:7px}
+.fu-swatch{display:flex;flex-wrap:wrap;gap:6px}
+.fu-game .fu-swatch button{width:44px;padding:0;border:3px solid var(--divider);background:var(--surface);color:#26304a;font-size:18px;box-shadow:none}
+.fu-game .fu-swatch button[aria-pressed=true]{outline:3px solid #c07a34;outline-offset:1px}
+@media(min-width:900px){
+ .fu-studio{grid-template-columns:1fr 1.3fr}
+ .fu-desk{display:grid;grid-template-columns:1.1fr 1fr;align-items:center}
+ .fu-home{grid-template-columns:1.45fr 1fr;align-items:start}
+ .fu-scene{max-height:none}
+ .fu-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+}
+@media(max-width:740px){
+ #root>main.fu-game{gap:5px;padding-bottom:5px;max-height:none}
+ .fu-game>.fu-tabs{margin:0 5px}.fu-game .fu-tabs button{padding:2px;font-size:11.5px}
+ .fu-top{padding:4px 7px}
+ .fu-plan{padding:0 5px 5px}
+ .fu-line{padding:4px 7px;grid-template-columns:28px minmax(0,1fr) auto}
+}
+@media(prefers-reduced-motion:reduce){.fu-game *{animation:none!important}}
+.fu-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fu-mini{width:96px;height:62px;flex:none}
+.fu-album .fu-card{border-color:#e0a63a}
+.fu-mini{height:84px}
+.fu-board{display:block;width:min(100%,calc(100dvh - 322px));min-width:min(100%,310px);margin:0 auto;touch-action:none;user-select:none;cursor:crosshair}
+.fu-cell{outline:none}
+.fu-cell:focus-visible{stroke:#8a5527;stroke-width:4}
+.fu-hint{animation:fuGlow .8s ease-in-out infinite}
+.fu-art{display:none}
+.fu-room{display:block;width:100%;border-radius:12px}
+.fu-till{margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border:2px solid #c07a34;border-radius:15px;background:var(--surface)}
+.fu-till b{font-size:15px}
+@media(min-width:900px){.fu-board{width:min(100%,calc(100dvh - 190px))}.fu-art{display:block;width:100%;height:210px;border-radius:16px;background:var(--surface-soft)}}
+@media(max-width:740px){.fu-many{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.fu-game .fu-many>*{min-height:62px}.fu-many b{font-size:12.5px}.fu-many span{font-size:20px}}

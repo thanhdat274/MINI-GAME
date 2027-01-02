@@ -19,6 +19,7 @@ export const sources={
  energy:['⚡','Năng lượng','de-che-nang-luong',2,'Đoàn thợ điện',[2,1,1,1,0]],
  build:['🏗️','Xây dựng','cong-ty-xay-dung',2,'Đội thợ xây',[3,2,0,1,0]],
  garage:['🚗','Gara','gara-o-to',2,'Đội tay đua',[3,1,0,1,1]],
+ furniture:['🪑','Nội thất','xuong-noi-that',2,'Hội thợ mộc',[2,2,1,0,1]],
  town:['🏡','Thị trấn','thi-tran-hanh-phuc',15,'Cư dân du lịch',[2,1,1,0,2]]
 }
 // Cỡ máy bay: tên, cấp mở, hệ số đồ dùng, phút bay, tiền công.
@@ -36,6 +37,7 @@ export const tours={
  energy:['⚡','Năng lượng',[2,1,1,1,0]],
  build:['🏗️','Xây dựng',[2,3,1,0,0]],
  garage:['🚗','Gara',[3,2,0,0,1]],
+ furniture:['🪑','Nội thất',[2,2,1,0,1]],
  town:['🏡','Thị trấn',[2,1,2,0,1]]
 }
 export const tourSize=(g,key)=>Math.round(visits[key][0]*(1+.2*g.up.guide))
@@ -100,7 +102,7 @@ export function store(g,k,n){
 
 // ----- Khách đặt vé đến từ việc thật của từng trò -----
 export const tally=(s,now)=>({farm:s.farm?.xp||0,factory:s.factory?.made||0,freight:s.freight?.done||0,bistro:s.bistro?.served||0,
- market:s.market?.customers||0,port:s.port?.sent||0,tailor:s.tailor?.sewn||0,recycle:s.recycle?.loads||0,energy:s.energy?.lit||0,build:s.build?.built||0,garage:s.garage?.fixed||0,
+ market:s.market?.customers||0,port:s.port?.sent||0,tailor:s.tailor?.sewn||0,recycle:s.recycle?.loads||0,energy:s.energy?.lit||0,build:s.build?.built||0,garage:s.garage?.fixed||0,furniture:s.furniture?.crafted||0,
  town:s.town?s.town.tick+Math.max(0,Math.floor((now-s.town.at)/minute)):0})
 export const pending=(g,counts,key)=>key==='home'?1:Math.max(0,Math.min(waitMax,Math.floor(((counts[key]||0)-(g.seen[key]||0))/sources[key][3])))
 

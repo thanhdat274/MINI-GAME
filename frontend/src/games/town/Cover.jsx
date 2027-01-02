@@ -21,7 +21,7 @@ const palette={
  office:['#9998e7','#6768a4','#dae7fb'],market:['#f5728c','#b73e62','#ffedb6'],
  factory:['#82acc9','#536997','#e6c499'],farm:['#fa6443','#b83830','#ffd690'],
  freight:['#ffbe44','#d4812f','#e2eaf4'],bistro:['#ff8548','#c44d33','#ffebc2'],
- port:['#4cc3d9','#2a7f9e','#f3f8ff'],tailor:['#ff8fb8','#c9557f','#fff0e2'],recycle:['#6fce7c','#37904f','#eefadf'],energy:['#ffd24a','#d08a1c','#e4f3ff'],build:['#ff9a4d','#c9601f','#fff0d6'],garage:['#4f8fe0','#3567ad','#eaf3ff'],airport:['#45b6c9','#2b8597','#f4fbff']
+ port:['#4cc3d9','#2a7f9e','#f3f8ff'],tailor:['#ff8fb8','#c9557f','#fff0e2'],recycle:['#6fce7c','#37904f','#eefadf'],energy:['#ffd24a','#d08a1c','#e4f3ff'],build:['#ff9a4d','#c9601f','#fff0d6'],garage:['#4f8fe0','#3567ad','#eaf3ff'],airport:['#45b6c9','#2b8597','#f4fbff'],furniture:['#d69c5c','#a5713a','#fff3df']
 }
 function Decor({type,night}){
  const ground=<ellipse cy="4" rx="27" ry="13" fill="#fff3cf" stroke="#d3bd88" strokeWidth="1.5"/>

@@ -4,15 +4,15 @@ const farm=require('../../../frontend/src/games/farm/rules.mjs')
 const factory=require('../../../frontend/src/games/factory/rules.mjs')
 const town=require('../../../frontend/src/games/town/rules.mjs')
 const energy=require('../../../frontend/src/games/energy/rules.mjs')
-const tables={farm:'farms',factory:'factories',freight:'freights',bistro:'bistros',market:'markets',port:'ports',tailor:'tailors',recycle:'recycles',energy:'energies',build:'builders',garage:'garages',town:'towns'}
+const tables={farm:'farms',factory:'factories',freight:'freights',bistro:'bistros',market:'markets',port:'ports',tailor:'tailors',recycle:'recycles',energy:'energies',build:'builders',garage:'garages',furniture:'furnitures',town:'towns'}
 // Số việc đã làm của từng trò để tính khách đặt vé. Hàng xanh trong kho tái chế đổi được thành đồ dùng.
-const marks={farm:['xp'],factory:['made'],freight:['done'],bistro:['served'],market:['customers'],port:['sent'],tailor:['sewn'],recycle:['loads','bag'],energy:['lit'],build:['built'],garage:['fixed'],town:['tick','at']}
-const names={farm:'Nông trại vui vẻ',factory:'Quản lý nhà máy chế biến',freight:'Vận chuyển hàng hóa',bistro:'Nhà hàng hạnh phúc',market:'Quản lý siêu thị',port:'Quản lý cảng biển',tailor:'Xưởng may hạnh phúc',recycle:'Nhà máy tái chế',energy:'Đế chế năng lượng',build:'Công ty xây dựng',garage:'Gara ô tô',town:'Thị trấn hạnh phúc'}
+const marks={farm:['xp'],factory:['made'],freight:['done'],bistro:['served'],market:['customers'],port:['sent'],tailor:['sewn'],recycle:['loads','bag'],energy:['lit'],build:['built'],garage:['fixed'],furniture:['crafted'],town:['tick','at']}
+const names={farm:'Nông trại vui vẻ',factory:'Quản lý nhà máy chế biến',freight:'Vận chuyển hàng hóa',bistro:'Nhà hàng hạnh phúc',market:'Quản lý siêu thị',port:'Quản lý cảng biển',tailor:'Xưởng may hạnh phúc',recycle:'Nhà máy tái chế',energy:'Đế chế năng lượng',build:'Công ty xây dựng',garage:'Gara ô tô',furniture:'Xưởng nội thất',town:'Thị trấn hạnh phúc'}
 module.exports=(db,clock=Date.now)=>{
  const wallet=require('../../site/businessWallet')(db,'airports')
  const at=key=>key==='market'?'$.g.':'$.'
  const pack=key=>`(SELECT json_object(${[...marks[key],'tour'].map(f=>`'${f}',json_extract(t.data,'${at(key)}${f}')`).join(',')}) FROM ${tables[key]} t WHERE t.owner=airports.owner) AS s_${key}`
- // Một câu đọc đủ sân bay, ví và số việc đã làm ở mười hai trò kia.
+ // Một câu đọc đủ sân bay, ví và số việc đã làm ở mười ba trò kia.
  const read=db.prepare(`SELECT ${wallet.columns},${Object.keys(tables).map(pack).join(',')} FROM airports WHERE owner=?`)
  const create=db.prepare('INSERT OR IGNORE INTO airports VALUES(?,?,?,0)')
  const find={},write={}

@@ -1,4 +1,5 @@
 import {visits} from '../airport/visit.mjs'
+import {decorNote} from '../furniture/decor.mjs'
 import BusinessWallet from '../BusinessWallet'
 import Delivery from './Delivery'
 import React,{useEffect,useRef,useState} from 'react'
@@ -70,7 +71,7 @@ function Fields({f,owner,now,send,batch}){
  {owner&&<>
  <div className="farmSeeds">{crops.map(([icon,label,cost,,,lvl],i)=><button key={i} disabled={level(f)<lvl} aria-pressed={i===current} onClick={()=>choose(i)}>
  <kbd>{i+1}</kbd><span>{icon}</span>{label}<small>{level(f)<lvl?'🔒 Cấp '+lvl:cost?cost+' xu':'Miễn phí'}</small></button>)}</div>
- <p>{weather(now)} · {name} · {duration(grow(current,now,f.built[0]||happening(now)===2)*(f.green>0?.65:1)*(f.power>0?.8:1)*(1-.04*(f.wing||0))*(f.care>now?.88:1)/1000)} · Bán {price(f,cropId(current),now)} xu{f.green>0&&' · 🌱 Còn '+f.green+' lần bón phân'}{f.power>0&&' · ⚡ Còn '+f.power+' lần sưởi đèn'}{f.wing>0&&' · 🏗️ Nhà kính tầng '+f.wing}{f.tour>0&&' · ✈️ Còn '+f.tour+' lượt khách mua thêm '+visits.farm[1]+' xu'}{f.care>now&&' · 🔧 Máy cày êm +12%'}</p></>}
+ <p>{weather(now)} · {name} · {duration(grow(current,now,f.built[0]||happening(now)===2)*(f.green>0?.65:1)*(f.power>0?.8:1)*(1-.04*(f.wing||0))*(f.care>now?.88:1)/1000)} · Bán {price(f,cropId(current),now)} xu{f.green>0&&' · 🌱 Còn '+f.green+' lần bón phân'}{f.power>0&&' · ⚡ Còn '+f.power+' lần sưởi đèn'}{f.wing>0&&' · 🏗️ Nhà kính tầng '+f.wing}{f.tour>0&&' · ✈️ Còn '+f.tour+' lượt khách mua thêm '+visits.farm[1]+' xu'}{f.care>now&&' · 🔧 Máy cày êm +12%'}{f.decor>0&&' · '+decorNote(f,'farm')}</p></>}
  <p className="fv-hint">{owner?<>Chạm đất để gieo<span className="keys-only"> (phím 1–8 chọn hạt)</span>, chạm 💧 để tưới. Cây chín có viền vàng.</>:'Chạm ô có 💧 để tưới giúp chủ trại.'}</p>
  </div>
  </div>

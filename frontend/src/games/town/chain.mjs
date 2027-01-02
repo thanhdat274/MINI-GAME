@@ -11,13 +11,14 @@ import * as energy from '../energy/rules.mjs'
 import * as build from '../build/rules.mjs'
 import * as garage from '../garage/rules.mjs'
 import * as airport from '../airport/rules.mjs'
+import * as furniture from '../furniture/rules.mjs'
 import {canMove,canTruck} from './logistics.mjs'
 import {stats} from './rules.mjs'
 
 const sum=list=>list.reduce((a,b)=>a+(b||0),0)
 const name=i=>wares[i][1].toLowerCase()
 // Trò chưa mở thì phần tương ứng là null.
-export function survey({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid,build:crews,garage:cars,airport:sky},town,now){
+export function survey({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid,build:crews,garage:cars,airport:sky,furniture:wood},town,now){
  const alerts={},warnings=[],tips=[],trucks=[],ships=[],rooms={}
  const note=(key,text)=>(alerts[key]??=[]).push(text)
  if(farm)upgrade(farm)
@@ -104,25 +105,33 @@ export function survey({farm,factory,freight,bistro,market,port:quay,tailor:shop
   if(grid.job)note('energy','Có khu đang nối dở')
  }
  if(crews){
-  const counts=build.tally({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid,garage:cars,airport:sky,town},now),at=k=>crews.sites.filter(v=>build.phase(v,now)===k).length
+  const counts=build.tally({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid,garage:cars,airport:sky,furniture:wood,town},now),at=k=>crews.sites.filter(v=>build.phase(v,now)===k).length
   const jobs=Object.keys(build.sources).reduce((a,k)=>a+(k==='home'?0:build.pending(crews,counts,k)),0)
   if(at('done'))note('build',at('done')+' công trình chờ bàn giao')
   if(at('plan'))note('build',at('plan')+' công trình chờ dựng khối')
   if(jobs&&crews.sites.length<build.yards(crews))note('build',jobs+' đơn đặt xây đang chờ')
  }
  if(cars){
-  const counts=garage.tally({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid,build:crews,airport:sky,town},now),at=k=>cars.cars.filter(v=>garage.phase(v,now)===k).length
+  const counts=garage.tally({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid,build:crews,airport:sky,furniture:wood,town},now),at=k=>cars.cars.filter(v=>garage.phase(v,now)===k).length
   const jobs=Object.keys(garage.sources).reduce((a,k)=>a+(k==='home'?0:garage.pending(cars,counts,k)),0)
   if(at('done'))note('garage',at('done')+' xe chờ trả khách')
   if(at('fix'))note('garage',at('fix')+' xe chờ lắp hộp máy')
   if(jobs&&cars.cars.length<garage.bays(cars))note('garage',jobs+' xe hỏng đang chờ')
  }
  if(sky){
-  const counts=airport.tally({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid,build:crews,garage:cars,town},now),at=k=>sky.planes.filter(v=>airport.phase(v,now)===k).length
+  const counts=airport.tally({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid,build:crews,garage:cars,furniture:wood,town},now),at=k=>sky.planes.filter(v=>airport.phase(v,now)===k).length
   const jobs=Object.keys(airport.sources).reduce((a,k)=>a+(k==='home'?0:airport.pending(sky,counts,k)),0)
   if(at('done'))note('airport',at('done')+' chuyến bay đã hạ cánh')
   if(at('seat'))note('airport',at('seat')+' chuyến chờ xếp chỗ')
   if(jobs&&sky.planes.length<airport.bays(sky))note('airport',jobs+' đoàn khách đang đặt vé')
+ }
+ if(wood){
+  const counts=furniture.tally({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid,build:crews,garage:cars,airport:sky,town},now),at=k=>wood.jobs.filter(v=>furniture.phase(v,now)===k).length
+  const jobs=Object.keys(furniture.sources).reduce((a,k)=>a+(k==='home'?0:furniture.pending(wood,counts,k)),0),rent=furniture.rent(wood,counts)
+  if(at('done'))note('furniture',at('done')+' món đã khô sơn, chờ giao')
+  if(at('saw'))note('furniture',at('saw')+' món chờ xẻ gỗ')
+  if(rent>=50)note('furniture',rent+' xu tiền thuê nội thất chờ thu')
+  if(jobs&&wood.jobs.length<furniture.bays(wood))note('furniture',jobs+' nơi đang đặt đồ gỗ')
  }
  for(const [key,label] of [['port','Kho cảng'],['tailor','Tủ đồ may'],['recycle','Kho tái chế']])if(rooms[key]){
   const [n,max]=rooms[key]
@@ -160,7 +169,7 @@ export function survey({farm,factory,freight,bistro,market,port:quay,tailor:shop
  return {
   alerts,warnings,tips:tips.slice(0,8),trucks,ships,rooms,stock,
   value:sum(stock.map(v=>v.total*v.price))+fabric,
-  revs:{farm:farm?.rev,factory:factory?.rev,port:quay?.rev,tailor:shop?.rev,recycle:yard?.rev,energy:grid?.rev,build:crews?.rev,garage:cars?.rev,airport:sky?.rev},
-  open:Object.fromEntries(Object.entries({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid,build:crews,garage:cars,airport:sky}).map(([k,v])=>[k,!!v]))
+  revs:{farm:farm?.rev,factory:factory?.rev,port:quay?.rev,tailor:shop?.rev,recycle:yard?.rev,energy:grid?.rev,build:crews?.rev,garage:cars?.rev,airport:sky?.rev,furniture:wood?.rev},
+  open:Object.fromEntries(Object.entries({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid,build:crews,garage:cars,airport:sky,furniture:wood}).map(([k,v])=>[k,!!v]))
  }
 }

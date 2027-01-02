@@ -15,6 +15,7 @@ import Scene,{clock,planeName,steps} from './Scene'
 import Cabin from './Cabin'
 import {Plane,Cloud,livery} from './Cover'
 import {visits,visitMax} from './visit.mjs'
+import {decorNote} from '../furniture/decor.mjs'
 import {mats,sources,sizes,tours,tourSize,tourRoom,swaps,upgrades,clients,routes,paints,decals,tripNeed,paintNeed,level,nextXp,room,bays,callCount,slot,slotTime,price,cost,need,enough,pending,phase,span,fee,callNeed,shown} from './rules.mjs'
 import './airport.css'
 
@@ -30,6 +31,7 @@ function Flights({g,now,work,take}){
  {g.planes.length<bays(g)&&<button onClick={take}>➕ Nhận chuyến mới</button>}
  {g.care>now&&<small>🔧 Gara vừa bảo dưỡng xe kéo · bay nhanh hơn 12%, còn {clock(g.care-now)}</small>}
  {g.wing>0&&<small>🏗️ Nhà ga cao tầng {g.wing} · bay nhanh hơn {g.wing*4}%</small>}
+ {decorNote(g,'airport')&&<small>{decorNote(g,'airport')}</small>}
  {shown(g)>0&&<small>💌 {shown(g)} bưu thiếp · tiền công thêm {shown(g)*3}%</small>}
  <small>Đã đón {g.flown} chuyến, xếp chỗ {g.seated} khách, kiếm {g.earned} xu.</small>
  {g.history.length>0&&<div className="ap-last">{g.history.slice(0,3).map((v,k)=><span key={k}>{sources[v.source][0]} {'⭐'.repeat(v.stars)} +{v.gain} xu</span>)}</div>}</div>

@@ -11,6 +11,7 @@ import flip from '../memory/audio/flip.mp3'
 import match from '../memory/audio/match.mp3'
 import win from '../memory/audio/win.mp3'
 import {visitNote} from '../airport/visit.mjs'
+import {decorNote} from '../furniture/decor.mjs'
 import BusinessWallet from '../BusinessWallet'
 import Scene,{Garden,clock} from './Scene'
 import Sorting from './Sorting'
@@ -125,7 +126,7 @@ export default function Recycle(){
  <div className="rc-places">{wait.sort((a,b)=>Number(b[0]==='home')-Number(a[0]==='home')||b[1]-a[1]).map(([k,n])=>{const [icon,name,path,,pay]=sources[k],shut=k!=='home'&&!open.includes(k)
  return shut?<a key={k} href={'/'+path}><span>{icon}</span><b>{name}</b><small>Mở trò này ↗</small></a>
  :<button key={k} disabled={!n} onClick={()=>collect(k)}><span>{icon}</span><b>{name}</b><small>{k==='home'?'Luôn có rác · '+pay+' xu':n?n+' chuyến · '+pay+' xu':'Chưa có rác'}</small></button>})}</div>
- {visitNote(g,'recycle')&&<small>{visitNote(g,'recycle')}</small>}
+ {visitNote(g,'recycle')&&<small>{visitNote(g,'recycle')}</small>}{decorNote(g,'recycle')&&<small>{decorNote(g,'recycle')}</small>}
  <small>Các trò làm việc càng nhiều thì càng có rác để gom. Đã phân loại {g.loads} chuyến, kiếm {g.earned} xu.</small></div></div>}
  {tab===1&&<Works {...{g,now,send}}/>}
  {tab===2&&<Orders {...{s,now,send}}/>}

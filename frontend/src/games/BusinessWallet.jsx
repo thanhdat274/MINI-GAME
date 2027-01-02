@@ -15,7 +15,8 @@ const games=[
  ['energy','⚡ Đế chế năng lượng','de-che-nang-luong','Phát điện, nối dây và cấp điện cho cả chuỗi'],
  ['build','🏗️ Công ty xây dựng','cong-ty-xay-dung','Xây nhà theo bản vẽ, xây thêm tầng cho cả chuỗi'],
  ['garage','🚗 Gara ô tô','gara-o-to','Lắp bánh răng, làm mới xe cổ, bảo dưỡng cho cả chuỗi'],
- ['airport','✈️ Quản lý sân bay','quan-ly-san-bay','Xếp chỗ khách, mở đường bay, đưa khách du lịch tới cả chuỗi']
+ ['airport','✈️ Quản lý sân bay','quan-ly-san-bay','Xếp chỗ khách, mở đường bay, đưa khách du lịch tới cả chuỗi'],
+ ['furniture','🪑 Xưởng nội thất','xuong-noi-that','Xẻ gỗ, đóng bàn ghế, bày nội thất cho thuê khắp chuỗi']
 ]
 export default function BusinessWallet({amount,game,limited=false}){
  const dialog=useRef(null)
@@ -26,7 +27,7 @@ export default function BusinessWallet({amount,game,limited=false}){
   </button>
   {createPortal(<dialog className="business-balance" ref={dialog} aria-label={label}>
    <h2>{label} · {amount.toLocaleString('vi')} xu</h2>
-   <p>{limited?'Bạn đang dùng quyền hỗ trợ hoặc mã khôi phục. Chỉ phần tiền còn khả dụng của trò này được hiển thị.':'Cả 13 trò dùng chung một ví. Vào mục Dân cư ở thị trấn để thu thuế và tiền thuê nhà.'}</p>
+   <p>{limited?'Bạn đang dùng quyền hỗ trợ hoặc mã khôi phục. Chỉ phần tiền còn khả dụng của trò này được hiển thị.':'Cả 14 trò dùng chung một ví. Vào mục Dân cư ở thị trấn để thu thuế và tiền thuê nhà.'}</p>
    {!limited&&<div className="business-chain">
     {games.map(([id,title,url,note])=>id===game
      ?<div key={id} className="business-here"><b>{title} · Đang mở</b><small>{note}</small></div>

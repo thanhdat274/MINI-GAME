@@ -11,6 +11,7 @@ import flip from '../memory/audio/flip.mp3'
 import match from '../memory/audio/match.mp3'
 import win from '../memory/audio/win.mp3'
 import {visitNote} from '../airport/visit.mjs'
+import {decorNote} from '../furniture/decor.mjs'
 import BusinessWallet from '../BusinessWallet'
 import {wares as products} from '../tailor/clothes.mjs'
 import {accepts} from '../freight/rules.mjs'
@@ -96,7 +97,7 @@ export default function Port(){
  <p>{g.ships.length?'Chạm tàu đang neo để xếp hàng.':'Cho một tàu cập bến để bắt đầu xếp hàng.'} {s.pop<45&&<a href="/thi-tran-hanh-phuc">Thị trấn đông dân hơn sẽ có thêm tàu ↗</a>}</p>
  {g.green>0&&<small>📦 Hộp giấy tái chế · {g.green} chuyến tới thêm 15% tiền</small>}
  {g.power>0&&<small>⚡ Cần cẩu điện · {g.power} chuyến tới thêm 10% tiền</small>}
- {visitNote(g,'port')&&<small>{visitNote(g,'port')}</small>}
+ {visitNote(g,'port')&&<small>{visitNote(g,'port')}</small>}{decorNote(g,'port')&&<small>{decorNote(g,'port')}</small>}
  {g.care>now&&<small>🔧 Cần cẩu vừa bảo dưỡng · mỗi chuyến thêm 6% tiền</small>}
  {g.wing>0&&<small>🏗️ Cầu tàu tầng {g.wing} · mỗi chuyến thêm {g.wing*3}% tiền</small>}
  {g.history[0]&&<small>Chuyến gần nhất: {places[g.history[0].place][0]} · +{g.history[0].pay} xu. Tổng {g.sent} chuyến, {g.earned} xu.</small>}
@@ -128,7 +129,7 @@ export default function Port(){
   return <div key={key} className="pt-offer"><span>{icon}</span><div><b>{name} · {g.up[key]}/{costs.length}</b><small>{text}</small><i>{costs.map((_,k)=><em key={k} className={k<g.up[key]?'on':''}/>)}</i></div>
   <button className="primary" disabled={!cost||g.coins<cost} onClick={()=>send('upgrade',{key})}>{cost?cost+' xu':'Tối đa'}</button></div>})}</div>}
  {tab===3&&<div className="pt-panel pt-quest"><div className="pt-row"><h2>📋 Nhiệm vụ chuỗi số {g.quests+1}</h2><b>🎁 {questPay(g)} xu</b></div>
- <p>{g.quest?'Làm đủ mười ba việc ở mười ba trò để nhận thưởng vào ví chung.':'Nhận nhiệm vụ để bắt đầu đếm. Mỗi trò trong chuỗi góp một việc.'}</p>
+ <p>{g.quest?'Làm đủ mười bốn việc ở mười bốn trò để nhận thưởng vào ví chung.':'Nhận nhiệm vụ để bắt đầu đếm. Mỗi trò trong chuỗi góp một việc.'}</p>
  {jobs.map(j=>{const ok=j.have>=j.goal,done=Math.min(j.have,j.goal);return <div key={j.key} className={'pt-job'+(ok?' pt-ok':'')}><span>{ok?'✅':j.icon}</span><div><b>{j.name}</b><progress value={done} max={j.goal}/></div><strong>{done}/{j.goal}</strong>{j.path?<a href={'/'+j.path} aria-label={'Mở trò: '+j.name}>↗</a>:<button aria-label="Về bến cảng" onClick={()=>show(0)}>⚓</button>}</div>})}
  <button className="primary" disabled={!!g.quest&&!ready} onClick={()=>send('quest')}>{!g.quest?'Nhận nhiệm vụ':ready?'Nhận '+questPay(g)+' xu':'Chưa hoàn thành'}</button></div>}
  </fieldset></main>
