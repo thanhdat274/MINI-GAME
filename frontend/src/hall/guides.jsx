@@ -386,11 +386,13 @@ export const guides = [
     goal: 'Sống sót đến cuối cùng bằng cách né hoặc gỡ những lá Mèo Nổ ẩn trong bộ bài.',
     steps: [
       'Chọn số người chơi (3–5 người) và độ khó của bot.',
-      'Trong lượt của mình, bạn có thể đánh bao nhiêu lá Chức năng tùy thích (Tiên tri, Xáo bài, Bỏ lượt, Tấn công, Cướp bài, hoặc đánh đôi Mèo giống nhau để cướp bài).',
+      'Trong lượt của mình, bạn có thể đánh bao nhiêu lá Chức năng tùy thích (Tiên tri, Xáo bài, Bỏ lượt, Tấn công, Xin bài, hoặc đánh đôi Mèo giống nhau).',
+      'Xin bài: đối thủ tự chọn 1 lá đưa cho bạn. Đánh đôi Mèo: bạn cướp ngẫu nhiên 1 lá của đối thủ.',
+      'Khi bạn bị Tấn công, bị xin hay bị cướp bài và có lá Chặn đòn, bạn được hỏi có muốn chặn không.',
       'Kết thúc lượt bằng cách rút 1 lá từ bộ bài (trừ khi bạn dùng Bỏ lượt hoặc Tấn công).',
       'Nếu rút trúng Mèo Nổ, bạn phải dùng lá Gỡ Bom và đặt lại Mèo Nổ vào bất kỳ vị trí nào trong chồng bài; không có Gỡ Bom sẽ bị loại.'
     ],
-    tips: ['Dùng Tiên tri để soi 3 lá trên cùng; nếu thấy Mèo Nổ, hãy dùng Xáo bài, Bỏ lượt hoặc Tấn công để đẩy sang người kế tiếp.', 'Giữ lại lá Chặn đòn (Nope) để phản đòn khi bị Tấn công hoặc Cướp bài.'],
+    tips: ['Dùng Tiên tri để soi 3 lá trên cùng; nếu thấy Mèo Nổ, hãy dùng Xáo bài, Bỏ lượt hoặc Tấn công để đẩy sang người kế tiếp.', 'Bị xin bài thì có thể đưa lá ít quý nhất, nên hãy để dành Chặn đòn cho Tấn công hoặc đôi Mèo.'],
     score: 'Người cuối cùng còn trụ lại trên bàn thắng ván đấu.',
     play: [['meo-no', 'Chơi ngay']]
   },

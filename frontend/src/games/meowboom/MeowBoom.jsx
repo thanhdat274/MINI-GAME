@@ -10,12 +10,14 @@ import {
   CARD_TYPES,
   CAT_TYPES,
   alivePlayers,
+  answerNope,
   bombChance,
   botStep,
   dismissPeek,
   drawCard,
   findPairs,
   freshGame,
+  giveCard,
   playCard,
   playPair,
   reinsertBomb,
@@ -43,7 +45,7 @@ const CARD_SHORT_HINT = {
   skip: 'Bỏ qua rút bài',
   see: 'Xem 3 lá trên cùng',
   shuffle: 'Trộn lại bộ bài',
-  favor: 'Cướp 1 lá đối thủ',
+  favor: 'Xin 1 lá đối thủ',
   cat1: 'Cần 1 đôi để cướp',
   cat2: 'Cần 1 đôi để cướp',
   cat3: 'Cần 1 đôi để cướp',
@@ -107,7 +109,7 @@ export default function MeowBoom({ player }) {
 
   // Bot turn scheduler
   useEffect(() => {
-    if (!game || game.phase === 'over') return
+    if (!game || ['over', 'nope', 'give'].includes(game.phase)) return
     const current = game.players[game.turn]
     if (!current || !current.isBot) return
 
@@ -172,6 +174,8 @@ export default function MeowBoom({ player }) {
   const highRisk = percent >= 25 || (myTurn && game.turnsLeft > 1)
   const topDiscard = game.discard[game.discard.length - 1]
   const currentActor = game.players[game.turn]
+  const giving = game.phase === 'give'
+  const asker = game.pending ? game.players[game.pending.actor] : null
   const defuseCount = me.hand.filter(c => c.type === 'defuse').length
 
   function applyNext(next) {
@@ -188,6 +192,7 @@ export default function MeowBoom({ player }) {
   }
 
   function handlePlayCard(card) {
+    if (giving) return applyNext(giveCard(game, card.id))
     if (!myTurn) return
     setPendingTarget(null)
 
@@ -239,6 +244,7 @@ export default function MeowBoom({ player }) {
   }
 
   function isCardClickable(card) {
+    if (giving) return true
     if (!myTurn) return false
     if (card.type === 'defuse') return false
     if (card.type === 'nope') return game.turnsLeft > 1
@@ -276,6 +282,8 @@ export default function MeowBoom({ player }) {
               : `🏆 ${winnerPlayer?.name} thắng!`
             : game.phase === 'defuse_place' && game.turn === 0
               ? '🛡️ Chọn chỗ nhét Mèo Nổ!'
+              : giving
+              ? '🎁 Chọn lá để đưa!'
               : myTurn
                 ? game.turnsLeft > 1
                   ? `⚡ Lượt bạn (còn ${game.turnsLeft} lượt!)`
@@ -396,9 +404,11 @@ export default function MeowBoom({ player }) {
 
       {/* Target chooser bar for Favor / Cat Pair */}
       {pendingTarget && myTurn && (
-        <section className="mb2-target-bar" role="region" aria-label="Chọn mục tiêu cướp bài">
+        <section className="mb2-target-bar" role="region" aria-label="Chọn đối thủ">
           <div className="mb2-target-title">
-            🎯 Chọn đối thủ để cướp 1 lá ngẫu nhiên:
+            {pendingTarget.kind === 'favor'
+              ? '🎁 Chọn đối thủ để xin 1 lá (họ tự chọn lá đưa):'
+              : '🎯 Chọn đối thủ để cướp 1 lá ngẫu nhiên:'}
           </div>
           <div className="mb2-target-btns">
             {validTargets.map(bot => (
@@ -414,6 +424,15 @@ export default function MeowBoom({ player }) {
             <button type="button" className="mb2-btn" onClick={() => setPendingTarget(null)}>
               Hủy
             </button>
+          </div>
+        </section>
+      )}
+
+      {/* Bị xin bài: chọn lá trên tay để đưa */}
+      {giving && (
+        <section className="mb2-target-bar" role="alert">
+          <div className="mb2-target-title">
+            🎁 {asker.name} xin bạn 1 lá. Chạm lá bạn muốn đưa.
           </div>
         </section>
       )}
@@ -465,7 +484,7 @@ export default function MeowBoom({ player }) {
                 title={meta.desc}
                 className={
                   `mb2-card mb2-card--${meta.tone}` +
-                  (pairReady && myTurn ? ' mb2-card--pair-ready' : '')
+                  (giving || (pairReady && myTurn) ? ' mb2-card--pair-ready' : '')
                 }
               >
                 <span className="mb2-card-icon" aria-hidden="true">
@@ -473,13 +492,43 @@ export default function MeowBoom({ player }) {
                 </span>
                 <span className="mb2-card-name">{meta.name}</span>
                 <span className="mb2-card-hint">
-                  {pairReady ? 'Chạm để đánh đôi!' : CARD_SHORT_HINT[card.type]}
+                  {giving ? 'Chạm để đưa lá này' : pairReady ? 'Chạm để đánh đôi!' : CARD_SHORT_HINT[card.type]}
                 </span>
               </button>
             )
           })}
         </div>
       </section>
+
+      {/* Hỏi có dùng Chặn Đòn không */}
+      {game.phase === 'nope' && (
+        <div className="mb2-overlay" role="dialog" aria-modal="true" aria-label="Dùng Chặn Đòn?">
+          <div className="mb2-modal">
+            <h2>🚫 Dùng Chặn Đòn?</h2>
+            <p>
+              {game.pending.kind === 'attack'
+                ? `${asker.name} Tấn Công bạn: bạn sẽ phải đi ${(game.turnsLeft > 1 ? game.turnsLeft : 0) + 2} lượt liền.`
+                : game.pending.kind === 'favor'
+                  ? `${asker.name} xin bạn 1 lá, bạn sẽ tự chọn lá để đưa.`
+                  : `${asker.name} đánh đôi ${CARD_TYPES[game.pending.catType].name}: bạn sẽ bị cướp ngẫu nhiên 1 lá.`}
+            </p>
+            <p>Bạn đang có {me.hand.filter(c => c.type === 'nope').length} lá Chặn Đòn.</p>
+            <div className="mb2-ask">
+              <button
+                type="button"
+                className="mb2-btn mb2-btn--primary"
+                autoFocus
+                onClick={() => applyNext(answerNope(game, true))}
+              >
+                🚫 Chặn
+              </button>
+              <button type="button" className="mb2-btn" onClick={() => applyNext(answerNope(game, false))}>
+                Không chặn
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Peek-3 Modal */}
       {game.peekCards && (

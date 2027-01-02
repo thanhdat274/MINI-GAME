@@ -8,6 +8,9 @@ import {
   reinsertBomb,
   botStep,
   alivePlayers,
+  answerNope,
+  giveCard,
+  leastValuable,
 } from './rules.mjs'
 
 function makeRng(seed = 42) {
@@ -211,5 +214,75 @@ describe('Mèo Nổ rules', () => {
     const next = botStep(state, makeRng(12))
     assert.equal(next.turn, 2)
     assert.equal(next.deck[0].id, 800, 'bot skipped instead of drawing the known bomb')
+  })
+})
+
+describe('Xin Bài và Chặn Đòn', () => {
+  const hands = (list, extra = {}) => {
+    const base = freshGame('bot3', 'kho', makeRng(20))
+    return { ...base, ...extra, players: base.players.map((p, i) => ({ ...p, hand: list[i] })) }
+  }
+  const c = (id, type) => ({ id, type })
+
+  it('máy bị xin bài đưa lá ít quý nhất, không đưa Gỡ Bom', () => {
+    const state = hands([[c(1, 'favor')], [c(2, 'defuse'), c(3, 'skip'), c(4, 'cat2')], [c(5, 'see')]])
+    const next = playCard(state, 0, 1, 1)
+    assert.deepEqual(next.players[0].hand.map(x => x.id), [4])
+    assert.equal(next.phase, 'play')
+    assert.equal(leastValuable([c(1, 'cat1'), c(2, 'cat1'), c(3, 'shuffle')]).type, 'shuffle', 'giữ lại đôi mèo')
+  })
+
+  it('người chơi bị xin bài tự chọn lá đưa, máy chờ', () => {
+    const state = hands([[c(1, 'defuse'), c(2, 'see')], [c(3, 'favor')], [c(4, 'see')]], { turn: 1 })
+    const ask = playCard(state, 1, 3, 0)
+    assert.equal(ask.phase, 'give')
+    assert.equal(botStep(ask), ask)
+    assert.equal(giveCard(ask, 99), ask)
+    const next = giveCard(ask, 2)
+    assert.equal(next.phase, 'play')
+    assert.equal(next.turn, 1)
+    assert.deepEqual(next.players.map(p => p.hand.map(x => x.id)), [[1], [2], [4]])
+  })
+
+  it('người chơi được hỏi trước khi dùng Chặn Đòn', () => {
+    const state = hands([[c(1, 'nope'), c(2, 'see')], [c(3, 'skip')], [c(4, 'attack')]], { turn: 2 })
+    const ask = playCard(state, 2, 4)
+    assert.equal(ask.phase, 'nope')
+    assert.ok(ask.players[0].hand.some(x => x.type === 'nope'))
+    assert.equal(botStep(ask), ask)
+
+    const yes = answerNope(ask, true)
+    assert.equal(yes.turn, 2)
+    assert.equal(yes.lastAction.blocked, true)
+    assert.deepEqual(yes.players[0].hand.map(x => x.id), [2])
+
+    const no = answerNope(ask, false)
+    assert.equal(no.turn, 0)
+    assert.equal(no.turnsLeft, 2)
+    assert.equal(no.players[0].hand.length, 2)
+  })
+
+  it('không chặn đôi mèo thì bị cướp ngẫu nhiên một lá', () => {
+    const state = hands([[c(1, 'nope')], [c(2, 'cat1'), c(3, 'cat1')], [c(4, 'see')]], { turn: 1 })
+    const next = answerNope(playPair(state, 1, 'cat1', 0), false, makeRng(1))
+    assert.deepEqual(next.players[1].hand.map(x => x.id), [1])
+  })
+
+  it('chơi trọn ván: không mất lá nào và luôn có người thắng', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const rng = makeRng(seed)
+      let state = freshGame(seed % 2 ? 'bot3' : 'bot5', seed % 3 ? 'kho' : 'de', rng)
+      const total = s =>
+        s.deck.length + s.discard.length + (s.pendingBomb ? 1 : 0) + s.players.reduce((n, p) => n + p.hand.length, 0)
+      const start = total(state)
+      for (let i = 0; i < 2000 && state.phase !== 'over'; i++) {
+        if (state.phase === 'nope') state = answerNope(state, rng() < 0.5, rng)
+        else if (state.phase === 'give') state = giveCard(state, state.players[0].hand[0].id)
+        else if (state.turn === 0) state = state.phase === 'play' ? drawCard(state, 0, rng) : reinsertBomb(state, 0, 'random', rng)
+        else state = botStep(state, rng)
+        assert.equal(total(state), start)
+      }
+      assert.equal(state.phase, 'over')
+    }
   })
 })

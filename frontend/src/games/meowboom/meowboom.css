@@ -563,6 +563,12 @@
   color: var(--ink-muted);
 }
 
+.mb2-ask {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
 .mb2-pos-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -667,6 +673,15 @@ main.mb2-page {
 
 @media (min-width: 741px) and (min-height: 600px) {
   .mb2-table { flex: 1 1 0; min-height: 120px; max-height: 260px; }
+}
+
+/* Laptop màn thấp: bàn bài gọn lại để không bị khung nhật ký che. */
+@media (min-width: 741px) and (min-height: 600px) and (max-height: 800px) {
+  .mb2-table { padding: 8px; }
+  .mb2-pile { min-height: 92px; padding: 5px 8px; gap: 3px; }
+  .mb2-deck-icon,
+  .mb2-discard-icon { font-size: 1.5rem; }
+  .mb2-log-list li:nth-child(n + 2) { display: none; }
 }
 
 @media (max-width: 740px) and (orientation: portrait) {

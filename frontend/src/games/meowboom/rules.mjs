@@ -7,11 +7,11 @@ export const CARD_TYPES = {
   attack: { type: 'attack', icon: '⚡', name: 'Tấn Công', short: 'Tấn Công', desc: 'Không cần rút bài, ép người kế tiếp đi +2 lượt (cộng dồn!).', tone: 'attack' },
   see: { type: 'see', icon: '👁️', name: 'Tiên Tri', short: 'Tiên Tri', desc: 'Xem lén 3 lá trên cùng của bộ bài rút.', tone: 'see' },
   shuffle: { type: 'shuffle', icon: '🔀', name: 'Xáo Bài', short: 'Xáo Bài', desc: 'Trộn ngẫu nhiên lại bộ bài rút.', tone: 'shuffle' },
-  favor: { type: 'favor', icon: '🎁', name: 'Cướp Bài', short: 'Cướp Bài', desc: 'Cướp ngẫu nhiên 1 lá từ một đối thủ còn sống.', tone: 'favor' },
-  nope: { type: 'nope', icon: '🚫', name: 'Chặn Đòn', short: 'Chặn Đòn', desc: 'Tự động chặn Cướp Bài / Tấn Công, hoặc đánh ra để xóa lượt bị Tấn Công.', tone: 'nope' },
-  cat1: { type: 'cat1', icon: '🐱', name: 'Mèo Mướp', short: 'Mèo Mướp', desc: 'Đánh 1 đôi cùng loại để cướp 1 lá từ đối thủ.', tone: 'cat1' },
-  cat2: { type: 'cat2', icon: '🦁', name: 'Mèo Cam', short: 'Mèo Cam', desc: 'Đánh 1 đôi cùng loại để cướp 1 lá từ đối thủ.', tone: 'cat2' },
-  cat3: { type: 'cat3', icon: '🐼', name: 'Mèo Mực', short: 'Mèo Mực', desc: 'Đánh 1 đôi cùng loại để cướp 1 lá từ đối thủ.', tone: 'cat3' },
+  favor: { type: 'favor', icon: '🎁', name: 'Xin Bài', short: 'Xin Bài', desc: 'Chọn một đối thủ, người đó tự chọn 1 lá đưa cho bạn.', tone: 'favor' },
+  nope: { type: 'nope', icon: '🚫', name: 'Chặn Đòn', short: 'Chặn Đòn', desc: 'Khi bị Xin Bài, cướp bài hoặc Tấn Công, bạn được hỏi có muốn chặn không. Cũng đánh ra được để xóa lượt bị Tấn Công.', tone: 'nope' },
+  cat1: { type: 'cat1', icon: '🐱', name: 'Mèo Mướp', short: 'Mèo Mướp', desc: 'Đánh 1 đôi cùng loại để cướp ngẫu nhiên 1 lá từ đối thủ.', tone: 'cat1' },
+  cat2: { type: 'cat2', icon: '🦁', name: 'Mèo Cam', short: 'Mèo Cam', desc: 'Đánh 1 đôi cùng loại để cướp ngẫu nhiên 1 lá từ đối thủ.', tone: 'cat2' },
+  cat3: { type: 'cat3', icon: '🐼', name: 'Mèo Mực', short: 'Mèo Mực', desc: 'Đánh 1 đôi cùng loại để cướp ngẫu nhiên 1 lá từ đối thủ.', tone: 'cat3' },
 }
 
 export const CAT_TYPES = ['cat1', 'cat2', 'cat3']
@@ -117,12 +117,116 @@ function shiftBotMemory(botMemory) {
   return next
 }
 
-function shouldTargetNope(target, difficulty, rng) {
-  const nopeIdx = target.hand.findIndex(c => c.type === 'nope')
-  if (nopeIdx === -1) return -1
-  if (!target.isBot) return nopeIdx
-  if (difficulty === 'kho') return nopeIdx
-  return rng() < 0.65 ? nopeIdx : -1
+function botWantsNope(difficulty, rng) {
+  return difficulty === 'kho' || rng() < 0.65
+}
+
+// Lá ít quý nhất đứng trước: máy bị xin bài sẽ đưa lá này.
+const GIVE_ORDER = ['cat1', 'cat2', 'cat3', 'shuffle', 'see', 'favor', 'skip', 'attack', 'nope', 'defuse']
+
+export function leastValuable(hand) {
+  const pairs = findPairs(hand)
+  const rank = card => GIVE_ORDER.indexOf(card.type) + (pairs.includes(card.type) ? 3.5 : 0)
+  return hand.reduce((low, card) => (low && rank(low) <= rank(card) ? low : card), null)
+}
+
+function moveCard(players, cardId, from, to) {
+  const card = players[from].hand.find(c => c.id === cardId)
+  return players.map((p, idx) => {
+    if (idx === from) return { ...p, hand: p.hand.filter(c => c.id !== cardId) }
+    if (idx === to) return { ...p, hand: [...p.hand, card] }
+    return p
+  })
+}
+
+// Chỉ hiện tên lá bài khi người chơi là một trong hai bên.
+function cardDetail(card, ...people) {
+  return people.includes(0) ? ` (${CARD_TYPES[card.type].icon} ${CARD_TYPES[card.type].name})` : ''
+}
+
+function settle(state, pending, blocked, msg, extra = {}) {
+  return {
+    ...state,
+    phase: 'play',
+    pending: null,
+    peekCards: null,
+    lastAction: { actor: pending.actor, target: pending.target, type: pending.kind, blocked, text: msg },
+    log: pushLog(state.log, msg),
+    stepCount: state.stepCount + 1,
+    ...extra,
+  }
+}
+
+const pendingLabel = pending =>
+  pending.kind === 'attack'
+    ? 'Tấn Công'
+    : pending.kind === 'favor'
+      ? 'Xin Bài'
+      : `đôi ${CARD_TYPES[pending.catType].icon} ${CARD_TYPES[pending.catType].name}`
+
+// Lá nhắm vào một người: người đó được quyền Chặn trước khi lá có tác dụng.
+function aimAt(state, pending, rng) {
+  const target = state.players[pending.target]
+  if (!target.hand.some(c => c.type === 'nope')) return resolve(state, pending, rng)
+  if (target.isBot) {
+    return botWantsNope(state.difficulty, rng) ? block(state, pending) : resolve(state, pending, rng)
+  }
+  const msg = `❓ ${state.players[pending.actor].name} đánh ${pendingLabel(pending)} vào ${target.name}. Chặn không?`
+  return settle(state, pending, false, msg, { phase: 'nope', pending })
+}
+
+function block(state, pending) {
+  const target = state.players[pending.target]
+  const nope = target.hand.find(c => c.type === 'nope')
+  const players = state.players.map(p =>
+    p.id === target.id ? { ...p, hand: p.hand.filter(c => c !== nope) } : p
+  )
+  const msg = `🚫 ${target.name} dùng Chặn Đòn, chặn ${pendingLabel(pending)} của ${state.players[pending.actor].name}!`
+  return settle(state, pending, true, msg, { players, discard: [...state.discard, nope] })
+}
+
+function resolve(state, pending, rng) {
+  const actor = state.players[pending.actor]
+  const target = state.players[pending.target]
+
+  if (pending.kind === 'attack') {
+    const stackedTurns = (state.turnsLeft > 1 ? state.turnsLeft : 0) + 2
+    const msg = `⚡ ${actor.name} Tấn Công ${target.name}! ${target.name} phải đi ${stackedTurns} lượt liên tiếp!`
+    return settle(state, pending, false, msg, { turn: target.id, turnsLeft: stackedTurns })
+  }
+
+  if (pending.kind === 'favor') {
+    if (!target.isBot && target.hand.length > 1) {
+      const msg = `🎁 ${actor.name} xin ${target.name} 1 lá. ${target.name} chọn lá để đưa.`
+      return settle(state, pending, false, msg, { phase: 'give', pending })
+    }
+    return give(state, pending, leastValuable(target.hand))
+  }
+
+  const stolen = target.hand[Math.floor(rng() * target.hand.length)]
+  const meta = CARD_TYPES[pending.catType]
+  const msg = `${meta.icon} ${actor.name} đánh đôi ${meta.name}, cướp 1 lá từ ${target.name}${cardDetail(stolen, actor.id, target.id)}!`
+  return settle(state, pending, false, msg, { players: moveCard(state.players, stolen.id, target.id, actor.id) })
+}
+
+function give(state, pending, card) {
+  const actor = state.players[pending.actor]
+  const target = state.players[pending.target]
+  const msg = `🎁 ${target.name} đưa ${actor.name} 1 lá${cardDetail(card, actor.id, target.id)}.`
+  return settle(state, pending, false, msg, { players: moveCard(state.players, card.id, target.id, actor.id) })
+}
+
+// Người chơi trả lời câu hỏi có dùng Chặn Đòn không.
+export function answerNope(state, use, rng = Math.random) {
+  if (state.phase !== 'nope') return state
+  return use ? block(state, state.pending) : resolve(state, state.pending, rng)
+}
+
+// Người chơi bị xin bài chọn lá để đưa.
+export function giveCard(state, cardId) {
+  if (state.phase !== 'give') return state
+  const card = state.players[state.pending.target].hand.find(c => c.id === cardId)
+  return card ? give(state, state.pending, card) : state
 }
 
 export function freshGame(mode = 'bot4', difficulty = 'de', rng = Math.random) {
@@ -184,6 +288,7 @@ export function freshGame(mode = 'bot4', difficulty = 'de', rng = Math.random) {
     turnsLeft: 1,
     phase: 'play',
     pendingBomb: null,
+    pending: null,
     peekCards: null,
     botMemory: {},
     winner: null,
@@ -238,44 +343,8 @@ export function playCard(state, playerId, cardId, targetId = null, rng = Math.ra
   }
 
   if (card.type === 'attack') {
-    const nextId = nextAlivePlayer(state, playerId)
-    const target = state.players[nextId]
-    const nopeIdx = shouldTargetNope(target, state.difficulty, rng)
-
-    let players = removePlayedCard(state.players)
-    const discard = [...state.discard, card]
-
-    if (nopeIdx !== -1) {
-      const nopeCard = target.hand[nopeIdx]
-      players = players.map((p, idx) =>
-        idx === nextId ? { ...p, hand: p.hand.filter((_, i) => i !== nopeIdx) } : p
-      )
-      discard.push(nopeCard)
-      const msg = `🚫 ${target.name} dùng Chặn Đòn phá tan Tấn Công của ${actor.name}!`
-      return {
-        ...state,
-        players,
-        discard,
-        peekCards: null,
-        lastAction: { actor: playerId, target: nextId, type: 'attack', blocked: true, text: msg },
-        log: pushLog(state.log, msg),
-        stepCount: state.stepCount + 1,
-      }
-    }
-
-    const stackedTurns = (state.turnsLeft > 1 ? state.turnsLeft : 0) + 2
-    const msg = `⚡ ${actor.name} Tấn Công ${target.name}! ${target.name} phải đi ${stackedTurns} lượt liên tiếp!`
-    return {
-      ...state,
-      players,
-      discard,
-      turn: nextId,
-      turnsLeft: stackedTurns,
-      peekCards: null,
-      lastAction: { actor: playerId, target: nextId, type: 'attack', blocked: false, text: msg },
-      log: pushLog(state.log, msg),
-      stepCount: state.stepCount + 1,
-    }
+    const played = { ...state, players: removePlayedCard(state.players), discard: [...state.discard, card] }
+    return aimAt(played, { kind: 'attack', actor: playerId, target: nextAlivePlayer(state, playerId) }, rng)
   }
 
   if (card.type === 'see') {
@@ -319,47 +388,8 @@ export function playCard(state, playerId, cardId, targetId = null, rng = Math.ra
     const validTargets = state.players.filter(p => p.alive && p.id !== playerId && p.hand.length > 0)
     if (validTargets.length === 0) return state
     const target = validTargets.find(p => p.id === targetId) || validTargets[0]
-    const nopeIdx = shouldTargetNope(target, state.difficulty, rng)
-
-    let players = removePlayedCard(state.players)
-    const discard = [...state.discard, card]
-
-    if (nopeIdx !== -1) {
-      const nopeCard = target.hand[nopeIdx]
-      players = players.map((p, idx) =>
-        idx === target.id ? { ...p, hand: p.hand.filter((_, i) => i !== nopeIdx) } : p
-      )
-      discard.push(nopeCard)
-      const msg = `🚫 ${target.name} dùng Chặn Đòn bảo vệ bài trước Cướp Bài của ${actor.name}!`
-      return {
-        ...state,
-        players,
-        discard,
-        peekCards: null,
-        lastAction: { actor: playerId, target: target.id, type: 'favor', blocked: true, text: msg },
-        log: pushLog(state.log, msg),
-        stepCount: state.stepCount + 1,
-      }
-    }
-
-    const stealIdx = Math.floor(rng() * target.hand.length)
-    const stolen = target.hand[stealIdx]
-    players = players.map((p, idx) => {
-      if (idx === target.id) return { ...p, hand: p.hand.filter((_, i) => i !== stealIdx) }
-      if (idx === playerId) return { ...p, hand: [...p.hand, stolen] }
-      return p
-    })
-    const stealDetail = playerId === 0 ? ` (${CARD_TYPES[stolen.type].icon} ${CARD_TYPES[stolen.type].name})` : ''
-    const msg = `🎁 ${actor.name} cướp 1 lá bài từ ${target.name}${stealDetail}!`
-    return {
-      ...state,
-      players,
-      discard,
-      peekCards: null,
-      lastAction: { actor: playerId, target: target.id, type: 'favor', blocked: false, text: msg },
-      log: pushLog(state.log, msg),
-      stepCount: state.stepCount + 1,
-    }
+    const played = { ...state, players: removePlayedCard(state.players), discard: [...state.discard, card] }
+    return aimAt(played, { kind: 'favor', actor: playerId, target: target.id }, rng)
   }
 
   return state
@@ -379,49 +409,11 @@ export function playPair(state, playerId, catType, targetId = null, rng = Math.r
   const target = validTargets.find(p => p.id === targetId) || validTargets[0]
 
   const pairIds = new Set([matching[0].id, matching[1].id])
-  let players = state.players.map((p, idx) =>
+  const players = state.players.map((p, idx) =>
     idx === playerId ? { ...p, hand: p.hand.filter(c => !pairIds.has(c.id)) } : p
   )
   const discard = [...state.discard, matching[0], matching[1]]
-  const meta = CARD_TYPES[catType]
-
-  const nopeIdx = shouldTargetNope(target, state.difficulty, rng)
-  if (nopeIdx !== -1) {
-    const nopeCard = target.hand[nopeIdx]
-    players = players.map((p, idx) =>
-      idx === target.id ? { ...p, hand: p.hand.filter((_, i) => i !== nopeIdx) } : p
-    )
-    discard.push(nopeCard)
-    const msg = `🚫 ${target.name} dùng Chặn Đòn chặn đôi ${meta.icon} ${meta.name} của ${actor.name}!`
-    return {
-      ...state,
-      players,
-      discard,
-      peekCards: null,
-      lastAction: { actor: playerId, target: target.id, type: 'pair', blocked: true, text: msg },
-      log: pushLog(state.log, msg),
-      stepCount: state.stepCount + 1,
-    }
-  }
-
-  const stealIdx = Math.floor(rng() * target.hand.length)
-  const stolen = target.hand[stealIdx]
-  players = players.map((p, idx) => {
-    if (idx === target.id) return { ...p, hand: p.hand.filter((_, i) => i !== stealIdx) }
-    if (idx === playerId) return { ...p, hand: [...p.hand, stolen] }
-    return p
-  })
-  const stealDetail = playerId === 0 ? ` (${CARD_TYPES[stolen.type].icon} ${CARD_TYPES[stolen.type].name})` : ''
-  const msg = `${meta.icon} ${actor.name} đánh đôi ${meta.name}, cướp 1 lá từ ${target.name}${stealDetail}!`
-  return {
-    ...state,
-    players,
-    discard,
-    peekCards: null,
-    lastAction: { actor: playerId, target: target.id, type: 'pair', blocked: false, text: msg },
-    log: pushLog(state.log, msg),
-    stepCount: state.stepCount + 1,
-  }
+  return aimAt({ ...state, players, discard }, { kind: 'pair', actor: playerId, target: target.id, catType }, rng)
 }
 
 export function drawCard(state, playerId, rng = Math.random) {
@@ -571,7 +563,8 @@ function pickBotTarget(state, botId, rng) {
 }
 
 export function botStep(state, rng = Math.random) {
-  if (state.phase === 'over') return state
+  // Đang chờ người chơi trả lời thì máy đứng yên.
+  if (['over', 'nope', 'give'].includes(state.phase)) return state
   const bot = state.players[state.turn]
   if (!bot || !bot.isBot || !bot.alive) return state
 
