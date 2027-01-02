@@ -604,4 +604,4 @@ Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.te
 | `/co-tu-dong` | `autobattler` | Mua quân, ghép sao, kích hoạt tộc hệ rồi tự giao tranh |
 | `/ban-bong-mau` | `bubbles` | Bắn bóng: Vô tận và 10 màn giải đố |
 | `/giai-tranh-so` | `nonogram` | 24 tranh số 5×5 đến 10×10, mỗi tranh chỉ có một lời giải |
-| `/bong-ban` | `pingpong` | Bóng bàn và Air Hockey, đấu máy hoặc cùng máy |
+| `/bong-ban` | `pingpong` | Bóng bàn (bàn chuẩn ra ngoài mất điểm hoặc bàn có thành, hơn 2 điểm mới thắng) và Air Hockey, đấu máy hoặc cùng máy |

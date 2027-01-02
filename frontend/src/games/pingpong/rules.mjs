@@ -42,6 +42,7 @@ export const DIFFICULTIES = {
     speedFactor: 0.56,
     reaction: 0.24,
     error: 42,
+    corner: 0.1,
     predictBounce: false,
     smashChance: 0.06,
   },
@@ -52,6 +53,7 @@ export const DIFFICULTIES = {
     speedFactor: 0.78,
     reaction: 0.13,
     error: 22,
+    corner: 0.4,
     predictBounce: true,
     smashChance: 0.2,
   },
@@ -62,12 +64,22 @@ export const DIFFICULTIES = {
     speedFactor: 0.98,
     reaction: 0.05,
     error: 7,
+    corner: 0.62,
     predictBounce: true,
     smashChance: 0.42,
   },
 }
 
 export const TARGET_SCORES = [7, 11]
+
+// Bàn chuẩn: bóng phải nảy trong bàn đối phương, ra ngoài là mất điểm. Bàn có thành: bóng bật vào thành bên.
+export const TABLES = {
+  chuan: { id: 'chuan', name: 'Bàn chuẩn', note: 'Đánh ra ngoài là mất điểm' },
+  thanh: { id: 'thanh', name: 'Bàn có thành', note: 'Bóng bật vào thành bên' },
+}
+
+// Mép bàn chuẩn trong sân, vợt đứng ngoài hai đầu bàn.
+export const COURT = { left: 46, right: TABLE_W - 46, top: 58, bottom: TABLE_H - 58 }
 
 const SERVE_DELAY = 0.85
 const SMASH_WINDOW = 0.22
@@ -121,6 +133,7 @@ export function freshMatch({
   mode = 'bot',
   difficulty = 'vua',
   target = 11,
+  table = 'thanh',
   seed = 1337,
 } = {}) {
   const safeStyle = STYLES[style] ? style : 'pingpong'
@@ -133,7 +146,9 @@ export function freshMatch({
     mode: safeMode,
     difficulty: safeDiff,
     target: safeTarget,
-    winByTwo: safeTarget === 11,
+    table: safeStyle === 'pingpong' && table === 'chuan' ? 'chuan' : 'thanh',
+    // Bóng bàn phải hơn 2 điểm mới thắng; Air Hockey chạm mốc là thắng.
+    winByTwo: safeStyle === 'pingpong',
     phase: 'serve', // 'serve' | 'play' | 'over'
     serveTimer: SERVE_DELAY,
     server: 0, // 0 = P1 (bottom), 1 = P2/Bot (top)
@@ -155,6 +170,9 @@ export function freshMatch({
       spin: 0,
       smashed: false,
       lastHitBy: null,
+      z: 0,
+      fromY: HALF_H,
+      lands: [],
     },
     bot: {
       thinkTimer: 0,
@@ -183,13 +201,56 @@ function cloneState(s) {
       { ...s.paddles[0] },
       { ...s.paddles[1] },
     ],
-    ball: { ...s.ball },
+    ball: { ...s.ball, lands: [...(s.ball.lands || [])] },
     bot: { ...s.bot },
     events: [],
   }
 }
 
+// Chọn điểm bóng sẽ nảy trên nửa bàn của người đỡ.
+function landingY(s, by, deep) {
+  let r
+  ;[s.seed, r] = nextRand(s.seed)
+  const depth = (HALF_H - COURT.top) * (deep ? 0.68 + r * 0.2 : 0.45 + r * 0.35)
+  return by === 0 ? HALF_H - depth : HALF_H + depth
+}
+
+// Giao bóng đúng luật: nảy bên mình một lần rồi nảy bên kia.
+function launchRealServe(s) {
+  const cfg = STYLES.pingpong
+  const by = s.server
+  const b = s.ball
+  holdServe(s)
+  let r
+  ;[s.seed, r] = nextRand(s.seed)
+  const land = landingY(s, by, false)
+  const aimX = TABLE_W / 2 + (r - 0.5) * 170
+  const dx = aimX - b.x
+  const dy = land - b.y
+  const len = Math.hypot(dx, dy)
+  const speed = cfg.baseSpeed * 1.05
+  b.vx = (dx / len) * speed
+  b.vy = (dy / len) * speed
+  b.spin = 0
+  b.smashed = false
+  b.lastHitBy = by
+  b.fromY = b.y
+  b.lands = [by === 0 ? HALF_H + 120 : HALF_H - 120, land]
+  s.rally = 0
+  s.phase = 'play'
+  s.events.push({ type: 'serve', by, x: b.x, y: b.y })
+}
+
+// Trước khi giao, bóng nằm trên vợt người giao.
+function holdServe(s) {
+  const p = s.paddles[s.server]
+  const gap = STYLES.pingpong.paddleH / 2 + STYLES.pingpong.ballRadius + 1
+  s.ball.x = clamp(p.x, COURT.left + 20, COURT.right - 20)
+  s.ball.y = s.server === 0 ? p.y - gap : p.y + gap
+}
+
 function launchServe(s) {
+  if (s.table === 'chuan') return launchRealServe(s)
   const cfg = STYLES[s.style]
   let r1, r2
   ;[s.seed, r1] = nextRand(s.seed)
@@ -209,11 +270,11 @@ function launchServe(s) {
   s.events.push({ type: 'serve', by: s.server, x: s.ball.x, y: s.ball.y })
 }
 
-function predictBallXAtY(ball, targetY, radius, predictBounce) {
+function predictBallXAtY(ball, targetY, radius, predictBounce, bend = 0.35) {
   if (Math.abs(ball.vy) < 1) return ball.x
   const t = (targetY - ball.y) / ball.vy
   if (t <= 0) return TABLE_W / 2
-  let x = ball.x + ball.vx * t + 0.5 * ball.spin * t * t * 0.35
+  let x = ball.x + ball.vx * t + 0.5 * ball.spin * t * t * bend
   if (!predictBounce) return clamp(x, radius, TABLE_W - radius)
   const minX = radius
   const maxX = TABLE_W - radius
@@ -244,8 +305,11 @@ function computeBotInput(s, dt) {
     if (s.style === 'pingpong') {
       const approaching = b.vy < 0
       if (approaching) {
-        const predX = predictBallXAtY(b, p.y, cfg.ballRadius, diff.predictBounce)
-        s.bot.aimX = clamp(predX + offset, bounds.minX, bounds.maxX)
+        const predX = predictBallXAtY(b, p.y, cfg.ballRadius, diff.predictBounce && s.table !== 'chuan', s.table === 'chuan' ? 0.16 : 0.35)
+        // Bàn chuẩn: máy cố đánh chéo sang phía trống của bạn.
+        const open = s.paddles[0].x > TABLE_W / 2 ? 1 : -1
+        const corner = s.table === 'chuan' ? open * diff.corner * (cfg.paddleW / 2) : 0
+        s.bot.aimX = clamp(predX + offset + corner, bounds.minX, bounds.maxX)
         s.bot.wantSmash = rSmash < diff.smashChance && Math.abs(b.y - p.y) < 160
       } else {
         s.bot.aimX = clamp(TABLE_W / 2 + offset * 0.5, bounds.minX, bounds.maxX)
@@ -281,7 +345,8 @@ function computeBotInput(s, dt) {
     targetX: s.bot.aimX,
     targetY: s.bot.aimY,
     smash: triggerSmash,
-    speedScale: diff.speedFactor,
+    // Bàn chuẩn hẹp hơn nên máy phải chậm lại thì bóng chéo mới ăn điểm được.
+    speedScale: diff.speedFactor * (s.table === 'chuan' ? 0.62 : 1),
   }
 }
 
@@ -367,7 +432,37 @@ function awardPoint(s, scorer) {
     s.ball.vy = 0
     s.ball.spin = 0
     s.ball.smashed = false
+    s.ball.z = 0
+    s.ball.lands = []
   }
+}
+
+// Xét bóng trên bàn chuẩn. Trả về true khi pha bóng đã kết thúc.
+function stepRealTable(s) {
+  const b = s.ball
+  const passed = b.lands.length && (b.vy < 0 ? b.y <= b.lands[0] : b.y >= b.lands[0])
+  if (passed) {
+    const inside = b.x >= COURT.left - 2 && b.x <= COURT.right + 2
+    if (!inside) {
+      s.events.push({ type: 'out', by: b.lastHitBy, x: b.x, y: b.y })
+      awardPoint(s, 1 - b.lastHitBy)
+      return true
+    }
+    b.fromY = b.lands.shift()
+    s.events.push({ type: 'bounce', x: b.x, y: b.y })
+  }
+  const end = b.lands[0] ?? (b.vy < 0 ? -40 : TABLE_H + 40)
+  const t = clamp((b.y - b.fromY) / (end - b.fromY || 1), 0, 1)
+  b.z = Math.sin(Math.PI * t)
+
+  // Bóng bay khỏi hai bên: chưa nảy thì người đánh hỏng, đã nảy thì người đỡ bỏ lỡ.
+  if (b.x < -STYLES.pingpong.ballRadius || b.x > TABLE_W + STYLES.pingpong.ballRadius) {
+    const out = b.lands.length > 0
+    if (out) s.events.push({ type: 'out', by: b.lastHitBy, x: b.x, y: b.y })
+    awardPoint(s, out ? 1 - b.lastHitBy : b.lastHitBy)
+    return true
+  }
+  return false
 }
 
 function stepPingPongBall(s, dt) {
@@ -377,7 +472,8 @@ function stepPingPongBall(s, dt) {
 
   // Spin (Magnus curve) bends horizontal velocity smoothly
   if (Math.abs(b.spin) > 0.5) {
-    b.vx += b.spin * dt
+    // Bàn chuẩn hẹp hơn nên bóng xoáy cong vừa phải.
+    b.vx += b.spin * (s.table === 'chuan' ? 0.16 : 1) * dt
     b.spin *= Math.pow(0.55, dt) // gradual spin decay
   }
 
@@ -385,7 +481,9 @@ function stepPingPongBall(s, dt) {
   b.y += b.vy * dt
 
   // Side wall bounce
-  if (b.x - r < 0) {
+  if (s.table === 'chuan') {
+    if (stepRealTable(s)) return
+  } else if (b.x - r < 0) {
     b.x = r
     b.vx = Math.abs(b.vx)
     b.spin = -b.spin * 0.65
@@ -422,10 +520,14 @@ function stepPingPongBall(s, dt) {
         nextSpeed = Math.min(cfg.maxSpeed * 0.88, nextSpeed)
       }
 
+      const real = s.table === 'chuan'
       const maxAngle = 1.02 // ~58 deg max deflection
-      const angle = rel * maxAngle
+      const land = real ? landingY(s, side, isSmash) : 0
+      // Bàn chuẩn: chạm giữa vợt thì bóng về giữa bàn, chạm mép vợt thì bóng đi sát biên hoặc ra ngoài.
+      const aimX = TABLE_W / 2 + (p.x - TABLE_W / 2) * 0.35 + rel * 185
+      const angle = real ? Math.atan2(aimX - b.x, Math.abs(land - p.y)) : rel * maxAngle
       const dirY = side === 0 ? -1 : 1
-      b.vx = Math.sin(angle) * nextSpeed + p.vx * 0.18
+      b.vx = Math.sin(angle) * nextSpeed + p.vx * (real ? 0.05 : 0.18)
       b.vy = Math.cos(angle) * nextSpeed * dirY
       // Renormalize to preserve target speed while keeping direction
       const mag = Math.hypot(b.vx, b.vy)
@@ -439,6 +541,10 @@ function stepPingPongBall(s, dt) {
       b.smashed = isSmash
       b.lastHitBy = side
       b.y = side === 0 ? py - halfH - r - 0.5 : py + halfH + r + 0.5
+      if (real) {
+        b.fromY = b.y
+        b.lands = [land]
+      }
 
       p.hitFlash = 0.16
       p.smashTimer = 0
@@ -600,6 +706,7 @@ export function stepMatch(state, dt, inputs = {}) {
     movePaddle(s, 1, p2Input, h)
 
     if (s.phase === 'serve') {
+      if (s.table === 'chuan') holdServe(s)
       s.serveTimer -= h
       if (s.serveTimer <= 0) {
         launchServe(s)

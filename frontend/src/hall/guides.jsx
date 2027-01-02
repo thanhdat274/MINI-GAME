@@ -437,15 +437,16 @@ export const guides = [
   },
   {
     id: 'bong-ban', name: 'Bóng bàn', cover: 'pingpong', people: '1–2 người',
-    goal: 'Đánh bóng vượt qua phòng thủ đối phương để chạm mốc 7 hoặc 11 điểm trước.',
+    goal: 'Đánh bóng vượt qua phòng thủ đối phương để chạm mốc 7 hoặc 11 điểm và hơn 2 điểm.',
     steps: [
       'Chọn kiểu bàn Bóng bàn (vợt trượt ngang, có bóng xoáy và đập mạnh) hoặc Air Hockey (đĩa đẩy tự do trong nửa sân, đưa đĩa vào khung thành).',
       'Chọn Đấu máy hoặc 2 người cùng máy, cùng mốc điểm thắng (7 hoặc 11 điểm).',
       'Kéo trực tiếp trên sân (hỗ trợ cảm ứng đa điểm cho 2 người) hoặc dùng phím A/D và mũi tên trái/phải để điều khiển.',
       'Di chuyển vợt nhanh khi chạm bóng để tạo đường bóng xoáy khó đoán.'
+      'Bóng bàn có hai luật. Bàn chuẩn: bóng phải nảy trong bàn đối phương, rơi ra ngoài là mất điểm. Bàn có thành: bóng bật vào thành bên.',
     ],
-    tips: ['Ở bàn Bóng bàn, vẩy vợt ngang lúc tiếp xúc bóng sẽ bẻ cong quỹ đạo bóng.', 'Ở Air Hockey, giữ đĩa gần khung thành khi phòng thủ và đẩy thẳng nhanh để phản công.'],
-    score: 'Đạt đủ điểm mục tiêu (cách biệt 2 điểm khi hòa sát nút ở mốc 11) để thắng trận.',
+    tips: ['Ở Bàn chuẩn, đỡ bóng bằng giữa vợt cho an toàn; đỡ bằng mép vợt thì bóng đi sát biên, khó đỡ nhưng dễ ra ngoài.', 'Ở bàn Bóng bàn, vẩy vợt ngang lúc tiếp xúc bóng sẽ bẻ cong quỹ đạo bóng.', 'Ở Air Hockey, giữ đĩa gần khung thành khi phòng thủ và đẩy thẳng nhanh để phản công.'],
+    score: 'Bóng bàn: đạt mốc điểm và hơn 2 điểm mới thắng, mỗi người giao 2 quả liên tiếp, hòa sát nút thì đổi giao từng quả. Air Hockey: chạm mốc trước là thắng.',
     play: [['bong-ban', 'Chơi ngay']]
   },
   {

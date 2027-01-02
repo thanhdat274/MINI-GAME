@@ -99,7 +99,7 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 | Bắn cung | Đúng cự ly 18, 50, 70 m | Cung trần không ống ngắm; bắn 3D hình thú trong rừng |
 | Golf mini | Đúng | Tự vẽ sân; sân Hội An, Hạ Long |
 | Cầu lông | Đúng, cách biệt 2 | Trọng tài thổi giao cầu lỗi; giải đấu nhỏ |
-| Bóng bàn | Ván 11 cách biệt 2. Ván 7 thì không, bóng nảy thành bên | Ghi rõ kiểu vui; thêm bàn chuẩn không có thành, giao bóng chạm hai sân |
+| Bóng bàn | Cách biệt 2. Bàn chuẩn ra ngoài mất điểm, giao bóng nảy hai bên; bàn có thành là kiểu vui | Đánh đôi; trận nhiều ván |
 | Bóng chuyền bãi biển | Đúng 3 chạm, trận tới 7, 15 hoặc 21 điểm, hơn 2 điểm mới thắng | Gió; sân đêm |
 | Bóng né | Đúng, bắt bóng cứu đồng đội | Sân có vật cản; bóng đặc biệt; chế độ vua né |
 | Bóng rổ | Đơn giản hóa | Ném phạt, ném 3 điểm theo vạch; rổ di chuyển |

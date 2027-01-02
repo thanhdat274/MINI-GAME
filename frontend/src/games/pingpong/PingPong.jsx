@@ -13,6 +13,8 @@ import {
   STYLES,
   DIFFICULTIES,
   TARGET_SCORES,
+  TABLES,
+  COURT,
   freshMatch,
   stepMatch,
 } from './rules.mjs'
@@ -97,6 +99,38 @@ function drawTable(ctx, state, trail, sparks, popups) {
     ctx.fillRect(goalLeft, 0, cfg.goalWidth, 6)
     ctx.fillStyle = '#e11d48'
     ctx.fillRect(goalLeft, TABLE_H - 6, cfg.goalWidth, 6)
+  } else if (state.table === 'chuan') {
+    // Bàn chuẩn đặt giữa sàn đấu
+    const w = COURT.right - COURT.left
+    const h = COURT.bottom - COURT.top
+    ctx.fillStyle = '#7f2f2a'
+    ctx.fillRect(0, 0, TABLE_W, TABLE_H)
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)'
+    ctx.fillRect(COURT.left + 6, COURT.top + 9, w, h)
+    const grad = ctx.createLinearGradient(0, COURT.top, 0, COURT.bottom)
+    grad.addColorStop(0, '#0f3d85')
+    grad.addColorStop(0.5, '#195bc2')
+    grad.addColorStop(1, '#0f3d85')
+    ctx.fillStyle = grad
+    ctx.fillRect(COURT.left, COURT.top, w, h)
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)'
+    ctx.lineWidth = 4
+    ctx.strokeRect(COURT.left + 2, COURT.top + 2, w - 4, h - 4)
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.moveTo(TABLE_W / 2, COURT.top)
+    ctx.lineTo(TABLE_W / 2, COURT.bottom)
+    ctx.stroke()
+    // Lưới chìa ra hai bên bàn
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.5)'
+    ctx.fillRect(COURT.left - 12, HALF_H - 5, w + 24, 10)
+    ctx.strokeStyle = '#ffffff'
+    ctx.lineWidth = 2.5
+    ctx.beginPath()
+    ctx.moveTo(COURT.left - 12, HALF_H)
+    ctx.lineTo(COURT.right + 12, HALF_H)
+    ctx.stroke()
   } else {
     // Classic arcade blue ping pong table
     const grad = ctx.createLinearGradient(0, 0, 0, TABLE_H)
@@ -222,7 +256,14 @@ function drawTable(ctx, state, trail, sparks, popups) {
   // Ball / puck
   if (state.phase !== 'over') {
     const b = state.ball
-    const r = cfg.ballRadius
+    const real = state.table === 'chuan'
+    const r = cfg.ballRadius * (real ? 0.85 + b.z * 0.35 : 1)
+    if (real) {
+      ctx.fillStyle = 'rgba(9, 22, 43, 0.4)'
+      ctx.beginPath()
+      ctx.arc(b.x + 2 + b.z * 9, b.y + 3 + b.z * 12, cfg.ballRadius * 0.85, 0, Math.PI * 2)
+      ctx.fill()
+    }
     if (b.smashed || Math.abs(b.spin) > 120) {
       ctx.beginPath()
       ctx.arc(b.x, b.y, r + 7, 0, Math.PI * 2)
@@ -299,6 +340,7 @@ export default function PingPong({ player }) {
   const [mode, setMode] = useState('bot')
   const [difficulty, setDifficulty] = useState('vua')
   const [target, setTarget] = useState(11)
+  const [table, setTable] = useState(() => (read('pingpong:table') === 'thanh' ? 'thanh' : 'chuan'))
   const [screen, setScreen] = useState('menu') // 'menu' | 'play'
   const [paused, setPaused] = useState(false)
   const [stats, setStats] = useState(() => readStats(player?.name))
@@ -338,7 +380,9 @@ export default function PingPong({ player }) {
     const nextDiff = opts.difficulty ?? difficulty
     const nextTarget = opts.target ?? target
     sound.prepare()
+    save('pingpong:table', table)
     const m = freshMatch({
+      table,
       style: nextStyle,
       mode: nextMode,
       difficulty: nextDiff,
@@ -535,6 +579,10 @@ export default function PingPong({ player }) {
             soundRef.current.play('match')
             spawnSparks(ev.x, ev.y, '#facc15', 18)
             spawnPopup(ev.x, ev.y + (ev.by === 0 ? -24 : 28), 'SMASH!', '#fde047')
+          } else if (ev.type === 'bounce') {
+            spawnSparks(ev.x, ev.y, '#e2e8f0', 3)
+          } else if (ev.type === 'out') {
+            spawnPopup(ev.x, ev.y, 'RA NGOÀI!', '#fecaca')
           } else if (ev.type === 'wall') {
             soundRef.current.play('flip')
             spawnSparks(ev.x, ev.y, '#e2e8f0', 4)
@@ -674,6 +722,14 @@ export default function PingPong({ player }) {
           value={style}
           onChange={setStyle}
         />
+        {style === 'pingpong' && (
+          <Choices
+            title="Luật bàn"
+            options={Object.values(TABLES).map(t => [t.id, t.name, t.note])}
+            value={table}
+            onChange={setTable}
+          />
+        )}
         <Choices
           title="Chế độ chơi"
           options={[
@@ -693,7 +749,7 @@ export default function PingPong({ player }) {
         )}
         <Choices
           title="Điểm thắng"
-          options={TARGET_SCORES.map(n => [n, `${n} điểm`, n === 11 ? 'Cách biệt 2' : 'Đánh nhanh'])}
+          options={TARGET_SCORES.map(n => [n, `${n} điểm`, style === 'pingpong' ? 'Hơn 2 điểm mới thắng' : n === 7 ? 'Đánh nhanh' : 'Đánh dài'])}
           value={target}
           onChange={setTarget}
         />
@@ -708,8 +764,8 @@ export default function PingPong({ player }) {
 
   const p1Label = mode === 'bot' ? 'Bạn' : 'Người 1'
   const p2Label = mode === 'bot' ? `Máy (${DIFFICULTIES[difficulty].name})` : 'Người 2'
-  const modeCaption = `${STYLES[style].name} · ${mode === 'bot' ? DIFFICULTIES[difficulty].name : '2 người'}`
-  const isDeuce = target === 11 && hud.scores[0] >= 10 && hud.scores[1] >= 10
+  const modeCaption = `${style === 'pingpong' ? TABLES[table].name : STYLES[style].name} · ${mode === 'bot' ? DIFFICULTIES[difficulty].name : '2 người'}`
+  const isDeuce = style === 'pingpong' && Math.min(...hud.scores) >= target - 1
 
   return (
     <main className="pp-main">
@@ -840,7 +896,9 @@ export default function PingPong({ player }) {
             ? 'P1: A/D + W đập · P2: ◀/▶ + ▲ đập · Hoặc chạm kéo 2 nửa bàn'
             : 'P1: WASD · P2: Phím mũi tên · Hoặc chạm kéo 2 nửa sân')
           : (style === 'pingpong'
-            ? 'Chạm kéo ngang để tạo xoáy · Vuốt lên hoặc Space/W để đập Smash'
+            ? table === 'chuan'
+              ? 'Đỡ bóng bằng giữa vợt để bóng đi thẳng, mép vợt thì bóng chéo và dễ ra ngoài · Space/W để đập Smash'
+              : 'Chạm kéo ngang để tạo xoáy · Vuốt lên hoặc Space/W để đập Smash'
             : 'Chạm kéo đĩa tự do trong nửa sân dưới · Hoặc dùng WASD / Mũi tên')}
       </p>
     </main>
