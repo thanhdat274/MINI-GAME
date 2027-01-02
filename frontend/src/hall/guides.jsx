@@ -2137,4 +2137,16 @@ export const guides = [
     score: 'Hiển thị tiến độ số quân đã về đích (/10) và lưu số trận thắng.',
     play: [['co-nhay-ngoi-sao', 'Chơi ngay']]
   },
+  {
+    id: 'do-bong-vong-tron', name: 'Đỡ Bóng Vòng Tròn', cover: 'circpong', people: '1 người',
+    goal: 'Di chuyển thanh đỡ cong quanh vòng tròn để giữ quả bóng nảy bên trong càng lâu càng tốt và ăn sao thưởng.',
+    steps: [
+      'Dùng phím Trái/Phải, A/D, rê chuột/chạm trên vòng tròn hoặc nút chạm để xoay thanh đỡ.',
+      'Mỗi lần đỡ bóng thành công được +1 điểm và bóng tăng tốc nhẹ.',
+      'Hướng bóng chạm vào ngôi sao xuất hiện ở giữa để ăn +5 điểm thưởng.'
+    ],
+    tips: ['Đánh bóng bằng mép thanh đỡ sẽ đổi góc nảy mạnh hơn để nhắm ăn sao thưởng.'],
+    score: 'Lưu kỷ lục điểm cao nhất cho chế độ Cổ điển và Siêu tốc.',
+    play: [['do-bong-vong-tron', 'Chơi ngay']]
+  },
 ]
