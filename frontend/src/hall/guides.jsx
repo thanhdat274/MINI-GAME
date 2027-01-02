@@ -2221,4 +2221,16 @@ export const guides = [
     score: 'Lưu số sao đạt được (tối đa 3 sao) cho từng màn trong 12 màn chơi.',
     play: [['cat-day-hung-keo', 'Chơi ngay']]
   },
+  {
+    id: 'danh-khang', name: 'Đánh khăng tuổi thơ', cover: 'danhkhang', people: '1 người',
+    goal: 'Canh đúng 2 nhịp hất khăng và vung gậy để đánh thanh khăng bay xa nhất.',
+    steps: [
+      'Nhịp 1: Bấm canh thanh lực để hất thanh khăng con bật lên không trung.',
+      'Nhịp 2: Khi thanh khăng rơi vào đúng vùng vàng, bấm vung gậy đánh bay thật xa.',
+      'Tổng khoảng cách (mét) sau 5 lượt sẽ là thành tích của bạn (hoặc so điểm với máy ở chế độ 1v1).'
+    ],
+    tips: ['Để ý hướng gió thổi trên sân để ước lượng tầm bay xa nhất.'],
+    score: 'Lưu kỷ lục cú đánh xa nhất và tổng mét sau 5 lượt.',
+    play: [['danh-khang', 'Chơi ngay']]
+  },
 ]
