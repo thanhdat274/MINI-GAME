@@ -2774,5 +2774,17 @@ export const guides = [
     tips: ['Nhìn tỷ lệ % khớp hiển thị trực tiếp để tinh chỉnh từng tầng đạt 95–100% nhận điểm tối đa.'],
     score: 'Lưu kỷ lục điểm trung bình qua 5 bình ở chế độ Đơn hàng.',
     play: [['xuong-gom-bat-trang', 'Chơi ngay']]
+  },
+  {
+    id: 'co-day-bi', name: 'Cờ Đẩy Bi Lục Giác', cover: 'abalone', people: '1–2 người',
+    goal: 'Đẩy rơi 4 viên bi của đối thủ ra khỏi mép bàn lục giác trước.',
+    steps: [
+      'Bấm chọn từ 1 đến 3 viên bi thẳng hàng của mình rồi bấm ô đích để đẩy.',
+      'Đẩy thẳng hàng có ưu thế quân số: 2 bi đẩy được 1 bi đối thủ, 3 bi đẩy được 1 hoặc 2 bi đối thủ.',
+      'Cũng có thể đẩy ngang nhóm bi sang các ô trống song song.'
+    ],
+    tips: ['Giữ nhóm bi tập trung ở khu vực trung tâm để tránh bị đối thủ ép sát mép bàn.'],
+    score: 'Lưu số trận thắng khi đấu máy ở mức Dễ và Khó.',
+    play: [['co-day-bi', 'Chơi ngay']]
   }
 ]

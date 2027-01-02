@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ abalone:[12,'Đẩy rơi một viên bi','Thắng một ván','Thắng máy mức Khó'],
  mastermind:[6,'Đoán đúng vị trí hai màu','Giải được mã 4 màu','Giải được mã 5 màu'],
  hashi:[10,'Giải một màn','Giải sáu màn','Giải hết 12 màn'],
  fogmaze:[8,'Tìm được chìa khóa','Thoát mê cung 11×11','Thoát mê cung 19×19'],
