@@ -2822,5 +2822,17 @@ export const guides = [
     tips: ['Canh lực phóng vào đúng vùng xanh lá để có ưu thế RPM áp đảo ngay từ đầu.'],
     score: 'Lưu số trận thắng 1v1 và chuỗi hạ gục cao nhất ở chế độ Sinh tồn.',
     play: [['danh-cu', 'Chơi ngay']]
+  },
+  {
+    id: 'roi-xuyen-khe', name: 'Rơi Xuyên Khe', cover: 'falldown', people: '1 người',
+    goal: 'Lăn quả bóng rơi liên tục qua các khe hở giữa những thanh sàn trồi lên từ đáy mà không bị ép chạm trần.',
+    steps: [
+      'Dùng phím ←/→, A/D hoặc chạm nửa trái/phải màn hình (kèm 2 nút mobile) để lăn bóng.',
+      'Chui qua từng khe hở để ăn điểm và thu thập sao thưởng.',
+      'Tốc độ trồi lên sẽ nhanh dần — nếu bị sàn đẩy chạm trần là kết thúc.'
+    ],
+    tips: ['Nhìn trước vị trí khe hở của thanh sàn phía dưới để lăn đón đầu sớm.'],
+    score: 'Lưu kỷ lục điểm cao nhất cho chế độ Cổ điển và Tốc độ.',
+    play: [['roi-xuyen-khe', 'Chơi ngay']]
   }
 ]

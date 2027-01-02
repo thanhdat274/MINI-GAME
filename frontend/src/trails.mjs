@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ falldown:[4,'Đạt 10 điểm','Đạt 30 điểm','Đạt 60 điểm'],
  danhcu:[5,'Thắng một con quay','Thắng máy mức Khó','Hạ năm con quay liên tiếp'],
  colorlab:[6,'Pha đúng trên 90%','Qua năm màu liên tiếp','Pha đúng trên 98%'],
  banhmishop:[5,'Giao đúng một ổ','Giao đúng năm ổ liên tiếp','Hết ca không làm sai'],

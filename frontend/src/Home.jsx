@@ -164,6 +164,7 @@ import AbaloneCover from './games/abalone/Cover'
 import BanhMiShopCover from './games/banhmishop/Cover'
 import ColorLabCover from './games/colorlab/Cover'
 import DanhCuCover from './games/danhcu/Cover'
+import FallDownCover from './games/falldown/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -701,6 +702,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'falldown',group:'hanh-dong',path:'roi-xuyen-khe',name:'Rơi Xuyên Khe',detail:'1 người · Lách bóng qua khe sàn trồi lên · Ăn sao tăng tốc',Cover:FallDownCover},
   {id:'danhcu',group:'dan-gian',path:'danh-cu',name:'Đánh Cù',detail:'1 người · Phóng con quay gỗ húc văng đối thủ · 1v1 & Sinh tồn',Cover:DanhCuCover},
   {id:'colorlab',group:'mo-phong',path:'phong-pha-mau',name:'Phòng Pha Màu',detail:'1 người · Nhỏ giọt màu cơ bản pha đúng sắc màu mục tiêu',Cover:ColorLabCover},
   {id:'banhmishop',group:'mo-phong',path:'quan-banh-mi',name:'Quán Bánh Mì Sài Gòn',detail:'1 người · Phết pate, xếp nhân & đồ chua theo đơn khách',Cover:BanhMiShopCover},
