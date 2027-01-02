@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ hopscotch:[5,'Qua bàn đầu tiên','Qua năm bàn','Qua đủ mười bàn'],
  hex:[10,'Nối được ba quân liền nhau','Thắng một ván','Thắng máy mức Khó'],
  hanoi:[8,'Giải bàn 3 đĩa','Giải bàn 5 đĩa','Giải bàn 5 đĩa đúng số bước ít nhất'],
  dapnieu:[4,'Đập trúng một niêu','Đập trúng năm niêu','Đập trúng mười niêu liên tiếp'],

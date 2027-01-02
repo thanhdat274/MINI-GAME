@@ -2377,4 +2377,16 @@ export const guides = [
     score: 'Lưu số trận thắng theo cỡ bàn 7×7, 9×9 và độ khó.',
     play: [['co-luc-giac', 'Chơi ngay']]
   },
+  {
+    id: 'nhay-lo-co', name: 'Nhảy lò cò', cover: 'hopscotch', people: '1 người',
+    goal: 'Hoàn thành 10 bàn nhảy lò cò từ ô số 1 đến ô số 10 mà không ném trượt hay nhảy sai chân.',
+    steps: [
+      'Bước 1: Canh thanh lực để ném miếng sành rơi đúng vào ô mục tiêu của bàn hiện tại.',
+      'Bước 2: Bấm nút 1 chân cho ô đơn (1, 2, 3, 6, 9, 10) và 2 chân cho ô đôi (4–5, 7–8), bỏ qua ô có miếng sành.',
+      'Nhảy tới ô 10 rồi quay đầu nhặt lại miếng sành để về đích.'
+    ],
+    tips: ['Ghi nhớ vị trí ô có miếng sành để nhảy vượt qua đúng nhịp.'],
+    score: 'Lưu kỷ lục điểm và bàn cao nhất cho chế độ Cổ điển và Tốc độ.',
+    play: [['nhay-lo-co', 'Chơi ngay']]
+  },
 ]
