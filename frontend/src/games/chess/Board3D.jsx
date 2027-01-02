@@ -1,5 +1,5 @@
 import {calmMode} from '../../feedback.mjs'
-import {pixelRatio} from '../../pixels.mjs'
+import {resizeSurface} from '../../pixels.mjs'
 import {lightMode} from '../../quality'
 import React, { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
@@ -265,10 +265,15 @@ function createWorld(container, onPick) {
   const raycaster = new THREE.Raycaster()
   const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
   let down = null
-  const onDown = e => { down = e.isPrimary && !e.button ? { x: e.clientX, y: e.clientY } : null }
+  const cancelTap = () => { down = null }
+  const onDown = e => { down = e.isPrimary && !e.button ? { id:e.pointerId, x:e.clientX, y:e.clientY } : null }
+  const onMove = e => {
+    if (down && e.pointerId === down.id && Math.hypot(e.clientX-down.x,e.clientY-down.y) > (e.pointerType==='touch'?10:7)) cancelTap()
+  }
   const onUp = e => {
-    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 7) return
-    down = null
+    onMove(e)
+    if (!down || e.pointerId !== down.id) return
+    cancelTap()
     const rect = renderer.domElement.getBoundingClientRect()
     raycaster.setFromCamera(new THREE.Vector2(
       (e.clientX - rect.left) / rect.width * 2 - 1, 1 - (e.clientY - rect.top) / rect.height * 2), camera)
@@ -283,14 +288,16 @@ function createWorld(container, onPick) {
   }
   renderer.domElement.addEventListener('pointerdown', onDown)
   renderer.domElement.addEventListener('pointerup', onUp)
+  renderer.domElement.addEventListener('pointermove', onMove)
+  renderer.domElement.addEventListener('pointercancel', cancelTap)
+  window.addEventListener('blur', cancelTap)
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = container
     if (!w || !h) return
     camera.aspect = w / h
     camera.updateProjectionMatrix()
-    renderer.setPixelRatio(pixelRatio(w,h,window.devicePixelRatio,lightMode()))
-    renderer.setSize(w, h)
+    resizeSurface(renderer,w,h,window.devicePixelRatio,lightMode())
     // Vẽ ngay vì setSize xóa trắng khung hình.
     renderer.render(scene, camera)
   }
@@ -365,6 +372,11 @@ function createWorld(container, onPick) {
       disposed = true
       cancelAnimationFrame(frameId)
       observer.disconnect()
+      renderer.domElement.removeEventListener('pointerdown', onDown)
+      renderer.domElement.removeEventListener('pointermove', onMove)
+      renderer.domElement.removeEventListener('pointerup', onUp)
+      renderer.domElement.removeEventListener('pointercancel', cancelTap)
+      window.removeEventListener('blur', cancelTap)
       controls.dispose()
       const used = new Set([tile, labelPlane, chip, ...festive, ...Object.values(shapes).flat(), ...Object.values(markerShapes),
         ...Object.values(skins), ...Object.values(markerSkins), ...shades, frame.geometry, frame.material, sun.shadow])
