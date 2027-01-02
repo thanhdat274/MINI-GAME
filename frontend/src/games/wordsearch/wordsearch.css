@@ -151,4 +151,4 @@
 }
 
 /* Bàn chơi co theo chiều cao để ván không phải cuộn trên máy tính. */
-@media (min-width:600px){.ws-grid{max-width:max(300px,calc((100dvh - 224px) * 1));width:100%;margin-inline:auto}}
+@media (min-width:600px){.ws-grid{max-width:max(300px,calc((100dvh - 254px) * 1));width:100%;margin-inline:auto}}
