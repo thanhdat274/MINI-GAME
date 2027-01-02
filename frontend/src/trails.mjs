@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ pentago:[8,'Nối được bốn bi','Thắng một ván','Thắng máy mức Khó'],
  penalty:[5,'Ghi một bàn','Cản một cú sút','Thắng loạt luân lưu'],
  iceslide:[10,'Qua một màn','Qua tám màn','Qua hết 15 màn'],
  hexapuzzle:[8,'Xóa một hàng','Đạt 200 điểm','Đạt 500 điểm'],

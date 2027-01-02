@@ -2882,5 +2882,17 @@ export const guides = [
     tips: ['Sút vào 2 góc cao khó bị bắt hơn nhưng cần canh thanh lực chuẩn để không bay vọt xà.'],
     score: 'Lưu số trận thắng loạt luân lưu theo độ khó.',
     play: [['da-phat-den', 'Chơi ngay']]
+  },
+  {
+    id: 'co-xoay-ban', name: 'Cờ Xoay Bàn', cover: 'pentago', people: '1–2 người',
+    goal: 'Xếp được 5 viên bi cùng màu thẳng hàng ngang, dọc hoặc chéo trên bàn 6×6.',
+    steps: [
+      'Mỗi lượt gồm 2 bước: đặt 1 viên bi của mình vào ô trống, sau đó chọn 1 trong 4 góc 3×3 để xoay 90° sang trái hoặc phải.',
+      'Viên bi có thể tạo thành hàng 5 ngay khi đặt hoặc sau khi xoay góc bàn.',
+      'Hỗ trợ Đấu máy (Dễ/Khó) và 2 người cùng máy.'
+    ],
+    tips: ['Đặt bi vào ô trung tâm của góc 3×3 vì ô đó không bị đổi vị trí khi góc xoay.'],
+    score: 'Lưu số trận thắng khi đấu máy ở mức Dễ và Khó.',
+    play: [['co-xoay-ban', 'Chơi ngay']]
   }
 ]
