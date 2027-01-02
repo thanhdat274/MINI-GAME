@@ -37,7 +37,7 @@
 }
 
 .sk-pill b {
-  color: var(--accent, var(--brand));
+  color: var(--brand);
 }
 
 .sk-stage {
