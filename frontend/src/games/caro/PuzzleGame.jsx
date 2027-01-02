@@ -1,6 +1,5 @@
 import React, {useEffect,useState} from 'react'
 import {Board} from './Table'
-import SoundButton from '../../SoundButton'
 import {Choices} from '../../StartScreen'
 import {read,save} from '../../storage'
 import {MOVES, answer, solve, threats, toGame, place} from './puzzle.mjs'
@@ -60,7 +59,6 @@ export default function Puzzle({index,onIndex,player,sound,playing}) {
         <button disabled={won || reply>=0} onClick={()=>setTip(solve(game.cells,left))}>💡 Gợi ý</button>
         <button onClick={again}>↻ Làm lại</button>
         <button className="primary" onClick={()=>onIndex((index+1)%PUZZLES.length)}>Thế tiếp ▶</button>
-        <SoundButton sound={sound}/>
       </div>
     </aside>
     <Board game={game} tip={tip} sound={sound} mark="X" disabled={won || reply>=0} onMove={move}/>
