@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ ataxx:[6,'Lây được ba quân trong một nước','Thắng một ván','Thắng máy mức Khó'],
  danhchuyen:[5,'Bắt trọn một lượt','Qua ba bàn liên tiếp','Hoàn thành bộ chuyền không làm rơi bóng'],
  dacau:[3,'Tâng được 5 lần','Giữ cầu 15 lần liên tiếp','Đạt chuỗi 30 lần không rơi'],
  nemlon:[4,'Làm đổ một lon','Hạ cả chồng lon','Qua hai màn liền không ném trượt'],

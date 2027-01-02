@@ -98,6 +98,7 @@ import SpyCover from './games/spy/Cover'
 import TienLenCover from './games/tienlen/Cover'
 import ReversiCover from './games/reversi/Cover'
 import AsteroidsCover from './games/asteroids/Cover'
+import AtaxxCover from './games/ataxx/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -635,6 +636,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'ataxx',group:'co',path:'co-lay-nhiem',name:'Cờ Lây Nhiễm',detail:'1–2 người · Nhân bản & Lây màu · Đấu máy & Cùng máy',Cover:AtaxxCover},
   {id:'asteroids',group:'hanh-dong',path:'ban-thien-thach',name:'Bắn Thiên Thạch',detail:'1 người · Phi thuyền xoay 360° · Bắn vỡ thiên thạch vũ trụ',Cover:AsteroidsCover},
   {id:'danhchuyen',group:'dan-gian',path:'danh-chuyen',name:'Đánh chuyền',detail:'1 người · 10 bàn tuổi thơ · Nhặt que bắt banh',Cover:DanhChuyenCover},
   {id:'dacau',group:'dan-gian',path:'da-cau',name:'Đá cầu',detail:'1–2 người · Tâng cầu nghệ thuật & Đối kháng 1v1',Cover:DaCauCover},

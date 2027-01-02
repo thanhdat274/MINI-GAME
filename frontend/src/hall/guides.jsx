@@ -2028,4 +2028,16 @@ export const guides = [
     score: 'Lưu kỷ lục điểm cao nhất cho chế độ Cổ điển và Vô tận.',
     play: [['ban-thien-thach', 'Chơi ngay']]
   },
+  {
+    id: 'co-lay-nhiem', name: 'Cờ Lây Nhiễm', cover: 'ataxx', people: '1–2 người',
+    goal: 'Kết thúc ván với số lượng quân màu của mình nhiều hơn đối thủ trên bàn 7×7.',
+    steps: [
+      'Chọn quân của mình để nhân bản sang ô trống kề (khoảng cách 1) hoặc nhảy sang ô trống cách 2 ô.',
+      'Mọi quân đối thủ nằm ở 8 ô xung quanh ô đích sẽ lập tức bị lây màu sang phe bạn.',
+      'Khi bàn đầy hoặc một bên hết nước đi, bên nào nhiều quân hơn thắng.'
+    ],
+    tips: ['Ưu tiên nước nhân bản (tăng thêm 1 quân) hơn là nhảy, trừ khi cú nhảy lây nhiễm được nhiều quân đối thủ.'],
+    score: 'Lưu số trận thắng theo bản đồ Trống hoặc Có tường chắn.',
+    play: [['co-lay-nhiem', 'Chơi ngay']]
+  },
 ]
