@@ -2846,5 +2846,17 @@ export const guides = [
     tips: ['Chú ý chiều gió thổi trên cầu để bấm bù lực ngược chiều gió kịp thời.'],
     score: 'Lưu kỷ lục số gánh nước và điểm cao nhất cho chế độ Cổ điển (5 gánh) & Vô tận.',
     play: [['ganh-nuoc-cau-khi', 'Chơi ngay']]
+  },
+  {
+    id: 'ghep-khoi-luc-giac', name: 'Ghép Khối Lục Giác', cover: 'hexapuzzle', people: '1 người',
+    goal: 'Đặt các mảnh ghép tổ ong vào bàn lục giác 61 ô để lấp kín các hàng theo cả 3 trục và ghi điểm tối đa.',
+    steps: [
+      'Mỗi lượt có 3 mảnh khối lục giác ở khay dưới.',
+      'Bấm chọn 1 mảnh rồi bấm vào ô trống trên bàn để đặt (có xem trước vị trí hợp lệ).',
+      'Khi lấp kín bất kỳ hàng nào theo trục ngang hoặc 2 trục chéo 60°, hàng đó sẽ bị xóa và cộng điểm combo.'
+    ],
+    tips: ['Giữ vùng trung tâm thông thoáng để dễ đặt các mảnh dài 4 ô và kích hoạt xóa đa trục.'],
+    score: 'Lưu kỷ lục điểm cao nhất cho chế độ Cổ điển và Khó.',
+    play: [['ghep-khoi-luc-giac', 'Chơi ngay']]
   }
 ]
