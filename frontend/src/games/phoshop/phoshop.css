@@ -164,7 +164,7 @@
 .ps-opt[aria-pressed="true"] {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
 }
 
 .ps-submit-row {
