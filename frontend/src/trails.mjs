@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ hanoi:[8,'Giải bàn 3 đĩa','Giải bàn 5 đĩa','Giải bàn 5 đĩa đúng số bước ít nhất'],
  dapnieu:[4,'Đập trúng một niêu','Đập trúng năm niêu','Đập trúng mười niêu liên tiếp'],
  curling:[10,'Đưa một viên đá vào vòng tròn','Ghi hai điểm trong một hiệp','Thắng máy cả trận'],
  cuopco:[5,'Cướp được cờ một lần','Thắng ba hiệp','Thắng cả trận không phạm luật'],

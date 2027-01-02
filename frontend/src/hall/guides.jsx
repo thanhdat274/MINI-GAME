@@ -2341,4 +2341,16 @@ export const guides = [
     score: 'Lưu số trận thắng khi đấu máy ở mức Dễ và Khó.',
     play: [['co-chup-non', 'Chơi ngay']]
   },
+  {
+    id: 'thap-ha-noi', name: 'Tháp Hà Nội', cover: 'hanoi', people: '1 người',
+    goal: 'Chuyển toàn bộ chồng đĩa từ cọc đầu tiên sang cọc đích với số bước ít nhất.',
+    steps: [
+      'Mỗi lần chỉ được chuyển 1 đĩa trên cùng của một cọc sang cọc khác.',
+      'Không được đặt đĩa lớn hơn đè lên đĩa nhỏ hơn.',
+      'Chọn từ 3 đến 8 đĩa ở màn hình bắt đầu; có thể dùng phím 1, 2, 3 để chọn cọc nhanh.'
+    ],
+    tips: ['Số bước tối ưu cho n đĩa luôn là 2^n − 1. Bạn có thể bấm Xem máy giải để quan sát quy luật đệ quy.'],
+    score: 'Lưu kỷ lục số bước ít nhất và thời gian nhanh nhất cho từng mức số đĩa.',
+    play: [['thap-ha-noi', 'Chơi ngay']]
+  },
 ]
