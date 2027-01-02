@@ -2293,4 +2293,16 @@ export const guides = [
     score: 'Lưu kỷ lục điểm cao nhất cho chế độ Cổ điển và Khó.',
     play: [['vo-canh-vuot-ong', 'Chơi ngay']]
   },
+  {
+    id: 'do-mau-loang', name: 'Đổ màu loang', cover: 'floodit', people: '1 người',
+    goal: 'Phủ kín toàn bộ bàn chơi thành một màu duy nhất trong số lượt giới hạn.',
+    steps: [
+      'Vùng của bạn bắt đầu từ ô góc trên bên trái (0,0).',
+      'Bấm chọn 1 trong 6 màu ở dưới để đổi màu vùng hiện tại và loang sang tất cả ô cùng màu kề cạnh.',
+      'Hoàn thành trước khi hết số lượt quy định để thắng.'
+    ],
+    tips: ['Ưu tiên chọn màu giúp mở rộng vùng sâu nhất về phía trung tâm và góc dưới phải.'],
+    score: 'Lưu kỷ lục số lượt ít nhất cho cỡ bàn 10×10, 12×12 và 14×14.',
+    play: [['do-mau-loang', 'Chơi ngay']]
+  },
 ]
