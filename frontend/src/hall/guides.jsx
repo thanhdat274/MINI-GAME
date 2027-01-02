@@ -2233,4 +2233,16 @@ export const guides = [
     score: 'Lưu kỷ lục cú đánh xa nhất và tổng mét sau 5 lượt.',
     play: [['danh-khang', 'Chơi ngay']]
   },
+  {
+    id: 'dap-nieu', name: 'Bịt mắt đập niêu', cover: 'dapnieu', people: '1 người',
+    goal: 'Ghi nhớ vị trí niêu đất, lắng nghe tín hiệu định hướng khi bịt mắt và vung gậy đập trúng niêu.',
+    steps: [
+      'Đầu mỗi lượt, quan sát vị trí niêu treo trong 2 giây trước khi bịt mắt.',
+      'Di chuyển sang trái/phải theo tín hiệu la bàn và nhịp âm thanh (càng gần càng dồn dập).',
+      'Bấm giữ/thả đúng vùng lực để vung gậy đập trúng niêu; niêu vàng được nhân đôi điểm.'
+    ],
+    tips: ['Ở các vòng sau niêu có thể đung đưa nhẹ, hãy canh đúng lúc tín hiệu mạnh nhất.'],
+    score: 'Lưu kỷ lục điểm cao nhất cho chế độ Lễ hội (10 lượt) và Vô tận.',
+    play: [['dap-nieu', 'Chơi ngay']]
+  },
 ]
