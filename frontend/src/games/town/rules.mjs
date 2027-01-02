@@ -9,7 +9,8 @@ export const businesses={
  tailor:['Xưởng may','xuong-may-hanh-phuc','🧵',5],
  recycle:['Tái chế','nha-may-tai-che','♻️',5],
  energy:['Năng lượng','de-che-nang-luong','⚡',5],
- build:['Xây dựng','cong-ty-xay-dung','🏗️',6]
+ build:['Xây dựng','cong-ty-xay-dung','🏗️',6],
+ garage:['Gara','gara-o-to','🚗',5]
 }
 // Công trình thưởng: mỗi loại một cái, đặt miễn phí, không mua được.
 export const gifts={
@@ -43,7 +44,7 @@ export const homes={
 export const zones=[
  ['Khu công nghiệp','🏭',['farm','factory','tailor','recycle','energy'],'#a8c48a'],
  ['Khu thương mại','🛍️',['market','bistro','build','office'],'#c9cf82'],
- ['Khu cảng biển','⚓',['port','freight'],'#9ccbb0'],
+ ['Khu cảng biển','⚓',['port','freight','garage'],'#9ccbb0'],
  ['Khu dân cư','🏡',['house','flat','park','school','clinic'],'#a0d15e']
 ]
 export const titles=['Làng quê','Thị trấn','Thành phố','Đại đô thị']
@@ -60,7 +61,7 @@ export const minute=60000
 export function fresh(name,now){
  const land={}
  for(let k=0;k<7;k++)land[tile(3,k)]=land[tile(k,3)]='road'
- for(const [x,y,b] of [[2,1,'farm'],[1,2,'factory'],[2,0,'tailor'],[0,2,'recycle'],[2,2,'energy'],[5,2,'market'],[4,1,'bistro'],[4,0,'build'],[2,5,'port'],[1,4,'freight'],[4,5,'house'],[5,4,'house'],[4,4,'park']])land[tile(x,y)]=b
+ for(const [x,y,b] of [[2,1,'farm'],[1,2,'factory'],[2,0,'tailor'],[0,2,'recycle'],[2,2,'energy'],[5,2,'market'],[4,1,'bistro'],[4,0,'build'],[2,5,'port'],[1,4,'freight'],[0,4,'garage'],[4,5,'house'],[5,4,'house'],[4,4,'park']])land[tile(x,y)]=b
  return {v:2,name,n:7,land,lv:{},pop:8,coins:180,rev:0,tick:0,at:now,food:18,goods:10,rate:1,tax:0,rent:0,events:0,delivered:0}
 }
 // Thị trấn cũ giữ nguyên vị trí mọi công trình, chỉ đổi cách đánh số ô để mở được đất rộng hơn.
@@ -70,8 +71,8 @@ export function upgrade(g){
  g.lv={};g.v=2;g.rev++
  return true
 }
-// Thị trấn lập trước khi có cảng, xưởng may, nhà máy tái chế, đế chế năng lượng hoặc công ty xây dựng: đặt cơ sở vào ô trống sát đường đầu tiên.
-export const addMissing=g=>['port','tailor','recycle','energy','build'].map(kind=>addShop(g,kind)).some(Boolean)
+// Thị trấn lập trước khi có cảng, xưởng may, nhà máy tái chế, đế chế năng lượng, công ty xây dựng hoặc gara: đặt cơ sở vào ô trống sát đường đầu tiên.
+export const addMissing=g=>['port','tailor','recycle','energy','build','garage'].map(kind=>addShop(g,kind)).some(Boolean)
 export function addShop(g,kind){
  if(Object.values(g.land).includes(kind))return false
  for(let k=g.n*g.n-1;k>=0;k--){
@@ -104,7 +105,7 @@ export function stats(g){
  charm=Math.min(10,charm)
  const happy=Math.max(0,Math.min(100,45+services.reduce((s,n)=>s+Math.round(10*Math.min(1,n/Math.max(1,g.pop))),0)
   +order+charm+(g.food>=food?10:-18)+(g.goods>=goods?8:-8)-(g.rate-1)*10
-  -Math.round(25*Math.max(0,g.pop-jobs)/Math.max(1,g.pop))+(festive(g)?15:0)+(g.green>g.tick?6:0)+(g.power>g.tick?5:0)+2*(g.wing||0)-(climate(g.tick)==='Mưa'?5:0)))
+  -Math.round(25*Math.max(0,g.pop-jobs)/Math.max(1,g.pop))+(festive(g)?15:0)+(g.green>g.tick?6:0)+(g.power>g.tick?5:0)+2*(g.wing||0)+(g.care>g.tick?4:0)-(climate(g.tick)==='Mưa'?5:0)))
  return {cap,jobs,food,goods,happy,services,luxury,order,charm,rent:Math.ceil(g.pop/6)+luxury}
 }
 // Tổng tiền đã bỏ ra cho công trình đang đứng trên đất.

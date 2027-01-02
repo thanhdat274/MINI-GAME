@@ -35,10 +35,10 @@ export function adjacent(a,b){
  return Number.isInteger(b)&&b>=0&&b<15&&Math.abs(a%5-b%5)+Math.abs(Math.floor(a/5)-Math.floor(b/5))===1
 }
 function check(ok,msg){if(!ok)throw Error(msg)}
-export function quote(g,path,count){
+export function quote(g,path,count,now=0){
  const {slow,stars,region,express}=layout(g.done)
  const step=2000-300*g.engine
- const green=g.green>0,power=g.power>0,times=path.map(i=>step*(i===slow?2:1)*(green?.7:1)*(power?.8:1)*(1-.04*(g.wing||0)))
+ const green=g.green>0,power=g.power>0,times=path.map(i=>step*(i===slow?2:1)*(green?.7:1)*(power?.8:1)*(1-.04*(g.wing||0))*(now&&g.care>now?.88:1))
  times[0]=0
  const duration=times.reduce((a,b)=>a+b,0)
  const starVal=region===1?12:8
@@ -63,7 +63,7 @@ export function dispatch(g,{target,i,count,path,source='farm'},bag,now){
   check(accepts(target,i),labels[target]+' không nhận món này.')
   bag[i]-=count
  }
- const info=quote(g,path,count)
+ const info=quote(g,path,count,now)
  const cargo=hired?contracts[g.done%contracts.length]:products[i].slice(0,2).join(' ')
  g.job={source,target,i,count,path,cargo,...info,at:now,until:now+info.duration}
 }

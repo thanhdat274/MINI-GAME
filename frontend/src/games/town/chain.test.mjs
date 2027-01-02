@@ -13,10 +13,11 @@ import * as tailor from '../tailor/rules.mjs'
 import * as recycle from '../recycle/rules.mjs'
 import * as energy from '../energy/rules.mjs'
 import * as build from '../build/rules.mjs'
+import * as garage from '../garage/rules.mjs'
 
 const now=1e9
-const none={farm:null,factory:null,freight:null,bistro:null,market:null,port:null,tailor:null,recycle:null,energy:null,build:null}
-const all=()=>({farm:farm.upgrade(farm.fresh('A')),factory:factory.fresh('A'),freight:freight.fresh(),bistro:bistro.fresh('A',now),market:market.fresh('A',now),port:port.fresh(1),tailor:tailor.fresh(1),recycle:recycle.fresh(1),energy:energy.fresh(1,now),build:build.fresh(1,now)})
+const none={farm:null,factory:null,freight:null,bistro:null,market:null,port:null,tailor:null,recycle:null,energy:null,build:null,garage:null}
+const all=()=>({farm:farm.upgrade(farm.fresh('A')),factory:factory.fresh('A'),freight:freight.fresh(),bistro:bistro.fresh('A',now),market:market.fresh('A',now),port:port.fresh(1),tailor:tailor.fresh(1),recycle:recycle.fresh(1),energy:energy.fresh(1,now),build:build.fresh(1,now),garage:garage.fresh(1,now)})
 test('Thị trấn chưa mở trò nào vẫn xem được',()=>{
  const r=survey(none,town('A',now),now)
  assert.deepEqual([r.stock,r.tips,r.trucks,r.ships,r.value],[[],[],[],[],0])
@@ -44,11 +45,12 @@ test('Báo việc cần làm, xe và tàu đang chạy',()=>{
  s.port.away.push({id:2,cls:0,place:0,at:now-90,until:now-1})
  s.tailor.lines.push({id:1,i:0,count:1,at:0,until:now})
  s.energy.cell=600
+ s.garage.cars.push({id:1,source:'home',size:0,step:'dry',until:now})
  s.build.sites.push({id:1,source:'home',size:0,step:'trim',until:now})
  s.recycle.lines.push({id:1,k:0,count:1,at:0,until:now})
  s.port.bag[0]=40
  const r=survey(s,town('A',now),now)
- for(const k of ['farm','factory','freight','bistro','market','port','tailor','recycle','energy','build'])assert.ok(r.alerts[k]?.length,k)
+ for(const k of ['farm','factory','freight','bistro','market','port','tailor','recycle','energy','build','garage'])assert.ok(r.alerts[k]?.length,k)
  assert.deepEqual(r.trucks.map(v=>[v.from,v.to]),[['farm','town'],['port','market']])
  assert.equal(r.trucks[0].until-r.trucks[0].at,45000)
  assert.deepEqual(r.ships.map(v=>v.state),['dock','away'])

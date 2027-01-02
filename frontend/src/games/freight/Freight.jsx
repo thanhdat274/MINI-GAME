@@ -91,7 +91,7 @@ export default function Freight(){
  <small>Chuyến đang chạy sẽ tự mở lại. Cước giao hàng vào ví chung.</small>
  {error&&<p role="alert">{error}</p>}
  </StartScreen>
- const info=j||quote(g,path,count)
+ const info=j||quote(g,path,count,now)
  const ready=path.at(-1)===stops[dest]&&count>0
  const remaining=j?Math.max(0,Math.ceil((j.until-now)/1000)):0
  return <main className="ft-game">
@@ -99,7 +99,7 @@ export default function Freight(){
  <div className="ft-top"><BusinessWallet amount={g.coins} game="freight"/><b>🚚 {g.done} chuyến</b><SoundButton sound={sound}/></div>
  <div className="ft-body"><div>
  <Map g={g} path={path} target={dest} now={now} choose={n=>{show(0);move(n)}}/>
- <div className="ft-key"><b>{regions[layout(g.done).region]}</b><b>★ +{layout(g.done).region===1?12:8} xu</b><b>🟠 Chậm ×2</b><b>🔴 Cấm đi</b>{layout(g.done).express&&<b>⚡ Hỏa tốc ×1.5</b>}{g.uniform>0&&<b>🎒 Đồng phục +25% · {g.uniform} chuyến</b>}{g.green>0&&<b>🔩 Xe nhanh +30% · {g.green} chuyến</b>}{g.power>0&&<b>⚡ Xe điện +20% · {g.power} chuyến</b>}{g.wing>0&&<b>🏗️ Bãi xe tầng {g.wing} · nhanh thêm {g.wing*4}%</b>}</div>
+ <div className="ft-key"><b>{regions[layout(g.done).region]}</b><b>★ +{layout(g.done).region===1?12:8} xu</b><b>🟠 Chậm ×2</b><b>🔴 Cấm đi</b>{layout(g.done).express&&<b>⚡ Hỏa tốc ×1.5</b>}{g.uniform>0&&<b>🎒 Đồng phục +25% · {g.uniform} chuyến</b>}{g.green>0&&<b>🔩 Xe nhanh +30% · {g.green} chuyến</b>}{g.power>0&&<b>⚡ Xe điện +20% · {g.power} chuyến</b>}{g.care>now&&<b>🔧 Lốp mới · nhanh thêm 12%</b>}{g.wing>0&&<b>🏗️ Bãi xe tầng {g.wing} · nhanh thêm {g.wing*4}%</b>}</div>
  </div>
  <div className="ft-panel">
  <SegmentedControl className="ft-tabs" size="sm" fullWidth ariaLabel="Mục điều phối" value={tab} onChange={k=>{show(k);warn('')}} options={pages.map((label,k)=>[k,label])}/>

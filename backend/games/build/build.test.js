@@ -10,7 +10,7 @@ const tailor=require('../../../frontend/src/games/tailor/rules.mjs')
 const recycle=require('../../../frontend/src/games/recycle/rules.mjs')
 const energy=require('../../../frontend/src/games/energy/rules.mjs')
 const town=require('../../../frontend/src/games/town/rules.mjs')
-const others=['farm','factory','freight','bistro','market','port','tailor','recycle','energy','town']
+const others=['farm','factory','freight','bistro','market','port','tailor','recycle','energy','garage','town']
 const minute=60000
 function setup(t){
  const db=new DatabaseSync(':memory:')
@@ -40,16 +40,16 @@ test('Xây xong một nhà thì tiền vào ví chung đúng một lần, không
  assert.equal(call('build','sync',{},200,'B').g.built,0);call('build','sync',{},403,null)
  for(const op of ['constructor','toString',''])call('build',op,{rev:4},400)
 })
-test('Đơn đặt xây sinh ra từ việc thật của mười trò',t=>{
+test('Đơn đặt xây sinh ra từ việc thật của mười một trò',t=>{
  const {call,edit,wait}=setup(t)
  assert.deepEqual(call('build').open,[]);call('build','start',{rev:0,source:'farm',size:0},400)
  for(const k of others)call(k)
  edit('farms','$.xp',60);edit('markets','$.g.customers',11);edit('energies','$.lit',4);wait(16*minute)
  const r=call('build')
- assert.equal(r.open.length,10);assert.equal(r.counts.farm,60);assert.equal(r.counts.market,11);assert.equal(r.counts.energy,4);assert.equal(r.counts.town,16)
+ assert.equal(r.open.length,11);assert.equal(r.counts.farm,60);assert.equal(r.counts.market,11);assert.equal(r.counts.energy,4);assert.equal(r.counts.town,16)
  call('build','start',{rev:0,source:'energy',size:0})
 })
-test('Xây thêm tầng cho cả mười trò: trừ vật liệu, giữ mãi, trò chưa mở thì báo',t=>{
+test('Xây thêm tầng cho cả mười một trò: trừ vật liệu, giữ mãi, trò chưa mở thì báo',t=>{
  const {call,edit}=setup(t)
  call('build');edit('builders','$.up.store',3);edit('builders','$.bag',mats.map(()=>190))
  call('build','wing',{rev:0,target:'farm'},400);assert.deepEqual(call('build').g.bag,mats.map(()=>190))

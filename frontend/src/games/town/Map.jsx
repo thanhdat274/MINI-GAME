@@ -115,7 +115,7 @@ function plan(g){
  const spots=Object.entries(g.land).map(([p,b])=>[Number(p),b]).filter(([,b])=>b!=='road'&&!beauty[b])
  const pick=list=>spots.filter(([,b])=>list.includes(b)).map(v=>v[0])
  const houses=pick(['house','flat']),all=spots.map(v=>v[0])
- const goals=[[pick(['farm','factory','freight','port','tailor','recycle','energy','build','office','school']),'💼'],[pick(['bistro']),'🍜'],[pick(['market']),'🛒'],[pick(['park','school','clinic']),'🌳']]
+ const goals=[[pick(['farm','factory','freight','port','tailor','recycle','energy','build','garage','office','school']),'💼'],[pick(['bistro']),'🍜'],[pick(['market']),'🛒'],[pick(['park','school','clinic']),'🌳']]
  const cache=new Map()
  function road(a,b){
   const key=a+'-'+b

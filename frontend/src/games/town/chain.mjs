@@ -9,13 +9,14 @@ import * as tailor from '../tailor/rules.mjs'
 import * as recycle from '../recycle/rules.mjs'
 import * as energy from '../energy/rules.mjs'
 import * as build from '../build/rules.mjs'
+import * as garage from '../garage/rules.mjs'
 import {canMove,canTruck} from './logistics.mjs'
 import {stats} from './rules.mjs'
 
 const sum=list=>list.reduce((a,b)=>a+(b||0),0)
 const name=i=>wares[i][1].toLowerCase()
 // Trò chưa mở thì phần tương ứng là null.
-export function survey({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid,build:crews},town,now){
+export function survey({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid,build:crews,garage:cars},town,now){
  const alerts={},warnings=[],tips=[],trucks=[],ships=[],rooms={}
  const note=(key,text)=>(alerts[key]??=[]).push(text)
  if(farm)upgrade(farm)
@@ -102,11 +103,18 @@ export function survey({farm,factory,freight,bistro,market,port:quay,tailor:shop
   if(grid.job)note('energy','Có khu đang nối dở')
  }
  if(crews){
-  const counts=build.tally({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid,town},now),at=k=>crews.sites.filter(v=>build.phase(v,now)===k).length
+  const counts=build.tally({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid,garage:cars,town},now),at=k=>crews.sites.filter(v=>build.phase(v,now)===k).length
   const jobs=Object.keys(build.sources).reduce((a,k)=>a+(k==='home'?0:build.pending(crews,counts,k)),0)
   if(at('done'))note('build',at('done')+' công trình chờ bàn giao')
   if(at('plan'))note('build',at('plan')+' công trình chờ dựng khối')
   if(jobs&&crews.sites.length<build.yards(crews))note('build',jobs+' đơn đặt xây đang chờ')
+ }
+ if(cars){
+  const counts=garage.tally({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid,build:crews,town},now),at=k=>cars.cars.filter(v=>garage.phase(v,now)===k).length
+  const jobs=Object.keys(garage.sources).reduce((a,k)=>a+(k==='home'?0:garage.pending(cars,counts,k)),0)
+  if(at('done'))note('garage',at('done')+' xe chờ trả khách')
+  if(at('fix'))note('garage',at('fix')+' xe chờ lắp hộp máy')
+  if(jobs&&cars.cars.length<garage.bays(cars))note('garage',jobs+' xe hỏng đang chờ')
  }
  for(const [key,label] of [['port','Kho cảng'],['tailor','Tủ đồ may'],['recycle','Kho tái chế']])if(rooms[key]){
   const [n,max]=rooms[key]
@@ -144,7 +152,7 @@ export function survey({farm,factory,freight,bistro,market,port:quay,tailor:shop
  return {
   alerts,warnings,tips:tips.slice(0,8),trucks,ships,rooms,stock,
   value:sum(stock.map(v=>v.total*v.price))+fabric,
-  revs:{farm:farm?.rev,factory:factory?.rev,port:quay?.rev,tailor:shop?.rev,recycle:yard?.rev,energy:grid?.rev,build:crews?.rev},
-  open:Object.fromEntries(Object.entries({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid,build:crews}).map(([k,v])=>[k,!!v]))
+  revs:{farm:farm?.rev,factory:factory?.rev,port:quay?.rev,tailor:shop?.rev,recycle:yard?.rev,energy:grid?.rev,build:crews?.rev,garage:cars?.rev},
+  open:Object.fromEntries(Object.entries({farm,factory,freight,bistro,market,port:quay,tailor:shop,recycle:yard,energy:grid,build:crews,garage:cars}).map(([k,v])=>[k,!!v]))
  }
 }

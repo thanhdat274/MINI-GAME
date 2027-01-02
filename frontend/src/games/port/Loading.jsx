@@ -41,7 +41,7 @@ export default function Loading({ship,g,now,busy,sail,release,back}){
   save(key,JSON.stringify(Object.fromEntries([...g.ships.filter(s=>old[s.seed]).map(s=>[s.seed,old[s.seed]]),[ship.seed,load]])))
  },[load])
  const placed=load.filter(v=>v.x!==null),spot=taken(d,placed),use=needs(d,placed)
- const q=quote(ship,placed,now,g.green>0,g.power>0,g.wing),cur=pick===null?null:load[pick]
+ const q=quote(ship,placed,now,g.green>0,g.power>0,g.wing,g.care),cur=pick===null?null:load[pick]
  const change=(k,v)=>{set(a=>a.map(p=>p.k===k?{...p,...v}:p));tell('')}
  function rotate(k=pick){
   if(k===null)return

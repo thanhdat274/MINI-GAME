@@ -104,7 +104,7 @@ export default function Town(){
  if(!s&&entering)return <main className="tw-game">Đang mở thị trấn…</main>
  if(!s)return <StartScreen path={path} start={()=>{sound.prepare();request('sync',{code:visit?code:''})}} disabled={busy||visit&&code.length!==6}>
  <Choices title="Chọn thị trấn" value={visit} onChange={mode} options={[[false,'Thị trấn của tôi'],[true,'Thăm bạn']]}/>
- {visit?<Code value={code} type={type}/>:<small>Thị trấn mới có 8 cư dân, 10 cơ sở kinh doanh và 180 xu vốn xây dựng.</small>}
+ {visit?<Code value={code} type={type}/>:<small>Thị trấn mới có 8 cư dân, 11 cơ sở kinh doanh và 180 xu vốn xây dựng.</small>}
  {error&&<p role="alert">{error}</p>}
  </StartScreen>
  const {g,owner,chain}=s,m=stats(g),link=location.origin+'/'+path+'?pho='+s.code
@@ -159,7 +159,7 @@ export default function Town(){
  {tab===1&&<>
  <div className="tw-row"><b>Việc làm · {Math.min(g.pop,m.jobs)}/{m.jobs}</b><span>Thất nghiệp · {Math.max(0,g.pop-m.jobs)}</span></div>
  <small>🌳 {m.services[0]} chỗ vui chơi · 🏫 {m.services[1]} chỗ học · 🏥 {m.services[2]} chỗ khám</small>
- <small>🗺️ Đúng khu +{m.order} · ⛲ Đẹp phố +{m.charm} hạnh phúc</small>
+ <small>🗺️ Đúng khu +{m.order} · ⛲ Đẹp phố +{m.charm} hạnh phúc{g.care>g.tick&&' · 🔧 Xe buýt đúng giờ +4'}</small>
  <b>{suggestion}</b>
  {owner&&<>
  <div className="tw-tabs">{['Thấp','Vừa','Cao'].map((v,i)=><button key={v} aria-pressed={g.rate===i+1} onClick={()=>request('rate',{rate:i+1})}>Thuế {v.toLowerCase()}</button>)}</div>

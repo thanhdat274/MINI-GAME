@@ -95,7 +95,7 @@ export function play(f,op,i,seed,now,owner){
   // Điện từ Đế chế năng lượng thắp sáng nhà kính.
   const power=f.power>0
   if(power)f.power--
-  f.plots[i]={seed,wet,ready:now+Math.ceil(grow(seed,now,wet)*(green?.65:1)*(power?.8:1)*(1-.04*(f.wing||0)))}
+  f.plots[i]={seed,wet,ready:now+Math.ceil(grow(seed,now,wet)*(green?.65:1)*(power?.8:1)*(1-.04*(f.wing||0))*(f.care>now?.88:1))}
   return 'Đã gieo '+name
  }
  case 'water':{

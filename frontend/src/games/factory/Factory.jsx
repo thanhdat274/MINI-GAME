@@ -108,7 +108,7 @@ export default function Factory() {
     <ModeButton onClick={menu}>⚙ Đổi chế độ</ModeButton>
     <div className="fc-top">
       <BusinessWallet amount={g.coins} game="factory"/>
-      <b>Đã làm {g.made} món · 🚚 {g.shipped} đã giao{g.uniform>0&&` · 👕 ${g.uniform} mẻ nhanh`}{g.green>0&&` · 🔩 ${g.green} mẻ nhanh`}{g.power>0&&` · ⚡ ${g.power} mẻ nhanh`}{g.wing>0&&` · 🏗️ tầng ${g.wing}`}</b>
+      <b>Đã làm {g.made} món · 🚚 {g.shipped} đã giao{g.uniform>0&&` · 👕 ${g.uniform} mẻ nhanh`}{g.green>0&&` · 🔩 ${g.green} mẻ nhanh`}{g.power>0&&` · ⚡ ${g.power} mẻ nhanh`}{g.wing>0&&` · 🏗️ tầng ${g.wing}`}{g.care>Date.now()&&' · 🔧 mẻ mới nhanh 12%'}</b>
       <SoundButton sound={sound}/>
     </div>
     <div className="fc-tabs">

@@ -27,7 +27,7 @@ function Plot({g,now,at,send}){
  if(at>=openPlots(g))return <p>Ô {at+1} mở ở cấp {at-2}. Nối điện và giao hợp đồng để lên cấp.</p>
  if(p){
   const [icon,name]=plants[p.kind],cost=growCost(p),dust=dusty(g,p,now),made=output(g,p,now)
-  return <div className="en-line en-order"><div><b>{icon} {name} · cấp {p.lv}</b><small>{made?'Đang làm '+made+' số điện mỗi 10 phút':p.kind==='bio'?'Hết nhiên liệu, hãy tiếp thêm':'Đang nghỉ ban đêm'}{dust&&' · bám bụi nên còn một nửa'}</small></div>
+  return <div className="en-line en-order"><div><b>{icon} {name} · cấp {p.lv}</b><small>{made?'Đang làm '+made+' số điện mỗi 10 phút'+(g.care>now?' 🔧':''):p.kind==='bio'?'Hết nhiên liệu, hãy tiếp thêm':'Đang nghỉ ban đêm'}{dust&&' · bám bụi nên còn một nửa'}</small></div>
   <div className="en-acts">{dust&&<button className="primary" onClick={()=>send('clean',{at})}>🧽 Lau bụi</button>}<button className={dust?'':'primary'} disabled={!cost||g.coins<cost} onClick={()=>send('grow',{at})}>{cost?'Nâng cấp · '+cost+' xu':'Lớn nhất'}</button>
   <button onClick={async()=>{if(await askUser('Gỡ '+name.toLowerCase()+' và nhận lại '+refund(p)+' xu?'))send('remove',{at})}}>Gỡ</button></div></div>
  }

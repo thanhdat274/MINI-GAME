@@ -1028,7 +1028,7 @@ export const guides = [
     steps:['Cho một tàu cập bến rồi chạm vào tàu để xếp hàng. Tàu neo có giờ, đi trễ bị trừ 25% tiền.','Chạm một thùng trên bờ rồi chạm ô trên boong, hoặc kéo thả. Chạm lại thùng đang chọn hay bấm R để xoay. Ô có nắp hầm không xếp được.','Thùng nào cũng có thể chở hàng thuê. Chọn hàng trong kho cảng để được giá cao hơn, nhất là món tàu đang thích. Mỗi ô của thùng chứa một món.','Xếp ít nhất nửa boong thì được xuất bến. Khi tàu về, chạm vào tàu để nhận tiền vào ví chung.'],
     figure:<strong>🌾 🏭 → ⚓ → 🚢 → 🪙</strong>,caption:'Nông trại và nhà máy gửi hàng ra cảng, tàu chở đi và mang tiền về.',
     tips:['Kín boong thêm 20%, tàu cân bằng thêm 15%. Gặp bão mà tàu nghiêng thì mất 20%.','Chở đủ đơn lớn để nhận thưởng. Có thể mua hàng giá rẻ chở về kho cảng, rồi chuyển cho siêu thị, nhà hàng, thị trấn hoặc nhà máy.','Thị trấn càng đông dân, càng nhiều tàu ghé. Đội tàu nhà không tốn phí bến.'],
-    score:'Nhiệm vụ chuỗi cần làm đủ mười một việc ở mười một trò, tính từ lúc nhận. Thưởng bắt đầu từ 180 xu và tăng dần.',
+    score:'Nhiệm vụ chuỗi cần làm đủ mười hai việc ở mười hai trò, tính từ lúc nhận. Thưởng bắt đầu từ 180 xu và tăng dần.',
     play:[['quan-ly-cang-bien','Chơi ngay']]
   },
   {
@@ -1066,6 +1066,15 @@ export const guides = [
     tips:['Một khối cao đặt ở chỗ giao nhau lo được cả hàng lẫn cột, nhờ vậy tốn ít khối hơn.','Ô có cây không xây được. Từ cấp 2 mới có cây.','Máy tính: chuột phải để bớt khối. Hình khối bên cạnh có bóng xanh lá ở chỗ đã đúng, đỏ ở chỗ cao quá.','Để sau thì các khối đã xếp vẫn còn. Nhanh tay kịp giờ được thêm 25% tiền.','Hàng tái chế của Nhà máy tái chế đổi được thành gạch, thép và kính.','Mỗi loại nhà mới trong Khu mẫu tăng 1% tiền công.'],
     score:'Ít khối nhất được 3 sao và đủ tiền công, 2 sao nhận 80%, 1 sao nhận 60%. Tiền vật liệu luôn được trả lại kèm thêm 10%.',
     play:[['cong-ty-xay-dung','Chơi ngay']]
+  },
+  {
+    id:'gara-o-to',name:'Gara ô tô',cover:'garage',people:'1 người',
+    goal:'Nhận xe hỏng, lắp bánh răng trong hộp máy cho xe nổ máy, trả khách lấy tiền và làm mới tám chiếc xe cổ.',
+    steps:['Nhận xe ở khu phố hoặc ở các trò khác trong chuỗi. Xe mỗi nơi cần đồ nghề khác nhau','Mở máy, chọn cỡ bánh răng rồi chạm vào trục để lắp. Chạm lần nữa để gỡ','Hai bánh chạm nhau thì quay ngược chiều nhau. Nối từ động cơ tới bánh xe sao cho bánh xe quay đúng chiều mũi tên cam','Đậy nắp máy, chờ rửa và sơn khô rồi trả xe','Mua xe cổ, sửa máy, gò vỏ, chọn màu sơn và hình dán để đưa vào phòng trưng bày'],
+    figure:<strong>🔥 → ⚙️ → ⚙️ → 🛞 → 🪙</strong>,caption:'Xe nổ máy, tiền vào ví chung.',
+    score:'Bánh xe chạy tới được 1 sao, quạt mát quay thêm 1 sao, đèn sáng thêm 1 sao. Mỗi xe cổ làm xong tăng tiền công 3%. Nhanh tay kịp giờ thêm 25% tiền.',
+    tips:['Bánh xe chạy lùi thì thêm hoặc bớt một bánh ở giữa','Ba bánh chạm nhau thành vòng sẽ kẹt cứng','Bảo dưỡng giúp mười một trò kia làm nhanh hơn hoặc kiếm thêm xu trong vài giờ','Phụ tùng, lọ thủy tinh và túi vải từ Nhà máy tái chế đổi được thành đồ nghề'],
+    play:[['gara-o-to','Chơi ngay']]
   },
   {
     id:'van-chuyen-hang-hoa',name:'Vận chuyển hàng hóa',cover:'freight',people:'1 người',

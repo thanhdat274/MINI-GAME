@@ -9,11 +9,12 @@ import * as tailor from '../tailor/rules.mjs'
 import * as recycle from '../recycle/rules.mjs'
 import * as energy from '../energy/rules.mjs'
 import * as build from '../build/rules.mjs'
+import * as garage from '../garage/rules.mjs'
 import * as town from './rules.mjs'
 import {specials} from '../farm/supply.mjs'
 import {crew,pace,prices,keeps,shift,maxAway,working} from './crew.mjs'
 
-const purse={farm:'coins',factory:'coins',freight:'coins',bistro:'cash',market:'money',port:'coins',tailor:'coins',recycle:'coins',energy:'coins',build:'coins',town:'coins'}
+const purse={farm:'coins',factory:'coins',freight:'coins',bistro:'cash',market:'money',port:'coins',tailor:'coins',recycle:'coins',energy:'coins',build:'coins',garage:'coins',town:'coins'}
 const order=Object.keys(crew)
 const ids=n=>Array.from({length:n},(_,i)=>i)
 const least=(list,by)=>list.reduce((a,b)=>a===undefined||by(b)<by(a)?b:a,undefined)
@@ -259,6 +260,29 @@ const duties={
    }
   ],[
    ()=>{const o=free()&&g.orders.slice(0,build.tenderCount(s.town.pop)).find(o=>build.enough(g,build.tenderNeed(o)));if(o){act({op:'order',order:o.seed});return 'Nhận gói thầu'}}
+  ]]
+ },
+ garage:({s,t,seed,cash})=>{
+  const g=s.garage,counts=garage.tally(s,t),at=k=>g.cars.find(v=>garage.phase(v,t)===k),act=d=>garage.act(g,d,{now:t,seed:seed(),pop:s.town.pop,counts})
+  const free=()=>g.cars.length<garage.bays(g)
+  return [[
+   ()=>{const v=at('done');if(v){act({op:'hand',id:v.id});return 'Trả xe'}},
+   // Mỗi loại giữ ít nhất 6 phần, mua từng lô 6 phần.
+   ()=>{const k=g.bag.findIndex((n,k)=>n<6&&garage.cost(g,k,6,t)<=cash());if(k>=0){act({op:'buy',k,count:6});return 'Mua đồ nghề'}}
+  ],[
+   ()=>{
+    const v=!g.open&&at('fix')
+    if(!v)return
+    // Bỏ nhánh đèn nên chỉ đạt 2 sao.
+    act({op:'lift',id:v.id});act({op:'gear',put:garage.plan(v.draft).sol.filter(o=>o.branch!==2)})
+    return 'Lắp hộp máy'
+   },
+   ()=>{
+    const source=free()&&Object.keys(garage.sources).find(k=>k!=='home'&&garage.pending(g,counts,k)&&garage.enough(g,garage.need(k,0)))
+    if(source){act({op:'start',source,size:0});return 'Nhận xe'}
+   }
+  ],[
+   ()=>{const o=free()&&g.orders.slice(0,garage.callCount(s.town.pop)).find(o=>garage.enough(g,garage.callNeed(o)));if(o){act({op:'order',order:o.seed});return 'Kéo xe cứu hộ'}}
   ]]
  },
  town:({s:{town:g}})=>{

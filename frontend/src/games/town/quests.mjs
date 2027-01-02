@@ -16,7 +16,7 @@ const counts={
  farm:(s,k)=>tally(s.farm?.got,k===undefined?[]:seasons[k][2]),
  factory:(s,k)=>tally(s.factory?.got,k===undefined?[]:events[k][2]),
  freight:s=>s.freight?.done||0,bistro:s=>s.bistro?.served||0,market:s=>s.market?.customers||0,
- port:s=>s.port?.sent||0,tailor:s=>s.tailor?.sewn||0,recycle:s=>s.recycle?.loads||0,energy:s=>s.energy?.lit||0,build:s=>s.build?.built||0,town:s=>s.town.delivered||0
+ port:s=>s.port?.sent||0,tailor:s=>s.tailor?.sewn||0,recycle:s=>s.recycle?.loads||0,energy:s=>s.energy?.lit||0,build:s=>s.build?.built||0,garage:s=>s.garage?.fixed||0,town:s=>s.town.delivered||0
 }
 const keys=Object.keys(goals)
 const since=(s,key,base,k)=>Math.max(0,counts[key](s,k)-(base||0))
@@ -103,7 +103,7 @@ export function act(s,{op,key,value},now){
  if(op==='party'){
   const p=v.event.party,[,name,,prize]=events[q.event.season]
   check(!p.got,'Tuần này đã tổ chức rồi.')
-  check(p.ready,'Hãy làm xong mười nhiệm vụ trước.')
+  check(p.ready,'Hãy làm xong mười một nhiệm vụ trước.')
   check(g.food>=p.cost&&g.goods>=p.cost,'Cần '+p.cost+' suất lương thực và '+p.cost+' suất hàng chế biến.')
   g.food-=p.cost;g.goods-=p.cost;g.coins+=p.pay;g.party=g.tick+10
   q.event.got.push('town')

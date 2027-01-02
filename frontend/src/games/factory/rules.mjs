@@ -87,7 +87,7 @@ export function act(g,{op,i,count,recipe},now,bag){
   if(uniform)g.uniform--
   if(green)g.green--
   if(power)g.power--
-  q.push({recipe,start,end:start+Math.ceil(seconds(r,line.lv)*(uniform?.7:1)*(green?.75:1)*(power?.8:1)*(1-.04*(g.wing||0)))*1000,...(uniform&&{uniform}),...(green&&{green}),...(power&&{power})})
+  q.push({recipe,start,end:start+Math.ceil(seconds(r,line.lv)*(uniform?.7:1)*(green?.75:1)*(power?.8:1)*(1-.04*(g.wing||0))*(g.care>start?.88:1))*1000,...(uniform&&{uniform}),...(green&&{green}),...(power&&{power})})
  }
  return 'Đã xếp '+count+' mẻ '+products[r.out][1]
 }

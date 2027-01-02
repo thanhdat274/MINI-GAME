@@ -16,6 +16,7 @@ export const sources={
  tailor:['🧵','Xưởng may','xuong-may-hanh-phuc',3,'Phòng thử đồ',[2,0,1,0,1]],
  recycle:['♻️','Tái chế','nha-may-tai-che',2,'Nhà phân loại',[0,3,1,0,0]],
  energy:['⚡','Năng lượng','de-che-nang-luong',2,'Trạm điện',[0,1,1,2,0]],
+ garage:['🚗','Gara','gara-o-to',2,'Trạm rửa xe',[0,1,1,1,1]],
  town:['🏡','Thị trấn','thi-tran-hanh-phuc',15,'Nhà văn hóa',[1,2,1,0,1]]
 }
 // Cỡ công trình: tên, cấp mở, hệ số vật liệu, phút làm móng (hoàn thiện cũng bằng vậy), tiền công.
@@ -31,6 +32,7 @@ export const wings={
  tailor:['🧵','Xưởng may',[8,3,2,0,4],'phòng may sáng, mẻ may nhanh hơn 4%'],
  recycle:['♻️','Tái chế',[0,9,4,2,0],'nhà xưởng mới, máy nhanh hơn 4%'],
  energy:['⚡','Năng lượng',[0,3,5,6,0],'đế trạm vững, thêm 4% điện'],
+ garage:['🚗','Gara',[0,4,5,4,2],'khoang sơn rộng, xe khô nhanh hơn 4%'],
  town:['🏡','Thị trấn',[4,6,4,1,3],'quảng trường đẹp, dân vui thêm 2%']
 }
 export const topWing=3
@@ -83,7 +85,7 @@ export function store(g,k,n){
 
 // ----- Đơn đặt xây đến từ việc thật của từng trò -----
 export const tally=(s,now)=>({farm:s.farm?.xp||0,factory:s.factory?.made||0,freight:s.freight?.done||0,bistro:s.bistro?.served||0,
- market:s.market?.customers||0,port:s.port?.sent||0,tailor:s.tailor?.sewn||0,recycle:s.recycle?.loads||0,energy:s.energy?.lit||0,
+ market:s.market?.customers||0,port:s.port?.sent||0,tailor:s.tailor?.sewn||0,recycle:s.recycle?.loads||0,energy:s.energy?.lit||0,garage:s.garage?.fixed||0,
  town:s.town?s.town.tick+Math.max(0,Math.floor((now-s.town.at)/minute)):0})
 export const pending=(g,counts,key)=>key==='home'?1:Math.max(0,Math.min(waitMax,Math.floor(((counts[key]||0)-(g.seen[key]||0))/sources[key][3])))
 
@@ -143,7 +145,7 @@ export function judge(draft,cells){
 // ----- Công trường: làm móng, dựng khối theo bản vẽ, hoàn thiện rồi bàn giao -----
 export const albumKey=s=>s.source+s.size
 export const phase=(s,now)=>s.step==='base'?now<s.until?'base':'plan':now<s.until?'trim':'done'
-export const span=(g,size)=>Math.round(sizes[size][3]*minute*(1-.1*g.up.crane))
+export const span=(g,size,now=0)=>Math.round(sizes[size][3]*minute*(1-.1*g.up.crane)*(now&&g.care>now?.88:1))
 export const worth=list=>list.reduce((a,n,k)=>a+n*mats[k][2],0)
 // Khách trả lại tiền vật liệu thêm 10% cộng tiền công. Sao chỉ tính trên tiền công.
 export const fee=(g,s,stars=3,fast=false)=>Math.round(worth(s.used||need(s.source,s.size))*1.1+sizes[s.size][4]*(s.source==='home'?.7:1)*(s.who===undefined?1:1.3)*[0,.6,.8,1][stars]*(fast?1.25:1)*(1+.08*g.up.name)*(1+.01*Object.keys(g.album).length))
@@ -166,7 +168,7 @@ export function act(g,d,{now,seed,pop,counts}){
   check(g.sites.length<yards(g),'Các công trường đều đang bận.')
   use(g,used)
   const id=++g.serial,lv=level(g)
-  g.sites.push({id,source,size,used,step:'base',at:now,until:now+span(g,size),draft:{seed:id*7919+source.length*31,size,trees:lv<2?0:Math.min(size+2,lv-1)},...extra})
+  g.sites.push({id,source,size,used,step:'base',at:now,until:now+span(g,size,now),draft:{seed:id*7919+source.length*31,size,trees:lv<2?0:Math.min(size+2,lv-1)},...extra})
   return 'Đội thợ đã bắt đầu làm móng.'
  }
  if(d.op==='buy'){
@@ -210,7 +212,7 @@ export function act(g,d,{now,seed,pop,counts}){
   const s=g.open&&g.sites.find(v=>v.id===g.open.id)
   check(s,'Không có bản vẽ nào đang mở.')
   const r=judge(s.draft,d.cells)
-  Object.assign(s,{step:'trim',stars:r.stars,fast:g.open.fast&&now-g.open.at<=limit(plan(s.draft))+2000,at:now,until:now+span(g,s.size)})
+  Object.assign(s,{step:'trim',stars:r.stars,fast:g.open.fast&&now-g.open.at<=limit(plan(s.draft))+2000,at:now,until:now+span(g,s.size,now)})
   g.bricks+=r.count;g.open=null
   return r.stars+' sao · khối nhà đã dựng xong, thợ đang sơn và lợp mái.'
  }

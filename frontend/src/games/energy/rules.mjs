@@ -84,7 +84,7 @@ export const dusty=(g,p,now)=>now-p.clean>=dustTime(g)
 export function output(g,p,now){
  const [,,,,rates,dark]=plants[p.kind]
  if(!dark&&night(now)||p.kind==='bio'&&g.fuel<=0)return 0
- return Math.round(rates[sky(now)]*[1,1.6,2.4][p.lv-1]*(1+.15*g.up.blade)*(1+.04*(g.wing||0))*(dusty(g,p,now)?.5:1))
+ return Math.round(rates[sky(now)]*[1,1.6,2.4][p.lv-1]*(1+.15*g.up.blade)*(1+.04*(g.wing||0))*(g.care>now?1.08:1)*(dusty(g,p,now)?.5:1))
 }
 export const power=(g,now)=>g.plants.reduce((s,p)=>s+(p?output(g,p,now):0),0)
 // Chạy bù từng phút, nhiều nhất một ngày. Pin đầy thì trạm nghỉ và không đốt nhiên liệu.

@@ -259,7 +259,7 @@ export function act(g,d,{now,seed,pop}){
   spend(d.i,d.count)
   const power=g.power>0
   if(power)g.power--
-  g.lines.push({id:++g.serial,i:d.i,count:d.count,at:now,until:now+Math.ceil(seconds(g,d.i)*d.count*(power?.8:1))*1000})
+  g.lines.push({id:++g.serial,i:d.i,count:d.count,at:now,until:now+Math.ceil(seconds(g,d.i)*d.count*(power?.8:1)*(g.care>now?.88:1))*1000})
   return power?'Máy chạy bằng điện sạch, nhanh hơn 20%.':'Máy đã chạy.'
  }
  if(d.op==='gather'){
