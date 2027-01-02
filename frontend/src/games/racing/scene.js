@@ -242,5 +242,5 @@ export function scene(canvas,g,seat){
   }
   renderer.render(world,camera)
  }
- return {draw,dispose(){world.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});renderer.dispose()}}
+ return {draw,dispose(){fit.dispose();world.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});renderer.dispose()}}
 }

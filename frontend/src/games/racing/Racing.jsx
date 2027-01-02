@@ -9,6 +9,8 @@ import {Entering,FindRoom} from '../../RoomLobby'
 import Invite from '../ship/Invite'
 import {post,errorText} from '../../site'
 import {pace} from '../../pace'
+import {later,retryDelay} from '../../later'
+import {roomLoop} from '../../live3d.mjs'
 import useGameSounds from '../../useGameSounds'
 import SoundButton from '../../SoundButton'
 import flip from '../memory/audio/flip.mp3'
@@ -60,6 +62,12 @@ export default function Racing({player}){
  audio.current=sound
  const [,render]=useState(0),canvas=useRef(),state=useRef(),snap=useRef(),keys=useRef(neutral()),remote=useRef([])
  const kind=useRef('solo'),paid=useRef(false),tape=useRef({list:[]})
+ const fingers=useRef({})
+ function releaseKey(e,k){
+  if(fingers.current[k]!==e.pointerId)return
+  delete fingers.current[k]
+  if(k!=='item'&&k!=='boost')keys.current[k]=false
+ }
  const g=state.current,online=!!room,seat=room?.seat??0,p=g?.drivers[seat]
  function menu(){
   state.current=null;snap.current=null;show(null);warn('');type('');renew(false);select(v=>v===OWN?0:v);set(kind.current==='test'?'make':'menu');kind.current='solo'
@@ -120,19 +128,31 @@ export default function Racing({player}){
    history.replaceState(null,'','/dua-xe-mini-3d?phong='+r.code)
    state.current=r.game;remote.current=r.keys
    set(!r.game?'wait':r.game.end?'end':'play')
-  }catch(e){if(page==='enter')menu();warn(errorText(e))}
+  }catch(e){
+   if(page==='enter'){
+    if(!e.status||e.status>=500||e.status===429)return false
+    menu()
+   }
+   warn(errorText(e))
+  }
   finally{lock(false)}
  }
- useEffect(()=>{if(page==='enter')request('join')},[])
+ useEffect(()=>{
+  if(page!=='enter')return
+  return roomLoop(async()=>await request('join')===false?false:'done',850,null,0)
+ },[page])
  useEffect(()=>{
   if(!online||busy||!['wait','play'].includes(page))return
-  let timer,stop=false
+  let timer,stop=false,failures=0
+  function disconnected(){keys.current=neutral();fingers.current={}}
+  window.addEventListener('offline',disconnected)
   async function poll(){
    const input=readKeys(keys.current)
    keys.current.item=false;keys.current.boost=false
    try{
     const r=await post('race/sync',{code,...input})
     if(stop)return
+    failures=0
     warn(v=>v.startsWith('Đang kết nối')?'':v)
     if(r.own)lay(r.own)
     if(!r.game)show(r)
@@ -146,13 +166,15 @@ export default function Racing({player}){
     if(stop)return
     if([403,404].includes(e.status)){menu();warn(errorText(e));return}
     warn('Đang kết nối lại…')
+    timer=later(poll,retryDelay(350,++failures))
+    return
    }
    if(stop)return
    const sent=JSON.stringify({...input,item:false,boost:false})
    timer=page==='wait'?pace(poll,1000):pace(poll,110,300,()=>JSON.stringify(readKeys(keys.current))!==sent)
   }
   poll()
-  return()=>{stop=true;timer?.()}
+  return()=>{stop=true;timer?.();window.removeEventListener('offline',disconnected)}
  },[page,online,busy,code,seat])
  useEffect(()=>{
   if(page!=='play')return
@@ -195,14 +217,14 @@ export default function Racing({player}){
    if(e.repeat)return
    if(e.type==='keydown'||!['item','boost'].includes(k))keys.current[k]=e.type==='keydown'
   }
-  function pause(){keys.current=neutral();if(!online&&!state.current?.end)set('pause')}
+  function pause(){keys.current=neutral();fingers.current={};if(!online&&!state.current?.end)set('pause')}
   function hide(){if(document.hidden)pause()}
   function onModal(e){if(e.detail?.open)pause()}
   window.addEventListener('keydown',keypress);window.addEventListener('keyup',keypress)
   window.addEventListener('blur',pause);document.addEventListener('visibilitychange',hide);window.addEventListener('choivui:modal',onModal)
   frame=requestAnimationFrame(loop)
   return()=>{
-   cancelAnimationFrame(frame);world.dispose();keys.current=neutral();snap.current=null
+   cancelAnimationFrame(frame);world.dispose();keys.current=neutral();snap.current=null;fingers.current={}
    window.removeEventListener('keydown',keypress);window.removeEventListener('keyup',keypress)
    window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',hide);window.removeEventListener('choivui:modal',onModal)
   }
@@ -265,8 +287,14 @@ export default function Racing({player}){
      <span className="raceClock">{Math.ceil(g.limit-Math.max(0,g.time))}s</span>
     </div>
     <div className="raceBtns">{['left','right','brake','drift','boost','item'].map((k,j)=><button key={k} disabled={!!p.done||(k==='item'&&p.item===null)||(k==='boost'&&p.nitro<25)}
-      onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);keys.current[k]=true}}
-      onLostPointerCapture={()=>{if(j<4)keys.current[k]=false}}
+      onPointerDown={e=>{
+       if(fingers.current[k]!=null)return
+       e.currentTarget.setPointerCapture(e.pointerId)
+       fingers.current[k]=e.pointerId
+       keys.current[k]=true
+      }}
+      onPointerUp={e=>releaseKey(e,k)} onPointerCancel={e=>releaseKey(e,k)}
+      onLostPointerCapture={e=>releaseKey(e,k)}
       onClick={e=>{if(e.detail===0&&j>=4)keys.current[k]=true}}>
       {['←','→','Phanh','Drift','Nitro '+Math.floor(p.nitro),items[p.item]||'Vật phẩm'][j]}
     </button>)}</div>
