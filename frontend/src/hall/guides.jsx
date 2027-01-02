@@ -2654,4 +2654,17 @@ export const guides = [
     score: 'Lưu kỷ lục số bước ít nhất và thời gian nhanh nhất cho mỗi cỡ bàn.',
     play: [['xep-tranh-truot', 'Chơi ngay']]
   },
+  {
+    id: 'xep-bai-solitaire', name: 'Xếp bài Solitaire', cover: 'solitaire', people: '1 người',
+    goal: 'Đưa toàn bộ 52 lá bài lên 4 ô nền theo thứ tự từ A đến K của từng chất.',
+    steps: [
+      'Trên 7 cột bàn chơi, xếp bài giảm dần và xen kẽ màu Đỏ – Đen.',
+      'Ô cột trống chỉ nhận lá K (hoặc chồng bài bắt đầu bằng K).',
+      'Bấm chọn lá bài rồi bấm cột đích để di chuyển, hoặc bấm đúp để tự đẩy lên ô nền.',
+      'Bấm bộ bài úp ở góc trên trái để rút thêm 1 hoặc 3 lá.'
+    ],
+    tips: ['Ưu tiên lật các lá bài úp ở những cột dài trước.', 'Dùng nút Hoàn tác hoặc Gợi ý khi cần tính lại nước đi.'],
+    score: 'Lưu kỷ lục điểm cao nhất và thời gian hoàn thành ván nhanh nhất.',
+    play: [['xep-bai-solitaire', 'Chơi ngay']]
+  },
 ]
