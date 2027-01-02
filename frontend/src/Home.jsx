@@ -182,6 +182,7 @@ import VikingCover from './games/viking/Cover'
 import AkariCover from './games/akari/Cover'
 import SkyscraperCover from './games/skyscraper/Cover'
 import HexSortCover from './games/hexsort/Cover'
+import WordTilesCover from './games/wordtiles/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -719,6 +720,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'wordtiles',group:'chu',path:'xep-chu',name:'Xếp Chữ Tiếng Việt',detail:'1–2 người · Ghép chữ cái thành tiếng, bàn 9×9',Cover:WordTilesCover},
   {id:'hexsort',group:'giai-do',path:'xep-mau-luc-giac',name:'Xếp Màu Lục Giác',detail:'1 người · Dồn chồng cùng màu, đủ 10 thì nổ',Cover:HexSortCover},
   {id:'skyscraper',group:'giai-do',path:'toa-nha-choc-troi',name:'Tòa Nhà Chọc Trời',detail:'1 người · Suy luận độ cao 4 hoặc 5 tầng',Cover:SkyscraperCover},
   {id:'akari',group:'giai-do',path:'thap-den',name:'Thắp Đèn',detail:'1 người · Akari, đề mới mỗi ván',Cover:AkariCover},

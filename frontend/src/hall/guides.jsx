@@ -2999,5 +2999,13 @@ export const guides = [
     tips: ['Chừa ô giữa trống để gom nhiều hướng.'],
     score: 'Lưu điểm cao nhất theo từng mức.',
     play: [['xep-mau-luc-giac', 'Chơi ngay']]
+  },
+  {
+    id: 'xep-chu', name: 'Xếp Chữ Tiếng Việt', cover: 'wordtiles', people: '1–2 người',
+    goal: 'Ghép chữ cái thành tiếng trên bàn để được nhiều điểm nhất sau 10 lượt.',
+    steps: ['Tiếng đầu tiên đi qua ô giữa; các tiếng sau phải nối với chữ đã có, đọc từ trái sang phải hoặc từ trên xuống.', 'Ô chữ không có dấu thanh, nhưng ă, â, đ, ê, ô, ơ, ư là chữ riêng. Tiếng nào thêm thanh mà có nghĩa đều được tính.', 'Mọi dãy chữ liền nhau đều phải là tiếng. Dùng hết 7 chữ một lượt được thưởng 20 điểm.'],
+    tips: ['Nối chéo để một chữ tính điểm cho hai tiếng.'],
+    score: 'Lưu điểm cao nhất khi chơi một mình.',
+    play: [['xep-chu', 'Chơi ngay']]
   }
 ]
