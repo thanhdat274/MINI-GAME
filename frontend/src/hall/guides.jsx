@@ -2763,4 +2763,16 @@ export const guides = [
     score: 'Lưu kỷ lục thời gian hoàn thành nhanh nhất theo cỡ bàn 9×9 và 11×11.',
     play: [['tim-tu-an', 'Chơi ngay']]
   },
+  {
+    id: 'ban-bi-xoan-oc', name: 'Bắn bi xoắn ốc', cover: 'zuma', people: '1 người',
+    goal: 'Phá sạch chuỗi bi màu chạy dọc đường xoắn ốc trước khi viên bi đầu tiên lọt vào hố đích.',
+    steps: [
+      'Di chuyển chuột hoặc chạm để xoay hướng pháo ở tâm và bắn bi vào chuỗi.',
+      'Ghép từ 3 viên bi cùng màu trở lên để làm nổ và kích hoạt chuỗi phản ứng dây chuyền.',
+      'Bấm chuột phải, nhấn Space hoặc nút Đổi bi để hoán đổi bi hiện tại với bi kế tiếp.'
+    ],
+    tips: ['Tạo khoảng trống giữa 2 cụm bi cùng màu để chúng tự hút vào nhau và nổ combo.'],
+    score: 'Lưu kỷ lục điểm cao nhất cho chế độ Cổ điển và Tốc độ.',
+    play: [['ban-bi-xoan-oc', 'Chơi ngay']]
+  },
 ]

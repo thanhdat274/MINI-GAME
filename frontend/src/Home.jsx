@@ -159,6 +159,7 @@ import TrongHoiCover from './games/tronghoi/Cover'
 import TypingCover from './games/typing/Cover'
 import WhackAMoleCover from './games/whackamole/Cover'
 import WordSearchCover from './games/wordsearch/Cover'
+import ZumaCover from './games/zuma/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -696,6 +697,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'zuma',group:'hanh-dong',path:'ban-bi-xoan-oc',name:'Bắn bi xoắn ốc',detail:'1 người · Chuỗi bi xoắn ốc · Ghép 3 nổ dây chuyền',Cover:ZumaCover},
   {id:'wordsearch',group:'chu',path:'tim-tu-an',name:'Tìm từ ẩn',detail:'1 người · 6 chủ đề tiếng Việt · Kéo 8 hướng',Cover:WordSearchCover},
   {id:'whackamole',group:'hanh-dong',path:'dap-chuot-chui',name:'Đập chuột chũi',detail:'1 người · 60 giây & Sinh tồn · Chuột vàng & Né bom',Cover:WhackAMoleCover},
   {id:'typing',group:'chu',path:'go-phim',name:'Phòng thủ gõ phím',detail:'1 người · Gõ từ bắn thiên thạch · Việt & Anh',Cover:TypingCover},
