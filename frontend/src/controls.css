@@ -1,4 +1,6 @@
 /* Ô bật tắt và thanh trượt trong ván dùng chung một kiểu với màn hình bắt đầu. */
+#root > main button.kit-btn{border:2px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--shadow)}
+#root > main button.kit-btn:is(.primary,[aria-pressed=true]){background:var(--accent);color:var(--accent-ink)}
 #root > main:not(.game-entry) input[type=checkbox]{
   appearance:none;-webkit-appearance:none;flex:none;position:relative;
   width:42px;min-width:42px;height:24px;min-height:24px;margin:0;padding:0;
