@@ -2834,5 +2834,17 @@ export const guides = [
     tips: ['Nhìn trước vị trí khe hở của thanh sàn phía dưới để lăn đón đầu sớm.'],
     score: 'Lưu kỷ lục điểm cao nhất cho chế độ Cổ điển và Tốc độ.',
     play: [['roi-xuyen-khe', 'Chơi ngay']]
+  },
+  {
+    id: 'ganh-nuoc-cau-khi', name: 'Gánh Nước Qua Cầu Khỉ', cover: 'ganhnuoc', people: '1 người',
+    goal: 'Giữ thăng bằng đòn gánh 2 thùng nước bước qua cây cầu tre lắc lư để đổ đầy chum nước.',
+    steps: [
+      'Bấm phím Trái/Phải (A/D) hoặc 2 nút Trái/Phải để giữ kim thăng bằng nằm trong vùng xanh.',
+      'Bấm W / Space nếu muốn tăng tốc bước qua cầu nhanh hơn.',
+      'Nếu nghiêng quá giới hạn sẽ đổ nước xuống rạch.'
+    ],
+    tips: ['Chú ý chiều gió thổi trên cầu để bấm bù lực ngược chiều gió kịp thời.'],
+    score: 'Lưu kỷ lục số gánh nước và điểm cao nhất cho chế độ Cổ điển (5 gánh) & Vô tận.',
+    play: [['ganh-nuoc-cau-khi', 'Chơi ngay']]
   }
 ]
