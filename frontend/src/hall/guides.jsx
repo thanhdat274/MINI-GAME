@@ -416,7 +416,7 @@ export const guides = [
     id: 'ban-bong-mau', name: 'Bắn bóng màu', cover: 'bubbles', people: '1 người',
     goal: 'Ngắm bắn tạo cụm từ 3 bóng cùng màu trở lên để phá bóng và làm rơi cả chùm bóng treo.',
     steps: [
-      'Chọn chế độ Vô tận (chọn độ khó Dễ, Vừa, Khó) hoặc Qua màn (10 màn giải đố có giới hạn phát bắn).',
+      'Chọn chế độ Vô tận (chọn độ khó Dễ, Vừa, Khó) hoặc Qua màn (30 màn giải đố chia 3 chặng, có giới hạn phát bắn).',
       'Kéo hoặc chạm vào hướng muốn bắn để ngắm (có đường nét đứt phản xạ vào tường hai bên), rồi thả tay để bắn.',
       'Chạm nút Đổi bóng (hoặc phím Space) để tráo giữa bóng hiện tại và bóng kế tiếp.',
       'Cứ sau chuỗi combo hoặc 12 phát bắn sẽ nhận bóng Cầu Vồng ghép được với mọi màu.'

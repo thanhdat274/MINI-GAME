@@ -68,7 +68,7 @@ Lỗi tìm thấy trong lần rà này đã sửa và có trong lịch sử comm
 | Mạt chược xếp tầng | Đúng, chắc chắn có lời giải | Thêm thế rồng, cầu, kim tự tháp; đua giờ |
 | Nối dòng màu | Đúng | Bàn 8×8, 9×9; cầu vượt; ô lục giác |
 | Giải tranh số | Đã sửa các tranh có nhiều lời giải | Tranh 15×15; tranh nhiều màu; tranh mỗi ngày |
-| Bắn bóng màu | Đúng | Thêm 20 màn; bóng đá, bóng cầu vồng; đấu với máy |
+| Bắn bóng màu | Đúng | Đã có 30 màn; thêm bóng đá, bóng cầu vồng; đấu với máy |
 | Thám tử phá án | Hợp lý, bằng chứng đủ để suy ra một người | Thêm 3 vụ; nhân chứng nói dối theo độ khó |
 | Biệt đội gỡ bom | Hợp lý | Thêm bảng dây điện, mã Morse, mê cung |
 | Tìm điểm khác biệt | Đúng | Mỗi khu thêm tranh; chế độ một mình tính giờ |

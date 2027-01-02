@@ -174,9 +174,9 @@ test('classic mode drops ceiling automatically after dropEvery missed shots', ()
   assert.equal(res.state.parity, 1)
 })
 
-test('puzzle mode win and lose conditions work across all 10 stages', () => {
-  assert.equal(PUZZLES.length, 10)
-  for (let i = 1; i <= 10; i++) {
+test('puzzle mode win and lose conditions work across all 30 stages', () => {
+  assert.equal(PUZZLES.length, 30)
+  for (let i = 1; i <= 30; i++) {
     const g = freshGame({ mode: 'puzzle', stage: i, rng: detRng([0.1, 0.4, 0.7]) })
     assert.equal(g.stage, i)
     assert.equal(g.status, 'playing')
@@ -203,6 +203,20 @@ test('puzzle mode win and lose conditions work across all 10 stages', () => {
   const loseRes = applyShot(pLose, { r: 0, c: 1 }, undefined, detRng([0.1]))
   assert.equal(loseRes.state.status, 'lost')
   assert.equal(loseRes.state.shotsLeft, 0)
+})
+
+test('every puzzle stage is well formed and hangs from the ceiling', () => {
+  assert.equal(new Set(PUZZLES.map(p => p.name)).size, 30)
+  PUZZLES.forEach((p, i) => {
+    assert.equal(p.id, i + 1)
+    assert.ok(p.rows.length <= MAX_ROWS - 2, `Màn ${p.id} quá dài`)
+    p.rows.forEach((row, r) => {
+      if (p.id > 10) assert.equal(row.length, colsForRow(r), `Màn ${p.id} hàng ${r}`)
+      assert.match(row, /^[.1-6]+$/)
+    })
+    const { grid } = freshGame({ mode: 'puzzle', stage: p.id })
+    assert.deepEqual(findFloating(grid), [], `Màn ${p.id} có bóng lơ lửng`)
+  })
 })
 
 test('snapPosition picks nearest empty valid cell attached to grid', () => {

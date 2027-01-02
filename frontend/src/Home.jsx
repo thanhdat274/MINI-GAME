@@ -657,7 +657,7 @@ export const catalog = [
   {id:'codenames',group:'chu',path:'mat-danh',name:'Mật danh',detail:'1–4 người · 2 đội Đỏ/Xanh · Điệp viên & Đội trưởng',Cover:CodenamesCover},
   {id:'meowboom',group:'co',path:'meo-no',name:'Mèo nổ',detail:'3–5 người · Rút bài sinh tồn · Đấu bot',Cover:MeowBoomCover},
   {id:'autobattler',group:'co',path:'co-tu-dong',name:'Cờ tự động mini',detail:'1 người · Ghép 3 quân nâng sao · 6 tộc hệ',Cover:AutoBattlerCover},
-  {id:'bubbles',group:'giai-do',path:'ban-bong-mau',name:'Bắn bóng màu',detail:'1 người · Vô tận & 10 màn giải đố',Cover:BubblesCover},
+  {id:'bubbles',group:'giai-do',path:'ban-bong-mau',name:'Bắn bóng màu',detail:'1 người · Vô tận & 30 màn giải đố',Cover:BubblesCover},
   {id:'nonogram',group:'giai-do',path:'giai-tranh-so',name:'Giải tranh số',detail:'1 người · 24 tranh pixel · 5×5 đến 10×10',Cover:NonogramCover},
   {id:'pingpong',group:'hanh-dong',path:'bong-ban',name:'Bóng bàn',detail:'1–2 người · Bóng bàn & Air Hockey · Đấu máy & Cùng máy',Cover:PingPongCover},
   {id:'mind',group:'chu',path:'than-giao-cach-cam',name:'Thần giao cách cảm',detail:'1–12 người · Đo độ hợp ý · Cùng bot & Online',Cover:MindCover},

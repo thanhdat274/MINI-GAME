@@ -602,6 +602,6 @@ Các trò này không có phòng online. Mỗi trò gồm `rules.mjs`, `rules.te
 | `/mat-danh` | `codenames` | Mật danh: hai đội, bốc ngẫu nhiên đội đi trước (9 thẻ, đội sau 8), đội trưởng gợi ý, điệp viên mở thẻ |
 | `/meo-no` | `meowboom` | Mèo nổ 3–5 người với bot: rút bài, gỡ mèo; bị xin bài thì tự chọn lá đưa; ai cũng Chặn được và chặn lại được lá Chặn |
 | `/co-tu-dong` | `autobattler` | Mua quân, ghép sao, kích hoạt tộc hệ rồi tự giao tranh |
-| `/ban-bong-mau` | `bubbles` | Bắn bóng: Vô tận và 10 màn giải đố |
+| `/ban-bong-mau` | `bubbles` | Bắn bóng: Vô tận và 30 màn giải đố |
 | `/giai-tranh-so` | `nonogram` | 24 tranh số 5×5 đến 10×10, mỗi tranh chỉ có một lời giải |
 | `/bong-ban` | `pingpong` | Bóng bàn (bàn chuẩn ra ngoài mất điểm hoặc bàn có thành, hơn 2 điểm mới thắng) và Air Hockey, đấu máy hoặc cùng máy |

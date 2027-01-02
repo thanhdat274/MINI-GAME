@@ -30,7 +30,7 @@ import './bubbles.css'
 
 const MODES = [
   ['classic', '♾️ Vô tận', 'Bắn bóng ghi điểm cao'],
-  ['puzzle', '🧩 Qua màn', '10 màn giải đố giới hạn bi']
+  ['puzzle', '🧩 Qua màn', `${PUZZLES.length} màn giải đố giới hạn bi`]
 ]
 
 const DIFF_LIST = [
@@ -38,6 +38,11 @@ const DIFF_LIST = [
   ['vua', 'Vừa', '6 màu'],
   ['kho', 'Khó', 'Trần hạ nhanh']
 ]
+
+// Màn chia thành từng chặng 10 màn để bảng chọn vừa màn hình.
+const PER_CHAPTER = 10
+const chapterOf = id => Math.ceil(id / PER_CHAPTER)
+const inChapter = n => PUZZLES.filter(p => chapterOf(p.id) === n)
 
 const SHOT_SPEED = 780 // logical px/sec
 
@@ -711,26 +716,40 @@ export default function Bubbles({ player }) {
         {mode === 'classic' ? (
           <Choices title="Độ khó" options={DIFF_LIST} value={difficulty} onChange={setDifficulty} />
         ) : (
-          <div className="entry-choices">
-            <h2>Chọn màn ({cleared.length}/{PUZZLES.length} đã qua)</h2>
-            <div className="bb-stages" role="group" aria-label="Chọn màn giải đố">
-              {PUZZLES.map(p => {
-                const done = cleared.includes(p.id)
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    className={`bb-stage-btn${done ? ' bb-stage-cleared' : ''}`}
-                    aria-pressed={stage === p.id}
-                    onClick={() => setStage(p.id)}
-                  >
-                    <span>{p.id}</span>
-                    <small>{done ? '✓' : `${p.shots} bi`}</small>
-                  </button>
-                )
+          <>
+            <Choices
+              title="Chặng"
+              options={Array.from({ length: chapterOf(PUZZLES.length) }, (_, i) => {
+                const list = inChapter(i + 1)
+                return [i + 1, `${list[0].id}–${list.at(-1).id}`, `${list.filter(p => cleared.includes(p.id)).length}/${list.length} đã qua`]
               })}
+              value={chapterOf(stage)}
+              onChange={n => {
+                const list = inChapter(n)
+                setStage((list.find(p => !cleared.includes(p.id)) || list[0]).id)
+              }}
+            />
+            <div className="entry-choices">
+              <h2>Chọn màn ({cleared.length}/{PUZZLES.length} đã qua)</h2>
+              <div className="bb-stages" role="group" aria-label="Chọn màn giải đố">
+                {inChapter(chapterOf(stage)).map(p => {
+                  const done = cleared.includes(p.id)
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className={`bb-stage-btn${done ? ' bb-stage-cleared' : ''}`}
+                      aria-pressed={stage === p.id}
+                      onClick={() => setStage(p.id)}
+                    >
+                      <span>{p.id}</span>
+                      <small>{done ? '✓' : `${p.shots} bi`}</small>
+                    </button>
+                  )
+                })}
+              </div>
             </div>
-          </div>
+          </>
         )}
       </StartScreen>
     )

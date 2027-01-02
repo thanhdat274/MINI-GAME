@@ -301,7 +301,8 @@
 }
 
 /* Puzzle stage picker in StartScreen */
-.bb-stages {
+/* Cần đủ mạnh để thắng luật chia cột chung của màn hình bắt đầu. */
+#root .game-entry .entry-choices > .bb-stages[role='group'] {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;

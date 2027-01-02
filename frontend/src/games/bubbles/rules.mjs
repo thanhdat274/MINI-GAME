@@ -1,4 +1,5 @@
 // Pure game logic for Bắn bóng màu (Bubble Shooter) — no React or DOM dependencies.
+import { MORE_PUZZLES } from './levels.mjs'
 
 export const EVEN_COLS = 9
 export const ODD_COLS = 8
@@ -30,7 +31,7 @@ export const DIFFICULTIES = {
   kho: { id: 'kho', label: 'Khó', note: '6 màu · trần hạ nhanh', colorCount: 6, dropEvery: 4, startRows: 6 }
 }
 
-// 10 màn giải đố thiết kế sẵn ('.' là ô trống, '1'..'6' là màu bóng).
+// 30 màn giải đố thiết kế sẵn, màn 11–30 ở levels.mjs ('.' là ô trống, '1'..'6' là màu bóng).
 // Hàng chẵn 9 ký tự, hàng lẻ 8 ký tự.
 export const PUZZLES = [
   {
@@ -153,7 +154,8 @@ export const PUZZLES = [
       '..33662..',
       '...362..'
     ]
-  }
+  },
+  ...MORE_PUZZLES
 ]
 
 export function colsForRow(r, parity = 0) {
