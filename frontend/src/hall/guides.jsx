@@ -2437,4 +2437,16 @@ export const guides = [
     score: 'Lưu kỷ lục điểm cao nhất cho chế độ Thư giãn và Gió lớn.',
     play: [['tha-dieu', 'Chơi ngay']]
   },
+  {
+    id: 'nem-dao', name: 'Ném dao trúng đích', cover: 'knifehit', people: '1 người',
+    goal: 'Phóng hết số dao yêu cầu cắm vào khúc gỗ đang xoay mà không chạm vào các con dao đã cắm trước đó.',
+    steps: [
+      'Bấm chuột, chạm màn hình hoặc nhấn Space để phóng dao lên.',
+      'Canh nhịp xoay của khúc gỗ (có lúc đổi tốc độ, dừng nhịp hoặc đảo chiều).',
+      'Chém trúng quả táo để cộng thêm điểm; mỗi 5 màn sẽ gặp Boss đặc biệt.'
+    ],
+    tips: ['Quan sát 1–2 giây đầu màn để nắm quy luật đảo chiều của khúc gỗ.', 'Đừng bấm quá vội khi gỗ chuẩn bị đổi hướng.'],
+    score: 'Lưu kỷ lục màn cao nhất và tổng điểm theo chế độ Vượt màn & Khó.',
+    play: [['nem-dao', 'Chơi ngay']]
+  },
 ]

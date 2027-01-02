@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ knifehit:[5,'Qua màn đầu','Hạ một Boss','Qua mười màn liên tiếp'],
  jumprope:[4,'Nhảy được 10 nhịp','Nhảy được 25 nhịp','Nhảy được 50 nhịp'],
  hopscotch:[5,'Qua bàn đầu tiên','Qua năm bàn','Qua đủ mười bàn'],
  hex:[10,'Nối được ba quân liền nhau','Thắng một ván','Thắng máy mức Khó'],
