@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {W,H,colors} from './rules.mjs'
+import {lightMode} from '../../quality'
 
 const themes=[
  ['#fff0c9','#b87849','#f9b443'],['#dbf3b4','#2b8555','#76c549'],
@@ -23,7 +24,7 @@ export function mount(canvas,g,state,input){
    }
   })
  }
- const gl=canvas.getContext('webgl2',{antialias:true,alpha:false})
+ const gl=canvas.getContext('webgl2',{antialias:!lightMode(),alpha:false})
  if(!gl){
   // Compatibility view for browsers without hardware acceleration.
   canvas.width=1024;canvas.height=768
@@ -42,8 +43,9 @@ export function mount(canvas,g,state,input){
   },80)
   return ()=>clearInterval(timer)
  }
- const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true})
- renderer.setSize(1152,864,false)
+ const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:!lightMode()})
+ // Chế độ tiết kiệm vẽ ít hơn một nửa số điểm ảnh.
+ renderer.setSize(...lightMode()?[768,576]:[1152,864],false)
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-17.6,17.6,12.9,-12.9,.1,100)
  camera.position.set(16,42,28);camera.lookAt(16,0,12)
  scene.background=new T.Color('#172446')
