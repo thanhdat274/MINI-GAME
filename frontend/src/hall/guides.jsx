@@ -2975,5 +2975,13 @@ export const guides = [
     tips: ['Phe vây nên chặn bốn góc trước khi tính chuyện bắt vua.'],
     score: 'Không lưu điểm.',
     play: [['co-vay-vua', 'Chơi ngay']]
+  },
+  {
+    id: 'thap-den', name: 'Thắp Đèn', cover: 'akari', people: '1 người',
+    goal: 'Đặt đèn sao cho mọi ô trắng đều sáng mà không đèn nào chiếu vào đèn khác.',
+    steps: ['Đèn chiếu thẳng theo hàng và cột cho tới khi gặp ô tường.', 'Ô tường có số cho biết đúng bấy nhiêu đèn nằm sát bốn cạnh của nó.', 'Chạm một ô để đặt đèn, chạm lần nữa đánh dấu ×, chạm tiếp thì xóa.'],
+    tips: ['Bắt đầu từ ô số 4 và số 0.'],
+    score: 'Lưu thời gian giải nhanh nhất theo từng mức.',
+    play: [['thap-den', 'Chơi ngay']]
   }
 ]

@@ -179,6 +179,7 @@ import TankDuelCover from './games/tankduel/Cover'
 import AirHockeyCover from './games/airhockey/Cover'
 import CornerCover from './games/corner/Cover'
 import VikingCover from './games/viking/Cover'
+import AkariCover from './games/akari/Cover'
 import { recent, unfinished } from './returnPlay'
 import { goTo } from './navigation'
 import { seatOf } from './rooms'
@@ -716,6 +717,7 @@ function PrismCover(){
   </svg>
 }
 export const catalog = [
+  {id:'akari',group:'giai-do',path:'thap-den',name:'Thắp Đèn',detail:'1 người · Akari, đề mới mỗi ván',Cover:AkariCover},
   {id:'viking',group:'co',path:'co-vay-vua',name:'Cờ Vây Vua',detail:'1–2 người · Hnefatafl 9×9, hai phe không cân',Cover:VikingCover},
   {id:'corner',group:'co',path:'co-chiem-goc',name:'Cờ Chiếm Góc',detail:'1–2 người · 21 khối, bàn 14×14',Cover:CornerCover},
   {id:'airhockey',group:'hanh-dong',path:'khuc-con-cau-ban',name:'Khúc Côn Cầu Bàn',detail:'1–2 người · Chạm tới 7 bàn',Cover:AirHockeyCover},

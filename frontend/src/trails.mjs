@@ -1,5 +1,6 @@
 // Ba mốc độc lập, số phút dành cho lượt tính giờ. Không tác động luật hay kết quả phòng.
 const routes = {
+ akari:[10,'Giải một đề','Giải đề mức Khó','Giải đề dễ dưới 60 giây'],
  viking:[12,'Chơi hết một ván','Thắng máy','Thắng máy mức Khó'],
  corner:[12,'Chơi hết một ván','Thắng máy','Thắng máy mức Khó'],
  airhockey:[5,'Đấu hết một trận','Thắng máy','Thắng máy mức Khó'],
