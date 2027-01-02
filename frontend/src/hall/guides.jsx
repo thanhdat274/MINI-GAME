@@ -2389,4 +2389,16 @@ export const guides = [
     score: 'Lưu kỷ lục điểm và bàn cao nhất cho chế độ Cổ điển và Tốc độ.',
     play: [['nhay-lo-co', 'Chơi ngay']]
   },
+  {
+    id: 'nhay-day', name: 'Nhảy dây tập thể', cover: 'jumprope', people: '1 người',
+    goal: 'Canh nhịp dây quay để nhảy qua liên tục và gọi thêm bạn bè vào nhảy cùng thật lâu.',
+    steps: [
+      'Nhấn Space hoặc chạm màn hình đúng lúc dây chuẩn bị quét qua chân để nhảy.',
+      'Tốc độ dây có thể quay đều, tăng tốc hoặc đổi nhịp bất ngờ.',
+      'Mỗi 10 nhịp nhảy chuẩn sẽ có thêm 1 bạn chạy vào nhảy đồng thanh (tối đa 4 người).'
+    ],
+    tips: ['Nhìn bóng dây trên mặt sân giúp canh thời điểm Perfect chính xác hơn.'],
+    score: 'Lưu kỷ lục số nhịp nhảy và điểm cao nhất theo chế độ Cổ điển & Siêu tốc.',
+    play: [['nhay-day', 'Chơi ngay']]
+  },
 ]
