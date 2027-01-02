@@ -1,4 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react'
+import {useLiveRoom} from '../../useLiveRoom'
+import {steerStick,releaseStick} from '../../live3d.mjs'
 import ModeButton from '../../ModeButton'
 import StartScreen,{Choices} from '../../StartScreen'
 import GameSelect from '../../ui/GameSelect.jsx'
@@ -44,26 +46,16 @@ export default function Moving({player}){
     history.replaceState(null,'','/'+path+'?phong='+r.code)
    }
    set(r);warn('')
+   return true
   }catch(e){
    if(token!==seq.current)return
    if([403,404].includes(e.status)){menu();show('online')}
    warn(errorText(e))
+   if(!e.status||e.status>=500||e.status===429)return false
   }finally{if(token===seq.current)wait(false)}
  }
  request.current=send
- useEffect(()=>{if(code)send('join');return ()=>{seq.current++}},[])
- useEffect(()=>{
-  if(!room)return
-  let stop=false,t
-  async function poll(){
-   const live=room.game?.phase==='play'
-   if(live&&room.me>=0)await request.current('move',{...command(input.current),match:room.game.match})
-   else await request.current('sync')
-   if(!stop)t=setTimeout(poll,live?75:850)
-  }
-  t=setTimeout(poll,50)
-  return ()=>{stop=true;clearTimeout(t)}
- },[room?.code,room?.game?.phase,room?.game?.match])
+ useLiveRoom(room,code,request,seq,input,command)
  if(screen==='menu')return <StartScreen path={path} start={()=>show(mode===2?'online':'solo')}>
   <Choices title="Chế độ" value={mode} onChange={choose} options={[[0,'Chơi đơn'],[2,'Online']]}/>
   <GameSelect label="Địa điểm" value={id} onChange={select} options={stages.map((name,i)=>[i+1,(i+1)+' · '+name+' '+(mode===0?'★'.repeat(+read(key+(i+1))||0):'')])}/>
@@ -104,8 +96,8 @@ function Game({id,server,me,input,names,bestKey,host,code,busy,again,next,leave}
  const pad=input.current
  function act(action){if(!paused.current&&pad.actions.length<3)pad.actions.push(action)}
  function reset(){
-  pad.actions.length=0;pad.keys.clear();pad.x=pad.z=0
-  if(stick.current)stick.current.style.transform=''
+  pad.actions.length=0;pad.keys.clear()
+  releaseStick(pad,stick)
  }
  function pauseGame(){reset();paused.current=!paused.current;toggle(paused.current)}
  useEffect(()=>{
@@ -113,6 +105,8 @@ function Game({id,server,me,input,names,bestKey,host,code,busy,again,next,leave}
   const game=server?structuredClone(server):start(id,1,0)
   local.current=game
   const stage=mount(canvas.current,game,me)
+  pad.reset=reset
+  document.addEventListener('visibilitychange',reset)
   const keys=['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyQ','KeyR','KeyE','Space']
   function down(e){
    if(!keys.includes(e.code)||e.altKey||e.metaKey||e.ctrlKey||document.querySelector('[role="dialog"]'))return
@@ -128,7 +122,8 @@ function Game({id,server,me,input,names,bestKey,host,code,busy,again,next,leave}
   function loop(now){
    if(!canvas.current)return
    const elapsed=Math.min(90,Math.max(0,now-prev));prev=now
-   pad.portrait=canvas.current.clientHeight>canvas.current.clientWidth
+   if(paused.current&&!stage.size.dirty()){frame=requestAnimationFrame(loop);return}
+   if(stage.size.dirty())pad.portrait=canvas.current.clientHeight>canvas.current.clientWidth
    if(server){
     if(seen!==snapshot.current){
      seen=snapshot.current
@@ -156,19 +151,13 @@ function Game({id,server,me,input,names,bestKey,host,code,busy,again,next,leave}
   frame=requestAnimationFrame(loop)
   return ()=>{
    cancelAnimationFrame(frame);stage.dispose();reset()
+   document.removeEventListener('visibilitychange',reset)
+   delete pad.reset
    window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',reset)
   }
  },[])
- function steer(e){
-  const el=e.currentTarget
-  if(e.type==='pointerdown')el.setPointerCapture(e.pointerId)
-  if(!el.hasPointerCapture(e.pointerId))return
-  const r=el.getBoundingClientRect(),x=e.clientX-r.x-r.width/2,z=e.clientY-r.y-r.height/2
-  const k=Math.max(1,Math.hypot(x,z)/(r.width*.31))
-  pad.x=x/k/(r.width*.31);pad.z=z/k/(r.width*.31)
-  stick.current.style.transform='translate('+x/k+'px,'+z/k+'px)'
- }
- function release(){pad.x=pad.z=0;stick.current.style.transform=''}
+ function steer(e){if(!paused.current)steerStick(pad,stick,e)}
+ function release(e){releaseStick(pad,stick,e)}
  function rotate(key){
   return {onPointerDown:e=>{e.currentTarget.setPointerCapture(e.pointerId);pad.keys.add(key)},onLostPointerCapture:()=>pad.keys.delete(key)}
  }
@@ -195,7 +184,7 @@ function Game({id,server,me,input,names,bestKey,host,code,busy,again,next,leave}
  {!end&&me>=0&&<>
  <div className="mv3-status" role="status">{hud.down?'Choáng!':held>=0?(hud.pair?'Cùng khiêng ':'Đang khiêng ')+item(held).toLowerCase()+' · '+(hud.ready?(pad.portrait?'Đưa lên xe ↑':'Đưa tới xe bên phải →'):'Đợi sàn nâng hạ xuống'):near>=0?'Có thể nâng · '+item(near):'Đến gần đồ cần chuyển'}</div>
  <div className="mv3-controls" onContextMenu={e=>e.preventDefault()}>
- <div className="mv3-pad" aria-label="Cần di chuyển" onPointerDown={steer} onPointerMove={steer} onLostPointerCapture={release}><i ref={stick}/></div>
+ <div className="mv3-pad" aria-label="Cần di chuyển" onPointerDown={steer} onPointerMove={steer} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}><i ref={stick}/></div>
  <small>WASD / ↑↓←→<br/>Di chuyển</small>
  <div className="mv3-buttons">
  <button {...rotate('KeyQ')}>↶ Xoay<span className="keys-only"> Q</span></button><button {...rotate('KeyR')}>Xoay<span className="keys-only"> R</span> ↷</button>
